@@ -1,0 +1,70 @@
+# detekt 설정: 기본 설정(buildUponDefaultConfig) 위에 이 프로젝트에 필요한 변경만 덮어쓴다.
+# WF-02: 이 파일의 완화(비활성화, 임계값 상향)는 사람의 명시적 승인 없이 하지 않는다.
+
+config:
+  validation: true
+  # compose-rules 규칙 키는 버전마다 추가/변경되므로 설정 검증에서 제외한다.
+  excludes: 'Compose>.*'
+
+naming:
+  FunctionNaming:
+    # @Composable 함수는 PascalCase가 관례
+    ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    # 색상 hex, dp/sp 값 등 프로퍼티 선언의 리터럴은 허용
+    ignorePropertyDeclaration: true
+    ignoreAnnotated: ['Preview']
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview']
+
+complexity:
+  LongParameterList:
+    # 컴포저블은 modifier, 콜백 등으로 파라미터가 많아지는 경향이 있음
+    ignoreAnnotated: ['Composable']
+
+# CMP-01: compose-rules (io.nlopez.compose.rules:detekt 0.4.23)
+Compose:
+  ComposableNaming:
+    active: true
+  ComposableParamOrder:
+    active: true
+  CompositionLocalAllowlist:
+    active: true
+  CompositionLocalNaming:
+    active: true
+  ContentEmitterReturningValues:
+    active: true
+  DefaultsVisibility:
+    active: true
+  ModifierComposable:
+    active: true
+  ModifierMissing:
+    active: true
+  ModifierNaming:
+    active: true
+  ModifierNotUsedAtRoot:
+    active: true
+  ModifierReused:
+    active: true
+  ModifierWithoutDefault:
+    active: true
+  MultipleEmitters:
+    active: true
+  MutableParams:
+    active: true
+  MutableStateParam:
+    active: true
+  PreviewAnnotationNaming:
+    active: true
+  PreviewPublic:
+    active: true
+  RememberMissing:
+    active: true
+  UnstableCollections:
+    active: true
+  ViewModelForwarding:
+    active: true
+  ViewModelInjection:
+    active: true
