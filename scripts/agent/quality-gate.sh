@@ -34,14 +34,22 @@ fi
 # 2) Gradle 검사
 ensure_java
 gradle_log="$(mktemp)"
-if ! ./gradlew detekt lintDebug testDebugUnitTest --quiet --console=plain >"$gradle_log" 2>&1; then
+detekt_report="build/reports/detekt/detekt.txt"
+rm -f "$detekt_report"
+# --continue: 첫 실패에서 멈추지 않고 detekt / lint / test 결과를 한 번에 모은다.
+if ! ./gradlew detekt lintDebug testDebugUnitTest --continue --quiet --console=plain >"$gradle_log" 2>&1; then
   failed=true
   {
     echo "== Gradle (detekt / lintDebug / testDebugUnitTest) =="
-    # detekt 위반 줄과 Gradle 오류 요약을 우선 보여주고, 길면 뒤쪽만 남긴다.
-    grep -E '^(/|e: |w: |> )|FAILED|What went wrong' "$gradle_log" | head -n 60
-    echo "--- (log tail) ---"
-    tail -n 30 "$gradle_log"
+    # --quiet에서는 detekt의 위반 목록이 콘솔에 나오지 않으므로 리포트 파일을 직접 붙인다.
+    if [ -s "$detekt_report" ]; then
+      echo "-- detekt issues (rule - [target] at path:line:col) --"
+      sed -e "s#$root/##g" -e 's/ - Signature=.*$//' "$detekt_report" | head -n 80
+    fi
+    echo "-- gradle errors --"
+    grep -E '^(e: |w: |> )|FAILED|What went wrong' "$gradle_log" | head -n 40
+    echo "-- (log tail) --"
+    tail -n 20 "$gradle_log"
   } >>"$report"
 fi
 
