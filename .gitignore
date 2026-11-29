@@ -13,3 +13,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Kotlin compiler daemon cache
+.kotlin/
+
+# app/ 하위에 있던 기존 git 저장소 백업 (확인 후 삭제)
+/.git-app-backup/
