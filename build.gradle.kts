@@ -16,7 +16,8 @@ detekt {
 
 tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
     setSource(files(rootDir))
-    include("**/*.kt")
+    // 빌드 스크립트(.kts)도 같은 규칙으로 검사한다.
+    include("**/*.kt", "**/*.kts")
     exclude("**/build/**", "**/.gradle/**", "**/.kotlin/**")
     reports {
         html.required.set(true)
