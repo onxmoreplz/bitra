@@ -1,0 +1,31 @@
+# Architecture rules (ARCH)
+
+### ARCH-01 모듈 의존 방향은 feature → core 단방향이다
+- Rule: `feature:*` 는 `core:*` 에만 의존한다. `feature:*` 끼리, `core:*` → `feature:*` 의존은 금지. 화면 간 이동은 `app` 의 내비게이션 그래프가 조립한다.
+- Why: 기능끼리 서로를 알면 한 화면 수정이 다른 화면 빌드·동작에 번진다. 의존 방향을 컴파일러가 강제하는 것이 멀티모듈을 쓰는 실질적인 이유다.
+- Verified by: (예정) build-logic convention plugin의 의존성 검사 — 모듈 분리 시 도입
+- Origin: 2026-11-29 설계 논의
+
+### ARCH-02 `core:physics` 는 Android/Compose에 의존하지 않는 순수 Kotlin 모듈이다
+- Rule: `core:physics` 는 `kotlin("jvm")` 모듈로 만들고 `android.*`, `androidx.*` 를 import 하지 않는다.
+- Why: 렌더러를 2.5D Canvas → 3D(Filament)로 교체해도 물리 엔진과 저장된 데이터는 그대로 가져가기 위해서. JVM 단위 테스트로 물리 불변식을 빠르게 검증할 수 있다.
+- Verified by: JVM 모듈이라 Android 클래스가 classpath에 없어 import 시 컴파일 실패 (구조적 강제)
+- Origin: 2026-11-29 2D→3D 확장성 논의
+
+### ARCH-03 렌더러는 `JarSceneState` 만 입력으로 받는다
+- Rule: 병 장면 컴포저블(`BeadJarScene` 구현체)은 `JarSceneState` 와 `Modifier` 외의 의존(ViewModel, Repository, 물리 엔진 내부 타입)을 받지 않는다.
+- Why: 렌더러 교체(2.5D ↔ 3D)가 이 경계 하나만 바꾸는 작업이 되도록.
+- Verified by: (예정) Konsist 아키텍처 테스트 / 그 전까지 리뷰
+- Origin: 2026-11-29 렌더러 경계 설계
+
+### ARCH-04 UseCase는 필요가 생길 때만 만든다
+- Rule: Repository 호출을 감싸기만 하는 UseCase는 만들지 않는다. 두 개 이상의 ViewModel이 같은 로직을 쓰거나, 여러 Repository를 조합하는 로직이 생겼을 때 도입한다.
+- Why: 형식적인 계층은 코드량만 늘리고 이유를 설명할 수 없다. "언제, 왜 도입했나"를 말할 수 있어야 한다.
+- Verified by: 리뷰
+- Origin: 2026-11-29 설계 논의
+
+### ARCH-05 구슬 좌표는 3D(x, y, z)로 저장한다
+- Rule: 정지한 구슬의 위치는 3차원 좌표로 영속화한다. 시드로 재시뮬레이션해 복원하지 않는다.
+- Why: 2D로 저장하면 3D 전환 시 기존 사용자의 병을 복원할 수 없다. 부동소수점 연산은 기기·JIT에 따라 결과가 달라질 수 있어 재시뮬레이션은 같은 무더기를 보장하지 못한다.
+- Verified by: 리뷰 (스키마)
+- Origin: 2026-11-29 2D→3D 확장성 논의

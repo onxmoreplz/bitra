@@ -1,0 +1,62 @@
+# AGENTS.md — HabitTracker 정본 지침
+
+이 문서는 이 저장소에서 일하는 모든 AI 에이전트(Claude Code, Gemini in Android Studio 등)와 사람이 따르는 **단일 정본**이다.
+세부 규칙은 `docs/rules/` 에 있고, 각 규칙은 `ID / Rule / Why / Verified by / Origin` 형식을 따른다.
+**검증 수단(Verified by)이 없는 규칙은 지켜지는지 알 수 없으므로, 규칙을 추가할 때 검증 수단을 함께 정한다.**
+
+## 1. 제품
+
+- 유리병에 습관을 행할 때마다 구슬이 하나씩 떨어져 쌓이는 경험을 주는 습관 트래커.
+- 핵심 가치: 구슬이 떨어지고, 부딪히고, 쌓이는 **물리적인 감성**. 기능은 단순하게 유지한다.
+- 목표: Google Play 출시. 포트폴리오로서 설계 결정의 이유를 설명할 수 있어야 한다.
+
+## 2. 기술 스택과 확정된 결정
+
+| 영역 | 결정 |
+|---|---|
+| UI | Jetpack Compose (Material 3) |
+| 아키텍처 | MVI (화면별 State / Intent / SideEffect) |
+| DI | Hilt |
+| 구조 | 멀티모듈 (`app`, `core:*`, `feature:*`, `build-logic`) — 아직 분리 전 |
+| 물리 | 순수 Kotlin 3D 시뮬레이션 (`core:physics`), 렌더러와 분리 |
+| 렌더링 | v1: 3D 물리 + 프리렌더 스프라이트 2.5D Canvas / v2: Filament(SceneView) 3D 렌더러 추가 |
+| 정적 분석 | detekt 1.23.8 + compose-rules 0.4.23, Android Lint |
+
+### 미정 (결정 전까지 임의로 구현하지 말 것)
+
+- 기간 모델: "100일 고정 + 두 병(남은/쌓인)" vs "습관별 목표 일수"
+- `applicationId` / 패키지명: 현재 `com.example.habittracker` — **Play 스토어는 `com.example` 패키지를 받지 않으므로 출시 전 반드시 변경**
+
+## 3. 규칙 인덱스
+
+| 파일 | 범위 |
+|---|---|
+| @./docs/rules/architecture.md | 모듈 경계, 의존 방향, 렌더러 경계 (ARCH-xx) |
+| @./docs/rules/mvi.md | 화면 상태 계약 (MVI-xx) |
+| @./docs/rules/compose.md | Compose 작성 규칙 (CMP-xx) |
+| @./docs/rules/physics.md | 물리 엔진 (PHY-xx) |
+| @./docs/rules/testing.md | 테스트 (TEST-xx) |
+| @./docs/rules/workflow.md | 작업 방식, 커밋, 검증 게이트, 버전 관리 (WF-xx) |
+
+## 4. 명령어
+
+```bash
+./gradlew detekt              # 정적 분석 (compose-rules 포함)
+./gradlew lintDebug           # Android Lint
+./gradlew testDebugUnitTest   # 단위 테스트
+scripts/agent/quality-gate.sh --manual   # 위 전체를 에이전트 게이트와 같은 방식으로 실행
+```
+
+Android CLI가 설치되어 있고 Android Studio에 프로젝트가 열려 있다면:
+
+```bash
+android studio analyze-file <path>          # 편집한 파일을 IDE 인스펙션으로 검사
+android studio render-compose-preview ...   # UI 변경 시 프리뷰를 렌더링해 확인
+```
+
+## 5. 작업 원칙 (요약 — 상세는 workflow.md)
+
+1. 작업은 작게 쪼개고, 한 커밋에는 하나의 관심사만 담는다.
+2. 검증 게이트를 통과시키기 위해 **검사를 약화하지 않는다** (설정 완화, `@Suppress`, baseline 추가, 테스트 삭제 금지 — 사람의 명시적 승인 필요).
+3. "미정" 항목은 구현으로 결정하지 말고 사람에게 묻는다.
+4. 같은 실수가 두 번 나오면 규칙과 검증 수단을 추가한다.
