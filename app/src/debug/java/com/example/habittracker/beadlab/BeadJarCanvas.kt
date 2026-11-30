@@ -148,7 +148,7 @@ private fun DrawScope.drawBeads(simulation: BeadSimulation, projection: Projecti
         val radius = world.beadRadius * projection.scale * projection.depthScale(z)
         val center = Offset(projection.screenX(x, z), projection.screenY(y, z))
         val shade = 1f - DEPTH_SHADE * (1f - (z / maxDepth + 1f) * HALF)
-        val base = if (isDark(i)) DarkBead else LightBead
+        val base = if (isDarkBead(i)) DarkBead else LightBead
         val shaded = base.copy(red = base.red * shade, green = base.green * shade, blue = base.blue * shade)
         drawCircle(shaded, radius, center)
         drawCircle(
@@ -183,5 +183,5 @@ private fun DrawScope.drawGlassFront(glass: Path, projection: Projection) {
     )
 }
 
-/** 구슬마다 고정된 색 (인덱스 해시로 약 72%는 검정, 나머지는 흰색). 영상 속 구슬 비율. */
-private fun isDark(index: Int): Boolean = ((index * HASH_MULTIPLIER) ushr 1) % PERCENT < DARK_BEAD_RATIO
+/** 구슬마다 고정된 색 (인덱스 해시로 약 72%는 검정, 나머지는 흰색). 영상 속 구슬 비율. 2D·3D 렌더러가 공유한다. */
+internal fun isDarkBead(index: Int): Boolean = ((index * HASH_MULTIPLIER) ushr 1) % PERCENT < DARK_BEAD_RATIO

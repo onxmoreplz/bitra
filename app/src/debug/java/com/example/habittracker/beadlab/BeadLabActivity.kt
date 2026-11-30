@@ -7,6 +7,7 @@ import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,10 +17,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import com.example.habittracker.core.designsystem.theme.HabitTrackerTheme
@@ -31,6 +39,7 @@ private const val HAPTIC_MIN_INTERVAL_MS = 35L
 private const val BATCH_DROP = 10
 private const val MILLIS_DECIMALS = 100f
 private val ScreenPadding = 16.dp
+private val Sky = Color(0xFF6C7394)
 private val ButtonSpacing = 8.dp
 
 /**
@@ -54,22 +63,31 @@ private fun BeadLabScreen(modifier: Modifier = Modifier) {
     val view = LocalView.current
     val haptics = remember(view) { ImpactHaptics(view) }
     val simulation = rememberBeadSimulation(onImpact = haptics::onImpact)
+    var use3d by rememberSaveable { mutableStateOf(true) }
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            BeadJarCanvas(
-                simulation = simulation,
+            val sceneModifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+            if (use3d) {
+                BeadJar3d(simulation = simulation, modifier = sceneModifier.background(Sky))
+            } else {
+                BeadJarCanvas(simulation = simulation, modifier = sceneModifier)
+            }
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
-            )
-            Text(
-                text = statusText(simulation),
-                modifier = Modifier.padding(horizontal = ScreenPadding, vertical = ButtonSpacing),
-            )
+                    .padding(horizontal = ScreenPadding, vertical = ButtonSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(text = statusText(simulation), modifier = Modifier.weight(1f))
+                Text(text = "3D", modifier = Modifier.padding(end = ButtonSpacing))
+                Switch(checked = use3d, onCheckedChange = { use3d = it })
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
