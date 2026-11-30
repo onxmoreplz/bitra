@@ -1,0 +1,118 @@
+package com.example.habittracker.core.physics
+
+import kotlin.math.sqrt
+
+/**
+ * 병 하나 안의 구슬 시뮬레이션.
+ *
+ * - 위치 기반 Verlet 적분: 속도를 따로 저장하지 않고 (현재 위치 - 이전 위치)로 얻는다.
+ *   충돌 해소가 위치를 직접 옮기기만 하면 되어 구현이 단순하고, 구슬이 쌓인 무더기에서 안정적이다.
+ * - [step]은 고정 시간만큼 진행하고, 내부에서 실제 시계를 읽지 않는다. 같은 입력이면 같은 결과 (PHY-02).
+ * - 무더기가 멈추면 잠들어 계산을 멈추고, 구슬을 넣거나 빼면 깨어난다 ([SleepDetector]).
+ *
+ * 역할 분담: 상태 [BeadState], 충돌 해소 [ContactSolver], 정지 판단 [SleepDetector].
+ * 이 클래스는 적분과 순서 조율만 한다.
+ */
+class BeadWorld(
+    val jar: JarShape,
+    val beadRadius: Float,
+    val capacity: Int,
+    private val config: PhysicsConfig = PhysicsConfig(),
+) {
+    init {
+        require(beadRadius > 0f) { "beadRadius must be positive: $beadRadius" }
+        require(capacity > 0) { "capacity must be positive: $capacity" }
+    }
+
+    private val state = BeadState(capacity)
+    private val contacts = ContactSolver(state, jar, beadRadius, config)
+    private val sleep = SleepDetector(state, config)
+
+    val beadCount: Int get() = state.count
+
+    /**
+     * 구슬 하나를 [position]에 [velocity]로 추가하고 인덱스를 돌려준다.
+     * 저장된 구슬을 복원할 때는 정지 위치와 기본값 속도(0)로 호출한다 (ARCH-05).
+     */
+    fun addBead(position: Vec3, velocity: Vec3 = Vec3.ZERO): Int = with(state) {
+        check(count < capacity) { "jar is full: capacity=$capacity" }
+        val i = count++
+        val h = config.subStep
+        x[i] = position.x
+        y[i] = position.y
+        z[i] = position.z
+        prevX[i] = position.x - velocity.x * h
+        prevY[i] = position.y - velocity.y * h
+        prevZ[i] = position.z - velocity.z * h
+        sleep.wake()
+        i
+    }
+
+    /** 가장 최근에 추가한 구슬을 제거한다 (되돌리기). */
+    fun removeLastBead() {
+        check(state.count > 0) { "jar is empty" }
+        state.count--
+        sleep.wake()
+    }
+
+    /** [PhysicsConfig.timeStep] 만큼 시뮬레이션을 진행한다. 잠든 상태면 아무것도 하지 않는다. */
+    fun step() {
+        if (sleep.asleep) return
+        repeat(config.substeps) {
+            integrate()
+            repeat(config.solverIterations) { contacts.solve() }
+        }
+        if (sleep.afterStep()) state.freezeVelocities()
+    }
+
+    /** 무더기가 멈춰 시뮬레이션이 잠들었으면 true. 이때의 위치를 저장하면 된다 (ARCH-05). */
+    fun isSettled(): Boolean = sleep.asleep
+
+    fun positionOf(index: Int): Vec3 = with(state) {
+        require(index in 0 until count) { "index out of range: $index" }
+        Vec3(x[index], y[index], z[index])
+    }
+
+    fun positions(): List<Vec3> = List(state.count) { positionOf(it) }
+
+    /** 구슬 [index]의 현재 속력 (m/s). */
+    fun speedOf(index: Int): Float = with(state) {
+        require(index in 0 until count) { "index out of range: $index" }
+        val vx = x[index] - prevX[index]
+        val vy = y[index] - prevY[index]
+        val vz = z[index] - prevZ[index]
+        sqrt(vx * vx + vy * vy + vz * vz) / config.subStep
+    }
+
+    private fun integrate() = with(state) {
+        val keep = 1f - config.damping
+        val h = config.subStep
+        val gravityStep = config.gravity * h * h
+        for (i in 0 until count) {
+            val vx = (x[i] - prevX[i]) * keep
+            val vy = (y[i] - prevY[i]) * keep
+            val vz = (z[i] - prevZ[i]) * keep
+            prevX[i] = x[i]
+            prevY[i] = y[i]
+            prevZ[i] = z[i]
+            x[i] += vx
+            y[i] += vy - gravityStep
+            z[i] += vz
+        }
+    }
+
+    companion object {
+        /** 제품 기본 병: 높이 8.5cm 배럴형 텀블러, 반지름 6.5mm 구슬 100알 (100알이면 약 85~90% 높이까지 찬다). */
+        const val TUMBLER_HEIGHT = 0.085f
+        const val TUMBLER_BASE_RADIUS = 0.032f
+        const val TUMBLER_BEAD_RADIUS = 0.0065f
+        const val TUMBLER_CAPACITY = 100
+
+        fun tumbler(config: PhysicsConfig = PhysicsConfig()): BeadWorld = BeadWorld(
+            jar = JarShape.barrel(height = TUMBLER_HEIGHT, baseRadius = TUMBLER_BASE_RADIUS),
+            beadRadius = TUMBLER_BEAD_RADIUS,
+            capacity = TUMBLER_CAPACITY,
+            config = config,
+        )
+    }
+}
