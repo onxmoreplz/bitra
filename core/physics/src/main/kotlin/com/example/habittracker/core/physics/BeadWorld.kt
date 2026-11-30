@@ -10,6 +10,8 @@ import kotlin.math.sqrt
  * - [step]은 고정 시간만큼 진행하고, 내부에서 실제 시계를 읽지 않는다. 같은 입력이면 같은 결과 (PHY-02).
  * - 무더기가 멈추면 잠들어 계산을 멈추고, 구슬을 넣거나 빼면 깨어난다 ([SleepDetector]).
  *
+ * - 임계값을 넘는 충돌은 [ImpactEvent]로 쌓아 두고 [drainImpacts]로 꺼낸다 (PHY-03).
+ *
  * 역할 분담: 상태 [BeadState], 충돌 해소 [ContactSolver], 정지 판단 [SleepDetector].
  * 이 클래스는 적분과 순서 조율만 한다.
  */
@@ -60,10 +62,16 @@ class BeadWorld(
         if (sleep.asleep) return
         repeat(config.substeps) {
             integrate()
-            repeat(config.solverIterations) { contacts.solve() }
+            repeat(config.solverIterations) { iteration -> contacts.solve(recordImpacts = iteration == 0) }
         }
         if (sleep.afterStep()) state.freezeVelocities()
     }
+
+    /**
+     * 마지막 호출 이후 일어난 충돌을 꺼낸다 (PHY-03). 렌더 루프에서 매 프레임 호출해 햅틱·사운드에 쓴다.
+     * 충돌이 없으면 빈 리스트를 돌려주며 할당하지 않는다.
+     */
+    fun drainImpacts(): List<ImpactEvent> = contacts.drainImpacts()
 
     /** 무더기가 멈춰 시뮬레이션이 잠들었으면 true. 이때의 위치를 저장하면 된다 (ARCH-05). */
     fun isSettled(): Boolean = sleep.asleep

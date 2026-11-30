@@ -15,12 +15,32 @@ internal class ContactSolver(
     private val config: PhysicsConfig,
 ) {
 
-    fun solve() {
+    private val impacts = ArrayList<ImpactEvent>()
+    private var recording = false
+
+    /**
+     * 충돌을 한 번 해소한다. 서브스텝마다 여러 번 반복 호출되므로,
+     * 같은 충돌을 중복 기록하지 않도록 [recordImpacts]는 첫 반복에서만 true로 준다.
+     */
+    fun solve(recordImpacts: Boolean) {
+        this.recording = recordImpacts
         solveBeadPairs()
         for (i in 0 until state.count) {
             solveFloor(i)
             solveWall(i)
         }
+    }
+
+    /** 지금까지 기록된 충돌을 꺼내고 비운다. */
+    fun drainImpacts(): List<ImpactEvent> {
+        if (impacts.isEmpty()) return emptyList()
+        val drained = impacts.toList()
+        impacts.clear()
+        return drained
+    }
+
+    private fun record(beadIndex: Int, approachSpeed: Float, surface: ImpactEvent.Surface) {
+        if (recording && approachSpeed > config.impactSpeed) impacts += ImpactEvent(beadIndex, approachSpeed, surface)
     }
 
     /** 겹친 구슬 쌍을 중심선 방향으로 절반씩 밀어낸다. */
@@ -38,6 +58,12 @@ internal class ContactSolver(
         val distanceSq = dx * dx + dy * dy + dz * dz
         if (distanceSq >= minDistance * minDistance || distanceSq < EPSILON) return@with
         val distance = sqrt(distanceSq)
+        val approach = (
+            (x[i] - prevX[i] - x[j] + prevX[j]) * dx +
+                (y[i] - prevY[i] - y[j] + prevY[j]) * dy +
+                (z[i] - prevZ[i] - z[j] + prevZ[j]) * dz
+            ) / distance
+        record(i, approach / config.subStep, ImpactEvent.Surface.BEAD)
         val push = (minDistance - distance) * HALF / distance
         x[i] -= dx * push
         y[i] -= dy * push
@@ -54,6 +80,7 @@ internal class ContactSolver(
         val vy = y[i] - prevY[i]
         val vz = z[i] - prevZ[i]
         y[i] = beadRadius
+        record(i, -vy / config.subStep, ImpactEvent.Surface.FLOOR)
         val bounceVy = if (vy < 0f) -vy * config.restitution else vy
         val slide = 1f - config.friction
         prevX[i] = x[i] - vx * slide
@@ -75,6 +102,7 @@ internal class ContactSolver(
         x[i] = nx * limit
         z[i] = nz * limit
         val normalSpeed = vx * nx + vz * nz
+        record(i, normalSpeed / config.subStep, ImpactEvent.Surface.WALL)
         if (normalSpeed > 0f) {
             val bounce = (1f + config.restitution) * normalSpeed
             val slide = 1f - config.friction
