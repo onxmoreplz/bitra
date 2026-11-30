@@ -20,6 +20,9 @@ dependencyResolutionManagement {
     }
 }
 
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
 rootProject.name = "HabitTracker"
 include(":app")
+include(":core:designsystem")
 include(":core:physics")

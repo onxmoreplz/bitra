@@ -1,4 +1,4 @@
-package com.example.habittracker.ui.theme
+package com.example.habittracker.core.designsystem.theme
 
 import android.app.Activity
 import android.os.Build
