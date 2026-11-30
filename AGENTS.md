@@ -16,11 +16,22 @@
 |---|---|
 | UI | Jetpack Compose (Material 3) |
 | 아키텍처 | MVI (화면별 State / Intent / SideEffect) |
-| DI | Hilt |
-| 구조 | 멀티모듈 (`app`, `core:*`, `feature:*`, `build-logic`) — 아직 분리 전 |
+| DI | Hilt 2.57.x (KSP) — 버전 제약은 WF-03 |
+| 구조 | 멀티모듈 + `build-logic` convention plugin (아래 모듈 맵) |
 | 물리 | 순수 Kotlin 3D 시뮬레이션 (`core:physics`), 렌더러와 분리 |
 | 렌더링 | v1: 3D 물리 + 프리렌더 스프라이트 2.5D Canvas / v2: Filament(SceneView) 3D 렌더러 추가 |
 | 정적 분석 | detekt 1.23.8 + compose-rules 0.4.23, Android Lint |
+
+### 모듈 맵
+
+| 모듈 | 종류 (convention plugin) | 역할 |
+|---|---|---|
+| `app` | `habittracker.android.application(.compose)`, `habittracker.hilt` | 진입점, 화면 조립, DI 루트 |
+| `core:designsystem` | `habittracker.android.library(.compose)` | 테마, 공용 UI 컴포넌트 |
+| `core:physics` | `habittracker.jvm.library` | 순수 Kotlin 3D 물리 (ARCH-02) |
+| `build-logic` | included build | convention plugin, 모듈 의존 규칙 검사 (ARCH-01) |
+
+새 모듈은 반드시 convention plugin으로 만든다. 모듈 `build.gradle.kts` 에 SDK 버전·JVM 타깃을 직접 적지 않는다.
 
 ### 미정 (결정 전까지 임의로 구현하지 말 것)
 
@@ -43,7 +54,8 @@
 ```bash
 ./gradlew detekt              # 정적 분석 (compose-rules 포함)
 ./gradlew lintDebug           # Android Lint
-./gradlew testDebugUnitTest   # 단위 테스트
+./gradlew testDebugUnitTest   # 단위 테스트 (JVM 모듈 포함)
+./gradlew :build-logic:convention:test   # 빌드 규칙(ARCH-01) 테스트
 scripts/agent/quality-gate.sh --manual   # 위 전체를 에이전트 게이트와 같은 방식으로 실행
 ```
 
