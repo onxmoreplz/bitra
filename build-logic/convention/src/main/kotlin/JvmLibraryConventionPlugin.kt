@@ -1,4 +1,5 @@
 import com.example.habittracker.buildlogic.configureKotlinJvm
+import com.example.habittracker.buildlogic.enforceModuleDependencyRules
 import com.example.habittracker.buildlogic.library
 import com.example.habittracker.buildlogic.libs
 import org.gradle.api.Plugin
@@ -14,6 +15,7 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
         with(target) {
             pluginManager.apply("org.jetbrains.kotlin.jvm")
             configureKotlinJvm()
+            enforceModuleDependencyRules()
 
             dependencies {
                 add("testImplementation", libs.library("junit"))

@@ -1,5 +1,6 @@
 import com.android.build.api.dsl.LibraryExtension
 import com.example.habittracker.buildlogic.configureKotlinAndroid
+import com.example.habittracker.buildlogic.enforceModuleDependencyRules
 import com.example.habittracker.buildlogic.library
 import com.example.habittracker.buildlogic.libs
 import org.gradle.api.Plugin
@@ -12,6 +13,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
         with(target) {
             pluginManager.apply("com.android.library")
             pluginManager.apply("org.jetbrains.kotlin.android")
+            enforceModuleDependencyRules()
 
             extensions.configure<LibraryExtension> {
                 configureKotlinAndroid(this)

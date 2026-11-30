@@ -3,7 +3,7 @@
 ### ARCH-01 모듈 의존 방향은 feature → core 단방향이다
 - Rule: `feature:*` 는 `core:*` 에만 의존한다. `feature:*` 끼리, `core:*` → `feature:*` 의존은 금지. 화면 간 이동은 `app` 의 내비게이션 그래프가 조립한다.
 - Why: 기능끼리 서로를 알면 한 화면 수정이 다른 화면 빌드·동작에 번진다. 의존 방향을 컴파일러가 강제하는 것이 멀티모듈을 쓰는 실질적인 이유다.
-- Verified by: (예정) build-logic convention plugin의 의존성 검사 — 모듈 분리 시 도입
+- Verified by: convention plugin의 `enforceModuleDependencyRules()` — 위반 시 Gradle 설정 단계에서 빌드 실패. 판정 로직은 `ModuleDependencyRulesTest`(build-logic)로 검증
 - Origin: 2026-11-29 설계 논의
 
 ### ARCH-02 `core:physics` 는 Android/Compose에 의존하지 않는 순수 Kotlin 모듈이다
