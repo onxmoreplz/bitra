@@ -34,5 +34,9 @@ gradlePlugin {
             id = "habittracker.android.application.compose"
             implementationClass = "AndroidApplicationComposeConventionPlugin"
         }
+        register("jvmLibrary") {
+            id = "habittracker.jvm.library"
+            implementationClass = "JvmLibraryConventionPlugin"
+        }
     }
 }

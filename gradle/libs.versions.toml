@@ -37,8 +37,10 @@ compose-rules-detekt = { group = "io.nlopez.compose.rules", name = "detekt", ver
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 
 # Convention plugins (build-logic)
 habittracker-android-application = { id = "habittracker.android.application" }
 habittracker-android-application-compose = { id = "habittracker.android.application.compose" }
+habittracker-jvm-library = { id = "habittracker.jvm.library" }
