@@ -44,6 +44,10 @@ gradlePlugin {
             id = "habittracker.android.library.compose"
             implementationClass = "AndroidLibraryComposeConventionPlugin"
         }
+        register("hilt") {
+            id = "habittracker.hilt"
+            implementationClass = "HiltConventionPlugin"
+        }
         register("jvmLibrary") {
             id = "habittracker.jvm.library"
             implementationClass = "JvmLibraryConventionPlugin"
