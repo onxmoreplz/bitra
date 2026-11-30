@@ -30,6 +30,9 @@ private const val SPAWN_HEIGHT_ABOVE_RIM = 0.03f
 private const val SPAWN_SPREAD = 0.4f
 private const val DROP_SPEED = -0.2f
 private const val RANDOM_SEED = 7
+private const val DARK_BEAD_RATIO = 72
+private const val PERCENT = 100
+private const val HASH_MULTIPLIER = -0x61c88647
 
 /**
  * Bead Lab용 시뮬레이션 상태 홀더. [BeadWorld] 를 Compose 프레임 루프에 연결한다.
@@ -157,3 +160,6 @@ internal fun rememberBeadSimulation(onImpact: (ImpactEvent) -> Unit): BeadSimula
     }
     return simulation
 }
+
+/** 구슬마다 고정된 색 (인덱스 해시로 약 72%는 검정, 나머지는 흰색). 영상 속 구슬 비율. */
+internal fun isDarkBead(index: Int): Boolean = ((index * HASH_MULTIPLIER) ushr 1) % PERCENT < DARK_BEAD_RATIO

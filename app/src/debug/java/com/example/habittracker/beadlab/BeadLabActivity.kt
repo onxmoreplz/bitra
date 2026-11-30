@@ -17,14 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -63,21 +58,19 @@ private fun BeadLabScreen(modifier: Modifier = Modifier) {
     val view = LocalView.current
     val haptics = remember(view) { ImpactHaptics(view) }
     val simulation = rememberBeadSimulation(onImpact = haptics::onImpact)
-    var use3d by rememberSaveable { mutableStateOf(true) }
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            val sceneModifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-            if (use3d) {
-                BeadJar3d(simulation = simulation, modifier = sceneModifier.background(Sky))
-            } else {
-                BeadJarCanvas(simulation = simulation, modifier = sceneModifier)
-            }
+            BeadJar3d(
+                simulation = simulation,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .background(Sky),
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -85,8 +78,6 @@ private fun BeadLabScreen(modifier: Modifier = Modifier) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(text = statusText(simulation), modifier = Modifier.weight(1f))
-                Text(text = "3D", modifier = Modifier.padding(end = ButtonSpacing))
-                Switch(checked = use3d, onCheckedChange = { use3d = it })
             }
             Row(
                 modifier = Modifier

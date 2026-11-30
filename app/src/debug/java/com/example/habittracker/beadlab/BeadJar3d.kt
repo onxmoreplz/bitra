@@ -7,8 +7,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.filament.Filament
 
 /**
- * Filament 3D 병 렌더러 (디버그용 3D 스파이크). 2D [BeadJarCanvas] 와 같은 [BeadSimulation] 을 그린다.
- * 물리 엔진·시뮬레이션은 그대로 두고 렌더러만 바꾼 것 (ARCH-03의 렌더러 교체 구조를 미리 검증).
+ * Filament 3D 병 렌더러. [BeadSimulation] 의 구슬을 그린다.
+ * 2D Canvas 렌더러와 비교한 뒤 3D만 남겼다 (2026-11-30). 물리·시뮬레이션은 렌더러 교체와 무관하게 그대로였다 (ARCH-03).
  *
  * Filament 객체는 TextureView와 수명을 같이 한다: factory에서 만들고 onRelease에서 정리한다.
  */
