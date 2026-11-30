@@ -17,11 +17,13 @@
 - Rule: 아래 조합을 유지한다. 하나를 올릴 때는 묶음 전체의 호환성을 확인하고 같은 작업으로 올린다.
   - Kotlin 2.0.21 ↔ detekt 1.23.8 ↔ compose-rules 0.4.23 ↔ KSP 2.0.21-1.0.28
   - AGP 8.13.x ↔ Hilt 2.57.x (Hilt Gradle 플러그인 2.58+는 AGP 9 필요)
+  - Filament 1.74.0 ↔ matc 1.74.0 (재질 .filamat 은 같은 버전 matc로 `scripts/compile-materials.sh` 로 다시 컴파일)
+  - 3D 라이브러리: SceneView 4.x는 Kotlin 2.4/최신 Compose를 요구해 사용 불가 → Filament 직접 사용
 - Why: detekt 1.23.x는 빌드 기준 Kotlin 버전에서 벗어나면 오탐·실패가 늘고, KSP는 Kotlin 버전 접두사가 일치해야 하며,
   Hilt 최신판은 AGP 9를 요구한다. 결과적으로 detekt 안정판을 쓰는 선택이 툴체인 전체를 2024~2025년 버전에 묶는다.
   이 트레이드오프를 풀려면 detekt 2.0(알파) + Kotlin/AGP 9 업그레이드를 한 번에 해야 한다.
 - Verified by: 리뷰 (`gradle/libs.versions.toml` 의 WF-03 주석)
-- Origin: 2026-11-29 도구 버전 확인, 2026-11-30 Hilt 도입 시 AGP 9 요구사항 발견
+- Origin: 2026-11-29 도구 버전 확인, 2026-11-30 Hilt 도입 시 AGP 9 요구사항 발견, 2026-11-30 3D 스파이크에서 SceneView 비호환 확인
 
 ### WF-04 같은 실수가 두 번 나오면 규칙과 검증 수단을 추가한다
 - Rule: 에이전트가 같은 종류의 실수를 반복하면, 해당 `docs/rules/*.md` 에 규칙을 추가하고 가능한 한 기계 검증 수단을 함께 만든다. `Origin` 에 계기를 적는다.
