@@ -22,3 +22,6 @@ local.properties
 
 # Claude Code 개인 설정 (커밋하지 않음)
 .claude/settings.local.json
+
+# 모든 모듈(build-logic, core, feature)의 빌드 산출물
+build/
