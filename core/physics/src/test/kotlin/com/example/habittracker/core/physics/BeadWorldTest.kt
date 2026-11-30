@@ -90,6 +90,24 @@ class BeadWorldTest {
         assertEquals(a.positions(), b.positions())
     }
 
+    @Test
+    fun copyPositionsIntoMatchesPositions() {
+        val world = BeadWorld.tumbler()
+        dropBeads(world, count = 4)
+        val out = FloatArray(world.capacity * BeadWorld.AXES)
+        world.copyPositionsInto(out)
+        world.positions().forEachIndexed { i, p ->
+            assertEquals(p, Vec3(out[i * 3], out[i * 3 + 1], out[i * 3 + 2]))
+        }
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun copyPositionsIntoRejectsTooSmallArray() {
+        val world = BeadWorld.tumbler()
+        dropBeads(world, count = 2)
+        world.copyPositionsInto(FloatArray(5))
+    }
+
     @Test(expected = IllegalStateException::class)
     fun addingBeyondCapacityFails() {
         val world = BeadWorld(JarShape.barrel(0.05f, 0.02f), beadRadius = 0.005f, capacity = 1)

@@ -83,6 +83,19 @@ class BeadWorld(
 
     fun positions(): List<Vec3> = List(state.count) { positionOf(it) }
 
+    /**
+     * 모든 구슬 위치를 [out]에 x, y, z 순서로 이어 붙여 복사한다 (out 길이 >= beadCount * 3).
+     * 렌더 루프에서 매 프레임 [Vec3] 를 구슬 수만큼 만들지 않기 위한 할당 없는 접근자다.
+     */
+    fun copyPositionsInto(out: FloatArray) = with(state) {
+        require(out.size >= count * AXES) { "out too small: ${out.size} < ${count * AXES}" }
+        for (i in 0 until count) {
+            out[i * AXES] = x[i]
+            out[i * AXES + 1] = y[i]
+            out[i * AXES + 2] = z[i]
+        }
+    }
+
     /** 구슬 [index]의 현재 속력 (m/s). */
     fun speedOf(index: Int): Float = with(state) {
         require(index in 0 until count) { "index out of range: $index" }
@@ -110,6 +123,9 @@ class BeadWorld(
     }
 
     companion object {
+        /** [copyPositionsInto] 에서 구슬 하나가 차지하는 칸 수 (x, y, z). */
+        const val AXES = 3
+
         /** 제품 기본 병: 높이 8.5cm 배럴형 텀블러, 반지름 6.5mm 구슬 100알 (100알이면 약 85~90% 높이까지 찬다). */
         const val TUMBLER_HEIGHT = 0.085f
         const val TUMBLER_BASE_RADIUS = 0.032f
