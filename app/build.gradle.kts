@@ -29,6 +29,8 @@ dependencies {
     implementation(projects.core.designsystem)
     // 물리 엔진 확인용 Bead Lab 화면(debug 소스셋)에서만 사용. 실제 화면에 연결되면 implementation으로 옮긴다.
     debugImplementation(projects.core.physics)
+    // Bead Lab 3D 스파이크(debug 전용). Kotlin 메타데이터가 없는 Java/JNI 라이브러리라 Kotlin 2.0.21에서도 쓸 수 있다.
+    debugImplementation(libs.filament.android)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

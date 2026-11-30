@@ -1,0 +1,24 @@
+// 유리병: 투명 블렌딩 + 양면. twoPassesTwoSides로 뒷면을 먼저, 앞면을 나중에 그려 투명 정렬 문제를 줄인다.
+// 굴절(refraction)은 반사 큐브맵(IBL)이 있어야 의미가 있어 이번 스파이크에서는 쓰지 않는다.
+material {
+    name : glass,
+    shadingModel : lit,
+    blending : transparent,
+    transparency : twoPassesTwoSides,
+    doubleSided : true,
+    depthWrite : false,
+    parameters : [
+        { type : float4, name : tint },
+        { type : float, name : roughness }
+    ],
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        material.baseColor = materialParams.tint;
+        material.roughness = materialParams.roughness;
+        material.metallic = 0.0;
+        material.reflectance = 0.7;
+    }
+}

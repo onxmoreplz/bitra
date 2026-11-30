@@ -1,0 +1,19 @@
+// 구슬: 무광에 가까운 유리/도자기 구슬 (영상의 매트한 검정·흰 구슬)
+material {
+    name : bead,
+    shadingModel : lit,
+    parameters : [
+        { type : float3, name : baseColor },
+        { type : float, name : roughness }
+    ],
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        material.baseColor.rgb = materialParams.baseColor;
+        material.roughness = materialParams.roughness;
+        material.metallic = 0.0;
+        material.reflectance = 0.5;
+    }
+}
