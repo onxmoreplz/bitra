@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- debug 빌드에만 합쳐지는 매니페스트: 물리 엔진 확인용 Bead Lab 화면을 별도 런처 아이콘으로 노출한다. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <activity
+            android:name="com.example.habittracker.beadlab.BeadLabActivity"
+            android:exported="true"
+            android:label="@string/bead_lab_label"
+            android:theme="@style/Theme.HabitTracker">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
