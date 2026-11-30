@@ -27,6 +27,8 @@ android {
 
 dependencies {
     implementation(projects.core.designsystem)
+    // 물리 엔진 확인용 Bead Lab 화면(debug 소스셋)에서만 사용. 실제 화면에 연결되면 implementation으로 옮긴다.
+    debugImplementation(projects.core.physics)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
