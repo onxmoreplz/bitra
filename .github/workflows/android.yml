@@ -1,0 +1,55 @@
+# 품질 게이트(로컬 scripts/agent/quality-gate.sh 와 같은 검사) + debug APK 빌드.
+# - 로컬 Stop 훅은 우회될 수 있으므로 CI가 최종 관문이다 (AGENTS.md 4단계 루프의 [4]).
+# - 결과 APK는 Actions 실행 화면의 Artifacts 에서 받아 폰에 설치할 수 있다.
+name: Android CI
+
+on:
+  push:
+    branches: [develop, master, 'feat/**', 'fix/**', 'build/**', 'chore/**', 'refactor/**', 'docs/**', 'ci/**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Quality gate (detekt, lint, unit tests, build-logic tests)
+        run: ./gradlew detekt lintDebug testDebugUnitTest :build-logic:convention:test --continue
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: habittracker-debug-${{ github.sha }}
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-${{ github.sha }}
+          path: |
+            build/reports/detekt/
+            app/build/reports/lint-results-debug.html
+            **/build/reports/tests/
+          retention-days: 7
