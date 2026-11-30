@@ -41,6 +41,9 @@
 | `core:physics` | `habittracker.jvm.library` | 순수 Kotlin 3D 물리 (ARCH-02) |
 | `build-logic` | included build | convention plugin, 모듈 의존 규칙 검사 (ARCH-01) |
 
+`app/src/debug/.../beadlab/` 의 **Bead Lab**은 debug 빌드에만 포함되는 물리 엔진 확인 화면이다 (별도 런처 아이콘).
+물리 파라미터(`PhysicsConfig`)를 바꿀 때는 실기기 Bead Lab에서 낙하 느낌과 "물리 ms/프레임" 수치를 확인한다.
+
 새 모듈은 반드시 convention plugin으로 만든다. 모듈 `build.gradle.kts` 에 SDK 버전·JVM 타깃을 직접 적지 않는다.
 
 ### 미정 (결정 전까지 임의로 구현하지 말 것)
