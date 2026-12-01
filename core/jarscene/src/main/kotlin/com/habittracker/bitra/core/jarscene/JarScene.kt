@@ -2,6 +2,7 @@ package com.habittracker.bitra.core.jarscene
 
 import android.view.TextureView
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -32,10 +33,15 @@ fun JarScene(
     key(state.beadStyle) {
         val view = LocalView.current
         val haptics = remember(view) { ImpactHaptics(view) }
+        val sounds = remember(view) { ImpactSounds(view.context.assets) }
+        DisposableEffect(sounds) { onDispose { sounds.release() } }
         val simulation = rememberJarSimulation(
             initialBeadCount = state.beadCount,
             initialPositions = { state.restingPositions.map { it?.let { p -> Vec3(p.x, p.y, p.z) } } },
-            onImpact = haptics::onImpact,
+            onImpact = { impact ->
+                haptics.onImpact(impact)
+                sounds.onImpact(impact)
+            },
             onSettle = { positions -> onPileSettle(positions.map { BeadPosition(it.x, it.y, it.z) }) },
         )
         LaunchedEffect(simulation, state.beadCount) {
