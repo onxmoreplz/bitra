@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habit_create_title">새 유리병</string>
+    <string name="habit_create_back">‹</string>
+    <string name="habit_create_back_description">뒤로</string>
+    <string name="habit_create_bead_color">구슬 색</string>
+    <string name="habit_create_bead_white">화이트</string>
+    <string name="habit_create_bead_black">블랙</string>
+    <string name="habit_create_bead_alternating">투톤</string>
+    <string name="habit_create_name_label">습관 이름</string>
+    <string name="habit_create_name_placeholder">예: 아침 스트레칭</string>
+    <string name="habit_create_subtitle_label">한 줄 다짐 (선택)</string>
+    <string name="habit_create_subtitle_placeholder">예: 굳은 몸을 깨우는 10분</string>
+    <string name="habit_create_start_date">시작한 날</string>
+    <string name="habit_create_submit">유리병 만들기</string>
+    <string name="habit_create_sign_in_required">두 번째 유리병부터는 로그인이 필요해요. 로그인은 곧 열려요.</string>
+    <string name="habit_create_upgrade_required">더 만들려면 Pro가 필요해요.</string>
+</resources>

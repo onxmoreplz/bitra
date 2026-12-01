@@ -1,0 +1,58 @@
+package com.example.habittracker.feature.habitcreate
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.habittracker.core.data.repository.CreateHabitResult
+import com.example.habittracker.core.data.repository.HabitDraft
+import com.example.habittracker.core.data.repository.HabitRepository
+import com.example.habittracker.core.data.time.TimeSource
+import com.example.habittracker.core.domain.HabitCreation
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class HabitCreateViewModel @Inject constructor(
+    private val habitRepository: HabitRepository,
+    timeSource: TimeSource,
+) : ViewModel() {
+
+    private val mutableState = MutableStateFlow(HabitCreateReducer.startedOn(HabitCreateState(), timeSource.today()))
+    val state: StateFlow<HabitCreateState> = mutableState.asStateFlow()
+
+    private val sideEffects = Channel<HabitCreateSideEffect>(Channel.BUFFERED)
+    val sideEffect: Flow<HabitCreateSideEffect> = sideEffects.receiveAsFlow()
+
+    fun onIntent(intent: HabitCreateIntent) {
+        val before = mutableState.value
+        mutableState.update { HabitCreateReducer.reduce(it, intent) }
+        if (intent == HabitCreateIntent.Submit && !before.isSaving && mutableState.value.isSaving) {
+            save(mutableState.value)
+        }
+    }
+
+    private fun save(state: HabitCreateState) = viewModelScope.launch {
+        val draft = HabitDraft(
+            title = state.title,
+            subtitle = state.subtitle,
+            startDate = requireNotNull(state.startDate),
+            beadStyle = state.beadStyle,
+        )
+        val effect = when (val result = habitRepository.createHabit(draft)) {
+            is CreateHabitResult.Created -> HabitCreateSideEffect.NavigateToDetail(result.habit.id)
+            is CreateHabitResult.Blocked -> when (result.reason) {
+                HabitCreation.NeedsUpgrade -> HabitCreateSideEffect.ShowUpgradeRequired
+                else -> HabitCreateSideEffect.ShowSignInRequired
+            }
+        }
+        mutableState.update(HabitCreateReducer::saveFinished)
+        sideEffects.send(effect)
+    }
+}
