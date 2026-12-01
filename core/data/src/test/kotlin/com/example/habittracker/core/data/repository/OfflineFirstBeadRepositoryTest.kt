@@ -36,6 +36,14 @@ class OfflineFirstBeadRepositoryTest {
     }
 
     @Test
+    fun countsArePerHabitAndSkipUndoneDrops() = runBlocking {
+        repeat(3) { repository.drop("a") }
+        repository.drop("b")
+        repository.undoLast("a")
+        assertEquals(mapOf("a" to 2, "b" to 1), repository.observeActiveCounts().first())
+    }
+
+    @Test
     fun undoWithNoDropsReturnsNull() = runBlocking {
         assertNull(repository.undoLast("h"))
     }

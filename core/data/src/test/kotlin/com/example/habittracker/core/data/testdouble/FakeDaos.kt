@@ -3,6 +3,7 @@ package com.example.habittracker.core.data.testdouble
 import com.example.habittracker.core.database.dao.BeadDropDao
 import com.example.habittracker.core.database.dao.HabitDao
 import com.example.habittracker.core.database.model.BeadDropEntity
+import com.example.habittracker.core.database.model.HabitBeadCount
 import com.example.habittracker.core.database.model.HabitEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +36,14 @@ class FakeBeadDropDao : BeadDropDao {
         all.values
             .filter { it.habitId == habitId && it.deletedAt == null }
             .sortedWith(compareBy<BeadDropEntity> { it.droppedAt }.thenBy { it.id })
+    }
+
+    override fun observeActiveCounts(): Flow<List<HabitBeadCount>> = rows.map { all ->
+        all.values
+            .filter { it.deletedAt == null }
+            .groupingBy { it.habitId }
+            .eachCount()
+            .map { (habitId, count) -> HabitBeadCount(habitId, count) }
     }
 
     override suspend fun latestActive(habitId: String): BeadDropEntity? = rows.value.values

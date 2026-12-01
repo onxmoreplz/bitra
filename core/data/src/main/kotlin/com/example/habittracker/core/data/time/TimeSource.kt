@@ -3,6 +3,7 @@ package com.example.habittracker.core.data.time
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 import javax.inject.Inject
@@ -17,6 +18,9 @@ class TimeSource @Inject constructor(private val clock: Clock) {
     fun now(): Instant = Instant.now(clock).truncatedTo(ChronoUnit.MILLIS)
 
     fun today(): LocalDate = LocalDate.now(clock)
+
+    /** "오늘 담은 수"처럼 날짜 경계를 정할 때 쓰는 시간대. */
+    fun zone(): ZoneId = clock.zone
 }
 
 fun interface IdGenerator {

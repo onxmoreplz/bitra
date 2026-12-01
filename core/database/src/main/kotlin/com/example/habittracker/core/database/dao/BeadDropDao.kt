@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
 import com.example.habittracker.core.database.model.BeadDropEntity
+import com.example.habittracker.core.database.model.HabitBeadCount
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -11,6 +12,10 @@ interface BeadDropDao {
 
     @Query("SELECT * FROM bead_drops WHERE habit_id = :habitId AND deleted_at IS NULL ORDER BY dropped_at, id")
     fun observeActive(habitId: String): Flow<List<BeadDropEntity>>
+
+    /** 습관별 담긴 구슬 수. 구슬이 없는 습관은 결과에 없다. */
+    @Query("SELECT habit_id, COUNT(*) AS bead_count FROM bead_drops WHERE deleted_at IS NULL GROUP BY habit_id")
+    fun observeActiveCounts(): Flow<List<HabitBeadCount>>
 
     /** 되돌리기 대상: 마지막으로 담은 활성 구슬. */
     @Query(

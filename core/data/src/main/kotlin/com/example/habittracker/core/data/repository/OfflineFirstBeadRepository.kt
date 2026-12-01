@@ -20,6 +20,9 @@ internal class OfflineFirstBeadRepository @Inject constructor(
     override fun observeDrops(habitId: String): Flow<List<BeadDrop>> =
         beadDropDao.observeActive(habitId).map { drops -> drops.map { it.asModel() } }
 
+    override fun observeActiveCounts(): Flow<Map<String, Int>> =
+        beadDropDao.observeActiveCounts().map { counts -> counts.associate { it.habitId to it.beadCount } }
+
     override suspend fun drop(habitId: String): BeadDrop {
         val drop = BeadActions.drop(habitId = habitId, id = idGenerator.newId(), now = timeSource.now())
         beadDropDao.upsert(drop.asEntity())
