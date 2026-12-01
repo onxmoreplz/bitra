@@ -46,6 +46,8 @@ class FakeBeadDropDao : BeadDropDao {
             .map { (habitId, count) -> HabitBeadCount(habitId, count) }
     }
 
+    override suspend fun getByIds(ids: List<String>): List<BeadDropEntity> = ids.mapNotNull { rows.value[it] }
+
     override suspend fun latestActive(habitId: String): BeadDropEntity? = rows.value.values
         .filter { it.habitId == habitId && it.deletedAt == null }
         .maxWithOrNull(compareBy<BeadDropEntity> { it.droppedAt }.thenBy { it.id })

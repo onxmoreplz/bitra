@@ -7,6 +7,7 @@ import com.example.habittracker.core.database.model.asEntity
 import com.example.habittracker.core.database.model.asModel
 import com.example.habittracker.core.domain.BeadActions
 import com.example.habittracker.core.model.BeadDrop
+import com.example.habittracker.core.model.BeadPosition
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -27,6 +28,16 @@ internal class OfflineFirstBeadRepository @Inject constructor(
         val drop = BeadActions.drop(habitId = habitId, id = idGenerator.newId(), now = timeSource.now())
         beadDropDao.upsert(drop.asEntity())
         return drop
+    }
+
+    override suspend fun saveRestingPositions(positions: Map<String, BeadPosition>) {
+        if (positions.isEmpty()) return
+        val now = timeSource.now()
+        val updates = beadDropDao.getByIds(positions.keys.toList())
+            .map { it.asModel() }
+            .filter { it.restingPosition == null }
+            .mapNotNull { drop -> positions[drop.id]?.let { drop.settledAt(it, now).asEntity() } }
+        if (updates.isNotEmpty()) beadDropDao.upsertAll(updates)
     }
 
     override suspend fun undoLast(habitId: String): BeadDrop? {

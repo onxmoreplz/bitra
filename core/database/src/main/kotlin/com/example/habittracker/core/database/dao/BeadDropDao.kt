@@ -24,6 +24,9 @@ interface BeadDropDao {
     )
     suspend fun latestActive(habitId: String): BeadDropEntity?
 
+    @Query("SELECT * FROM bead_drops WHERE id IN (:ids)")
+    suspend fun getByIds(ids: List<String>): List<BeadDropEntity>
+
     /** 동기화용: 삭제된 기록까지 전부. */
     @Query("SELECT * FROM bead_drops")
     suspend fun getAll(): List<BeadDropEntity>

@@ -3,6 +3,7 @@ package com.example.habittracker.core.data.repository
 import com.example.habittracker.core.data.testdouble.FakeBeadDropDao
 import com.example.habittracker.core.data.testdouble.SequentialIds
 import com.example.habittracker.core.data.testdouble.timeSourceAt
+import com.example.habittracker.core.model.BeadPosition
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -41,6 +42,15 @@ class OfflineFirstBeadRepositoryTest {
         repository.drop("b")
         repository.undoLast("a")
         assertEquals(mapOf("a" to 2, "b" to 1), repository.observeActiveCounts().first())
+    }
+
+    @Test
+    fun restingPositionIsSavedOnlyOnce() = runBlocking {
+        repository.drop("h")
+        val first = BeadPosition(0.01f, 0.006f, 0f)
+        repository.saveRestingPositions(mapOf("bead0" to first))
+        repository.saveRestingPositions(mapOf("bead0" to BeadPosition(0.02f, 0.006f, 0f)))
+        assertEquals(first, repository.observeDrops("h").first().single().restingPosition)
     }
 
     @Test

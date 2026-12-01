@@ -1,6 +1,7 @@
 package com.example.habittracker.core.data.repository
 
 import com.example.habittracker.core.model.BeadDrop
+import com.example.habittracker.core.model.BeadPosition
 import kotlinx.coroutines.flow.Flow
 
 interface BeadRepository {
@@ -11,6 +12,14 @@ interface BeadRepository {
     fun observeActiveCounts(): Flow<Map<String, Int>>
 
     suspend fun drop(habitId: String): BeadDrop
+
+    /**
+     * 구슬이 멈춘 위치를 저장한다 (ARCH-05). 이미 위치가 있는 구슬은 덮어쓰지 않는다.
+     *
+     * 새 구슬이 떨어지면 아래 구슬도 조금씩 밀리지만, 그때마다 다시 저장하면 한 알에 최대 100행이 바뀌고
+     * 로그인 후에는 그만큼 서버 쓰기가 생긴다. 그래서 처음 멈춘 위치만 남긴다.
+     */
+    suspend fun saveRestingPositions(positions: Map<String, BeadPosition>)
 
     /** 마지막 한 알을 되돌린다. 되돌릴 구슬이 없으면 null. */
     suspend fun undoLast(habitId: String): BeadDrop?

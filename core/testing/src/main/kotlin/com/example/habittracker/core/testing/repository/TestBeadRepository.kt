@@ -2,6 +2,7 @@ package com.example.habittracker.core.testing.repository
 
 import com.example.habittracker.core.data.repository.BeadRepository
 import com.example.habittracker.core.model.BeadDrop
+import com.example.habittracker.core.model.BeadPosition
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -22,6 +23,13 @@ class TestBeadRepository(private var clock: Instant = Instant.parse("2026-12-01T
         val drop = BeadDrop(id = "bead-${drops.value.size}", habitId = habitId, droppedAt = clock)
         drops.value = drops.value + drop
         return drop
+    }
+
+    override suspend fun saveRestingPositions(positions: Map<String, BeadPosition>) {
+        drops.value = drops.value.map { drop ->
+            val position = positions[drop.id]
+            if (position != null && drop.restingPosition == null) drop.settledAt(position, clock) else drop
+        }
     }
 
     override suspend fun undoLast(habitId: String): BeadDrop? {
