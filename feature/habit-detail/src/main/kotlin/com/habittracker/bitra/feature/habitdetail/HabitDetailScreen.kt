@@ -3,6 +3,8 @@ package com.habittracker.bitra.feature.habitdetail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -86,7 +88,9 @@ internal fun HabitDetailScreen(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
             modifier = Modifier
-                .padding(start = 12.dp, top = 48.dp)
+                // 장면은 상태 바 뒤까지 꽉 채우고, 버튼만 상태 바 아래로 내린다
+                .statusBarsPadding()
+                .padding(start = 12.dp, top = 8.dp)
                 .size(44.dp)
                 .semantics { contentDescription = backLabel },
         ) {
@@ -123,7 +127,11 @@ private fun HabitSheet(
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.padding(start = 24.dp, end = 24.dp, top = 32.dp, bottom = 36.dp)) {
+    Column(
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(start = 24.dp, end = 24.dp, top = 32.dp, bottom = 16.dp),
+    ) {
         SheetHeader(state = state)
         SheetActions(
             state = state,

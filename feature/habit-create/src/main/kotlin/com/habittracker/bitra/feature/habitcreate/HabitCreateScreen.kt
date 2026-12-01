@@ -6,6 +6,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -79,7 +84,9 @@ internal fun HabitCreateRoute(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 96.dp),
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(bottom = 80.dp),
         )
     }
 }
@@ -92,7 +99,12 @@ internal fun HabitCreateScreen(
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+        // 엣지투엣지: 상태 바·내비게이션 바·키보드만큼 안쪽으로 들인다 (safeDrawing에 IME 포함)
+        Column(
+            modifier = Modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 24.dp),
+        ) {
             CreateHeader(onBack = onBack)
             BeadStyleSelector(
                 selected = state.beadStyle,
@@ -106,7 +118,7 @@ internal fun HabitCreateScreen(
                 shape = RoundedCornerShape(27.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 36.dp)
+                    .padding(bottom = 16.dp)
                     .height(54.dp),
             ) {
                 Text(text = stringResource(R.string.habit_create_submit), style = MaterialTheme.typography.labelLarge)
@@ -122,7 +134,7 @@ private fun CreateHeader(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.padding(top = 44.dp, bottom = 16.dp),
+        modifier = modifier.padding(top = 8.dp, bottom = 16.dp),
     ) {
         val backLabel = stringResource(R.string.habit_create_back_description)
         IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = backLabel }) {

@@ -4,6 +4,10 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,7 +73,8 @@ internal fun HabitListRoute(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 96.dp),
+                .navigationBarsPadding()
+                .padding(bottom = 80.dp),
         )
     }
 }
@@ -81,11 +86,16 @@ internal fun HabitListScreen(
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+        // 엣지투엣지: 상태 바·내비게이션 바만큼 안쪽으로 들인다
+        Column(
+            modifier = Modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 24.dp),
+        ) {
             Text(
                 text = stringResource(R.string.habit_list_title),
                 style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(top = 64.dp, bottom = 20.dp),
+                modifier = Modifier.padding(top = 24.dp, bottom = 20.dp),
             )
             when {
                 state.isLoading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -116,7 +126,7 @@ internal fun HabitListScreen(
                 shape = RoundedCornerShape(27.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 16.dp, bottom = 36.dp)
+                    .padding(top = 16.dp, bottom = 16.dp)
                     .height(54.dp),
             ) {
                 val label = if (state.habits.isEmpty()) R.string.habit_list_create_first else R.string.habit_list_create
