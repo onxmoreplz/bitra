@@ -58,7 +58,7 @@ private const val GLASS_EDGE_POWER = 2.5f
 private const val LIP_ALPHA = 0.9f
 
 /** 유리 두께 (m). 보이는 유리 면을 물리 충돌 경계(안쪽 면)보다 이만큼 바깥에 그린다. */
-private const val GLASS_THICKNESS = 0.0015f
+private const val GLASS_THICKNESS = 0.001f
 
 /**
  * 카메라: 시안의 3/4 구도. 정면에서 오른쪽으로 약 22°(yaw), 위에서 약 27°(pitch) 내려다본다.
@@ -66,8 +66,8 @@ private const val GLASS_THICKNESS = 0.0015f
  */
 private const val CAMERA_YAW = 0.38
 private const val CAMERA_PITCH = 0.48
-private const val CAMERA_DISTANCE = 0.60
-private val TARGET = doubleArrayOf(0.027, 0.10, 0.0)
+private const val CAMERA_DISTANCE = 0.64
+private val TARGET = doubleArrayOf(0.024, 0.115, 0.0)
 
 /**
  * 구슬 병 장면: 조명, 유리병, 방(책상·창이 난 벽, [RoomRig]), 트레이, 구슬 [BeadWorld.capacity]개. 구슬 색은 [beadStyle]을 따른다.
