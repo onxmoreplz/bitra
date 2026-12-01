@@ -10,5 +10,4 @@
     <string name="habit_detail_jar_full">한 병이 다 찼어요</string>
     <string name="habit_detail_drop">한 알 담기</string>
     <string name="habit_detail_new_jar">새 병 시작하기</string>
-    <string name="habit_detail_scene_placeholder">3D 유리병 자리 · 구슬 %1$d알</string>
 </resources>

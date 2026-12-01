@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.habittracker.core.designsystem.theme.HabitTrackerTheme
+import com.example.habittracker.core.jarscene.JarScene
+import com.example.habittracker.core.jarscene.JarSceneState
 import com.example.habittracker.core.model.JarProgress
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -63,12 +65,15 @@ internal fun HabitDetailScreen(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
-        JarScenePlaceholder(
-            beadsInJar = state.beadsInJar,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(SCENE_HEIGHT),
-        )
+        // 처음 그릴 때의 구슬 수로 미리 쌓으므로, 데이터가 오기 전에는 장면을 만들지 않는다
+        if (!state.isLoading && !state.isMissing) {
+            JarScene(
+                state = JarSceneState(beadCount = state.beadsInJar, beadStyle = state.beadStyle),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(SCENE_HEIGHT),
+            )
+        }
         val backLabel = stringResource(R.string.habit_detail_back_description)
         Surface(
             onClick = onBack,
@@ -200,25 +205,6 @@ private fun SheetActions(
             val label = if (state.isJarFullPending) R.string.habit_detail_new_jar else R.string.habit_detail_drop
             Text(text = stringResource(label), style = MaterialTheme.typography.labelLarge)
         }
-    }
-}
-
-/** Filament 3D 장면이 들어갈 자리. 렌더러를 정식 모듈로 옮기면 `JarSceneState` 를 받는 장면으로 바뀐다 (ARCH-03). */
-@Composable
-private fun JarScenePlaceholder(
-    beadsInJar: Int,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier,
-    ) {
-        Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxSize()) {}
-        Text(
-            text = stringResource(R.string.habit_detail_scene_placeholder, beadsInJar),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
