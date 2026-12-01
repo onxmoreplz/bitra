@@ -47,6 +47,10 @@ class HabitDetailViewModel @Inject constructor(
                 viewModelScope.launch { beadRepository.drop(habitId) }
             }
             HabitDetailIntent.UndoLastBead -> viewModelScope.launch { beadRepository.undoLast(habitId) }
+            is HabitDetailIntent.PileSettled -> {
+                val toSave = HabitDetailReducer.positionsToSave(before, intent.positions)
+                if (toSave.isNotEmpty()) viewModelScope.launch { beadRepository.saveRestingPositions(toSave) }
+            }
             HabitDetailIntent.StartNewJar, HabitDetailIntent.DismissUndo -> Unit
         }
     }

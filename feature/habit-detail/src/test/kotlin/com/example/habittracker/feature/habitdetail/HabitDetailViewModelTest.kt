@@ -3,6 +3,7 @@ package com.example.habittracker.feature.habitdetail
 import androidx.lifecycle.SavedStateHandle
 import com.example.habittracker.core.data.repository.HabitDraft
 import com.example.habittracker.core.data.time.TimeSource
+import com.example.habittracker.core.model.BeadPosition
 import com.example.habittracker.core.model.BeadStyle
 import com.example.habittracker.core.testing.MainDispatcherRule
 import com.example.habittracker.core.testing.repository.TestBeadRepository
@@ -66,5 +67,13 @@ class HabitDetailViewModelTest {
         viewModel.onIntent(HabitDetailIntent.DropBead)
         viewModel.onIntent(HabitDetailIntent.DismissUndo)
         assertFalse(viewModel.state.value.showUndo)
+    }
+
+    @Test
+    fun pileSettledStoresPositionsOfNewBeads() = runTest {
+        viewModel.onIntent(HabitDetailIntent.DropBead)
+        val position = BeadPosition(0f, 0.006f, 0f)
+        viewModel.onIntent(HabitDetailIntent.PileSettled(listOf(position)))
+        assertEquals(position, beads.drops.value.single().restingPosition)
     }
 }

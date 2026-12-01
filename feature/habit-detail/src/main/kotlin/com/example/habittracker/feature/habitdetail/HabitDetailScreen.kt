@@ -68,7 +68,12 @@ internal fun HabitDetailScreen(
         // 처음 그릴 때의 구슬 수로 미리 쌓으므로, 데이터가 오기 전에는 장면을 만들지 않는다
         if (!state.isLoading && !state.isMissing) {
             JarScene(
-                state = JarSceneState(beadCount = state.beadsInJar, beadStyle = state.beadStyle),
+                state = JarSceneState(
+                    beadCount = state.beadsInJar,
+                    beadStyle = state.beadStyle,
+                    restingPositions = state.jarDrops.map { it.restingPosition },
+                ),
+                onPileSettle = { onIntent(HabitDetailIntent.PileSettled(it)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(SCENE_HEIGHT),
