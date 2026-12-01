@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.time.Clock
@@ -21,7 +22,13 @@ class HabitCreateViewModelTest {
 
     private val habits = TestHabitRepository()
     private val timeSource = TimeSource(Clock.fixed(Instant.parse("2026-12-01T00:00:00Z"), ZoneOffset.UTC))
-    private val viewModel = HabitCreateViewModel(habits, timeSource)
+    private lateinit var viewModel: HabitCreateViewModel
+
+    // 지금은 init에서 코루틴을 시작하지 않지만, 시작하게 되면 같은 문제가 생기므로 Rule 적용 뒤에 만든다
+    @Before
+    fun setUp() {
+        viewModel = HabitCreateViewModel(habits, timeSource)
+    }
 
     @Test
     fun submitSavesTrimmedDraftAndNavigatesToDetail() = runTest {

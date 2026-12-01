@@ -7,6 +7,7 @@ import com.example.habittracker.core.testing.repository.TestHabitRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
@@ -16,7 +17,13 @@ class HabitListViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val habits = TestHabitRepository()
-    private val viewModel = HabitListViewModel(habits, TestBeadRepository())
+    private lateinit var viewModel: HabitListViewModel
+
+    // 필드 초기화로 만들면 MainDispatcherRule이 적용되기 전에 init의 viewModelScope(Main)가 실행된다
+    @Before
+    fun setUp() {
+        viewModel = HabitListViewModel(habits, TestBeadRepository())
+    }
 
     @Test
     fun openHabitNavigatesToItsDetail() = runTest {
