@@ -7,7 +7,7 @@
         android:shortcutShortLabel="@string/bead_lab_label">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass="com.example.habittracker.core.jarscene.lab.BeadLabActivity"
+            android:targetClass="com.habittracker.bitra.core.jarscene.lab.BeadLabActivity"
             android:targetPackage="com.habittracker.bitra" />
     </shortcut>
 </shortcuts>

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.habittracker.feature.habitdetail"
+    namespace = "com.habittracker.bitra.feature.habitdetail"
 }
 
 dependencies {

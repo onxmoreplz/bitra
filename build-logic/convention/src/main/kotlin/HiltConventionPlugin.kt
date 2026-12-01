@@ -1,5 +1,5 @@
-import com.example.habittracker.buildlogic.library
-import com.example.habittracker.buildlogic.libs
+import com.habittracker.bitra.buildlogic.library
+import com.habittracker.bitra.buildlogic.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies

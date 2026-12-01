@@ -1,0 +1,45 @@
+package com.habittracker.bitra.core.physics
+
+/**
+ * 시뮬레이션 파라미터. 단위는 SI (m, s, m/s²).
+ *
+ * @property timeStep [BeadWorld.step] 한 번이 진행하는 시간. 고정값이다 (PHY-02).
+ * @property substeps 한 스텝을 몇 번으로 나눠 적분할지. 클수록 빠른 구슬이 벽을 뚫지 않는다.
+ * @property solverIterations 서브스텝마다 충돌 해소를 반복하는 횟수. 클수록 구슬 무더기가 덜 파고든다.
+ * @property damping 서브스텝마다 속도에서 빼는 비율 (공기 저항 + 수치 안정화).
+ * @property restitution 충돌 시 법선 방향 속도가 튕겨 나가는 비율 (0 = 안 튐, 1 = 완전 탄성).
+ * @property friction 벽·바닥 접촉 시 접선 방향 속도를 잃는 비율.
+ * @property sleepWindowSteps 이 스텝 수 동안의 이동 거리로 정지 여부를 판단한다.
+ * @property sleepDistance 판단 구간 동안 모든 구슬의 이동 거리가 이 값 이하면 시뮬레이션을 재운다.
+ * @property impactSpeed 법선 방향 접근 속력이 이 값(m/s)을 넘는 충돌만 [ImpactEvent]로 내보낸다.
+ *   쉬고 있는 접촉은 중력 때문에 매 서브스텝 약 0.02m/s로 맞닿으므로 그보다 충분히 커야 한다.
+ * @property maxAwakeSteps 마지막으로 깨어난 뒤 이 스텝 수가 지나면 움직임과 상관없이 재운다.
+ *   무더기가 아주 느리게 계속 밀리는 배치에서도 반드시 멈추게 하는 안전장치다.
+ */
+data class PhysicsConfig(
+    val gravity: Float = 9.81f,
+    val timeStep: Float = 1f / FRAMES_PER_SECOND,
+    val substeps: Int = 8,
+    val solverIterations: Int = 2,
+    val damping: Float = 0.004f,
+    val restitution: Float = 0.3f,
+    val friction: Float = 0.2f,
+    val sleepWindowSteps: Int = 30,
+    val sleepDistance: Float = 0.0003f,
+    val maxAwakeSteps: Int = 480,
+    val impactSpeed: Float = 0.15f,
+) {
+    init {
+        require(timeStep > 0f) { "timeStep must be positive: $timeStep" }
+        require(substeps > 0) { "substeps must be positive: $substeps" }
+        require(solverIterations > 0) { "solverIterations must be positive: $solverIterations" }
+        require(sleepWindowSteps > 0) { "sleepWindowSteps must be positive: $sleepWindowSteps" }
+        require(maxAwakeSteps >= sleepWindowSteps) { "maxAwakeSteps must be >= sleepWindowSteps" }
+    }
+
+    internal val subStep: Float get() = timeStep / substeps
+
+    private companion object {
+        const val FRAMES_PER_SECOND = 60f
+    }
+}

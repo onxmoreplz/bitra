@@ -5,7 +5,7 @@
 
     <application>
         <activity
-            android:name="com.example.habittracker.MainActivity"
+            android:name="com.habittracker.bitra.MainActivity"
             tools:node="merge">
             <meta-data
                 android:name="android.app.shortcuts"

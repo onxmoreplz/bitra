@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.habittracker.core.database"
+    namespace = "com.habittracker.bitra.core.database"
 }
 
 ksp {

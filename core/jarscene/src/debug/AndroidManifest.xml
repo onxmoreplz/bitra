@@ -4,7 +4,7 @@
 
     <application>
         <activity
-            android:name="com.example.habittracker.core.jarscene.lab.BeadLabActivity"
+            android:name="com.habittracker.bitra.core.jarscene.lab.BeadLabActivity"
             android:exported="true"
             android:label="@string/bead_lab_label" />
     </application>

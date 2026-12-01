@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.habittracker.core.testing"
+    namespace = "com.habittracker.bitra.core.testing"
 }
 
 dependencies {

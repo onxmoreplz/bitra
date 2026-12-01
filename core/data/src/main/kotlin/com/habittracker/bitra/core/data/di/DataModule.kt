@@ -1,0 +1,50 @@
+package com.habittracker.bitra.core.data.di
+
+import com.habittracker.bitra.core.data.repository.AccountRepository
+import com.habittracker.bitra.core.data.repository.BeadRepository
+import com.habittracker.bitra.core.data.repository.EntitlementRepository
+import com.habittracker.bitra.core.data.repository.FreeEntitlementRepository
+import com.habittracker.bitra.core.data.repository.GuestAccountRepository
+import com.habittracker.bitra.core.data.repository.HabitRepository
+import com.habittracker.bitra.core.data.repository.OfflineFirstBeadRepository
+import com.habittracker.bitra.core.data.repository.OfflineFirstHabitRepository
+import com.habittracker.bitra.core.data.time.IdGenerator
+import com.habittracker.bitra.core.domain.HabitLimitPolicy
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import java.time.Clock
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class DataModule {
+
+    @Binds
+    abstract fun bindHabitRepository(impl: OfflineFirstHabitRepository): HabitRepository
+
+    @Binds
+    abstract fun bindBeadRepository(impl: OfflineFirstBeadRepository): BeadRepository
+
+    // TODO(auth): Firebase Auth 연결 시 교체
+    @Binds
+    @Singleton
+    abstract fun bindAccountRepository(impl: GuestAccountRepository): AccountRepository
+
+    // TODO(billing): Play Billing 연결 시 교체
+    @Binds
+    abstract fun bindEntitlementRepository(impl: FreeEntitlementRepository): EntitlementRepository
+
+    companion object {
+        @Provides
+        fun provideClock(): Clock = Clock.systemDefaultZone()
+
+        @Provides
+        fun provideIdGenerator(): IdGenerator = IdGenerator.Uuid
+
+        @Provides
+        fun provideHabitLimitPolicy(): HabitLimitPolicy = HabitLimitPolicy()
+    }
+}

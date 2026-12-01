@@ -1,5 +1,5 @@
 import com.android.build.api.dsl.LibraryExtension
-import com.example.habittracker.buildlogic.configureAndroidCompose
+import com.habittracker.bitra.buildlogic.configureAndroidCompose
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.getByType

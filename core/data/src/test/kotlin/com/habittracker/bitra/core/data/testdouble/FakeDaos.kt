@@ -1,0 +1,62 @@
+package com.habittracker.bitra.core.data.testdouble
+
+import com.habittracker.bitra.core.database.dao.BeadDropDao
+import com.habittracker.bitra.core.database.dao.HabitDao
+import com.habittracker.bitra.core.database.model.BeadDropEntity
+import com.habittracker.bitra.core.database.model.HabitBeadCount
+import com.habittracker.bitra.core.database.model.HabitEntity
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+
+/** Room 쿼리와 같은 의미로 동작하는 메모리 구현. SQL 자체는 Room 컴파일 단계가 검증한다. */
+class FakeHabitDao : HabitDao {
+    private val rows = MutableStateFlow<Map<String, HabitEntity>>(emptyMap())
+
+    override fun observeActive(): Flow<List<HabitEntity>> =
+        rows.map { all -> all.values.filter { it.deletedAt == null }.sortedBy { it.createdAt } }
+
+    override fun observe(id: String): Flow<HabitEntity?> = rows.map { it[id] }
+
+    override suspend fun countActive(): Int = rows.value.values.count { it.deletedAt == null }
+
+    override suspend fun getAll(): List<HabitEntity> = rows.value.values.toList()
+
+    override suspend fun upsert(habit: HabitEntity) {
+        rows.value = rows.value + (habit.id to habit)
+    }
+
+    override suspend fun upsertAll(habits: List<HabitEntity>) = habits.forEach { upsert(it) }
+}
+
+class FakeBeadDropDao : BeadDropDao {
+    private val rows = MutableStateFlow<Map<String, BeadDropEntity>>(emptyMap())
+
+    override fun observeActive(habitId: String): Flow<List<BeadDropEntity>> = rows.map { all ->
+        all.values
+            .filter { it.habitId == habitId && it.deletedAt == null }
+            .sortedWith(compareBy<BeadDropEntity> { it.droppedAt }.thenBy { it.id })
+    }
+
+    override fun observeActiveCounts(): Flow<List<HabitBeadCount>> = rows.map { all ->
+        all.values
+            .filter { it.deletedAt == null }
+            .groupingBy { it.habitId }
+            .eachCount()
+            .map { (habitId, count) -> HabitBeadCount(habitId, count) }
+    }
+
+    override suspend fun getByIds(ids: List<String>): List<BeadDropEntity> = ids.mapNotNull { rows.value[it] }
+
+    override suspend fun latestActive(habitId: String): BeadDropEntity? = rows.value.values
+        .filter { it.habitId == habitId && it.deletedAt == null }
+        .maxWithOrNull(compareBy<BeadDropEntity> { it.droppedAt }.thenBy { it.id })
+
+    override suspend fun getAll(): List<BeadDropEntity> = rows.value.values.toList()
+
+    override suspend fun upsert(drop: BeadDropEntity) {
+        rows.value = rows.value + (drop.id to drop)
+    }
+
+    override suspend fun upsertAll(drops: List<BeadDropEntity>) = drops.forEach { upsert(it) }
+}

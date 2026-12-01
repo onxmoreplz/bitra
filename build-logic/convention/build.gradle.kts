@@ -4,7 +4,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "com.example.habittracker.buildlogic"
+group = "com.habittracker.bitra.buildlogic"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17

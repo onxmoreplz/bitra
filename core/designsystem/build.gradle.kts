@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.habittracker.core.designsystem"
+    namespace = "com.habittracker.bitra.core.designsystem"
 }
 
 dependencies {

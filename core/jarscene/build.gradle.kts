@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.habittracker.core.jarscene"
+    namespace = "com.habittracker.bitra.core.jarscene"
 }
 
 dependencies {

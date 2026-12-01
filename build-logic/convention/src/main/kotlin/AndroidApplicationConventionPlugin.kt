@@ -1,7 +1,7 @@
 import com.android.build.api.dsl.ApplicationExtension
-import com.example.habittracker.buildlogic.BuildConfigValues
-import com.example.habittracker.buildlogic.configureKotlinAndroid
-import com.example.habittracker.buildlogic.enforceModuleDependencyRules
+import com.habittracker.bitra.buildlogic.BuildConfigValues
+import com.habittracker.bitra.buildlogic.configureKotlinAndroid
+import com.habittracker.bitra.buildlogic.enforceModuleDependencyRules
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
