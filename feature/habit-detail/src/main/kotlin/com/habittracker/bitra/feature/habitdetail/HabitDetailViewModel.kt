@@ -51,7 +51,13 @@ class HabitDetailViewModel @Inject constructor(
                 val toSave = HabitDetailReducer.positionsToSave(before, intent.positions)
                 if (toSave.isNotEmpty()) viewModelScope.launch { beadRepository.saveRestingPositions(toSave) }
             }
-            HabitDetailIntent.StartNewJar, HabitDetailIntent.DismissUndo -> Unit
+            HabitDetailIntent.StartNewJar,
+            HabitDetailIntent.DismissUndo,
+            HabitDetailIntent.OpenYearBoard,
+            HabitDetailIntent.CloseYearBoard,
+            HabitDetailIntent.ShowPreviousYear,
+            HabitDetailIntent.ShowNextYear,
+            -> Unit
         }
     }
 }

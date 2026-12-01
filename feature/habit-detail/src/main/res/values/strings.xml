@@ -10,4 +10,7 @@
     <string name="habit_detail_jar_full">한 병이 다 찼어요</string>
     <string name="habit_detail_drop">한 알 담기</string>
     <string name="habit_detail_new_jar">새 병 시작하기</string>
+    <string name="habit_detail_open_board">1년 기록 보기</string>
+    <string name="habit_detail_board_year">%1$d년</string>
+    <string name="habit_detail_board_summary">이 해에 구슬을 담은 날 %1$d일</string>
 </resources>

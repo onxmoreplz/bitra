@@ -103,4 +103,41 @@ class HabitDetailReducerTest {
         assertEquals(mapOf("new" to fresh), HabitDetailReducer.positionsToSave(state, listOf(moved, fresh)))
         assertEquals(emptyMap<String, BeadPosition>(), HabitDetailReducer.positionsToSave(state, listOf(fresh)))
     }
+
+    private val boardState = loaded.copy(
+        today = today,
+        startDate = LocalDate.of(2025, 3, 1),
+    )
+
+    @Test
+    fun openYearBoardShowsThisYear() {
+        val opened = HabitDetailReducer.reduce(boardState, HabitDetailIntent.OpenYearBoard)
+        assertEquals(2026, opened.boardYear)
+    }
+
+    @Test
+    fun closeYearBoardHidesIt() {
+        val closed = HabitDetailReducer.reduce(boardState.copy(boardYear = 2026), HabitDetailIntent.CloseYearBoard)
+        assertEquals(null, closed.boardYear)
+    }
+
+    @Test
+    fun previousYearStopsAtTheStartYear() {
+        var state = boardState.copy(boardYear = 2026)
+        repeat(3) { state = HabitDetailReducer.reduce(state, HabitDetailIntent.ShowPreviousYear) }
+        assertEquals(2025, state.boardYear)
+    }
+
+    @Test
+    fun nextYearStopsAtThisYear() {
+        val state = HabitDetailReducer.reduce(boardState.copy(boardYear = 2025), HabitDetailIntent.ShowNextYear)
+        assertEquals(2026, HabitDetailReducer.reduce(state, HabitDetailIntent.ShowNextYear).boardYear)
+    }
+
+    @Test
+    fun dataGroupsBeadsByLocalDay() {
+        val at = Instant.parse("2026-11-30T15:30:00Z") // 12/1 00:30 KST
+        val state = HabitDetailReducer.reduce(HabitDetailState(), habit, drops(3, at), today, seoul)
+        assertEquals(mapOf(today to 3), state.beadsByDay)
+    }
 }
