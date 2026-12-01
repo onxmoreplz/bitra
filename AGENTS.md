@@ -6,7 +6,7 @@
 
 ## 1. 제품
 
-- 앱 이름: **bitra** (ha**bitra**cker에서 따옴). 저장소·패키지 이름(`HabitTracker`, `com.example.habittracker`)은 그대로 두고, 패키지명은 출시 전에 정한다.
+- 앱 이름: **bitra** (ha**bitra**cker에서 따옴). 스토어 패키지명(`applicationId`)은 `com.habittracker.bitra`. 코드의 Kotlin 패키지는 아직 `com.example.habittracker.*` 이다.
 - 유리병에 습관을 행할 때마다 구슬이 하나씩 떨어져 쌓이는 경험을 주는 습관 트래커.
 - 핵심 가치: 구슬이 떨어지고, 부딪히고, 쌓이는 **물리적인 감성**. 기능은 단순하게 유지한다.
 - 목표: Google Play 출시. 포트폴리오로서 설계 결정의 이유를 설명할 수 있어야 한다.
@@ -74,7 +74,6 @@
 - 로그인 사용자의 무료 습관 한도 (결제 도입 전까지는 제한 없음)
 - 유료 상품 구성 (Play Billing 8 이상 필요. 붙이기 전 Kotlin·AGP·Hilt 업그레이드 필요 여부 확인 — WF-03)
 - 로그인 시 서버와 기기 양쪽에 기록이 있을 때 사용자에게 묻는지 여부 (현재 설계: 자동 병합)
-- `applicationId` / 패키지명: 현재 `com.example.habittracker` — **Play 스토어는 `com.example` 패키지를 받지 않으므로 출시 전 반드시 변경**
 
 ## 3. 규칙 인덱스
 

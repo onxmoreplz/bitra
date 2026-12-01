@@ -8,6 +8,6 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetClass="com.example.habittracker.core.jarscene.lab.BeadLabActivity"
-            android:targetPackage="com.example.habittracker" />
+            android:targetPackage="com.habittracker.bitra" />
     </shortcut>
 </shortcuts>

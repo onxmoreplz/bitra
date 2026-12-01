@@ -7,7 +7,8 @@ plugins {
 android {
     namespace = "com.example.habittracker"
     defaultConfig {
-        applicationId = "com.example.habittracker"
+        // 스토어 패키지명 (2026-12-01 확정). 코드의 Kotlin 패키지(com.example.habittracker.*)와는 별개다
+        applicationId = "com.habittracker.bitra"
         versionCode = 1
         versionName = "1.0"
 
