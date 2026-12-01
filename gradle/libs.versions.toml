@@ -19,6 +19,8 @@ ksp = "2.0.21-1.0.28"
 filament = "1.74.0"
 # WF-03: Room 2.7.x targets Kotlin language 2.0. 2.8.x states no Kotlin minimum -> verify before upgrading
 room = "2.7.2"
+# Kotlin 2.0.x로 빌드된 마지막 라인 (1.10+는 Kotlin 2.1 메타데이터)
+coroutinesTest = "1.9.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -39,6 +41,7 @@ filament-android = { group = "com.google.android.filament", name = "filament-and
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutinesTest" }
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
 # build-logic (convention plugins) compileOnly dependencies
