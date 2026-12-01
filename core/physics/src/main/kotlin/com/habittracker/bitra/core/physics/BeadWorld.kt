@@ -127,8 +127,8 @@ class BeadWorld(
         const val AXES = 3
 
         /** 제품 기본 병: 높이 8.5cm 배럴형 텀블러, 반지름 6.5mm 구슬 100알 (100알이면 약 85~90% 높이까지 찬다). */
-        const val TUMBLER_HEIGHT = 0.085f
-        const val TUMBLER_BASE_RADIUS = 0.032f
+        const val TUMBLER_HEIGHT = 0.12f
+        const val TUMBLER_BASE_RADIUS = 0.026f
         const val TUMBLER_BEAD_RADIUS = 0.0065f
         const val TUMBLER_CAPACITY = 100
 
