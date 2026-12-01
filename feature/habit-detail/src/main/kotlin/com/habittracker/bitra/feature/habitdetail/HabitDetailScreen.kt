@@ -84,22 +84,7 @@ internal fun HabitDetailScreen(
                     .height(SCENE_HEIGHT),
             )
         }
-        val backLabel = stringResource(R.string.habit_detail_back_description)
-        Surface(
-            onClick = onBack,
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
-            modifier = Modifier
-                // 장면은 상태 바 뒤까지 꽉 채우고, 버튼만 상태 바 아래로 내린다
-                .statusBarsPadding()
-                .padding(start = 12.dp, top = 8.dp)
-                .size(44.dp)
-                .semantics { contentDescription = backLabel },
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(text = stringResource(R.string.habit_detail_back), style = MaterialTheme.typography.titleMedium)
-            }
-        }
+        BackButton(onBack = onBack)
         Surface(
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             color = MaterialTheme.colorScheme.background,
@@ -128,6 +113,29 @@ internal fun HabitDetailScreen(
                 canShowNext = year < (state.today?.year ?: year),
                 onIntent = onIntent,
             )
+        }
+    }
+}
+
+@Composable
+private fun BackButton(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val backLabel = stringResource(R.string.habit_detail_back_description)
+    Surface(
+        onClick = onBack,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+        modifier = modifier
+            // 장면은 상태 바 뒤까지 꽉 채우고, 버튼만 상태 바 아래로 내린다
+            .statusBarsPadding()
+            .padding(start = 12.dp, top = 8.dp)
+            .size(44.dp)
+            .semantics { contentDescription = backLabel },
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(text = stringResource(R.string.habit_detail_back), style = MaterialTheme.typography.titleMedium)
         }
     }
 }

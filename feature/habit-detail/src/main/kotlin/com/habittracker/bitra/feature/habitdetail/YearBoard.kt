@@ -46,6 +46,7 @@ private const val HOLE_RATIO = 0.17f // 칸 대비 구멍 반지름
 private const val CORNER_RATIO = 0.6f
 private const val LABEL_SIZE = 0.42f // 칸 대비 글자 크기
 private const val LABEL_GAP = 0.25f
+private const val HALF_CELL = 0.5f
 
 // 막대: 구멍에서 왼쪽 아래로 비스듬히 튀어나온 나무 막대 (빛이 오른쪽 위에서 온다)
 private const val PEG_LENGTH_X = -0.42f
@@ -147,7 +148,7 @@ internal fun YearBoard(
 }
 
 private class BoardGrid(val cell: Float, val top: Float, val left: Float) {
-    fun center(month: Int, day: Int) = Offset(left + cell * (month - 0.5f), top + cell * (day - 0.5f))
+    fun center(month: Int, day: Int) = Offset(left + cell * (month - HALF_CELL), top + cell * (day - HALF_CELL))
 }
 
 private fun DrawScope.drawLabels(textMeasurer: TextMeasurer, grid: BoardGrid) {
