@@ -72,8 +72,6 @@ internal class FilamentStage(context: Context, private val textureView: TextureV
         ao.intensity = AO_INTENSITY
         view.setAmbientOcclusionOptions(ao)
         view.setColorGrading(colorGrading)
-        // 부드러운 그림자: 물체에 가까울수록 선명하고 멀수록 퍼진다 (PCSS보다 가볍다)
-        view.setShadowType(View.ShadowType.DPCF)
         val clear = renderer.clearOptions
         clear.clear = true
         renderer.setClearOptions(clear)

@@ -26,7 +26,6 @@ private const val TZ = 14
 
 private const val SUN_LUX = 90_000f
 private const val SUN_ANGULAR_RADIUS = 1.5f
-private const val SHADOW_MAP_SIZE = 2048
 
 /**
  * 반사·확산광 환경: Poly Haven "Lebombo"(CC0) 실내 HDRI, 흰 벽과 큰 창이 있는 거실.
@@ -205,8 +204,8 @@ internal class JarSceneRenderer(
             .intensity(SUN_LUX)
             .direction(SUN_DIRECTION[0], SUN_DIRECTION[1], SUN_DIRECTION[2])
             .sunAngularRadius(SUN_ANGULAR_RADIUS)
-            .castShadows(true)
-            .shadowOptions(LightManager.ShadowOptions().apply { mapSize = SHADOW_MAP_SIZE })
+            // 그림자는 끈다: 구슬이 움직일 때마다 그림자 맵이 다시 맞춰져 흔들리고, 비용 대비 보이는 게 없다
+            .castShadows(false)
             .build(engine, sun)
         stage.scene.addEntity(sun)
         stage.scene.setIndirectLight(indirectLight)
