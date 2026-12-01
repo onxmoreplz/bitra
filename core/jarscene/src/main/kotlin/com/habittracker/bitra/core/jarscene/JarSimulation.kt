@@ -72,6 +72,17 @@ internal class JarSimulation(
     private val wakeSignal = Channel<Unit>(Channel.CONFLATED)
     private var stepsUntilNextDrop = 0
 
+    /** 트레이에 채워진 슬롯(완성한 병) 수. 렌더러가 프레임마다 읽는다. */
+    var filledSlots: Int = 0
+        private set
+
+    /** 완성한 병 수를 바꾼다. 바뀌면 다음 프레임에 다시 그리게 한다. */
+    fun showFilledSlots(count: Int) {
+        if (count == filledSlots) return
+        filledSlots = count
+        frame++
+    }
+
     /** 지금 보이려는 구슬 수. 떨어지는 중인 구슬까지 포함한다. */
     val targetBeadCount: Int get() = target
 

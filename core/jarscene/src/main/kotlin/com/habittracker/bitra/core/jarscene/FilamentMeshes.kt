@@ -125,7 +125,13 @@ private fun gridIndices(rows: Int, columns: Int): ShortArray {
     return indices
 }
 
-private fun buildMesh(engine: Engine, positions: FloatArray, normals: FloatArray, indices: ShortArray, box: Box): Mesh {
+internal fun buildMesh(
+    engine: Engine,
+    positions: FloatArray,
+    normals: FloatArray,
+    indices: ShortArray,
+    box: Box,
+): Mesh {
     val vertexCount = positions.size / XYZ
     val tangents = FloatArray(vertexCount * QUAT)
     for (v in 0 until vertexCount) normalToTangentFrame(normals, v * XYZ, tangents, v * QUAT)

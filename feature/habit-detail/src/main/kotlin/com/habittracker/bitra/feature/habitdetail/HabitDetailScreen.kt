@@ -71,6 +71,7 @@ internal fun HabitDetailScreen(
                 state = JarSceneState(
                     beadCount = state.beadsInJar,
                     beadStyle = state.beadStyle,
+                    completedJars = state.progress.completedJars,
                     restingPositions = state.jarDrops.map { it.restingPosition },
                 ),
                 onPileSettle = { onIntent(HabitDetailIntent.PileSettled(it)) },

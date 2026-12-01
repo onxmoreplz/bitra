@@ -14,8 +14,11 @@ import com.google.android.filament.MaterialInstance
 import com.google.android.filament.RenderableManager
 import java.nio.Buffer
 import java.nio.ByteBuffer
+import kotlin.math.cos
+import kotlin.math.sin
 
-private const val GROUND_RADIUS = 0.5f
+// 화면 밖까지 이어지도록 넓게 깐다 (가장자리가 보이면 바닥이 떠 보인다)
+private const val GROUND_RADIUS = 3f
 private const val MATRIX_SIZE = 16
 private const val TX = 12
 private const val TY = 13
@@ -36,9 +39,14 @@ private const val MATTE_ROUGHNESS = 0.85f
 private const val GLASS_ALPHA = 0.16f
 private const val GLASS_ROUGHNESS = 0.06f
 
-/** 카메라: 병 앞쪽 위(눈높이보다 조금 위)에서 병 가운데를 본다. 단위 m. */
-private val EYE = doubleArrayOf(0.0, 0.105, 0.27)
-private val TARGET = doubleArrayOf(0.0, 0.04, 0.0)
+/**
+ * 카메라: 시안의 3/4 구도. 정면에서 오른쪽으로 약 22°(yaw), 위에서 약 27°(pitch) 내려다본다.
+ * 단위 m. 바라보는 점은 병과 슬롯 사이, 병 높이의 중간쯤이다.
+ */
+private const val CAMERA_YAW = 0.38
+private const val CAMERA_PITCH = 0.48
+private const val CAMERA_DISTANCE = 0.46
+private val TARGET = doubleArrayOf(0.027, 0.022, 0.0)
 
 /**
  * 구슬 병 장면: 조명, 유리병, 바닥, 구슬 [BeadWorld.capacity]개. 구슬 색은 [beadStyle]을 따른다.
@@ -87,6 +95,7 @@ internal class JarSceneRenderer(
         .build(engine)
     private val jarEntity = entities.create()
     private val groundEntity = entities.create()
+    private val tray = TrayRig(stage, groundMaterial)
     private val beadEntities = IntArray(simulation.world.capacity) { entities.create() }
 
     private val matrix = FloatArray(MATRIX_SIZE).also { it[0] = 1f; it[5] = 1f; it[10] = 1f; it[15] = 1f }
@@ -97,6 +106,10 @@ internal class JarSceneRenderer(
         setUpCamera()
         setUpLights()
         addRenderable(groundEntity, groundMesh, ground, castShadows = false)
+        // 바닥은 트레이 밑면 높이에 둔다 (트레이 윗면이 y = 0)
+        engine.transformManager.create(groundEntity)
+        matrix[TY] = -TRAY_HEIGHT
+        engine.transformManager.setTransform(engine.transformManager.getInstance(groundEntity), matrix)
         addRenderable(jarEntity, jarMesh, glass, castShadows = false)
         beadEntities.forEachIndexed { i, entity ->
             val material = when (beadStyle.colorAt(i)) {
@@ -116,6 +129,7 @@ internal class JarSceneRenderer(
         lastFrame = frame
         val world = simulation.world
         showBeads(world.beadCount)
+        tray.showRods(simulation.filledSlots)
         val positions = simulation.positions
         world.copyPositionsInto(positions)
         val transforms = engine.transformManager
@@ -136,7 +150,11 @@ internal class JarSceneRenderer(
 
     private fun setUpCamera() {
         stage.camera.setExposure(APERTURE, SHUTTER, ISO)
-        stage.camera.lookAt(EYE[0], EYE[1], EYE[2], TARGET[0], TARGET[1], TARGET[2], 0.0, 1.0, 0.0)
+        val horizontal = CAMERA_DISTANCE * cos(CAMERA_PITCH)
+        val eyeX = TARGET[0] + horizontal * sin(CAMERA_YAW)
+        val eyeY = TARGET[1] + CAMERA_DISTANCE * sin(CAMERA_PITCH)
+        val eyeZ = TARGET[2] + horizontal * cos(CAMERA_YAW)
+        stage.camera.lookAt(eyeX, eyeY, eyeZ, TARGET[0], TARGET[1], TARGET[2], 0.0, 1.0, 0.0)
     }
 
     private fun setUpLights() {
@@ -177,6 +195,7 @@ internal class JarSceneRenderer(
     /** [FilamentStage.destroy] 전에 호출한다. 엔진이 만든 것은 엔진으로, 엔티티는 EntityManager로 정리한다. */
     fun destroy() {
         stage.needsRender = { false }
+        tray.destroy()
         (beadEntities + jarEntity + groundEntity + sun).forEach { entity ->
             stage.scene.removeEntity(entity)
             engine.destroyEntity(entity)

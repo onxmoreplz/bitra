@@ -10,6 +10,8 @@ import com.habittracker.bitra.core.model.BeadStyle
 data class JarSceneState(
     val beadCount: Int,
     val beadStyle: BeadStyle,
+    /** 완성한 병 수 = 트레이에 채워진 슬롯 수. */
+    val completedJars: Int = 0,
     /**
      * 병에 든 구슬의 저장된 정지 위치 (담은 순서, ARCH-05). 장면을 처음 만들 때만 쓴다.
      * 위치가 없는(null) 구슬은 그 자리에서 다시 떨어뜨려 쌓는다.
