@@ -20,6 +20,16 @@
 - **최종 경험 목표: 3D 시뮬레이터처럼 구슬이 담기는 감성.** 렌더러는 Filament 3D로 결정했다 (2D는 비교 후 제거).
   물리·데이터는 렌더러와 분리해 유지한다 (ARCH-02, ARCH-03, ARCH-05, PHY-01).
 
+### 계정·저장 규칙 (2026-12-01)
+
+- **비로그인으로 바로 시작한다.** 기록은 기기(Room)에만 저장하고, 앱을 다시 켜도 그대로 남는다.
+- **비로그인은 습관 1개까지.** 두 번째 습관을 만들려 하면 로그인을 요구한다 (`HabitLimitPolicy`).
+- **로그인하면 기기의 기록을 계정으로 올리고 이후 동기화한다.** 재설치·기기 변경 시 복원은 로그인 사용자만 가능하다.
+  로그인 수단은 Firebase Auth + Credential Manager(Google), 저장소는 Firestore.
+- 화면은 로그인 여부와 무관하게 항상 Room만 읽는다. 서버는 백업·동기화 대상이지 화면의 데이터 출처가 아니다.
+- 기능 제한은 상품 ID가 아니라 `Entitlements`(무엇을 할 수 있는가)로 판단한다. 유료 기능은 같은 경로에 권한만 추가한다.
+- 계정을 만들 수 있으므로 **앱 내 계정 삭제 + 웹 삭제 요청 링크가 출시 필수**다 (Google Play 사용자 데이터 정책).
+
 ## 2. 기술 스택과 확정된 결정
 
 | 영역 | 결정 |
@@ -38,6 +48,8 @@
 |---|---|---|
 | `app` | `habittracker.android.application(.compose)`, `habittracker.hilt` | 진입점, 화면 조립, DI 루트 |
 | `core:designsystem` | `habittracker.android.library(.compose)` | 테마, 공용 UI 컴포넌트 |
+| `core:model` | `habittracker.jvm.library` | 습관·구슬 기록 모델, 병 진행도 계산 (ARCH-02) |
+| `core:domain` | `habittracker.jvm.library` | 습관 생성 제한·권한, 동기화 병합, 구슬 담기·되돌리기 규칙 (ARCH-02) |
 | `core:physics` | `habittracker.jvm.library` | 순수 Kotlin 3D 물리 (ARCH-02) |
 | `build-logic` | included build | convention plugin, 모듈 의존 규칙 검사 (ARCH-01) |
 
@@ -51,6 +63,9 @@
 - 시작 날짜를 과거로 고른 경우 그 사이 기간의 처리
 - 트레이 슬롯(5개)을 모두 채운 이후의 처리
 - 상세 화면 계절 연출의 기준 (오늘 날짜 vs 진행도)
+- 로그인 사용자의 무료 습관 한도 (결제 도입 전까지는 제한 없음)
+- 유료 상품 구성 (Play Billing 8 이상 필요. 붙이기 전 Kotlin·AGP·Hilt 업그레이드 필요 여부 확인 — WF-03)
+- 로그인 시 서버와 기기 양쪽에 기록이 있을 때 사용자에게 묻는지 여부 (현재 설계: 자동 병합)
 - `applicationId` / 패키지명: 현재 `com.example.habittracker` — **Play 스토어는 `com.example` 패키지를 받지 않으므로 출시 전 반드시 변경**
 
 ## 3. 규칙 인덱스

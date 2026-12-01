@@ -6,9 +6,10 @@
 - Verified by: convention plugin의 `enforceModuleDependencyRules()` — 위반 시 Gradle 설정 단계에서 빌드 실패. 판정 로직은 `ModuleDependencyRulesTest`(build-logic)로 검증
 - Origin: 2026-11-29 설계 논의
 
-### ARCH-02 `core:physics` 는 Android/Compose에 의존하지 않는 순수 Kotlin 모듈이다
-- Rule: `core:physics` 는 `kotlin("jvm")` 모듈로 만들고 `android.*`, `androidx.*` 를 import 하지 않는다.
+### ARCH-02 `core:physics`, `core:model`, `core:domain` 은 Android/Compose에 의존하지 않는 순수 Kotlin 모듈이다
+- Rule: 세 모듈은 `kotlin("jvm")` 모듈로 만들고 `android.*`, `androidx.*` 를 import 하지 않는다. 날짜·시각은 `java.time` 을 쓴다.
 - Why: 렌더러를 2.5D Canvas → 3D(Filament)로 교체해도 물리 엔진과 저장된 데이터는 그대로 가져가기 위해서. JVM 단위 테스트로 물리 불변식을 빠르게 검증할 수 있다.
+  모델·도메인 규칙(습관 제한, 동기화 병합)도 같은 이유로 Room·Firebase 같은 저장 수단과 분리해 JVM 테스트로 검증한다.
 - Verified by: JVM 모듈이라 Android 클래스가 classpath에 없어 import 시 컴파일 실패 (구조적 강제)
 - Origin: 2026-11-29 2D→3D 확장성 논의
 
@@ -25,7 +26,8 @@
 - Origin: 2026-11-29 설계 논의
 
 ### ARCH-05 구슬 하나는 기록 한 건이며, 좌표는 3D(x, y, z)로 저장한다
-- Rule: 구슬을 담을 때마다 기록 한 건(habitId, droppedAt, 정지 위치 x/y/z)을 저장한다. "오늘 담은 수"는 저장하지 않고 기록에서 계산한다. 되돌리기는 마지막 기록 한 건 삭제다. 정지한 구슬의 위치는 3차원 좌표로 영속화하고, 시드로 재시뮬레이션해 복원하지 않는다.
+- Rule: 구슬을 담을 때마다 기록 한 건(id, habitId, droppedAt, 정지 위치 x/y/z, updatedAt, deletedAt)을 저장한다. "오늘 담은 수"는 저장하지 않고 기록에서 계산한다. 되돌리기는 마지막 활성 기록에 `deletedAt` 을 찍는 것이다(물리 삭제하지 않는다). 정지한 구슬의 위치는 3차원 좌표로 영속화하고, 시드로 재시뮬레이션해 복원하지 않는다. id는 기기에서 만든 UUID다.
 - Why: 2D로 저장하면 3D 전환 시 기존 사용자의 병을 복원할 수 없다. 부동소수점 연산은 기기·JIT에 따라 결과가 달라질 수 있어 재시뮬레이션은 같은 무더기를 보장하지 못한다.
+  물리 삭제하면 다른 기기의 옛 사본과 병합할 때 지운 구슬이 되살아난다. 삭제 시각을 남겨야 "지웠다"는 사실이 동기화된다 (`SyncMerger`).
 - Verified by: 리뷰 (스키마)
-- Origin: 2026-11-29 2D→3D 확장성 논의, 2026-11-30 하루 횟수 제한 없음 결정
+- Origin: 2026-11-29 2D→3D 확장성 논의, 2026-11-30 하루 횟수 제한 없음 결정, 2026-12-01 로그인 동기화 도입으로 소프트 삭제로 변경
