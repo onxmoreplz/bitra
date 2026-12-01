@@ -248,7 +248,8 @@ internal class JarSceneRenderer(
         listOf(beadMesh, jarMesh, lipMesh).forEach { it.destroy(engine) }
         listOf(blackBead, whiteBead, glass, lip, trayWood).forEach { engine.destroyMaterialInstance(it) }
         listOf(woodAlbedo, woodRoughness).forEach { engine.destroyTexture(it) }
-        listOf(beadMaterial, glassMaterial, lipMaterial, groundMaterial, woodMaterial).forEach { engine.destroyMaterial(it) }
+        listOf(beadMaterial, glassMaterial, lipMaterial, groundMaterial, woodMaterial)
+            .forEach { engine.destroyMaterial(it) }
     }
 }
 

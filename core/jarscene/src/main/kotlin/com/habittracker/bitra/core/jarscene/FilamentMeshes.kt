@@ -58,7 +58,7 @@ internal fun sphereMesh(engine: Engine, radius: Float): Mesh {
     }
     val indices = gridIndices(SPHERE_RINGS, SPHERE_SEGMENTS)
     val box = Box(0f, 0f, 0f, radius, radius, radius)
-    return buildMesh(engine, positions.toFloatArray(), normals.toFloatArray(), indices, box)
+    return buildMesh(engine, MeshData(positions.toFloatArray(), normals.toFloatArray(), indices), box)
 }
 
 /**
@@ -88,7 +88,7 @@ internal fun latheMesh(engine: Engine, jar: JarShape, outset: Float = 0f): Mesh 
     val indices = gridIndices(LATHE_SAMPLES, LATHE_SEGMENTS)
     val half = jar.height * HALF
     val box = Box(0f, half, 0f, maxRadius, half, maxRadius)
-    return buildMesh(engine, positions.toFloatArray(), normals.toFloatArray(), indices, box)
+    return buildMesh(engine, MeshData(positions.toFloatArray(), normals.toFloatArray(), indices), box)
 }
 
 /** (rows+1) x (columns+1) 격자 정점을 삼각형 두 개씩으로 잇는 인덱스. */
@@ -106,15 +106,19 @@ private fun gridIndices(rows: Int, columns: Int): ShortArray {
     return indices
 }
 
-internal fun buildMesh(
-    engine: Engine,
-    positions: FloatArray,
-    normals: FloatArray,
-    indices: ShortArray,
-    box: Box,
-    // 텍스처를 입히는 메시만 준다 (정점마다 u, v). 없으면 UV 속성을 만들지 않는다
-    uvs: FloatArray? = null,
-): Mesh {
+/** 정점 데이터 묶음. [uvs]는 텍스처를 입히는 메시만 준다 (정점마다 u, v). 없으면 UV 속성을 만들지 않는다. */
+internal class MeshData(
+    val positions: FloatArray,
+    val normals: FloatArray,
+    val indices: ShortArray,
+    val uvs: FloatArray? = null,
+)
+
+internal fun buildMesh(engine: Engine, data: MeshData, box: Box): Mesh {
+    val positions = data.positions
+    val normals = data.normals
+    val indices = data.indices
+    val uvs = data.uvs
     val vertexCount = positions.size / XYZ
     val tangents = FloatArray(vertexCount * QUAT)
     for (v in 0 until vertexCount) normalToTangentFrame(normals, v * XYZ, tangents, v * QUAT)
@@ -124,7 +128,13 @@ internal fun buildMesh(
         .attribute(VertexBuffer.VertexAttribute.POSITION, 0, VertexBuffer.AttributeType.FLOAT3, 0, XYZ * FLOAT_BYTES)
         .attribute(VertexBuffer.VertexAttribute.TANGENTS, 1, VertexBuffer.AttributeType.FLOAT4, 0, QUAT * FLOAT_BYTES)
     if (uvs != null) {
-        builder.attribute(VertexBuffer.VertexAttribute.UV0, UV_BUFFER, VertexBuffer.AttributeType.FLOAT2, 0, UV * FLOAT_BYTES)
+        builder.attribute(
+            VertexBuffer.VertexAttribute.UV0,
+            UV_BUFFER,
+            VertexBuffer.AttributeType.FLOAT2,
+            0,
+            UV * FLOAT_BYTES,
+        )
     }
     val vertexBuffer = builder.build(engine)
     vertexBuffer.setBufferAt(engine, 0, positions.toDirectBuffer())

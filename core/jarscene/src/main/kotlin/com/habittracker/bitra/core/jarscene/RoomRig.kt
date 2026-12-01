@@ -42,10 +42,10 @@ private enum class Surface { DESK, WALL, FRAME }
 private class Piece(val half: FloatArray, val center: FloatArray, val surface: Surface)
 
 private val FLOOR = -TRAY_HEIGHT
-private val HOLE_CENTER_X = (HOLE_LEFT + HOLE_RIGHT) * HALF
-private val HOLE_HALF_WIDTH = (HOLE_RIGHT - HOLE_LEFT) * HALF
-private val HOLE_HALF_HEIGHT = (HOLE_TOP - HOLE_BOTTOM) * HALF
-private val WALL_CENTER_Z = WALL_Z - WALL_HALF_THICKNESS
+private const val HOLE_CENTER_X = (HOLE_LEFT + HOLE_RIGHT) * HALF
+private const val HOLE_HALF_WIDTH = (HOLE_RIGHT - HOLE_LEFT) * HALF
+private const val HOLE_HALF_HEIGHT = (HOLE_TOP - HOLE_BOTTOM) * HALF
+private const val WALL_CENTER_Z = WALL_Z - WALL_HALF_THICKNESS
 
 private val PIECES = listOf(
     // 책상: 벽 앞에서 끝난다. 벽 너머까지 깔면 창 구멍으로 책상이 비쳐 풍경을 가린다

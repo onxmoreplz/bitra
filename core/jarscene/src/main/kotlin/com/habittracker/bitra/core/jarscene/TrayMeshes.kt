@@ -55,7 +55,8 @@ internal fun boxMesh(engine: Engine, halfX: Float, halfY: Float, halfZ: Float, t
     }
     val box = Box(0f, 0f, 0f, halfX, halfY, halfZ)
     val uvArray = if (texture != null) uvs.toFloatArray() else null
-    return buildMesh(engine, positions.toFloatArray(), normals.toFloatArray(), indices.toShortArray(), box, uvArray)
+    val data = MeshData(positions.toFloatArray(), normals.toFloatArray(), indices.toShortArray(), uvArray)
+    return buildMesh(engine, data, box)
 }
 
 /** 상자에 입힐 텍스처 한 장이 덮는 실제 크기 (m). */
@@ -109,7 +110,7 @@ internal fun rodMesh(engine: Engine, radius: Float, length: Float): Mesh {
         }
     }
     val box = Box(0f, 0f, 0f, halfLength, radius, radius)
-    return buildMesh(engine, positions.toFloatArray(), normals.toFloatArray(), indices.toShortArray(), box)
+    return buildMesh(engine, MeshData(positions.toFloatArray(), normals.toFloatArray(), indices.toShortArray()), box)
 }
 
 /** y = 0 평면의 고리(위쪽 법선). 병이 놓이는 자리에 파인 홈. */
@@ -133,5 +134,5 @@ internal fun annulusMesh(engine: Engine, innerRadius: Float, outerRadius: Float)
         for (index in intArrayOf(inner, nextInner, outer, outer, nextInner, nextOuter)) indices[k++] = index.toShort()
     }
     val box = Box(0f, 0f, 0f, outerRadius, FLAT_HALF_HEIGHT, outerRadius)
-    return buildMesh(engine, positions.toFloatArray(), normals.toFloatArray(), indices, box)
+    return buildMesh(engine, MeshData(positions.toFloatArray(), normals.toFloatArray(), indices), box)
 }
