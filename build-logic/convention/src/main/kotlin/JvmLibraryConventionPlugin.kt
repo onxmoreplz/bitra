@@ -14,6 +14,8 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("org.jetbrains.kotlin.jvm")
+            // `api` 설정을 쓰기 위해 필요하다 (도메인이 모델 타입을 노출하는 경우)
+            pluginManager.apply("java-library")
             configureKotlinJvm()
             enforceModuleDependencyRules()
 
