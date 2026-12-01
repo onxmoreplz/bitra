@@ -1,6 +1,8 @@
-package com.example.habittracker.beadlab
+package com.example.habittracker.core.jarscene
 
 import android.content.res.AssetManager
+import com.example.habittracker.core.model.BeadColor
+import com.example.habittracker.core.model.BeadStyle
 import com.example.habittracker.core.physics.BeadWorld
 import com.google.android.filament.Colors
 import com.google.android.filament.Engine
@@ -29,8 +31,8 @@ private const val ISO = 100f
 private val SUN_COLOR_SRGB = floatArrayOf(1f, 0.96f, 0.9f)
 private val SUN_DIRECTION = floatArrayOf(-0.45f, -1f, -0.35f)
 
-private const val DARK_ROUGHNESS = 0.55f
-private const val LIGHT_ROUGHNESS = 0.45f
+// 무광(매트) 구슬: 거칠기를 높여 반짝이는 하이라이트를 없앤다 (2026-12-01 시안 결정)
+private const val MATTE_ROUGHNESS = 0.85f
 private const val GLASS_ALPHA = 0.16f
 private const val GLASS_ROUGHNESS = 0.06f
 
@@ -39,16 +41,17 @@ private val EYE = doubleArrayOf(0.0, 0.105, 0.27)
 private val TARGET = doubleArrayOf(0.0, 0.04, 0.0)
 
 /**
- * 구슬 병 장면: 조명, 유리병, 바닥, 구슬 [BeadWorld.capacity]개.
+ * 구슬 병 장면: 조명, 유리병, 바닥, 구슬 [BeadWorld.capacity]개. 구슬 색은 [beadStyle]을 따른다.
  *
  * - 구슬 엔티티는 처음에 용량만큼 만들어 두고, 담긴 수만큼만 장면에 넣고 뺀다 (프레임 중 생성/파괴 없음).
  * - 매 프레임 물리 위치를 TransformManager에 반영한다. 행렬 배열 하나를 재사용한다.
  * - 구슬 메시와 재질 인스턴스(검정/흰색 2개)는 모든 구슬이 공유한다.
  */
-internal class BeadJarScene(
+internal class JarSceneRenderer(
     private val stage: FilamentStage,
     assets: AssetManager,
-    private val simulation: BeadSimulation,
+    private val simulation: JarSimulation,
+    private val beadStyle: BeadStyle,
 ) {
     private val engine: Engine = stage.engine
     private val entities = EntityManager.get()
@@ -56,20 +59,21 @@ internal class BeadJarScene(
     private val beadMaterial = loadMaterial(engine, assets, "materials/bead.filamat")
     private val glassMaterial = loadMaterial(engine, assets, "materials/glass.filamat")
     private val groundMaterial = loadMaterial(engine, assets, "materials/ground.filamat")
-    private val darkBead = beadMaterial.createInstance().apply {
-        setParameter("baseColor", Colors.RgbType.SRGB, 0.14f, 0.13f, 0.12f)
-        setParameter("roughness", DARK_ROUGHNESS)
+    private val blackBead = beadMaterial.createInstance().apply {
+        setParameter("baseColor", Colors.RgbType.SRGB, 0.05f, 0.05f, 0.055f)
+        setParameter("roughness", MATTE_ROUGHNESS)
     }
-    private val lightBead = beadMaterial.createInstance().apply {
-        setParameter("baseColor", Colors.RgbType.SRGB, 0.92f, 0.90f, 0.86f)
-        setParameter("roughness", LIGHT_ROUGHNESS)
+    private val whiteBead = beadMaterial.createInstance().apply {
+        setParameter("baseColor", Colors.RgbType.SRGB, 0.90f, 0.89f, 0.86f)
+        setParameter("roughness", MATTE_ROUGHNESS)
     }
     private val glass = glassMaterial.createInstance().apply {
         setParameter("tint", Colors.RgbaType.SRGB, 0.93f, 0.96f, 0.98f, GLASS_ALPHA)
         setParameter("roughness", GLASS_ROUGHNESS)
     }
     private val ground = groundMaterial.createInstance().apply {
-        setParameter("baseColor", Colors.RgbType.SRGB, 0.54f, 0.49f, 0.32f)
+        // 흰 화면 배경과 이어지도록 거의 흰 바닥. 그림자만 보이게 한다
+        setParameter("baseColor", Colors.RgbType.SRGB, 0.93f, 0.92f, 0.90f)
     }
 
     private val beadMesh = sphereMesh(engine, simulation.world.beadRadius)
@@ -95,7 +99,11 @@ internal class BeadJarScene(
         addRenderable(groundEntity, groundMesh, ground, castShadows = false)
         addRenderable(jarEntity, jarMesh, glass, castShadows = false)
         beadEntities.forEachIndexed { i, entity ->
-            buildRenderable(entity, beadMesh, if (isDarkBead(i)) darkBead else lightBead, castShadows = true)
+            val material = when (beadStyle.colorAt(i)) {
+                BeadColor.BLACK -> blackBead
+                BeadColor.WHITE -> whiteBead
+            }
+            buildRenderable(entity, beadMesh, material, castShadows = true)
             engine.transformManager.create(entity)
         }
         stage.needsRender = ::sync
@@ -176,7 +184,7 @@ internal class BeadJarScene(
         }
         engine.destroyIndirectLight(indirectLight)
         listOf(beadMesh, jarMesh, groundMesh).forEach { it.destroy(engine) }
-        listOf(darkBead, lightBead, glass, ground).forEach { engine.destroyMaterialInstance(it) }
+        listOf(blackBead, whiteBead, glass, ground).forEach { engine.destroyMaterialInstance(it) }
         listOf(beadMaterial, glassMaterial, groundMaterial).forEach { engine.destroyMaterial(it) }
     }
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- targetPackage 는 applicationId 와 같아야 한다. 패키지명을 바꾸면 함께 바꾼다. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="bead_lab"
+        android:shortcutShortLabel="@string/bead_lab_label">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.example.habittracker.core.jarscene.lab.BeadLabActivity"
+            android:targetPackage="com.example.habittracker" />
+    </shortcut>
+</shortcuts>

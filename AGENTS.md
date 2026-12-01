@@ -55,12 +55,13 @@
 | `core:model` | `habittracker.jvm.library` | 습관·구슬 기록 모델, 병 진행도 계산 (ARCH-02) |
 | `core:domain` | `habittracker.jvm.library` | 습관 생성 제한·권한, 동기화 병합, 구슬 담기·되돌리기 규칙 (ARCH-02) |
 | `core:physics` | `habittracker.jvm.library` | 순수 Kotlin 3D 물리 (ARCH-02) |
+| `core:jarscene` | `habittracker.android.library(.compose)` | Filament 3D 병 장면. 공개 API는 `JarScene(JarSceneState)` 하나 (ARCH-03). 재질 원본은 `core/jarscene/materials/` |
 | `core:data` | `habittracker.android.library`, `habittracker.hilt` | 저장소(오프라인 우선). 습관 생성 시 제한 정책 적용. 계정·권한은 현재 비로그인·무료 고정 구현 |
 | `core:testing` | `habittracker.android.library` | 테스트 전용: `MainDispatcherRule`, 메모리 저장소(`TestHabitRepository` 등). `testImplementation` 으로만 쓴다 |
 | `core:database` | `habittracker.android.library`, `habittracker.hilt` | Room 2.7 (습관·구슬 테이블). 스키마는 `core/database/schemas/` 에 커밋 |
 | `build-logic` | included build | convention plugin, 모듈 의존 규칙 검사 (ARCH-01) |
 
-`app/src/debug/.../beadlab/` 의 **Bead Lab**은 debug 빌드에만 포함되는 물리 엔진 확인 화면이다 (별도 런처 아이콘).
+`core/jarscene/src/debug/.../lab/` 의 **Bead Lab**은 debug 빌드에만 포함되는 물리·렌더러 확인 화면이다. 런처 아이콘은 없고, debug 앱 아이콘을 길게 누르면 나오는 "Bead Lab" 바로가기로 연다.
 물리 파라미터(`PhysicsConfig`)를 바꿀 때는 실기기 Bead Lab에서 낙하 느낌과 "물리 ms/프레임" 수치를 확인한다.
 
 새 모듈은 반드시 convention plugin으로 만든다. 모듈 `build.gradle.kts` 에 SDK 버전·JVM 타깃을 직접 적지 않는다.

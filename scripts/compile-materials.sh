@@ -8,8 +8,8 @@
 set -euo pipefail
 MATC="${MATC:-matc}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
-src="$root/app/src/debug/materials"
-out="$root/app/src/debug/assets/materials"
+src="$root/core/jarscene/materials"
+out="$root/core/jarscene/src/main/assets/materials"
 mkdir -p "$out"
 for mat in "$src"/*.mat; do
   name="$(basename "$mat" .mat)"

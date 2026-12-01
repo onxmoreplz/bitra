@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- debug 빌드에만 합쳐지는 매니페스트: 물리·렌더러 확인용 Bead Lab 화면. 런처 아이콘 없이 앱 바로가기로 연다. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <activity
+            android:name="com.example.habittracker.core.jarscene.lab.BeadLabActivity"
+            android:exported="true"
+            android:label="@string/bead_lab_label" />
+    </application>
+
+</manifest>

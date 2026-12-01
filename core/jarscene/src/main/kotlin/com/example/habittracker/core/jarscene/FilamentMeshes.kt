@@ -1,4 +1,4 @@
-package com.example.habittracker.beadlab
+package com.example.habittracker.core.jarscene
 
 import com.example.habittracker.core.physics.JarShape
 import com.google.android.filament.Box

@@ -1,4 +1,4 @@
-package com.example.habittracker.beadlab
+package com.example.habittracker.core.jarscene
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,7 +16,9 @@ import com.example.habittracker.core.physics.BeadWorld
 import com.example.habittracker.core.physics.ImpactEvent
 import com.example.habittracker.core.physics.PhysicsConfig
 import com.example.habittracker.core.physics.Vec3
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.withContext
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -30,22 +32,23 @@ private const val SPAWN_HEIGHT_ABOVE_RIM = 0.03f
 private const val SPAWN_SPREAD = 0.4f
 private const val DROP_SPEED = -0.2f
 private const val RANDOM_SEED = 7
-private const val DARK_BEAD_RATIO = 72
-private const val PERCENT = 100
-private const val HASH_MULTIPLIER = -0x61c88647
 
 /**
- * Bead Lab용 시뮬레이션 상태 홀더. [BeadWorld] 를 Compose 프레임 루프에 연결한다.
+ * [BeadWorld] 를 Compose 프레임 루프에 연결하는 상태 홀더.
  *
+ * - 보여야 할 구슬 수([target])만 받고, 늘면 한 알씩 떨어뜨리고, 줄면 마지막 구슬부터 빼고, 0이면 병을 비운다.
  * - 고정 타임스텝 누적: 프레임 간격은 기기마다 다르므로(60/90/120Hz) 경과 시간을 모아
  *   [PhysicsConfig.timeStep] 단위로 [BeadWorld.step] 을 호출한다 (PHY-02).
- * - [frame] 은 Draw 단계에서만 읽는다 (CMP-03). 값이 바뀌면 리컴포지션 없이 다시 그리기만 일어난다.
- * - 무더기가 잠들면(PHY-04) 프레임 요청 자체를 멈추고, 구슬을 넣을 때까지 기다린다.
- *   잠든 동안에는 화면을 다시 그리지 않으므로 배터리를 쓰지 않는다.
+ * - [frame] 은 렌더러가 프레임마다 읽는다. Composition에서 읽지 않는다 (CMP-03).
+ * - 무더기가 잠들면(PHY-04) 프레임 요청 자체를 멈추고, 수가 바뀔 때까지 기다린다.
  */
 @Stable
-internal class BeadSimulation(private val config: PhysicsConfig = PhysicsConfig()) {
+internal class JarSimulation(
+    initialBeadCount: Int,
+    private val config: PhysicsConfig = PhysicsConfig(),
+) {
 
+    /** 렌더러는 이 참조를 매 프레임 다시 읽는다. 미리 쌓기는 다른 스레드에서 새 world를 만든 뒤 통째로 바꾼다. */
     var world: BeadWorld = BeadWorld.tumbler(config)
         private set
 
@@ -59,40 +62,69 @@ internal class BeadSimulation(private val config: PhysicsConfig = PhysicsConfig(
     var settled by mutableStateOf(true)
         private set
 
-    /** 최근 [STATS_EVERY_FRAMES] 프레임 동안 물리 계산에 쓴 평균 시간 (ms). */
+    /** 최근 [STATS_EVERY_FRAMES] 프레임 동안 물리 계산에 쓴 평균 시간 (ms). Bead Lab에서 본다. */
     var averageStepMillis by mutableFloatStateOf(0f)
         private set
 
+    private var target = initialBeadCount.coerceIn(0, world.capacity)
     private val random = Random(RANDOM_SEED)
     private val wakeSignal = Channel<Unit>(Channel.CONFLATED)
-    private var queuedDrops = 0
     private var stepsUntilNextDrop = 0
 
-    fun drop(count: Int = 1) {
-        queuedDrops += count
+    /** 지금 보이려는 구슬 수. 떨어지는 중인 구슬까지 포함한다. */
+    val targetBeadCount: Int get() = target
+
+    private val pendingDrops: Int get() = (target - world.beadCount).coerceAtLeast(0)
+
+    /** 병에 [count]알이 보이게 한다. */
+    fun showBeads(count: Int) {
+        target = count.coerceIn(0, world.capacity)
         wakeSignal.trySend(Unit)
     }
 
-    fun undo() {
-        if (world.beadCount == 0) return
-        world.removeLastBead()
-        refreshCounters()
-        wakeSignal.trySend(Unit)
+    /** 화면이 떠 있는 동안 실행되는 루프. [onImpact] 는 프레임당 가장 센 충돌 하나로 호출된다. */
+    suspend fun run(onImpact: (ImpactEvent) -> Unit) {
+        prefill()
+        while (true) {
+            removeExtraBeads()
+            if (world.isSettled() && pendingDrops == 0) {
+                wakeSignal.receive()
+            } else {
+                runUntilAsleep(onImpact)
+            }
+        }
     }
 
-    fun reset() {
-        world = BeadWorld.tumbler(config)
-        queuedDrops = 0
+    /** 처음 보일 구슬을 화면 밖(백그라운드 스레드)에서 떨어뜨려 쌓아 둔다. */
+    private suspend fun prefill() {
+        val count = target
+        if (count == 0) return
+        val filled = withContext(Dispatchers.Default) {
+            BeadWorld.tumbler(config).also { fresh ->
+                repeat(count) {
+                    fresh.addBead(spawnPoint(fresh), Vec3(0f, DROP_SPEED, 0f))
+                    repeat(STEPS_BETWEEN_QUEUED_DROPS) { fresh.step() }
+                }
+                // 엔진이 일정 스텝 뒤 강제로 재우므로(PHY-04) 이 반복은 반드시 끝난다
+                while (!fresh.isSettled()) fresh.step()
+                fresh.drainImpacts()
+            }
+        }
+        world = filled
         refreshCounters()
         frame++
     }
 
-    /** 화면이 떠 있는 동안 실행되는 프레임 루프. [onImpact] 는 프레임당 가장 센 충돌 하나로 호출된다. */
-    suspend fun run(onImpact: (ImpactEvent) -> Unit) {
-        while (true) {
-            if (world.isSettled() && queuedDrops == 0) wakeSignal.receive()
-            runUntilAsleep(onImpact)
+    /** 되돌리기면 마지막 구슬부터 빼고, 새 병이면(목표 0) 병을 비운다. */
+    private fun removeExtraBeads() {
+        if (world.beadCount <= target) return
+        if (target == 0) {
+            world = BeadWorld.tumbler(config)
+        } else {
+            while (world.beadCount > target) world.removeLastBead()
         }
+        refreshCounters()
+        frame++
     }
 
     private suspend fun runUntilAsleep(onImpact: (ImpactEvent) -> Unit) {
@@ -100,7 +132,7 @@ internal class BeadSimulation(private val config: PhysicsConfig = PhysicsConfig(
         var accumulatedSeconds = 0f
         var statsNanos = 0L
         var statsFrames = 0
-        while (!world.isSettled() || queuedDrops > 0) {
+        while ((!world.isSettled() || pendingDrops > 0) && world.beadCount <= target) {
             withFrameNanos { now ->
                 if (lastFrameNanos >= 0) {
                     val elapsedSeconds = (now - lastFrameNanos) / NANOS_PER_SECOND
@@ -128,18 +160,17 @@ internal class BeadSimulation(private val config: PhysicsConfig = PhysicsConfig(
     }
 
     private fun dropQueuedBead() {
-        if (queuedDrops == 0) return
+        if (pendingDrops == 0) return
         if (stepsUntilNextDrop > 0) {
             stepsUntilNextDrop--
             return
         }
-        if (world.beadCount < world.capacity) world.addBead(spawnPoint(), Vec3(0f, DROP_SPEED, 0f))
-        queuedDrops--
+        world.addBead(spawnPoint(world), Vec3(0f, DROP_SPEED, 0f))
         stepsUntilNextDrop = STEPS_BETWEEN_QUEUED_DROPS
     }
 
-    private fun spawnPoint(): Vec3 {
-        val jar = world.jar
+    private fun spawnPoint(into: BeadWorld): Vec3 {
+        val jar = into.jar
         val angle = random.nextFloat() * 2f * Math.PI.toFloat()
         val radius = random.nextFloat() * jar.innerRadiusAt(jar.height) * SPAWN_SPREAD
         return Vec3(radius * cos(angle), jar.height + SPAWN_HEIGHT_ABOVE_RIM, radius * sin(angle))
@@ -147,19 +178,16 @@ internal class BeadSimulation(private val config: PhysicsConfig = PhysicsConfig(
 
     private fun refreshCounters() {
         beadCount = world.beadCount
-        settled = world.isSettled() && queuedDrops == 0
+        settled = world.isSettled() && pendingDrops == 0
     }
 }
 
 @Composable
-internal fun rememberBeadSimulation(onImpact: (ImpactEvent) -> Unit): BeadSimulation {
-    val simulation = remember { BeadSimulation() }
+internal fun rememberJarSimulation(initialBeadCount: Int, onImpact: (ImpactEvent) -> Unit): JarSimulation {
+    val simulation = remember { JarSimulation(initialBeadCount) }
     val currentOnImpact by rememberUpdatedState(onImpact)
     LaunchedEffect(simulation) {
         simulation.run { currentOnImpact(it) }
     }
     return simulation
 }
-
-/** 구슬마다 고정된 색 (인덱스 해시로 약 72%는 검정, 나머지는 흰색). 영상 속 구슬 비율. */
-internal fun isDarkBead(index: Int): Boolean = ((index * HASH_MULTIPLIER) ushr 1) % PERCENT < DARK_BEAD_RATIO

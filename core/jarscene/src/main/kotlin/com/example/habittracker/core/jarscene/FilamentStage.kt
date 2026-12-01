@@ -1,4 +1,4 @@
-package com.example.habittracker.beadlab
+package com.example.habittracker.core.jarscene
 
 import android.content.Context
 import android.view.Choreographer
@@ -22,7 +22,7 @@ private const val FAR_METERS = 10.0
 /**
  * Filament 엔진, 렌더러, 화면(TextureView) 연결과 렌더 루프를 맡는다. 무엇을 그릴지는 모른다.
  *
- * - 배경을 투명하게 지워(Compose가 그린 하늘·풀밭이 비침) 2D 화면과 같은 배경을 공유한다.
+ * - 배경을 투명하게 지워 Compose가 그린 배경 위에 병만 얹힌다.
  * - [needsRender] 가 false이고 화면 크기도 안 바뀌었으면 그 프레임은 렌더링하지 않는다.
  *   구슬이 잠든 동안(PHY-04) GPU를 쓰지 않기 위해서다.
  */
