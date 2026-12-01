@@ -1,5 +1,6 @@
 // 유리병: 투명 블렌딩 + 양면. twoPassesTwoSides로 뒷면을 먼저, 앞면을 나중에 그려 투명 정렬 문제를 줄인다.
-// 굴절(refraction)은 반사 큐브맵(IBL)이 있어야 의미가 있어 이번 스파이크에서는 쓰지 않는다.
+// 반사 큐브맵(IBL)이 없어 진짜 유리처럼 주변이 비치지 않는다. 그대로면 유리가 거의 안 보이므로
+// 시선과 면이 비스듬할수록(윤곽 쪽) 더 하얗고 불투명하게 칠해 프레넬 반사를 흉내 낸다.
 material {
     name : glass,
     shadingModel : lit,
@@ -9,14 +10,20 @@ material {
     depthWrite : false,
     parameters : [
         { type : float4, name : tint },
-        { type : float, name : roughness }
+        { type : float, name : roughness },
+        { type : float4, name : edge },
+        { type : float, name : edgePower }
     ],
 }
 
 fragment {
     void material(inout MaterialInputs material) {
         prepareMaterial(material);
-        material.baseColor = materialParams.tint;
+        // 0 = 정면, 1 = 윤곽. 양면 재질이라 뒷면도 같은 식이 된다.
+        float rim = pow(1.0 - shading_NoV, materialParams.edgePower);
+        float4 color = mix(materialParams.tint, materialParams.edge, rim);
+        // transparent 블렌딩은 미리 곱한 알파(premultiplied)를 기대한다
+        material.baseColor = float4(color.rgb * color.a, color.a);
         material.roughness = materialParams.roughness;
         material.metallic = 0.0;
         material.reflectance = 0.7;

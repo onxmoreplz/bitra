@@ -17,8 +17,6 @@ import java.nio.ByteBuffer
 import kotlin.math.cos
 import kotlin.math.sin
 
-// 화면 밖까지 이어지도록 넓게 깐다 (가장자리가 보이면 바닥이 떠 보인다)
-private const val GROUND_RADIUS = 3f
 private const val MATRIX_SIZE = 16
 private const val TX = 12
 private const val TY = 13
@@ -36,23 +34,33 @@ private val SUN_DIRECTION = floatArrayOf(-0.45f, -1f, -0.35f)
 
 // 무광(매트) 구슬: 거칠기를 높여 반짝이는 하이라이트를 없앤다 (2026-12-01 시안 결정)
 private const val MATTE_ROUGHNESS = 0.85f
-private const val GLASS_ALPHA = 0.16f
+private const val GLASS_ALPHA = 0.12f
 private const val GLASS_ROUGHNESS = 0.06f
+
+/**
+ * 유리 윤곽 강조. 반사 환경(IBL)이 없어 유리에 비치는 것이 없으므로, 면이 시선과 비스듬할수록
+ * 이 색에 가깝게(하얗고 덜 투명하게) 칠한다. 지수가 클수록 윤곽 쪽에만 좁게 걸린다.
+ */
+private const val GLASS_EDGE_ALPHA = 0.55f
+private const val GLASS_EDGE_POWER = 2.5f
+
+/** 병 입구 테두리. 유리 두께의 단면이라 실제 유리잔에서도 가장 밝게 보이는 선이다. */
+private const val LIP_ALPHA = 0.9f
 
 /** 유리 두께 (m). 보이는 유리 면을 물리 충돌 경계(안쪽 면)보다 이만큼 바깥에 그린다. */
 private const val GLASS_THICKNESS = 0.0015f
 
 /**
  * 카메라: 시안의 3/4 구도. 정면에서 오른쪽으로 약 22°(yaw), 위에서 약 27°(pitch) 내려다본다.
- * 단위 m. 바라보는 점은 병과 슬롯 사이, 병 높이의 중간쯤이다.
+ * 단위 m. 바라보는 점은 병 위쪽 허공이라 병이 화면 아래쪽에 놓이고, 위쪽에 창이 들어온다.
  */
 private const val CAMERA_YAW = 0.38
 private const val CAMERA_PITCH = 0.48
-private const val CAMERA_DISTANCE = 0.46
-private val TARGET = doubleArrayOf(0.027, 0.022, 0.0)
+private const val CAMERA_DISTANCE = 0.60
+private val TARGET = doubleArrayOf(0.027, 0.10, 0.0)
 
 /**
- * 구슬 병 장면: 조명, 유리병, 바닥, 구슬 [BeadWorld.capacity]개. 구슬 색은 [beadStyle]을 따른다.
+ * 구슬 병 장면: 조명, 유리병, 방(책상·창이 난 벽, [RoomRig]), 트레이, 구슬 [BeadWorld.capacity]개. 구슬 색은 [beadStyle]을 따른다.
  *
  * - 구슬 엔티티는 처음에 용량만큼 만들어 두고, 담긴 수만큼만 장면에 넣고 뺀다 (프레임 중 생성/파괴 없음).
  * - 매 프레임 물리 위치를 TransformManager에 반영한다. 행렬 배열 하나를 재사용한다.
@@ -69,6 +77,7 @@ internal class JarSceneRenderer(
 
     private val beadMaterial = loadMaterial(engine, assets, "materials/bead.filamat")
     private val glassMaterial = loadMaterial(engine, assets, "materials/glass.filamat")
+    private val lipMaterial = loadMaterial(engine, assets, "materials/lip.filamat")
     private val groundMaterial = loadMaterial(engine, assets, "materials/ground.filamat")
     private val blackBead = beadMaterial.createInstance().apply {
         setParameter("baseColor", Colors.RgbType.SRGB, 0.05f, 0.05f, 0.055f)
@@ -81,15 +90,19 @@ internal class JarSceneRenderer(
     private val glass = glassMaterial.createInstance().apply {
         setParameter("tint", Colors.RgbaType.SRGB, 0.93f, 0.96f, 0.98f, GLASS_ALPHA)
         setParameter("roughness", GLASS_ROUGHNESS)
+        setParameter("edge", Colors.RgbaType.SRGB, 1f, 1f, 1f, GLASS_EDGE_ALPHA)
+        setParameter("edgePower", GLASS_EDGE_POWER)
     }
-    private val ground = groundMaterial.createInstance().apply {
-        // 흰 화면 배경과 이어지도록 거의 흰 바닥. 그림자만 보이게 한다
-        setParameter("baseColor", Colors.RgbType.SRGB, 0.93f, 0.92f, 0.90f)
+    private val lip = lipMaterial.createInstance().apply {
+        setParameter("color", Colors.RgbaType.SRGB, 1f, 1f, 1f, LIP_ALPHA)
     }
 
     private val beadMesh = sphereMesh(engine, simulation.world.beadRadius)
     private val jarMesh = latheMesh(engine, simulation.world.jar, outset = GLASS_THICKNESS)
-    private val groundMesh = discMesh(engine, GROUND_RADIUS)
+    private val lipMesh = simulation.world.jar.let { jar ->
+        val inner = jar.innerRadiusAt(jar.height)
+        annulusMesh(engine, inner, inner + GLASS_THICKNESS)
+    }
 
     private val sun = entities.create()
     private val indirectLight = IndirectLight.Builder()
@@ -97,7 +110,8 @@ internal class JarSceneRenderer(
         .intensity(AMBIENT_LUX)
         .build(engine)
     private val jarEntity = entities.create()
-    private val groundEntity = entities.create()
+    private val lipEntity = entities.create()
+    private val room = RoomRig(stage, groundMaterial)
     private val tray = TrayRig(stage, groundMaterial)
     private val beadEntities = IntArray(simulation.world.capacity) { entities.create() }
 
@@ -108,12 +122,11 @@ internal class JarSceneRenderer(
     init {
         setUpCamera()
         setUpLights()
-        addRenderable(groundEntity, groundMesh, ground, castShadows = false)
-        // 바닥은 트레이 밑면 높이에 둔다 (트레이 윗면이 y = 0)
-        engine.transformManager.create(groundEntity)
-        matrix[TY] = -TRAY_HEIGHT
-        engine.transformManager.setTransform(engine.transformManager.getInstance(groundEntity), matrix)
         addRenderable(jarEntity, jarMesh, glass, castShadows = false)
+        addRenderable(lipEntity, lipMesh, lip, castShadows = false)
+        engine.transformManager.create(lipEntity)
+        matrix[TY] = simulation.world.jar.height
+        engine.transformManager.setTransform(engine.transformManager.getInstance(lipEntity), matrix)
         beadEntities.forEachIndexed { i, entity ->
             val material = when (beadStyle.colorAt(i)) {
                 BeadColor.BLACK -> blackBead
@@ -199,15 +212,16 @@ internal class JarSceneRenderer(
     fun destroy() {
         stage.needsRender = { false }
         tray.destroy()
-        (beadEntities + jarEntity + groundEntity + sun).forEach { entity ->
+        room.destroy()
+        (beadEntities + jarEntity + lipEntity + sun).forEach { entity ->
             stage.scene.removeEntity(entity)
             engine.destroyEntity(entity)
             entities.destroy(entity)
         }
         engine.destroyIndirectLight(indirectLight)
-        listOf(beadMesh, jarMesh, groundMesh).forEach { it.destroy(engine) }
-        listOf(blackBead, whiteBead, glass, ground).forEach { engine.destroyMaterialInstance(it) }
-        listOf(beadMaterial, glassMaterial, groundMaterial).forEach { engine.destroyMaterial(it) }
+        listOf(beadMesh, jarMesh, lipMesh).forEach { it.destroy(engine) }
+        listOf(blackBead, whiteBead, glass, lip).forEach { engine.destroyMaterialInstance(it) }
+        listOf(beadMaterial, glassMaterial, lipMaterial, groundMaterial).forEach { engine.destroyMaterial(it) }
     }
 }
 

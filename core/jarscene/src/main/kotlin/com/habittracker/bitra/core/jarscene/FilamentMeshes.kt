@@ -21,7 +21,6 @@ private const val SPHERE_RINGS = 20
 private const val SPHERE_SEGMENTS = 32
 private const val LATHE_SAMPLES = 48
 private const val LATHE_SEGMENTS = 64
-private const val DISC_SEGMENTS = 64
 private const val SLOPE_DELTA = 1e-4f
 private const val POLE_THRESHOLD = 0.99f
 private const val HALF = 0.5f
@@ -87,27 +86,6 @@ internal fun latheMesh(engine: Engine, jar: JarShape, outset: Float = 0f): Mesh 
     val indices = gridIndices(LATHE_SAMPLES, LATHE_SEGMENTS)
     val half = jar.height * HALF
     val box = Box(0f, half, 0f, maxRadius, half, maxRadius)
-    return buildMesh(engine, positions.toFloatArray(), normals.toFloatArray(), indices, box)
-}
-
-/** 바닥: y = 0 평면 위의 원판 (위쪽 법선). */
-internal fun discMesh(engine: Engine, radius: Float): Mesh {
-    val positions = ArrayList<Float>()
-    val normals = ArrayList<Float>()
-    positions += listOf(0f, 0f, 0f)
-    normals += listOf(0f, 1f, 0f)
-    for (segment in 0..DISC_SEGMENTS) {
-        val theta = 2f * Math.PI.toFloat() * segment / DISC_SEGMENTS
-        positions += listOf(radius * cos(theta), 0f, radius * sin(theta))
-        normals += listOf(0f, 1f, 0f)
-    }
-    val indices = ShortArray(DISC_SEGMENTS * XYZ)
-    for (segment in 0 until DISC_SEGMENTS) {
-        indices[segment * XYZ] = 0
-        indices[segment * XYZ + 1] = (segment + 2).toShort()
-        indices[segment * XYZ + 2] = (segment + 1).toShort()
-    }
-    val box = Box(0f, 0f, 0f, radius, SLOPE_DELTA, radius)
     return buildMesh(engine, positions.toFloatArray(), normals.toFloatArray(), indices, box)
 }
 

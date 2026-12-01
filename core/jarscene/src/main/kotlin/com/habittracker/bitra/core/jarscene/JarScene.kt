@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.viewinterop.AndroidView
 import com.habittracker.bitra.core.model.BeadPosition
@@ -58,7 +59,8 @@ internal fun JarSceneView(
     modifier: Modifier = Modifier,
 ) {
     AndroidView(
-        modifier = modifier,
+        // 창 너머 풍경. 장면은 투명하게 지워지므로 벽의 창 구멍 자리에만 보인다
+        modifier = modifier.drawBehind { drawWindowLandscape() },
         factory = { context ->
             Filament.init()
             val textureView = TextureView(context)

@@ -1,0 +1,18 @@
+// 유리병 입구 테두리: 유리 두께가 단면으로 보이는 곳이라 실제 유리잔에서도 가장 하얗게 빛나는 선이다.
+material {
+    name : lip,
+    shadingModel : unlit,
+    blending : transparent,
+    doubleSided : true,
+    parameters : [
+        { type : float4, name : color }
+    ],
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        float4 c = materialParams.color;
+        material.baseColor = float4(c.rgb * c.a, c.a);
+    }
+}
