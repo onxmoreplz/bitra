@@ -1,0 +1,53 @@
+package com.example.habittracker.feature.habitdetail
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.habittracker.core.data.repository.BeadRepository
+import com.example.habittracker.core.data.repository.HabitRepository
+import com.example.habittracker.core.data.time.TimeSource
+import com.example.habittracker.feature.habitdetail.navigation.HABIT_ID_ARG
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class HabitDetailViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    habitRepository: HabitRepository,
+    private val beadRepository: BeadRepository,
+    private val timeSource: TimeSource,
+) : ViewModel() {
+
+    private val habitId: String = checkNotNull(savedStateHandle[HABIT_ID_ARG])
+
+    private val mutableState = MutableStateFlow(HabitDetailState())
+    val state: StateFlow<HabitDetailState> = mutableState.asStateFlow()
+
+    init {
+        combine(habitRepository.observeHabit(habitId), beadRepository.observeDrops(habitId)) { habit, drops ->
+            mutableState.update {
+                HabitDetailReducer.reduce(it, habit, drops, timeSource.today(), timeSource.zone())
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    fun onIntent(intent: HabitDetailIntent) {
+        val before = mutableState.value
+        mutableState.update { HabitDetailReducer.reduce(it, intent) }
+        when (intent) {
+            // 담은 사실만 저장한다. 낙하 연출은 렌더러(UI)의 몫이다 (MVI-05)
+            HabitDetailIntent.DropBead -> if (before.canDropBead) {
+                viewModelScope.launch { beadRepository.drop(habitId) }
+            }
+            HabitDetailIntent.UndoLastBead -> viewModelScope.launch { beadRepository.undoLast(habitId) }
+            HabitDetailIntent.StartNewJar, HabitDetailIntent.DismissUndo -> Unit
+        }
+    }
+}
