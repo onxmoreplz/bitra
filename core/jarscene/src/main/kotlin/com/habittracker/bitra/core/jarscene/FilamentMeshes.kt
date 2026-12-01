@@ -17,6 +17,8 @@ private const val FLOAT_BYTES = 4
 private const val SHORT_BYTES = 2
 private const val XYZ = 3
 private const val QUAT = 4
+private const val UV = 2
+private const val UV_BUFFER = 2
 private const val SPHERE_RINGS = 20
 private const val SPHERE_SEGMENTS = 32
 private const val LATHE_SAMPLES = 48
@@ -110,18 +112,24 @@ internal fun buildMesh(
     normals: FloatArray,
     indices: ShortArray,
     box: Box,
+    // 텍스처를 입히는 메시만 준다 (정점마다 u, v). 없으면 UV 속성을 만들지 않는다
+    uvs: FloatArray? = null,
 ): Mesh {
     val vertexCount = positions.size / XYZ
     val tangents = FloatArray(vertexCount * QUAT)
     for (v in 0 until vertexCount) normalToTangentFrame(normals, v * XYZ, tangents, v * QUAT)
-    val vertexBuffer = VertexBuffer.Builder()
-        .bufferCount(2)
+    val builder = VertexBuffer.Builder()
+        .bufferCount(if (uvs == null) 2 else UV_BUFFER + 1)
         .vertexCount(vertexCount)
         .attribute(VertexBuffer.VertexAttribute.POSITION, 0, VertexBuffer.AttributeType.FLOAT3, 0, XYZ * FLOAT_BYTES)
         .attribute(VertexBuffer.VertexAttribute.TANGENTS, 1, VertexBuffer.AttributeType.FLOAT4, 0, QUAT * FLOAT_BYTES)
-        .build(engine)
+    if (uvs != null) {
+        builder.attribute(VertexBuffer.VertexAttribute.UV0, UV_BUFFER, VertexBuffer.AttributeType.FLOAT2, 0, UV * FLOAT_BYTES)
+    }
+    val vertexBuffer = builder.build(engine)
     vertexBuffer.setBufferAt(engine, 0, positions.toDirectBuffer())
     vertexBuffer.setBufferAt(engine, 1, tangents.toDirectBuffer())
+    if (uvs != null) vertexBuffer.setBufferAt(engine, UV_BUFFER, uvs.toDirectBuffer())
     val indexBuffer = IndexBuffer.Builder()
         .indexCount(indices.size)
         .bufferType(IndexBuffer.Builder.IndexType.USHORT)

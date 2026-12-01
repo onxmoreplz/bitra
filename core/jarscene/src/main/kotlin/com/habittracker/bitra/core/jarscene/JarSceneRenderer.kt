@@ -12,25 +12,36 @@ import com.google.android.filament.LightManager
 import com.google.android.filament.Material
 import com.google.android.filament.MaterialInstance
 import com.google.android.filament.RenderableManager
+import com.google.android.filament.TextureSampler
 import java.nio.Buffer
 import java.nio.ByteBuffer
 import kotlin.math.cos
 import kotlin.math.sin
 
 private const val MATRIX_SIZE = 16
+private const val SH_BANDS = 3
 private const val TX = 12
 private const val TY = 13
 private const val TZ = 14
 
 private const val SUN_LUX = 90_000f
 private const val SUN_ANGULAR_RADIUS = 1.5f
-private const val AMBIENT_LUX = 25_000f
+private const val SHADOW_MAP_SIZE = 2048
+
+/**
+ * 반사·확산광 환경: Poly Haven "Lebombo"(CC0) 실내 HDRI, 흰 벽과 큰 창이 있는 거실.
+ * 창이 병 뒤 약간 왼쪽에 오도록 돌린 뒤 cmgen으로 굽는다 (커밋 메시지에 절차).
+ * 값은 HDR의 복사휘도에 곱하는 배율이다. 화면 노출(f/16, 1/125s, ISO 100)에 맞춰 잡았고 실기기에서 조정한다.
+ */
+private const val IBL_PATH = "ibl/room_ibl.ktx"
+private const val IBL_INTENSITY = 40_000f
 private const val APERTURE = 16f
 private const val SHUTTER = 1f / 125f
 private const val ISO = 100f
 
 private val SUN_COLOR_SRGB = floatArrayOf(1f, 0.96f, 0.9f)
-private val SUN_DIRECTION = floatArrayOf(-0.45f, -1f, -0.35f)
+/** 창으로 들어오는 햇빛: 병 뒤(-z) 위쪽에서 카메라 쪽(+z)으로. 그림자가 앞으로 떨어지는 역광 제품 사진 구도. */
+private val SUN_DIRECTION = floatArrayOf(0.2f, -0.45f, 0.87f)
 
 // 무광(매트) 구슬: 거칠기를 높여 반짝이는 하이라이트를 없앤다 (2026-12-01 시안 결정)
 private const val MATTE_ROUGHNESS = 0.85f
@@ -41,7 +52,7 @@ private const val GLASS_ROUGHNESS = 0.06f
  * 유리 윤곽 강조. 반사 환경(IBL)이 없어 유리에 비치는 것이 없으므로, 면이 시선과 비스듬할수록
  * 이 색에 가깝게(하얗고 덜 투명하게) 칠한다. 지수가 클수록 윤곽 쪽에만 좁게 걸린다.
  */
-private const val GLASS_EDGE_ALPHA = 0.55f
+private const val GLASS_EDGE_ALPHA = 0.3f
 private const val GLASS_EDGE_POWER = 2.5f
 
 /** 병 입구 테두리. 유리 두께의 단면이라 실제 유리잔에서도 가장 밝게 보이는 선이다. */
@@ -79,6 +90,18 @@ internal class JarSceneRenderer(
     private val glassMaterial = loadMaterial(engine, assets, "materials/glass.filamat")
     private val lipMaterial = loadMaterial(engine, assets, "materials/lip.filamat")
     private val groundMaterial = loadMaterial(engine, assets, "materials/ground.filamat")
+    private val woodMaterial = loadMaterial(engine, assets, "materials/wood.filamat")
+    private val woodAlbedo = loadTexture(engine, assets, "textures/wood_albedo.jpg", srgb = true)
+    private val woodRoughness = loadTexture(engine, assets, "textures/wood_roughness.jpg", srgb = false)
+    private val trayWood = woodMaterial.createInstance().apply {
+        val sampler = TextureSampler(
+            TextureSampler.MinFilter.LINEAR_MIPMAP_LINEAR,
+            TextureSampler.MagFilter.LINEAR,
+            TextureSampler.WrapMode.REPEAT,
+        )
+        setParameter("albedo", woodAlbedo, sampler)
+        setParameter("roughness", woodRoughness, sampler)
+    }
     private val blackBead = beadMaterial.createInstance().apply {
         setParameter("baseColor", Colors.RgbType.SRGB, 0.05f, 0.05f, 0.055f)
         setParameter("roughness", MATTE_ROUGHNESS)
@@ -105,14 +128,16 @@ internal class JarSceneRenderer(
     }
 
     private val sun = entities.create()
+    private val ibl = loadIbl(engine, assets, IBL_PATH)
     private val indirectLight = IndirectLight.Builder()
-        .irradiance(1, floatArrayOf(0.62f, 0.64f, 0.74f))
-        .intensity(AMBIENT_LUX)
+        .reflections(ibl.reflections)
+        .irradiance(SH_BANDS, ibl.sphericalHarmonics)
+        .intensity(IBL_INTENSITY)
         .build(engine)
     private val jarEntity = entities.create()
     private val lipEntity = entities.create()
     private val room = RoomRig(stage, groundMaterial)
-    private val tray = TrayRig(stage, groundMaterial)
+    private val tray = TrayRig(stage, groundMaterial, trayWood)
     private val beadEntities = IntArray(simulation.world.capacity) { entities.create() }
 
     private val matrix = FloatArray(MATRIX_SIZE).also { it[0] = 1f; it[5] = 1f; it[10] = 1f; it[15] = 1f }
@@ -181,6 +206,7 @@ internal class JarSceneRenderer(
             .direction(SUN_DIRECTION[0], SUN_DIRECTION[1], SUN_DIRECTION[2])
             .sunAngularRadius(SUN_ANGULAR_RADIUS)
             .castShadows(true)
+            .shadowOptions(LightManager.ShadowOptions().apply { mapSize = SHADOW_MAP_SIZE })
             .build(engine, sun)
         stage.scene.addEntity(sun)
         stage.scene.setIndirectLight(indirectLight)
@@ -219,9 +245,11 @@ internal class JarSceneRenderer(
             entities.destroy(entity)
         }
         engine.destroyIndirectLight(indirectLight)
+        engine.destroyTexture(ibl.reflections)
         listOf(beadMesh, jarMesh, lipMesh).forEach { it.destroy(engine) }
-        listOf(blackBead, whiteBead, glass, lip).forEach { engine.destroyMaterialInstance(it) }
-        listOf(beadMaterial, glassMaterial, lipMaterial, groundMaterial).forEach { engine.destroyMaterial(it) }
+        listOf(blackBead, whiteBead, glass, lip, trayWood).forEach { engine.destroyMaterialInstance(it) }
+        listOf(woodAlbedo, woodRoughness).forEach { engine.destroyTexture(it) }
+        listOf(beadMaterial, glassMaterial, lipMaterial, groundMaterial, woodMaterial).forEach { engine.destroyMaterial(it) }
     }
 }
 

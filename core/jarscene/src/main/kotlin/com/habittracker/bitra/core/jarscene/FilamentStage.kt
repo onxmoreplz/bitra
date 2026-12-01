@@ -5,11 +5,13 @@ import android.view.Choreographer
 import android.view.Surface
 import android.view.TextureView
 import com.google.android.filament.Camera
+import com.google.android.filament.ColorGrading
 import com.google.android.filament.Engine
 import com.google.android.filament.EntityManager
 import com.google.android.filament.Renderer
 import com.google.android.filament.Scene
 import com.google.android.filament.SwapChain
+import com.google.android.filament.ToneMapper
 import com.google.android.filament.View
 import com.google.android.filament.Viewport
 import com.google.android.filament.android.DisplayHelper
@@ -40,6 +42,11 @@ internal class FilamentStage(context: Context, private val textureView: TextureV
 
     private val renderer: Renderer = engine.createRenderer()
     private val view: View = engine.createView()
+
+    // 제품 사진처럼: 흰색이 회색으로 눌리거나 색이 틀어지지 않는 톤매퍼 (Khronos PBR Neutral)
+    private val colorGrading: ColorGrading = ColorGrading.Builder()
+        .toneMapper(ToneMapper.PBRNeutralToneMapper())
+        .build(engine)
     private val uiHelper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
     private val displayHelper = DisplayHelper(context)
     private var swapChain: SwapChain? = null
@@ -64,6 +71,9 @@ internal class FilamentStage(context: Context, private val textureView: TextureV
         ao.bias = AO_BIAS
         ao.intensity = AO_INTENSITY
         view.setAmbientOcclusionOptions(ao)
+        view.setColorGrading(colorGrading)
+        // 부드러운 그림자: 물체에 가까울수록 선명하고 멀수록 퍼진다 (PCSS보다 가볍다)
+        view.setShadowType(View.ShadowType.DPCF)
         val clear = renderer.clearOptions
         clear.clear = true
         renderer.setClearOptions(clear)
@@ -99,6 +109,7 @@ internal class FilamentStage(context: Context, private val textureView: TextureV
         uiHelper.detach()
         engine.destroyRenderer(renderer)
         engine.destroyView(view)
+        engine.destroyColorGrading(colorGrading)
         engine.destroyScene(scene)
         engine.destroyCameraComponent(cameraEntity)
         EntityManager.get().destroy(cameraEntity)

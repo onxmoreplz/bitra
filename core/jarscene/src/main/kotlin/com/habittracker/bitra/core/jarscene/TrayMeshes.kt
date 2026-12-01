@@ -18,11 +18,17 @@ private val QUAD_TRIANGLES = intArrayOf(0, 1, 2, 0, 2, 3)
 
 // 트레이와 슬롯 막대에 쓰는 메시. 병·구슬 메시는 FilamentMeshes.kt 에 있다.
 
-/** 원점 중심의 직육면체. 면마다 정점을 따로 둬서 모서리가 각지게 보이게 한다. */
-internal fun boxMesh(engine: Engine, halfX: Float, halfY: Float, halfZ: Float): Mesh {
+/**
+ * 원점 중심의 직육면체. 면마다 정점을 따로 둬서 모서리가 각지게 보이게 한다.
+ *
+ * [texture] 를 주면 UV를 만든다: 텍스처 한 장이 가로 [BoxTexture.width] m, 세로 [BoxTexture.height] m 를 덮는다.
+ * 텍스처의 가로(나뭇결 방향)는 윗면·앞뒷면에서 x축, 옆면에서 z축을 따른다.
+ */
+internal fun boxMesh(engine: Engine, halfX: Float, halfY: Float, halfZ: Float, texture: BoxTexture? = null): Mesh {
     val positions = ArrayList<Float>()
     val normals = ArrayList<Float>()
     val indices = ArrayList<Short>()
+    val uvs = ArrayList<Float>()
     // (법선, u, v): u × v = 법선 이 되도록 골라 바깥에서 볼 때 반시계 방향이 되게 한다
     val faces = listOf(
         floatArrayOf(1f, 0f, 0f, 0f, 0f, -1f, 0f, 1f, 0f),
@@ -36,16 +42,33 @@ internal fun boxMesh(engine: Engine, halfX: Float, halfY: Float, halfZ: Float): 
     for (face in faces) {
         val base = (positions.size / XYZ).toShort()
         for ((su, sv) in listOf(-1f to -1f, 1f to -1f, 1f to 1f, -1f to 1f)) {
+            val corner = FloatArray(XYZ)
             for (axis in 0 until XYZ) {
                 val p = face[axis] + su * face[XYZ + axis] + sv * face[2 * XYZ + axis]
-                positions += p * half[axis]
+                corner[axis] = p * half[axis]
+                positions += corner[axis]
                 normals += face[axis]
             }
+            if (texture != null) uvs += texture.uvAt(corner, face)
         }
         for (k in QUAD_TRIANGLES) indices += (base + k).toShort()
     }
     val box = Box(0f, 0f, 0f, halfX, halfY, halfZ)
-    return buildMesh(engine, positions.toFloatArray(), normals.toFloatArray(), indices.toShortArray(), box)
+    val uvArray = if (texture != null) uvs.toFloatArray() else null
+    return buildMesh(engine, positions.toFloatArray(), normals.toFloatArray(), indices.toShortArray(), box, uvArray)
+}
+
+/** 상자에 입힐 텍스처 한 장이 덮는 실제 크기 (m). */
+internal class BoxTexture(val width: Float, val height: Float) {
+    /** 면 법선 방향에 따라 꼭짓점 위치를 두 축으로 투영한다 (윗면 x·z, 앞뒷면 x·y, 옆면 z·y). */
+    fun uvAt(corner: FloatArray, face: FloatArray): List<Float> {
+        val (u, v) = when {
+            face[1] != 0f -> corner[0] to corner[2]
+            face[2] != 0f -> corner[0] to corner[1]
+            else -> corner[2] to corner[1]
+        }
+        return listOf(u / width, v / height)
+    }
 }
 
 /** x축으로 누운 원기둥(양 끝 막음). 원점 중심. 트레이 슬롯의 나무 막대. */

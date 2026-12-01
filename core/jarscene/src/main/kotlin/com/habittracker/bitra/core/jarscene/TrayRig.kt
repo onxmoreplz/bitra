@@ -31,6 +31,9 @@ private const val TY = 13
 private const val TZ = 14
 private const val HALF = 0.5f
 
+/** 나뭇결 텍스처 한 장이 덮는 크기 (m). 트레이(13cm)보다 커서 결이 반복돼 보이지 않는다. */
+private val WOOD_TEXTURE = BoxTexture(width = 0.20f, height = 0.10f)
+
 /** 트레이 슬롯 수. 다 찬 이후의 처리는 미정 항목이다 (AGENTS.md). */
 internal const val SLOT_COUNT = 5
 
@@ -39,16 +42,22 @@ internal const val SLOT_COUNT = 5
  *
  * 막대는 처음에 슬롯 수만큼 만들어 두고 보이는 수만 장면에 넣고 뺀다 (구슬과 같은 방식).
  * 앞쪽(카메라 가까운 쪽) 슬롯부터 채운다.
+ *
+ * 트레이 판은 [trayWood] (나뭇결 텍스처 재질)로, 홈과 막대는 [woodMaterial] 의 단색으로 칠한다.
+ * [trayWood] 는 만든 쪽이 정리한다.
  */
-internal class TrayRig(private val stage: FilamentStage, woodMaterial: Material) {
+internal class TrayRig(
+    private val stage: FilamentStage,
+    woodMaterial: Material,
+    private val trayWood: MaterialInstance,
+) {
     private val engine: Engine = stage.engine
     private val entities = EntityManager.get()
 
-    private val wood = woodMaterial.color(0.79f, 0.63f, 0.45f)
     private val inlay = woodMaterial.color(0.55f, 0.43f, 0.30f)
     private val rodWood = woodMaterial.color(0.66f, 0.51f, 0.35f)
 
-    private val trayMesh = boxMesh(engine, TRAY_HALF_WIDTH, TRAY_HEIGHT * HALF, TRAY_HALF_DEPTH)
+    private val trayMesh = boxMesh(engine, TRAY_HALF_WIDTH, TRAY_HEIGHT * HALF, TRAY_HALF_DEPTH, WOOD_TEXTURE)
     private val ringMesh = annulusMesh(engine, RING_INNER_RADIUS, RING_OUTER_RADIUS)
     private val slotMesh = boxMesh(engine, SLOT_HALF_LENGTH, SLOT_HALF_THICKNESS, SLOT_HALF_WIDTH)
     private val rodMesh = rodMesh(engine, ROD_RADIUS, ROD_LENGTH)
@@ -61,7 +70,7 @@ internal class TrayRig(private val stage: FilamentStage, woodMaterial: Material)
     private var rodsShown = 0
 
     init {
-        add(trayEntity, trayMesh, wood, castShadows = true, floatArrayOf(TRAY_CENTER_X, -TRAY_HEIGHT * HALF, 0f))
+        add(trayEntity, trayMesh, trayWood, castShadows = true, floatArrayOf(TRAY_CENTER_X, -TRAY_HEIGHT * HALF, 0f))
         add(ringEntity, ringMesh, inlay, castShadows = false, floatArrayOf(0f, INLAY_LIFT, 0f))
         slotEntities.forEachIndexed { i, entity ->
             add(entity, slotMesh, inlay, castShadows = false, floatArrayOf(SLOT_X, SLOT_HALF_THICKNESS, slotZ(i)))
@@ -86,7 +95,7 @@ internal class TrayRig(private val stage: FilamentStage, woodMaterial: Material)
             entities.destroy(entity)
         }
         listOf(trayMesh, ringMesh, slotMesh, rodMesh).forEach { it.destroy(engine) }
-        listOf(wood, inlay, rodWood).forEach { engine.destroyMaterialInstance(it) }
+        listOf(inlay, rodWood).forEach { engine.destroyMaterialInstance(it) }
     }
 
     private fun slotZ(index: Int) = SLOT_FIRST_Z + index * SLOT_SPACING_Z
