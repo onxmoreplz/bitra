@@ -33,6 +33,11 @@ private const val SPAWN_SPREAD = 0.4f
 private const val DROP_SPEED = -0.2f
 private const val RANDOM_SEED = 7
 
+// 햅틱은 새 구슬이 떨어진 직후에만 낸다. 위치 보정 방식이라 쌓인 무더기도 정지할 때까지 충돌 이벤트를
+// 계속 만들고(50알 기준 구슬 한 알에 약 6만 건, 세기도 낙하 충격과 겹친다), 세기만으로는 걸러지지 않는다.
+private const val DROP_HAPTIC_WINDOW_STEPS = 30 // 0.5초
+private const val MAX_HAPTICS_PER_DROP = 2 // 첫 충돌 + 한 번 튀김
+
 /**
  * [BeadWorld] 를 Compose 프레임 루프에 연결하는 상태 홀더.
  *
@@ -152,6 +157,9 @@ internal class JarSimulation(
         frame++
     }
 
+    private var stepsSinceDrop = DROP_HAPTIC_WINDOW_STEPS + 1
+    private var dropHaptics = 0
+
     private suspend fun runUntilAsleep(onImpact: (ImpactEvent) -> Unit) {
         var lastFrameNanos = -1L
         var accumulatedSeconds = 0f
@@ -168,11 +176,17 @@ internal class JarSimulation(
                 while (accumulatedSeconds >= config.timeStep) {
                     dropQueuedBead()
                     world.step()
+                    if (stepsSinceDrop <= DROP_HAPTIC_WINDOW_STEPS) stepsSinceDrop++
                     accumulatedSeconds -= config.timeStep
                 }
                 statsNanos += System.nanoTime() - started
                 statsFrames++
-                world.drainImpacts().maxByOrNull { it.speed }?.let(onImpact)
+                val strongest = world.drainImpacts().maxByOrNull { it.speed }
+                val inDropWindow = stepsSinceDrop <= DROP_HAPTIC_WINDOW_STEPS && dropHaptics < MAX_HAPTICS_PER_DROP
+                if (strongest != null && inDropWindow) {
+                    dropHaptics++
+                    onImpact(strongest)
+                }
                 if (statsFrames == STATS_EVERY_FRAMES) {
                     averageStepMillis = statsNanos / NANOS_PER_MILLI / statsFrames
                     statsNanos = 0L
@@ -191,6 +205,8 @@ internal class JarSimulation(
             return
         }
         world.addBead(spawnPoint(world), Vec3(0f, DROP_SPEED, 0f))
+        stepsSinceDrop = 0
+        dropHaptics = 0
         stepsUntilNextDrop = STEPS_BETWEEN_QUEUED_DROPS
     }
 
