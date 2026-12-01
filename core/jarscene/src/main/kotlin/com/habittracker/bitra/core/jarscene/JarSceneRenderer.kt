@@ -39,6 +39,9 @@ private const val MATTE_ROUGHNESS = 0.85f
 private const val GLASS_ALPHA = 0.16f
 private const val GLASS_ROUGHNESS = 0.06f
 
+/** 유리 두께 (m). 보이는 유리 면을 물리 충돌 경계(안쪽 면)보다 이만큼 바깥에 그린다. */
+private const val GLASS_THICKNESS = 0.0015f
+
 /**
  * 카메라: 시안의 3/4 구도. 정면에서 오른쪽으로 약 22°(yaw), 위에서 약 27°(pitch) 내려다본다.
  * 단위 m. 바라보는 점은 병과 슬롯 사이, 병 높이의 중간쯤이다.
@@ -85,7 +88,7 @@ internal class JarSceneRenderer(
     }
 
     private val beadMesh = sphereMesh(engine, simulation.world.beadRadius)
-    private val jarMesh = latheMesh(engine, simulation.world.jar)
+    private val jarMesh = latheMesh(engine, simulation.world.jar, outset = GLASS_THICKNESS)
     private val groundMesh = discMesh(engine, GROUND_RADIUS)
 
     private val sun = entities.create()

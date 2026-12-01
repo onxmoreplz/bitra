@@ -17,8 +17,8 @@ private const val FLOAT_BYTES = 4
 private const val SHORT_BYTES = 2
 private const val XYZ = 3
 private const val QUAT = 4
-private const val SPHERE_RINGS = 14
-private const val SPHERE_SEGMENTS = 22
+private const val SPHERE_RINGS = 20
+private const val SPHERE_SEGMENTS = 32
 private const val LATHE_SAMPLES = 48
 private const val LATHE_SEGMENTS = 64
 private const val DISC_SEGMENTS = 64
@@ -62,16 +62,17 @@ internal fun sphereMesh(engine: Engine, radius: Float): Mesh {
 
 /**
  * 유리병: [JarShape] 프로파일을 세로축으로 회전시킨 곡면 (선반 가공, lathe).
- * 물리 엔진이 쓰는 바로 그 프로파일이라 그림과 충돌 경계가 정확히 일치한다.
+ * 물리 엔진이 쓰는 바로 그 프로파일을 [outset] 만큼 바깥으로 민다. 충돌 경계는 유리 안쪽 면이고,
+ * 보이는 면은 유리 두께만큼 바깥이어야 벽에 닿은 구슬이 병 윤곽 밖으로 삐져나와 보이지 않는다.
  * 법선은 반지름 방향에 프로파일 기울기를 반영한다: (cosθ, -dr/dy, sinθ).
  */
-internal fun latheMesh(engine: Engine, jar: JarShape): Mesh {
+internal fun latheMesh(engine: Engine, jar: JarShape, outset: Float = 0f): Mesh {
     val positions = ArrayList<Float>()
     val normals = ArrayList<Float>()
     var maxRadius = 0f
     for (sample in 0..LATHE_SAMPLES) {
         val y = jar.height * sample / LATHE_SAMPLES
-        val radius = jar.innerRadiusAt(y)
+        val radius = jar.innerRadiusAt(y) + outset
         maxRadius = maxOf(maxRadius, radius)
         val slope = (jar.innerRadiusAt(y + SLOPE_DELTA) - jar.innerRadiusAt(y - SLOPE_DELTA)) / (2f * SLOPE_DELTA)
         for (segment in 0..LATHE_SEGMENTS) {

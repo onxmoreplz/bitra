@@ -19,6 +19,11 @@ private const val FOV_DEGREES = 30.0
 private const val NEAR_METERS = 0.01
 private const val FAR_METERS = 10.0
 
+/** 접촉 그림자(SSAO)를 찾는 반경 (m). 구슬 반지름(6.5mm) 정도로 잡는다. 기본값 0.3m는 이 장면 전체보다 크다. */
+private const val AO_RADIUS = 0.006f
+private const val AO_BIAS = 0.0001f
+private const val AO_INTENSITY = 1.2f
+
 /**
  * Filament 엔진, 렌더러, 화면(TextureView) 연결과 렌더 루프를 맡는다. 무엇을 그릴지는 모른다.
  *
@@ -51,6 +56,14 @@ internal class FilamentStage(context: Context, private val textureView: TextureV
         val msaa = view.multiSampleAntiAliasingOptions
         msaa.enabled = true
         view.setMultiSampleAntiAliasingOptions(msaa)
+        // 맞닿은 구슬 사이에 접촉 그림자를 넣는다. 없으면 매트한 같은 색 구슬이 앞뒤로 겹칠 때
+        // 윤곽이 한 덩어리로 붙어 서로 파고든 것처럼 보인다. 장면이 cm 단위라 반경을 구슬 크기에 맞춘다.
+        val ao = view.ambientOcclusionOptions
+        ao.enabled = true
+        ao.radius = AO_RADIUS
+        ao.bias = AO_BIAS
+        ao.intensity = AO_INTENSITY
+        view.setAmbientOcclusionOptions(ao)
         val clear = renderer.clearOptions
         clear.clear = true
         renderer.setClearOptions(clear)
