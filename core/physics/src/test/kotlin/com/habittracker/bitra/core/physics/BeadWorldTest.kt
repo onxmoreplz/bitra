@@ -46,6 +46,36 @@ class BeadWorldTest {
         assertTrue("closest pair ${minDistance / diameter} of a diameter", minDistance >= diameter * MIN_SEPARATION)
     }
 
+    /**
+     * 앱의 실제 경로 (ARCH-05): 화면을 열 때마다 저장된 "처음 멈춘 위치"로 무더기를 놓고 한 알을 더 떨어뜨린 뒤,
+     * 새 구슬의 위치만 저장한다. 저장된 위치는 다시 고치지 않으므로 서로 겹친 채 복원될 수 있다.
+     * 그래도 멈춘 뒤에는 깊게 겹치거나 벽·바닥을 뚫지 않아야 한다.
+     */
+    @Test
+    fun pileRestoredFromFirstRestPositionsStaysSeparated() {
+        val random = Random(seed = 42)
+        val saved = mutableListOf<Vec3>()
+        lateinit var world: BeadWorld
+        repeat(REOPEN_CYCLES) {
+            world = BeadWorld.tumbler()
+            saved.forEach { world.addBead(it) }
+            world.addBead(spawnPoint(world, random), velocity = Vec3(0f, DROP_SPEED, 0f))
+            settle(world)
+            assertTrue("pile did not settle after reopen ${it + 1}", world.isSettled())
+            saved += world.positionOf(world.beadCount - 1)
+        }
+        val p = world.positions()
+        var minDistance = Float.MAX_VALUE
+        for (i in p.indices) for (j in i + 1 until p.size) minDistance = minOf(minDistance, (p[i] - p[j]).length())
+        val diameter = world.beadRadius * 2f
+        assertTrue("closest pair ${minDistance / diameter} of a diameter", minDistance >= diameter * MIN_SEPARATION)
+        p.forEachIndexed { i, b ->
+            assertTrue("bead $i below floor: y=${b.y}", b.y >= world.beadRadius - TOLERANCE)
+            val limit = world.jar.innerRadiusAt(b.y) - world.beadRadius
+            assertTrue("bead $i through wall", sqrt(b.x * b.x + b.z * b.z) <= limit + TOLERANCE)
+        }
+    }
+
     @Test
     fun hundredBeadsFitBelowTheRim() {
         val top = settledPile.positions.maxOf { it.y } + BeadWorld.TUMBLER_BEAD_RADIUS
@@ -126,6 +156,7 @@ class BeadWorldTest {
         const val SPAWN_SPREAD = 0.4f
         const val DROP_SPEED = -0.2f
         const val MAX_SETTLE_SECONDS = 10
+        const val REOPEN_CYCLES = 80
 
         /** 100알을 떨어뜨려 쌓은 결과. 여러 테스트가 공유한다 (시뮬레이션 비용 절감). */
         val settledPile: SettledPile by lazy {
