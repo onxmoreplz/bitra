@@ -1,6 +1,5 @@
 package com.habittracker.bitra.core.designsystem.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -40,10 +39,13 @@ private val DarkColors = darkColorScheme(
 
 /**
  * 앱 테마. 시안의 톤을 유지하려고 Material You 동적 색상은 쓰지 않는다.
+ *
+ * 다크 디자인이 정해지기 전까지 기본은 라이트로 고정한다. 3D 장면(흰 바닥)은 다크를 모르기 때문에,
+ * 시스템을 따르면 시트만 검게 바뀌어 화면이 둘로 갈라져 보인다 (2026-12-01 실기기 확인).
  */
 @Composable
 fun HabitTrackerTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(

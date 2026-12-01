@@ -1,7 +1,9 @@
 package com.habittracker.bitra
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
@@ -12,7 +14,11 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // 라이트 고정 테마에 맞춰 시스템 바 아이콘을 항상 어둡게 (다크 모드여도 흰 아이콘이 흰 화면에 묻히지 않게)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+        )
         setContent {
             HabitTrackerTheme {
                 HabitTrackerNavHost()
