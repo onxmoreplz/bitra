@@ -51,6 +51,7 @@
 | `core:model` | `habittracker.jvm.library` | 습관·구슬 기록 모델, 병 진행도 계산 (ARCH-02) |
 | `core:domain` | `habittracker.jvm.library` | 습관 생성 제한·권한, 동기화 병합, 구슬 담기·되돌리기 규칙 (ARCH-02) |
 | `core:physics` | `habittracker.jvm.library` | 순수 Kotlin 3D 물리 (ARCH-02) |
+| `core:database` | `habittracker.android.library`, `habittracker.hilt` | Room 2.7 (습관·구슬 테이블). 스키마는 `core/database/schemas/` 에 커밋 |
 | `build-logic` | included build | convention plugin, 모듈 의존 규칙 검사 (ARCH-01) |
 
 `app/src/debug/.../beadlab/` 의 **Bead Lab**은 debug 빌드에만 포함되는 물리 엔진 확인 화면이다 (별도 런처 아이콘).

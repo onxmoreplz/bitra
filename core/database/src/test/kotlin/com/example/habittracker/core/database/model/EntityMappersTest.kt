@@ -1,0 +1,57 @@
+package com.example.habittracker.core.database.model
+
+import com.example.habittracker.core.model.BeadDrop
+import com.example.habittracker.core.model.BeadPosition
+import com.example.habittracker.core.model.BeadStyle
+import com.example.habittracker.core.model.Habit
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import java.time.Instant
+import java.time.LocalDate
+
+class EntityMappersTest {
+
+    private val t0 = Instant.parse("2026-12-01T10:15:30.123Z")
+
+    @Test
+    fun habitRoundTrips() {
+        val habit = Habit(
+            id = "h1",
+            title = "아침 스트레칭",
+            subtitle = null,
+            startDate = LocalDate.of(2026, 10, 20),
+            beadStyle = BeadStyle.ALTERNATING,
+            createdAt = t0,
+            updatedAt = t0.plusSeconds(5),
+            deletedAt = null,
+        )
+        assertEquals(habit, habit.asEntity().asModel())
+    }
+
+    @Test
+    fun beadDropRoundTripsWithPositionAndDeletion() {
+        val drop = BeadDrop(
+            id = "b1",
+            habitId = "h1",
+            droppedAt = t0,
+            restingPosition = BeadPosition(0.01f, 0.05f, -0.02f),
+            updatedAt = t0.plusSeconds(2),
+            deletedAt = t0.plusSeconds(3),
+        )
+        assertEquals(drop, drop.asEntity().asModel())
+    }
+
+    @Test
+    fun partialPositionIsTreatedAsNotSettled() {
+        val entity = BeadDrop("b1", "h1", t0).asEntity().copy(restX = 0.1f)
+        assertNull(entity.asModel().restingPosition)
+    }
+
+    @Test
+    fun subMillisecondPrecisionIsDropped() {
+        val precise = Instant.parse("2026-12-01T10:15:30.123456Z")
+        val stored = BeadDrop("b1", "h1", precise).asEntity().asModel()
+        assertEquals(Instant.parse("2026-12-01T10:15:30.123Z"), stored.droppedAt)
+    }
+}
