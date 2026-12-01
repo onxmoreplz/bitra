@@ -47,6 +47,9 @@
 | 모듈 | 종류 (convention plugin) | 역할 |
 |---|---|---|
 | `app` | `habittracker.android.application(.compose)`, `habittracker.hilt` | 진입점, 화면 조립, DI 루트 |
+| `feature:habit-list` | `habittracker.android.library(.compose)`, `habittracker.hilt` | 습관 목록 화면 (MVI) |
+| `feature:habit-create` | 같음 | 습관 만들기 화면 (MVI). 시작 날짜는 오늘 고정 |
+| `feature:habit-detail` | 같음 | 상세 화면 (MVI): 담기·되돌리기·새 병. 3D 장면 자리는 아직 자리표시자 |
 | `core:designsystem` | `habittracker.android.library(.compose)` | 테마, 공용 UI 컴포넌트 |
 | `core:model` | `habittracker.jvm.library` | 습관·구슬 기록 모델, 병 진행도 계산 (ARCH-02) |
 | `core:domain` | `habittracker.jvm.library` | 습관 생성 제한·권한, 동기화 병합, 구슬 담기·되돌리기 규칙 (ARCH-02) |
