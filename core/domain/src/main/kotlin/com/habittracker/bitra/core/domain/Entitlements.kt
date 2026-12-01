@@ -7,6 +7,9 @@ package com.habittracker.bitra.core.domain
 enum class Feature {
     UNLIMITED_HABITS,
     PREMIUM_SKINS,
+
+    /** 습관 알림(푸시). 유료 로그인 회원 전용 (2026-12-02 결정). */
+    HABIT_REMINDERS,
 }
 
 data class Entitlements(val features: Set<Feature>) {
