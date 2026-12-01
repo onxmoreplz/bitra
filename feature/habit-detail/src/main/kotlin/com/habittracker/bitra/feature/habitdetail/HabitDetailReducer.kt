@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.habitdetail
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.Habit
+import com.habittracker.bitra.core.model.beadCountsByDay
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -15,6 +16,18 @@ internal object HabitDetailReducer {
             if (state.isJarFullPending) state.copy(acknowledgedFullAt = state.totalBeads) else state
         HabitDetailIntent.DismissUndo -> state.copy(showUndo = false)
         is HabitDetailIntent.PileSettled -> state
+        HabitDetailIntent.OpenYearBoard -> state.copy(boardYear = state.today?.year)
+        HabitDetailIntent.CloseYearBoard -> state.copy(boardYear = null)
+        HabitDetailIntent.ShowPreviousYear -> state.moveBoardYear(-1)
+        HabitDetailIntent.ShowNextYear -> state.moveBoardYear(+1)
+    }
+
+    /** 시작한 해 이전, 올해 이후로는 넘기지 않는다. */
+    private fun HabitDetailState.moveBoardYear(delta: Int): HabitDetailState {
+        val year = boardYear ?: return this
+        val first = firstBoardYear ?: year
+        val last = today?.year ?: year
+        return copy(boardYear = (year + delta).coerceIn(minOf(first, last), last))
     }
 
     /** 무더기가 멈췄을 때 저장할 위치: 장면과 병의 구슬 수가 같고, 아직 위치가 없는 구슬만. */
@@ -46,6 +59,7 @@ internal object HabitDetailReducer {
             drops = active,
             totalBeads = active.size,
             todayBeads = active.count { it.droppedAt.atZone(zone).toLocalDate() == today },
+            beadsByDay = beadCountsByDay(active, zone),
         )
     }
 }

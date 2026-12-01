@@ -22,6 +22,10 @@ data class HabitDetailState(
     /** 꽉 찬 병에서 "새 병 시작하기"를 누른 시점의 구슬 수. 저장하지 않는 화면 상태다. */
     val acknowledgedFullAt: Int? = null,
     val showUndo: Boolean = false,
+    /** 날짜별 담은 구슬 수 (연간 기록판). */
+    val beadsByDay: Map<LocalDate, Int> = emptyMap(),
+    /** 연간 기록판에 보여주는 해. null이면 판이 닫혀 있다. */
+    val boardYear: Int? = null,
 ) {
     val progress: JarProgress get() = JarProgress(totalBeads)
 
@@ -36,6 +40,10 @@ data class HabitDetailState(
     val canDropBead: Boolean get() = !isLoading && !isMissing && !isJarFullPending
 
     /** 시작한 날을 1일째로 센다. */
+    /** 기록판에서 넘겨볼 수 있는 가장 이른 해: 시작한 해와 첫 구슬의 해 중 이른 쪽. */
+    val firstBoardYear: Int?
+        get() = listOfNotNull(startDate?.year, beadsByDay.keys.minOrNull()?.year).minOrNull()
+
     val dayCount: Long?
         get() = if (startDate != null && today != null) ChronoUnit.DAYS.between(startDate, today) + 1 else null
 }
@@ -48,6 +56,14 @@ sealed interface HabitDetailIntent {
     data object StartNewJar : HabitDetailIntent
 
     data object DismissUndo : HabitDetailIntent
+
+    data object OpenYearBoard : HabitDetailIntent
+
+    data object CloseYearBoard : HabitDetailIntent
+
+    data object ShowPreviousYear : HabitDetailIntent
+
+    data object ShowNextYear : HabitDetailIntent
 
     /**
      * 장면의 무더기가 멈췄다 (사용자 행동이 아니라 장면이 알려주는 사실). 위치는 병의 구슬 순서와 같다.

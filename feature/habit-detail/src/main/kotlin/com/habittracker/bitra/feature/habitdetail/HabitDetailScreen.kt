@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.habitdetail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -118,6 +120,15 @@ internal fun HabitDetailScreen(
                 else -> HabitSheet(state = state, onIntent = onIntent)
             }
         }
+        state.boardYear?.let { year ->
+            YearBoardDialog(
+                year = year,
+                beadDays = remember(state.beadsByDay) { BeadDays(state.beadsByDay.keys) },
+                canShowPrevious = year > (state.firstBoardYear ?: year),
+                canShowNext = year < (state.today?.year ?: year),
+                onIntent = onIntent,
+            )
+        }
     }
 }
 
@@ -133,6 +144,16 @@ private fun HabitSheet(
             .padding(start = 24.dp, end = 24.dp, top = 32.dp, bottom = 16.dp),
     ) {
         SheetHeader(state = state)
+        TextButton(
+            onClick = { onIntent(HabitDetailIntent.OpenYearBoard) },
+            contentPadding = PaddingValues(0.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.habit_detail_open_board),
+                textDecoration = TextDecoration.Underline,
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
         SheetActions(
             state = state,
             onIntent = onIntent,
