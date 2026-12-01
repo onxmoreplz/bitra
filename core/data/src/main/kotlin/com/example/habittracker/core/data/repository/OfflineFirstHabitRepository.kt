@@ -1,0 +1,62 @@
+package com.example.habittracker.core.data.repository
+
+import com.example.habittracker.core.data.time.IdGenerator
+import com.example.habittracker.core.data.time.TimeSource
+import com.example.habittracker.core.database.dao.HabitDao
+import com.example.habittracker.core.database.model.asEntity
+import com.example.habittracker.core.database.model.asModel
+import com.example.habittracker.core.domain.HabitCreation
+import com.example.habittracker.core.domain.HabitLimitPolicy
+import com.example.habittracker.core.model.Habit
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** 화면은 항상 Room만 읽는다. 서버 동기화는 이 저장소 밖(동기화 작업)에서 Room을 갱신한다. */
+@Singleton
+internal class OfflineFirstHabitRepository @Inject constructor(
+    private val habitDao: HabitDao,
+    private val accountRepository: AccountRepository,
+    private val entitlementRepository: EntitlementRepository,
+    private val limitPolicy: HabitLimitPolicy,
+    private val timeSource: TimeSource,
+    private val idGenerator: IdGenerator,
+) : HabitRepository {
+
+    // 개수 확인과 저장 사이에 다른 생성이 끼어들면 제한을 넘을 수 있어서 직렬화한다
+    private val createMutex = Mutex()
+
+    override fun observeHabits(): Flow<List<Habit>> =
+        habitDao.observeActive().map { habits -> habits.map { it.asModel() } }
+
+    override fun observeHabit(id: String): Flow<Habit?> =
+        habitDao.observe(id).map { it?.asModel()?.takeIf(Habit::isActive) }
+
+    override suspend fun checkCreate(): HabitCreation = limitPolicy.checkCreate(
+        activeHabitCount = habitDao.countActive(),
+        account = accountRepository.account.value,
+        entitlements = entitlementRepository.entitlements.first(),
+    )
+
+    override suspend fun createHabit(draft: HabitDraft): CreateHabitResult = createMutex.withLock {
+        val check = checkCreate()
+        if (check != HabitCreation.Allowed) return@withLock CreateHabitResult.Blocked(check)
+
+        val now = timeSource.now()
+        val habit = Habit(
+            id = idGenerator.newId(),
+            title = draft.title.trim(),
+            subtitle = draft.subtitle?.trim()?.takeIf(String::isNotEmpty),
+            startDate = draft.startDate,
+            beadStyle = draft.beadStyle,
+            createdAt = now,
+            updatedAt = now,
+        )
+        habitDao.upsert(habit.asEntity())
+        CreateHabitResult.Created(habit)
+    }
+}

@@ -51,6 +51,7 @@
 | `core:model` | `habittracker.jvm.library` | 습관·구슬 기록 모델, 병 진행도 계산 (ARCH-02) |
 | `core:domain` | `habittracker.jvm.library` | 습관 생성 제한·권한, 동기화 병합, 구슬 담기·되돌리기 규칙 (ARCH-02) |
 | `core:physics` | `habittracker.jvm.library` | 순수 Kotlin 3D 물리 (ARCH-02) |
+| `core:data` | `habittracker.android.library`, `habittracker.hilt` | 저장소(오프라인 우선). 습관 생성 시 제한 정책 적용. 계정·권한은 현재 비로그인·무료 고정 구현 |
 | `core:database` | `habittracker.android.library`, `habittracker.hilt` | Room 2.7 (습관·구슬 테이블). 스키마는 `core/database/schemas/` 에 커밋 |
 | `build-logic` | included build | convention plugin, 모듈 의존 규칙 검사 (ARCH-01) |
 

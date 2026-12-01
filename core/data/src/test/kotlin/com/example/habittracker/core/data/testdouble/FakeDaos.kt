@@ -1,0 +1,51 @@
+package com.example.habittracker.core.data.testdouble
+
+import com.example.habittracker.core.database.dao.BeadDropDao
+import com.example.habittracker.core.database.dao.HabitDao
+import com.example.habittracker.core.database.model.BeadDropEntity
+import com.example.habittracker.core.database.model.HabitEntity
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+
+/** Room 쿼리와 같은 의미로 동작하는 메모리 구현. SQL 자체는 Room 컴파일 단계가 검증한다. */
+class FakeHabitDao : HabitDao {
+    private val rows = MutableStateFlow<Map<String, HabitEntity>>(emptyMap())
+
+    override fun observeActive(): Flow<List<HabitEntity>> =
+        rows.map { all -> all.values.filter { it.deletedAt == null }.sortedBy { it.createdAt } }
+
+    override fun observe(id: String): Flow<HabitEntity?> = rows.map { it[id] }
+
+    override suspend fun countActive(): Int = rows.value.values.count { it.deletedAt == null }
+
+    override suspend fun getAll(): List<HabitEntity> = rows.value.values.toList()
+
+    override suspend fun upsert(habit: HabitEntity) {
+        rows.value = rows.value + (habit.id to habit)
+    }
+
+    override suspend fun upsertAll(habits: List<HabitEntity>) = habits.forEach { upsert(it) }
+}
+
+class FakeBeadDropDao : BeadDropDao {
+    private val rows = MutableStateFlow<Map<String, BeadDropEntity>>(emptyMap())
+
+    override fun observeActive(habitId: String): Flow<List<BeadDropEntity>> = rows.map { all ->
+        all.values
+            .filter { it.habitId == habitId && it.deletedAt == null }
+            .sortedWith(compareBy<BeadDropEntity> { it.droppedAt }.thenBy { it.id })
+    }
+
+    override suspend fun latestActive(habitId: String): BeadDropEntity? = rows.value.values
+        .filter { it.habitId == habitId && it.deletedAt == null }
+        .maxWithOrNull(compareBy<BeadDropEntity> { it.droppedAt }.thenBy { it.id })
+
+    override suspend fun getAll(): List<BeadDropEntity> = rows.value.values.toList()
+
+    override suspend fun upsert(drop: BeadDropEntity) {
+        rows.value = rows.value + (drop.id to drop)
+    }
+
+    override suspend fun upsertAll(drops: List<BeadDropEntity>) = drops.forEach { upsert(it) }
+}

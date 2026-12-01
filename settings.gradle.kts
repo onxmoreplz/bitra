@@ -24,6 +24,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 rootProject.name = "HabitTracker"
 include(":app")
+include(":core:data")
 include(":core:database")
 include(":core:designsystem")
 include(":core:domain")
