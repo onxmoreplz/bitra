@@ -97,6 +97,8 @@ internal fun loadTexture(engine: Engine, assets: AssetManager, path: String, srg
         .levels(levels)
         .sampler(Texture.Sampler.SAMPLER_2D)
         .format(if (srgb) Texture.InternalFormat.SRGB8_A8 else Texture.InternalFormat.RGBA8)
+        // generateMipmaps 는 이 플래그가 있어야 한다. 없으면 IllegalArgumentException (실기기 크래시로 확인)
+        .usage(Texture.Usage.DEFAULT or Texture.Usage.GEN_MIPMAPPABLE)
         .build(engine)
     TextureHelper.setBitmap(engine, texture, 0, bitmap)
     texture.generateMipmaps(engine)
