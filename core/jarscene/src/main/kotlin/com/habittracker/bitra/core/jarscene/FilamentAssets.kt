@@ -11,9 +11,6 @@ import com.google.android.filament.utils.Utils
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** 반사 큐브맵과 확산광 구면 조화(SH, 3밴드 = 27개 값). */
-internal class Ibl(val reflections: Texture, val sphericalHarmonics: FloatArray)
-
 /**
  * cmgen `--format=ktx --deploy` 가 만든 `*_ibl.ktx` (KTX 1, R11F_G11F_B10F 큐브맵, 밉맵 포함)를 읽는다.
  *
@@ -26,7 +23,9 @@ internal fun loadIbl(engine: Engine, assets: AssetManager, path: String): Ibl {
     val bytes = assets.open(path).use { it.readBytes() }
     val buffer = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes)
     buffer.flip()
-    val sphericalHarmonics = checkNotNull(KTX1Loader.getSphericalHarmonics(buffer)) { "$path: KTX has no spherical harmonics" }
+    val sphericalHarmonics = checkNotNull(KTX1Loader.getSphericalHarmonics(buffer)) {
+        "$path: KTX has no spherical harmonics"
+    }
     return Ibl(KTX1Loader.createTexture(engine, buffer), sphericalHarmonics)
 }
 
