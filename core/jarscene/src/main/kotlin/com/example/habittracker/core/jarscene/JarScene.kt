@@ -8,26 +8,36 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.habittracker.core.model.BeadPosition
 import com.example.habittracker.core.model.BeadStyle
+import com.example.habittracker.core.physics.Vec3
 import com.google.android.filament.Filament
 
 /**
  * 유리병 3D 장면. [state.beadCount][JarSceneState.beadCount] 가 바뀌면
  * 늘어난 구슬은 위에서 떨어뜨리고, 줄어든 구슬은 빼고, 0이 되면 병을 비운다.
  *
- * 처음 그릴 때 이미 담겨 있는 구슬은 화면 밖에서 미리 쌓아 둔 뒤 보여준다.
+ * 처음 그릴 때 이미 담겨 있는 구슬은 저장된 위치에 놓고(없으면 화면 밖에서 떨어뜨려) 쌓아 둔 뒤 보여준다.
  * 열 때마다 수십 알이 쏟아지지 않게 하기 위해서다.
+ *
+ * 무더기가 멈출 때마다 [onPileSettle] 로 모든 구슬의 위치를 담은 순서대로 알려준다 (저장은 호출한 쪽의 몫).
  */
 @Composable
 fun JarScene(
     state: JarSceneState,
     modifier: Modifier = Modifier,
+    onPileSettle: (List<BeadPosition>) -> Unit = {},
 ) {
     // 색 구성은 습관마다 고정이라, 바뀌면 장면을 새로 만든다
     key(state.beadStyle) {
         val view = LocalView.current
         val haptics = remember(view) { ImpactHaptics(view) }
-        val simulation = rememberJarSimulation(initialBeadCount = state.beadCount, onImpact = haptics::onImpact)
+        val simulation = rememberJarSimulation(
+            initialBeadCount = state.beadCount,
+            initialPositions = { state.restingPositions.map { it?.let { p -> Vec3(p.x, p.y, p.z) } } },
+            onImpact = haptics::onImpact,
+            onSettle = { positions -> onPileSettle(positions.map { BeadPosition(it.x, it.y, it.z) }) },
+        )
         LaunchedEffect(simulation, state.beadCount) {
             simulation.showBeads(state.beadCount)
         }

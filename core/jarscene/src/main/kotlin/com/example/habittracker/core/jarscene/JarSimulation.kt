@@ -45,6 +45,7 @@ private const val RANDOM_SEED = 7
 @Stable
 internal class JarSimulation(
     initialBeadCount: Int,
+    private val initialPositions: List<Vec3?> = emptyList(),
     private val config: PhysicsConfig = PhysicsConfig(),
 ) {
 
@@ -82,28 +83,41 @@ internal class JarSimulation(
         wakeSignal.trySend(Unit)
     }
 
-    /** 화면이 떠 있는 동안 실행되는 루프. [onImpact] 는 프레임당 가장 센 충돌 하나로 호출된다. */
-    suspend fun run(onImpact: (ImpactEvent) -> Unit) {
+    /**
+     * 화면이 떠 있는 동안 실행되는 루프. [onImpact] 는 프레임당 가장 센 충돌 하나로,
+     * [onSettle] 은 무더기가 멈출 때마다 모든 구슬 위치(담은 순서)로 호출된다.
+     */
+    suspend fun run(onImpact: (ImpactEvent) -> Unit, onSettle: (List<Vec3>) -> Unit) {
         prefill()
+        if (world.beadCount > 0) onSettle(world.positions())
         while (true) {
             removeExtraBeads()
             if (world.isSettled() && pendingDrops == 0) {
                 wakeSignal.receive()
             } else {
                 runUntilAsleep(onImpact)
+                if (world.isSettled() && pendingDrops == 0) onSettle(world.positions())
             }
         }
     }
 
-    /** 처음 보일 구슬을 화면 밖(백그라운드 스레드)에서 떨어뜨려 쌓아 둔다. */
+    /**
+     * 처음 보일 구슬을 화면 밖(백그라운드 스레드)에서 쌓아 둔다.
+     * 저장된 위치가 있는 구슬은 그 자리에 놓고, 없는 구슬만 떨어뜨린다 (ARCH-05).
+     */
     private suspend fun prefill() {
         val count = target
         if (count == 0) return
         val filled = withContext(Dispatchers.Default) {
             BeadWorld.tumbler(config).also { fresh ->
-                repeat(count) {
-                    fresh.addBead(spawnPoint(fresh), Vec3(0f, DROP_SPEED, 0f))
-                    repeat(STEPS_BETWEEN_QUEUED_DROPS) { fresh.step() }
+                repeat(count) { index ->
+                    val saved = initialPositions.getOrNull(index)
+                    if (saved != null) {
+                        fresh.addBead(saved)
+                    } else {
+                        fresh.addBead(spawnPoint(fresh), Vec3(0f, DROP_SPEED, 0f))
+                        repeat(STEPS_BETWEEN_QUEUED_DROPS) { fresh.step() }
+                    }
                 }
                 // 엔진이 일정 스텝 뒤 강제로 재우므로(PHY-04) 이 반복은 반드시 끝난다
                 while (!fresh.isSettled()) fresh.step()
@@ -183,11 +197,18 @@ internal class JarSimulation(
 }
 
 @Composable
-internal fun rememberJarSimulation(initialBeadCount: Int, onImpact: (ImpactEvent) -> Unit): JarSimulation {
-    val simulation = remember { JarSimulation(initialBeadCount) }
+internal fun rememberJarSimulation(
+    initialBeadCount: Int,
+    onImpact: (ImpactEvent) -> Unit,
+    // 처음 한 번만 읽으므로 목록 대신 만드는 함수를 받는다 (Compose 안정성 규칙)
+    initialPositions: () -> List<Vec3?> = { emptyList() },
+    onSettle: (List<Vec3>) -> Unit = {},
+): JarSimulation {
+    val simulation = remember { JarSimulation(initialBeadCount, initialPositions()) }
     val currentOnImpact by rememberUpdatedState(onImpact)
+    val currentOnSettle by rememberUpdatedState(onSettle)
     LaunchedEffect(simulation) {
-        simulation.run { currentOnImpact(it) }
+        simulation.run(onImpact = { currentOnImpact(it) }, onSettle = { currentOnSettle(it) })
     }
     return simulation
 }
