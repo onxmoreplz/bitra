@@ -39,8 +39,8 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 private const val PRESSED_ALPHA = 0.72f
 private const val DISABLED_ALPHA = 0.32f
 private const val PLACEHOLDER_ALPHA = 0.6f
-private val WoodFill = Color(0xFF8A6A47)
-private val OnWood = Color(0xFFFBF6EC)
+internal val WoodFill = Color(0xFF8A6A47)
+internal val OnWood = Color(0xFFFBF6EC)
 private val PRIMARY_CORNER = 14.dp
 private val SYMBOL_SIZE = 26.sp
 private val FIELD_TEXT_SIZE = 18.sp
