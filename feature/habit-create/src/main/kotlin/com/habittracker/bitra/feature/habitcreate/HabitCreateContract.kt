@@ -1,11 +1,13 @@
 package com.habittracker.bitra.feature.habitcreate
 
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.JarSize
 import java.time.LocalDate
 
 data class HabitCreateState(
     val title: String = "",
     val beadStyle: BeadStyle = BeadStyle.ALTERNATING,
+    val jarSize: JarSize = JarSize.LARGE,
     /** 시작 날짜 변경은 "과거 날짜 처리"가 정해질 때까지 열지 않는다 (AGENTS.md 미정 항목). */
     val startDate: LocalDate? = null,
     val isSaving: Boolean = false,
@@ -21,6 +23,8 @@ sealed interface HabitCreateIntent {
     data class EditTitle(val text: String) : HabitCreateIntent
 
     data class ChooseBeadStyle(val style: BeadStyle) : HabitCreateIntent
+
+    data class ChooseJarSize(val size: JarSize) : HabitCreateIntent
 
     data object Submit : HabitCreateIntent
 }

@@ -1,6 +1,7 @@
 package com.habittracker.bitra.feature.habitcreate
 
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.JarSize
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -36,5 +37,11 @@ class HabitCreateReducerTest {
         val started = HabitCreateReducer.startedOn(HabitCreateState(), today)
         assertEquals(today, started.startDate)
         assertEquals(today, HabitCreateReducer.startedOn(started, today.plusDays(1)).startDate)
+    }
+
+    @Test
+    fun chooseJarSizeChangesTheSize() {
+        val state = HabitCreateReducer.reduce(ready, HabitCreateIntent.ChooseJarSize(JarSize.SMALL))
+        assertEquals(JarSize.SMALL, state.jarSize)
     }
 }

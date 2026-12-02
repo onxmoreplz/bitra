@@ -40,6 +40,7 @@ class TestHabitRepository(
             beadStyle = draft.beadStyle,
             createdAt = Instant.EPOCH,
             updatedAt = Instant.EPOCH,
+            jarSize = draft.jarSize,
         )
         habits.value = habits.value + habit
         return CreateHabitResult.Created(habit)

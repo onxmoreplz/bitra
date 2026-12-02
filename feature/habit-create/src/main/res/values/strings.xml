@@ -7,6 +7,9 @@
     <string name="habit_create_bead_white">White</string>
     <string name="habit_create_bead_black">Black</string>
     <string name="habit_create_bead_alternating">Two-tone</string>
+    <string name="habit_create_jar_size">Jar size</string>
+    <string name="habit_create_jar_small">Small · %1$d beads</string>
+    <string name="habit_create_jar_large">Large · %1$d beads</string>
     <string name="habit_create_name_label">Habit</string>
     <string name="habit_create_name_placeholder">e.g. Morning stretch</string>
     <string name="habit_create_submit">Create jar</string>
