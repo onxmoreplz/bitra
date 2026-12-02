@@ -39,7 +39,7 @@ class TiltTest {
         val world = fullJar()
         val directions = listOf(Vec3(0f, 1f, 0.01f), Vec3(1f, 0f, 0f), Vec3(-1f, 1f, 0f), Vec3(0f, -1f, 1f))
         repeat(SHAKES) { shake ->
-            world.tilt(directions[shake % directions.size])
+            world.gravity.tilt(directions[shake % directions.size])
             repeat(STEPS_PER_SHAKE) { world.step() }
             world.positions().forEach { p ->
                 assertTrue("above rim: ${p.y}", p.y <= BeadWorld.TUMBLER_HEIGHT - world.beadRadius + EPS)
@@ -53,7 +53,7 @@ class TiltTest {
         val world = fullJar()
         assertTrue(world.isSettled())
         val before = world.positions()
-        world.tilt(Vec3(1f, -1f, 0f))
+        world.gravity.tilt(Vec3(1f, -1f, 0f))
         assertFalse(world.isSettled())
         repeat(SETTLE_STEPS) { world.step() }
         val moved = before.indices.maxOf { i ->
@@ -67,7 +67,7 @@ class TiltTest {
     @Test
     fun tinyTiltDoesNotWakeTheWorld() {
         val world = fullJar()
-        world.tilt(Vec3(0.01f, -1f, 0f)) // 약 0.6도
+        world.gravity.tilt(Vec3(0.01f, -1f, 0f)) // 약 0.6도
         assertTrue(world.isSettled())
     }
 
