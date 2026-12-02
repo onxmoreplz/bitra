@@ -12,7 +12,6 @@ import com.google.android.filament.LightManager
 import com.google.android.filament.Material
 import com.google.android.filament.MaterialInstance
 import com.google.android.filament.RenderableManager
-import com.google.android.filament.TextureSampler
 import java.nio.Buffer
 import java.nio.ByteBuffer
 import kotlin.math.cos
@@ -45,17 +44,17 @@ private val SUN_COLOR_SRGB = floatArrayOf(1f, 0.96f, 0.9f)
 /** 창으로 들어오는 햇빛: 병 뒤(-z) 위쪽에서 카메라 쪽(+z)으로. 그림자가 앞으로 떨어지는 역광 제품 사진 구도. */
 private val SUN_DIRECTION = floatArrayOf(0.2f, -0.45f, 0.87f)
 
-// 무광(매트) 구슬: 거칠기를 높여 반짝이는 하이라이트를 없앤다 (2026-12-01 시안 결정)
+// 무광(매트) 본체: 거칠기를 높여 날카로운 하이라이트를 없앤다 (2026-12-01 시안 결정). 위의 얇은 광택층은 bead.mat 에서 더한다 (2026-12-03)
 private const val MATTE_ROUGHNESS = 0.85f
-private const val GLASS_ALPHA = 0.12f
-private const val GLASS_ROUGHNESS = 0.06f
+private const val GLASS_ALPHA = 0.10f
+private const val GLASS_ROUGHNESS = 0.02f
 
 /**
- * 유리 윤곽 강조. 반사 환경(IBL)이 없어 유리에 비치는 것이 없으므로, 면이 시선과 비스듬할수록
- * 이 색에 가깝게(하얗고 덜 투명하게) 칠한다. 지수가 클수록 윤곽 쪽에만 좁게 걸린다.
+ * 유리 윤곽 강조. 면이 시선과 비스듬할수록 이 색에 가깝게(덜 투명하게) 칠한다.
+ * 지수가 클수록 윤곽 쪽에만 좁게 걸린다. 두꺼운 유리 단면처럼 살짝 푸른 흰색이다.
  */
-private const val GLASS_EDGE_ALPHA = 0.3f
-private const val GLASS_EDGE_POWER = 2.5f
+private const val GLASS_EDGE_ALPHA = 0.5f
+private const val GLASS_EDGE_POWER = 2.2f
 
 /** 병 입구 테두리. 유리 두께의 단면이라 실제 유리잔에서도 가장 밝게 보이는 선이다. */
 private const val LIP_ALPHA = 0.9f
@@ -70,10 +69,10 @@ private const val GLASS_THICKNESS = 0.001f
 private const val CAMERA_YAW = 0.38
 private const val CAMERA_PITCH = 0.48
 private const val CAMERA_DISTANCE = 0.64
-private val TARGET = doubleArrayOf(0.024, 0.115, 0.0)
+private val TARGET = doubleArrayOf(0.0, 0.115, 0.0)
 
 /**
- * 구슬 병 장면: 조명, 유리병, 트레이 (방은 [drawBackdrop] 의 사진이다), 구슬 [BeadWorld.capacity]개. 구슬 색은 [beadStyle]을 따른다.
+ * 구슬 병 장면: 조명, 유리병 (방은 [drawBackdrop] 의 사진이다), 구슬 [BeadWorld.capacity]개. 구슬 색은 [beadStyle]을 따른다.
  *
  * - 구슬 엔티티는 처음에 용량만큼 만들어 두고, 담긴 수만큼만 장면에 넣고 뺀다 (프레임 중 생성/파괴 없음).
  * - 매 프레임 물리 위치를 TransformManager에 반영한다. 행렬 배열 하나를 재사용한다.
@@ -91,27 +90,14 @@ internal class JarSceneRenderer(
     private val beadMaterial = loadMaterial(engine, assets, "materials/bead.filamat")
     private val glassMaterial = loadMaterial(engine, assets, "materials/glass.filamat")
     private val lipMaterial = loadMaterial(engine, assets, "materials/lip.filamat")
-    private val groundMaterial = loadMaterial(engine, assets, "materials/ground.filamat")
-    private val woodMaterial = loadMaterial(engine, assets, "materials/wood.filamat")
     private val shadowMaterial = loadMaterial(engine, assets, "materials/shadow.filamat")
-    private val woodAlbedo = loadTexture(engine, assets, "textures/wood_albedo.jpg", srgb = true)
-    private val woodRoughness = loadTexture(engine, assets, "textures/wood_roughness.jpg", srgb = false)
-    private val trayWood = woodMaterial.createInstance().apply {
-        val sampler = TextureSampler(
-            TextureSampler.MinFilter.LINEAR_MIPMAP_LINEAR,
-            TextureSampler.MagFilter.LINEAR,
-            TextureSampler.WrapMode.REPEAT,
-        )
-        setParameter("albedo", woodAlbedo, sampler)
-        setParameter("roughness", woodRoughness, sampler)
-    }
     // 손으로 빚은 구슬처럼 보이도록 밝기·거칠기가 조금씩 다른 변형을 색마다 둔다 (구슬마다 하나를 고른다)
     private val blackBeads = beadVariants(0.05f, 0.05f, 0.055f)
     private val whiteBeads = beadVariants(0.90f, 0.89f, 0.86f)
     private val glass = glassMaterial.createInstance().apply {
-        setParameter("tint", Colors.RgbaType.SRGB, 0.93f, 0.96f, 0.98f, GLASS_ALPHA)
+        setParameter("tint", Colors.RgbaType.SRGB, 0.88f, 0.95f, 0.95f, GLASS_ALPHA)
         setParameter("roughness", GLASS_ROUGHNESS)
-        setParameter("edge", Colors.RgbaType.SRGB, 1f, 1f, 1f, GLASS_EDGE_ALPHA)
+        setParameter("edge", Colors.RgbaType.SRGB, 0.92f, 0.98f, 1f, GLASS_EDGE_ALPHA)
         setParameter("edgePower", GLASS_EDGE_POWER)
     }
     private fun beadVariants(r: Float, g: Float, b: Float): List<MaterialInstance> =
@@ -141,7 +127,6 @@ internal class JarSceneRenderer(
         .build(engine)
     private val jarEntity = entities.create()
     private val lipEntity = entities.create()
-    private val tray = TrayRig(stage, groundMaterial, trayWood, ringScale(simulation.world.capacity))
     private val contactShadow = ContactShadow(stage, shadowMaterial, sceneShadows())
     private val beadEntities = IntArray(simulation.world.capacity) { entities.create() }
 
@@ -176,7 +161,6 @@ internal class JarSceneRenderer(
         lastFrame = frame
         val world = simulation.world
         showBeads(world.beadCount)
-        tray.showRods(simulation.filledSlots)
         val positions = simulation.positions
         world.copyPositionsInto(positions)
         val transforms = engine.transformManager
@@ -244,7 +228,6 @@ internal class JarSceneRenderer(
     fun destroy() {
         stage.needsRender = { false }
         contactShadow.destroy()
-        tray.destroy()
         (beadEntities + jarEntity + lipEntity + sun).forEach { entity ->
             stage.scene.removeEntity(entity)
             engine.destroyEntity(entity)
@@ -253,20 +236,11 @@ internal class JarSceneRenderer(
         engine.destroyIndirectLight(indirectLight)
         engine.destroyTexture(ibl.reflections)
         listOf(beadMesh, jarMesh, lipMesh).forEach { it.destroy(engine) }
-        (blackBeads + whiteBeads + listOf(glass, lip, trayWood)).forEach { engine.destroyMaterialInstance(it) }
-        listOf(woodAlbedo, woodRoughness).forEach { engine.destroyTexture(it) }
-        listOf(beadMaterial, glassMaterial, lipMaterial, groundMaterial, woodMaterial, shadowMaterial)
+        (blackBeads + whiteBeads + listOf(glass, lip)).forEach { engine.destroyMaterialInstance(it) }
+        listOf(beadMaterial, glassMaterial, lipMaterial, shadowMaterial)
             .forEach { engine.destroyMaterial(it) }
     }
 }
-
-/** 트레이의 병 자리 홈 크기를 병 바닥 크기에 맞추는 배율. 작은 병은 바닥이 좁다. */
-private fun ringScale(capacity: Int): Float =
-    if (capacity <= BeadWorld.SMALL_TUMBLER_CAPACITY) {
-        BeadWorld.SMALL_TUMBLER_BASE_RADIUS / BeadWorld.TUMBLER_BASE_RADIUS
-    } else {
-        1f
-    }
 
 /** assets 의 컴파일된 재질(.filamat, matc 1.74 / material version 74)을 읽는다. 엔진 버전과 정확히 일치해야 한다. */
 private fun loadMaterial(engine: Engine, assets: AssetManager, path: String): Material {
