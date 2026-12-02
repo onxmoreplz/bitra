@@ -27,6 +27,7 @@ data class HabitDraft(
     val startDate: LocalDate,
     val beadStyle: BeadStyle,
     val jarSize: JarSize = JarSize.LARGE,
+    val dailyLimit: Int? = null,
 )
 
 sealed interface CreateHabitResult {

@@ -9,7 +9,7 @@ import com.habittracker.bitra.core.database.model.HabitEntity
 
 @Database(
     entities = [HabitEntity::class, BeadDropEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class HabitTrackerDatabase : RoomDatabase() {

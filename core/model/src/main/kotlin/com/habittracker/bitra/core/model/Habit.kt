@@ -19,6 +19,8 @@ data class Habit(
     val updatedAt: Instant,
     val deletedAt: Instant? = null,
     val jarSize: JarSize = JarSize.LARGE,
+    /** 하루에 담을 수 있는 최대 구슬 수. null이면 제한 없음. */
+    val dailyLimit: Int? = null,
 ) : Syncable {
     override val syncId: String get() = id
     override val syncUpdatedAt: Instant get() = updatedAt

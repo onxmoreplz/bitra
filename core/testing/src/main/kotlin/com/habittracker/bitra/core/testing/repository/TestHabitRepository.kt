@@ -41,6 +41,7 @@ class TestHabitRepository(
             createdAt = Instant.EPOCH,
             updatedAt = Instant.EPOCH,
             jarSize = draft.jarSize,
+            dailyLimit = draft.dailyLimit,
         )
         habits.value = habits.value + habit
         return CreateHabitResult.Created(habit)

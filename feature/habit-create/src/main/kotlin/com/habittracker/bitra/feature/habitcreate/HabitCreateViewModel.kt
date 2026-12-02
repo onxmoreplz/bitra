@@ -45,6 +45,7 @@ class HabitCreateViewModel @Inject constructor(
             startDate = requireNotNull(state.startDate),
             beadStyle = state.beadStyle,
             jarSize = state.jarSize,
+            dailyLimit = state.dailyLimit,
         )
         val effect = when (val result = habitRepository.createHabit(draft)) {
             is CreateHabitResult.Created -> HabitCreateSideEffect.NavigateToDetail(result.habit.id)

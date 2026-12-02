@@ -8,6 +8,7 @@
     <string name="habit_detail_dropped">Bead added</string>
     <string name="habit_detail_undo">Undo</string>
     <string name="habit_detail_jar_full">This jar is full</string>
+    <string name="habit_detail_daily_limit_reached">You’ve added today’s %1$d. Come back tomorrow.</string>
     <string name="habit_detail_drop">Add a bead</string>
     <string name="habit_detail_new_jar">Start a new jar</string>
     <string name="habit_detail_open_board">View the year</string>

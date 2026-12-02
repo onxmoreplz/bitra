@@ -26,7 +26,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -43,7 +45,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -113,6 +114,10 @@ internal fun HabitCreateScreen(
             JarSizeSelector(
                 selected = state.jarSize,
                 onSelect = { onIntent(HabitCreateIntent.ChooseJarSize(it)) },
+            )
+            DailyLimitSelector(
+                selected = state.dailyLimit,
+                onSelect = { onIntent(HabitCreateIntent.ChooseDailyLimit(it)) },
             )
             HabitFields(state = state, onIntent = onIntent)
             Spacer(modifier = Modifier.weight(1f))
@@ -190,30 +195,71 @@ private fun JarSizeSelector(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(24.dp),
-            modifier = Modifier
-                .padding(top = 4.dp)
-                .selectableGroup(),
-        ) {
+        Column(modifier = Modifier.selectableGroup()) {
             JarSize.entries.forEach { size ->
-                val isSelected = selected == size
-                Text(
-                    text = stringResource(
+                RadioRow(
+                    label = stringResource(
                         if (size == JarSize.SMALL) R.string.habit_create_jar_small else R.string.habit_create_jar_large,
                         size.beads,
                     ),
-                    style = MaterialTheme.typography.bodyLarge,
-                    textDecoration = if (isSelected) TextDecoration.Underline else TextDecoration.None,
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.onBackground
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                    selected = selected == size,
+                    onClick = { onSelect(size) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RadioRow(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(start = 12.dp),
+        )
+    }
+}
+
+@Composable
+private fun DailyLimitSelector(
+    selected: Int?,
+    onSelect: (Int?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.padding(bottom = 24.dp)) {
+        Text(
+            text = stringResource(R.string.habit_create_daily_limit),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .padding(top = 8.dp)
+                .selectableGroup(),
+        ) {
+            HabitCreateState.DAILY_LIMIT_OPTIONS.forEach { limit ->
+                FilterChip(
+                    selected = selected == limit,
+                    onClick = { onSelect(limit) },
+                    label = {
+                        Text(
+                            text = limit?.toString() ?: stringResource(R.string.habit_create_daily_limit_none),
+                        )
                     },
-                    modifier = Modifier
-                        .defaultMinSize(minHeight = 44.dp)
-                        .selectable(selected = isSelected, onClick = { onSelect(size) }, role = Role.RadioButton)
-                        .wrapContentHeight(Alignment.CenterVertically),
                 )
             }
         }

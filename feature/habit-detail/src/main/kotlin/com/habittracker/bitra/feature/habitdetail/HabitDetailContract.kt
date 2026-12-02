@@ -15,6 +15,8 @@ data class HabitDetailState(
     val subtitle: String? = null,
     val beadStyle: BeadStyle = BeadStyle.ALTERNATING,
     val jarSize: JarSize = JarSize.LARGE,
+    /** 하루 최대 구슬 수. null이면 제한 없음. */
+    val dailyLimit: Int? = null,
     val startDate: LocalDate? = null,
     val today: LocalDate? = null,
     /** 되돌리지 않은 구슬, 담은 순서대로. */
@@ -41,7 +43,10 @@ data class HabitDetailState(
     /** 지금 병에 들어 있는 구슬 (담은 순서). 장면의 구슬 순서와 같다. */
     val jarDrops: List<BeadDrop> get() = drops.takeLast(beadsInJar)
 
-    val canDropBead: Boolean get() = !isLoading && !isMissing && !isJarFullPending
+    /** 오늘 담을 수 있는 만큼 다 담았다. 되돌리면 다시 풀린다. */
+    val isDailyLimitReached: Boolean get() = dailyLimit != null && todayBeads >= dailyLimit
+
+    val canDropBead: Boolean get() = !isLoading && !isMissing && !isJarFullPending && !isDailyLimitReached
 
     /** 시작한 날을 1일째로 센다. */
     /** 기록판에서 넘겨볼 수 있는 가장 이른 해: 시작한 해와 첫 구슬의 해 중 이른 쪽. */
