@@ -93,6 +93,7 @@ internal class JarSceneRenderer(
     private val lipMaterial = loadMaterial(engine, assets, "materials/lip.filamat")
     private val groundMaterial = loadMaterial(engine, assets, "materials/ground.filamat")
     private val woodMaterial = loadMaterial(engine, assets, "materials/wood.filamat")
+    private val shadowMaterial = loadMaterial(engine, assets, "materials/shadow.filamat")
     private val woodAlbedo = loadTexture(engine, assets, "textures/wood_albedo.jpg", srgb = true)
     private val woodRoughness = loadTexture(engine, assets, "textures/wood_roughness.jpg", srgb = false)
     private val trayWood = woodMaterial.createInstance().apply {
@@ -142,6 +143,7 @@ internal class JarSceneRenderer(
     private val lipEntity = entities.create()
     private val room = RoomRig(stage, groundMaterial)
     private val tray = TrayRig(stage, groundMaterial, trayWood)
+    private val contactShadow = ContactShadow(stage, shadowMaterial, sceneShadows())
     private val beadEntities = IntArray(simulation.world.capacity) { entities.create() }
 
     private val matrix = FloatArray(MATRIX_SIZE).also { it[0] = 1f; it[5] = 1f; it[10] = 1f; it[15] = 1f }
@@ -242,6 +244,7 @@ internal class JarSceneRenderer(
     /** [FilamentStage.destroy] 전에 호출한다. 엔진이 만든 것은 엔진으로, 엔티티는 EntityManager로 정리한다. */
     fun destroy() {
         stage.needsRender = { false }
+        contactShadow.destroy()
         tray.destroy()
         room.destroy()
         (beadEntities + jarEntity + lipEntity + sun).forEach { entity ->
@@ -254,7 +257,7 @@ internal class JarSceneRenderer(
         listOf(beadMesh, jarMesh, lipMesh).forEach { it.destroy(engine) }
         (blackBeads + whiteBeads + listOf(glass, lip, trayWood)).forEach { engine.destroyMaterialInstance(it) }
         listOf(woodAlbedo, woodRoughness).forEach { engine.destroyTexture(it) }
-        listOf(beadMaterial, glassMaterial, lipMaterial, groundMaterial, woodMaterial)
+        listOf(beadMaterial, glassMaterial, lipMaterial, groundMaterial, woodMaterial, shadowMaterial)
             .forEach { engine.destroyMaterial(it) }
     }
 }
