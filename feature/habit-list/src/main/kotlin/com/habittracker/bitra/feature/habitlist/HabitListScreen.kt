@@ -269,7 +269,15 @@ private fun HabitListScreenPreview() {
                 isLoading = false,
                 today = LocalDate.of(2026, 12, 2),
                 habits = listOf(
-                    HabitCardUi("1", "Morning stretch", "Ten minutes to wake up", BeadStyle.ALTERNATING, 34, 1, todayBeads = 1),
+                    HabitCardUi(
+                        "1",
+                        "Morning stretch",
+                        "Ten minutes to wake up",
+                        BeadStyle.ALTERNATING,
+                        34,
+                        1,
+                        todayBeads = 1,
+                    ),
                     HabitCardUi("2", "Reading", null, BeadStyle.WHITE, 7, 0),
                 ),
             ),
