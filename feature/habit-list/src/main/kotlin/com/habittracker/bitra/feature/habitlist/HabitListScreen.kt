@@ -1,5 +1,7 @@
 package com.habittracker.bitra.feature.habitlist
 
+import java.time.format.TextStyle
+import android.text.format.DateFormat
 import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import com.habittracker.bitra.core.designsystem.component.BitraNotice
 import com.habittracker.bitra.core.designsystem.component.BitraButton
@@ -53,8 +55,6 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val HEADER_DATE = DateTimeFormatter.ofPattern("M월 d일", Locale.KOREAN)
-private val HEADER_WEEKDAY = DateTimeFormatter.ofPattern("EEEE", Locale.KOREAN)
 private val DoneToday = Color(0xFF46563A)
 private val ShelfTop = Color(0xFFDCC6A3)
 private val ShelfEdge = Color(0xFFC7AC84)
@@ -142,9 +142,14 @@ private fun ListHeader(
             // 제목 자리에 "오늘"을 둔다: 화면이 이미 병을 보여주니 "유리병"이라고 다시 쓰지 않는다
             Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.weight(1f)) {
                 state.today?.let {
-                    Text(text = it.format(HEADER_DATE), style = MaterialTheme.typography.headlineMedium)
+                    // 기기 언어에 맞는 날짜 순서: 영어 "December 2", 한국어 "12월 2일"
+                    val locale = Locale.getDefault()
+                    val monthDay = remember(locale) {
+                        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMd"), locale)
+                    }
+                    Text(text = it.format(monthDay), style = MaterialTheme.typography.headlineMedium)
                     Text(
-                        text = it.format(HEADER_WEEKDAY),
+                        text = it.dayOfWeek.getDisplayName(TextStyle.FULL, locale),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),
@@ -264,8 +269,8 @@ private fun HabitListScreenPreview() {
                 isLoading = false,
                 today = LocalDate.of(2026, 12, 2),
                 habits = listOf(
-                    HabitCardUi("1", "아침 스트레칭", "굳은 몸을 깨우는 10분", BeadStyle.ALTERNATING, 34, 1, todayBeads = 1),
-                    HabitCardUi("2", "독서", null, BeadStyle.WHITE, 7, 0),
+                    HabitCardUi("1", "Morning stretch", "Ten minutes to wake up", BeadStyle.ALTERNATING, 34, 1, todayBeads = 1),
+                    HabitCardUi("2", "Reading", null, BeadStyle.WHITE, 7, 0),
                 ),
             ),
             onIntent = {},

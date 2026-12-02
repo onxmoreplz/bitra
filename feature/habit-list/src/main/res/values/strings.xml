@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="habit_list_empty">아직 유리병이 없어요</string>
-    <string name="habit_list_create_first">첫 유리병 만들기</string>
-    <string name="habit_list_create">새 유리병 만들기</string>
-    <string name="habit_list_sign_in_required">두 번째 유리병부터는 로그인이 필요해요. 로그인은 곧 열려요.</string>
-    <string name="habit_list_upgrade_required">더 만들려면 Pro가 필요해요.</string>
-    <string name="habit_list_today_summary">오늘 %1$d병 중 %2$d병에 담았어요</string>
+    <string name="habit_list_empty">No jars yet</string>
+    <string name="habit_list_create_first">Start your first jar</string>
+    <string name="habit_list_create">New jar</string>
+    <string name="habit_list_sign_in_required">Sign in to keep more than one jar. Sign-in is coming soon.</string>
+    <string name="habit_list_upgrade_required">Upgrade to Pro to add more jars.</string>
+    <string name="habit_list_today_summary">Today, %2$d of %1$d jars</string>
     <string name="habit_list_of_jar">/%1$d</string>
-    <string name="habit_list_today_beads">오늘 %1$d알</string>
-    <string name="habit_list_today_none">오늘 아직</string>
+    <string name="habit_list_today_beads">+%1$d today</string>
+    <string name="habit_list_today_none">Not yet today</string>
 </resources>

@@ -199,11 +199,11 @@ fun BitraNotice(
 private fun BitraComponentsPreview() {
     HabitTrackerTheme {
         Column(modifier = Modifier.padding(24.dp)) {
-            BitraTextField(value = "", onValueChange = {}, label = "습관 이름", placeholder = "예: 아침 스트레칭")
-            BitraTextLink(text = "1년 기록 보기", onClick = {})
-            BitraRoundButton(symbol = "+", contentDescription = "새 유리병 만들기", onClick = {})
-            BitraButton(text = "한 알 담기", onClick = {}, modifier = Modifier.fillMaxWidth().padding(top = 16.dp))
-            BitraNotice(message = "두 번째 유리병부터는 로그인이 필요해요.", modifier = Modifier.padding(top = 16.dp))
+            BitraTextField(value = "", onValueChange = {}, label = "Habit", placeholder = "e.g. Morning stretch")
+            BitraTextLink(text = "View the year", onClick = {})
+            BitraRoundButton(symbol = "+", contentDescription = "New jar", onClick = {})
+            BitraButton(text = "Add a bead", onClick = {}, modifier = Modifier.fillMaxWidth().padding(top = 16.dp))
+            BitraNotice(message = "Sign in to keep more than one jar.", modifier = Modifier.padding(top = 16.dp))
         }
     }
 }

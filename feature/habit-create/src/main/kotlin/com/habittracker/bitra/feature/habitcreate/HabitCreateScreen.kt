@@ -49,6 +49,7 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadStyle
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 @Composable
 internal fun HabitCreateRoute(
@@ -267,14 +268,15 @@ private fun swatch(style: BeadStyle): Brush = when (style) {
 private const val HALF = 0.5f
 private val BEAD_WHITE = Color(0xFFF2F1EE)
 private val BEAD_BLACK = Color(0xFF141416)
-private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy.MM.dd")
+// 기기 언어에 맞는 날짜 표기 (영어 "Dec 2, 2026", 한국어 "2026. 12. 2.")
+private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 
 @Preview
 @Composable
 private fun HabitCreateScreenPreview() {
     HabitTrackerTheme {
         HabitCreateScreen(
-            state = HabitCreateState(title = "아침 스트레칭", startDate = LocalDate.of(2026, 12, 1)),
+            state = HabitCreateState(title = "Morning stretch", startDate = LocalDate.of(2026, 12, 1)),
             onIntent = {},
             onBack = {},
         )

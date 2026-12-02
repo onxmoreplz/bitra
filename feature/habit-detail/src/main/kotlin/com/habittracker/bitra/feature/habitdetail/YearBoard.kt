@@ -32,6 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import java.time.LocalDate
+import java.util.Locale
+import java.time.format.TextStyle as DateTextStyle
+import java.time.Month
 import java.time.YearMonth
 
 private const val MONTHS = 12
@@ -65,7 +68,6 @@ private val PegWood = Color(0xFFD8B587)
 private val PegEnd = Color(0xFFEBD2AC)
 private val PegShadow = Color(0x26000000)
 
-private val MONTH_LABELS = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12")
 
 /** 구슬을 한 알이라도 담은 날들. 판은 날마다 담은 수가 아니라 담았는지만 보여준다. */
 @Immutable
@@ -165,7 +167,9 @@ private class BoardGrid(val cell: Float, val row: Float, val top: Float, val lef
 private fun DrawScope.drawLabels(textMeasurer: TextMeasurer, grid: BoardGrid) {
     val fontSize = (grid.cell * LABEL_SIZE / density).sp
     val style = TextStyle(color = Engraving, fontSize = fontSize, fontWeight = FontWeight.SemiBold)
-    MONTH_LABELS.forEachIndexed { index, label ->
+    // 기기 언어의 짧은 월 이름: 영어 Jan…Dec, 한국어 1월…12월
+    val locale = Locale.getDefault()
+    Month.entries.map { it.getDisplayName(DateTextStyle.SHORT, locale) }.forEachIndexed { index, label ->
         val layout = textMeasurer.measure(label, style)
         val center = grid.center(index + 1, 0)
         drawText(layout, topLeft = Offset(center.x - layout.size.width / 2f, center.y - layout.size.height / 2f))
