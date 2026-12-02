@@ -85,13 +85,11 @@ internal fun roundedBoxMesh(engine: Engine, half: FloatArray, bevel: Float, text
     val indices = ArrayList<Short>()
     for (face in BOX_FACES) {
         val base = positions.size / XYZ
-        for (j in 0 until GRID) {
-            for (i in 0 until GRID) {
-                val (q, n) = roundedPoint(face, half, grids, i, j, bevel)
-                positions += q.toList()
-                normals += n.toList()
-                if (texture != null) uvs += texture.uvAt(q, face)
-            }
+        for (vertex in 0 until GRID * GRID) {
+            val (q, n) = roundedPoint(face, half, grids, vertex, bevel)
+            positions += q.toList()
+            normals += n.toList()
+            if (texture != null) uvs += texture.uvAt(q, face)
         }
         for (cell in 0 until (GRID - 1) * (GRID - 1)) {
             val a = base + cell / (GRID - 1) * GRID + cell % (GRID - 1)
@@ -103,13 +101,12 @@ internal fun roundedBoxMesh(engine: Engine, half: FloatArray, bevel: Float, text
     return buildMesh(engine, data, Box(0f, 0f, 0f, half[0], half[1], half[2]))
 }
 
-/** [face] 의 격자 (i, j) 점을 둥근 상자 위의 (위치, 법선)으로 옮긴다. */
+/** [face] 의 격자 [vertex] 번째 점(행 우선, GRID × GRID)을 둥근 상자 위의 (위치, 법선)으로 옮긴다. */
 private fun roundedPoint(
     face: FloatArray,
     half: FloatArray,
     grids: Array<FloatArray>,
-    i: Int,
-    j: Int,
+    vertex: Int,
     bevel: Float,
 ): Pair<FloatArray, FloatArray> {
     val axis = (0 until XYZ).first { face[it] != 0f }
@@ -117,8 +114,8 @@ private fun roundedPoint(
     val vAxis = (0 until XYZ).first { face[2 * XYZ + it] != 0f }
     val p = FloatArray(XYZ)
     p[axis] = face[axis] * half[axis]
-    p[uAxis] = face[XYZ + uAxis] * grids[uAxis][i]
-    p[vAxis] = face[2 * XYZ + vAxis] * grids[vAxis][j]
+    p[uAxis] = face[XYZ + uAxis] * grids[uAxis][vertex % GRID]
+    p[vAxis] = face[2 * XYZ + vAxis] * grids[vAxis][vertex / GRID]
     val inner = FloatArray(XYZ) { max(-(half[it] - bevel), min(half[it] - bevel, p[it])) }
     val offset = FloatArray(XYZ) { p[it] - inner[it] }
     val length = sqrt(offset.sumOf { (it * it).toDouble() }).toFloat()
