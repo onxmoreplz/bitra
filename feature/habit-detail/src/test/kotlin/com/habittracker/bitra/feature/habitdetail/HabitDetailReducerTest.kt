@@ -208,4 +208,26 @@ class HabitDetailReducerTest {
         state = HabitDetailReducer.reduce(state, HabitDetailIntent.EditHabitTitle("운동"))
         assertEquals(null, HabitDetailReducer.reduce(state, HabitDetailIntent.SaveEditHabit).edit)
     }
+
+    @Test
+    fun historyListsTheBoardYearNewestFirstInPages() {
+        val thisYear = drops(14, Instant.parse("2026-12-01T01:00:00Z"))
+        val lastYear = drops(3, Instant.parse("2025-12-01T01:00:00Z")).mapIndexed { i, d -> d.copy(id = "old$i") }
+        val state = HabitDetailState(isLoading = false, drops = lastYear + thisYear, zone = seoul, boardYear = 2026)
+        assertEquals(14, state.boardHistory.size)
+        assertEquals(17, state.boardHistory.first().number)
+        assertEquals(3, state.historyPageCount)
+        assertEquals(HabitDetailState.HISTORY_PAGE_SIZE, state.historyPageItems.size)
+        val last = HabitDetailReducer.reduce(state, HabitDetailIntent.ShowNextHistoryPage)
+            .let { HabitDetailReducer.reduce(it, HabitDetailIntent.ShowNextHistoryPage) }
+        assertEquals(2, last.historyPageItems.size)
+        assertEquals(2, HabitDetailReducer.reduce(last, HabitDetailIntent.ShowNextHistoryPage).historyPage)
+    }
+
+    @Test
+    fun changingTheYearResetsTheHistoryPage() {
+        val state = loaded.copy(today = today, startDate = LocalDate.of(2025, 1, 1), boardYear = 2026, historyPage = 2)
+        assertEquals(0, HabitDetailReducer.reduce(state, HabitDetailIntent.ShowPreviousYear).historyPage)
+        assertEquals(0, HabitDetailReducer.reduce(state, HabitDetailIntent.CloseYearBoard).historyPage)
+    }
 }

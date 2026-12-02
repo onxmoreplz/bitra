@@ -16,8 +16,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.model.BeadStyle
 
 // 시안(Jar.dc.html)의 병 윤곽을 60×78 좌표계로 그린다
-private const val VIEW_W = 60f
-private const val VIEW_H = 78f
+internal const val VIEW_W = 60f
+internal const val VIEW_H = 78f
 private const val INSIDE_TOP = 12f
 private const val INSIDE_BOTTOM = 71f
 
@@ -25,10 +25,10 @@ private val GlassFill = Color(0x99FFFFFF)
 private val GlassLine = Color(0xFFBDB3A6)
 private val GlassHighlight = Color(0xCCFFFFFF)
 private val Shadow = Color(0x29503C14)
-private val WhiteBead = Color(0xFFF1EDE7)
-private val WhiteBeadShade = Color(0xFFD9D3CA)
-private val BlackBead = Color(0xFF3A3430)
-private val BlackBeadShade = Color(0xFF2B2623)
+internal val WhiteBead = Color(0xFFF1EDE7)
+internal val WhiteBeadShade = Color(0xFFD9D3CA)
+internal val BlackBead = Color(0xFF3A3430)
+internal val BlackBeadShade = Color(0xFF2B2623)
 
 /**
  * 목록 화면의 작은 유리병. 3D 장면 대신 2D로 그려 목록이 가볍다.

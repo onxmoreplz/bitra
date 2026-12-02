@@ -110,15 +110,14 @@ internal class BeadDays(private val days: Set<LocalDate>) {
         days.filter { it.year == year }.map { it.monthValue to it.dayOfMonth }.toSet()
 }
 
-/** 연간 기록판을 띄운다. 구슬을 한 알이라도 담은 날에 나무 막대가 꽂힌다. */
+/** 연간 기록판을 띄운다. 구슬을 한 알이라도 담은 날에 나무 막대가 꽂히고, 아래에 담은 날짜·시간 내역이 쪽으로 나온다. */
 @Composable
 internal fun YearBoardDialog(
-    year: Int,
+    state: HabitDetailState,
     beadDays: BeadDays,
-    canShowPrevious: Boolean,
-    canShowNext: Boolean,
     onIntent: (HabitDetailIntent) -> Unit,
 ) {
+    val year = state.boardYear ?: return
     // 판이 가로로 길어서 기본 대화상자 폭 대신 화면 폭을 거의 다 쓴다
     Dialog(
         onDismissRequest = { onIntent(HabitDetailIntent.CloseYearBoard) },
@@ -139,7 +138,7 @@ internal fun YearBoardDialog(
                         symbol = "‹",
                         contentDescription = stringResource(R.string.habit_detail_board_previous),
                         onClick = { onIntent(HabitDetailIntent.ShowPreviousYear) },
-                        enabled = canShowPrevious,
+                        enabled = year > (state.firstBoardYear ?: year),
                     )
                     Text(
                         text = stringResource(R.string.habit_detail_board_year, year),
@@ -149,10 +148,11 @@ internal fun YearBoardDialog(
                         symbol = "›",
                         contentDescription = stringResource(R.string.habit_detail_board_next),
                         onClick = { onIntent(HabitDetailIntent.ShowNextYear) },
-                        enabled = canShowNext,
+                        enabled = year < (state.today?.year ?: year),
                     )
                 }
                 YearBoard(year = year, beadDays = beadDays, modifier = Modifier.fillMaxWidth())
+                BeadHistory(state = state, onIntent = onIntent, modifier = Modifier.padding(top = 16.dp))
             }
         }
     }
