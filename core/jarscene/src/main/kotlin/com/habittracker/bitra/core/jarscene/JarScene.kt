@@ -7,8 +7,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -68,8 +71,10 @@ internal fun JarSceneView(
     beadStyle: BeadStyle,
     modifier: Modifier = Modifier,
 ) {
+    val windowView = ImageBitmap.imageResource(R.drawable.window_view)
     AndroidView(
-        modifier = modifier,
+        // 창 너머 풍경. 장면은 투명하게 지워지므로 벽의 창 구멍 자리에만 보인다
+        modifier = modifier.drawBehind { drawWindowView(windowView) },
         factory = { context ->
             Filament.init()
             val textureView = TextureView(context)
