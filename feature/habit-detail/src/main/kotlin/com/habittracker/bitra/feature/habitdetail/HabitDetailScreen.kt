@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.habitdetail
 
 import com.habittracker.bitra.core.designsystem.component.BitraTextLink
 import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
+import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -163,9 +164,10 @@ private fun HabitSheet(
             .padding(start = 24.dp, end = 24.dp, top = 32.dp, bottom = 16.dp),
     ) {
         SheetHeader(state = state)
-        BitraTextLink(
+        BitraSecondaryButton(
             text = stringResource(R.string.habit_detail_open_board),
             onClick = { onIntent(HabitDetailIntent.OpenYearBoard) },
+            modifier = Modifier.padding(top = 16.dp),
         )
         SheetActions(
             state = state,

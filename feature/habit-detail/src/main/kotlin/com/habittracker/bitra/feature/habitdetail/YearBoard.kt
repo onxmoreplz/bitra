@@ -18,7 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.stringResource
@@ -29,8 +33,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import kotlin.math.sin
+import kotlin.random.Random
 import java.time.LocalDate
 import java.util.Locale
 import java.time.format.TextStyle as DateTextStyle
@@ -40,40 +48,64 @@ import java.time.YearMonth
 private const val MONTHS = 12
 private const val MAX_DAYS = 31
 
-// 사진 속 원목 기록판처럼 줄 간격이 칸 폭보다 좁다. 판 비율은 칸 수에서 계산해 31일 줄이 판 밖으로 나가지 않게 한다
-private const val ROW_RATIO = 0.72f
-private const val LABEL_COLUMN = 1.2f // 날짜 숫자 칸 폭 (구멍 칸 = 1)
-private const val HEADER_ROWS = 1.6f // 월 표시 줄 높이 (구멍 줄 = 1)
+// 판은 가로로 긴 12 × 31: 달이 줄(위→아래 1~12월), 날짜가 칸(왼→오 1~31일)이다. 칸은 정사각형이다.
+// 사진으로 바꿀 때도 같은 격자를 쓴다 (BoardSkin 설명 참고).
+private const val LABEL_COLUMN = 2.4f // 월 이름 칸 폭 (구멍 칸 = 1)
+private const val HEADER_ROWS = 1.6f // 날짜 숫자 줄 높이 (구멍 줄 = 1)
 private const val MARGIN = 0.6f
-private const val HOLE_RATIO = 0.17f // 칸 대비 구멍 반지름
-private const val CORNER_RATIO = 0.6f
-private const val LABEL_SIZE = 0.42f // 칸 대비 글자 크기
-private const val LABEL_GAP = 0.25f
+private const val HOLE_RATIO = 0.22f // 칸 대비 구멍 반지름
+private const val CORNER_RATIO = 0.7f
 private const val HALF_CELL = 0.5f
+private const val LABEL_SP = 9f // 칸이 작아 글자는 칸 크기가 아니라 고정 크기로 쓴다
+private const val LABEL_GAP = 0.35f
+private const val DAY_LABEL_STEP = 5
 private const val BOARD_ASPECT =
-    (MARGIN * 2 + LABEL_COLUMN + MONTHS) / (MARGIN * 2 + HEADER_ROWS * ROW_RATIO + MAX_DAYS * ROW_RATIO)
+    (MARGIN * 2 + LABEL_COLUMN + MAX_DAYS) / (MARGIN * 2 + HEADER_ROWS + MONTHS)
 
 // 막대: 구멍에서 왼쪽 아래로 비스듬히 튀어나온 나무 막대 (빛이 오른쪽 위에서 온다)
-private const val PEG_LENGTH_X = -0.42f
-private const val PEG_LENGTH_Y = 0.2f
-private const val PEG_WIDTH = 2.1f // 구멍 반지름 대비
+private const val PEG_LENGTH_X = -0.5f
+private const val PEG_LENGTH_Y = 0.22f
+private const val PEG_WIDTH = 2.0f // 구멍 반지름 대비
 private const val SHADOW_OFFSET = 0.08f
 private const val PEG_END_RING = 0.7f
+private const val PEG_END_ALPHA = 0.5f
 
-private val BoardWood = Color(0xFFEDE1CC)
-private val BoardEdge = Color(0xFFDCCBAE)
-private val Engraving = Color(0xFFA8957A)
-private val Hole = Color(0xFF3B342D)
-private val PegWood = Color(0xFFD8B587)
+// 결: 가로로 흐르는 가는 선들. 시드를 고정해 그릴 때마다 같은 모양이 나온다
+private const val GRAIN_LINES = 34
+private const val GRAIN_SEED = 7
+private const val GRAIN_STEPS = 24
+private const val GRAIN_WAVE = 0.35f
+private const val GRAIN_AMPLITUDE = 0.01f
+private const val GRAIN_WIDTH_RANGE = 1.5f
+private const val FULL_TURN = 6.2831855f
+private const val GRAIN_ALPHA_MIN = 0.05f
+private const val GRAIN_ALPHA_RANGE = 0.1f
+private const val LIGHT_ALPHA = 0.22f
+private const val HOLE_LIP_OFFSET = 0.06f
+
+private val BoardWood = Color(0xFFE6D3B3)
+private val BoardEdge = Color(0xFFCDB690)
+private val GrainColor = Color(0xFF8C6B45)
+private val Engraving = Color(0xFF8F7A5C)
+private val Hole = Color(0xFF2E2822)
+private val HoleLip = Color(0xFFFFF4DE)
+private val PegWood = Color(0xFFC99E66)
+private val PegLight = Color(0xFFE8C99A)
 private val PegEnd = Color(0xFFEBD2AC)
-private val PegShadow = Color(0x26000000)
+private val PegShadow = Color(0x33000000)
 
+/**
+ * 판의 바탕. 기본은 코드로 그린 나무판이다.
+ * [photo]를 주면 그 사진을 판 전체에 맞춰 깔고 구멍·막대만 위에 그린다. 사진은 판 가장자리까지 잘려 있고,
+ * 가로 [MAX_DAYS]칸 × 세로 [MONTHS]줄 격자가 위의 마진·라벨 칸 비율에 맞아야 한다
+ * (가로 2×MARGIN+LABEL_COLUMN+31칸, 세로 2×MARGIN+HEADER_ROWS+12줄).
+ */
+@Immutable
+internal class BoardSkin(val photo: ImageBitmap? = null)
 
 /** 구슬을 한 알이라도 담은 날들. 판은 날마다 담은 수가 아니라 담았는지만 보여준다. */
 @Immutable
 internal class BeadDays(private val days: Set<LocalDate>) {
-    fun countIn(year: Int): Int = days.count { it.year == year }
-
     fun monthDaysIn(year: Int): Set<Pair<Int, Int>> =
         days.filter { it.year == year }.map { it.monthValue to it.dayOfMonth }.toSet()
 }
@@ -87,9 +119,17 @@ internal fun YearBoardDialog(
     canShowNext: Boolean,
     onIntent: (HabitDetailIntent) -> Unit,
 ) {
-    Dialog(onDismissRequest = { onIntent(HabitDetailIntent.CloseYearBoard) }) {
-        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface) {
-            Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    // 판이 가로로 길어서 기본 대화상자 폭 대신 화면 폭을 거의 다 쓴다
+    Dialog(
+        onDismissRequest = { onIntent(HabitDetailIntent.CloseYearBoard) },
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.background,
+            modifier = Modifier.padding(horizontal = 12.dp),
+        ) {
+            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -113,11 +153,6 @@ internal fun YearBoardDialog(
                     )
                 }
                 YearBoard(year = year, beadDays = beadDays, modifier = Modifier.fillMaxWidth())
-                Text(
-                    text = stringResource(R.string.habit_detail_board_summary, beadDays.countIn(year)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
             }
         }
     }
@@ -128,61 +163,105 @@ internal fun YearBoard(
     year: Int,
     beadDays: BeadDays,
     modifier: Modifier = Modifier,
+    skin: BoardSkin = BoardSkin(),
 ) {
     val textMeasurer = rememberTextMeasurer()
     val filled = beadDays.monthDaysIn(year)
     Canvas(modifier = modifier.aspectRatio(BOARD_ASPECT)) {
-        val cell = size.width / (MARGIN * 2 + LABEL_COLUMN + MONTHS)
+        val cell = size.width / (MARGIN * 2 + LABEL_COLUMN + MAX_DAYS)
         val grid = BoardGrid(
             cell = cell,
-            row = cell * ROW_RATIO,
-            top = cell * (MARGIN + HEADER_ROWS * ROW_RATIO),
+            top = cell * (MARGIN + HEADER_ROWS),
             left = cell * (MARGIN + LABEL_COLUMN),
         )
-        drawRoundRect(BoardEdge, cornerRadius = CornerRadius(cell * CORNER_RATIO))
-        drawRoundRect(
-            BoardWood,
-            topLeft = Offset(cell * SHADOW_OFFSET, cell * SHADOW_OFFSET),
-            size = size.copy(
-                width = size.width - cell * SHADOW_OFFSET * 2,
-                height = size.height - cell * SHADOW_OFFSET * 2,
-            ),
-            cornerRadius = CornerRadius(cell * CORNER_RATIO),
-        )
+        drawBoardBase(skin, cell)
         drawLabels(textMeasurer, grid)
         for (month in 1..MONTHS) {
             val days = YearMonth.of(year, month).lengthOfMonth()
             for (day in 1..days) {
                 val center = grid.center(month, day)
-                if ((month to day) in filled) drawPeg(center, cell) else drawCircle(Hole, cell * HOLE_RATIO, center)
+                if ((month to day) in filled) drawPeg(center, cell) else drawHole(center, cell)
             }
         }
     }
 }
 
-private class BoardGrid(val cell: Float, val row: Float, val top: Float, val left: Float) {
-    fun center(month: Int, day: Int) = Offset(left + cell * (month - HALF_CELL), top + row * (day - HALF_CELL))
+private class BoardGrid(val cell: Float, val top: Float, val left: Float) {
+    /** [month] 줄, [day] 칸의 중심. 0번 줄·0번 칸은 라벨 자리다. */
+    fun center(month: Int, day: Int) = Offset(left + cell * (day - HALF_CELL), top + cell * (month - HALF_CELL))
+}
+
+/** 판 바탕: 사진이 있으면 사진, 없으면 가장자리 → 결 → 윗왼쪽 빛 순서로 그린다. */
+private fun DrawScope.drawBoardBase(skin: BoardSkin, cell: Float) {
+    val corner = CornerRadius(cell * CORNER_RATIO)
+    val photo = skin.photo
+    if (photo != null) {
+        drawImage(photo, dstSize = IntSize(size.width.toInt(), size.height.toInt()))
+        return
+    }
+    drawRoundRect(BoardEdge, cornerRadius = corner)
+    val inset = cell * SHADOW_OFFSET
+    drawRoundRect(
+        BoardWood,
+        topLeft = Offset(inset, inset),
+        size = size.copy(width = size.width - inset * 2, height = size.height - inset * 2),
+        cornerRadius = corner,
+    )
+    drawGrain()
+    val light = Brush.linearGradient(
+        colors = listOf(Color.White.copy(alpha = LIGHT_ALPHA), Color.Transparent),
+        end = Offset(size.width, size.height),
+    )
+    drawRoundRect(light, cornerRadius = corner)
+}
+
+private fun DrawScope.drawGrain() {
+    val random = Random(GRAIN_SEED)
+    repeat(GRAIN_LINES) {
+        val y = random.nextFloat() * size.height
+        val phase = random.nextFloat() * FULL_TURN
+        val amplitude = size.height * GRAIN_AMPLITUDE * (1f + random.nextFloat())
+        val path = Path().apply {
+            for (step in 0..GRAIN_STEPS) {
+                val x = size.width * step / GRAIN_STEPS
+                val dy = amplitude * sin(phase + step * GRAIN_WAVE)
+                if (step == 0) moveTo(x, y + dy) else lineTo(x, y + dy)
+            }
+        }
+        val alpha = GRAIN_ALPHA_MIN + random.nextFloat() * GRAIN_ALPHA_RANGE
+        val width = 1f + random.nextFloat() * GRAIN_WIDTH_RANGE
+        drawPath(path, GrainColor.copy(alpha = alpha), style = Stroke(width = width))
+    }
 }
 
 private fun DrawScope.drawLabels(textMeasurer: TextMeasurer, grid: BoardGrid) {
-    val fontSize = (grid.cell * LABEL_SIZE / density).sp
-    val style = TextStyle(color = Engraving, fontSize = fontSize, fontWeight = FontWeight.SemiBold)
+    val style = TextStyle(color = Engraving, fontSize = LABEL_SP.sp, fontWeight = FontWeight.SemiBold)
     // 기기 언어의 짧은 월 이름: 영어 Jan…Dec, 한국어 1월…12월
     val locale = Locale.getDefault()
     Month.entries.map { it.getDisplayName(DateTextStyle.SHORT, locale) }.forEachIndexed { index, label ->
         val layout = textMeasurer.measure(label, style)
-        val center = grid.center(index + 1, 0)
-        drawText(layout, topLeft = Offset(center.x - layout.size.width / 2f, center.y - layout.size.height / 2f))
-    }
-    for (day in 1..MAX_DAYS) {
-        val layout = textMeasurer.measure(day.toString(), style)
-        val y = grid.center(1, day).y
+        val y = grid.center(index + 1, 1).y
         val x = grid.left - grid.cell * LABEL_GAP - layout.size.width
         drawText(layout, topLeft = Offset(x, y - layout.size.height / 2f))
     }
+    // 31칸에 숫자를 다 쓰면 겹치므로 1과 5의 배수만 쓴다
+    for (day in 1..MAX_DAYS) {
+        if (day != 1 && day % DAY_LABEL_STEP != 0) continue
+        val layout = textMeasurer.measure(day.toString(), style)
+        val x = grid.center(1, day).x
+        val y = grid.top - grid.cell * LABEL_GAP - layout.size.height
+        drawText(layout, topLeft = Offset(x - layout.size.width / 2f, y))
+    }
 }
 
-/** 구멍에 꽂힌 나무 막대: 그림자 → 몸통 → 잘린 끝면 순서로 그린다. */
+/** 빈 날의 구멍: 안쪽이 어둡고 아래쪽 가장자리에 빛이 걸린다. */
+private fun DrawScope.drawHole(center: Offset, cell: Float) {
+    val radius = cell * HOLE_RATIO
+    drawCircle(HoleLip, radius, center + Offset(0f, cell * HOLE_LIP_OFFSET))
+    drawCircle(Hole, radius, center)
+}
+
+/** 구멍에 꽂힌 나무 막대: 그림자 → 몸통 → 윗면 빛 → 잘린 끝면 순서로 그린다. */
 private fun DrawScope.drawPeg(hole: Offset, cell: Float) {
     val radius = cell * HOLE_RATIO
     val tip = hole + Offset(cell * PEG_LENGTH_X, cell * PEG_LENGTH_Y)
@@ -190,8 +269,10 @@ private fun DrawScope.drawPeg(hole: Offset, cell: Float) {
     val width = radius * PEG_WIDTH
     drawLine(PegShadow, hole + shadowShift, tip + shadowShift * 2f, strokeWidth = width, cap = StrokeCap.Round)
     drawLine(PegWood, hole, tip, strokeWidth = width, cap = StrokeCap.Round)
+    val lift = Offset(0f, -width * HALF_CELL * HALF_CELL)
+    drawLine(PegLight, hole + lift, tip + lift, strokeWidth = width * HALF_CELL, cap = StrokeCap.Round)
     drawCircle(PegEnd, radius = width / 2f, center = tip)
-    drawCircle(PegWood, radius = width / 2f * PEG_END_RING, center = tip, alpha = 0.5f)
+    drawCircle(PegWood, radius = width / 2f * PEG_END_RING, center = tip, alpha = PEG_END_ALPHA)
 }
 
 @Preview(widthDp = 360)
