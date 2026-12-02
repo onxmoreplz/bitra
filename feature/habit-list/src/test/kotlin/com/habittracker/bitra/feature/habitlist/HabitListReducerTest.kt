@@ -1,6 +1,7 @@
 package com.habittracker.bitra.feature.habitlist
 
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.JarSize
 import com.habittracker.bitra.core.model.Habit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -38,5 +39,14 @@ class HabitListReducerTest {
         )
         assertEquals(listOf(2, 0, 0), state.habits.map { it.todayBeads })
         assertEquals(1, state.habitsDoneToday)
+    }
+
+    @Test
+    fun smallJarProgressUsesThirtyBeadsPerJar() {
+        val small = habit("s").copy(jarSize = JarSize.SMALL)
+        val state = HabitListReducer.reduce(HabitListState(), listOf(small), mapOf("s" to 42))
+        assertEquals(listOf(12), state.habits.map { it.beadsInCurrentJar })
+        assertEquals(listOf(1), state.habits.map { it.completedJars })
+        assertEquals(listOf(30), state.habits.map { it.jarCapacity })
     }
 }

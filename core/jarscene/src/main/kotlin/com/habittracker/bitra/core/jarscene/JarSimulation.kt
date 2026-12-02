@@ -49,10 +49,11 @@ internal class JarSimulation(
     initialBeadCount: Int,
     private val initialPositions: List<Vec3?> = emptyList(),
     private val config: PhysicsConfig = PhysicsConfig(),
+    private val capacity: Int = BeadWorld.TUMBLER_CAPACITY,
 ) {
 
     /** 렌더러는 이 참조를 매 프레임 다시 읽는다. 미리 쌓기는 다른 스레드에서 새 world를 만든 뒤 통째로 바꾼다. */
-    var world: BeadWorld = BeadWorld.tumbler(config)
+    var world: BeadWorld = BeadWorld.tumbler(config, capacity)
         private set
 
     /** 렌더러가 매 프레임 재사용하는 위치 버퍼 (x, y, z 반복). */
@@ -122,7 +123,7 @@ internal class JarSimulation(
         val count = target
         if (count == 0) return
         val filled = withContext(Dispatchers.Default) {
-            BeadWorld.tumbler(config).also { fresh ->
+            BeadWorld.tumbler(config, capacity).also { fresh ->
                 repeat(count) { index ->
                     val saved = initialPositions.getOrNull(index)
                     if (saved != null) {
@@ -146,7 +147,7 @@ internal class JarSimulation(
     private fun removeExtraBeads() {
         if (world.beadCount <= target) return
         if (target == 0) {
-            world = BeadWorld.tumbler(config)
+            world = BeadWorld.tumbler(config, capacity)
         } else {
             while (world.beadCount > target) world.removeLastBead()
         }
@@ -217,12 +218,13 @@ internal class JarSimulation(
 @Composable
 internal fun rememberJarSimulation(
     initialBeadCount: Int,
+    capacity: Int,
     onImpact: (ImpactEvent) -> Unit,
     // 처음 한 번만 읽으므로 목록 대신 만드는 함수를 받는다 (Compose 안정성 규칙)
     initialPositions: () -> List<Vec3?> = { emptyList() },
     onSettle: (List<Vec3>) -> Unit = {},
 ): JarSimulation {
-    val simulation = remember { JarSimulation(initialBeadCount, initialPositions()) }
+    val simulation = remember { JarSimulation(initialBeadCount, initialPositions(), capacity = capacity) }
     val currentOnImpact by rememberUpdatedState(onImpact)
     val currentOnSettle by rememberUpdatedState(onSettle)
     LaunchedEffect(simulation) {

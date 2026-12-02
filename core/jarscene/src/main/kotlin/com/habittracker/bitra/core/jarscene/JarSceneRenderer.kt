@@ -142,7 +142,7 @@ internal class JarSceneRenderer(
     private val jarEntity = entities.create()
     private val lipEntity = entities.create()
     private val room = RoomRig(stage, groundMaterial)
-    private val tray = TrayRig(stage, groundMaterial, trayWood)
+    private val tray = TrayRig(stage, groundMaterial, trayWood, ringScale(simulation.world.capacity))
     private val contactShadow = ContactShadow(stage, shadowMaterial, sceneShadows())
     private val beadEntities = IntArray(simulation.world.capacity) { entities.create() }
 
@@ -261,6 +261,14 @@ internal class JarSceneRenderer(
             .forEach { engine.destroyMaterial(it) }
     }
 }
+
+/** 트레이의 병 자리 홈 크기를 병 바닥 크기에 맞추는 배율. 작은 병은 바닥이 좁다. */
+private fun ringScale(capacity: Int): Float =
+    if (capacity <= BeadWorld.SMALL_TUMBLER_CAPACITY) {
+        BeadWorld.SMALL_TUMBLER_BASE_RADIUS / BeadWorld.TUMBLER_BASE_RADIUS
+    } else {
+        1f
+    }
 
 /** assets 의 컴파일된 재질(.filamat, matc 1.74 / material version 74)을 읽는다. 엔진 버전과 정확히 일치해야 한다. */
 private fun loadMaterial(engine: Engine, assets: AssetManager, path: String): Material {

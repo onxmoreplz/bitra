@@ -27,6 +27,7 @@ import com.habittracker.bitra.core.jarscene.ImpactHaptics
 import com.habittracker.bitra.core.jarscene.JarSceneView
 import com.habittracker.bitra.core.jarscene.JarSimulation
 import com.habittracker.bitra.core.jarscene.rememberJarSimulation
+import com.habittracker.bitra.core.physics.BeadWorld
 import com.habittracker.bitra.core.model.BeadStyle
 import kotlin.math.roundToInt
 
@@ -56,7 +57,11 @@ private fun BeadLabScreen(modifier: Modifier = Modifier) {
     val view = LocalView.current
     val haptics = remember(view) { ImpactHaptics(view) }
     var style by remember { mutableStateOf(BeadStyle.ALTERNATING) }
-    val simulation = rememberJarSimulation(initialBeadCount = 0, onImpact = haptics::onImpact)
+    val simulation = rememberJarSimulation(
+        initialBeadCount = 0,
+        capacity = BeadWorld.TUMBLER_CAPACITY,
+        onImpact = haptics::onImpact,
+    )
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         Column(
             modifier = Modifier

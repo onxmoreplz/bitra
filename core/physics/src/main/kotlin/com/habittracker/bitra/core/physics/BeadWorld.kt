@@ -141,11 +141,24 @@ class BeadWorld(
         const val TUMBLER_BEAD_RADIUS = 0.0065f
         const val TUMBLER_CAPACITY = 100
 
-        fun tumbler(config: PhysicsConfig = PhysicsConfig()): BeadWorld = BeadWorld(
-            jar = JarShape.barrel(height = TUMBLER_HEIGHT, baseRadius = TUMBLER_BASE_RADIUS),
-            beadRadius = TUMBLER_BEAD_RADIUS,
-            capacity = TUMBLER_CAPACITY,
-            config = config,
-        )
+        /** 구슬 30알용 작은 병. 구슬 크기는 같고 병만 낮고 좁다 (30알이면 큰 병의 100알처럼 85~90% 높이까지 찬다). */
+        const val SMALL_TUMBLER_HEIGHT = 0.06f
+        const val SMALL_TUMBLER_BASE_RADIUS = 0.0225f
+        const val SMALL_TUMBLER_CAPACITY = 30
+
+        /** [capacity] 가 [SMALL_TUMBLER_CAPACITY] 이하면 작은 병, 아니면 기본 병 ([TUMBLER_CAPACITY]알). */
+        fun tumbler(config: PhysicsConfig = PhysicsConfig(), capacity: Int = TUMBLER_CAPACITY): BeadWorld {
+            val small = capacity <= SMALL_TUMBLER_CAPACITY
+            return BeadWorld(
+                jar = if (small) {
+                    JarShape.barrel(height = SMALL_TUMBLER_HEIGHT, baseRadius = SMALL_TUMBLER_BASE_RADIUS)
+                } else {
+                    JarShape.barrel(height = TUMBLER_HEIGHT, baseRadius = TUMBLER_BASE_RADIUS)
+                },
+                beadRadius = TUMBLER_BEAD_RADIUS,
+                capacity = if (small) SMALL_TUMBLER_CAPACITY else TUMBLER_CAPACITY,
+                config = config,
+            )
+        }
     }
 }

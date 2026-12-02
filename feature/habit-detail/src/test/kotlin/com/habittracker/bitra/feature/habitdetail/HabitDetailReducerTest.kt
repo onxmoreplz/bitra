@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.habitdetail
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.JarSize
 import com.habittracker.bitra.core.model.Habit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -139,5 +140,25 @@ class HabitDetailReducerTest {
         val at = Instant.parse("2026-11-30T15:30:00Z") // 12/1 00:30 KST
         val state = HabitDetailReducer.reduce(HabitDetailState(), habit, drops(3, at), today, seoul)
         assertEquals(mapOf(today to 3), state.beadsByDay)
+    }
+
+    @Test
+    fun smallJarFillsAtThirtyBeads() {
+        val small = loaded.copy(jarSize = JarSize.SMALL, totalBeads = 30)
+        assertTrue(small.isJarFullPending)
+        assertEquals(30, small.beadsInJar)
+        assertEquals(12, loaded.copy(jarSize = JarSize.SMALL, totalBeads = 42).beadsInJar)
+    }
+
+    @Test
+    fun habitJarSizeReachesTheState() {
+        val state = HabitDetailReducer.reduce(
+            HabitDetailState(),
+            habit.copy(jarSize = JarSize.SMALL),
+            emptyList(),
+            today,
+            seoul,
+        )
+        assertEquals(JarSize.SMALL, state.jarSize)
     }
 }

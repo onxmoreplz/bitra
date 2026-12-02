@@ -18,13 +18,14 @@ internal object HabitListReducer {
             isLoading = false,
             today = today,
             habits = habits.map { habit ->
-                val progress = JarProgress(beadCounts[habit.id] ?: 0)
+                val progress = JarProgress(beadCounts[habit.id] ?: 0, habit.jarSize.beads)
                 HabitCardUi(
                     id = habit.id,
                     title = habit.title,
                     subtitle = habit.subtitle,
                     beadStyle = habit.beadStyle,
                     beadsInCurrentJar = progress.beadsInCurrentJar,
+                    jarCapacity = habit.jarSize.beads,
                     completedJars = progress.completedJars,
                     todayBeads = todayCounts[habit.id] ?: 0,
                 )

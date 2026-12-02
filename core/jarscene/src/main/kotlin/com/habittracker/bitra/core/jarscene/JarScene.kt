@@ -32,14 +32,15 @@ fun JarScene(
     modifier: Modifier = Modifier,
     onPileSettle: (List<BeadPosition>) -> Unit = {},
 ) {
-    // 색 구성은 습관마다 고정이라, 바뀌면 장면을 새로 만든다
-    key(state.beadStyle) {
+    // 색 구성과 병 크기는 습관마다 고정이라, 바뀌면 장면을 새로 만든다
+    key(state.beadStyle, state.beadCapacity) {
         val view = LocalView.current
         val haptics = remember(view) { ImpactHaptics(view) }
         val sounds = remember(view) { ImpactSounds(view.context.assets) }
         DisposableEffect(sounds) { onDispose { sounds.release() } }
         val simulation = rememberJarSimulation(
             initialBeadCount = state.beadCount,
+            capacity = state.beadCapacity,
             initialPositions = { state.restingPositions.map { it?.let { p -> Vec3(p.x, p.y, p.z) } } },
             onImpact = { impact ->
                 haptics.onImpact(impact)
