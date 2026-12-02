@@ -75,65 +75,55 @@ private fun roundedGrid(half: Float, r: Float): FloatArray {
  * 모서리를 둥글게 깎은 직육면체 (원점 중심). 모서리가 빛을 받아 반짝여서 각진 상자보다 실물처럼 보인다.
  *
  * 면마다 격자를 만들고, 모서리 가까운 점은 안쪽 상자([bevel] 만큼 줄인 상자)에서 바깥으로 [bevel] 만큼 밀어
- * 둥근 단면과 부드러운 법선을 얻는다. [texture] 는 [boxMesh] 와 같다.
+ * 둥근 단면과 부드러운 법선을 얻는다. [half] 는 반 크기 (x, y, z). [texture] 는 [boxMesh] 와 같다.
  */
-internal fun roundedBoxMesh(
-    engine: Engine,
-    halfX: Float,
-    halfY: Float,
-    halfZ: Float,
-    bevel: Float,
-    texture: BoxTexture? = null,
-): Mesh {
-    val half = floatArrayOf(halfX, halfY, halfZ)
+internal fun roundedBoxMesh(engine: Engine, half: FloatArray, bevel: Float, texture: BoxTexture? = null): Mesh {
     val grids = Array(XYZ) { roundedGrid(half[it], bevel) }
     val positions = ArrayList<Float>()
     val normals = ArrayList<Float>()
     val uvs = ArrayList<Float>()
     val indices = ArrayList<Short>()
     for (face in BOX_FACES) {
-        val base = (positions.size / XYZ).toShort()
-        val axis = (0 until XYZ).first { face[it] != 0f }
-        val uAxis = (0 until XYZ).first { face[XYZ + it] != 0f }
-        val vAxis = (0 until XYZ).first { face[2 * XYZ + it] != 0f }
+        val base = positions.size / XYZ
         for (j in 0 until GRID) {
             for (i in 0 until GRID) {
-                val p = FloatArray(XYZ)
-                p[axis] = face[axis] * half[axis]
-                p[uAxis] = face[XYZ + uAxis] * grids[uAxis][i]
-                p[vAxis] = face[2 * XYZ + vAxis] * grids[vAxis][j]
-                val n = FloatArray(XYZ)
-                val q = FloatArray(XYZ)
-                var len = 0f
-                for (k in 0 until XYZ) {
-                    val inner = max(-(half[k] - bevel), min(half[k] - bevel, p[k]))
-                    n[k] = p[k] - inner
-                    len += n[k] * n[k]
-                }
-                len = sqrt(len)
-                for (k in 0 until XYZ) {
-                    val inner = p[k] - n[k]
-                    n[k] /= len
-                    q[k] = inner + n[k] * bevel
-                }
+                val (q, n) = roundedPoint(face, half, grids, i, j, bevel)
                 positions += q.toList()
                 normals += n.toList()
                 if (texture != null) uvs += texture.uvAt(q, face)
             }
         }
-        for (j in 0 until GRID - 1) {
-            for (i in 0 until GRID - 1) {
-                val a = base + j * GRID + i
-                val b = a + 1
-                val c = a + GRID + 1
-                val d = a + GRID
-                for (k in intArrayOf(a, b, c, a, c, d)) indices += k.toShort()
-            }
+        for (cell in 0 until (GRID - 1) * (GRID - 1)) {
+            val a = base + cell / (GRID - 1) * GRID + cell % (GRID - 1)
+            for (k in intArrayOf(a, a + 1, a + GRID + 1, a, a + GRID + 1, a + GRID)) indices += k.toShort()
         }
     }
     val uvArray = if (texture != null) uvs.toFloatArray() else null
     val data = MeshData(positions.toFloatArray(), normals.toFloatArray(), indices.toShortArray(), uvArray)
-    return buildMesh(engine, data, Box(0f, 0f, 0f, halfX, halfY, halfZ))
+    return buildMesh(engine, data, Box(0f, 0f, 0f, half[0], half[1], half[2]))
+}
+
+/** [face] 의 격자 (i, j) 점을 둥근 상자 위의 (위치, 법선)으로 옮긴다. */
+private fun roundedPoint(
+    face: FloatArray,
+    half: FloatArray,
+    grids: Array<FloatArray>,
+    i: Int,
+    j: Int,
+    bevel: Float,
+): Pair<FloatArray, FloatArray> {
+    val axis = (0 until XYZ).first { face[it] != 0f }
+    val uAxis = (0 until XYZ).first { face[XYZ + it] != 0f }
+    val vAxis = (0 until XYZ).first { face[2 * XYZ + it] != 0f }
+    val p = FloatArray(XYZ)
+    p[axis] = face[axis] * half[axis]
+    p[uAxis] = face[XYZ + uAxis] * grids[uAxis][i]
+    p[vAxis] = face[2 * XYZ + vAxis] * grids[vAxis][j]
+    val inner = FloatArray(XYZ) { max(-(half[it] - bevel), min(half[it] - bevel, p[it])) }
+    val offset = FloatArray(XYZ) { p[it] - inner[it] }
+    val length = sqrt(offset.sumOf { (it * it).toDouble() }).toFloat()
+    val normal = FloatArray(XYZ) { offset[it] / length }
+    return FloatArray(XYZ) { inner[it] + normal[it] * bevel } to normal
 }
 
 /** 상자에 입힐 텍스처 한 장이 덮는 실제 크기 (m). */

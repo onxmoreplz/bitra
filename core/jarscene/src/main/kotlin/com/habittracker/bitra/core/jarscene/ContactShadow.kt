@@ -49,9 +49,9 @@ internal class ContactShadow(
         }
     }
     private val shadowEntities = IntArray(specs.size) { entities.create() }
+    private val matrix = FloatArray(MATRIX_SIZE).also { it[0] = 1f; it[5] = 1f; it[10] = 1f; it[15] = 1f }
 
     init {
-        val matrix = FloatArray(MATRIX_SIZE).also { it[0] = 1f; it[5] = 1f; it[10] = 1f; it[15] = 1f }
         specs.forEachIndexed { i, spec ->
             val entity = shadowEntities[i]
             RenderableManager.Builder(1)
