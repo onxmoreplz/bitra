@@ -1,6 +1,10 @@
 package com.habittracker.bitra.feature.habitcreate
 
-import androidx.compose.foundation.BorderStroke
+import com.habittracker.bitra.core.designsystem.component.BitraTextField
+import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
+import com.habittracker.bitra.core.designsystem.component.BitraNotice
+import com.habittracker.bitra.core.designsystem.component.BitraButton
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -15,25 +19,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -43,8 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -82,6 +78,7 @@ internal fun HabitCreateRoute(
         HabitCreateScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
         SnackbarHost(
             hostState = snackbarHostState,
+            snackbar = { BitraNotice(message = it.visuals.message) },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
@@ -112,17 +109,14 @@ internal fun HabitCreateScreen(
             )
             HabitFields(state = state, onIntent = onIntent)
             Spacer(modifier = Modifier.weight(1f))
-            Button(
+            BitraButton(
+                text = stringResource(R.string.habit_create_submit),
                 onClick = { onIntent(HabitCreateIntent.Submit) },
                 enabled = state.canSubmit,
-                shape = RoundedCornerShape(27.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 16.dp)
-                    .height(54.dp),
-            ) {
-                Text(text = stringResource(R.string.habit_create_submit), style = MaterialTheme.typography.labelLarge)
-            }
+                    .padding(bottom = 16.dp),
+            )
         }
     }
 }
@@ -132,15 +126,17 @@ private fun CreateHeader(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.padding(top = 8.dp, bottom = 16.dp),
-    ) {
-        val backLabel = stringResource(R.string.habit_create_back_description)
-        IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = backLabel }) {
-            Text(text = stringResource(R.string.habit_create_back), style = MaterialTheme.typography.titleMedium)
-        }
-        Text(text = stringResource(R.string.habit_create_title), style = MaterialTheme.typography.titleMedium)
+    Column(modifier = modifier.padding(top = 8.dp, bottom = 32.dp)) {
+        BitraRoundButton(
+            symbol = stringResource(R.string.habit_create_back),
+            contentDescription = stringResource(R.string.habit_create_back_description),
+            onClick = onBack,
+        )
+        Text(
+            text = stringResource(R.string.habit_create_title),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.padding(top = 20.dp),
+        )
     }
 }
 
@@ -181,23 +177,19 @@ private fun HabitFields(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        OutlinedTextField(
+        BitraTextField(
             value = state.title,
             onValueChange = { onIntent(HabitCreateIntent.EditTitle(it)) },
-            label = { Text(stringResource(R.string.habit_create_name_label)) },
-            placeholder = { Text(stringResource(R.string.habit_create_name_placeholder)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            label = stringResource(R.string.habit_create_name_label),
+            placeholder = stringResource(R.string.habit_create_name_placeholder),
         )
-        OutlinedTextField(
+        BitraTextField(
             value = state.subtitle,
             onValueChange = { onIntent(HabitCreateIntent.EditSubtitle(it)) },
-            label = { Text(stringResource(R.string.habit_create_subtitle_label)) },
-            placeholder = { Text(stringResource(R.string.habit_create_subtitle_placeholder)) },
-            singleLine = true,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp),
+            label = stringResource(R.string.habit_create_subtitle_label),
+            placeholder = stringResource(R.string.habit_create_subtitle_placeholder),
+            imeAction = ImeAction.Done,
+            modifier = Modifier.padding(top = 28.dp),
         )
         state.startDate?.let { date ->
             Row(
@@ -224,29 +216,35 @@ private fun BeadStyleChip(
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val outline = MaterialTheme.colorScheme.outline
-    val selectedBorder = MaterialTheme.colorScheme.onSurface
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = if (selected) BorderStroke(1.5.dp, selectedBorder) else BorderStroke(1.dp, outline),
-        modifier = modifier
-            .height(48.dp)
-            .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton),
+    // 칩 상자 대신 구슬 자체를 고른다. 고른 구슬에만 바깥 고리를 두른다
+    val ring = if (selected) MaterialTheme.colorScheme.onBackground else Color.Transparent
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.selectable(selected = selected, onClick = onSelect, role = Role.RadioButton),
     ) {
-        Row(
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(52.dp)
+                .border(1.5.dp, ring, CircleShape),
         ) {
             Box(
                 modifier = Modifier
-                    .size(18.dp)
-                    .border(1.dp, outline, CircleShape)
+                    .size(40.dp)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
                     .background(swatch(style), CircleShape),
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(text = stringResource(style.labelRes()), style = MaterialTheme.typography.bodyMedium)
         }
+        Text(
+            text = stringResource(style.labelRes()),
+            style = MaterialTheme.typography.labelMedium,
+            color = if (selected) {
+                MaterialTheme.colorScheme.onBackground
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            modifier = Modifier.padding(top = 8.dp),
+        )
     }
 }
 
