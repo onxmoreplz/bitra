@@ -48,50 +48,68 @@ internal fun BeadHistory(
             )
         }
         repeat(HabitDetailState.HISTORY_PAGE_SIZE) { row ->
-            val entry = items.getOrNull(row)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(HISTORY_ROW_HEIGHT),
-            ) {
-                if (entry != null) {
-                    Text(text = format.format(entry.droppedAt), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        text = stringResource(R.string.habit_detail_history_number, entry.number),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            HistoryRow(entry = items.getOrNull(row), format = format)
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BitraRoundButton(
-                symbol = "‹",
-                contentDescription = stringResource(R.string.habit_detail_history_previous),
-                onClick = { onIntent(HabitDetailIntent.ShowPreviousHistoryPage) },
-                enabled = state.historyPage > 0,
-            )
+        HistoryPager(state = state, onIntent = onIntent)
+    }
+}
+
+/** 내역 한 줄. [entry]가 없으면 높이만 차지해 쪽마다 대화상자 높이가 같게 한다. */
+@Composable
+private fun HistoryRow(
+    entry: BeadHistoryEntry?,
+    format: DateTimeFormatter,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(HISTORY_ROW_HEIGHT),
+    ) {
+        if (entry != null) {
+            Text(text = format.format(entry.droppedAt), style = MaterialTheme.typography.bodyMedium)
             Text(
-                text = stringResource(
-                    R.string.habit_detail_history_page,
-                    state.historyPage + 1,
-                    state.historyPageCount,
-                ),
+                text = stringResource(R.string.habit_detail_history_number, entry.number),
                 style = MaterialTheme.typography.labelMedium,
-            )
-            BitraRoundButton(
-                symbol = "›",
-                contentDescription = stringResource(R.string.habit_detail_history_next),
-                onClick = { onIntent(HabitDetailIntent.ShowNextHistoryPage) },
-                enabled = state.historyPage < state.historyPageCount - 1,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+@Composable
+private fun HistoryPager(
+    state: HabitDetailState,
+    onIntent: (HabitDetailIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BitraRoundButton(
+            symbol = "‹",
+            contentDescription = stringResource(R.string.habit_detail_history_previous),
+            onClick = { onIntent(HabitDetailIntent.ShowPreviousHistoryPage) },
+            enabled = state.historyPage > 0,
+        )
+        Text(
+            text = stringResource(
+                R.string.habit_detail_history_page,
+                state.historyPage + 1,
+                state.historyPageCount,
+            ),
+            style = MaterialTheme.typography.labelMedium,
+        )
+        BitraRoundButton(
+            symbol = "›",
+            contentDescription = stringResource(R.string.habit_detail_history_next),
+            onClick = { onIntent(HabitDetailIntent.ShowNextHistoryPage) },
+            enabled = state.historyPage < state.historyPageCount - 1,
+        )
     }
 }
 
