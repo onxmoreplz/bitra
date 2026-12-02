@@ -14,7 +14,6 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.model.BeadStyle
-import com.habittracker.bitra.core.model.JarProgress
 
 // 시안(Jar.dc.html)의 병 윤곽을 60×78 좌표계로 그린다
 private const val VIEW_W = 60f
@@ -38,13 +37,14 @@ private val BlackBeadShade = Color(0xFF2B2623)
 @Composable
 internal fun JarThumbnail(
     beadsInJar: Int,
+    capacity: Int,
     beadStyle: BeadStyle,
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier = modifier.aspectRatio(VIEW_W / VIEW_H)) {
         val scale = size.width / VIEW_W
         withTransform({ scale(scale, scale, pivot = Offset.Zero) }) {
-            val fraction = beadsInJar.coerceIn(0, JarProgress.BEADS_PER_JAR) / JarProgress.BEADS_PER_JAR.toFloat()
+            val fraction = beadsInJar.coerceIn(0, capacity) / capacity.toFloat()
             drawJar(fraction, beadStyle)
         }
     }
@@ -133,5 +133,5 @@ private fun isWhiteBand(beadStyle: BeadStyle, band: Int) = when (beadStyle) {
 @Preview(widthDp = 112)
 @Composable
 private fun JarThumbnailPreview() {
-    JarThumbnail(beadsInJar = 34, beadStyle = BeadStyle.ALTERNATING)
+    JarThumbnail(beadsInJar = 34, capacity = 100, beadStyle = BeadStyle.ALTERNATING)
 }

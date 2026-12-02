@@ -50,7 +50,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadStyle
-import com.habittracker.bitra.core.model.JarProgress
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -190,6 +189,7 @@ private fun ShelfJar(
     ) {
         JarThumbnail(
             beadsInJar = habit.beadsInCurrentJar,
+            capacity = habit.jarCapacity,
             beadStyle = habit.beadStyle,
             modifier = Modifier.width(112.dp),
         )
@@ -204,7 +204,7 @@ private fun ShelfJar(
         Row(verticalAlignment = Alignment.Bottom) {
             Text(text = habit.beadsInCurrentJar.toString(), style = MaterialTheme.typography.headlineSmall)
             Text(
-                text = stringResource(R.string.habit_list_of_jar, JarProgress.BEADS_PER_JAR),
+                text = stringResource(R.string.habit_list_of_jar, habit.jarCapacity),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 2.dp, bottom = 3.dp),
@@ -244,7 +244,7 @@ private fun EmptyShelf(
         verticalArrangement = Arrangement.Center,
         modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp),
     ) {
-        JarThumbnail(beadsInJar = 0, beadStyle = BeadStyle.ALTERNATING, modifier = Modifier.width(120.dp))
+        JarThumbnail(beadsInJar = 0, capacity = 100, beadStyle = BeadStyle.ALTERNATING, modifier = Modifier.width(120.dp))
         Shelf(modifier = Modifier.width(180.dp).offset(y = (-4).dp))
         Text(
             text = stringResource(R.string.habit_list_empty),

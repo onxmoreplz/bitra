@@ -10,6 +10,8 @@ import com.habittracker.bitra.core.model.BeadStyle
 data class JarSceneState(
     val beadCount: Int,
     val beadStyle: BeadStyle,
+    /** 병 하나에 들어가는 구슬 수. 30이면 작은 병, 아니면 기본 병(100). 습관마다 고정이다. */
+    val beadCapacity: Int = 100,
     /** 완성한 병 수 = 트레이에 채워진 슬롯 수. */
     val completedJars: Int = 0,
     /**

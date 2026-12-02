@@ -4,6 +4,7 @@ import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.JarProgress
+import com.habittracker.bitra.core.model.JarSize
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -13,6 +14,7 @@ data class HabitDetailState(
     val title: String = "",
     val subtitle: String? = null,
     val beadStyle: BeadStyle = BeadStyle.ALTERNATING,
+    val jarSize: JarSize = JarSize.LARGE,
     val startDate: LocalDate? = null,
     val today: LocalDate? = null,
     /** 되돌리지 않은 구슬, 담은 순서대로. */
@@ -29,7 +31,7 @@ data class HabitDetailState(
     /** 삭제 확인 얼럿이 떠 있다. */
     val confirmingDelete: Boolean = false,
 ) {
-    val progress: JarProgress get() = JarProgress(totalBeads)
+    val progress: JarProgress get() = JarProgress(totalBeads, jarSize.beads)
 
     /** 병이 막 찼고 아직 "새 병 시작하기"를 누르지 않았다. 이때는 담기 대신 새 병 버튼을 보여준다. */
     val isJarFullPending: Boolean get() = progress.isJarJustFilled && acknowledgedFullAt != totalBeads

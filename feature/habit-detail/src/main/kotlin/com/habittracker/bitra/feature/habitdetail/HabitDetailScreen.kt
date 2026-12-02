@@ -32,7 +32,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.jarscene.JarScene
 import com.habittracker.bitra.core.jarscene.JarSceneState
-import com.habittracker.bitra.core.model.JarProgress
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -80,6 +79,7 @@ internal fun HabitDetailScreen(
                 state = JarSceneState(
                     beadCount = state.beadsInJar,
                     beadStyle = state.beadStyle,
+                    beadCapacity = state.jarSize.beads,
                     completedJars = state.progress.completedJars,
                     restingPositions = state.jarDrops.map { it.restingPosition },
                 ),
@@ -188,7 +188,7 @@ private fun SheetHeader(
                 }
             }
             Text(
-                text = stringResource(R.string.habit_detail_count, state.beadsInJar, JarProgress.BEADS_PER_JAR),
+                text = stringResource(R.string.habit_detail_count, state.beadsInJar, state.jarSize.beads),
                 style = MaterialTheme.typography.displaySmall,
             )
         }

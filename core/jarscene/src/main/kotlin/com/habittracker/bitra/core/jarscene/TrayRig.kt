@@ -51,6 +51,7 @@ internal class TrayRig(
     private val stage: FilamentStage,
     woodMaterial: Material,
     private val trayWood: MaterialInstance,
+    ringScale: Float = 1f,
 ) {
     private val engine: Engine = stage.engine
     private val entities = EntityManager.get()
@@ -60,7 +61,7 @@ internal class TrayRig(
 
     private val trayHalfSize = floatArrayOf(TRAY_HALF_WIDTH, TRAY_HEIGHT * HALF, TRAY_HALF_DEPTH)
     private val trayMesh = roundedBoxMesh(engine, trayHalfSize, TRAY_BEVEL, WOOD_TEXTURE)
-    private val ringMesh = annulusMesh(engine, RING_INNER_RADIUS, RING_OUTER_RADIUS)
+    private val ringMesh = annulusMesh(engine, RING_INNER_RADIUS * ringScale, RING_OUTER_RADIUS * ringScale)
     private val slotMesh = boxMesh(engine, SLOT_HALF_LENGTH, SLOT_HALF_THICKNESS, SLOT_HALF_WIDTH)
     private val rodMesh = rodMesh(engine, ROD_RADIUS, ROD_LENGTH)
 
