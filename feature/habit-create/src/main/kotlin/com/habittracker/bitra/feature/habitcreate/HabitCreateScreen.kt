@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,9 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -177,89 +174,6 @@ private fun BeadStyleSelector(
                     selected = selected == style,
                     onSelect = { onSelect(style) },
                     modifier = Modifier.weight(1f),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun JarSizeSelector(
-    selected: JarSize,
-    onSelect: (JarSize) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier.padding(bottom = 24.dp)) {
-        Text(
-            text = stringResource(R.string.habit_create_jar_size),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Column(modifier = Modifier.selectableGroup()) {
-            JarSize.entries.forEach { size ->
-                RadioRow(
-                    label = stringResource(
-                        if (size == JarSize.SMALL) R.string.habit_create_jar_small else R.string.habit_create_jar_large,
-                        size.beads,
-                    ),
-                    selected = selected == size,
-                    onClick = { onSelect(size) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun RadioRow(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 48.dp)
-            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(start = 12.dp),
-        )
-    }
-}
-
-@Composable
-private fun DailyLimitSelector(
-    selected: Int?,
-    onSelect: (Int?) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier.padding(bottom = 24.dp)) {
-        Text(
-            text = stringResource(R.string.habit_create_daily_limit),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .padding(top = 8.dp)
-                .selectableGroup(),
-        ) {
-            HabitCreateState.DAILY_LIMIT_OPTIONS.forEach { limit ->
-                FilterChip(
-                    selected = selected == limit,
-                    onClick = { onSelect(limit) },
-                    label = {
-                        Text(
-                            text = limit?.toString() ?: stringResource(R.string.habit_create_daily_limit_none),
-                        )
-                    },
                 )
             }
         }
