@@ -48,8 +48,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadStyle
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 internal fun HabitCreateRoute(
@@ -183,30 +181,8 @@ private fun HabitFields(
             onValueChange = { onIntent(HabitCreateIntent.EditTitle(it)) },
             label = stringResource(R.string.habit_create_name_label),
             placeholder = stringResource(R.string.habit_create_name_placeholder),
-        )
-        BitraTextField(
-            value = state.subtitle,
-            onValueChange = { onIntent(HabitCreateIntent.EditSubtitle(it)) },
-            label = stringResource(R.string.habit_create_subtitle_label),
-            placeholder = stringResource(R.string.habit_create_subtitle_placeholder),
             imeAction = ImeAction.Done,
-            modifier = Modifier.padding(top = 28.dp),
         )
-        state.startDate?.let { date ->
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 20.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.habit_create_start_date),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(text = date.format(DATE_FORMAT), style = MaterialTheme.typography.bodyMedium)
-            }
-        }
     }
 }
 
@@ -268,8 +244,6 @@ private fun swatch(style: BeadStyle): Brush = when (style) {
 private const val HALF = 0.5f
 private val BEAD_WHITE = Color(0xFFF2F1EE)
 private val BEAD_BLACK = Color(0xFF141416)
-// 기기 언어에 맞는 날짜 표기 (영어 "Dec 2, 2026", 한국어 "2026. 12. 2.")
-private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 
 @Preview
 @Composable
