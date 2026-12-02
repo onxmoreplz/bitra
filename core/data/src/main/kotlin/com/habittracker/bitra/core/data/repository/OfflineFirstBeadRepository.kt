@@ -10,6 +10,7 @@ import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.Instant
 import javax.inject.Inject
 
 internal class OfflineFirstBeadRepository @Inject constructor(
@@ -23,6 +24,10 @@ internal class OfflineFirstBeadRepository @Inject constructor(
 
     override fun observeActiveCounts(): Flow<Map<String, Int>> =
         beadDropDao.observeActiveCounts().map { counts -> counts.associate { it.habitId to it.beadCount } }
+
+    override fun observeActiveCountsSince(since: Instant): Flow<Map<String, Int>> =
+        beadDropDao.observeActiveCountsSince(since.toEpochMilli())
+            .map { counts -> counts.associate { it.habitId to it.beadCount } }
 
     override suspend fun drop(habitId: String): BeadDrop {
         val drop = BeadActions.drop(habitId = habitId, id = idGenerator.newId(), now = timeSource.now())

@@ -1,5 +1,6 @@
 package com.habittracker.bitra.feature.habitlist
 
+import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.domain.HabitCreation
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
@@ -10,6 +11,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 
 class HabitListViewModelTest {
 
@@ -22,7 +26,8 @@ class HabitListViewModelTest {
     // 필드 초기화로 만들면 MainDispatcherRule이 적용되기 전에 init의 viewModelScope(Main)가 실행된다
     @Before
     fun setUp() {
-        viewModel = HabitListViewModel(habits, TestBeadRepository())
+        val clock = Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC)
+        viewModel = HabitListViewModel(habits, TestBeadRepository(), TimeSource(clock))
     }
 
     @Test

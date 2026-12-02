@@ -27,4 +27,16 @@ class HabitListReducerTest {
         assertFalse(state.isLoading)
         assertEquals(emptyList<HabitCardUi>(), state.habits)
     }
+
+    @Test
+    fun todayCountsMarkWhichJarsGotABeadToday() {
+        val state = HabitListReducer.reduce(
+            HabitListState(),
+            listOf(habit("a"), habit("b"), habit("c")),
+            mapOf("a" to 10, "b" to 3),
+            todayCounts = mapOf("a" to 2),
+        )
+        assertEquals(listOf(2, 0, 0), state.habits.map { it.todayBeads })
+        assertEquals(1, state.habitsDoneToday)
+    }
 }

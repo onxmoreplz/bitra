@@ -1,11 +1,16 @@
 package com.habittracker.bitra.feature.habitlist
 
 import com.habittracker.bitra.core.model.BeadStyle
+import java.time.LocalDate
 
 data class HabitListState(
     val isLoading: Boolean = true,
+    val today: LocalDate? = null,
     val habits: List<HabitCardUi> = emptyList(),
-)
+) {
+    /** 오늘 한 알이라도 담은 병 수. 머리말 "오늘 N병 중 M병에 담았어요"에 쓴다. */
+    val habitsDoneToday: Int get() = habits.count { it.todayBeads > 0 }
+}
 
 data class HabitCardUi(
     val id: String,
@@ -14,6 +19,7 @@ data class HabitCardUi(
     val beadStyle: BeadStyle,
     val beadsInCurrentJar: Int,
     val completedJars: Int,
+    val todayBeads: Int = 0,
 )
 
 sealed interface HabitListIntent {
