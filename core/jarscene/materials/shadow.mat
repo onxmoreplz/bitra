@@ -1,0 +1,23 @@
+// 접촉 그림자: 병·트레이 아래에 깔리는 부드러운 타원형 어둠. 실시간 그림자와 달리 구슬이 떨어져도 움직이지 않는다.
+// UV는 중심 기준 m 단위(BoxTexture(1, 1))이고, halfSize 로 나눠 타원 안에서 0~1 이 되게 한다.
+material {
+    name : shadow,
+    shadingModel : unlit,
+    blending : transparent,
+    depthWrite : false,
+    requires : [ uv0 ],
+    parameters : [
+        { type : float2, name : halfSize },
+        { type : float2, name : fade }
+    ],
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        float r = length(getUV0() / materialParams.halfSize);
+        // fade.x: 어둠이 가장 짙은 안쪽 경계 비율, fade.y: 최대 농도
+        float a = (1.0 - smoothstep(materialParams.fade.x, 1.0, r)) * materialParams.fade.y;
+        material.baseColor = float4(0.0, 0.0, 0.0, a);
+    }
+}

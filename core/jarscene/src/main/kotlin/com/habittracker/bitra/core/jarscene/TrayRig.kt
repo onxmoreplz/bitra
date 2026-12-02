@@ -10,9 +10,9 @@ import com.google.android.filament.RenderableManager
 // 크기는 m 단위. 시안(three.js)의 비율을 물리 병(바닥 반지름 3.2cm)에 맞춰 줄였다.
 // 병 바닥 중심이 원점이고, 트레이 윗면이 y = 0 이다.
 internal const val TRAY_HEIGHT = 0.0064f
-private const val TRAY_HALF_WIDTH = 0.0655f
-private const val TRAY_HALF_DEPTH = 0.0415f
-private const val TRAY_CENTER_X = 0.021f
+internal const val TRAY_HALF_WIDTH = 0.0655f
+internal const val TRAY_HALF_DEPTH = 0.0415f
+internal const val TRAY_CENTER_X = 0.021f
 private const val RING_INNER_RADIUS = 0.0272f
 private const val RING_OUTER_RADIUS = 0.0288f
 private const val INLAY_LIFT = 0.0002f
