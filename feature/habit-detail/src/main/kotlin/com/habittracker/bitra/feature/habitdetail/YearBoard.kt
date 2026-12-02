@@ -37,8 +37,8 @@ import java.time.YearMonth
 private const val MONTHS = 12
 private const val MAX_DAYS = 31
 
-// 판 비율: 사진 속 원목 기록판처럼 세로로 긴 판 (가로 1 : 세로 1.9)
-private const val BOARD_ASPECT = 1f / 1.9f
+// 사진 속 원목 기록판처럼 줄 간격이 칸 폭보다 좁다. 판 비율은 칸 수에서 계산해 31일 줄이 판 밖으로 나가지 않게 한다
+private const val ROW_RATIO = 0.72f
 private const val LABEL_COLUMN = 1.2f // 날짜 숫자 칸 폭 (구멍 칸 = 1)
 private const val HEADER_ROWS = 1.6f // 월 표시 줄 높이 (구멍 줄 = 1)
 private const val MARGIN = 0.6f
@@ -47,6 +47,8 @@ private const val CORNER_RATIO = 0.6f
 private const val LABEL_SIZE = 0.42f // 칸 대비 글자 크기
 private const val LABEL_GAP = 0.25f
 private const val HALF_CELL = 0.5f
+private const val BOARD_ASPECT =
+    (MARGIN * 2 + LABEL_COLUMN + MONTHS) / (MARGIN * 2 + HEADER_ROWS * ROW_RATIO + MAX_DAYS * ROW_RATIO)
 
 // 막대: 구멍에서 왼쪽 아래로 비스듬히 튀어나온 나무 막대 (빛이 오른쪽 위에서 온다)
 private const val PEG_LENGTH_X = -0.42f
@@ -129,7 +131,12 @@ internal fun YearBoard(
     val filled = beadDays.monthDaysIn(year)
     Canvas(modifier = modifier.aspectRatio(BOARD_ASPECT)) {
         val cell = size.width / (MARGIN * 2 + LABEL_COLUMN + MONTHS)
-        val grid = BoardGrid(cell = cell, top = cell * (MARGIN + HEADER_ROWS), left = cell * (MARGIN + LABEL_COLUMN))
+        val grid = BoardGrid(
+            cell = cell,
+            row = cell * ROW_RATIO,
+            top = cell * (MARGIN + HEADER_ROWS * ROW_RATIO),
+            left = cell * (MARGIN + LABEL_COLUMN),
+        )
         drawRoundRect(BoardEdge, cornerRadius = CornerRadius(cell * CORNER_RATIO))
         drawRoundRect(
             BoardWood,
@@ -151,8 +158,8 @@ internal fun YearBoard(
     }
 }
 
-private class BoardGrid(val cell: Float, val top: Float, val left: Float) {
-    fun center(month: Int, day: Int) = Offset(left + cell * (month - HALF_CELL), top + cell * (day - HALF_CELL))
+private class BoardGrid(val cell: Float, val row: Float, val top: Float, val left: Float) {
+    fun center(month: Int, day: Int) = Offset(left + cell * (month - HALF_CELL), top + row * (day - HALF_CELL))
 }
 
 private fun DrawScope.drawLabels(textMeasurer: TextMeasurer, grid: BoardGrid) {
