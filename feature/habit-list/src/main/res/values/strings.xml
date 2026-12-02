@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="habit_list_title">나의 유리병</string>
     <string name="habit_list_empty">아직 유리병이 없어요</string>
     <string name="habit_list_create_first">첫 유리병 만들기</string>
     <string name="habit_list_create">새 유리병 만들기</string>
