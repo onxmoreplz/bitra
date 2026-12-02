@@ -138,6 +138,7 @@ private fun CreateHeader(
             symbol = stringResource(R.string.habit_create_back),
             contentDescription = stringResource(R.string.habit_create_back_description),
             onClick = onBack,
+            contentAlignment = Alignment.CenterStart,
         )
         Text(
             text = stringResource(R.string.habit_create_title),

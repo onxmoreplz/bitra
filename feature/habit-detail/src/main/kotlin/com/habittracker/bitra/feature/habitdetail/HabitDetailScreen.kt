@@ -133,10 +133,11 @@ private fun BackButton(
         symbol = stringResource(R.string.habit_detail_back),
         contentDescription = stringResource(R.string.habit_detail_back_description),
         onClick = onBack,
+        contentAlignment = Alignment.CenterStart,
         // 장면은 상태 바 뒤까지 꽉 채우고, 버튼만 상태 바 아래로 내린다
         modifier = modifier
             .statusBarsPadding()
-            .padding(start = 12.dp, top = 8.dp),
+            .padding(start = 20.dp, top = 8.dp),
     )
 }
 
