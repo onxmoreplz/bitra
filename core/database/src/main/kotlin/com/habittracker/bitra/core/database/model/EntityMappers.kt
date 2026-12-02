@@ -18,6 +18,7 @@ fun HabitEntity.asModel(): Habit = Habit(
     updatedAt = Instant.ofEpochMilli(updatedAt),
     deletedAt = deletedAt?.let(Instant::ofEpochMilli),
     jarSize = JarSize.fromBeads(jarCapacity),
+    dailyLimit = dailyLimit,
 )
 
 fun Habit.asEntity(): HabitEntity = HabitEntity(
@@ -30,6 +31,7 @@ fun Habit.asEntity(): HabitEntity = HabitEntity(
     updatedAt = updatedAt.toEpochMilli(),
     deletedAt = deletedAt?.toEpochMilli(),
     jarCapacity = jarSize.beads,
+    dailyLimit = dailyLimit,
 )
 
 fun BeadDropEntity.asModel(): BeadDrop = BeadDrop(

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.habittracker.bitra.core.database.HabitTrackerDatabase
 import com.habittracker.bitra.core.database.MIGRATION_1_2
+import com.habittracker.bitra.core.database.MIGRATION_2_3
 import com.habittracker.bitra.core.database.dao.BeadDropDao
 import com.habittracker.bitra.core.database.dao.HabitDao
 import dagger.Module
@@ -23,7 +24,7 @@ internal object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): HabitTrackerDatabase =
         Room.databaseBuilder(context, HabitTrackerDatabase::class.java, DATABASE_NAME)
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
 
     @Provides

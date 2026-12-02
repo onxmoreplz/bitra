@@ -59,6 +59,7 @@ internal object HabitDetailReducer {
             subtitle = habit.subtitle,
             beadStyle = habit.beadStyle,
             jarSize = habit.jarSize,
+            dailyLimit = habit.dailyLimit,
             startDate = habit.startDate,
             today = today,
             drops = active,

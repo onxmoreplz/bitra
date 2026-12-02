@@ -236,6 +236,14 @@ private fun SheetActions(
                 modifier = Modifier.padding(bottom = 12.dp),
             )
         }
+        if (state.isDailyLimitReached && !state.isJarFullPending) {
+            Text(
+                text = stringResource(R.string.habit_detail_daily_limit_reached, state.dailyLimit ?: 0),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 12.dp),
+            )
+        }
         val label = if (state.isJarFullPending) R.string.habit_detail_new_jar else R.string.habit_detail_drop
         BitraButton(
             text = stringResource(label),

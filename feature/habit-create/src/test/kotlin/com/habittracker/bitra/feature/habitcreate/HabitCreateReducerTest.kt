@@ -44,4 +44,12 @@ class HabitCreateReducerTest {
         val state = HabitCreateReducer.reduce(ready, HabitCreateIntent.ChooseJarSize(JarSize.SMALL))
         assertEquals(JarSize.SMALL, state.jarSize)
     }
+
+    @Test
+    fun chooseDailyLimitStoresTheLimit() {
+        val state = HabitCreateReducer.reduce(HabitCreateState(), HabitCreateIntent.ChooseDailyLimit(3))
+        org.junit.Assert.assertEquals(3, state.dailyLimit)
+        val cleared = HabitCreateReducer.reduce(state, HabitCreateIntent.ChooseDailyLimit(null))
+        org.junit.Assert.assertNull(cleared.dailyLimit)
+    }
 }

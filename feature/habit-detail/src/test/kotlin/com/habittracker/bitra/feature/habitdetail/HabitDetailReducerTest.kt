@@ -161,4 +161,26 @@ class HabitDetailReducerTest {
         )
         assertEquals(JarSize.SMALL, state.jarSize)
     }
+
+    @Test
+    fun dailyLimitBlocksDroppingOnceReached() {
+        val limited = HabitDetailReducer.reduce(
+            HabitDetailState(),
+            habit.copy(dailyLimit = 2),
+            drops(2, Instant.parse("2026-12-01T01:00:00Z")),
+            today,
+            seoul,
+        )
+        assertTrue(limited.isDailyLimitReached)
+        assertFalse(limited.canDropBead)
+    }
+
+    @Test
+    fun dailyLimitCountsOnlyTodayAndNoLimitNeverBlocks() {
+        val yesterdayDrops = drops(5, Instant.parse("2026-11-29T01:00:00Z"))
+        val limited = HabitDetailReducer.reduce(HabitDetailState(), habit.copy(dailyLimit = 2), yesterdayDrops, today, seoul)
+        assertFalse(limited.isDailyLimitReached)
+        val unlimited = HabitDetailReducer.reduce(HabitDetailState(), habit, drops(20, Instant.parse("2026-12-01T01:00:00Z")), today, seoul)
+        assertTrue(unlimited.canDropBead)
+    }
 }

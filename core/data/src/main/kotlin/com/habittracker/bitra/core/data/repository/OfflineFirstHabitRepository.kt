@@ -56,6 +56,7 @@ internal class OfflineFirstHabitRepository @Inject constructor(
             createdAt = now,
             updatedAt = now,
             jarSize = draft.jarSize,
+            dailyLimit = draft.dailyLimit,
         )
         habitDao.upsert(habit.asEntity())
         CreateHabitResult.Created(habit)
