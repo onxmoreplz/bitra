@@ -3,6 +3,9 @@ package com.habittracker.bitra.core.jarscene
 import com.google.android.filament.Box
 import com.google.android.filament.Engine
 import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sqrt
 import kotlin.math.sin
 
 private const val XYZ = 3
@@ -12,9 +15,20 @@ private const val DISC_SEGMENTS = 64
 private const val RING_VERTICES = 2
 private const val INDICES_PER_QUAD = 6
 private const val FLAT_HALF_HEIGHT = 1e-4f
+private const val GRID = 6
 
 /** 사각형 하나를 삼각형 두 개로: 꼭짓점 0-1-2, 0-2-3 (반시계). */
 private val QUAD_TRIANGLES = intArrayOf(0, 1, 2, 0, 2, 3)
+
+/** (법선, u, v) 9개 값: u × v = 법선 이 되도록 골라 바깥에서 볼 때 반시계 방향이 되게 한다. */
+private val BOX_FACES = listOf(
+    floatArrayOf(1f, 0f, 0f, 0f, 0f, -1f, 0f, 1f, 0f),
+    floatArrayOf(-1f, 0f, 0f, 0f, 0f, 1f, 0f, 1f, 0f),
+    floatArrayOf(0f, 1f, 0f, 0f, 0f, 1f, 1f, 0f, 0f),
+    floatArrayOf(0f, -1f, 0f, 1f, 0f, 0f, 0f, 0f, 1f),
+    floatArrayOf(0f, 0f, 1f, 1f, 0f, 0f, 0f, 1f, 0f),
+    floatArrayOf(0f, 0f, -1f, 0f, 1f, 0f, 1f, 0f, 0f),
+)
 
 // 트레이와 슬롯 막대에 쓰는 메시. 병·구슬 메시는 FilamentMeshes.kt 에 있다.
 
@@ -30,16 +44,8 @@ internal fun boxMesh(engine: Engine, halfX: Float, halfY: Float, halfZ: Float, t
     val indices = ArrayList<Short>()
     val uvs = ArrayList<Float>()
     // (법선, u, v): u × v = 법선 이 되도록 골라 바깥에서 볼 때 반시계 방향이 되게 한다
-    val faces = listOf(
-        floatArrayOf(1f, 0f, 0f, 0f, 0f, -1f, 0f, 1f, 0f),
-        floatArrayOf(-1f, 0f, 0f, 0f, 0f, 1f, 0f, 1f, 0f),
-        floatArrayOf(0f, 1f, 0f, 0f, 0f, 1f, 1f, 0f, 0f),
-        floatArrayOf(0f, -1f, 0f, 1f, 0f, 0f, 0f, 0f, 1f),
-        floatArrayOf(0f, 0f, 1f, 1f, 0f, 0f, 0f, 1f, 0f),
-        floatArrayOf(0f, 0f, -1f, 0f, 1f, 0f, 1f, 0f, 0f),
-    )
     val half = floatArrayOf(halfX, halfY, halfZ)
-    for (face in faces) {
+    for (face in BOX_FACES) {
         val base = (positions.size / XYZ).toShort()
         for ((su, sv) in listOf(-1f to -1f, 1f to -1f, 1f to 1f, -1f to 1f)) {
             val corner = FloatArray(XYZ)
@@ -57,6 +63,77 @@ internal fun boxMesh(engine: Engine, halfX: Float, halfY: Float, halfZ: Float, t
     val uvArray = if (texture != null) uvs.toFloatArray() else null
     val data = MeshData(positions.toFloatArray(), normals.toFloatArray(), indices.toShortArray(), uvArray)
     return buildMesh(engine, data, box)
+}
+
+/** 한 축의 격자 좌표: 모서리 둥근 영역(반지름 [r])에 점을 더 촘촘히 둔다. 오름차순이고 0을 중심으로 대칭이다. */
+private fun roundedGrid(half: Float, r: Float): FloatArray {
+    val edge = floatArrayOf(-half, -half + r * HALF, -half + r)
+    return floatArrayOf(edge[0], edge[1], edge[2], -edge[2], -edge[1], -edge[0])
+}
+
+/**
+ * 모서리를 둥글게 깎은 직육면체 (원점 중심). 모서리가 빛을 받아 반짝여서 각진 상자보다 실물처럼 보인다.
+ *
+ * 면마다 격자를 만들고, 모서리 가까운 점은 안쪽 상자([bevel] 만큼 줄인 상자)에서 바깥으로 [bevel] 만큼 밀어
+ * 둥근 단면과 부드러운 법선을 얻는다. [texture] 는 [boxMesh] 와 같다.
+ */
+internal fun roundedBoxMesh(
+    engine: Engine,
+    halfX: Float,
+    halfY: Float,
+    halfZ: Float,
+    bevel: Float,
+    texture: BoxTexture? = null,
+): Mesh {
+    val half = floatArrayOf(halfX, halfY, halfZ)
+    val grids = Array(XYZ) { roundedGrid(half[it], bevel) }
+    val positions = ArrayList<Float>()
+    val normals = ArrayList<Float>()
+    val uvs = ArrayList<Float>()
+    val indices = ArrayList<Short>()
+    for (face in BOX_FACES) {
+        val base = (positions.size / XYZ).toShort()
+        val axis = (0 until XYZ).first { face[it] != 0f }
+        val uAxis = (0 until XYZ).first { face[XYZ + it] != 0f }
+        val vAxis = (0 until XYZ).first { face[2 * XYZ + it] != 0f }
+        for (j in 0 until GRID) {
+            for (i in 0 until GRID) {
+                val p = FloatArray(XYZ)
+                p[axis] = face[axis] * half[axis]
+                p[uAxis] = face[XYZ + uAxis] * grids[uAxis][i]
+                p[vAxis] = face[2 * XYZ + vAxis] * grids[vAxis][j]
+                val n = FloatArray(XYZ)
+                val q = FloatArray(XYZ)
+                var len = 0f
+                for (k in 0 until XYZ) {
+                    val inner = max(-(half[k] - bevel), min(half[k] - bevel, p[k]))
+                    n[k] = p[k] - inner
+                    len += n[k] * n[k]
+                }
+                len = sqrt(len)
+                for (k in 0 until XYZ) {
+                    val inner = p[k] - n[k]
+                    n[k] /= len
+                    q[k] = inner + n[k] * bevel
+                }
+                positions += q.toList()
+                normals += n.toList()
+                if (texture != null) uvs += texture.uvAt(q, face)
+            }
+        }
+        for (j in 0 until GRID - 1) {
+            for (i in 0 until GRID - 1) {
+                val a = base + j * GRID + i
+                val b = a + 1
+                val c = a + GRID + 1
+                val d = a + GRID
+                for (k in intArrayOf(a, b, c, a, c, d)) indices += k.toShort()
+            }
+        }
+    }
+    val uvArray = if (texture != null) uvs.toFloatArray() else null
+    val data = MeshData(positions.toFloatArray(), normals.toFloatArray(), indices.toShortArray(), uvArray)
+    return buildMesh(engine, data, Box(0f, 0f, 0f, halfX, halfY, halfZ))
 }
 
 /** 상자에 입힐 텍스처 한 장이 덮는 실제 크기 (m). */
