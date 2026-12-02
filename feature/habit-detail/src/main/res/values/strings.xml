@@ -32,6 +32,12 @@
     <string name="habit_detail_delete_cancel">Cancel</string>
     <string name="habit_detail_delete_confirm">Delete</string>
     <string name="habit_detail_board_year">%1$d</string>
+    <string name="habit_detail_history_title">Bead history</string>
+    <string name="habit_detail_history_empty">No beads this year</string>
+    <string name="habit_detail_history_number">#%1$d</string>
+    <string name="habit_detail_history_page">%1$d / %2$d</string>
+    <string name="habit_detail_history_previous">Previous page</string>
+    <string name="habit_detail_history_next">Next page</string>
     <string name="habit_detail_board_previous">Previous year</string>
     <string name="habit_detail_board_next">Next year</string>
 </resources>

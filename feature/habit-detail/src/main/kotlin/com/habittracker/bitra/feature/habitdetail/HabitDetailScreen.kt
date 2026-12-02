@@ -123,12 +123,10 @@ internal fun HabitDetailScreen(
         if (state.confirmingDelete) {
             DeleteHabitDialog(title = state.title, onIntent = onIntent)
         }
-        state.boardYear?.let { year ->
+        if (state.boardYear != null) {
             YearBoardDialog(
-                year = year,
+                state = state,
                 beadDays = remember(state.beadsByDay) { BeadDays(state.beadsByDay.keys) },
-                canShowPrevious = year > (state.firstBoardYear ?: year),
-                canShowNext = year < (state.today?.year ?: year),
                 onIntent = onIntent,
             )
         }

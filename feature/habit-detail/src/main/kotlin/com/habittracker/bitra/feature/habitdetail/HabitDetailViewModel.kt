@@ -69,6 +69,8 @@ class HabitDetailViewModel @Inject constructor(
             HabitDetailIntent.CloseYearBoard,
             HabitDetailIntent.ShowPreviousYear,
             HabitDetailIntent.ShowNextYear,
+            HabitDetailIntent.ShowPreviousHistoryPage,
+            HabitDetailIntent.ShowNextHistoryPage,
             HabitDetailIntent.AskDeleteHabit,
             HabitDetailIntent.CancelDeleteHabit,
             HabitDetailIntent.StartEditHabit,

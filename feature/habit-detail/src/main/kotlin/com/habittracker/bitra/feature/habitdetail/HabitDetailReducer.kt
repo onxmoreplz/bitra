@@ -16,12 +16,21 @@ internal object HabitDetailReducer {
             if (state.isJarFullPending) state.copy(acknowledgedFullAt = state.totalBeads) else state
         HabitDetailIntent.DismissUndo -> state.copy(showUndo = false)
         is HabitDetailIntent.PileSettled -> state
-        HabitDetailIntent.OpenYearBoard -> state.copy(boardYear = state.today?.year)
-        HabitDetailIntent.CloseYearBoard -> state.copy(boardYear = null)
-        HabitDetailIntent.ShowPreviousYear -> state.moveBoardYear(-1)
-        HabitDetailIntent.ShowNextYear -> state.moveBoardYear(+1)
+        is HabitDetailBoardIntent -> reduceBoard(state, intent)
         is HabitDetailDialogIntent -> reduceDialog(state, intent)
     }
+
+    private fun reduceBoard(state: HabitDetailState, intent: HabitDetailBoardIntent): HabitDetailState =
+        when (intent) {
+            HabitDetailIntent.OpenYearBoard -> state.copy(boardYear = state.today?.year, historyPage = 0)
+            HabitDetailIntent.CloseYearBoard -> state.copy(boardYear = null, historyPage = 0)
+            HabitDetailIntent.ShowPreviousYear -> state.moveBoardYear(-1)
+            HabitDetailIntent.ShowNextYear -> state.moveBoardYear(+1)
+            HabitDetailIntent.ShowPreviousHistoryPage ->
+                state.copy(historyPage = (state.historyPage - 1).coerceAtLeast(0))
+            HabitDetailIntent.ShowNextHistoryPage ->
+                state.copy(historyPage = (state.historyPage + 1).coerceAtMost(state.historyPageCount - 1))
+        }
 
     private fun reduceDialog(state: HabitDetailState, intent: HabitDetailDialogIntent): HabitDetailState =
         when (intent) {
@@ -48,7 +57,7 @@ internal object HabitDetailReducer {
         val year = boardYear ?: return this
         val first = firstBoardYear ?: year
         val last = today?.year ?: year
-        return copy(boardYear = (year + delta).coerceIn(minOf(first, last), last))
+        return copy(boardYear = (year + delta).coerceIn(minOf(first, last), last), historyPage = 0)
     }
 
     /** 무더기가 멈췄을 때 저장할 위치: 장면과 병의 구슬 수가 같고, 아직 위치가 없는 구슬만. */
@@ -79,6 +88,7 @@ internal object HabitDetailReducer {
             dailyLimit = habit.dailyLimit,
             startDate = habit.startDate,
             today = today,
+            zone = zone,
             drops = active,
             totalBeads = active.size,
             todayBeads = active.count { it.droppedAt.atZone(zone).toLocalDate() == today },

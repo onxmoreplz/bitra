@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="habit_list_empty">No jars yet</string>
+    <string name="habit_list_empty">Every habit starts with a single bead</string>
     <string name="habit_list_create_first">Start your first jar</string>
     <string name="habit_list_create">New jar</string>
     <string name="habit_list_sign_in_required">Sign in to keep more than one jar. Sign-in is coming soon.</string>
