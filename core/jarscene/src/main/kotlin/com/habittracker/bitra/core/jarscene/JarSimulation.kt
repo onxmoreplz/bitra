@@ -96,27 +96,12 @@ internal class JarSimulation(
         wakeSignal.trySend(Unit)
     }
 
-    // prefill()이 백그라운드 스레드에서 world를 쓰는 동안에는 기울기를 받지 않는다 (같은 배열을 두 스레드가 만지지 않게)
-    private var acceptsTilt = false
-
-    /** 기기 기울기 ([TiltSensor], 메인 스레드). 방향이 충분히 바뀌어 무더기가 깨어났을 때만 루프를 깨운다. */
-    fun tilt(down: Vec3) {
-        if (!acceptsTilt) return
-        val wasAsleep = world.isSettled()
-        world.gravity.tilt(down)
-        if (wasAsleep && !world.isSettled()) {
-            feedback.onTiltWake()
-            wakeSignal.trySend(Unit)
-        }
-    }
-
     /**
      * 화면이 떠 있는 동안 실행되는 루프. [onImpact] 는 프레임당 가장 센 충돌 하나로,
      * [onSettle] 은 무더기가 멈출 때마다 모든 구슬 위치(담은 순서)로 호출된다.
      */
     suspend fun run(onImpact: (ImpactEvent) -> Unit, onSettle: (List<Vec3>) -> Unit) {
         prefill()
-        acceptsTilt = true
         if (world.beadCount > 0) onSettle(world.positions())
         while (true) {
             removeExtraBeads()

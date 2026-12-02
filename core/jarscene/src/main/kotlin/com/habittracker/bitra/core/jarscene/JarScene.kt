@@ -9,13 +9,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.android.filament.Filament
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
@@ -51,7 +47,6 @@ fun JarScene(
             },
             onSettle = { positions -> onPileSettle(positions.map { BeadPosition(it.x, it.y, it.z) }) },
         )
-        TiltEffect(simulation)
         LaunchedEffect(simulation, state.beadCount) {
             simulation.showBeads(state.beadCount)
         }
@@ -97,28 +92,5 @@ private class FilamentHolder(val stage: FilamentStage, val scene: JarSceneRender
         stage.stop()
         scene.destroy()
         stage.destroy()
-    }
-}
-
-/** 화면이 앞에 있는 동안(RESUMED)만 기울기 센서를 켠다. 백그라운드에서 배터리를 쓰지 않게. */
-@Composable
-private fun TiltEffect(simulation: JarSimulation) {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(simulation, lifecycleOwner) {
-        val sensor = TiltSensor(context, simulation::tilt)
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_RESUME -> sensor.start()
-                Lifecycle.Event.ON_PAUSE -> sensor.stop()
-                else -> Unit
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) sensor.start()
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            sensor.stop()
-        }
     }
 }
