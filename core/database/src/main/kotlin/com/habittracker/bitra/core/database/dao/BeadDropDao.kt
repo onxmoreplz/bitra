@@ -17,6 +17,13 @@ interface BeadDropDao {
     @Query("SELECT habit_id, COUNT(*) AS bead_count FROM bead_drops WHERE deleted_at IS NULL GROUP BY habit_id")
     fun observeActiveCounts(): Flow<List<HabitBeadCount>>
 
+    /** [since](epoch millis) 이후에 담은 습관별 구슬 수. 목록 화면의 "오늘 담았는지"에 쓴다. */
+    @Query(
+        "SELECT habit_id, COUNT(*) AS bead_count FROM bead_drops " +
+            "WHERE deleted_at IS NULL AND dropped_at >= :since GROUP BY habit_id",
+    )
+    fun observeActiveCountsSince(since: Long): Flow<List<HabitBeadCount>>
+
     /** 되돌리기 대상: 마지막으로 담은 활성 구슬. */
     @Query(
         "SELECT * FROM bead_drops WHERE habit_id = :habitId AND deleted_at IS NULL " +

@@ -18,6 +18,11 @@ class TestBeadRepository(private var clock: Instant = Instant.parse("2026-12-01T
     override fun observeActiveCounts(): Flow<Map<String, Int>> =
         drops.map { list -> list.filter { it.isActive }.groupingBy { it.habitId }.eachCount() }
 
+    override fun observeActiveCountsSince(since: Instant): Flow<Map<String, Int>> =
+        drops.map { list ->
+            list.filter { it.isActive && it.droppedAt >= since }.groupingBy { it.habitId }.eachCount()
+        }
+
     override suspend fun drop(habitId: String): BeadDrop {
         clock = clock.plusSeconds(1)
         val drop = BeadDrop(id = "bead-${drops.value.size}", habitId = habitId, droppedAt = clock)

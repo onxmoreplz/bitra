@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.data.repository.HabitRepository
+import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.domain.HabitCreation
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -22,6 +23,7 @@ import javax.inject.Inject
 class HabitListViewModel @Inject constructor(
     private val habitRepository: HabitRepository,
     beadRepository: BeadRepository,
+    timeSource: TimeSource,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(HabitListState())
@@ -31,8 +33,15 @@ class HabitListViewModel @Inject constructor(
     val sideEffect: Flow<HabitListSideEffect> = sideEffects.receiveAsFlow()
 
     init {
-        combine(habitRepository.observeHabits(), beadRepository.observeActiveCounts()) { habits, counts ->
-            mutableState.update { HabitListReducer.reduce(it, habits, counts) }
+        // 자정을 넘겨 화면을 켜 두면 "오늘"이 갱신되지 않는다. 화면에 다시 들어오면 새로 만든다
+        val today = timeSource.today()
+        val startOfToday = today.atStartOfDay(timeSource.zone()).toInstant()
+        combine(
+            habitRepository.observeHabits(),
+            beadRepository.observeActiveCounts(),
+            beadRepository.observeActiveCountsSince(startOfToday),
+        ) { habits, counts, todayCounts ->
+            mutableState.update { HabitListReducer.reduce(it, habits, counts, todayCounts, today) }
         }.launchIn(viewModelScope)
     }
 
