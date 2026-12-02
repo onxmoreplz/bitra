@@ -23,3 +23,9 @@
 - Why: 위치 보정 방식에서는 쉬고 있는 무더기도 초당 0.05~0.7mm씩 계속 밀려, 화면을 오래 켜두면 구슬이 움직인다. 순간 속력은 중력과 접촉 보정이 맞서며 수 cm/s가 남아 기준이 될 수 없다. 멈춰 있는 동안 계산하지 않으므로 배터리에도 유리하다.
 - Verified by: `BeadWorldTest.pileFallsAsleepAfterTheLastBead`, `sleepingWorldDoesNotMove`, `addingABeadWakesTheWorld`
 - Origin: 2026-11-30 물리 엔진 튜닝 중 발견 (20초가 지나도 정지 판정이 나지 않음)
+
+### PHY-05 구슬은 어떤 기울기에서도 병 밖으로 나가지 않는다
+- Rule: 기기 기울기는 `BeadWorld.tilt()` 로만 물리에 들어가고, 중력 방향은 수직에서 `PhysicsConfig.maxTiltDegrees`(기본 30도) 이내로 잘린다. 입구 높이에는 보이지 않는 뚜껑(`ContactSolver.solveLid`)이 있다. 기울기 센서는 상세 화면이 RESUMED일 때만 켠다.
+- Why: 기기를 뒤집거나 세게 흔들어도 구슬이 쏟아지면 "실물 유리병" 감각이 깨지고, 저장된 구슬 위치(ARCH-05)가 병 밖 좌표가 된다. 기울기 제한 하나에만 기대지 않고 뚜껑을 이중 안전장치로 둔다.
+- Verified by: `TiltTest` (뒤집힘 제한, 거꾸로 흔들어도 입구 아래·바닥 위에 남음, 작은 기울기 무시)
+- Origin: 2026-12-02 기울이기 기능 도입 시 사용자 요청 ("거꾸로 뒤집더라도 구슬이 떨어지는 건 안 되게")
