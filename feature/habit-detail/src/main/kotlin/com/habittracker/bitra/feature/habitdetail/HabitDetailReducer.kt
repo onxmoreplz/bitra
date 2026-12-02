@@ -20,20 +20,25 @@ internal object HabitDetailReducer {
         HabitDetailIntent.CloseYearBoard -> state.copy(boardYear = null)
         HabitDetailIntent.ShowPreviousYear -> state.moveBoardYear(-1)
         HabitDetailIntent.ShowNextYear -> state.moveBoardYear(+1)
-        HabitDetailIntent.AskDeleteHabit -> state.copy(confirmingDelete = true)
-        HabitDetailIntent.ConfirmDeleteHabit,
-        HabitDetailIntent.CancelDeleteHabit,
-        -> state.copy(confirmingDelete = false)
-        HabitDetailIntent.StartEditHabit ->
-            state.copy(edit = HabitEditForm(state.title, state.jarSize, state.dailyLimit, state.jarSize))
-        is HabitDetailIntent.EditHabitTitle ->
-            state.editing { copy(title = intent.text.take(HabitEditForm.TITLE_MAX_LENGTH)) }
-        is HabitDetailIntent.ChooseEditDailyLimit -> state.editing { copy(dailyLimit = intent.limit) }
-        is HabitDetailIntent.ChooseEditJarSize ->
-            state.editing { if (intent.size.beads >= originalJarSize.beads) copy(jarSize = intent.size) else this }
-        HabitDetailIntent.SaveEditHabit -> if (state.edit?.canSave == false) state else state.copy(edit = null)
-        HabitDetailIntent.CancelEditHabit -> state.copy(edit = null)
+        is HabitDetailDialogIntent -> reduceDialog(state, intent)
     }
+
+    private fun reduceDialog(state: HabitDetailState, intent: HabitDetailDialogIntent): HabitDetailState =
+        when (intent) {
+            HabitDetailIntent.AskDeleteHabit -> state.copy(confirmingDelete = true)
+            HabitDetailIntent.ConfirmDeleteHabit,
+            HabitDetailIntent.CancelDeleteHabit,
+            -> state.copy(confirmingDelete = false)
+            HabitDetailIntent.StartEditHabit ->
+                state.copy(edit = HabitEditForm(state.title, state.jarSize, state.dailyLimit, state.jarSize))
+            is HabitDetailIntent.EditHabitTitle ->
+                state.editing { copy(title = intent.text.take(HabitEditForm.TITLE_MAX_LENGTH)) }
+            is HabitDetailIntent.ChooseEditDailyLimit -> state.editing { copy(dailyLimit = intent.limit) }
+            is HabitDetailIntent.ChooseEditJarSize ->
+                state.editing { if (intent.size.beads >= originalJarSize.beads) copy(jarSize = intent.size) else this }
+            HabitDetailIntent.SaveEditHabit -> if (state.edit?.canSave == false) state else state.copy(edit = null)
+            HabitDetailIntent.CancelEditHabit -> state.copy(edit = null)
+        }
 
     private fun HabitDetailState.editing(change: HabitEditForm.() -> HabitEditForm): HabitDetailState =
         edit?.let { copy(edit = it.change()) } ?: this
