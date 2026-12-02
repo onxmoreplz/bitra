@@ -1,5 +1,6 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,7 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
@@ -91,18 +91,22 @@ internal fun YearBoardDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TextButton(
+                    BitraRoundButton(
+                        symbol = "‹",
+                        contentDescription = stringResource(R.string.habit_detail_board_previous),
                         onClick = { onIntent(HabitDetailIntent.ShowPreviousYear) },
                         enabled = canShowPrevious,
-                    ) { Text(text = "‹") }
+                    )
                     Text(
                         text = stringResource(R.string.habit_detail_board_year, year),
                         style = MaterialTheme.typography.titleMedium,
                     )
-                    TextButton(
+                    BitraRoundButton(
+                        symbol = "›",
+                        contentDescription = stringResource(R.string.habit_detail_board_next),
                         onClick = { onIntent(HabitDetailIntent.ShowNextYear) },
                         enabled = canShowNext,
-                    ) { Text(text = "›") }
+                    )
                 }
                 YearBoard(year = year, beadDays = beadDays, modifier = Modifier.fillMaxWidth())
                 Text(

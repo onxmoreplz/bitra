@@ -1,9 +1,11 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import com.habittracker.bitra.core.designsystem.component.BitraTextLink
+import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
+import com.habittracker.bitra.core.designsystem.component.BitraButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Row
@@ -11,25 +13,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -95,9 +89,8 @@ internal fun HabitDetailScreen(
                 .padding(top = SCENE_HEIGHT - SHEET_OVERLAP),
         ) {
             when {
-                state.isLoading -> Box(Modifier.padding(top = 48.dp).fillMaxWidth(), Alignment.TopCenter) {
-                    CircularProgressIndicator()
-                }
+                // 기기 DB라 금방 끝난다. 돌아가는 스피너 대신 빈 시트로 둔다
+                state.isLoading -> Unit
                 state.isMissing -> Text(
                     text = stringResource(R.string.habit_detail_missing),
                     modifier = Modifier.padding(24.dp),
@@ -122,22 +115,15 @@ private fun BackButton(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val backLabel = stringResource(R.string.habit_detail_back_description)
-    Surface(
+    BitraRoundButton(
+        symbol = stringResource(R.string.habit_detail_back),
+        contentDescription = stringResource(R.string.habit_detail_back_description),
         onClick = onBack,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+        // 장면은 상태 바 뒤까지 꽉 채우고, 버튼만 상태 바 아래로 내린다
         modifier = modifier
-            // 장면은 상태 바 뒤까지 꽉 채우고, 버튼만 상태 바 아래로 내린다
             .statusBarsPadding()
-            .padding(start = 12.dp, top = 8.dp)
-            .size(44.dp)
-            .semantics { contentDescription = backLabel },
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(text = stringResource(R.string.habit_detail_back), style = MaterialTheme.typography.titleMedium)
-        }
-    }
+            .padding(start = 12.dp, top = 8.dp),
+    )
 }
 
 @Composable
@@ -152,16 +138,10 @@ private fun HabitSheet(
             .padding(start = 24.dp, end = 24.dp, top = 32.dp, bottom = 16.dp),
     ) {
         SheetHeader(state = state)
-        TextButton(
+        BitraTextLink(
+            text = stringResource(R.string.habit_detail_open_board),
             onClick = { onIntent(HabitDetailIntent.OpenYearBoard) },
-            contentPadding = PaddingValues(0.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.habit_detail_open_board),
-                textDecoration = TextDecoration.Underline,
-                style = MaterialTheme.typography.labelMedium,
-            )
-        }
+        )
         SheetActions(
             state = state,
             onIntent = onIntent,
@@ -223,9 +203,11 @@ private fun SheetActions(
         if (state.showUndo) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(text = stringResource(R.string.habit_detail_dropped), style = MaterialTheme.typography.bodyMedium)
-                TextButton(onClick = { onIntent(HabitDetailIntent.UndoLastBead) }) {
-                    Text(text = stringResource(R.string.habit_detail_undo), textDecoration = TextDecoration.Underline)
-                }
+                BitraTextLink(
+                    text = stringResource(R.string.habit_detail_undo),
+                    onClick = { onIntent(HabitDetailIntent.UndoLastBead) },
+                    modifier = Modifier.padding(start = 12.dp),
+                )
             }
         }
         if (state.isJarFullPending) {
@@ -235,19 +217,15 @@ private fun SheetActions(
                 modifier = Modifier.padding(bottom = 12.dp),
             )
         }
-        Button(
+        val label = if (state.isJarFullPending) R.string.habit_detail_new_jar else R.string.habit_detail_drop
+        BitraButton(
+            text = stringResource(label),
             onClick = {
                 onIntent(if (state.isJarFullPending) HabitDetailIntent.StartNewJar else HabitDetailIntent.DropBead)
             },
             enabled = state.canDropBead || state.isJarFullPending,
-            shape = RoundedCornerShape(27.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp),
-        ) {
-            val label = if (state.isJarFullPending) R.string.habit_detail_new_jar else R.string.habit_detail_drop
-            Text(text = stringResource(label), style = MaterialTheme.typography.labelLarge)
-        }
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

@@ -13,4 +13,6 @@
     <string name="habit_detail_open_board">1년 기록 보기</string>
     <string name="habit_detail_board_year">%1$d년</string>
     <string name="habit_detail_board_summary">이 해에 구슬을 담은 날 %1$d일</string>
+    <string name="habit_detail_board_previous">이전 해</string>
+    <string name="habit_detail_board_next">다음 해</string>
 </resources>

@@ -1,6 +1,9 @@
 package com.habittracker.bitra.feature.habitlist
 
-import androidx.compose.foundation.BorderStroke
+import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
+import com.habittracker.bitra.core.designsystem.component.BitraNotice
+import com.habittracker.bitra.core.designsystem.component.BitraButton
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,17 +25,14 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -41,8 +41,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -90,6 +88,7 @@ internal fun HabitListRoute(
         HabitListScreen(state = state, onIntent = viewModel::onIntent)
         SnackbarHost(
             hostState = snackbarHostState,
+            snackbar = { BitraNotice(message = it.visuals.message) },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
@@ -109,9 +108,8 @@ internal fun HabitListScreen(
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             ListHeader(state = state, onIntent = onIntent)
             when {
-                state.isLoading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
+                // 기기 DB라 금방 끝난다. 돌아가는 스피너 대신 빈 화면으로 둔다
+                state.isLoading -> Spacer(Modifier.weight(1f))
                 state.habits.isEmpty() -> EmptyShelf(
                     onCreate = { onIntent(HabitListIntent.CreateHabit) },
                     modifier = Modifier.weight(1f),
@@ -155,14 +153,11 @@ private fun ListHeader(
                 )
             }
             if (state.habits.isNotEmpty()) {
-                val createLabel = stringResource(R.string.habit_list_create)
-                OutlinedIconButton(
+                BitraRoundButton(
+                    symbol = "+",
+                    contentDescription = stringResource(R.string.habit_list_create),
                     onClick = { onIntent(HabitListIntent.CreateHabit) },
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                    modifier = Modifier.semantics { contentDescription = createLabel },
-                ) {
-                    Text(text = "+", style = MaterialTheme.typography.titleLarge)
-                }
+                )
             }
         }
         if (state.habits.isNotEmpty()) {
@@ -253,13 +248,11 @@ private fun EmptyShelf(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 20.dp),
         )
-        Button(
+        BitraButton(
+            text = stringResource(R.string.habit_list_create_first),
             onClick = onCreate,
-            shape = RoundedCornerShape(27.dp),
-            modifier = Modifier.padding(top = 24.dp).height(54.dp),
-        ) {
-            Text(text = stringResource(R.string.habit_list_create_first), style = MaterialTheme.typography.labelLarge)
-        }
+            modifier = Modifier.padding(top = 24.dp).width(220.dp),
+        )
     }
 }
 
