@@ -18,10 +18,10 @@ data class HabitCardUi(
     val subtitle: String?,
     val beadStyle: BeadStyle,
     val beadsInCurrentJar: Int,
-    /** 이 습관의 병 하나에 들어가는 구슬 수. */
-    val jarCapacity: Int = 100,
     val completedJars: Int,
     val todayBeads: Int = 0,
+    /** 이 습관의 병 하나에 들어가는 구슬 수. */
+    val jarCapacity: Int = 100,
 )
 
 sealed interface HabitListIntent {
