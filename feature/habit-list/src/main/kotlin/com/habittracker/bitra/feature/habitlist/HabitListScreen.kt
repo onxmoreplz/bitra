@@ -244,7 +244,12 @@ private fun EmptyShelf(
         verticalArrangement = Arrangement.Center,
         modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp),
     ) {
-        JarThumbnail(beadsInJar = 0, capacity = 100, beadStyle = BeadStyle.ALTERNATING, modifier = Modifier.width(120.dp))
+        JarThumbnail(
+            beadsInJar = 0,
+            capacity = 100,
+            beadStyle = BeadStyle.ALTERNATING,
+            modifier = Modifier.width(120.dp),
+        )
         Shelf(modifier = Modifier.width(180.dp).offset(y = (-4).dp))
         Text(
             text = stringResource(R.string.habit_list_empty),
