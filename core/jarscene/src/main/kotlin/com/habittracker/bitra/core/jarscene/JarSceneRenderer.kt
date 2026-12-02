@@ -34,6 +34,9 @@ private const val SUN_ANGULAR_RADIUS = 1.5f
  */
 private const val IBL_PATH = "ibl/room_ibl.ktx"
 private const val IBL_INTENSITY = 40_000f
+private const val VARIANT_STRIDE = 3
+private const val VARIANT_ROUGHNESS_STEP = 0.05f
+private val VARIANT_SHADES = floatArrayOf(0.94f, 1.0f, 1.05f, 0.97f)
 private const val APERTURE = 16f
 private const val SHUTTER = 1f / 125f
 private const val ISO = 100f
@@ -101,20 +104,22 @@ internal class JarSceneRenderer(
         setParameter("albedo", woodAlbedo, sampler)
         setParameter("roughness", woodRoughness, sampler)
     }
-    private val blackBead = beadMaterial.createInstance().apply {
-        setParameter("baseColor", Colors.RgbType.SRGB, 0.05f, 0.05f, 0.055f)
-        setParameter("roughness", MATTE_ROUGHNESS)
-    }
-    private val whiteBead = beadMaterial.createInstance().apply {
-        setParameter("baseColor", Colors.RgbType.SRGB, 0.90f, 0.89f, 0.86f)
-        setParameter("roughness", MATTE_ROUGHNESS)
-    }
+    // 손으로 빚은 구슬처럼 보이도록 밝기·거칠기가 조금씩 다른 변형을 색마다 둔다 (구슬마다 하나를 고른다)
+    private val blackBeads = beadVariants(0.05f, 0.05f, 0.055f)
+    private val whiteBeads = beadVariants(0.90f, 0.89f, 0.86f)
     private val glass = glassMaterial.createInstance().apply {
         setParameter("tint", Colors.RgbaType.SRGB, 0.93f, 0.96f, 0.98f, GLASS_ALPHA)
         setParameter("roughness", GLASS_ROUGHNESS)
         setParameter("edge", Colors.RgbaType.SRGB, 1f, 1f, 1f, GLASS_EDGE_ALPHA)
         setParameter("edgePower", GLASS_EDGE_POWER)
     }
+    private fun beadVariants(r: Float, g: Float, b: Float): List<MaterialInstance> =
+        VARIANT_SHADES.mapIndexed { index, shade ->
+            beadMaterial.createInstance().apply {
+                setParameter("baseColor", Colors.RgbType.SRGB, r * shade, g * shade, b * shade)
+                setParameter("roughness", MATTE_ROUGHNESS + VARIANT_ROUGHNESS_STEP * (index - 1))
+            }
+        }
     private val lip = lipMaterial.createInstance().apply {
         setParameter("color", Colors.RgbaType.SRGB, 1f, 1f, 1f, LIP_ALPHA)
     }
@@ -152,10 +157,11 @@ internal class JarSceneRenderer(
         matrix[TY] = simulation.world.jar.height
         engine.transformManager.setTransform(engine.transformManager.getInstance(lipEntity), matrix)
         beadEntities.forEachIndexed { i, entity ->
-            val material = when (beadStyle.colorAt(i)) {
-                BeadColor.BLACK -> blackBead
-                BeadColor.WHITE -> whiteBead
+            val variants = when (beadStyle.colorAt(i)) {
+                BeadColor.BLACK -> blackBeads
+                BeadColor.WHITE -> whiteBeads
             }
+            val material = variants[i * VARIANT_STRIDE % variants.size]
             buildRenderable(entity, beadMesh, material, castShadows = true)
             engine.transformManager.create(entity)
         }
@@ -246,7 +252,7 @@ internal class JarSceneRenderer(
         engine.destroyIndirectLight(indirectLight)
         engine.destroyTexture(ibl.reflections)
         listOf(beadMesh, jarMesh, lipMesh).forEach { it.destroy(engine) }
-        listOf(blackBead, whiteBead, glass, lip, trayWood).forEach { engine.destroyMaterialInstance(it) }
+        (blackBeads + whiteBeads + listOf(glass, lip, trayWood)).forEach { engine.destroyMaterialInstance(it) }
         listOf(woodAlbedo, woodRoughness).forEach { engine.destroyTexture(it) }
         listOf(beadMaterial, glassMaterial, lipMaterial, groundMaterial, woodMaterial)
             .forEach { engine.destroyMaterial(it) }

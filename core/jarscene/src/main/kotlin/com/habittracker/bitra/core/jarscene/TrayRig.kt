@@ -16,6 +16,7 @@ private const val TRAY_CENTER_X = 0.021f
 private const val RING_INNER_RADIUS = 0.0272f
 private const val RING_OUTER_RADIUS = 0.0288f
 private const val INLAY_LIFT = 0.0002f
+private const val TRAY_BEVEL = 0.0012f
 private const val SLOT_X = 0.063f
 private const val SLOT_HALF_LENGTH = 0.0135f
 private const val SLOT_HALF_THICKNESS = 0.0002f
@@ -57,7 +58,8 @@ internal class TrayRig(
     private val inlay = woodMaterial.color(0.55f, 0.43f, 0.30f)
     private val rodWood = woodMaterial.color(0.66f, 0.51f, 0.35f)
 
-    private val trayMesh = boxMesh(engine, TRAY_HALF_WIDTH, TRAY_HEIGHT * HALF, TRAY_HALF_DEPTH, WOOD_TEXTURE)
+    private val trayMesh =
+        roundedBoxMesh(engine, TRAY_HALF_WIDTH, TRAY_HEIGHT * HALF, TRAY_HALF_DEPTH, TRAY_BEVEL, WOOD_TEXTURE)
     private val ringMesh = annulusMesh(engine, RING_INNER_RADIUS, RING_OUTER_RADIUS)
     private val slotMesh = boxMesh(engine, SLOT_HALF_LENGTH, SLOT_HALF_THICKNESS, SLOT_HALF_WIDTH)
     private val rodMesh = rodMesh(engine, ROD_RADIUS, ROD_LENGTH)
