@@ -98,7 +98,10 @@ fun BitraTextLink(
     }
 }
 
-/** 배경 없는 기호 버튼 (뒤로, +). 눈에 보이는 건 기호뿐이고 누를 자리는 44dp 로 둔다. */
+/**
+ * 배경 없는 기호 버튼 (뒤로, +). 눈에 보이는 건 기호뿐이고 누를 자리는 44dp 로 둔다.
+ * 화면 가장자리에 놓는 버튼은 [contentAlignment] 로 기호를 가장자리 쪽에 붙여 여백이 겹쳐 커지지 않게 한다.
+ */
 @Composable
 fun BitraRoundButton(
     symbol: String,
@@ -106,11 +109,12 @@ fun BitraRoundButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    contentAlignment: Alignment = Alignment.Center,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     Box(
-        contentAlignment = Alignment.Center,
+        contentAlignment = contentAlignment,
         modifier = modifier
             .size(44.dp)
             .alpha(if (!enabled) DISABLED_ALPHA else if (pressed) PRESSED_ALPHA else 1f)

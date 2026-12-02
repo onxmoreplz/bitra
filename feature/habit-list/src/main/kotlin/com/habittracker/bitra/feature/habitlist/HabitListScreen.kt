@@ -160,6 +160,7 @@ private fun ListHeader(
                     symbol = "+",
                     contentDescription = stringResource(R.string.habit_list_create),
                     onClick = { onIntent(HabitListIntent.CreateHabit) },
+                    contentAlignment = Alignment.CenterEnd,
                 )
             }
         }

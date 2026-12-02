@@ -7,7 +7,6 @@ import com.habittracker.bitra.core.physics.ImpactEvent
 import kotlin.random.Random
 
 private const val MAX_STREAMS = 4
-private const val GLASS_SOUND = "sounds/glass.wav"
 private const val BEAD_SOUND = "sounds/bead.wav"
 
 // 충돌 속력(m/s) → 소리 크기. 낙하 첫 충돌은 1~3m/s, 튀김은 0.3~1m/s 정도다 (JVM 측정)
@@ -21,7 +20,7 @@ private const val PRIORITY = 1
 private const val NO_LOOP = 0
 
 /**
- * 충돌 소리 (PHY-03). 유리(병 벽·바닥)에 닿으면 맑은 소리, 구슬끼리는 짧고 둔한 소리.
+ * 충돌 소리 (PHY-03). 어디에 부딪히든 짧고 둔한 구슬 소리 하나만 낸다 (유리 소리는 2026-12-02 뺐다).
  * 효과음은 `scripts/generate-sounds.py` 로 합성한 것이다.
  * 어떤 충돌에 소리를 낼지는 [JarSimulation]이 정한다 (떨어진 직후에만).
  */
@@ -35,15 +34,13 @@ internal class ImpactSounds(assets: AssetManager) {
                 .build(),
         )
         .build()
-    private val glass = assets.openFd(GLASS_SOUND).use { pool.load(it, PRIORITY) }
     private val bead = assets.openFd(BEAD_SOUND).use { pool.load(it, PRIORITY) }
     private val random = Random(seed = 11)
 
     fun onImpact(impact: ImpactEvent) {
-        val sound = if (impact.surface == ImpactEvent.Surface.BEAD) bead else glass
         val volume = (impact.speed / LOUDEST_SPEED * MAX_VOLUME).coerceIn(MIN_VOLUME, MAX_VOLUME)
         val rate = 1f + (random.nextFloat() * 2f - 1f) * PITCH_JITTER
-        pool.play(sound, volume, volume, PRIORITY, NO_LOOP, rate)
+        pool.play(bead, volume, volume, PRIORITY, NO_LOOP, rate)
     }
 
     fun release() = pool.release()
