@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="habit_detail_back">‹</string>
-    <string name="habit_detail_back_description">뒤로</string>
-    <string name="habit_detail_missing">이 유리병을 찾을 수 없어요.</string>
+    <string name="habit_detail_back_description">Back</string>
+    <string name="habit_detail_missing">This jar couldn’t be found.</string>
     <string name="habit_detail_count">%1$d/%2$d</string>
-    <string name="habit_detail_meta">%1$s부터 · %2$d일째 · 오늘 %3$d알 · 완성 %4$d병</string>
-    <string name="habit_detail_dropped">한 알 담았어요</string>
-    <string name="habit_detail_undo">되돌리기</string>
-    <string name="habit_detail_jar_full">한 병이 다 찼어요</string>
-    <string name="habit_detail_drop">한 알 담기</string>
-    <string name="habit_detail_new_jar">새 병 시작하기</string>
-    <string name="habit_detail_open_board">1년 기록 보기</string>
-    <string name="habit_detail_board_year">%1$d년</string>
-    <string name="habit_detail_board_summary">이 해에 구슬을 담은 날 %1$d일</string>
-    <string name="habit_detail_board_previous">이전 해</string>
-    <string name="habit_detail_board_next">다음 해</string>
+    <string name="habit_detail_meta">Since %1$s · Day %2$d · %3$d today · %4$d jars filled</string>
+    <string name="habit_detail_dropped">Bead added</string>
+    <string name="habit_detail_undo">Undo</string>
+    <string name="habit_detail_jar_full">This jar is full</string>
+    <string name="habit_detail_drop">Add a bead</string>
+    <string name="habit_detail_new_jar">Start a new jar</string>
+    <string name="habit_detail_open_board">View the year</string>
+    <string name="habit_detail_board_year">%1$d</string>
+    <string name="habit_detail_board_summary">%1$d days with a bead this year</string>
+    <string name="habit_detail_board_previous">Previous year</string>
+    <string name="habit_detail_board_next">Next year</string>
 </resources>

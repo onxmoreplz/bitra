@@ -35,6 +35,7 @@ import com.habittracker.bitra.core.model.JarProgress
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 @Composable
 internal fun HabitDetailRoute(
@@ -232,7 +233,8 @@ private fun SheetActions(
 private const val UNDO_VISIBLE_MILLIS = 4_000L
 private val SCENE_HEIGHT = 560.dp
 private val SHEET_OVERLAP = 32.dp
-private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy.MM.dd")
+// 기기 언어에 맞는 날짜 표기 (영어 "Dec 2, 2026", 한국어 "2026. 12. 2.")
+private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 
 @Preview
 @Composable
@@ -241,8 +243,8 @@ private fun HabitDetailScreenPreview() {
         HabitDetailScreen(
             state = HabitDetailState(
                 isLoading = false,
-                title = "아침 스트레칭",
-                subtitle = "굳은 몸을 깨우는 10분",
+                title = "Morning stretch",
+                subtitle = "Ten minutes to wake up",
                 startDate = LocalDate.of(2026, 10, 20),
                 today = LocalDate.of(2026, 12, 1),
                 totalBeads = 135,
