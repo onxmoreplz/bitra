@@ -15,6 +15,9 @@ interface HabitRepository {
     suspend fun checkCreate(): HabitCreation
 
     suspend fun createHabit(draft: HabitDraft): CreateHabitResult
+
+    /** 습관을 지운다. 기록은 `deletedAt` 만 찍는 소프트 삭제라 다른 기기와 병합해도 되살아나지 않는다 (ARCH-05). */
+    suspend fun deleteHabit(id: String)
 }
 
 data class HabitDraft(

@@ -53,6 +53,14 @@ internal fun HabitDetailRoute(
         }
     }
 
+    LaunchedEffect(viewModel) {
+        viewModel.sideEffect.collect { effect ->
+            when (effect) {
+                HabitDetailSideEffect.HabitDeleted -> onBack()
+            }
+        }
+    }
+
     HabitDetailScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack, modifier = modifier)
 }
 
@@ -99,6 +107,9 @@ internal fun HabitDetailScreen(
                 else -> HabitSheet(state = state, onIntent = onIntent)
             }
         }
+        if (state.confirmingDelete) {
+            DeleteHabitDialog(title = state.title, onIntent = onIntent)
+        }
         state.boardYear?.let { year ->
             YearBoardDialog(
                 year = year,
@@ -142,6 +153,10 @@ private fun HabitSheet(
         BitraTextLink(
             text = stringResource(R.string.habit_detail_open_board),
             onClick = { onIntent(HabitDetailIntent.OpenYearBoard) },
+        )
+        BitraTextLink(
+            text = stringResource(R.string.habit_detail_delete),
+            onClick = { onIntent(HabitDetailIntent.AskDeleteHabit) },
         )
         SheetActions(
             state = state,

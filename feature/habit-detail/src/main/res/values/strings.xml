@@ -11,6 +11,11 @@
     <string name="habit_detail_drop">Add a bead</string>
     <string name="habit_detail_new_jar">Start a new jar</string>
     <string name="habit_detail_open_board">View the year</string>
+    <string name="habit_detail_delete">Delete this jar</string>
+    <string name="habit_detail_delete_title">Delete this jar?</string>
+    <string name="habit_detail_delete_message">“%1$s” and all of its beads will be removed. This can’t be undone.</string>
+    <string name="habit_detail_delete_cancel">Cancel</string>
+    <string name="habit_detail_delete_confirm">Delete</string>
     <string name="habit_detail_board_year">%1$d</string>
     <string name="habit_detail_board_summary">%1$d days with a bead this year</string>
     <string name="habit_detail_board_previous">Previous year</string>

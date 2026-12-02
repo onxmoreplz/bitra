@@ -26,6 +26,8 @@ data class HabitDetailState(
     val beadsByDay: Map<LocalDate, Int> = emptyMap(),
     /** 연간 기록판에 보여주는 해. null이면 판이 닫혀 있다. */
     val boardYear: Int? = null,
+    /** 삭제 확인 얼럿이 떠 있다. */
+    val confirmingDelete: Boolean = false,
 ) {
     val progress: JarProgress get() = JarProgress(totalBeads)
 
@@ -65,9 +67,21 @@ sealed interface HabitDetailIntent {
 
     data object ShowNextYear : HabitDetailIntent
 
+    /** "습관 삭제"를 눌렀다. 바로 지우지 않고 확인을 묻는다. */
+    data object AskDeleteHabit : HabitDetailIntent
+
+    data object ConfirmDeleteHabit : HabitDetailIntent
+
+    data object CancelDeleteHabit : HabitDetailIntent
+
     /**
      * 장면의 무더기가 멈췄다 (사용자 행동이 아니라 장면이 알려주는 사실). 위치는 병의 구슬 순서와 같다.
      * 아직 위치가 없는 구슬만 저장한다 (ARCH-05).
      */
     data class PileSettled(val positions: List<BeadPosition>) : HabitDetailIntent
+}
+
+sealed interface HabitDetailSideEffect {
+    /** 습관을 지웠다. 목록으로 돌아간다. */
+    data object HabitDeleted : HabitDetailSideEffect
 }

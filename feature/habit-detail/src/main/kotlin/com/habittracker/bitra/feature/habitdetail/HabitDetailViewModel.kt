@@ -8,11 +8,14 @@ import com.habittracker.bitra.core.data.repository.HabitRepository
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.feature.habitdetail.navigation.HABIT_ID_ARG
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -20,7 +23,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HabitDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    habitRepository: HabitRepository,
+    private val habitRepository: HabitRepository,
     private val beadRepository: BeadRepository,
     private val timeSource: TimeSource,
 ) : ViewModel() {
@@ -29,6 +32,9 @@ class HabitDetailViewModel @Inject constructor(
 
     private val mutableState = MutableStateFlow(HabitDetailState())
     val state: StateFlow<HabitDetailState> = mutableState.asStateFlow()
+
+    private val sideEffects = Channel<HabitDetailSideEffect>(Channel.BUFFERED)
+    val sideEffect: Flow<HabitDetailSideEffect> = sideEffects.receiveAsFlow()
 
     init {
         combine(habitRepository.observeHabit(habitId), beadRepository.observeDrops(habitId)) { habit, drops ->
@@ -51,12 +57,18 @@ class HabitDetailViewModel @Inject constructor(
                 val toSave = HabitDetailReducer.positionsToSave(before, intent.positions)
                 if (toSave.isNotEmpty()) viewModelScope.launch { beadRepository.saveRestingPositions(toSave) }
             }
+            HabitDetailIntent.ConfirmDeleteHabit -> viewModelScope.launch {
+                habitRepository.deleteHabit(habitId)
+                sideEffects.send(HabitDetailSideEffect.HabitDeleted)
+            }
             HabitDetailIntent.StartNewJar,
             HabitDetailIntent.DismissUndo,
             HabitDetailIntent.OpenYearBoard,
             HabitDetailIntent.CloseYearBoard,
             HabitDetailIntent.ShowPreviousYear,
             HabitDetailIntent.ShowNextYear,
+            HabitDetailIntent.AskDeleteHabit,
+            HabitDetailIntent.CancelDeleteHabit,
             -> Unit
         }
     }
