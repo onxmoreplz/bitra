@@ -16,12 +16,18 @@ class TestHabitRepository(
 ) : HabitRepository {
     val habits = MutableStateFlow<List<Habit>>(emptyList())
     val createdDrafts = mutableListOf<HabitDraft>()
+    val deletedIds = mutableListOf<String>()
 
     override fun observeHabits(): Flow<List<Habit>> = habits
 
     override fun observeHabit(id: String): Flow<Habit?> = habits.map { list -> list.firstOrNull { it.id == id } }
 
     override suspend fun checkCreate(): HabitCreation = creation
+
+    override suspend fun deleteHabit(id: String) {
+        deletedIds += id
+        habits.value = habits.value.filterNot { it.id == id }
+    }
 
     override suspend fun createHabit(draft: HabitDraft): CreateHabitResult {
         if (creation != HabitCreation.Allowed) return CreateHabitResult.Blocked(creation)

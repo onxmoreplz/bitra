@@ -59,4 +59,11 @@ internal class OfflineFirstHabitRepository @Inject constructor(
         habitDao.upsert(habit.asEntity())
         CreateHabitResult.Created(habit)
     }
+
+    override suspend fun deleteHabit(id: String) {
+        val habit = habitDao.observe(id).first() ?: return
+        if (habit.deletedAt != null) return
+        val now = timeSource.now().toEpochMilli()
+        habitDao.upsert(habit.copy(deletedAt = now, updatedAt = now))
+    }
 }

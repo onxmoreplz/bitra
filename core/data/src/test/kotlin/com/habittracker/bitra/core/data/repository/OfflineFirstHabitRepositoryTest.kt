@@ -61,4 +61,21 @@ class OfflineFirstHabitRepositoryTest {
         assertTrue(repository.createHabit(draft.copy(title = "독서")) is CreateHabitResult.Created)
         assertEquals(HabitCreation.Allowed, repository.checkCreate())
     }
+
+    @Test
+    fun deletedHabitDisappearsButKeepsASoftDeletedRow() = runBlocking {
+        repository.createHabit(draft)
+        repository.deleteHabit("habit0")
+        assertTrue(repository.observeHabits().first().isEmpty())
+        assertEquals(null, repository.observeHabit("habit0").first())
+        val row = dao.getAll().single()
+        assertTrue("지운 사실이 동기화에서 살아남도록 행은 남긴다", row.deletedAt != null)
+    }
+
+    @Test
+    fun deletingFreesTheGuestSlot() = runBlocking {
+        repository.createHabit(draft)
+        repository.deleteHabit("habit0")
+        assertTrue(repository.createHabit(draft.copy(title = "독서")) is CreateHabitResult.Created)
+    }
 }

@@ -20,6 +20,10 @@ internal object HabitDetailReducer {
         HabitDetailIntent.CloseYearBoard -> state.copy(boardYear = null)
         HabitDetailIntent.ShowPreviousYear -> state.moveBoardYear(-1)
         HabitDetailIntent.ShowNextYear -> state.moveBoardYear(+1)
+        HabitDetailIntent.AskDeleteHabit -> state.copy(confirmingDelete = true)
+        HabitDetailIntent.ConfirmDeleteHabit,
+        HabitDetailIntent.CancelDeleteHabit,
+        -> state.copy(confirmingDelete = false)
     }
 
     /** 시작한 해 이전, 올해 이후로는 넘기지 않는다. */

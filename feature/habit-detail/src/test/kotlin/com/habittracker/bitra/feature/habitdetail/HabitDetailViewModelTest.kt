@@ -9,6 +9,7 @@ import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
 import com.habittracker.bitra.feature.habitdetail.navigation.HABIT_ID_ARG
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -75,5 +76,29 @@ class HabitDetailViewModelTest {
         val position = BeadPosition(0f, 0.006f, 0f)
         viewModel.onIntent(HabitDetailIntent.PileSettled(listOf(position)))
         assertEquals(position, beads.drops.value.single().restingPosition)
+    }
+
+    @Test
+    fun askingToDeleteOnlyShowsTheConfirmation() = runTest {
+        viewModel.onIntent(HabitDetailIntent.AskDeleteHabit)
+        assertTrue(viewModel.state.value.confirmingDelete)
+        assertTrue(habits.deletedIds.isEmpty())
+    }
+
+    @Test
+    fun cancelingKeepsTheHabit() = runTest {
+        viewModel.onIntent(HabitDetailIntent.AskDeleteHabit)
+        viewModel.onIntent(HabitDetailIntent.CancelDeleteHabit)
+        assertFalse(viewModel.state.value.confirmingDelete)
+        assertTrue(habits.deletedIds.isEmpty())
+    }
+
+    @Test
+    fun confirmingDeletesTheHabitAndLeaves() = runTest {
+        viewModel.onIntent(HabitDetailIntent.AskDeleteHabit)
+        viewModel.onIntent(HabitDetailIntent.ConfirmDeleteHabit)
+        assertEquals(listOf("habit-1"), habits.deletedIds)
+        assertFalse(viewModel.state.value.confirmingDelete)
+        assertEquals(HabitDetailSideEffect.HabitDeleted, viewModel.sideEffect.first())
     }
 }
