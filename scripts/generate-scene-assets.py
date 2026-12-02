@@ -103,4 +103,5 @@ if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     ibl(sys.argv[1])
+    window_view(sys.argv[2])
     wood()
