@@ -178,9 +178,11 @@ class HabitDetailReducerTest {
     @Test
     fun dailyLimitCountsOnlyTodayAndNoLimitNeverBlocks() {
         val yesterdayDrops = drops(5, Instant.parse("2026-11-29T01:00:00Z"))
-        val limited = HabitDetailReducer.reduce(HabitDetailState(), habit.copy(dailyLimit = 2), yesterdayDrops, today, seoul)
+        val limitedHabit = habit.copy(dailyLimit = 2)
+        val limited = HabitDetailReducer.reduce(HabitDetailState(), limitedHabit, yesterdayDrops, today, seoul)
         assertFalse(limited.isDailyLimitReached)
-        val unlimited = HabitDetailReducer.reduce(HabitDetailState(), habit, drops(20, Instant.parse("2026-12-01T01:00:00Z")), today, seoul)
+        val manyToday = drops(20, Instant.parse("2026-12-01T01:00:00Z"))
+        val unlimited = HabitDetailReducer.reduce(HabitDetailState(), habit, manyToday, today, seoul)
         assertTrue(unlimited.canDropBead)
     }
 }
