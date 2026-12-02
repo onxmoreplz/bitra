@@ -9,9 +9,6 @@
     <string name="habit_create_bead_alternating">Two-tone</string>
     <string name="habit_create_name_label">Habit</string>
     <string name="habit_create_name_placeholder">e.g. Morning stretch</string>
-    <string name="habit_create_subtitle_label">A line to remember (optional)</string>
-    <string name="habit_create_subtitle_placeholder">e.g. Ten minutes to wake up</string>
-    <string name="habit_create_start_date">Started</string>
     <string name="habit_create_submit">Create jar</string>
     <string name="habit_create_sign_in_required">Sign in to keep more than one jar. Sign-in is coming soon.</string>
     <string name="habit_create_upgrade_required">Upgrade to Pro to add more jars.</string>

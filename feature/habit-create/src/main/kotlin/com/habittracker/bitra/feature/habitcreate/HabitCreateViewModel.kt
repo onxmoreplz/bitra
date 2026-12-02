@@ -41,7 +41,7 @@ class HabitCreateViewModel @Inject constructor(
     private fun save(state: HabitCreateState) = viewModelScope.launch {
         val draft = HabitDraft(
             title = state.title,
-            subtitle = state.subtitle,
+            subtitle = null,
             startDate = requireNotNull(state.startDate),
             beadStyle = state.beadStyle,
         )

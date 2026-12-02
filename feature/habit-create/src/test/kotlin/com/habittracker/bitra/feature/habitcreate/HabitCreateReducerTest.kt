@@ -18,12 +18,6 @@ class HabitCreateReducerTest {
     }
 
     @Test
-    fun editSubtitleIsCappedAtMaxLength() {
-        val state = HabitCreateReducer.reduce(ready, HabitCreateIntent.EditSubtitle("가".repeat(50)))
-        assertEquals(HabitCreateState.SUBTITLE_MAX_LENGTH, state.subtitle.length)
-    }
-
-    @Test
     fun chooseBeadStyleChangesTheStyle() {
         val state = HabitCreateReducer.reduce(ready, HabitCreateIntent.ChooseBeadStyle(BeadStyle.BLACK))
         assertEquals(BeadStyle.BLACK, state.beadStyle)
