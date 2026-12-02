@@ -37,6 +37,12 @@ class TestBeadRepository(private var clock: Instant = Instant.parse("2026-12-01T
         }
     }
 
+    override suspend fun clearRestingPositions(habitId: String) {
+        drops.value = drops.value.map { drop ->
+            if (drop.habitId == habitId && drop.isActive) drop.copy(restingPosition = null) else drop
+        }
+    }
+
     override suspend fun undoLast(habitId: String): BeadDrop? {
         val last = drops.value.lastOrNull { it.habitId == habitId && it.isActive } ?: return null
         val undone = last.copy(deletedAt = clock, updatedAt = clock)

@@ -185,4 +185,27 @@ class HabitDetailReducerTest {
         val unlimited = HabitDetailReducer.reduce(HabitDetailState(), habit, manyToday, today, seoul)
         assertTrue(unlimited.canDropBead)
     }
+
+    @Test
+    fun editFormStartsFromCurrentValuesAndCannotShrinkTheJar() {
+        val large = loaded.copy(title = "독서", jarSize = JarSize.LARGE, dailyLimit = 3)
+        var state = HabitDetailReducer.reduce(large, HabitDetailIntent.StartEditHabit)
+        assertEquals("독서", state.edit?.title)
+        state = HabitDetailReducer.reduce(state, HabitDetailIntent.ChooseEditJarSize(JarSize.SMALL))
+        assertEquals(JarSize.LARGE, state.edit?.jarSize)
+        state = HabitDetailReducer.reduce(state, HabitDetailIntent.ChooseEditDailyLimit(null))
+        assertEquals(null, state.edit?.dailyLimit)
+    }
+
+    @Test
+    fun smallJarCanGrowAndBlankTitleKeepsTheDialogOpen() {
+        val small = loaded.copy(title = "독서", jarSize = JarSize.SMALL)
+        var state = HabitDetailReducer.reduce(small, HabitDetailIntent.StartEditHabit)
+        state = HabitDetailReducer.reduce(state, HabitDetailIntent.ChooseEditJarSize(JarSize.LARGE))
+        assertEquals(JarSize.LARGE, state.edit?.jarSize)
+        state = HabitDetailReducer.reduce(state, HabitDetailIntent.EditHabitTitle(""))
+        assertTrue(HabitDetailReducer.reduce(state, HabitDetailIntent.SaveEditHabit).edit != null)
+        state = HabitDetailReducer.reduce(state, HabitDetailIntent.EditHabitTitle("운동"))
+        assertEquals(null, HabitDetailReducer.reduce(state, HabitDetailIntent.SaveEditHabit).edit)
+    }
 }

@@ -2,6 +2,7 @@ package com.habittracker.bitra.core.testing.repository
 
 import com.habittracker.bitra.core.data.repository.CreateHabitResult
 import com.habittracker.bitra.core.data.repository.HabitDraft
+import com.habittracker.bitra.core.data.repository.HabitEdit
 import com.habittracker.bitra.core.data.repository.HabitRepository
 import com.habittracker.bitra.core.domain.HabitCreation
 import com.habittracker.bitra.core.model.Habit
@@ -23,6 +24,20 @@ class TestHabitRepository(
     override fun observeHabit(id: String): Flow<Habit?> = habits.map { list -> list.firstOrNull { it.id == id } }
 
     override suspend fun checkCreate(): HabitCreation = creation
+
+    override suspend fun updateHabit(id: String, edit: HabitEdit) {
+        habits.value = habits.value.map { habit ->
+            if (habit.id != id) {
+                habit
+            } else {
+                habit.copy(
+                    title = edit.title.trim().ifEmpty { habit.title },
+                    jarSize = if (edit.jarSize.beads > habit.jarSize.beads) edit.jarSize else habit.jarSize,
+                    dailyLimit = edit.dailyLimit,
+                )
+            }
+        }
+    }
 
     override suspend fun deleteHabit(id: String) {
         deletedIds += id

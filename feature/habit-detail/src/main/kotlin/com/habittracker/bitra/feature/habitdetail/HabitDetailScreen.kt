@@ -90,6 +90,15 @@ internal fun HabitDetailScreen(
             )
         }
         BackButton(onBack = onBack)
+        if (!state.isLoading && !state.isMissing) {
+            HabitMenu(
+                onIntent = onIntent,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(end = 20.dp, top = 8.dp),
+            )
+        }
         Surface(
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             color = MaterialTheme.colorScheme.background,
@@ -109,6 +118,7 @@ internal fun HabitDetailScreen(
                 else -> HabitSheet(state = state, onIntent = onIntent)
             }
         }
+        state.edit?.let { form -> EditHabitDialog(form = form, onIntent = onIntent) }
         if (state.confirmingDelete) {
             DeleteHabitDialog(title = state.title, onIntent = onIntent)
         }
@@ -156,10 +166,6 @@ private fun HabitSheet(
         BitraTextLink(
             text = stringResource(R.string.habit_detail_open_board),
             onClick = { onIntent(HabitDetailIntent.OpenYearBoard) },
-        )
-        BitraTextLink(
-            text = stringResource(R.string.habit_detail_delete),
-            onClick = { onIntent(HabitDetailIntent.AskDeleteHabit) },
         )
         SheetActions(
             state = state,

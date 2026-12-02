@@ -38,6 +38,13 @@ interface BeadDropDao {
     @Query("SELECT * FROM bead_drops")
     suspend fun getAll(): List<BeadDropEntity>
 
+    /** 병 크기가 바뀌면 옛 병 기준 좌표가 맞지 않아서, 활성 구슬의 정지 위치를 비운다. */
+    @Query(
+        "UPDATE bead_drops SET rest_x = NULL, rest_y = NULL, rest_z = NULL, updated_at = :now " +
+            "WHERE habit_id = :habitId AND deleted_at IS NULL",
+    )
+    suspend fun clearRestingPositions(habitId: String, now: Long)
+
     @Upsert
     suspend fun upsert(drop: BeadDropEntity)
 

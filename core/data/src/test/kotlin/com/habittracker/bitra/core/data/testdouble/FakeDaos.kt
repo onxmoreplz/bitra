@@ -62,6 +62,16 @@ class FakeBeadDropDao : BeadDropDao {
 
     override suspend fun getAll(): List<BeadDropEntity> = rows.value.values.toList()
 
+    override suspend fun clearRestingPositions(habitId: String, now: Long) {
+        rows.value = rows.value.mapValues { (_, row) ->
+            if (row.habitId == habitId && row.deletedAt == null) {
+                row.copy(restX = null, restY = null, restZ = null, updatedAt = now)
+            } else {
+                row
+            }
+        }
+    }
+
     override suspend fun upsert(drop: BeadDropEntity) {
         rows.value = rows.value + (drop.id to drop)
     }

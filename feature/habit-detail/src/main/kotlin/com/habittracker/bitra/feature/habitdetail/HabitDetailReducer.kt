@@ -24,7 +24,19 @@ internal object HabitDetailReducer {
         HabitDetailIntent.ConfirmDeleteHabit,
         HabitDetailIntent.CancelDeleteHabit,
         -> state.copy(confirmingDelete = false)
+        HabitDetailIntent.StartEditHabit ->
+            state.copy(edit = HabitEditForm(state.title, state.jarSize, state.dailyLimit, state.jarSize))
+        is HabitDetailIntent.EditHabitTitle ->
+            state.editing { copy(title = intent.text.take(HabitEditForm.TITLE_MAX_LENGTH)) }
+        is HabitDetailIntent.ChooseEditDailyLimit -> state.editing { copy(dailyLimit = intent.limit) }
+        is HabitDetailIntent.ChooseEditJarSize ->
+            state.editing { if (intent.size.beads >= originalJarSize.beads) copy(jarSize = intent.size) else this }
+        HabitDetailIntent.SaveEditHabit -> if (state.edit?.canSave == false) state else state.copy(edit = null)
+        HabitDetailIntent.CancelEditHabit -> state.copy(edit = null)
     }
+
+    private fun HabitDetailState.editing(change: HabitEditForm.() -> HabitEditForm): HabitDetailState =
+        edit?.let { copy(edit = it.change()) } ?: this
 
     /** 시작한 해 이전, 올해 이후로는 넘기지 않는다. */
     private fun HabitDetailState.moveBoardYear(delta: Int): HabitDetailState {

@@ -62,6 +62,19 @@ internal class OfflineFirstHabitRepository @Inject constructor(
         CreateHabitResult.Created(habit)
     }
 
+    override suspend fun updateHabit(id: String, edit: HabitEdit) {
+        val habit = habitDao.observe(id).first()?.takeIf { it.deletedAt == null } ?: return
+        val grown = edit.jarSize.beads > habit.jarCapacity
+        habitDao.upsert(
+            habit.copy(
+                title = edit.title.trim().takeIf(String::isNotEmpty) ?: habit.title,
+                jarCapacity = if (grown) edit.jarSize.beads else habit.jarCapacity,
+                dailyLimit = edit.dailyLimit,
+                updatedAt = timeSource.now().toEpochMilli(),
+            ),
+        )
+    }
+
     override suspend fun deleteHabit(id: String) {
         val habit = habitDao.observe(id).first() ?: return
         if (habit.deletedAt != null) return

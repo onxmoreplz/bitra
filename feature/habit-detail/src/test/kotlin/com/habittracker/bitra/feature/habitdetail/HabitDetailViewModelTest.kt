@@ -5,6 +5,7 @@ import com.habittracker.bitra.core.data.repository.HabitDraft
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.JarSize
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
@@ -100,5 +101,26 @@ class HabitDetailViewModelTest {
         assertEquals(listOf("habit-1"), habits.deletedIds)
         assertFalse(viewModel.state.value.confirmingDelete)
         assertEquals(HabitDetailSideEffect.HabitDeleted, viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun savingTheEditUpdatesTheHabitAndClearsPositionsWhenTheJarGrows() = runTest {
+        habits.createHabit(HabitDraft("소형", null, LocalDate.of(2026, 12, 1), BeadStyle.WHITE, JarSize.SMALL))
+        val smallViewModel = HabitDetailViewModel(
+            SavedStateHandle(mapOf(HABIT_ID_ARG to "habit-2")),
+            habits,
+            beads,
+            timeSource,
+        )
+        smallViewModel.onIntent(HabitDetailIntent.DropBead)
+        beads.saveRestingPositions(mapOf("bead-0" to BeadPosition(0f, 0f, 0f)))
+        smallViewModel.onIntent(HabitDetailIntent.StartEditHabit)
+        smallViewModel.onIntent(HabitDetailIntent.EditHabitTitle("대형"))
+        smallViewModel.onIntent(HabitDetailIntent.ChooseEditJarSize(JarSize.LARGE))
+        smallViewModel.onIntent(HabitDetailIntent.SaveEditHabit)
+        val habit = habits.habits.value.first { it.id == "habit-2" }
+        assertEquals("대형", habit.title)
+        assertEquals(JarSize.LARGE, habit.jarSize)
+        assertEquals(null, beads.drops.value.single().restingPosition)
     }
 }

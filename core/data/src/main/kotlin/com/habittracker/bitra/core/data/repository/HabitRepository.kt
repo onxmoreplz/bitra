@@ -17,6 +17,12 @@ interface HabitRepository {
 
     suspend fun createHabit(draft: HabitDraft): CreateHabitResult
 
+    /**
+     * 제목·병 크기·하루 한도를 바꾼다. 병은 키울 수만 있고 줄일 수 없다(담은 구슬이 넘칠 수 있어서).
+     * 제목이 비어 있으면 제목은 그대로 둔다.
+     */
+    suspend fun updateHabit(id: String, edit: HabitEdit)
+
     /** 습관을 지운다. 기록은 `deletedAt` 만 찍는 소프트 삭제라 다른 기기와 병합해도 되살아나지 않는다 (ARCH-05). */
     suspend fun deleteHabit(id: String)
 }
@@ -28,6 +34,12 @@ data class HabitDraft(
     val beadStyle: BeadStyle,
     val jarSize: JarSize = JarSize.LARGE,
     val dailyLimit: Int? = null,
+)
+
+data class HabitEdit(
+    val title: String,
+    val jarSize: JarSize,
+    val dailyLimit: Int?,
 )
 
 sealed interface CreateHabitResult {
