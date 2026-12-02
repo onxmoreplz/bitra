@@ -1,5 +1,8 @@
 package com.habittracker.bitra.core.jarscene
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -24,5 +27,25 @@ internal fun DrawScope.drawWindowView(image: ImageBitmap) {
         dstOffset = IntOffset(((size.width - width) / 2f).roundToInt(), ((size.height - height) / 2f).roundToInt()),
         dstSize = IntSize(width, height),
         filterQuality = FilterQuality.Medium,
+    )
+}
+
+private val WarmTint = Color(0x14FF9A3C)
+private val VignetteEdge = Color(0x2E1A0E04)
+private const val VIGNETTE_START = 0.55f
+
+/**
+ * 장면 위에 얹는 마감 색감: 참고 사진들의 공통점인 따뜻한 빛 번짐과 가장자리가 살짝 어두운 렌즈 느낌.
+ * 3D 장면은 그대로 두고 Compose 가 한 번만 덧그리므로 프레임 비용이 거의 없다.
+ */
+internal fun DrawScope.drawWarmGrade() {
+    drawRect(WarmTint)
+    drawRect(
+        Brush.radialGradient(
+            VIGNETTE_START to Color.Transparent,
+            1f to VignetteEdge,
+            center = Offset(size.width / 2f, size.height / 2f),
+            radius = maxOf(size.width, size.height),
+        ),
     )
 }

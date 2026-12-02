@@ -19,22 +19,24 @@ private const val HOLE_LEFT = -0.36f
 private const val HOLE_RIGHT = 0.22f
 private const val HOLE_BOTTOM = 0.05f
 private const val HOLE_TOP = 0.85f
-private const val FRAME_HALF_WIDTH = 0.006f
-private const val FRAME_HALF_DEPTH = 0.008f
-private const val MULLION_HALF_WIDTH = 0.004f
+private const val FRAME_HALF_WIDTH = 0.011f
+private const val FRAME_HALF_DEPTH = 0.012f
+private const val MULLION_HALF_WIDTH = 0.0065f
 private const val MULLION_X = -0.04f
-private const val SILL_HALF_HEIGHT = 0.004f
-private const val SILL_HALF_DEPTH = 0.02f
-private const val SILL_OVERHANG = 0.02f
+private const val SILL_HALF_HEIGHT = 0.007f
+private const val SILL_HALF_DEPTH = 0.03f
+private const val SILL_OVERHANG = 0.03f
+private const val CROSSBAR_Y = (HOLE_BOTTOM + HOLE_TOP) * 0.5f
 private const val MATRIX_SIZE = 16
 private const val TX = 12
 private const val TY = 13
 private const val TZ = 14
 private const val HALF = 0.5f
 
-private val DESK_SRGB = floatArrayOf(0.93f, 0.92f, 0.90f)
-private val WALL_SRGB = floatArrayOf(0.95f, 0.945f, 0.935f)
-private val FRAME_SRGB = floatArrayOf(0.975f, 0.97f, 0.96f)
+// 참고 사진들의 공통 색: 꿀색 오크 책상, 따뜻한 베이지 벽, 짙은 갈색 나무 창틀
+private val DESK_SRGB = floatArrayOf(0.80f, 0.62f, 0.42f)
+private val WALL_SRGB = floatArrayOf(0.90f, 0.86f, 0.80f)
+private val FRAME_SRGB = floatArrayOf(0.42f, 0.27f, 0.17f)
 
 private enum class Surface { DESK, WALL, FRAME }
 
@@ -94,6 +96,17 @@ private val PIECES = listOf(
     Piece(
         half = floatArrayOf(MULLION_HALF_WIDTH, HOLE_HALF_HEIGHT, FRAME_HALF_DEPTH),
         center = floatArrayOf(MULLION_X, HOLE_BOTTOM + HOLE_HALF_HEIGHT, WALL_Z),
+        surface = Surface.FRAME,
+    ),
+    // 가로 살: 세로 살과 함께 창을 네 칸으로 나눈다
+    Piece(
+        half = floatArrayOf(HOLE_HALF_WIDTH, MULLION_HALF_WIDTH, FRAME_HALF_DEPTH),
+        center = floatArrayOf(HOLE_CENTER_X, CROSSBAR_Y, WALL_Z),
+        surface = Surface.FRAME,
+    ),
+    Piece(
+        half = floatArrayOf(HOLE_HALF_WIDTH, MULLION_HALF_WIDTH, FRAME_HALF_DEPTH),
+        center = floatArrayOf(HOLE_CENTER_X, HOLE_TOP, WALL_Z),
         surface = Surface.FRAME,
     ),
     Piece(
