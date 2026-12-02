@@ -32,6 +32,8 @@ data class HabitDetailState(
     val boardYear: Int? = null,
     /** 삭제 확인 얼럿이 떠 있다. */
     val confirmingDelete: Boolean = false,
+    /** 수정 창이 열려 있으면 편집 중인 값. null이면 닫혀 있다. */
+    val edit: HabitEditForm? = null,
 ) {
     val progress: JarProgress get() = JarProgress(totalBeads, jarSize.beads)
 
@@ -57,6 +59,20 @@ data class HabitDetailState(
         get() = if (startDate != null && today != null) ChronoUnit.DAYS.between(startDate, today) + 1 else null
 }
 
+/** 수정 창의 입력값. 병은 키울 수만 있어서 [originalJarSize]보다 작은 크기는 고를 수 없다. */
+data class HabitEditForm(
+    val title: String,
+    val jarSize: JarSize,
+    val dailyLimit: Int?,
+    val originalJarSize: JarSize,
+) {
+    val canSave: Boolean get() = title.isNotBlank()
+
+    companion object {
+        const val TITLE_MAX_LENGTH = 30
+    }
+}
+
 sealed interface HabitDetailIntent {
     data object DropBead : HabitDetailIntent
 
@@ -78,6 +94,19 @@ sealed interface HabitDetailIntent {
     data object AskDeleteHabit : HabitDetailIntent
 
     data object ConfirmDeleteHabit : HabitDetailIntent
+
+    /** 메뉴에서 "수정"을 눌렀다. */
+    data object StartEditHabit : HabitDetailIntent
+
+    data class EditHabitTitle(val text: String) : HabitDetailIntent
+
+    data class ChooseEditJarSize(val size: JarSize) : HabitDetailIntent
+
+    data class ChooseEditDailyLimit(val limit: Int?) : HabitDetailIntent
+
+    data object SaveEditHabit : HabitDetailIntent
+
+    data object CancelEditHabit : HabitDetailIntent
 
     data object CancelDeleteHabit : HabitDetailIntent
 

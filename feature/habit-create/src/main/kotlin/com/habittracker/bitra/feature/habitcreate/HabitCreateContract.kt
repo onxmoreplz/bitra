@@ -1,6 +1,7 @@
 package com.habittracker.bitra.feature.habitcreate
 
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DailyLimits
 import com.habittracker.bitra.core.model.JarSize
 import java.time.LocalDate
 
@@ -20,7 +21,7 @@ data class HabitCreateState(
         const val TITLE_MAX_LENGTH = 30
 
         /** 고를 수 있는 하루 한도. null은 제한 없음. */
-        val DAILY_LIMIT_OPTIONS: List<Int?> = listOf(null, 1, 3, 5, 10)
+        val DAILY_LIMIT_OPTIONS: List<Int?> = DailyLimits.OPTIONS
     }
 }
 

@@ -45,6 +45,10 @@ internal class OfflineFirstBeadRepository @Inject constructor(
         if (updates.isNotEmpty()) beadDropDao.upsertAll(updates)
     }
 
+    override suspend fun clearRestingPositions(habitId: String) {
+        beadDropDao.clearRestingPositions(habitId, timeSource.now().toEpochMilli())
+    }
+
     override suspend fun undoLast(habitId: String): BeadDrop? {
         val latest = beadDropDao.latestActive(habitId)?.asModel()
         val undone = latest?.let { BeadActions.undoLast(listOf(it), habitId, timeSource.now()) }

@@ -9,6 +9,7 @@ import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.HabitCreation
 import com.habittracker.bitra.core.domain.HabitLimitPolicy
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.JarSize
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -77,5 +78,24 @@ class OfflineFirstHabitRepositoryTest {
         repository.createHabit(draft)
         repository.deleteHabit("habit0")
         assertTrue(repository.createHabit(draft.copy(title = "독서")) is CreateHabitResult.Created)
+    }
+
+    @Test
+    fun updateChangesTitleAndLimitButNeverShrinksTheJar() = runBlocking {
+        val created = (repository.createHabit(draft.copy(jarSize = JarSize.LARGE)) as CreateHabitResult.Created).habit
+        repository.updateHabit(created.id, HabitEdit(" Read ", JarSize.SMALL, 3))
+        val updated = repository.observeHabit(created.id).first()!!
+        assertEquals("Read", updated.title)
+        assertEquals(JarSize.LARGE, updated.jarSize)
+        assertEquals(3, updated.dailyLimit)
+    }
+
+    @Test
+    fun updateGrowsASmallJarAndKeepsTitleWhenBlank() = runBlocking {
+        val created = (repository.createHabit(draft.copy(jarSize = JarSize.SMALL)) as CreateHabitResult.Created).habit
+        repository.updateHabit(created.id, HabitEdit("  ", JarSize.LARGE, null))
+        val updated = repository.observeHabit(created.id).first()!!
+        assertEquals(created.title, updated.title)
+        assertEquals(JarSize.LARGE, updated.jarSize)
     }
 }

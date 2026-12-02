@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.BeadRepository
+import com.habittracker.bitra.core.data.repository.HabitEdit
 import com.habittracker.bitra.core.data.repository.HabitRepository
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.feature.habitdetail.navigation.HABIT_ID_ARG
@@ -57,6 +58,7 @@ class HabitDetailViewModel @Inject constructor(
                 val toSave = HabitDetailReducer.positionsToSave(before, intent.positions)
                 if (toSave.isNotEmpty()) viewModelScope.launch { beadRepository.saveRestingPositions(toSave) }
             }
+            HabitDetailIntent.SaveEditHabit -> before.edit?.takeIf { it.canSave }?.let { save(it) }
             HabitDetailIntent.ConfirmDeleteHabit -> viewModelScope.launch {
                 habitRepository.deleteHabit(habitId)
                 sideEffects.send(HabitDetailSideEffect.HabitDeleted)
@@ -69,7 +71,18 @@ class HabitDetailViewModel @Inject constructor(
             HabitDetailIntent.ShowNextYear,
             HabitDetailIntent.AskDeleteHabit,
             HabitDetailIntent.CancelDeleteHabit,
+            HabitDetailIntent.StartEditHabit,
+            is HabitDetailIntent.EditHabitTitle,
+            is HabitDetailIntent.ChooseEditJarSize,
+            is HabitDetailIntent.ChooseEditDailyLimit,
+            HabitDetailIntent.CancelEditHabit,
             -> Unit
         }
+    }
+
+    private fun save(form: HabitEditForm) = viewModelScope.launch {
+        habitRepository.updateHabit(habitId, HabitEdit(form.title, form.jarSize, form.dailyLimit))
+        // 병이 커지면 옛 병 기준 좌표가 맞지 않으므로 위치를 비워 새 병에서 다시 쌓게 한다
+        if (form.jarSize.beads > form.originalJarSize.beads) beadRepository.clearRestingPositions(habitId)
     }
 }
