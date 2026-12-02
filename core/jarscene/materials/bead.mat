@@ -1,4 +1,4 @@
-// 구슬: 무광에 가까운 유리/도자기 구슬 (영상의 매트한 검정·흰 구슬)
+// 구슬: 무광 본체에 얇은 유약 광택층을 얹은 도자기 구슬 (영상의 검정·흰 구슬)
 material {
     name : bead,
     shadingModel : lit,
@@ -15,5 +15,8 @@ fragment {
         material.roughness = materialParams.roughness;
         material.metallic = 0.0;
         material.reflectance = 0.5;
+        // 유약을 바른 도자기처럼 창 빛이 부드럽게 맺히는 얇은 광택층 (본체는 무광 그대로)
+        material.clearCoat = 0.3;
+        material.clearCoatRoughness = 0.38;
     }
 }

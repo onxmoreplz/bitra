@@ -69,7 +69,7 @@ internal fun JarSceneView(
 ) {
     val backdrop = ImageBitmap.imageResource(R.drawable.room_backdrop)
     AndroidView(
-        // 방 사진(창과 창턱). 장면은 투명하게 지워지므로 사진 위에 병·트레이·구슬만 얹힌다
+        // 방 사진(창과 창턱). 장면은 투명하게 지워지므로 사진 위에 병·구슬만 얹힌다
         modifier = modifier.drawBehind { drawBackdrop(backdrop) },
         factory = { context ->
             Filament.init()
