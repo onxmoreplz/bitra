@@ -15,7 +15,12 @@ package com.habittracker.bitra.core.physics
  *   쉬고 있는 접촉은 중력 때문에 매 서브스텝 약 0.02m/s로 맞닿으므로 그보다 충분히 커야 한다.
  * @property maxAwakeSteps 마지막으로 깨어난 뒤 이 스텝 수가 지나면 움직임과 상관없이 재운다.
  *   무더기가 아주 느리게 계속 밀리는 배치에서도 반드시 멈추게 하는 안전장치다.
+ * @property maxTiltDegrees 중력 방향이 수직에서 기울 수 있는 최대 각도. 기기를 뒤집어도 이 이상 기울지 않는다.
+ * @property tiltWakeDegrees 중력 방향이 이 각도 이상 바뀌어야 잠든 무더기를 깨운다 (손 떨림으로 계속 깨지 않게).
  */
+/** 이보다 크게 기울이면 입구 쪽 구슬이 뚜껑(보이지 않는 천장)에 닿기 시작한다. */
+const val MAX_SAFE_TILT = 45f
+
 data class PhysicsConfig(
     val gravity: Float = 9.81f,
     val timeStep: Float = 1f / FRAMES_PER_SECOND,
@@ -28,6 +33,8 @@ data class PhysicsConfig(
     val sleepDistance: Float = 0.0003f,
     val maxAwakeSteps: Int = 480,
     val impactSpeed: Float = 0.15f,
+    val maxTiltDegrees: Float = 30f,
+    val tiltWakeDegrees: Float = 1.5f,
 ) {
     init {
         require(timeStep > 0f) { "timeStep must be positive: $timeStep" }
@@ -35,6 +42,7 @@ data class PhysicsConfig(
         require(solverIterations > 0) { "solverIterations must be positive: $solverIterations" }
         require(sleepWindowSteps > 0) { "sleepWindowSteps must be positive: $sleepWindowSteps" }
         require(maxAwakeSteps >= sleepWindowSteps) { "maxAwakeSteps must be >= sleepWindowSteps" }
+        require(maxTiltDegrees in 0f..MAX_SAFE_TILT) { "maxTiltDegrees must be in 0..$MAX_SAFE_TILT: $maxTiltDegrees" }
     }
 
     internal val subStep: Float get() = timeStep / substeps
