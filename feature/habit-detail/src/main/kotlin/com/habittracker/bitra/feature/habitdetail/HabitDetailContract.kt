@@ -91,24 +91,24 @@ sealed interface HabitDetailIntent {
     data object ShowNextYear : HabitDetailIntent
 
     /** "습관 삭제"를 눌렀다. 바로 지우지 않고 확인을 묻는다. */
-    data object AskDeleteHabit : HabitDetailIntent
+    data object AskDeleteHabit : HabitDetailDialogIntent
 
-    data object ConfirmDeleteHabit : HabitDetailIntent
+    data object ConfirmDeleteHabit : HabitDetailDialogIntent
 
     /** 메뉴에서 "수정"을 눌렀다. */
-    data object StartEditHabit : HabitDetailIntent
+    data object StartEditHabit : HabitDetailDialogIntent
 
-    data class EditHabitTitle(val text: String) : HabitDetailIntent
+    data class EditHabitTitle(val text: String) : HabitDetailDialogIntent
 
-    data class ChooseEditJarSize(val size: JarSize) : HabitDetailIntent
+    data class ChooseEditJarSize(val size: JarSize) : HabitDetailDialogIntent
 
-    data class ChooseEditDailyLimit(val limit: Int?) : HabitDetailIntent
+    data class ChooseEditDailyLimit(val limit: Int?) : HabitDetailDialogIntent
 
-    data object SaveEditHabit : HabitDetailIntent
+    data object SaveEditHabit : HabitDetailDialogIntent
 
-    data object CancelEditHabit : HabitDetailIntent
+    data object CancelEditHabit : HabitDetailDialogIntent
 
-    data object CancelDeleteHabit : HabitDetailIntent
+    data object CancelDeleteHabit : HabitDetailDialogIntent
 
     /**
      * 장면의 무더기가 멈췄다 (사용자 행동이 아니라 장면이 알려주는 사실). 위치는 병의 구슬 순서와 같다.
@@ -116,6 +116,9 @@ sealed interface HabitDetailIntent {
      */
     data class PileSettled(val positions: List<BeadPosition>) : HabitDetailIntent
 }
+
+/** 삭제 확인·수정 창처럼 대화상자 상태만 바꾸는 Intent. Reducer에서 따로 처리한다. */
+sealed interface HabitDetailDialogIntent : HabitDetailIntent
 
 sealed interface HabitDetailSideEffect {
     /** 습관을 지웠다. 목록으로 돌아간다. */
