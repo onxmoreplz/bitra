@@ -28,6 +28,7 @@ internal class ContactSolver(
         for (i in 0 until state.count) {
             solveFloor(i)
             solveWall(i)
+            solveLid(i)
         }
     }
 
@@ -86,6 +87,18 @@ internal class ContactSolver(
         prevX[i] = x[i] - vx * slide
         prevY[i] = y[i] - bounceVy
         prevZ[i] = z[i] - vz * slide
+    }
+
+    /**
+     * 입구 높이에 보이지 않는 뚜껑을 둔다. 기울기 제한([PhysicsConfig.maxTiltDegrees])이 있어도
+     * 세게 흔들면 구슬이 튀어 오를 수 있어, 어떤 경우에도 병 밖으로 나가지 않게 하는 마지막 안전장치다.
+     */
+    private fun solveLid(i: Int) = with(state) {
+        val top = jar.height - beadRadius
+        if (y[i] <= top) return@with
+        val vy = y[i] - prevY[i]
+        y[i] = top
+        prevY[i] = y[i] - if (vy > 0f) -vy * config.restitution else vy
     }
 
     /** 병 안쪽 벽을 넘으면 축 방향으로 끌어들이고, 바깥으로 향하던 속도를 반사·감쇠한다. */
