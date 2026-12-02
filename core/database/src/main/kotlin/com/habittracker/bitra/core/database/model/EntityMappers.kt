@@ -4,6 +4,7 @@ import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.Habit
+import com.habittracker.bitra.core.model.JarSize
 import java.time.Instant
 import java.time.LocalDate
 
@@ -16,6 +17,7 @@ fun HabitEntity.asModel(): Habit = Habit(
     createdAt = Instant.ofEpochMilli(createdAt),
     updatedAt = Instant.ofEpochMilli(updatedAt),
     deletedAt = deletedAt?.let(Instant::ofEpochMilli),
+    jarSize = JarSize.fromBeads(jarCapacity),
 )
 
 fun Habit.asEntity(): HabitEntity = HabitEntity(
@@ -27,6 +29,7 @@ fun Habit.asEntity(): HabitEntity = HabitEntity(
     createdAt = createdAt.toEpochMilli(),
     updatedAt = updatedAt.toEpochMilli(),
     deletedAt = deletedAt?.toEpochMilli(),
+    jarCapacity = jarSize.beads,
 )
 
 fun BeadDropEntity.asModel(): BeadDrop = BeadDrop(

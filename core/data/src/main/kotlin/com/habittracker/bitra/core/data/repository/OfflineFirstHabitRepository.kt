@@ -55,6 +55,7 @@ internal class OfflineFirstHabitRepository @Inject constructor(
             beadStyle = draft.beadStyle,
             createdAt = now,
             updatedAt = now,
+            jarSize = draft.jarSize,
         )
         habitDao.upsert(habit.asEntity())
         CreateHabitResult.Created(habit)

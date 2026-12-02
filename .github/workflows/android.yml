@@ -50,6 +50,7 @@ jobs:
           name: reports-${{ github.sha }}
           path: |
             build/reports/detekt/
+            core/database/schemas/
             app/build/reports/lint-results-debug.html
             **/build/reports/tests/
           retention-days: 7

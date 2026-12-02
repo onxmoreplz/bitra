@@ -18,4 +18,5 @@ data class HabitEntity(
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
     @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+    @ColumnInfo(name = "jar_capacity", defaultValue = "100") val jarCapacity: Int = 100,
 )

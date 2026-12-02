@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,12 +43,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.JarSize
 import java.time.LocalDate
 
 @Composable
@@ -106,6 +110,10 @@ internal fun HabitCreateScreen(
                 selected = state.beadStyle,
                 onSelect = { onIntent(HabitCreateIntent.ChooseBeadStyle(it)) },
             )
+            JarSizeSelector(
+                selected = state.jarSize,
+                onSelect = { onIntent(HabitCreateIntent.ChooseJarSize(it)) },
+            )
             HabitFields(state = state, onIntent = onIntent)
             Spacer(modifier = Modifier.weight(1f))
             BitraButton(
@@ -163,6 +171,48 @@ private fun BeadStyleSelector(
                     selected = selected == style,
                     onSelect = { onSelect(style) },
                     modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun JarSizeSelector(
+    selected: JarSize,
+    onSelect: (JarSize) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.padding(bottom = 24.dp)) {
+        Text(
+            text = stringResource(R.string.habit_create_jar_size),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+            modifier = Modifier
+                .padding(top = 4.dp)
+                .selectableGroup(),
+        ) {
+            JarSize.entries.forEach { size ->
+                val isSelected = selected == size
+                Text(
+                    text = stringResource(
+                        if (size == JarSize.SMALL) R.string.habit_create_jar_small else R.string.habit_create_jar_large,
+                        size.beads,
+                    ),
+                    style = MaterialTheme.typography.bodyLarge,
+                    textDecoration = if (isSelected) TextDecoration.Underline else TextDecoration.None,
+                    color = if (isSelected) {
+                        MaterialTheme.colorScheme.onBackground
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 44.dp)
+                        .selectable(selected = isSelected, onClick = { onSelect(size) }, role = Role.RadioButton)
+                        .wrapContentHeight(Alignment.CenterVertically),
                 )
             }
         }

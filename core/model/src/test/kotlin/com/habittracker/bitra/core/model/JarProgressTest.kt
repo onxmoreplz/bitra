@@ -47,4 +47,20 @@ class JarProgressTest {
     fun negativeCountIsRejected() {
         JarProgress(-1)
     }
+
+    @Test
+    fun smallJarFillsAtThirtyBeads() {
+        val progress = JarProgress(30, JarSize.SMALL.beads)
+        assertEquals(1, progress.completedJars)
+        assertEquals(30, progress.beadsInCurrentJar)
+        assertTrue(progress.isJarJustFilled)
+        assertEquals(1, JarProgress(31, JarSize.SMALL.beads).beadsInCurrentJar)
+    }
+
+    @Test
+    fun unknownStoredCapacityFallsBackToTheLargeJar() {
+        assertEquals(JarSize.SMALL, JarSize.fromBeads(30))
+        assertEquals(JarSize.LARGE, JarSize.fromBeads(100))
+        assertEquals(JarSize.LARGE, JarSize.fromBeads(7))
+    }
 }
