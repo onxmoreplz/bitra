@@ -34,16 +34,22 @@ internal class ImpactFeedbackGate {
     }
 
     /** 이번 프레임의 가장 센 충돌을 내보내도 되면 true (그리고 횟수를 센다). */
-    fun allows(): Boolean {
-        if (stepsSinceDrop <= DROP_WINDOW_STEPS && dropCount < MAX_PER_DROP) {
-            dropCount++
-            return true
-        }
-        val inTiltWindow = stepsSinceTilt <= TILT_WINDOW_STEPS && tiltCount < MAX_PER_TILT
+    fun allows(): Boolean = allowsAfterDrop() || allowsAfterTilt()
+
+    private fun allowsAfterDrop(): Boolean {
+        val allowed = stepsSinceDrop <= DROP_WINDOW_STEPS && dropCount < MAX_PER_DROP
+        if (allowed) dropCount++
+        return allowed
+    }
+
+    private fun allowsAfterTilt(): Boolean {
+        val inWindow = stepsSinceTilt <= TILT_WINDOW_STEPS && tiltCount < MAX_PER_TILT
         val spaced = tiltCount == 0 || stepsSinceTilt - lastTiltStep >= TILT_GAP_STEPS
-        if (!inTiltWindow || !spaced) return false
-        tiltCount++
-        lastTiltStep = stepsSinceTilt
-        return true
+        val allowed = inWindow && spaced
+        if (allowed) {
+            tiltCount++
+            lastTiltStep = stepsSinceTilt
+        }
+        return allowed
     }
 }
