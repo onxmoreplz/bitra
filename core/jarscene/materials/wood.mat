@@ -16,6 +16,9 @@ fragment {
         material.baseColor.rgb = texture(materialParams_albedo, uv).rgb;
         material.roughness = texture(materialParams_roughness, uv).r;
         material.metallic = 0.0;
-        material.reflectance = 0.4;
+        material.reflectance = 0.5;
+        // 오일·바니시를 바른 원목처럼 은은한 광택층
+        material.clearCoat = 0.35;
+        material.clearCoatRoughness = 0.28;
     }
 }

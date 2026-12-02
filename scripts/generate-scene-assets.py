@@ -72,34 +72,45 @@ def window_view(hdr_path):
 
 
 def wood():
+    """꿀색 원목(아카시아·오크 계열) 결. 가로로 흐르는 물결 결 + 잔 섬유 + 도관 자국 + 색 얼룩."""
     rng = np.random.default_rng(11)
     W, H = 1024, 512
 
-    def noise(sx, sy):  # 가로로 길게 늘린 값 노이즈
+    def noise(sx, sy):  # 값 노이즈 (sx, sy 칸을 W×H 로 부드럽게 키운다)
         return cv2.resize(rng.random((sy, sx)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
 
-    y, _ = np.mgrid[0:H, 0:W].astype(np.float32)
-    drift = noise(3, 4) * 55 + noise(6, 8) * 12
-    phase = (y + drift) / 17.0 + noise(2, 24) * 2.2
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    # 나이테: 결이 가로로 흐르되 천천히 굽이쳐 산(山) 모양 무늬가 생긴다
+    warp = noise(3, 3) * 38 + noise(8, 5) * 9
+    phase = (yy + warp) / 15.0 + noise(2, 30) * 3.0  # 간격을 불규칙하게
     f = phase - np.floor(phase)
-    late = np.exp(-((f - 0.5) ** 2) / 0.012)  # 가는 늦재(어두운 선)
-    early = np.exp(-((f - 0.5) ** 2) / 0.08) * 0.35
-    streak = noise(16, 256) * 0.6 + noise(48, 512) * 0.4
-    pore_mask = cv2.resize(rng.random((H, W // 10)).astype(np.float32), (W, H), interpolation=cv2.INTER_NEAREST) > 0.9
-    pore = pore_mask * (late + early > 0.25)
-    tone = np.clip(0.55 * late + 0.2 * early + 0.35 * (streak - 0.5) + 0.15 * pore, 0, 1)
-    light, dark = np.array([0.82, 0.68, 0.50]), np.array([0.55, 0.40, 0.26])
+    ring = (np.exp(-((f - 0.55) ** 2) / 0.015) * 0.45 + np.exp(-((f - 0.55) ** 2) / 0.12) * 0.25) * (0.4 + 1.2 * noise(2, 9))
+    # 잔 섬유: 가로로 아주 길게 늘인 노이즈
+    fibre = cv2.resize(rng.random((H, 12)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
+    fibre = 0.6 * fibre + 0.4 * cv2.resize(rng.random((H // 2, 40)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
+    # 도관 자국: 짧은 가로 점선
+    pore = (cv2.resize(rng.random((H, W // 14)).astype(np.float32), (W, H), interpolation=cv2.INTER_NEAREST) > 0.93)
+    pore = pore & (ring > 0.25)
+    pore = cv2.GaussianBlur(pore.astype(np.float32), (0, 0), 0.8)
+    blotch = noise(5, 3)  # 판 전체의 색 얼룩
+    streak = noise(3, 40)  # 곳곳의 어두운 결 줄
+    tone = np.clip(0.45 * ring + 0.55 * (fibre - 0.5) + 0.30 * pore + 0.45 * (blotch - 0.5) + 0.35 * (streak - 0.5), 0, 1)
+    light, dark = np.array([0.88, 0.70, 0.46]), np.array([0.60, 0.40, 0.22])
     albedo = light * (1 - tone[..., None]) + dark * tone[..., None]
-    albedo *= (0.94 + 0.06 * noise(4, 3))[..., None]
+    # 장면 안에서 베이지로 바래 보이지 않게 채도를 조금 높인다
+    albedo = np.clip(albedo * np.array([1.0, 0.97, 0.93]), 0, 1)
+    rough = np.clip(0.36 + 0.22 * tone + 0.25 * pore + 0.06 * (fibre - 0.5), 0.2, 0.9)
     out = os.path.join(MAIN, "assets/textures")
     os.makedirs(out, exist_ok=True)
     cv2.imwrite(os.path.join(out, "wood_albedo.jpg"), (albedo[..., ::-1] * 255).clip(0, 255).astype(np.uint8),
-                [cv2.IMWRITE_JPEG_QUALITY, 85])
-    cv2.imwrite(os.path.join(out, "wood_roughness.jpg"), (np.clip(0.5 + 0.25 * tone, 0, 1) * 255).astype(np.uint8),
-                [cv2.IMWRITE_JPEG_QUALITY, 80])
+                [cv2.IMWRITE_JPEG_QUALITY, 88])
+    cv2.imwrite(os.path.join(out, "wood_roughness.jpg"), (rough * 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 85])
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--wood-only"]:  # 트레이 나뭇결만 다시 만든다 (원본 HDR 불필요)
+        wood()
+        sys.exit(0)
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     ibl(sys.argv[1])
