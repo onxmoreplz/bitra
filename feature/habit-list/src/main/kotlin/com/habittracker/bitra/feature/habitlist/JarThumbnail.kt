@@ -55,14 +55,16 @@ internal fun JarThumbnail(
 
 // 윤곽: 입구 왼쪽에서 시작해 바닥을 돌아 입구 오른쪽까지 (x, y 쌍)
 private val OutlineStart = Offset(17f, 8f)
+private class Curve(val c1: Offset, val c2: Offset, val end: Offset)
+
 private val OutlineCurves = listOf(
-    floatArrayOf(13f, 20f, 12f, 34f, 13f, 50f),
-    floatArrayOf(14f, 64f, 17f, 71f, 22f, 71f),
+    Curve(Offset(13f, 20f), Offset(12f, 34f), Offset(13f, 50f)),
+    Curve(Offset(14f, 64f), Offset(17f, 71f), Offset(22f, 71f)),
 )
 private val OutlineBottomRight = Offset(38f, 71f)
 private val OutlineCurvesUp = listOf(
-    floatArrayOf(43f, 71f, 46f, 64f, 47f, 50f),
-    floatArrayOf(48f, 34f, 47f, 20f, 43f, 8f),
+    Curve(Offset(43f, 71f), Offset(46f, 64f), Offset(47f, 50f)),
+    Curve(Offset(48f, 34f), Offset(47f, 20f), Offset(43f, 8f)),
 )
 private val ShadowTopLeft = Offset(11f, 69.4f)
 private val ShadowSize = Size(38f, 5.2f)
@@ -76,11 +78,14 @@ private const val BEAD_SIDE_MARGIN = 10f
 private const val BEAD_FACE_RATIO = 0.78f // 구슬 윗면(밝은 부분) 크기
 private const val BEAD_FACE_SHIFT = -0.25f
 
+private fun Path.curveTo(curve: Curve) =
+    cubicTo(curve.c1.x, curve.c1.y, curve.c2.x, curve.c2.y, curve.end.x, curve.end.y)
+
 private fun jarOutline() = Path().apply {
     moveTo(OutlineStart.x, OutlineStart.y)
-    OutlineCurves.forEach { c -> cubicTo(c[0], c[1], c[2], c[3], c[4], c[5]) }
+    OutlineCurves.forEach { curveTo(it) }
     lineTo(OutlineBottomRight.x, OutlineBottomRight.y)
-    OutlineCurvesUp.forEach { c -> cubicTo(c[0], c[1], c[2], c[3], c[4], c[5]) }
+    OutlineCurvesUp.forEach { curveTo(it) }
     close()
 }
 

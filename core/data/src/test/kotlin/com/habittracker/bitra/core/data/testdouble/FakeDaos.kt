@@ -46,6 +46,14 @@ class FakeBeadDropDao : BeadDropDao {
             .map { (habitId, count) -> HabitBeadCount(habitId, count) }
     }
 
+    override fun observeActiveCountsSince(since: Long): Flow<List<HabitBeadCount>> = rows.map { all ->
+        all.values
+            .filter { it.deletedAt == null && it.droppedAt >= since }
+            .groupingBy { it.habitId }
+            .eachCount()
+            .map { (habitId, count) -> HabitBeadCount(habitId, count) }
+    }
+
     override suspend fun getByIds(ids: List<String>): List<BeadDropEntity> = ids.mapNotNull { rows.value[it] }
 
     override suspend fun latestActive(habitId: String): BeadDropEntity? = rows.value.values
