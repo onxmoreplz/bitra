@@ -33,15 +33,7 @@ private const val SPAWN_SPREAD = 0.4f
 private const val DROP_SPEED = -0.2f
 private const val RANDOM_SEED = 7
 
-// 햅틱은 새 구슬이 떨어진 직후에만 낸다. 위치 보정 방식이라 쌓인 무더기도 정지할 때까지 충돌 이벤트를
-// 계속 만들고(50알 기준 구슬 한 알에 약 6만 건, 세기도 낙하 충격과 겹친다), 세기만으로는 걸러지지 않는다.
-private const val DROP_HAPTIC_WINDOW_STEPS = 30 // 0.5초
-private const val MAX_HAPTICS_PER_DROP = 2 // 첫 충돌 + 한 번 튀김
 
-// 기울여서 무더기가 깨어나면 1초 동안 최대 4번, 최소 0.1초 간격으로만 소리·진동을 낸다 (굴러가는 느낌만 주고 폭주하지 않게)
-private const val TILT_FEEDBACK_WINDOW_STEPS = 60
-private const val MAX_FEEDBACK_PER_TILT = 4
-private const val TILT_FEEDBACK_GAP_STEPS = 6
 
 /**
  * [BeadWorld] 를 Compose 프레임 루프에 연결하는 상태 홀더.
@@ -111,10 +103,9 @@ internal class JarSimulation(
     fun tilt(down: Vec3) {
         if (!acceptsTilt) return
         val wasAsleep = world.isSettled()
-        world.tilt(down)
+        world.gravity.tilt(down)
         if (wasAsleep && !world.isSettled()) {
-            stepsSinceTilt = 0
-            tiltFeedback = 0
+            feedback.onTiltWake()
             wakeSignal.trySend(Unit)
         }
     }
@@ -178,11 +169,7 @@ internal class JarSimulation(
         frame++
     }
 
-    private var stepsSinceDrop = DROP_HAPTIC_WINDOW_STEPS + 1
-    private var dropHaptics = 0
-    private var stepsSinceTilt = TILT_FEEDBACK_WINDOW_STEPS + 1
-    private var tiltFeedback = 0
-    private var lastTiltFeedbackStep = 0
+    private val feedback = ImpactFeedbackGate()
 
     private suspend fun runUntilAsleep(onImpact: (ImpactEvent) -> Unit) {
         var lastFrameNanos = -1L
@@ -200,14 +187,13 @@ internal class JarSimulation(
                 while (accumulatedSeconds >= config.timeStep) {
                     dropQueuedBead()
                     world.step()
-                    if (stepsSinceDrop <= DROP_HAPTIC_WINDOW_STEPS) stepsSinceDrop++
-                    if (stepsSinceTilt <= TILT_FEEDBACK_WINDOW_STEPS) stepsSinceTilt++
+                    feedback.onStep()
                     accumulatedSeconds -= config.timeStep
                 }
                 statsNanos += System.nanoTime() - started
                 statsFrames++
                 val strongest = world.drainImpacts().maxByOrNull { it.speed }
-                if (strongest != null) forwardImpact(strongest, onImpact)
+                if (strongest != null && feedback.allows()) onImpact(strongest)
                 if (statsFrames == STATS_EVERY_FRAMES) {
                     averageStepMillis = statsNanos / NANOS_PER_MILLI / statsFrames
                     statsNanos = 0L
@@ -219,22 +205,6 @@ internal class JarSimulation(
         }
     }
 
-    /** 떨어진 직후(최대 2번) 또는 기울인 직후(최대 4번, 0.1초 간격)의 충돌만 햅틱·소리로 넘긴다. */
-    private fun forwardImpact(impact: ImpactEvent, onImpact: (ImpactEvent) -> Unit) {
-        if (stepsSinceDrop <= DROP_HAPTIC_WINDOW_STEPS && dropHaptics < MAX_HAPTICS_PER_DROP) {
-            dropHaptics++
-            onImpact(impact)
-            return
-        }
-        val inTiltWindow = stepsSinceTilt <= TILT_FEEDBACK_WINDOW_STEPS && tiltFeedback < MAX_FEEDBACK_PER_TILT
-        val spaced = tiltFeedback == 0 || stepsSinceTilt - lastTiltFeedbackStep >= TILT_FEEDBACK_GAP_STEPS
-        if (inTiltWindow && spaced) {
-            tiltFeedback++
-            lastTiltFeedbackStep = stepsSinceTilt
-            onImpact(impact)
-        }
-    }
-
     private fun dropQueuedBead() {
         if (pendingDrops == 0) return
         if (stepsUntilNextDrop > 0) {
@@ -242,8 +212,7 @@ internal class JarSimulation(
             return
         }
         world.addBead(spawnPoint(world), Vec3(0f, DROP_SPEED, 0f))
-        stepsSinceDrop = 0
-        dropHaptics = 0
+        feedback.onDrop()
         stepsUntilNextDrop = STEPS_BETWEEN_QUEUED_DROPS
     }
 

@@ -1,8 +1,5 @@
 package com.habittracker.bitra.core.physics
 
-import kotlin.math.acos
-import kotlin.math.cos
-import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
@@ -60,25 +57,11 @@ class BeadWorld(
         sleep.wake()
     }
 
-    // 중력 방향 (단위 벡터). 기본은 바로 아래. 기기를 기울이면 [tilt]로 바뀐다
-    private var gravityX = 0f
-    private var gravityY = -1f
-    private var gravityZ = 0f
-
     /**
-     * 기기 기울기를 중력 방향으로 받는다. [direction]은 장면 좌표계에서 본 "아래" 방향이며 길이는 상관없다.
-     * 수직에서 [PhysicsConfig.maxTiltDegrees] 이상은 기울지 않는다: 기기를 뒤집어도 구슬은 바닥 쪽으로 쏠릴 뿐
-     * 입구로 쏟아지지 않는다. 방향이 [PhysicsConfig.tiltWakeDegrees] 이상 바뀌었을 때만 잠든 무더기를 깨운다.
+     * 기기 기울기에 따른 중력 방향. `world.gravity.tilt(direction)` 으로 바꾼다 (PHY-05).
+     * 방향이 충분히 바뀌면 잠든 무더기를 깨운다.
      */
-    fun tilt(direction: Vec3) {
-        val (gx, gy, gz) = clampTilt(direction, config.maxTiltDegrees)
-        val cosChange = gx * gravityX + gy * gravityY + gz * gravityZ
-        if (cosChange > cos(Math.toRadians(config.tiltWakeDegrees.toDouble())).toFloat()) return
-        gravityX = gx
-        gravityY = gy
-        gravityZ = gz
-        sleep.wake()
-    }
+    val gravity = GravityDirection(config) { sleep.wake() }
 
     /** [PhysicsConfig.timeStep] 만큼 시뮬레이션을 진행한다. 잠든 상태면 아무것도 하지 않는다. */
     fun step() {
@@ -132,9 +115,9 @@ class BeadWorld(
         val keep = 1f - config.damping
         val h = config.subStep
         val gravityStep = config.gravity * h * h
-        val gx = gravityX * gravityStep
-        val gy = gravityY * gravityStep
-        val gz = gravityZ * gravityStep
+        val gx = gravity.x * gravityStep
+        val gy = gravity.y * gravityStep
+        val gz = gravity.z * gravityStep
         for (i in 0 until count) {
             val vx = (x[i] - prevX[i]) * keep
             val vy = (y[i] - prevY[i]) * keep
@@ -166,20 +149,3 @@ class BeadWorld(
         )
     }
 }
-
-/**
- * 중력 방향을 정규화하고 수직(아래)에서 [maxDegrees] 이내로 자른다.
- * 거꾸로 뒤집혔거나 수평 성분이 없으면 기울어진 쪽 방향만 남기고 각도는 최대값으로 둔다.
- */
-internal fun clampTilt(direction: Vec3, maxDegrees: Float): Triple<Float, Float, Float> {
-    val horizontal = sqrt(direction.x * direction.x + direction.z * direction.z)
-    val length = sqrt(horizontal * horizontal + direction.y * direction.y)
-    if (length < TILT_EPSILON || horizontal < TILT_EPSILON) return Triple(0f, -1f, 0f)
-    val down = -direction.y / length
-    val maxRadians = Math.toRadians(maxDegrees.toDouble())
-    val angle = acos(down.coerceIn(-1f, 1f).toDouble()).coerceAtMost(maxRadians)
-    val side = sin(angle).toFloat() / horizontal
-    return Triple(direction.x * side, -cos(angle).toFloat(), direction.z * side)
-}
-
-private const val TILT_EPSILON = 1e-6f
