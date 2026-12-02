@@ -1,7 +1,6 @@
 package com.habittracker.bitra.core.designsystem.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -40,10 +39,13 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 private const val PRESSED_ALPHA = 0.72f
 private const val DISABLED_ALPHA = 0.32f
 private const val PLACEHOLDER_ALPHA = 0.6f
-private const val ROUND_BUTTON_FILL_ALPHA = 0.8f
+private val WoodFill = Color(0xFF8A6A47)
+private val OnWood = Color(0xFFFBF6EC)
+private val PRIMARY_CORNER = 14.dp
+private val SYMBOL_SIZE = 26.sp
 private val FIELD_TEXT_SIZE = 18.sp
 
-/** 화면의 주 행동 하나 (한 알 담기, 유리병 만들기). 차콜 알약 모양, 그림자 없음. */
+/** 화면의 주 행동 하나 (한 알 담기, 유리병 만들기). 원목색으로 채운 둥근 사각형, 그림자 없음. */
 @Composable
 fun BitraButton(
     text: String,
@@ -58,7 +60,7 @@ fun BitraButton(
         modifier = modifier
             .height(56.dp)
             .alpha(if (!enabled) DISABLED_ALPHA else if (pressed) PRESSED_ALPHA else 1f)
-            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(28.dp))
+            .background(WoodFill, RoundedCornerShape(PRIMARY_CORNER))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -67,7 +69,7 @@ fun BitraButton(
                 onClick = onClick,
             ),
     ) {
-        Text(text = text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
+        Text(text = text, style = MaterialTheme.typography.labelLarge, color = OnWood)
     }
 }
 
@@ -96,7 +98,7 @@ fun BitraTextLink(
     }
 }
 
-/** 동그란 테두리 버튼 (뒤로, +). 안에는 글자 하나나 기호 하나만 둔다. */
+/** 배경 없는 기호 버튼 (뒤로, +). 눈에 보이는 건 기호뿐이고 누를 자리는 44dp 로 둔다. */
 @Composable
 fun BitraRoundButton(
     symbol: String,
@@ -112,8 +114,6 @@ fun BitraRoundButton(
         modifier = modifier
             .size(44.dp)
             .alpha(if (!enabled) DISABLED_ALPHA else if (pressed) PRESSED_ALPHA else 1f)
-            .background(MaterialTheme.colorScheme.background.copy(alpha = ROUND_BUTTON_FILL_ALPHA), CircleShape)
-            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -123,7 +123,7 @@ fun BitraRoundButton(
             )
             .semantics { this.contentDescription = contentDescription },
     ) {
-        Text(text = symbol, fontSize = 20.sp, color = MaterialTheme.colorScheme.onBackground)
+        Text(text = symbol, fontSize = SYMBOL_SIZE, color = MaterialTheme.colorScheme.onBackground)
     }
 }
 
