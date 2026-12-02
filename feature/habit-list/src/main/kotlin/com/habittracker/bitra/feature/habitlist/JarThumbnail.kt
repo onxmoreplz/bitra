@@ -21,9 +21,6 @@ private const val VIEW_W = 60f
 private const val VIEW_H = 78f
 private const val INSIDE_TOP = 12f
 private const val INSIDE_BOTTOM = 71f
-private const val BEAD_RADIUS = 1.45f
-private const val ROW_STEP = 2.6f // 구슬 줄 간격 (지름보다 조금 작게 겹쳐 쌓인 느낌)
-private const val COLUMN_STEP = 3f
 
 private val GlassFill = Color(0x99FFFFFF)
 private val GlassLine = Color(0xFFBDB3A6)
@@ -36,7 +33,7 @@ private val BlackBeadShade = Color(0xFF2B2623)
 
 /**
  * 목록 화면의 작은 유리병. 3D 장면 대신 2D로 그려 목록이 가볍다.
- * 구슬 수는 지금 병의 진행도(0~100)를 높이로 보여주는 것이지, 구슬을 한 알씩 세어 그린 것이 아니다.
+ * 병 안의 높이로 지금 병의 진행도(0~100)를 보여준다. 구슬을 한 알씩 그리지 않는다.
  */
 @Composable
 internal fun JarThumbnail(
@@ -74,9 +71,9 @@ private val RimTopLeft = Offset(17f, 6.2f)
 private val RimSize = Size(26f, 3.6f)
 private const val OUTLINE_WIDTH = 0.9f
 private const val RIM_WIDTH = 0.8f
-private const val BEAD_SIDE_MARGIN = 10f
-private const val BEAD_FACE_RATIO = 0.78f // 구슬 윗면(밝은 부분) 크기
-private const val BEAD_FACE_SHIFT = -0.25f
+private const val BAND_HEIGHT = 9f
+private const val SURFACE_LEFT = 13f
+private const val SURFACE_HEIGHT = 3.4f
 
 private fun Path.curveTo(curve: Curve) =
     cubicTo(curve.c1.x, curve.c1.y, curve.c2.x, curve.c2.y, curve.end.x, curve.end.y)
@@ -99,29 +96,38 @@ private fun DrawScope.drawJar(fraction: Float, beadStyle: BeadStyle) {
     drawOval(GlassLine, topLeft = RimTopLeft, size = RimSize, style = Stroke(width = RIM_WIDTH))
 }
 
-/** 구슬을 바닥부터 [top] 높이까지 엇갈린 줄로 채운다. */
+/**
+ * 구슬을 한 알씩 그리지 않고, 바닥부터 [top] 높이까지 구슬 색의 덩어리로 채운다.
+ * 작은 크기에서 구슬 격자는 오히려 어색해 보여서, 윗면의 얇은 타원 하나로 "쌓인 면"만 암시한다.
+ * 두 가지 색은 [BAND_HEIGHT] 두께의 띠로 번갈아 칠한다.
+ */
 private fun DrawScope.drawBeads(top: Float, beadStyle: BeadStyle) {
-    val face = Offset(BEAD_FACE_SHIFT, BEAD_FACE_SHIFT)
-    var row = 0
-    var y = INSIDE_BOTTOM - BEAD_RADIUS
+    var band = 0
+    var y = INSIDE_BOTTOM
     while (y > top) {
-        var x = BEAD_SIDE_MARGIN + if (row % 2 == 0) 0f else COLUMN_STEP / 2f
-        var column = 0
-        while (x < VIEW_W - BEAD_SIDE_MARGIN) {
-            val white = when (beadStyle) {
-                BeadStyle.WHITE -> true
-                BeadStyle.BLACK -> false
-                BeadStyle.ALTERNATING -> (row + column) % 2 == 0
-            }
-            val center = Offset(x, y)
-            drawCircle(if (white) WhiteBeadShade else BlackBeadShade, BEAD_RADIUS, center)
-            drawCircle(if (white) WhiteBead else BlackBead, BEAD_RADIUS * BEAD_FACE_RATIO, center + face)
-            x += COLUMN_STEP
-            column++
-        }
-        y -= ROW_STEP
-        row++
+        val bandTop = maxOf(top, y - BAND_HEIGHT)
+        val white = isWhiteBand(beadStyle, band)
+        drawRect(
+            color = if (white) WhiteBeadShade else BlackBeadShade,
+            topLeft = Offset(0f, bandTop),
+            size = Size(VIEW_W, y - bandTop),
+        )
+        y = bandTop
+        band++
     }
+    if (band == 0) return // 빈 병
+    val topIsWhite = isWhiteBand(beadStyle, band - 1)
+    drawOval(
+        color = if (topIsWhite) WhiteBead else BlackBead,
+        topLeft = Offset(SURFACE_LEFT, top - SURFACE_HEIGHT / 2f),
+        size = Size(VIEW_W - 2 * SURFACE_LEFT, SURFACE_HEIGHT),
+    )
+}
+
+private fun isWhiteBand(beadStyle: BeadStyle, band: Int) = when (beadStyle) {
+    BeadStyle.WHITE -> true
+    BeadStyle.BLACK -> false
+    BeadStyle.ALTERNATING -> band % 2 == 0
 }
 
 @Preview(widthDp = 112)
