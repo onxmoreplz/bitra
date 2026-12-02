@@ -8,7 +8,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.imageResource
@@ -68,15 +67,10 @@ internal fun JarSceneView(
     beadStyle: BeadStyle,
     modifier: Modifier = Modifier,
 ) {
-    val windowView = ImageBitmap.imageResource(R.drawable.window_view)
+    val backdrop = ImageBitmap.imageResource(R.drawable.room_backdrop)
     AndroidView(
-        // 창 너머 풍경. 장면은 투명하게 지워지므로 벽의 창 구멍 자리에만 보인다
-        modifier = modifier
-            .drawBehind { drawWindowView(windowView) }
-            .drawWithContent {
-                drawContent()
-                drawWarmGrade()
-            },
+        // 방 사진(창과 창턱). 장면은 투명하게 지워지므로 사진 위에 병·트레이·구슬만 얹힌다
+        modifier = modifier.drawBehind { drawBackdrop(backdrop) },
         factory = { context ->
             Filament.init()
             val textureView = TextureView(context)

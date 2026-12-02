@@ -73,7 +73,7 @@ private const val CAMERA_DISTANCE = 0.64
 private val TARGET = doubleArrayOf(0.024, 0.115, 0.0)
 
 /**
- * 구슬 병 장면: 조명, 유리병, 방(책상·창이 난 벽, [RoomRig]), 트레이, 구슬 [BeadWorld.capacity]개. 구슬 색은 [beadStyle]을 따른다.
+ * 구슬 병 장면: 조명, 유리병, 트레이 (방은 [drawBackdrop] 의 사진이다), 구슬 [BeadWorld.capacity]개. 구슬 색은 [beadStyle]을 따른다.
  *
  * - 구슬 엔티티는 처음에 용량만큼 만들어 두고, 담긴 수만큼만 장면에 넣고 뺀다 (프레임 중 생성/파괴 없음).
  * - 매 프레임 물리 위치를 TransformManager에 반영한다. 행렬 배열 하나를 재사용한다.
@@ -141,7 +141,6 @@ internal class JarSceneRenderer(
         .build(engine)
     private val jarEntity = entities.create()
     private val lipEntity = entities.create()
-    private val room = RoomRig(stage, groundMaterial)
     private val tray = TrayRig(stage, groundMaterial, trayWood, ringScale(simulation.world.capacity))
     private val contactShadow = ContactShadow(stage, shadowMaterial, sceneShadows())
     private val beadEntities = IntArray(simulation.world.capacity) { entities.create() }
@@ -246,7 +245,6 @@ internal class JarSceneRenderer(
         stage.needsRender = { false }
         contactShadow.destroy()
         tray.destroy()
-        room.destroy()
         (beadEntities + jarEntity + lipEntity + sun).forEach { entity ->
             stage.scene.removeEntity(entity)
             engine.destroyEntity(entity)
