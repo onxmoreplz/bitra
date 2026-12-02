@@ -53,7 +53,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val HEADER_DATE = DateTimeFormatter.ofPattern("M월 d일 EEEE", Locale.KOREAN)
+private val HEADER_DATE = DateTimeFormatter.ofPattern("M월 d일", Locale.KOREAN)
+private val HEADER_WEEKDAY = DateTimeFormatter.ofPattern("EEEE", Locale.KOREAN)
 private val DoneToday = Color(0xFF46563A)
 private val ShelfTop = Color(0xFFDCC6A3)
 private val ShelfEdge = Color(0xFFC7AC84)
@@ -138,19 +139,17 @@ private fun ListHeader(
 ) {
     Column(modifier = modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 28.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Column(modifier = Modifier.weight(1f)) {
+            // 제목 자리에 "오늘"을 둔다: 화면이 이미 병을 보여주니 "유리병"이라고 다시 쓰지 않는다
+            Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.weight(1f)) {
                 state.today?.let {
+                    Text(text = it.format(HEADER_DATE), style = MaterialTheme.typography.headlineMedium)
                     Text(
-                        text = it.format(HEADER_DATE),
-                        style = MaterialTheme.typography.labelMedium,
+                        text = it.format(HEADER_WEEKDAY),
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),
                     )
                 }
-                Text(
-                    text = stringResource(R.string.habit_list_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
             }
             if (state.habits.isNotEmpty()) {
                 BitraRoundButton(
