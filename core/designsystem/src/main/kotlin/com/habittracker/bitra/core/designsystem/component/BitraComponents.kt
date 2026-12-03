@@ -53,6 +53,7 @@ internal val WoodLine = Color(0xFFDCBFA3)
 private val PRIMARY_CORNER = 14.dp
 private val SYMBOL_SIZE = 26.sp
 private val FIELD_TEXT_SIZE = 18.sp
+private val BUTTON_PADDING = 24.dp
 
 /** 화면의 주 행동 하나 (한 알 담기, 유리병 만들기). 원목색으로 채운 둥근 사각형, 그림자 없음. */
 @Composable
@@ -76,7 +77,9 @@ fun BitraButton(
                 enabled = enabled,
                 role = Role.Button,
                 onClick = onClick,
-            ),
+            )
+            // 폭을 정하지 않고 쓰여도 글자가 가장자리에 붙지 않게 안쪽 여백을 둔다
+            .padding(horizontal = BUTTON_PADDING),
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge, color = OnWood)
     }
