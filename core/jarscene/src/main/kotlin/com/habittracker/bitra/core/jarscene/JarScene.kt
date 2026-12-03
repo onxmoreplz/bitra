@@ -7,10 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.filament.Filament
 import com.habittracker.bitra.core.model.BeadPosition
@@ -67,10 +64,9 @@ internal fun JarSceneView(
     beadStyle: BeadStyle,
     modifier: Modifier = Modifier,
 ) {
-    val backdrop = ImageBitmap.imageResource(R.drawable.room_backdrop)
     AndroidView(
-        // 방 사진(창과 창턱). 장면은 투명하게 지워지므로 사진 위에 병·구슬만 얹힌다
-        modifier = modifier.drawBehind { drawBackdrop(backdrop) },
+        // 장면은 투명하게 지워지므로 화면 바탕색 위에 병·구슬만 얹힌다 (배경 사진은 2026-12-03 제거)
+        modifier = modifier,
         factory = { context ->
             Filament.init()
             val textureView = TextureView(context)

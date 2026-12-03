@@ -72,7 +72,7 @@ private const val CAMERA_DISTANCE = 0.64
 private val TARGET = doubleArrayOf(0.0, 0.115, 0.0)
 
 /**
- * 구슬 병 장면: 조명, 유리병 (방은 [drawBackdrop] 의 사진이다), 구슬 [BeadWorld.capacity]개. 구슬 색은 [beadStyle]을 따른다.
+ * 구슬 병 장면: 조명, 유리병 (배경은 화면 바탕색이 비친다), 구슬 [BeadWorld.capacity]개. 구슬 색은 [beadStyle]을 따른다.
  *
  * - 구슬 엔티티는 처음에 용량만큼 만들어 두고, 담긴 수만큼만 장면에 넣고 뺀다 (프레임 중 생성/파괴 없음).
  * - 매 프레임 물리 위치를 TransformManager에 반영한다. 행렬 배열 하나를 재사용한다.
