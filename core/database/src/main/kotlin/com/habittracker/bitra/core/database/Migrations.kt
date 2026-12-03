@@ -21,4 +21,4 @@ internal val MIGRATION_2_3 = object : Migration(2, 3) {
  * 모든 마이그레이션. 새 버전을 올리면 여기에 더한다.
  * `MigrationTest` 가 1번부터 현재 버전까지 빠짐없이 이어지는지, 옛 기록이 살아남는지 검사한다.
  */
-internal val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+internal val ALL_MIGRATIONS = listOf(MIGRATION_1_2, MIGRATION_2_3)

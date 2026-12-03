@@ -23,7 +23,7 @@ internal object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): HabitTrackerDatabase =
         Room.databaseBuilder(context, HabitTrackerDatabase::class.java, DATABASE_NAME)
-            .addMigrations(*ALL_MIGRATIONS)
+            .apply { ALL_MIGRATIONS.forEach { addMigrations(it) } }
             .build()
 
     @Provides

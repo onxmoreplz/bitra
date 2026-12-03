@@ -40,7 +40,7 @@ class MigrationTest {
             context.deleteDatabase(DB_NAME)
             createDatabaseAt(version)
             val database = Room.databaseBuilder(context, HabitTrackerDatabase::class.java, DB_NAME)
-                .addMigrations(*ALL_MIGRATIONS)
+                .addMigrations(*ALL_MIGRATIONS.toTypedArray())
                 .allowMainThreadQueries()
                 .build()
             try {
