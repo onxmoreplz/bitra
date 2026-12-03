@@ -8,17 +8,23 @@ class BeadStyleTest {
     @Test
     fun alternatingStartsWithBlackThenWhite() {
         val colors = (0 until 4).map { BeadStyle.ALTERNATING.colorAt(it) }
-        assertEquals(listOf(BeadColor.BLACK, BeadColor.WHITE, BeadColor.BLACK, BeadColor.WHITE), colors)
+        assertEquals(listOf(BeadColor.WOOD, BeadColor.WHITE, BeadColor.WOOD, BeadColor.WHITE), colors)
     }
 
     @Test
     fun singleColorStylesNeverChange() {
         assertEquals(setOf(BeadColor.WHITE), (0 until 10).map { BeadStyle.WHITE.colorAt(it) }.toSet())
-        assertEquals(setOf(BeadColor.BLACK), (0 until 10).map { BeadStyle.BLACK.colorAt(it) }.toSet())
+        assertEquals(setOf(BeadColor.WOOD), (0 until 10).map { BeadStyle.WOOD.colorAt(it) }.toSet())
     }
 
     @Test(expected = IllegalArgumentException::class)
     fun negativeIndexIsRejected() {
         BeadStyle.WHITE.colorAt(-1)
+    }
+
+    @Test
+    fun legacyBlackIsReadAsWood() {
+        assertEquals(BeadStyle.WOOD, BeadStyle.fromStored("BLACK"))
+        assertEquals(BeadStyle.WHITE, BeadStyle.fromStored("WHITE"))
     }
 }

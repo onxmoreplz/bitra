@@ -76,7 +76,7 @@ private val TARGET = doubleArrayOf(0.0, 0.115, 0.0)
  *
  * - 구슬 엔티티는 처음에 용량만큼 만들어 두고, 담긴 수만큼만 장면에 넣고 뺀다 (프레임 중 생성/파괴 없음).
  * - 매 프레임 물리 위치를 TransformManager에 반영한다. 행렬 배열 하나를 재사용한다.
- * - 구슬 메시와 재질 인스턴스(검정/흰색 2개)는 모든 구슬이 공유한다.
+ * - 구슬 메시와 재질 인스턴스(원목색/흰색 변형)는 모든 구슬이 공유한다.
  */
 internal class JarSceneRenderer(
     private val stage: FilamentStage,
@@ -92,7 +92,7 @@ internal class JarSceneRenderer(
     private val lipMaterial = loadMaterial(engine, assets, "materials/lip.filamat")
     private val shadowMaterial = loadMaterial(engine, assets, "materials/shadow.filamat")
     // 손으로 빚은 구슬처럼 보이도록 밝기·거칠기가 조금씩 다른 변형을 색마다 둔다 (구슬마다 하나를 고른다)
-    private val blackBeads = beadVariants(0.05f, 0.05f, 0.055f)
+    private val woodBeads = beadVariants(0.59f, 0.46f, 0.32f)
     private val whiteBeads = beadVariants(0.90f, 0.89f, 0.86f)
     private val glass = glassMaterial.createInstance().apply {
         setParameter("tint", Colors.RgbaType.SRGB, 0.88f, 0.95f, 0.95f, GLASS_ALPHA)
@@ -144,7 +144,7 @@ internal class JarSceneRenderer(
         engine.transformManager.setTransform(engine.transformManager.getInstance(lipEntity), matrix)
         beadEntities.forEachIndexed { i, entity ->
             val variants = when (beadStyle.colorAt(i)) {
-                BeadColor.BLACK -> blackBeads
+                BeadColor.WOOD -> woodBeads
                 BeadColor.WHITE -> whiteBeads
             }
             val material = variants[i * VARIANT_STRIDE % variants.size]
@@ -236,7 +236,7 @@ internal class JarSceneRenderer(
         engine.destroyIndirectLight(indirectLight)
         engine.destroyTexture(ibl.reflections)
         listOf(beadMesh, jarMesh, lipMesh).forEach { it.destroy(engine) }
-        (blackBeads + whiteBeads + listOf(glass, lip)).forEach { engine.destroyMaterialInstance(it) }
+        (woodBeads + whiteBeads + listOf(glass, lip)).forEach { engine.destroyMaterialInstance(it) }
         listOf(beadMaterial, glassMaterial, lipMaterial, shadowMaterial)
             .forEach { engine.destroyMaterial(it) }
     }

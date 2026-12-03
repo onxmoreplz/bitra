@@ -238,23 +238,23 @@ private fun BeadStyleChip(
 
 private fun BeadStyle.labelRes(): Int = when (this) {
     BeadStyle.WHITE -> R.string.habit_create_bead_white
-    BeadStyle.BLACK -> R.string.habit_create_bead_black
+    BeadStyle.WOOD -> R.string.habit_create_bead_wood
     BeadStyle.ALTERNATING -> R.string.habit_create_bead_alternating
 }
 
 private fun swatch(style: BeadStyle): Brush = when (style) {
     BeadStyle.WHITE -> Brush.linearGradient(listOf(BEAD_WHITE, BEAD_WHITE))
-    BeadStyle.BLACK -> Brush.linearGradient(listOf(BEAD_BLACK, BEAD_BLACK))
-    // 왼쪽 절반 검정, 오른쪽 절반 흰색으로 딱 나눈다
+    BeadStyle.WOOD -> Brush.linearGradient(listOf(BEAD_WOOD, BEAD_WOOD))
+    // 왼쪽 절반 원목색, 오른쪽 절반 흰색으로 딱 나눈다
     BeadStyle.ALTERNATING -> Brush.horizontalGradient(
-        HALF to BEAD_BLACK,
+        HALF to BEAD_WOOD,
         HALF to BEAD_WHITE,
     )
 }
 
 private const val HALF = 0.5f
 private val BEAD_WHITE = Color(0xFFF2F1EE)
-private val BEAD_BLACK = Color(0xFF141416)
+private val BEAD_WOOD = Color(0xFF977552)
 
 @Preview
 @Composable

@@ -5,7 +5,7 @@
     <string name="habit_create_back_description">Back</string>
     <string name="habit_create_bead_color">Bead color</string>
     <string name="habit_create_bead_white">White</string>
-    <string name="habit_create_bead_black">Black</string>
+    <string name="habit_create_bead_wood">Wood</string>
     <string name="habit_create_bead_alternating">Two-tone</string>
     <string name="habit_create_jar_size">Jar size</string>
     <string name="habit_create_daily_limit">Max beads per day</string>

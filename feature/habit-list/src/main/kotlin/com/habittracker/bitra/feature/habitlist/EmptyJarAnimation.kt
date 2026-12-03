@@ -48,14 +48,14 @@ private const val HALF = 0.5f
 private val BeadHighlight = Color.White
 private val RowCounts = listOf(4, 5, 4, 5, 4)
 
-private class Slot(val x: Float, val y: Float, val black: Boolean)
+private class Slot(val x: Float, val y: Float, val wood: Boolean)
 
 private val Slots: List<Slot> = buildList {
     RowCounts.forEachIndexed { row, count ->
         val y = BOTTOM_ROW_Y - ROW_STEP * row
         for (column in 0 until count) {
             val x = CENTER_X + (column - (count - 1) * HALF) * COLUMN_STEP
-            add(Slot(x, y, black = size % 2 == 1))
+            add(Slot(x, y, wood = size % 2 == 1))
         }
     }
 }
@@ -87,7 +87,7 @@ private fun DrawScope.drawBeads(time: Float) {
         val elapsed = time - index * SPAWN_MS
         if (elapsed < 0f) return@forEachIndexed
         val position = beadPosition(slot, elapsed)
-        drawBead(position, slot.black, alpha)
+        drawBead(position, slot.wood, alpha)
     }
 }
 
@@ -103,9 +103,9 @@ private fun beadPosition(slot: Slot, elapsed: Float): Offset {
     return Offset(slot.x, slot.y - lift)
 }
 
-private fun DrawScope.drawBead(center: Offset, black: Boolean, alpha: Float) {
-    val base = if (black) BlackBead else WhiteBead
-    val shade = if (black) BlackBeadShade else WhiteBeadShade
+private fun DrawScope.drawBead(center: Offset, wood: Boolean, alpha: Float) {
+    val base = if (wood) WoodBead else WhiteBead
+    val shade = if (wood) WoodBeadShade else WhiteBeadShade
     drawCircle(shade, BEAD_RADIUS, center, alpha = alpha)
     val baseCenter = center + Offset(-SHADE_SHIFT, -SHADE_SHIFT)
     drawCircle(base, BEAD_RADIUS * (1f - SHADE_SHIFT * HALF), baseCenter, alpha = alpha)
