@@ -69,7 +69,8 @@ class HabitDetailViewModel @Inject constructor(
                 habitRepository.deleteHabit(habitId)
                 sideEffects.send(HabitDetailSideEffect.HabitDeleted)
             }
-            HabitDetailIntent.StartNewJar,
+            HabitDetailIntent.SealJar,
+            HabitDetailIntent.SealingFinished,
             HabitDetailIntent.DismissUndo,
             HabitDetailIntent.OpenYearBoard,
             HabitDetailIntent.CloseYearBoard,

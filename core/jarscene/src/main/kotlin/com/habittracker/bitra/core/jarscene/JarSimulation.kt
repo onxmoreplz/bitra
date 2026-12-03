@@ -75,14 +75,14 @@ internal class JarSimulation(
     private val wakeSignal = Channel<Unit>(Channel.CONFLATED)
     private var stepsUntilNextDrop = 0
 
-    /** 트레이에 채워진 슬롯(완성한 병) 수. 렌더러가 프레임마다 읽는다. */
-    var filledSlots: Int = 0
+    /** 병에 뚜껑이 얹혀 있다. 렌더러가 프레임마다 읽는다. */
+    var lidShown: Boolean = false
         private set
 
-    /** 완성한 병 수를 바꾼다. 바뀌면 다음 프레임에 다시 그리게 한다. */
-    fun showFilledSlots(count: Int) {
-        if (count == filledSlots) return
-        filledSlots = count
+    /** 뚜껑을 얹거나 뗀다. 바뀌면 다음 프레임에 다시 그리게 한다. */
+    fun showLid(shown: Boolean) {
+        if (shown == lidShown) return
+        lidShown = shown
         frame++
     }
 

@@ -26,6 +26,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -78,21 +79,29 @@ internal fun HabitDetailScreen(
     Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // 처음 그릴 때의 구슬 수로 미리 쌓으므로, 데이터가 오기 전에는 장면을 만들지 않는다
         if (!state.isLoading && !state.isMissing) {
-            JarScene(
-                state = JarSceneState(
-                    beadCount = state.beadsInJar,
-                    beadStyle = state.beadStyle,
-                    beadCapacity = state.jarSize.beads,
-                    completedJars = state.progress.completedJars,
-                    restingPositions = state.jarDrops.map { it.restingPosition },
-                    soundsEnabled = state.feedback.soundsEnabled,
-                    hapticsEnabled = state.feedback.hapticsEnabled,
-                ),
-                onPileSettle = { onIntent(HabitDetailIntent.PileSettled(it)) },
+            SealingBox(
+                isSealing = state.isSealing,
+                onFinished = { onIntent(HabitDetailIntent.SealingFinished) },
+                // 선반(시트) 쪽으로 내려가는 동안은 시트 위에 그린다
                 modifier = Modifier
+                    .zIndex(if (state.isSealing) 1f else 0f)
                     .fillMaxWidth()
                     .height(SCENE_HEIGHT),
-            )
+            ) {
+                JarScene(
+                    state = JarSceneState(
+                        beadCount = state.beadsInJar,
+                        beadStyle = state.beadStyle,
+                        beadCapacity = state.jarSize.beads,
+                        sealed = state.isSealing,
+                        restingPositions = state.jarDrops.map { it.restingPosition },
+                        soundsEnabled = state.feedback.soundsEnabled,
+                        hapticsEnabled = state.feedback.hapticsEnabled,
+                    ),
+                    onPileSettle = { onIntent(HabitDetailIntent.PileSettled(it)) },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
         BackButton(onBack = onBack)
         if (!state.isLoading && !state.isMissing) {
@@ -166,10 +175,11 @@ private fun HabitSheet(
             .padding(start = 24.dp, end = 24.dp, top = 32.dp, bottom = 16.dp),
     ) {
         SheetHeader(state = state)
-        BitraSecondaryButton(
-            text = stringResource(R.string.habit_detail_open_board),
-            onClick = { onIntent(HabitDetailIntent.OpenYearBoard) },
-            modifier = Modifier.padding(top = 16.dp),
+        ShelfRow(
+            jars = state.shelfJars,
+            capacity = state.jarSize.beads,
+            beadStyle = state.beadStyle,
+            modifier = Modifier.padding(top = 20.dp),
         )
         SheetActions(
             state = state,
@@ -207,14 +217,24 @@ private fun SheetHeader(
             text = stringResource(
                 R.string.habit_detail_meta,
                 state.startDate?.format(DATE_FORMAT).orEmpty(),
-                state.dayCount ?: 0L,
                 state.todayBeads,
-                state.progress.completedJars,
             ),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 10.dp),
         )
+        if (state.isJarFullPending) {
+            Text(
+                text = stringResource(R.string.habit_detail_jar_full),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(top = 16.dp),
+            )
+            Text(
+                text = stringResource(R.string.habit_detail_jar_full_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -239,13 +259,6 @@ private fun SheetActions(
                 )
             }
         }
-        if (state.isJarFullPending) {
-            Text(
-                text = stringResource(R.string.habit_detail_jar_full),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = 12.dp),
-            )
-        }
         if (state.isDailyLimitReached && !state.isJarFullPending) {
             Text(
                 text = stringResource(R.string.habit_detail_daily_limit_reached, state.dailyLimit ?: 0),
@@ -254,20 +267,28 @@ private fun SheetActions(
                 modifier = Modifier.padding(bottom = 12.dp),
             )
         }
-        val label = if (state.isJarFullPending) R.string.habit_detail_new_jar else R.string.habit_detail_drop
+        if (!state.isJarFullPending) {
+            BitraSecondaryButton(
+                text = stringResource(R.string.habit_detail_open_board),
+                onClick = { onIntent(HabitDetailIntent.OpenYearBoard) },
+                modifier = Modifier.padding(bottom = 12.dp),
+            )
+        }
+        val label = if (state.isJarFullPending) R.string.habit_detail_seal else R.string.habit_detail_drop
         BitraButton(
             text = stringResource(label),
             onClick = {
-                onIntent(if (state.isJarFullPending) HabitDetailIntent.StartNewJar else HabitDetailIntent.DropBead)
+                onIntent(if (state.isJarFullPending) HabitDetailIntent.SealJar else HabitDetailIntent.DropBead)
             },
-            enabled = state.canDropBead || state.isJarFullPending,
+            enabled = state.canDropBead || (state.isJarFullPending && !state.isSealing),
             modifier = Modifier.fillMaxWidth(),
         )
     }
 }
 
 private const val UNDO_VISIBLE_MILLIS = 4_000L
-private val SCENE_HEIGHT = 560.dp
+// 선반을 시트에 넣으려고 560 → 500 (2026-12-03)
+private val SCENE_HEIGHT = 500.dp
 private val SHEET_OVERLAP = 32.dp
 // 기기 언어에 맞는 날짜 표기 (영어 "Dec 2, 2026", 한국어 "2026. 12. 2.")
 private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)

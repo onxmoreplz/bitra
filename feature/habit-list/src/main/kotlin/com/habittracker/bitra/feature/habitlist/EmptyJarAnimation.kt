@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.JarArt
+import com.habittracker.bitra.core.designsystem.component.JarThumbnail
 import com.habittracker.bitra.core.model.BeadStyle
 import kotlin.math.PI
 import kotlin.math.abs
@@ -70,11 +72,11 @@ internal fun EmptyJarAnimation(modifier: Modifier = Modifier) {
         animationSpec = infiniteRepeatable(tween(CYCLE_MS.toInt(), easing = LinearEasing), RepeatMode.Restart),
         label = "emptyJarTime",
     )
-    Box(modifier = modifier.aspectRatio(VIEW_W / VIEW_H)) {
+    Box(modifier = modifier.aspectRatio(JarArt.VIEW_W / JarArt.VIEW_H)) {
         JarThumbnail(beadsInJar = 0, capacity = 1, beadStyle = BeadStyle.ALTERNATING)
         // 매 프레임 바뀌는 시간은 Draw 단계에서만 읽는다 (CMP-03)
         Canvas(modifier = Modifier.matchParentSize()) {
-            val scale = size.width / VIEW_W
+            val scale = size.width / JarArt.VIEW_W
             withTransform({ scale(scale, scale, pivot = Offset.Zero) }) { drawBeads(time) }
         }
     }
@@ -104,8 +106,8 @@ private fun beadPosition(slot: Slot, elapsed: Float): Offset {
 }
 
 private fun DrawScope.drawBead(center: Offset, wood: Boolean, alpha: Float) {
-    val base = if (wood) WoodBead else WhiteBead
-    val shade = if (wood) WoodBeadShade else WhiteBeadShade
+    val base = if (wood) JarArt.WoodBead else JarArt.WhiteBead
+    val shade = if (wood) JarArt.WoodBeadShade else JarArt.WhiteBeadShade
     drawCircle(shade, BEAD_RADIUS, center, alpha = alpha)
     val baseCenter = center + Offset(-SHADE_SHIFT, -SHADE_SHIFT)
     drawCircle(base, BEAD_RADIUS * (1f - SHADE_SHIFT * HALF), baseCenter, alpha = alpha)

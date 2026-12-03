@@ -13,8 +13,10 @@ internal object HabitDetailReducer {
     fun reduce(state: HabitDetailState, intent: HabitDetailIntent): HabitDetailState = when (intent) {
         HabitDetailIntent.DropBead -> if (state.canDropBead) state.copy(showUndo = true) else state
         HabitDetailIntent.UndoLastBead -> state.copy(showUndo = false)
-        HabitDetailIntent.StartNewJar ->
-            if (state.isJarFullPending) state.copy(acknowledgedFullAt = state.totalBeads) else state
+        HabitDetailIntent.SealJar ->
+            if (state.isJarFullPending && !state.isSealing) state.copy(isSealing = true) else state
+        HabitDetailIntent.SealingFinished ->
+            if (state.isSealing) state.copy(isSealing = false, acknowledgedFullAt = state.totalBeads) else state
         HabitDetailIntent.DismissUndo -> state.copy(showUndo = false)
         is HabitDetailIntent.PileSettled -> state
         is HabitDetailBoardIntent -> reduceBoard(state, intent)

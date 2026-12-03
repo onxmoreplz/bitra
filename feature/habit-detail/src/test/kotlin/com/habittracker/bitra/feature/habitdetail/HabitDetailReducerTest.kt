@@ -78,7 +78,11 @@ class HabitDetailReducerTest {
         assertEquals(100, full.beadsInJar)
         assertFalse(HabitDetailReducer.reduce(full, HabitDetailIntent.DropBead).showUndo)
 
-        val started = HabitDetailReducer.reduce(full, HabitDetailIntent.StartNewJar)
+        val sealing = HabitDetailReducer.reduce(full, HabitDetailIntent.SealJar)
+        assertTrue(sealing.isSealing)
+        assertTrue("sealing keeps the full jar on screen", sealing.isJarFullPending)
+        val started = HabitDetailReducer.reduce(sealing, HabitDetailIntent.SealingFinished)
+        assertFalse(started.isSealing)
         assertFalse(started.isJarFullPending)
         assertEquals(0, started.beadsInJar)
         assertTrue(started.canDropBead)
@@ -229,5 +233,11 @@ class HabitDetailReducerTest {
         val state = loaded.copy(today = today, startDate = LocalDate.of(2025, 1, 1), boardYear = 2026, historyPage = 2)
         assertEquals(0, HabitDetailReducer.reduce(state, HabitDetailIntent.ShowPreviousYear).historyPage)
         assertEquals(0, HabitDetailReducer.reduce(state, HabitDetailIntent.CloseYearBoard).historyPage)
+    }
+
+    @Test
+    fun sealingFinishedWithoutSealingDoesNothing() {
+        val state = HabitDetailState(isLoading = false)
+        assertEquals(state, HabitDetailReducer.reduce(state, HabitDetailIntent.SealingFinished))
     }
 }

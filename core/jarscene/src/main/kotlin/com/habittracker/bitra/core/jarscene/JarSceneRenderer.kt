@@ -128,6 +128,7 @@ internal class JarSceneRenderer(
     private val jarEntity = entities.create()
     private val lipEntity = entities.create()
     private val contactShadow = ContactShadow(stage, shadowMaterial, sceneShadows())
+    private val lid = JarLid(stage, beadMaterial, simulation.world.jar)
     private val beadEntities = IntArray(simulation.world.capacity) { entities.create() }
 
     private val matrix = FloatArray(MATRIX_SIZE).also { it[0] = 1f; it[5] = 1f; it[10] = 1f; it[15] = 1f }
@@ -161,6 +162,7 @@ internal class JarSceneRenderer(
         lastFrame = frame
         val world = simulation.world
         showBeads(world.beadCount)
+        lid.show(simulation.lidShown)
         val positions = simulation.positions
         world.copyPositionsInto(positions)
         val transforms = engine.transformManager
@@ -228,6 +230,7 @@ internal class JarSceneRenderer(
     fun destroy() {
         stage.needsRender = { false }
         contactShadow.destroy()
+        lid.destroy()
         (beadEntities + jarEntity + lipEntity + sun).forEach { entity ->
             stage.scene.removeEntity(entity)
             engine.destroyEntity(entity)

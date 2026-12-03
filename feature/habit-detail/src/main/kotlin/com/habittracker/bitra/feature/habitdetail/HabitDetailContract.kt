@@ -38,6 +38,8 @@ data class HabitDetailState(
     val zone: ZoneId = ZoneId.systemDefault(),
     /** 구슬 소리·진동 (기기 설정). */
     val feedback: FeedbackSettings = FeedbackSettings(),
+    /** 뚜껑을 얹고 병을 선반으로 옮기는 연출 중. 연출이 끝나면 새 병이 시작된다. */
+    val isSealing: Boolean = false,
     /** 삭제 확인 얼럿이 떠 있다. */
     val confirmingDelete: Boolean = false,
     /** 수정 창이 열려 있으면 편집 중인 값. null이면 닫혀 있다. */
@@ -45,7 +47,7 @@ data class HabitDetailState(
 ) {
     val progress: JarProgress get() = JarProgress(totalBeads, jarSize.beads)
 
-    /** 병이 막 찼고 아직 "새 병 시작하기"를 누르지 않았다. 이때는 담기 대신 새 병 버튼을 보여준다. */
+    /** 병이 막 찼고 아직 봉인하지 않았다. 이때는 담기 대신 "Seal the jar" 를 보여준다. */
     val isJarFullPending: Boolean get() = progress.isJarJustFilled && acknowledgedFullAt != totalBeads
 
     val beadsInJar: Int get() = if (progress.isJarJustFilled && !isJarFullPending) 0 else progress.beadsInCurrentJar
@@ -55,6 +57,9 @@ data class HabitDetailState(
 
     /** 오늘 담을 수 있는 만큼 다 담았다. 되돌리면 다시 풀린다. */
     val isDailyLimitReached: Boolean get() = dailyLimit != null && todayBeads >= dailyLimit
+
+    /** 선반에 놓인 병 수: 다 찼지만 아직 봉인하지 않은 병은 빼고 센다. */
+    val shelfJars: Int get() = progress.completedJars - if (isJarFullPending) 1 else 0
 
     val canDropBead: Boolean get() = !isLoading && !isMissing && !isJarFullPending && !isDailyLimitReached
 
@@ -107,7 +112,11 @@ sealed interface HabitDetailIntent {
 
     data object UndoLastBead : HabitDetailIntent
 
-    data object StartNewJar : HabitDetailIntent
+    /** 다 찬 병에서 "Seal the jar" 를 눌렀다. */
+    data object SealJar : HabitDetailIntent
+
+    /** 봉인 연출(뚜껑 → 선반으로)이 끝났다. 새 병이 시작된다. */
+    data object SealingFinished : HabitDetailIntent
 
     data object DismissUndo : HabitDetailIntent
 

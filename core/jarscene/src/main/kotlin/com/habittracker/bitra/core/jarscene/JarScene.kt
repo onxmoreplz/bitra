@@ -53,8 +53,8 @@ fun JarScene(
         LaunchedEffect(simulation, state.beadCount) {
             simulation.showBeads(state.beadCount)
         }
-        LaunchedEffect(simulation, state.completedJars) {
-            simulation.showFilledSlots(state.completedJars)
+        LaunchedEffect(simulation, state.sealed) {
+            simulation.showLid(state.sealed)
         }
         JarSceneView(simulation = simulation, beadStyle = state.beadStyle, modifier = modifier)
     }

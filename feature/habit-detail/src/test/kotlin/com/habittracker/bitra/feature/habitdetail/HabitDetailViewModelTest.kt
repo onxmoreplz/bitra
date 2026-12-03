@@ -63,7 +63,8 @@ class HabitDetailViewModelTest {
         assertTrue(viewModel.state.value.isJarFullPending)
         viewModel.onIntent(HabitDetailIntent.DropBead)
         assertEquals("가득 찬 병에는 더 담기지 않는다", 100, viewModel.state.value.totalBeads)
-        viewModel.onIntent(HabitDetailIntent.StartNewJar)
+        viewModel.onIntent(HabitDetailIntent.SealJar)
+        viewModel.onIntent(HabitDetailIntent.SealingFinished)
         assertEquals(0, viewModel.state.value.beadsInJar)
     }
 
