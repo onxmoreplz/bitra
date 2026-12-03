@@ -80,7 +80,7 @@ internal fun JarSceneView(
     onFirstFrame: () -> Unit = {},
 ) {
     AndroidView(
-        // 장면은 투명하게 지워지므로 화면 바탕색 위에 병·구슬만 얹힌다 (배경 사진은 2026-12-03 제거)
+        // 장면은 투명하게 지워지므로 뒤에 깐 JarSceneBackdrop(창가 사진) 위에 병·구슬만 얹힌다
         modifier = modifier,
         factory = { context ->
             Filament.init()

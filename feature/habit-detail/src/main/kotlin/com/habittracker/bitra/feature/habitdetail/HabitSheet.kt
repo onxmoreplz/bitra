@@ -11,7 +11,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.habittracker.bitra.core.designsystem.component.BitraTextLink
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import androidx.compose.foundation.layout.Arrangement
@@ -144,19 +143,6 @@ private fun SheetActions(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier,
     ) {
-        if (state.showUndo) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            ) {
-                Text(text = stringResource(R.string.habit_detail_dropped), style = MaterialTheme.typography.bodyMedium)
-                BitraTextLink(
-                    text = stringResource(R.string.habit_detail_undo),
-                    onClick = { onIntent(HabitDetailIntent.UndoLastBead) },
-                    modifier = Modifier.padding(start = 12.dp),
-                )
-            }
-        }
         if (state.isDailyLimitReached && !state.isJarFullPending) {
             Text(
                 text = (state.dailyLimit ?: 0).let {

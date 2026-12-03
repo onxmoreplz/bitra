@@ -59,7 +59,8 @@ private val FIELD_TEXT_SIZE = 18.sp
 private val BUTTON_PADDING = 24.dp
 private val LEADING_GAP = 10.dp
 private val HEADER_HEIGHT = 56.dp
-private val HEADER_PULL = 12.dp
+// 아이콘(20dp)이 44dp 누름 자리 가운데 있으므로, 화면 여백 24dp 에서 20dp 당기면 아이콘이 가장자리에서 16dp 에 온다
+private val HEADER_PULL = 20.dp
 private val HEADER_TITLE = 22.sp
 private val HEADER_LINE = 28.sp
 
@@ -156,7 +157,7 @@ fun BitraRoundButton(
 }
 
 /**
- * 화면 맨 위 줄: 뒤로 아이콘과 세리프 제목. 아이콘의 누름 자리가 화면 여백 안쪽으로 겹치도록 왼쪽으로 12dp 당긴다.
+ * 화면 맨 위 줄: 뒤로 아이콘과 세리프 제목. 뒤로 아이콘이 화면 왼쪽에서 16dp 에 오도록 왼쪽으로 당긴다.
  * [title] 이 없으면 뒤로 아이콘만 둔다 (온보딩).
  */
 @Composable

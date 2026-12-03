@@ -60,8 +60,9 @@
         <item quantity="one">%1$d bead</item>
         <item quantity="other">%1$d beads</item>
     </plurals>
-    <string name="habit_detail_board_hint">Tap a day on the board to see when you added its beads.</string>
+    <string name="habit_detail_board_hint">Tap a peg to see when you added that day’s beads.</string>
     <string name="habit_detail_loading">Loading</string>
     <string name="habit_detail_count_total" translatable="false">/%1$d</string>
     <string name="habit_detail_since_today">today</string>
+    <string name="habit_detail_day_bead_number">Bead %1$d</string>
 </resources>

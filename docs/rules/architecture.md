@@ -14,7 +14,7 @@
 - Origin: 2026-11-29 2D→3D 확장성 논의
 
 ### ARCH-03 렌더러는 `JarSceneState` 만 입력으로 받는다
-- Rule: 병 장면 컴포저블(`JarScene`)은 `JarSceneState` 와 `Modifier`, 장면이 알리는 이벤트 콜백(`onPileSettle`, `onFirstFrame`) 외의 의존(ViewModel, Repository, 물리 엔진 내부 타입)을 받지 않는다.
+- Rule: 병 장면 컴포저블(`JarScene`)은 `JarSceneState` 와 `Modifier`, 장면이 알리는 이벤트 콜백(`onPileSettle`, `onFirstFrame`) 외의 의존(ViewModel, Repository, 물리 엔진 내부 타입)을 받지 않는다. 장면 뒤에 까는 배경 사진은 `JarSceneBackdrop` 으로 따로 둔다 (봉인 연출에서 장면만 움직이도록).
 - Why: 렌더러 교체(2.5D ↔ 3D)가 이 경계 하나만 바꾸는 작업이 되도록.
 - Verified by: (예정) Konsist 아키텍처 테스트 / 그 전까지 리뷰
 - Origin: 2026-11-29 렌더러 경계 설계
