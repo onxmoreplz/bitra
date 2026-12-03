@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="habit_create_title">New jar</string>
-    <string name="habit_create_back">‹</string>
+    <string name="habit_create_back" translatable="false">‹</string>
     <string name="habit_create_back_description">Back</string>
     <string name="habit_create_bead_color">Bead color</string>
     <string name="habit_create_bead_white">White</string>

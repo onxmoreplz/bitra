@@ -5,8 +5,11 @@
     <string name="habit_list_create">New jar</string>
     <string name="habit_list_sign_in_required">Sign in to keep more than one jar. Sign-in is coming soon.</string>
     <string name="habit_list_upgrade_required">Upgrade to Pro to add more jars.</string>
-    <string name="habit_list_today_summary">Today, %2$d of %1$d jars</string>
-    <string name="habit_list_of_jar">/%1$d</string>
+    <plurals name="habit_list_today_summary">
+        <item quantity="one">Today, %2$d of %1$d jar</item>
+        <item quantity="other">Today, %2$d of %1$d jars</item>
+    </plurals>
+    <string name="habit_list_of_jar" translatable="false">/%1$d</string>
     <string name="habit_list_today_beads">+%1$d today</string>
     <string name="habit_list_today_none">Not yet today</string>
     <string name="habit_list_settings">Settings</string>

@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -270,7 +271,7 @@ private fun SheetActions(
         }
         if (state.isDailyLimitReached && !state.isJarFullPending) {
             Text(
-                text = stringResource(R.string.habit_detail_daily_limit_reached, state.dailyLimit ?: 0),
+                text = (state.dailyLimit ?: 0).let { pluralStringResource(R.plurals.habit_detail_daily_limit_reached, it, it) },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 12.dp),
