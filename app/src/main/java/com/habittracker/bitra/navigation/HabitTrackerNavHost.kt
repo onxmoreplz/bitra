@@ -11,12 +11,25 @@ import com.habittracker.bitra.feature.habitdetail.navigation.habitDetailScreen
 import com.habittracker.bitra.feature.habitdetail.navigation.navigateToHabitDetail
 import com.habittracker.bitra.feature.habitlist.navigation.HABIT_LIST_ROUTE
 import com.habittracker.bitra.feature.habitlist.navigation.habitListScreen
+import com.habittracker.bitra.feature.onboarding.navigation.ONBOARDING_ROUTE
+import com.habittracker.bitra.feature.onboarding.navigation.onboardingScreen
 
 /** 화면 간 이동은 app이 조립한다. feature끼리는 서로를 모른다 (ARCH-01). */
 @Composable
-fun HabitTrackerNavHost(modifier: Modifier = Modifier) {
+fun HabitTrackerNavHost(showOnboarding: Boolean, modifier: Modifier = Modifier) {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = HABIT_LIST_ROUTE, modifier = modifier) {
+    val start = if (showOnboarding) ONBOARDING_ROUTE else HABIT_LIST_ROUTE
+    NavHost(navController = navController, startDestination = start, modifier = modifier) {
+        // 온보딩을 마치면 뒤로 가기로 돌아오지 않게 지우고, 목록 위에 첫 병을 연다
+        onboardingScreen(
+            onOpenHabit = { habitId ->
+                navController.navigate(HABIT_LIST_ROUTE) { popUpTo(ONBOARDING_ROUTE) { inclusive = true } }
+                navController.navigateToHabitDetail(habitId)
+            },
+            onOpenHabitList = {
+                navController.navigate(HABIT_LIST_ROUTE) { popUpTo(ONBOARDING_ROUTE) { inclusive = true } }
+            },
+        )
         habitListScreen(
             onOpenHabit = { habitId -> navController.navigateToHabitDetail(habitId) },
             onCreateHabit = { navController.navigateToHabitCreate() },
