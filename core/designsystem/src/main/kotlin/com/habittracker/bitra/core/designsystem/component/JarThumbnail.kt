@@ -156,6 +156,6 @@ private fun isWhiteBand(beadStyle: BeadStyle, band: Int) = when (beadStyle) {
 
 @Preview(widthDp = 112)
 @Composable
-private fun JarThumbnailPreview() {
+internal fun JarThumbnailPreview() {
     JarThumbnail(beadsInJar = 34, capacity = 100, beadStyle = BeadStyle.ALTERNATING)
 }

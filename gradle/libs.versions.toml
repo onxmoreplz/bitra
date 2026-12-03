@@ -24,6 +24,8 @@ coroutinesTest = "1.9.0"
 # Room 마이그레이션 테스트를 JVM에서 돌리기 위한 Robolectric (SDK 34로 고정해 실행)
 robolectric = "4.14.1"
 androidxTestCore = "1.6.1"
+# 화면 캡처 테스트. 1.43.0 은 Robolectric 4.14.1 · Compose 1.7 · Kotlin 1.9 기준 (WF-03 묶음과 맞음)
+roborazzi = "1.43.0"
 # Compose BOM 2024.09(Compose 1.7)과 맞는 라인. 2.9+는 Compose 1.8을 요구
 navigationCompose = "2.8.9"
 hiltNavigationCompose = "1.2.0"
@@ -59,6 +61,8 @@ androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscree
 lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutinesTest" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
 androidx-test-core = { group = "androidx.test", name = "core-ktx", version.ref = "androidxTestCore" }
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
@@ -77,6 +81,7 @@ kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 
 # Convention plugins (build-logic)
 habittracker-android-application = { id = "habittracker.android.application" }
@@ -85,3 +90,4 @@ habittracker-jvm-library = { id = "habittracker.jvm.library" }
 habittracker-android-library = { id = "habittracker.android.library" }
 habittracker-android-library-compose = { id = "habittracker.android.library.compose" }
 habittracker-hilt = { id = "habittracker.hilt" }
+habittracker-android-screenshot = { id = "habittracker.android.screenshot" }

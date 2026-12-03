@@ -246,7 +246,7 @@ private val MENU_ITEM_HEIGHT = 52.dp
 
 @Preview(showBackground = true)
 @Composable
-private fun BitraControlsPreview() {
+internal fun BitraControlsPreview() {
     HabitTrackerTheme {
         Column(modifier = Modifier.padding(24.dp)) {
             BitraRadioRow(label = "Large · 100 beads", selected = true, onClick = {})

@@ -33,6 +33,21 @@ jobs:
       - name: Quality gate (detekt, lint, unit tests, build-logic tests)
         run: ./gradlew detekt lintDebug testDebugUnitTest :build-logic:convention:test --continue
 
+      # 화면 캡처 (TEST-05). 기준 이미지가 아직 없어 지금은 찍기만 하고 결과를 올린다.
+      # 기준 이미지를 커밋한 뒤에는 verifyRoborazziDebug 로 바꿔 달라진 화면을 잡는다
+      - name: Screenshots (record)
+        run: ./gradlew recordRoborazziDebug
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-${{ github.sha }}
+          path: |
+            **/src/test/screenshots/
+            **/build/outputs/roborazzi/
+          retention-days: 14
+
       - name: Build debug APK
         run: ./gradlew assembleDebug
 

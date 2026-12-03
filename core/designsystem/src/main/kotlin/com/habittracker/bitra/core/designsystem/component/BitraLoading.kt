@@ -187,6 +187,6 @@ private const val SMOOTHSTEP_A = 3f
 
 @Preview(widthDp = 120, heightDp = 120)
 @Composable
-private fun BitraLoadingIndicatorPreview() {
+internal fun BitraLoadingIndicatorPreview() {
     BitraLoadingIndicator(contentDescription = "Loading", showAfterMillis = 0)
 }
