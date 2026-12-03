@@ -1,5 +1,8 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -167,7 +170,8 @@ internal fun YearBoard(
 ) {
     val textMeasurer = rememberTextMeasurer()
     val filled = beadDays.monthDaysIn(year)
-    Canvas(modifier = modifier.aspectRatio(BOARD_ASPECT)) {
+    val description = pluralStringResource(R.plurals.habit_detail_board_description, filled.size, filled.size, year)
+    Canvas(modifier = modifier.aspectRatio(BOARD_ASPECT).semantics { contentDescription = description }) {
         val cell = size.width / (MARGIN * 2 + LABEL_COLUMN + MAX_DAYS)
         val grid = BoardGrid(
             cell = cell,

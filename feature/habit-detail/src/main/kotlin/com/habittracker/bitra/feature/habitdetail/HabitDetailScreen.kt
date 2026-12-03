@@ -1,5 +1,11 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.habittracker.bitra.core.designsystem.component.BitraTextLink
 import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
@@ -184,19 +190,24 @@ private fun HabitSheet(
             .navigationBarsPadding()
             .padding(start = 24.dp, end = 24.dp, top = 32.dp, bottom = 16.dp),
     ) {
-        SheetHeader(state = state)
-        ShelfRow(
-            jars = state.shelfJars,
-            capacity = state.jarSize.beads,
-            beadStyle = state.beadStyle,
-            modifier = Modifier.padding(top = 20.dp),
-        )
+        // 글자를 크게 키워도 버튼이 잘리지 않도록 위쪽(이름·수·선반)만 스크롤하고 버튼은 아래에 고정한다
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            SheetHeader(state = state)
+            ShelfRow(
+                jars = state.shelfJars,
+                capacity = state.jarSize.beads,
+                beadStyle = state.beadStyle,
+                modifier = Modifier.padding(top = 20.dp),
+            )
+        }
         SheetActions(
             state = state,
             onIntent = onIntent,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
         )
     }
 }
@@ -218,9 +229,20 @@ private fun SheetHeader(
                     )
                 }
             }
+            val countDescription = pluralStringResource(
+                R.plurals.habit_detail_count_description,
+                state.beadsInJar,
+                state.beadsInJar,
+                state.jarSize.beads,
+            )
             Text(
                 text = stringResource(R.string.habit_detail_count, state.beadsInJar, state.jarSize.beads),
                 style = MaterialTheme.typography.displaySmall,
+                // "86/100" 대신 문장으로 읽고, 구슬을 담을 때마다 바뀐 수를 알린다
+                modifier = Modifier.semantics {
+                    contentDescription = countDescription
+                    liveRegion = LiveRegionMode.Polite
+                },
             )
         }
         Text(
@@ -260,7 +282,10 @@ private fun SheetActions(
         modifier = modifier,
     ) {
         if (state.showUndo) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            ) {
                 Text(text = stringResource(R.string.habit_detail_dropped), style = MaterialTheme.typography.bodyMedium)
                 BitraTextLink(
                     text = stringResource(R.string.habit_detail_undo),

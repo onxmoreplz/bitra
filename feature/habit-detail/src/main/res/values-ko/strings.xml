@@ -43,4 +43,10 @@
     <string name="habit_detail_history_next">다음 쪽</string>
     <string name="habit_detail_board_previous">이전 해</string>
     <string name="habit_detail_board_next">다음 해</string>
+    <plurals name="habit_detail_count_description">
+        <item quantity="other">병에 구슬 %2$d알 중 %1$d알</item>
+    </plurals>
+    <plurals name="habit_detail_board_description">
+        <item quantity="other">%2$d년에 구슬을 담은 날 %1$d일</item>
+    </plurals>
 </resources>

@@ -1,5 +1,8 @@
 package com.habittracker.bitra.feature.habitlist
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import java.time.format.TextStyle
 import android.text.format.DateFormat
 import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
@@ -198,11 +201,17 @@ private fun ShelfJar(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val countDescription = pluralStringResource(
+        R.plurals.habit_list_count_description,
+        habit.beadsInCurrentJar,
+        habit.beadsInCurrentJar,
+        habit.jarCapacity,
+    )
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick),
+            .clickable(onClickLabel = stringResource(R.string.habit_list_open), role = Role.Button, onClick = onClick),
     ) {
         JarThumbnail(
             beadsInJar = habit.beadsInCurrentJar,
@@ -218,7 +227,11 @@ private fun ShelfJar(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 10.dp),
         )
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(
+            verticalAlignment = Alignment.Bottom,
+            // "86" "/100" 을 따로 읽지 않고 한 문장으로
+            modifier = Modifier.clearAndSetSemantics { contentDescription = countDescription },
+        ) {
             Text(text = habit.beadsInCurrentJar.toString(), style = MaterialTheme.typography.headlineSmall)
             Text(
                 text = stringResource(R.string.habit_list_of_jar, habit.jarCapacity),

@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -110,6 +111,8 @@ fun BitraChip(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
+            // 보이는 칩은 40dp 그대로, 누르는 영역은 48dp (접근성 최소 터치 크기)
+            .minimumInteractiveComponentSize()
             .height(CHIP_HEIGHT)
             .defaultMinSize(minWidth = CHIP_HEIGHT)
             .then(
