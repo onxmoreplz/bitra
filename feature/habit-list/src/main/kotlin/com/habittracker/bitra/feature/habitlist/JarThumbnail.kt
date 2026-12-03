@@ -27,8 +27,8 @@ private val GlassHighlight = Color(0xCCFFFFFF)
 private val Shadow = Color(0x1F2B2926)
 internal val WhiteBead = Color(0xFFF4F3F1)
 internal val WhiteBeadShade = Color(0xFFDAD7D3)
-internal val WoodBead = Color(0xFFD3B096)
-internal val WoodBeadShade = Color(0xFFB08A72)
+internal val WoodBead = Color(0xFFE2C8AE)
+internal val WoodBeadShade = Color(0xFFC4A386)
 
 /**
  * 목록 화면의 작은 유리병. 3D 장면 대신 2D로 그려 목록이 가볍다.
