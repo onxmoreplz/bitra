@@ -26,8 +26,8 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.JarThumbnail
 import com.habittracker.bitra.core.model.BeadStyle
 
-private val JarWidth = 30.dp
-private val SlotHeight = 39.dp
+private val JarWidth = 34.dp
+private val SlotHeight = 50.dp
 private val PlankHeight = 4.dp
 private val ShelfWood = Color(0xFFE3C6AC)
 private val SlotLine = Color(0xFFDCBFA3)
