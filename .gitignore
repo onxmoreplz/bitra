@@ -25,3 +25,8 @@ local.properties
 
 # 모든 모듈(build-logic, core, feature)의 빌드 산출물
 build/
+
+# 출시 서명 키와 Firebase 설정 (저장소에 올리지 않는다, docs/release.md)
+*.jks
+*.keystore
+google-services.json
