@@ -1,7 +1,7 @@
 package com.habittracker.bitra.feature.habitcreate
 
+import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraTextField
-import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import com.habittracker.bitra.core.designsystem.component.BitraNotice
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import androidx.compose.ui.text.input.ImeAction
@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,7 +47,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadStyle
-import com.habittracker.bitra.core.model.JarSize
 import java.time.LocalDate
 
 @Composable
@@ -138,11 +136,9 @@ private fun CreateHeader(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.padding(top = 8.dp, bottom = 32.dp)) {
-        BitraRoundButton(
-            symbol = stringResource(R.string.habit_create_back),
-            contentDescription = stringResource(R.string.habit_create_back_description),
-            onClick = onBack,
-            contentAlignment = Alignment.CenterStart,
+        BitraScreenHeader(
+            backDescription = stringResource(R.string.habit_create_back_description),
+            onBack = onBack,
         )
         Text(
             text = stringResource(R.string.habit_create_title),

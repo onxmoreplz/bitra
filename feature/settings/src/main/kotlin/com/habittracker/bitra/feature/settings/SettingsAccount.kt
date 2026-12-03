@@ -1,6 +1,8 @@
 package com.habittracker.bitra.feature.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,13 +24,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraIcon
+import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
+import com.habittracker.bitra.core.designsystem.theme.Hahmlet
 import com.habittracker.bitra.core.domain.Account
 
-/** 비로그인이면 로그인 줄 하나, 로그인했으면 계정 줄과 로그아웃·계정 삭제. */
+/** 비로그인이면 "Google로 로그인" 카드, 로그인했으면 계정 줄과 로그아웃·계정 삭제. */
 @Composable
 internal fun AccountSection(
     account: Account,
@@ -37,11 +44,7 @@ internal fun AccountSection(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         when (account) {
-            Account.Guest -> ActionRow(
-                title = stringResource(R.string.settings_sign_in),
-                detail = stringResource(R.string.settings_sign_in_detail),
-                onClick = { onIntent(SettingsIntent.SignIn) },
-            )
+            Account.Guest -> SignInCard(onClick = { onIntent(SettingsIntent.SignIn) })
             is Account.SignedIn -> {
                 AccountRow(account = account)
                 Divider()
@@ -53,10 +56,47 @@ internal fun AccountSection(
                 ActionRow(
                     title = stringResource(R.string.settings_delete_account),
                     onClick = { onIntent(SettingsIntent.DeleteAccount) },
-                    destructive = true,
+                    color = Destructive,
+                    trailing = BitraIcon.Chevron,
                 )
             }
         }
+    }
+}
+
+/** 원목 테두리 카드: 사람 아이콘, 로그인 문구, 꺾쇠. */
+@Composable
+private fun SignInCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = modifier
+            .padding(top = 8.dp)
+            .fillMaxWidth()
+            .border(BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary), RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(16.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(40.dp)
+                .background(MaterialTheme.colorScheme.primary, CircleShape),
+        ) {
+            BitraIconImage(icon = BitraIcon.Person, tint = MaterialTheme.colorScheme.onPrimary)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.settings_sign_in),
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium, lineHeight = 22.sp),
+            )
+            Text(
+                text = stringResource(R.string.settings_sign_in_detail),
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = DetailSize, lineHeight = DetailLine),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        BitraIconImage(icon = BitraIcon.Chevron, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -65,10 +105,11 @@ private fun AccountRow(account: Account.SignedIn, modifier: Modifier = Modifier)
     val name = account.displayName ?: account.email.orEmpty()
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 72.dp)
+            .heightIn(min = 56.dp)
+            .padding(vertical = 8.dp)
             .semantics(mergeDescendants = true) {},
     ) {
         // 이름 첫 글자를 원목색 동그라미에 (프로필 사진은 받지 않는다)
@@ -80,16 +121,18 @@ private fun AccountRow(account: Account.SignedIn, modifier: Modifier = Modifier)
         ) {
             Text(
                 text = name.take(1).uppercase(),
-                style = MaterialTheme.typography.titleMedium,
+                fontFamily = Hahmlet,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.onPrimary,
             )
         }
-        Column {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
             Text(text = name, style = MaterialTheme.typography.bodyLarge)
             account.email?.let {
                 Text(
                     text = it,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = DetailSize, lineHeight = DetailLine),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -97,42 +140,36 @@ private fun AccountRow(account: Account.SignedIn, modifier: Modifier = Modifier)
     }
 }
 
+/** 설정의 한 줄. [trailing] 아이콘이 있으면 오른쪽에 둔다 (꺾쇠: 다른 화면, 화살표: 브라우저). */
 @Composable
-private fun ActionRow(
+internal fun ActionRow(
     title: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     detail: String? = null,
-    destructive: Boolean = false,
+    color: Color = Color.Unspecified,
+    trailing: BitraIcon? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 8.dp),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (destructive) Destructive else MaterialTheme.colorScheme.onBackground,
-            )
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge, color = color)
             detail?.let {
                 Text(
                     text = it,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = DetailSize, lineHeight = DetailLine),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
-        if (!destructive) {
-            Text(
-                text = stringResource(R.string.settings_chevron),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        trailing?.let { BitraIconImage(icon = it, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 
@@ -154,7 +191,9 @@ internal fun SignOutDialog(onIntent: (SettingsIntent) -> Unit, modifier: Modifie
                 BitraButton(
                     text = stringResource(R.string.settings_sign_out_confirm),
                     onClick = { onIntent(SettingsIntent.ConfirmSignOut) },
-                    modifier = Modifier.padding(top = 24.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 24.dp),
                 )
                 BitraSecondaryButton(
                     text = stringResource(R.string.settings_sign_out_cancel),

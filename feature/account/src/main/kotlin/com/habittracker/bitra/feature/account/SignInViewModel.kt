@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.data.repository.GoogleCredentialRequester
 import com.habittracker.bitra.core.data.repository.SignInResult
+import com.habittracker.bitra.core.model.AppLinks
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -41,6 +42,8 @@ class SignInViewModel @Inject constructor(
                 if (succeeded) effects.send(SignInSideEffect.Close)
             }
             SignInIntent.Dismiss -> effects.trySend(SignInSideEffect.Close)
+            SignInIntent.OpenTerms -> effects.trySend(SignInSideEffect.OpenLink(AppLinks.TERMS))
+            SignInIntent.OpenPrivacyPolicy -> effects.trySend(SignInSideEffect.OpenLink(AppLinks.PRIVACY_POLICY))
             SignInIntent.CloseGoogleAccountPicker, SignInIntent.FailGoogleAccountPicker -> Unit
         }
     }

@@ -4,6 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
@@ -54,6 +57,11 @@ private val PRIMARY_CORNER = 14.dp
 private val SYMBOL_SIZE = 26.sp
 private val FIELD_TEXT_SIZE = 18.sp
 private val BUTTON_PADDING = 24.dp
+private val LEADING_GAP = 10.dp
+private val HEADER_HEIGHT = 56.dp
+private val HEADER_PULL = 12.dp
+private val HEADER_TITLE = 22.sp
+private val HEADER_LINE = 28.sp
 
 /** 화면의 주 행동 하나 (한 알 담기, 유리병 만들기). 원목색으로 채운 둥근 사각형, 그림자 없음. */
 @Composable
@@ -62,6 +70,7 @@ fun BitraButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    leading: (@Composable () -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -81,7 +90,10 @@ fun BitraButton(
             // 폭을 정하지 않고 쓰여도 글자가 가장자리에 붙지 않게 안쪽 여백을 둔다
             .padding(horizontal = BUTTON_PADDING),
     ) {
-        Text(text = text, style = MaterialTheme.typography.labelLarge, color = OnWood)
+        Row(horizontalArrangement = Arrangement.spacedBy(LEADING_GAP), verticalAlignment = Alignment.CenterVertically) {
+            leading?.invoke()
+            Text(text = text, style = MaterialTheme.typography.labelLarge, color = OnWood)
+        }
     }
 }
 
@@ -143,6 +155,40 @@ fun BitraRoundButton(
     }
 }
 
+/**
+ * 화면 맨 위 줄: 뒤로 아이콘과 세리프 제목. 아이콘의 누름 자리가 화면 여백 안쪽으로 겹치도록 왼쪽으로 12dp 당긴다.
+ * [title] 이 없으면 뒤로 아이콘만 둔다 (온보딩).
+ */
+@Composable
+fun BitraScreenHeader(
+    backDescription: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    backEnabled: Boolean = true,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = modifier
+            .height(HEADER_HEIGHT)
+            .offset(x = -HEADER_PULL),
+    ) {
+        BitraIconButton(
+            icon = BitraIcon.Back,
+            contentDescription = backDescription,
+            onClick = onBack,
+            enabled = backEnabled,
+        )
+        title?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = HEADER_TITLE, lineHeight = HEADER_LINE),
+            )
+        }
+    }
+}
+
 /** 상자 없이 이름표와 밑줄만 있는 입력칸. */
 @Composable
 fun BitraTextField(
@@ -156,7 +202,7 @@ fun BitraTextField(
     Column(modifier = modifier) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         BasicTextField(
@@ -189,7 +235,7 @@ fun BitraTextField(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(MaterialTheme.colorScheme.outline),
+                .background(MaterialTheme.colorScheme.onBackground),
         )
     }
 }

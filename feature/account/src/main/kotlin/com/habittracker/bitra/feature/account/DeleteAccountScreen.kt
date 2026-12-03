@@ -1,20 +1,23 @@
 package com.habittracker.bitra.feature.account
 
-import androidx.annotation.StringRes
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,20 +26,30 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraDestructiveButton
-import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
+import com.habittracker.bitra.core.designsystem.component.BitraEmptyJar
+import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.model.AppLinks
 
 @Composable
 internal fun DeleteAccountRoute(
@@ -45,6 +58,7 @@ internal fun DeleteAccountRoute(
     viewModel: DeleteAccountViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val uriHandler = LocalUriHandler.current
     val currentOnClose by rememberUpdatedState(onClose)
     val currentOnStartNewJar by rememberUpdatedState(onStartNewJar)
     LaunchedEffect(viewModel) {
@@ -52,6 +66,7 @@ internal fun DeleteAccountRoute(
             when (effect) {
                 DeleteAccountSideEffect.Close -> currentOnClose()
                 DeleteAccountSideEffect.OpenNewJar -> currentOnStartNewJar()
+                is DeleteAccountSideEffect.OpenLink -> runCatching { uriHandler.openUri(effect.url) }
             }
         }
     }
@@ -71,10 +86,10 @@ internal fun DeleteAccountScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding()
-            .padding(horizontal = 24.dp),
+            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
     ) {
         if (state.deleted) {
-            AccountDeletedContent(onIntent = onIntent, modifier = Modifier.align(Alignment.Center))
+            AccountDeletedContent(onIntent = onIntent)
         } else {
             ConfirmContent(state = state, onIntent = onIntent)
         }
@@ -88,51 +103,56 @@ private fun ConfirmContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(56.dp)) {
-            BitraRoundButton(
-                symbol = stringResource(R.string.account_back_symbol),
-                contentDescription = stringResource(R.string.account_back),
-                onClick = { onIntent(DeleteAccountIntent.Cancel) },
-                enabled = !state.isDeleting,
+        BitraScreenHeader(
+            title = stringResource(R.string.account_delete_header),
+            backDescription = stringResource(R.string.account_back),
+            onBack = { onIntent(DeleteAccountIntent.Cancel) },
+            backEnabled = !state.isDeleting,
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            Text(
+                text = stringResource(R.string.account_delete_title),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.padding(top = 24.dp),
             )
-            Text(text = stringResource(R.string.account_delete_header), style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = state.email?.let { stringResource(R.string.account_delete_body, it) }
+                    ?: stringResource(R.string.account_delete_body_no_email),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 28.dp)) {
+                Bullet(R.string.account_delete_item_beads)
+                Bullet(R.string.account_delete_item_shelf)
+                Bullet(R.string.account_delete_item_sign_in)
+            }
+            Text(
+                text = stringResource(R.string.account_delete_warning),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier
+                    .padding(top = 28.dp)
+                    .fillMaxWidth()
+                    .border(BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+            )
         }
-        Text(
-            text = stringResource(R.string.account_delete_title),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(top = 24.dp),
-        )
-        Text(
-            text = state.email?.let { stringResource(R.string.account_delete_body, it) }
-                ?: stringResource(R.string.account_delete_body_no_email),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 12.dp),
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 20.dp)) {
-            Bullet(R.string.account_delete_item_beads)
-            Bullet(R.string.account_delete_item_shelf)
-            Bullet(R.string.account_delete_item_sign_in)
-        }
-        Text(
-            text = stringResource(R.string.account_delete_warning),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 20.dp),
-        )
-        Spacer(modifier = Modifier.weight(1f))
         DeleteActions(state = state, onIntent = onIntent)
     }
 }
 
-/** 실패 문구와 삭제·취소 버튼. 지우는 중에는 취소를 막는다. */
+/** 실패 문구, 삭제·취소 버튼, 앱을 못 여는 사람을 위한 웹 삭제 링크. 지우는 중에는 취소를 막는다. */
 @Composable
 private fun DeleteActions(
     state: DeleteAccountState,
     onIntent: (DeleteAccountIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = modifier.fillMaxWidth()) {
         state.error?.let { error ->
             Text(
                 text = stringResource(
@@ -143,9 +163,7 @@ private fun DeleteActions(
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier
-                    .padding(bottom = 12.dp)
-                    .semantics { liveRegion = LiveRegionMode.Polite },
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
         BitraDestructiveButton(
@@ -158,9 +176,32 @@ private fun DeleteActions(
             text = stringResource(R.string.account_delete_cancel),
             onClick = { onIntent(DeleteAccountIntent.Cancel) },
             enabled = !state.isDeleting,
-            modifier = Modifier.padding(top = 12.dp, bottom = 16.dp),
         )
+        WebDeletionLink(onClick = { onIntent(DeleteAccountIntent.OpenWebDeletion) })
     }
+}
+
+@Composable
+private fun WebDeletionLink(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val label = AppLinks.ACCOUNT_DELETION_LABEL
+    val sentence = stringResource(R.string.account_delete_web, label)
+    val linkStyle = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
+    val text = buildAnnotatedString {
+        append(sentence)
+        val start = sentence.indexOf(label)
+        if (start >= 0) {
+            val link = LinkAnnotation.Clickable(tag = label, styles = linkStyle) { onClick() }
+            addLink(link, start, start + label.length)
+        }
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium.copy(lineHeight = FooterLine, textAlign = TextAlign.Center),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+    )
 }
 
 @Composable
@@ -174,44 +215,55 @@ private fun Bullet(@StringRes text: Int, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .padding(top = 9.dp)
                 .size(6.dp)
-                .background(MaterialTheme.colorScheme.onSurfaceVariant, CircleShape),
+                .background(Destructive, CircleShape),
         )
         Text(text = stringResource(text), style = MaterialTheme.typography.bodyLarge)
     }
 }
 
+/** 지운 뒤: 빈 병 그림과 안내를 가운데에, "새 병 시작하기" 는 아래에. */
 @Composable
 private fun AccountDeletedContent(
     onIntent: (DeleteAccountIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .fillMaxWidth()
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    ) {
-        Text(
-            text = stringResource(R.string.account_deleted_title),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = stringResource(R.string.account_deleted_body),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 12.dp),
-        )
+    Column(modifier = modifier.fillMaxSize()) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterVertically),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        ) {
+            BitraEmptyJar()
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.account_deleted_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = stringResource(R.string.account_deleted_body),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
         BitraButton(
             text = stringResource(R.string.account_deleted_start),
             onClick = { onIntent(DeleteAccountIntent.StartNewJar) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 32.dp),
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
+
+private val Destructive = Color(0xFF9A4A3C)
+private val FooterLine = 18.sp
 
 @Preview
 @Composable

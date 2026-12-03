@@ -8,7 +8,7 @@ object SignInReducer {
         is SignInIntent.PickGoogleAccount -> state
         SignInIntent.CloseGoogleAccountPicker -> state.copy(isSigningIn = false)
         SignInIntent.FailGoogleAccountPicker -> state.copy(isSigningIn = false, failed = true)
-        SignInIntent.Dismiss -> state
+        SignInIntent.Dismiss, SignInIntent.OpenTerms, SignInIntent.OpenPrivacyPolicy -> state
     }
 
     fun signInFinished(state: SignInState, succeeded: Boolean): SignInState =

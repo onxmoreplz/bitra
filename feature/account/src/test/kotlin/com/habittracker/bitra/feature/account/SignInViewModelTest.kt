@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.account
 import com.habittracker.bitra.core.data.repository.GoogleCredential
 import com.habittracker.bitra.core.data.repository.SignInResult
 import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.model.AppLinks
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestGoogleCredentialRequester
@@ -76,5 +77,13 @@ class SignInViewModelTest {
     fun dismissCloses() = runTest {
         viewModel.onIntent(SignInIntent.Dismiss)
         assertEquals(SignInSideEffect.Close, viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun legalLinksOpenTheirPages() = runTest {
+        viewModel.onIntent(SignInIntent.OpenTerms)
+        assertEquals(SignInSideEffect.OpenLink(AppLinks.TERMS), viewModel.sideEffect.first())
+        viewModel.onIntent(SignInIntent.OpenPrivacyPolicy)
+        assertEquals(SignInSideEffect.OpenLink(AppLinks.PRIVACY_POLICY), viewModel.sideEffect.first())
     }
 }

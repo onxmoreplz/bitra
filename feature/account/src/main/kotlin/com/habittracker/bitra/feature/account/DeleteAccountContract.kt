@@ -21,10 +21,15 @@ sealed interface DeleteAccountIntent {
 
     /** 지운 뒤 "새 병 시작하기". */
     data object StartNewJar : DeleteAccountIntent
+
+    /** "앱을 열 수 없나요?" 아래의 웹 삭제 요청 링크. */
+    data object OpenWebDeletion : DeleteAccountIntent
 }
 
 sealed interface DeleteAccountSideEffect {
     data object Close : DeleteAccountSideEffect
 
     data object OpenNewJar : DeleteAccountSideEffect
+
+    data class OpenLink(val url: String) : DeleteAccountSideEffect
 }

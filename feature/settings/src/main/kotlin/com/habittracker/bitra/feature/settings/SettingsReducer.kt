@@ -10,7 +10,13 @@ object SettingsReducer {
         is SettingsIntent.TurnHaptics -> state.copy(hapticsEnabled = intent.on)
         SettingsIntent.SignOut -> state.copy(confirmingSignOut = true)
         SettingsIntent.ConfirmSignOut, SettingsIntent.CancelSignOut -> state.copy(confirmingSignOut = false)
-        SettingsIntent.SignIn, SettingsIntent.DeleteAccount -> state
+        SettingsIntent.SignIn,
+        SettingsIntent.DeleteAccount,
+        SettingsIntent.OpenPrivacyPolicy,
+        SettingsIntent.OpenTerms,
+        SettingsIntent.OpenLicenses,
+        SettingsIntent.ContactUs,
+        -> state
     }
 
     fun withFeedback(state: SettingsState, feedback: FeedbackSettings): SettingsState =

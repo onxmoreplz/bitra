@@ -6,7 +6,7 @@ import com.habittracker.bitra.core.data.repository.DeleteAccountResult
 object DeleteAccountReducer {
     fun reduce(state: DeleteAccountState, intent: DeleteAccountIntent): DeleteAccountState = when (intent) {
         DeleteAccountIntent.ConfirmDelete -> state.copy(isDeleting = true, error = null)
-        DeleteAccountIntent.Cancel, DeleteAccountIntent.StartNewJar -> state
+        DeleteAccountIntent.Cancel, DeleteAccountIntent.StartNewJar, DeleteAccountIntent.OpenWebDeletion -> state
     }
 
     fun deleteFinished(state: DeleteAccountState, result: DeleteAccountResult): DeleteAccountState = when (result) {

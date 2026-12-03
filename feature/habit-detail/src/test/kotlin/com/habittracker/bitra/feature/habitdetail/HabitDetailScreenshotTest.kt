@@ -28,6 +28,9 @@ class HabitDetailScreenshotTest {
     @Test
     fun yearBoardPage() = capture("year_board_page") { YearBoardPagePreview() }
 
+    @Test
+    fun habitSheet() = capture("habit_sheet") { HabitSheetPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }

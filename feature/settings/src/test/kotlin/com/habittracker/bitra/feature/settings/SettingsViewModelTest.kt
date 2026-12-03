@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.settings
 
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.model.AppLinks
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestSettingsRepository
 import kotlinx.coroutines.flow.first
@@ -76,5 +77,17 @@ class SettingsViewModelTest {
     fun deleteAccountOpensTheDeleteScreen() = runTest {
         viewModel.onIntent(SettingsIntent.DeleteAccount)
         assertEquals(SettingsSideEffect.OpenDeleteAccount, viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun aboutRowsOpenTheirLinks() = runTest {
+        viewModel.onIntent(SettingsIntent.OpenPrivacyPolicy)
+        assertEquals(SettingsSideEffect.OpenLink(AppLinks.PRIVACY_POLICY), viewModel.sideEffect.first())
+        viewModel.onIntent(SettingsIntent.OpenTerms)
+        assertEquals(SettingsSideEffect.OpenLink(AppLinks.TERMS), viewModel.sideEffect.first())
+        viewModel.onIntent(SettingsIntent.OpenLicenses)
+        assertEquals(SettingsSideEffect.OpenLicenses, viewModel.sideEffect.first())
+        viewModel.onIntent(SettingsIntent.ContactUs)
+        assertEquals(SettingsSideEffect.WriteEmail(AppLinks.CONTACT_EMAIL), viewModel.sideEffect.first())
     }
 }

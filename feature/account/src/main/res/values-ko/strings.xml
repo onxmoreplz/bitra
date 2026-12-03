@@ -11,7 +11,9 @@
     <string name="account_sign_in_progress">로그인하는 중…</string>
     <string name="account_sign_in_failed">로그인하지 못했어요. 연결을 확인하고 다시 시도해 주세요.</string>
     <string name="account_sign_in_not_now">나중에</string>
-    <string name="account_sign_in_legal">계속하면 이용약관과 개인정보처리방침에 동의하게 돼요.</string>
+    <string name="account_sign_in_legal">계속하면 %1$s과 %2$s에 동의하게 돼요.</string>
+    <string name="account_sign_in_terms">이용약관</string>
+    <string name="account_sign_in_privacy">개인정보처리방침</string>
 
     <string name="account_delete_header">계정 삭제</string>
     <string name="account_delete_title">계정을 삭제할까요?</string>
@@ -30,4 +32,5 @@
     <string name="account_deleted_title">계정이 삭제됐어요</string>
     <string name="account_deleted_body">이 휴대폰과 백업에서 모든 기록을 지웠어요.</string>
     <string name="account_deleted_start">새 병 시작하기</string>
+    <string name="account_delete_web">앱을 열 수 없나요? %1$s 에서 삭제를 요청할 수 있어요</string>
 </resources>
