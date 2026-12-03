@@ -116,7 +116,7 @@ fun BitraChip(
                 if (selected) {
                     Modifier.background(WoodFill, shape)
                 } else {
-                    Modifier.border(BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant), shape)
+                    Modifier.border(BorderStroke(1.dp, WoodLine), shape)
                 },
             )
             .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
@@ -125,7 +125,7 @@ fun BitraChip(
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            color = if (selected) OnWood else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (selected) OnWood else MaterialTheme.colorScheme.onBackground,
         )
     }
 }
