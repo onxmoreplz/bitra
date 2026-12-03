@@ -120,10 +120,12 @@ internal fun HabitDetailScreen(
             DeleteHabitDialog(title = state.title, onIntent = onIntent)
         }
         if (state.boardYear != null) {
-            YearBoardDialog(
+            YearBoardOverlay(
                 state = state,
                 beadDays = remember(state.beadsByDay) { BeadDays(state.beadsByDay.keys) },
                 onIntent = onIntent,
+                // 봉인 중인 장면(zIndex 1)보다도 위에
+                modifier = Modifier.zIndex(2f),
             )
         }
     }
