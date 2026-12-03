@@ -39,9 +39,9 @@ internal class JarLid(
     private val side = entities.create()
     private val top = entities.create()
     private var shown = false
+    private val matrix = FloatArray(MATRIX_SIZE).also { it[0] = 1f; it[5] = 1f; it[10] = 1f; it[15] = 1f }
 
     init {
-        val matrix = FloatArray(MATRIX_SIZE).also { it[0] = 1f; it[5] = 1f; it[10] = 1f; it[15] = 1f }
         listOf(side to sideMesh, top to topMesh).forEach { (entity, mesh) ->
             RenderableManager.Builder(1)
                 .boundingBox(mesh.boundingBox)
