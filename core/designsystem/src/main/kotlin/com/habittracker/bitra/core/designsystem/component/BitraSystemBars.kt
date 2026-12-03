@@ -1,5 +1,6 @@
 package com.habittracker.bitra.core.designsystem.component
 
+import android.graphics.Color
 import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -21,6 +22,12 @@ fun BitraDialogSystemBars() {
     val view = LocalView.current
     val window = (view.parent as? DialogWindowProvider)?.window ?: return
     SideEffect {
+        // 대화상자 창은 시스템 바 자리를 자기 색(테마 기본: 검정·회색)으로 칠한다. 흰색으로 바꾼다.
+        // Android 15 이상은 이 값을 무시하고 바를 투명하게 두므로, 그때는 화면이 칠한 흰 바탕이 보인다
+        @Suppress("DEPRECATION") // reason: API 35 미만에서 대화상자 창의 바 색을 정하는 유일한 방법
+        window.statusBarColor = Color.WHITE
+        @Suppress("DEPRECATION") // reason: 위와 같음
+        window.navigationBarColor = Color.WHITE
         WindowCompat.getInsetsController(window, view).apply {
             isAppearanceLightStatusBars = true
             isAppearanceLightNavigationBars = true
