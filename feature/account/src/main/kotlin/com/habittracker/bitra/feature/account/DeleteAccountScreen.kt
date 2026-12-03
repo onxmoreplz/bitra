@@ -121,6 +121,18 @@ private fun ConfirmContent(
             modifier = Modifier.padding(top = 20.dp),
         )
         Spacer(modifier = Modifier.weight(1f))
+        DeleteActions(state = state, onIntent = onIntent)
+    }
+}
+
+/** 실패 문구와 삭제·취소 버튼. 지우는 중에는 취소를 막는다. */
+@Composable
+private fun DeleteActions(
+    state: DeleteAccountState,
+    onIntent: (DeleteAccountIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
         state.error?.let { error ->
             Text(
                 text = stringResource(
@@ -194,7 +206,9 @@ private fun AccountDeletedContent(
         BitraButton(
             text = stringResource(R.string.account_deleted_start),
             onClick = { onIntent(DeleteAccountIntent.StartNewJar) },
-            modifier = Modifier.padding(top = 32.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 32.dp),
         )
     }
 }

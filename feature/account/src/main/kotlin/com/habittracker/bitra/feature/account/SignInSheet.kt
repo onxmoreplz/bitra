@@ -118,23 +118,7 @@ private fun SheetContent(
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
             .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 32.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .size(width = 36.dp, height = 4.dp)
-                .background(Handle, RoundedCornerShape(2.dp)),
-        )
-        Text(
-            text = stringResource(R.string.account_sign_in_title),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(top = 28.dp),
-        )
-        Text(
-            text = stringResource(R.string.account_sign_in_body),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 12.dp),
-        )
+        SheetHeader()
         Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 24.dp)) {
             Benefit(R.string.account_sign_in_benefit_jars)
             Benefit(R.string.account_sign_in_benefit_backup)
@@ -146,7 +130,9 @@ private fun SheetContent(
             ),
             onClick = { onIntent(SignInIntent.ContinueWithGoogle) },
             enabled = !state.isSigningIn,
-            modifier = Modifier.padding(top = 32.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 32.dp),
         )
         if (state.failed) {
             Text(
@@ -170,6 +156,30 @@ private fun SheetContent(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .padding(top = 12.dp),
+        )
+    }
+}
+
+/** 손잡이, 제목, 설명. */
+@Composable
+private fun SheetHeader(modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .size(width = 36.dp, height = 4.dp)
+                .background(Handle, RoundedCornerShape(2.dp)),
+        )
+        Text(
+            text = stringResource(R.string.account_sign_in_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(top = 28.dp),
+        )
+        Text(
+            text = stringResource(R.string.account_sign_in_body),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 12.dp),
         )
     }
 }
