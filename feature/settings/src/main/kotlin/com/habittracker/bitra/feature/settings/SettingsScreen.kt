@@ -2,7 +2,6 @@ package com.habittracker.bitra.feature.settings
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,14 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,19 +24,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
-import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.component.BitraSwitch
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.domain.Account
@@ -129,144 +119,6 @@ internal fun SettingsScreen(
     }
 }
 
-/** 비로그인이면 로그인 줄 하나, 로그인했으면 계정 줄과 로그아웃·계정 삭제. */
-@Composable
-private fun AccountSection(
-    account: Account,
-    onIntent: (SettingsIntent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        when (account) {
-            Account.Guest -> ActionRow(
-                title = stringResource(R.string.settings_sign_in),
-                detail = stringResource(R.string.settings_sign_in_detail),
-                onClick = { onIntent(SettingsIntent.SignIn) },
-            )
-            is Account.SignedIn -> {
-                AccountRow(account = account)
-                Divider()
-                ActionRow(
-                    title = stringResource(R.string.settings_sign_out),
-                    onClick = { onIntent(SettingsIntent.SignOut) },
-                )
-                Divider()
-                ActionRow(
-                    title = stringResource(R.string.settings_delete_account),
-                    onClick = { onIntent(SettingsIntent.DeleteAccount) },
-                    destructive = true,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun AccountRow(account: Account.SignedIn, modifier: Modifier = Modifier) {
-    val name = account.displayName ?: account.email.orEmpty()
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 72.dp)
-            .semantics(mergeDescendants = true) {},
-    ) {
-        // 이름 첫 글자를 원목색 동그라미에 (프로필 사진은 받지 않는다)
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(40.dp)
-                .background(MaterialTheme.colorScheme.primary, CircleShape),
-        ) {
-            Text(
-                text = name.take(1).uppercase(),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onPrimary,
-            )
-        }
-        Column {
-            Text(text = name, style = MaterialTheme.typography.bodyLarge)
-            account.email?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ActionRow(
-    title: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    detail: String? = null,
-    destructive: Boolean = false,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clickable(role = Role.Button, onClick = onClick),
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (destructive) Destructive else MaterialTheme.colorScheme.onBackground,
-            )
-            detail?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        if (!destructive) {
-            Text(
-                text = stringResource(R.string.settings_chevron),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-/** 로그아웃하면 이 기기의 기록을 지운다. 백업에 남아 있다는 것을 먼저 알려준다. */
-@Composable
-private fun SignOutDialog(onIntent: (SettingsIntent) -> Unit, modifier: Modifier = Modifier) {
-    Dialog(onDismissRequest = { onIntent(SettingsIntent.CancelSignOut) }) {
-        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, modifier = modifier) {
-            Column(modifier = Modifier.padding(24.dp)) {
-                Text(
-                    text = stringResource(R.string.settings_sign_out_title),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text = stringResource(R.string.settings_sign_out_message),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-                BitraButton(
-                    text = stringResource(R.string.settings_sign_out_confirm),
-                    onClick = { onIntent(SettingsIntent.ConfirmSignOut) },
-                    modifier = Modifier.padding(top = 24.dp),
-                )
-                BitraSecondaryButton(
-                    text = stringResource(R.string.settings_sign_out_cancel),
-                    onClick = { onIntent(SettingsIntent.CancelSignOut) },
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-            }
-        }
-    }
-}
-
 @Composable
 private fun SectionLabel(@StringRes text: Int, modifier: Modifier = Modifier) {
     Text(
@@ -331,4 +183,3 @@ internal fun SettingsSignedInPreview() {
     }
 }
 
-private val Destructive = Color(0xFF9A4A3C)
