@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -176,7 +177,12 @@ private fun ListHeader(
         }
         if (state.habits.isNotEmpty()) {
             Text(
-                text = stringResource(R.string.habit_list_today_summary, state.habits.size, state.habitsDoneToday),
+                text = pluralStringResource(
+                    R.plurals.habit_list_today_summary,
+                    state.habits.size,
+                    state.habits.size,
+                    state.habitsDoneToday,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),

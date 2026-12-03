@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 한국어 언어팩. 정본은 values/strings.xml (영어) -->
+<resources>
+    <string name="habit_list_empty">모든 습관은 구슬 한 알에서 시작해요</string>
+    <string name="habit_list_create_first">첫 병 시작하기</string>
+    <string name="habit_list_create">새 병</string>
+    <string name="habit_list_sign_in_required">병을 더 두려면 로그인이 필요해요. 로그인은 곧 열려요.</string>
+    <string name="habit_list_upgrade_required">병을 더 두려면 Pro로 업그레이드하세요.</string>
+    <plurals name="habit_list_today_summary">
+        <item quantity="other">오늘 %1$d병 중 %2$d병</item>
+    </plurals>
+    <string name="habit_list_today_beads">오늘 +%1$d</string>
+    <string name="habit_list_today_none">오늘은 아직</string>
+    <string name="habit_list_settings">설정</string>
+</resources>
