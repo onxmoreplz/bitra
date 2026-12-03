@@ -1,5 +1,6 @@
 package com.habittracker.bitra
 
+import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -28,7 +29,10 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         // 시작 화면은 처음 한 번만 정한다 (회전 등으로 다시 만들어져도 온보딩 도중이면 NavHost 가 상태를 되살린다)
-        val showOnboarding = !onboardingRepository.isCompleted()
+        // TODO(onboarding): 온보딩 확인용 임시 설정. debug 빌드에서는 켤 때마다 온보딩을 띄운다 (2026-12-03 요청).
+        //  확인이 끝나면 ALWAYS_SHOW_ONBOARDING_IN_DEBUG 를 false 로 되돌린다. release 빌드에는 영향 없음
+        val isDebuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        val showOnboarding = (ALWAYS_SHOW_ONBOARDING_IN_DEBUG && isDebuggable) || !onboardingRepository.isCompleted()
         setContent {
             HabitTrackerTheme {
                 HabitTrackerNavHost(showOnboarding = showOnboarding)
@@ -36,3 +40,5 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+private const val ALWAYS_SHOW_ONBOARDING_IN_DEBUG = true
