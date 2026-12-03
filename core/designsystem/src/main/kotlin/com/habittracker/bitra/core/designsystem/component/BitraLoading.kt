@@ -20,8 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
@@ -126,25 +124,8 @@ private fun DrawScope.drawFallingBead(phase: Float, landing: Offset, wood: Boole
     drawBead(Offset(landing.x, y), wood, alpha)
 }
 
-/** 무광 구슬: 왼쪽 위가 밝은 방사형 그라데이션. */
-private fun DrawScope.drawBead(center: Offset, wood: Boolean, alpha: Float) {
-    if (alpha <= 0f) return
-    val light = if (wood) JarArt.WoodBead else JarArt.WhiteBead
-    val shade = if (wood) JarArt.WoodBeadShade else JarArt.WhiteBeadShade
-    val highlight = if (wood) WoodHighlight else WhiteHighlight
-    drawCircle(
-        brush = Brush.radialGradient(
-            0f to highlight,
-            HIGHLIGHT_STOP to light,
-            1f to shade,
-            center = center + HighlightOffset,
-            radius = BEAD_RADIUS * GRADIENT_REACH,
-        ),
-        radius = BEAD_RADIUS,
-        center = center,
-        alpha = alpha,
-    )
-}
+private fun DrawScope.drawBead(center: Offset, wood: Boolean, alpha: Float) =
+    drawJarBead(center, wood, alpha, radius = BEAD_RADIUS)
 
 private class PileBead(val center: Offset, val wood: Boolean)
 
@@ -162,14 +143,9 @@ private val PileBeads = listOf(
 // 떨어진 구슬이 앉는 자리: 윗줄 두 구슬 사이의 오목한 곳
 private val LandingLeft = Offset(25.5f, 50.5f)
 private val LandingRight = Offset(34.5f, 50.5f)
-private val HighlightOffset = Offset(-1.6f, -1.8f)
-private val WoodHighlight = Color(0xFFFAF1E8)
-private val WhiteHighlight = Color(0xFFFFFFFF)
 private val DefaultSize = 56.dp
 
 private const val BEAD_RADIUS = 4.5f
-private const val GRADIENT_REACH = 1.6f
-private const val HIGHLIGHT_STOP = 0.45f
 private const val DROP_START_Y = -4f
 private const val BOUNCE_HEIGHT = 2.6f
 private const val SINK_DEPTH = 3f
