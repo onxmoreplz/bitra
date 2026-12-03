@@ -2,14 +2,14 @@ package com.habittracker.bitra.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 
-// 흰 배경 + 중립 잉크 (2026-12-03: 누런 톤을 빼고 순백으로). 의미가 아니라 역할 이름으로 둔다.
-internal val Paper = Color(0xFFFFFFFF)
+// 흰색에서 살짝 낮춘 중립 회백색 배경 + 중립 잉크 (2026-12-03: 누런 톤 금지). 의미가 아니라 역할 이름으로 둔다.
+internal val Paper = Color(0xFFF5F5F4)
 internal val PaperRaised = Color(0xFFFFFFFF)
-internal val PaperSunken = Color(0xFFF4F3F1)
+internal val PaperSunken = Color(0xFFECEBE9)
 internal val Ink = Color(0xFF2B2926)
-internal val InkQuiet = Color(0xFF6F6D6A) // 흰 바탕 대비 4.9:1 (예전 #8A8379 는 3.65:1)
+internal val InkQuiet = Color(0xFF6F6D6A) // 바탕 대비 4.7:1 (예전 #8A8379 는 3.65:1)
 internal val Charcoal = Color(0xFF2B2926)
-internal val Hairline = Color(0xFFE7E5E2)
+internal val Hairline = Color(0xFFE2E1DE)
 internal val Sage = Color(0xFF46563A)
 
 internal val NightPaper = Color(0xFF1B1A18)
