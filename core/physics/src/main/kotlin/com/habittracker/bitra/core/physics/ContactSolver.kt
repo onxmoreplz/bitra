@@ -101,26 +101,41 @@ internal class ContactSolver(
         prevY[i] = y[i] - if (vy > 0f) -vy * config.restitution else vy
     }
 
-    /** 병 안쪽 벽을 넘으면 축 방향으로 끌어들이고, 바깥으로 향하던 속도를 반사·감쇠한다. */
+    /**
+     * 병 안쪽 벽을 넘으면 벽면의 법선 방향으로 밀어내고, 벽으로 향하던 속도를 반사·감쇠한다.
+     *
+     * 법선은 높이에 따른 반지름 기울기(dr/dy)를 반영한다. 수평으로만 밀면, 위로 좁아지는 벽(물방울형 병의 어깨)
+     * 아래에 낀 구슬이 아래로 미끄러지지 못하고 옆 구슬 쪽으로만 밀려 깊게 겹친다 (2026-12-03 BeadWorldTest).
+     */
     private fun solveWall(i: Int) = with(state) {
         if (y[i] >= jar.height) return@with
         val limit = jar.innerRadiusAt(y[i]) - beadRadius
         val radial = sqrt(x[i] * x[i] + z[i] * z[i])
         if (radial <= limit || radial < EPSILON) return@with
-        val nx = x[i] / radial
-        val nz = z[i] / radial
+        val slope = (jar.innerRadiusAt(y[i] + SLOPE_DELTA) - jar.innerRadiusAt(y[i] - SLOPE_DELTA)) / (2f * SLOPE_DELTA)
+        // 벽면 (r = limit(y)) 의 바깥 법선: 수평 성분 1, 세로 성분 -slope 를 정규화
+        val norm = sqrt(1f + slope * slope)
+        val nr = 1f / norm
+        val ny = -slope / norm
+        val ux = x[i] / radial
+        val uz = z[i] / radial
+        val depth = (radial - limit) * nr
+        val nx = ux * nr
+        val nz = uz * nr
         var vx = x[i] - prevX[i]
         var vy = y[i] - prevY[i]
         var vz = z[i] - prevZ[i]
-        x[i] = nx * limit
-        z[i] = nz * limit
-        val normalSpeed = vx * nx + vz * nz
+        val newRadial = radial - depth * nr
+        x[i] = ux * newRadial
+        z[i] = uz * newRadial
+        y[i] -= depth * ny
+        val normalSpeed = vx * nx + vy * ny + vz * nz
         record(i, normalSpeed / config.subStep, ImpactEvent.Surface.WALL)
         if (normalSpeed > 0f) {
             val bounce = (1f + config.restitution) * normalSpeed
             val slide = 1f - config.friction
             vx = (vx - bounce * nx) * slide
-            vy *= slide
+            vy = (vy - bounce * ny) * slide
             vz = (vz - bounce * nz) * slide
         }
         prevX[i] = x[i] - vx
@@ -131,5 +146,6 @@ internal class ContactSolver(
     private companion object {
         const val HALF = 0.5f
         const val EPSILON = 1e-12f
+        const val SLOPE_DELTA = 1e-4f
     }
 }
