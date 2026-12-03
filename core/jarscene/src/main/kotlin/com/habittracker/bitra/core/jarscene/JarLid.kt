@@ -14,7 +14,9 @@ private const val LID_HEIGHT = 0.007f
 /** 입구보다 살짝 넓게 덮는다 (유리 두께 + 손끝으로 잡을 턱). */
 private const val LID_OVERHANG = 0.0022f
 private const val LID_ROUGHNESS = 0.6f
-private val LidColor = floatArrayOf(0.89f, 0.78f, 0.67f)
+private const val LID_RED = 0.89f
+private const val LID_GREEN = 0.78f
+private const val LID_BLUE = 0.67f
 
 /**
  * 다 찬 병을 봉인하는 원목 뚜껑: 짧은 원기둥(옆면) + 윗면 원판. 입구 높이에 얹는다.
@@ -29,7 +31,7 @@ internal class JarLid(
     private val entities = EntityManager.get()
     private val radius = jar.innerRadiusAt(jar.height) + LID_OVERHANG
     private val material = beadMaterial.createInstance().apply {
-        setParameter("baseColor", Colors.RgbType.SRGB, LidColor[0], LidColor[1], LidColor[2])
+        setParameter("baseColor", Colors.RgbType.SRGB, LID_RED, LID_GREEN, LID_BLUE)
         setParameter("roughness", LID_ROUGHNESS)
     }
     private val sideMesh = latheMesh(engine, JarShape(LID_HEIGHT) { radius })

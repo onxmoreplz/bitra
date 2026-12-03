@@ -79,29 +79,7 @@ internal fun HabitDetailScreen(
     Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // 처음 그릴 때의 구슬 수로 미리 쌓으므로, 데이터가 오기 전에는 장면을 만들지 않는다
         if (!state.isLoading && !state.isMissing) {
-            SealingBox(
-                isSealing = state.isSealing,
-                onFinished = { onIntent(HabitDetailIntent.SealingFinished) },
-                // 선반(시트) 쪽으로 내려가는 동안은 시트 위에 그린다
-                modifier = Modifier
-                    .zIndex(if (state.isSealing) 1f else 0f)
-                    .fillMaxWidth()
-                    .height(SCENE_HEIGHT),
-            ) {
-                JarScene(
-                    state = JarSceneState(
-                        beadCount = state.beadsInJar,
-                        beadStyle = state.beadStyle,
-                        beadCapacity = state.jarSize.beads,
-                        sealed = state.isSealing,
-                        restingPositions = state.jarDrops.map { it.restingPosition },
-                        soundsEnabled = state.feedback.soundsEnabled,
-                        hapticsEnabled = state.feedback.hapticsEnabled,
-                    ),
-                    onPileSettle = { onIntent(HabitDetailIntent.PileSettled(it)) },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+            JarSceneArea(state = state, onIntent = onIntent)
         }
         BackButton(onBack = onBack)
         if (!state.isLoading && !state.isMissing) {
@@ -143,6 +121,37 @@ internal fun HabitDetailScreen(
                 onIntent = onIntent,
             )
         }
+    }
+}
+
+@Composable
+private fun JarSceneArea(
+    state: HabitDetailState,
+    onIntent: (HabitDetailIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SealingBox(
+        isSealing = state.isSealing,
+        onFinish = { onIntent(HabitDetailIntent.SealingFinished) },
+        // 선반(시트) 쪽으로 내려가는 동안은 시트 위에 그린다
+        modifier = modifier
+            .zIndex(if (state.isSealing) 1f else 0f)
+            .fillMaxWidth()
+            .height(SCENE_HEIGHT),
+    ) {
+        JarScene(
+            state = JarSceneState(
+                beadCount = state.beadsInJar,
+                beadStyle = state.beadStyle,
+                beadCapacity = state.jarSize.beads,
+                sealed = state.isSealing,
+                restingPositions = state.jarDrops.map { it.restingPosition },
+                soundsEnabled = state.feedback.soundsEnabled,
+                hapticsEnabled = state.feedback.hapticsEnabled,
+            ),
+            onPileSettle = { onIntent(HabitDetailIntent.PileSettled(it)) },
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }
 
