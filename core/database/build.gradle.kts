@@ -5,6 +5,8 @@ plugins {
 
 android {
     namespace = "com.habittracker.bitra.core.database"
+    // MigrationTest 가 Robolectric 위에서 실제 SQLite 로 옛 버전 DB를 만든다
+    testOptions.unitTests.isIncludeAndroidResources = true
 }
 
 ksp {
@@ -18,4 +20,8 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
+
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
