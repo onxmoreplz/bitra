@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -49,11 +50,13 @@ internal fun OnboardingRoute(
     viewModel: OnboardingViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
+    val currentOnOpenHabitList by rememberUpdatedState(onOpenHabitList)
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                is OnboardingSideEffect.OpenHabit -> onOpenHabit(effect.habitId)
-                OnboardingSideEffect.OpenHabitList -> onOpenHabitList()
+                is OnboardingSideEffect.OpenHabit -> currentOnOpenHabit(effect.habitId)
+                OnboardingSideEffect.OpenHabitList -> currentOnOpenHabitList()
             }
         }
     }
