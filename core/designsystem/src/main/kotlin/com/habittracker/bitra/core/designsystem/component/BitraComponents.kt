@@ -209,7 +209,7 @@ fun BitraNotice(
 
 @Preview(showBackground = true)
 @Composable
-private fun BitraComponentsPreview() {
+internal fun BitraComponentsPreview() {
     HabitTrackerTheme {
         Column(modifier = Modifier.padding(24.dp)) {
             BitraTextField(value = "", onValueChange = {}, label = "Habit", placeholder = "e.g. Morning stretch")

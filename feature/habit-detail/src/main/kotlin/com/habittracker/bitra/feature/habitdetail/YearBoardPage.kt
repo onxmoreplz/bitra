@@ -248,7 +248,7 @@ private val TIME_CHIP_CORNER = 16.dp
 
 @Preview(widthDp = 390, heightDp = 1100)
 @Composable
-private fun YearBoardPagePreview() {
+internal fun YearBoardPagePreview() {
     val today = LocalDate.of(2026, 12, 3)
     val zone = ZoneId.of("Asia/Seoul")
     val days = (0 until 337 step 3).map { LocalDate.of(2026, 1, 1).plusDays(it.toLong()) }

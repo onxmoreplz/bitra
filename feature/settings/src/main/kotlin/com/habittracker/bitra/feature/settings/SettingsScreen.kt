@@ -143,7 +143,7 @@ private fun Divider(modifier: Modifier = Modifier) {
 
 @Preview
 @Composable
-private fun SettingsScreenPreview() {
+internal fun SettingsScreenPreview() {
     HabitTrackerTheme {
         SettingsScreen(state = SettingsState(hapticsEnabled = false), version = "1.0", onIntent = {}, onBack = {})
     }

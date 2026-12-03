@@ -48,6 +48,10 @@ gradlePlugin {
             id = "habittracker.hilt"
             implementationClass = "HiltConventionPlugin"
         }
+        register("androidScreenshot") {
+            id = "habittracker.android.screenshot"
+            implementationClass = "AndroidScreenshotConventionPlugin"
+        }
         register("jvmLibrary") {
             id = "habittracker.jvm.library"
             implementationClass = "JvmLibraryConventionPlugin"

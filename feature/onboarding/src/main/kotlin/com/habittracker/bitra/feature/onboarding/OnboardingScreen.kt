@@ -197,7 +197,7 @@ private const val JAR_TO_SHELF_ASPECT = 320f / 400f
 
 @Preview
 @Composable
-private fun OnboardingScreenPreview() {
+internal fun OnboardingScreenPreview() {
     HabitTrackerTheme {
         OnboardingScreen(state = OnboardingState(page = 2, habitName = "Read 10 pages"), onIntent = {})
     }

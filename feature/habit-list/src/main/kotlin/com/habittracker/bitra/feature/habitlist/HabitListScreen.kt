@@ -297,7 +297,7 @@ private fun EmptyShelf(
 
 @Preview
 @Composable
-private fun HabitListScreenPreview() {
+internal fun HabitListScreenPreview() {
     HabitTrackerTheme {
         HabitListScreen(
             state = HabitListState(
@@ -323,7 +323,7 @@ private fun HabitListScreenPreview() {
 
 @Preview
 @Composable
-private fun HabitListScreenEmptyPreview() {
+internal fun HabitListScreenEmptyPreview() {
     HabitTrackerTheme {
         HabitListScreen(state = HabitListState(isLoading = false), onIntent = {})
     }

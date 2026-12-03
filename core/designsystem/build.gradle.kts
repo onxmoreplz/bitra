@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.habittracker.android.library)
     alias(libs.plugins.habittracker.android.library.compose)
+    alias(libs.plugins.habittracker.android.screenshot)
 }
 
 android {

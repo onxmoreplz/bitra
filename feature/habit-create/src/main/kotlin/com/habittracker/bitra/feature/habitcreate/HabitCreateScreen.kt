@@ -258,7 +258,7 @@ private val BEAD_WOOD = Color(0xFFF0DDCC)
 
 @Preview
 @Composable
-private fun HabitCreateScreenPreview() {
+internal fun HabitCreateScreenPreview() {
     HabitTrackerTheme {
         HabitCreateScreen(
             state = HabitCreateState(title = "Morning stretch", startDate = LocalDate.of(2026, 12, 1)),

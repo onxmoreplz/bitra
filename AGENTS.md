@@ -64,7 +64,7 @@
 | `core:data` | `habittracker.android.library`, `habittracker.hilt` | 저장소(오프라인 우선). 습관 생성 시 제한 정책 적용. 계정·권한은 현재 비로그인·무료 고정 구현 |
 | `core:testing` | `habittracker.android.library` | 테스트 전용: `MainDispatcherRule`, 메모리 저장소(`TestHabitRepository` 등). `testImplementation` 으로만 쓴다 |
 | `core:database` | `habittracker.android.library`, `habittracker.hilt` | Room 2.7 (습관·구슬 테이블). 스키마는 `core/database/schemas/` 에 커밋 |
-| `build-logic` | included build | convention plugin, 모듈 의존 규칙 검사 (ARCH-01) |
+| `build-logic` | included build | convention plugin, 모듈 의존 규칙 검사 (ARCH-01). `habittracker.android.screenshot` 은 화면 캡처 테스트(TEST-05)를 붙인다 |
 
 `core/jarscene/src/debug/.../lab/` 의 **Bead Lab**은 debug 빌드에만 포함되는 물리·렌더러 확인 화면이다. 런처 아이콘은 없고, debug 앱 아이콘을 길게 누르면 나오는 "Bead Lab" 바로가기로 연다.
 물리 파라미터(`PhysicsConfig`)를 바꿀 때는 실기기 Bead Lab에서 낙하 느낌과 "물리 ms/프레임" 수치를 확인한다.
@@ -98,6 +98,8 @@
 ./gradlew lintDebug           # Android Lint
 ./gradlew testDebugUnitTest   # 단위 테스트 (JVM 모듈 포함)
 ./gradlew :build-logic:convention:test   # 빌드 규칙(ARCH-01) 테스트
+./gradlew verifyRoborazziDebug   # 화면 캡처를 기준 이미지와 비교 (TEST-05)
+./gradlew recordRoborazziDebug   # 화면을 일부러 바꿨을 때 기준 이미지를 다시 찍기
 scripts/agent/quality-gate.sh --manual   # 위 전체를 에이전트 게이트와 같은 방식으로 실행
 ```
 
