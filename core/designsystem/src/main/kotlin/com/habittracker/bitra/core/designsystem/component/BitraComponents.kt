@@ -47,6 +47,9 @@ internal val OnWood = Color(0xFF6E503D)
 
 // 흰 바탕 위 원목색 글자·테두리 (보조 버튼, 라디오). OnWood 와 같은 색으로 버튼끼리 맞춘다 (7.3:1)
 internal val WoodDeep = OnWood
+
+// 선택되지 않은 칩 테두리, 옅은 원목 선 (구슬 가운데 톤)
+internal val WoodLine = Color(0xFFDCBFA3)
 private val PRIMARY_CORNER = 14.dp
 private val SYMBOL_SIZE = 26.sp
 private val FIELD_TEXT_SIZE = 18.sp
