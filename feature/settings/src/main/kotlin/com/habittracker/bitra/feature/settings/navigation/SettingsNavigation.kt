@@ -9,6 +9,12 @@ const val SETTINGS_ROUTE = "settings"
 
 fun NavController.navigateToSettings() = navigate(SETTINGS_ROUTE)
 
-fun NavGraphBuilder.settingsScreen(onBack: () -> Unit) {
-    composable(route = SETTINGS_ROUTE) { SettingsRoute(onBack = onBack) }
+fun NavGraphBuilder.settingsScreen(
+    onBack: () -> Unit,
+    onOpenSignIn: () -> Unit,
+    onOpenDeleteAccount: () -> Unit,
+) {
+    composable(route = SETTINGS_ROUTE) {
+        SettingsRoute(onBack = onBack, onOpenSignIn = onOpenSignIn, onOpenDeleteAccount = onOpenDeleteAccount)
+    }
 }

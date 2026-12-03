@@ -55,6 +55,7 @@ import java.time.LocalDate
 internal fun HabitCreateRoute(
     onBack: () -> Unit,
     onOpenCreatedHabit: (String) -> Unit,
+    onRequireSignIn: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HabitCreateViewModel = hiltViewModel(),
 ) {
@@ -62,13 +63,14 @@ internal fun HabitCreateRoute(
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val currentOnOpenCreatedHabit by rememberUpdatedState(onOpenCreatedHabit)
+    val currentOnRequireSignIn by rememberUpdatedState(onRequireSignIn)
 
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 is HabitCreateSideEffect.NavigateToDetail -> currentOnOpenCreatedHabit(effect.habitId)
-                HabitCreateSideEffect.ShowSignInRequired ->
-                    snackbarHostState.showSnackbar(context.getString(R.string.habit_create_sign_in_required))
+                // 두 번째 병은 로그인이 필요하다: 로그인 시트를 연다
+                HabitCreateSideEffect.ShowSignInRequired -> currentOnRequireSignIn()
                 HabitCreateSideEffect.ShowUpgradeRequired ->
                     snackbarHostState.showSnackbar(context.getString(R.string.habit_create_upgrade_required))
             }

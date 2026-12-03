@@ -1,0 +1,224 @@
+package com.habittracker.bitra.feature.account
+
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraTextLink
+import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import kotlin.coroutines.cancellation.CancellationException
+
+@Composable
+internal fun SignInRoute(
+    onClose: () -> Unit,
+    viewModel: SignInViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val currentOnClose by rememberUpdatedState(onClose)
+    LaunchedEffect(viewModel) {
+        viewModel.sideEffect.collect { effect ->
+            when (effect) {
+                SignInSideEffect.OpenGoogleAccountPicker -> {
+                    val picked = runCatching { viewModel.googleAccountPicker.request(context) }
+                        .onFailure { if (it is CancellationException) throw it }
+                    val intent = picked.fold(
+                        onSuccess = { credential ->
+                            credential?.let { SignInIntent.PickGoogleAccount(it) }
+                                ?: SignInIntent.CloseGoogleAccountPicker
+                        },
+                        onFailure = { SignInIntent.FailGoogleAccountPicker },
+                    )
+                    viewModel.onIntent(intent)
+                }
+                SignInSideEffect.Close -> currentOnClose()
+            }
+        }
+    }
+    SignInSheet(state = state, onIntent = viewModel::onIntent)
+}
+
+/**
+ * 로그인 시트: 무엇이 좋아지는지 세 줄로 보여주고 Google 로그인 하나만 둔다.
+ * 시트 바깥(어두운 곳)을 누르면 닫힌다. 바깥의 어두움은 대화상자 창이 그린다.
+ */
+@Composable
+internal fun SignInSheet(
+    state: SignInState,
+    onIntent: (SignInIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val appear = remember { MutableTransitionState(false).apply { targetState = true } }
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = { onIntent(SignInIntent.Dismiss) },
+            ),
+    ) {
+        AnimatedVisibility(
+            visibleState = appear,
+            enter = slideInVertically { it },
+            modifier = Modifier.align(Alignment.BottomCenter),
+        ) {
+            SheetContent(state = state, onIntent = onIntent)
+        }
+    }
+}
+
+@Composable
+private fun SheetContent(
+    state: SignInState,
+    onIntent: (SignInIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+            // 시트 안을 눌러도 닫히지 않게 바깥 클릭을 막는다
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
+            .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 32.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .size(width = 36.dp, height = 4.dp)
+                .background(Handle, RoundedCornerShape(2.dp)),
+        )
+        Text(
+            text = stringResource(R.string.account_sign_in_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(top = 28.dp),
+        )
+        Text(
+            text = stringResource(R.string.account_sign_in_body),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 12.dp),
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 24.dp)) {
+            Benefit(R.string.account_sign_in_benefit_jars)
+            Benefit(R.string.account_sign_in_benefit_backup)
+            Benefit(R.string.account_sign_in_benefit_new_phone)
+        }
+        BitraButton(
+            text = stringResource(
+                if (state.isSigningIn) R.string.account_sign_in_progress else R.string.account_sign_in_google,
+            ),
+            onClick = { onIntent(SignInIntent.ContinueWithGoogle) },
+            enabled = !state.isSigningIn,
+            modifier = Modifier.padding(top = 32.dp),
+        )
+        if (state.failed) {
+            Text(
+                text = stringResource(R.string.account_sign_in_failed),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+        }
+        BitraTextLink(
+            text = stringResource(R.string.account_sign_in_not_now),
+            onClick = { onIntent(SignInIntent.Dismiss) },
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(top = 8.dp),
+        )
+        Text(
+            text = stringResource(R.string.account_sign_in_legal),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(top = 12.dp),
+        )
+    }
+}
+
+@Composable
+private fun Benefit(@StringRes text: Int, modifier: Modifier = Modifier) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.semantics(mergeDescendants = true) {},
+    ) {
+        CheckBadge()
+        Text(text = stringResource(text), style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/** 원목색 동그라미 안의 체크 표시 (시안과 같은 20×20 좌표). */
+@Composable
+private fun CheckBadge(modifier: Modifier = Modifier) {
+    val fill = MaterialTheme.colorScheme.primary
+    val mark = MaterialTheme.colorScheme.onPrimary
+    Canvas(modifier = modifier.size(20.dp)) {
+        val unit = size.width / BADGE_UNITS
+        drawCircle(fill, radius = BADGE_RADIUS * unit)
+        val path = Path().apply {
+            moveTo(CheckStart.x * unit, CheckStart.y * unit)
+            lineTo(CheckMid.x * unit, CheckMid.y * unit)
+            lineTo(CheckEnd.x * unit, CheckEnd.y * unit)
+        }
+        drawPath(path, mark, style = Stroke(width = CHECK_WIDTH * unit, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+private val Handle = Color(0xFFDCDAD6)
+private const val BADGE_UNITS = 20f
+private const val BADGE_RADIUS = 9f
+private const val CHECK_WIDTH = 1.8f
+private val CheckStart = Offset(6f, 10.2f)
+private val CheckMid = Offset(8.6f, 12.8f)
+private val CheckEnd = Offset(14f, 7.4f)
+
+@Preview(heightDp = 844)
+@Composable
+internal fun SignInSheetPreview() {
+    HabitTrackerTheme {
+        Box(modifier = Modifier.background(PreviewScrim)) {
+            SignInSheet(state = SignInState(), onIntent = {})
+        }
+    }
+}
+
+private val PreviewScrim = Color(0x732F2C28)

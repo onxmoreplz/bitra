@@ -29,3 +29,11 @@ CI 에서 서명하려면 저장소 Secrets 에 키 파일(base64)과 비밀번�
 - release APK 를 폰에 설치해 3D 병(Filament), 온보딩 Lottie, 저장(Room)이 모두 동작하는지 본다.
   Filament 는 네이티브 코드가 클래스 이름으로 찾기 때문에 규칙이 빠지면 실행 중에 크래시가 난다.
 - 크래시 스택은 `mapping.txt` 로 되돌려 읽는다 (CI Artifacts 에 함께 올라간다).
+
+## 출시 전 반드시 확인 (계정)
+
+- [ ] `DataModule` 의 `PlaceholderAccountRepository` · `PlaceholderGoogleCredentialRequester` 를 Firebase Auth · Credential Manager 구현으로 교체했다
+      (임시 구현은 아무 계정 선택 없이 "Test user" 로 로그인한 척한다)
+- [ ] 계정 삭제가 서버(Firestore 기록 + Auth 계정)를 먼저 지우고, 성공했을 때만 기기 기록을 지운다
+- [ ] 웹 삭제 요청 페이지 주소를 정하고 Play Console 데이터 보안 양식과 앱(삭제 화면)에 넣었다
+- [ ] 로그인 시트의 이용약관·개인정보처리방침 문구를 실제 링크로 바꿨다

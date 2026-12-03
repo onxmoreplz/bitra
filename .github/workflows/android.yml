@@ -35,7 +35,9 @@ jobs:
 
       # 화면 캡처 (TEST-05). 기준 이미지와 다르면 실패하고, 비교 이미지(_compare.png)가 아래 아티팩트로 올라간다.
       # 화면을 일부러 바꿨으면 커밋 메시지에 [record screenshots] 를 넣어 기준을 다시 찍는다 (screenshots-record.yml)
+      # [record screenshots] 커밋은 기준을 새로 찍는 중이므로 비교하지 않는다 (screenshots-record.yml 이 찍어 커밋)
       - name: Screenshots (verify)
+        if: ${{ !contains(github.event.head_commit.message, '[record screenshots]') }}
         run: ./gradlew verifyRoborazziDebug
 
       - name: Upload screenshots

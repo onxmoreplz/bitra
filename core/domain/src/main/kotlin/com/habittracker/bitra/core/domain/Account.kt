@@ -4,5 +4,10 @@ package com.habittracker.bitra.core.domain
 sealed interface Account {
     data object Guest : Account
 
-    data class SignedIn(val uid: String) : Account
+    /** [displayName]·[email] 은 Google 계정에서 받은 값이다. 설정 화면의 계정 줄과 삭제 확인 문구에 쓴다. */
+    data class SignedIn(
+        val uid: String,
+        val displayName: String? = null,
+        val email: String? = null,
+    ) : Account
 }

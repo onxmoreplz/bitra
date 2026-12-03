@@ -1,14 +1,20 @@
 package com.habittracker.bitra.feature.settings
 
+import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.model.FeedbackSettings
 
-/** 상태 전이 (MVI-03). 스위치는 누르는 즉시 바뀌고, 저장은 ViewModel 이 한다. */
+/** 상태 전이 (MVI-03). 스위치는 누르는 즉시 바뀌고, 저장·로그아웃은 ViewModel 이 한다. */
 object SettingsReducer {
     fun reduce(state: SettingsState, intent: SettingsIntent): SettingsState = when (intent) {
         is SettingsIntent.TurnSounds -> state.copy(soundsEnabled = intent.on)
         is SettingsIntent.TurnHaptics -> state.copy(hapticsEnabled = intent.on)
+        SettingsIntent.SignOut -> state.copy(confirmingSignOut = true)
+        SettingsIntent.ConfirmSignOut, SettingsIntent.CancelSignOut -> state.copy(confirmingSignOut = false)
+        SettingsIntent.SignIn, SettingsIntent.DeleteAccount -> state
     }
 
     fun withFeedback(state: SettingsState, feedback: FeedbackSettings): SettingsState =
         state.copy(soundsEnabled = feedback.soundsEnabled, hapticsEnabled = feedback.hapticsEnabled)
+
+    fun withAccount(state: SettingsState, account: Account): SettingsState = state.copy(account = account)
 }

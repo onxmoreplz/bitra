@@ -1,7 +1,12 @@
 package com.habittracker.bitra.feature.settings
 
 import com.habittracker.bitra.core.testing.MainDispatcherRule
+import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestSettingsRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -14,11 +19,12 @@ class SettingsViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val settings = TestSettingsRepository()
+    private val account = TestAccountRepository(Account.SignedIn("uid", "Ada", "ada@example.com"))
     private lateinit var viewModel: SettingsViewModel
 
     @Before
     fun setUp() {
-        viewModel = SettingsViewModel(settings)
+        viewModel = SettingsViewModel(settings, account)
     }
 
     @Test
@@ -34,5 +40,41 @@ class SettingsViewModelTest {
         viewModel.onIntent(SettingsIntent.TurnHaptics(false))
         assertFalse(viewModel.state.value.hapticsEnabled)
         assertFalse(settings.feedback.value.hapticsEnabled)
+    }
+
+    @Test
+    fun showsTheSignedInAccount() {
+        assertEquals("ada@example.com", (viewModel.state.value.account as Account.SignedIn).email)
+    }
+
+    @Test
+    fun signOutAsksFirstAndThenSignsOut() {
+        viewModel.onIntent(SettingsIntent.SignOut)
+        assertTrue(viewModel.state.value.confirmingSignOut)
+        assertEquals(0, account.signOutCount)
+        viewModel.onIntent(SettingsIntent.ConfirmSignOut)
+        assertFalse(viewModel.state.value.confirmingSignOut)
+        assertEquals(1, account.signOutCount)
+        assertEquals(Account.Guest, viewModel.state.value.account)
+    }
+
+    @Test
+    fun cancelSignOutKeepsTheAccount() {
+        viewModel.onIntent(SettingsIntent.SignOut)
+        viewModel.onIntent(SettingsIntent.CancelSignOut)
+        assertFalse(viewModel.state.value.confirmingSignOut)
+        assertEquals(0, account.signOutCount)
+    }
+
+    @Test
+    fun signInOpensTheSheet() = runTest {
+        viewModel.onIntent(SettingsIntent.SignIn)
+        assertEquals(SettingsSideEffect.OpenSignIn, viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun deleteAccountOpensTheDeleteScreen() = runTest {
+        viewModel.onIntent(SettingsIntent.DeleteAccount)
+        assertEquals(SettingsSideEffect.OpenDeleteAccount, viewModel.sideEffect.first())
     }
 }
