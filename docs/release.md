@@ -1,0 +1,31 @@
+# 출시 빌드 (release)
+
+## 지금 상태 (2026-12-03)
+- release 빌드는 R8(코드 축소·난독화, 안 쓰는 리소스 제거)을 켠다. 규칙은 `app/proguard-rules.pro`.
+- CI 가 매 푸시마다 `assembleRelease bundleRelease` 를 돌려 R8 빌드가 깨지지 않는지 확인하고,
+  release APK 와 `mapping.txt` 를 Artifacts 로 올린다. versionCode 는 CI 실행 번호.
+- 출시 키가 없으면 release 빌드를 **debug 키로 서명**한다. 폰에서 R8 빌드를 시험하는 용도이며 스토어에 올릴 수 없다.
+
+## 출시 키 만들기 (사람이 한 번)
+```bash
+keytool -genkeypair -v -keystore bitra-release.jks -alias bitra -keyalg RSA -keysize 4096 -validity 10000
+```
+- `bitra-release.jks` 와 비밀번호는 저장소 밖(비밀번호 관리자 등)에 보관한다. 잃어버리면 같은 앱으로 업데이트할 수 없다.
+  (Play 앱 서명을 쓰면 이 키는 "업로드 키"가 되고, 잃어버려도 Play 에 재설정을 요청할 수 있다.)
+- `.gitignore` 가 `*.jks`, `*.keystore` 를 막는다.
+
+## 키로 서명된 빌드 만들기
+환경 변수 네 개가 있으면 release 서명 설정이 생긴다.
+```bash
+export BITRA_KEYSTORE_FILE=/abs/path/bitra-release.jks
+export BITRA_KEYSTORE_PASSWORD=...
+export BITRA_KEY_ALIAS=bitra
+export BITRA_KEY_PASSWORD=...
+./gradlew bundleRelease   # app/build/outputs/bundle/release/app-release.aab
+```
+CI 에서 서명하려면 저장소 Secrets 에 키 파일(base64)과 비밀번호를 넣고 워크플로에서 풀어 쓰면 된다 (아직 안 함).
+
+## R8 을 켠 뒤 확인할 것
+- release APK 를 폰에 설치해 3D 병(Filament), 온보딩 Lottie, 저장(Room)이 모두 동작하는지 본다.
+  Filament 는 네이티브 코드가 클래스 이름으로 찾기 때문에 규칙이 빠지면 실행 중에 크래시가 난다.
+- 크래시 스택은 `mapping.txt` 로 되돌려 읽는다 (CI Artifacts 에 함께 올라간다).
