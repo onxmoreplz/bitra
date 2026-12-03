@@ -254,7 +254,7 @@ private fun swatch(style: BeadStyle): Brush = when (style) {
 
 private const val HALF = 0.5f
 private val BEAD_WHITE = Color(0xFFF2F1EE)
-private val BEAD_WOOD = Color(0xFF977552)
+private val BEAD_WOOD = Color(0xFFC9A487)
 
 @Preview
 @Composable

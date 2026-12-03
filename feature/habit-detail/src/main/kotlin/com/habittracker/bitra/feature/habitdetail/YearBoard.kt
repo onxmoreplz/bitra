@@ -83,15 +83,15 @@ private const val GRAIN_ALPHA_RANGE = 0.1f
 private const val LIGHT_ALPHA = 0.22f
 private const val HOLE_LIP_OFFSET = 0.06f
 
-private val BoardWood = Color(0xFFE6D3B3)
-private val BoardEdge = Color(0xFFCDB690)
-private val GrainColor = Color(0xFF8C6B45)
-private val Engraving = Color(0xFF8F7A5C)
+private val BoardWood = Color(0xFFEBD9C7)
+private val BoardEdge = Color(0xFFD6BCA5)
+private val GrainColor = Color(0xFF9C7764)
+private val Engraving = Color(0xFF8F7766)
 private val Hole = Color(0xFF2E2822)
-private val HoleLip = Color(0xFFFFF4DE)
-private val PegWood = Color(0xFFC99E66)
-private val PegLight = Color(0xFFE8C99A)
-private val PegEnd = Color(0xFFEBD2AC)
+private val HoleLip = Color(0xFFFFFFFF)
+private val PegWood = Color(0xFFC9A487)
+private val PegLight = Color(0xFFE3C7AD)
+private val PegEnd = Color(0xFFEAD2BC)
 private val PegShadow = Color(0x33000000)
 
 /**

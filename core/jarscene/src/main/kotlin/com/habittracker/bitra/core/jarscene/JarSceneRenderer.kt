@@ -92,8 +92,8 @@ internal class JarSceneRenderer(
     private val lipMaterial = loadMaterial(engine, assets, "materials/lip.filamat")
     private val shadowMaterial = loadMaterial(engine, assets, "materials/shadow.filamat")
     // 손으로 빚은 구슬처럼 보이도록 밝기·거칠기가 조금씩 다른 변형을 색마다 둔다 (구슬마다 하나를 고른다)
-    private val woodBeads = beadVariants(0.59f, 0.46f, 0.32f)
-    private val whiteBeads = beadVariants(0.90f, 0.89f, 0.86f)
+    private val woodBeads = beadVariants(0.79f, 0.64f, 0.53f)
+    private val whiteBeads = beadVariants(0.93f, 0.93f, 0.92f)
     private val glass = glassMaterial.createInstance().apply {
         setParameter("tint", Colors.RgbaType.SRGB, 0.88f, 0.95f, 0.95f, GLASS_ALPHA)
         setParameter("roughness", GLASS_ROUGHNESS)

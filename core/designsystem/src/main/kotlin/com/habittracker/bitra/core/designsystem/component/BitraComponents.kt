@@ -39,8 +39,12 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 private const val PRESSED_ALPHA = 0.72f
 private const val DISABLED_ALPHA = 0.32f
 private const val PLACEHOLDER_ALPHA = 0.6f
-internal val WoodFill = Color(0xFF8A6A47)
-internal val OnWood = Color(0xFFFBF6EC)
+// 너도밤나무 원목색 (2026-12-03 참고 사진). 밝은 채움 위 글자는 어두운 잉크 (8.6:1)
+internal val WoodFill = Color(0xFFDDC4A6)
+internal val OnWood = Color(0xFF2B2926)
+
+// 흰 바탕 위에 글자·테두리로 쓰는 진한 원목색 (5.2:1)
+internal val WoodDeep = Color(0xFF85664F)
 private val PRIMARY_CORNER = 14.dp
 private val SYMBOL_SIZE = 26.sp
 private val FIELD_TEXT_SIZE = 18.sp

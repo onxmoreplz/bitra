@@ -45,6 +45,7 @@ private const val DISABLED_ALPHA = 0.32f
 private val ControlCorner = 14.dp
 private val ControlBorder = 1.5.dp
 private val DestructiveFill = Color(0xFF9A4A3C)
+private val OnDestructive = Color(0xFFFFFFFF)
 
 /** 보조 행동 (1년 기록 보기, 취소). 원목색 테두리만 있는 둥근 사각형이고 폭을 꽉 채워 쓴다. */
 @Composable
@@ -62,7 +63,7 @@ fun BitraSecondaryButton(
             .fillMaxWidth()
             .height(BUTTON_HEIGHT)
             .alpha(if (!enabled) DISABLED_ALPHA else if (pressed) PRESSED_ALPHA else 1f)
-            .border(BorderStroke(ControlBorder, WoodFill), RoundedCornerShape(ControlCorner))
+            .border(BorderStroke(ControlBorder, WoodDeep), RoundedCornerShape(ControlCorner))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -71,7 +72,7 @@ fun BitraSecondaryButton(
                 onClick = onClick,
             ),
     ) {
-        Text(text = text, style = MaterialTheme.typography.labelLarge, color = WoodFill)
+        Text(text = text, style = MaterialTheme.typography.labelLarge, color = WoodDeep)
     }
 }
 
@@ -93,7 +94,7 @@ fun BitraDestructiveButton(
             .background(DestructiveFill, RoundedCornerShape(ControlCorner))
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
     ) {
-        Text(text = text, style = MaterialTheme.typography.labelLarge, color = OnWood)
+        Text(text = text, style = MaterialTheme.typography.labelLarge, color = OnDestructive)
     }
 }
 
@@ -144,14 +145,14 @@ fun BitraRadioRow(
             .defaultMinSize(minHeight = 52.dp)
             .selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
     ) {
-        val ring = if (selected) WoodFill else MaterialTheme.colorScheme.onSurfaceVariant
+        val ring = if (selected) WoodDeep else MaterialTheme.colorScheme.onSurfaceVariant
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(RADIO_SIZE)
                 .border(BorderStroke(ControlBorder, ring), CircleShape),
         ) {
-            if (selected) Box(modifier = Modifier.size(RADIO_DOT).background(WoodFill, CircleShape))
+            if (selected) Box(modifier = Modifier.size(RADIO_DOT).background(WoodDeep, CircleShape))
         }
         Text(
             text = label,

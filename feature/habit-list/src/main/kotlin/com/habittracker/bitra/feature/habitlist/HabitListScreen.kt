@@ -55,8 +55,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val DoneToday = Color(0xFF46563A)
-private val ShelfTop = Color(0xFFDCC6A3)
-private val ShelfEdge = Color(0xFFC7AC84)
+private val ShelfTop = Color(0xFFE3CDB7)
+private val ShelfEdge = Color(0xFFC9A98F)
 
 @Composable
 internal fun HabitListRoute(
