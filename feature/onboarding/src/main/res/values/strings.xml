@@ -2,7 +2,7 @@
 <resources>
     <string name="onboarding_bead_title">One bead for every time you show up</string>
     <string name="onboarding_bead_body">Did it today? Drop a bead in the jar. Did it twice? Drop two.</string>
-    <string name="onboarding_jar_title">At 100 beads, the jar is full</string>
+    <string name="onboarding_jar_title">100 beads fill a jar</string>
     <string name="onboarding_jar_body">A full jar is sealed and placed on your shelf. Your next bead starts a new jar.</string>
     <string name="onboarding_first_title">Start your first jar</string>
     <string name="onboarding_first_body">Pick one habit. You can change its name later.</string>

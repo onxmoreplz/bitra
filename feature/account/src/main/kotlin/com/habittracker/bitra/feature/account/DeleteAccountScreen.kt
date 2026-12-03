@@ -117,7 +117,7 @@ private fun ConfirmContent(
             Text(
                 text = stringResource(R.string.account_delete_title),
                 style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(top = 24.dp),
+                modifier = Modifier.padding(top = 8.dp),
             )
             Text(
                 text = state.email?.let { stringResource(R.string.account_delete_body, it) }

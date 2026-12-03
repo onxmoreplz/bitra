@@ -3,7 +3,7 @@
 <resources>
     <string name="onboarding_bead_title">해낼 때마다 구슬 한 알</string>
     <string name="onboarding_bead_body">오늘 했나요? 병에 구슬 한 알. 두 번 했다면 두 알.</string>
-    <string name="onboarding_jar_title">구슬 100알이면 병이 가득 차요</string>
+    <string name="onboarding_jar_title">100알이면 병이 가득 차요</string>
     <string name="onboarding_jar_body">가득 찬 병은 뚜껑을 닫아 선반에 올려요. 다음 구슬은 새 병에서 시작해요.</string>
     <string name="onboarding_first_title">첫 병을 시작해요</string>
     <string name="onboarding_first_body">습관 하나를 골라요. 이름은 나중에 바꿀 수 있어요.</string>
