@@ -95,31 +95,7 @@ internal fun HabitDetailScreen(
             // 봉인하며 선반(시트) 쪽으로 내려가는 동안은 시트 위에 그린다 (zIndex는 형제끼리만 통한다)
             modifier = Modifier.zIndex(if (state.isSealing) 1f else 0f),
         )
-        // 상태 바 자리는 사진 대신 화면 바탕색으로 (모든 화면의 상태 바를 흰색으로 맞춘다)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsTopHeight(WindowInsets.statusBars)
-                .background(MaterialTheme.colorScheme.background),
-        )
-        BackButton(onBack = onBack)
-        BeadAddedToast(
-            visible = state.showUndo,
-            onUndo = { onIntent(HabitDetailIntent.UndoLastBead) },
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(top = 12.dp),
-        )
-        if (!state.isLoading && !state.isMissing) {
-            HabitMenu(
-                onIntent = onIntent,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .statusBarsPadding()
-                    .padding(end = 20.dp, top = 8.dp),
-            )
-        }
+        SceneTopBar(state = state, onIntent = onIntent, onBack = onBack)
         Surface(
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             color = MaterialTheme.colorScheme.background,
@@ -226,6 +202,43 @@ private fun JarSceneArea(
             onFirstFrame = onFirstFrame,
             modifier = Modifier.fillMaxSize(),
         )
+    }
+}
+
+/** 장면 위쪽 줄: 흰 상태 바 자리, 뒤로, 담기 알림, ⋯ 메뉴. */
+@Composable
+private fun SceneTopBar(
+    state: HabitDetailState,
+    onIntent: (HabitDetailIntent) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.fillMaxWidth()) {
+        // 상태 바 자리는 사진 대신 화면 바탕색으로 (모든 화면의 상태 바를 흰색으로 맞춘다)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsTopHeight(WindowInsets.statusBars)
+                .background(MaterialTheme.colorScheme.background),
+        )
+        BackButton(onBack = onBack)
+        BeadAddedToast(
+            visible = state.showUndo,
+            onUndo = { onIntent(HabitDetailIntent.UndoLastBead) },
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(top = 12.dp),
+        )
+        if (!state.isLoading && !state.isMissing) {
+            HabitMenu(
+                onIntent = onIntent,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(end = 20.dp, top = 8.dp),
+            )
+        }
     }
 }
 
