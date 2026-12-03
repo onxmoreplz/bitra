@@ -33,10 +33,10 @@ jobs:
       - name: Quality gate (detekt, lint, unit tests, build-logic tests)
         run: ./gradlew detekt lintDebug testDebugUnitTest :build-logic:convention:test --continue
 
-      # 화면 캡처 (TEST-05). 기준 이미지가 아직 없어 지금은 찍기만 하고 결과를 올린다.
-      # 기준 이미지를 커밋한 뒤에는 verifyRoborazziDebug 로 바꿔 달라진 화면을 잡는다
-      - name: Screenshots (record)
-        run: ./gradlew recordRoborazziDebug
+      # 화면 캡처 (TEST-05). 기준 이미지와 다르면 실패하고, 비교 이미지(_compare.png)가 아래 아티팩트로 올라간다.
+      # 화면을 일부러 바꿨으면 커밋 메시지에 [record screenshots] 를 넣어 기준을 다시 찍는다 (screenshots-record.yml)
+      - name: Screenshots (verify)
+        run: ./gradlew verifyRoborazziDebug
 
       - name: Upload screenshots
         if: always()
