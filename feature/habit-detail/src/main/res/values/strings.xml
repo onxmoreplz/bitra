@@ -50,4 +50,12 @@
     <string name="habit_detail_history_next">Next page</string>
     <string name="habit_detail_board_previous">Previous year</string>
     <string name="habit_detail_board_next">Next year</string>
+    <plurals name="habit_detail_count_description">
+        <item quantity="one">%1$d of %2$d beads in the jar</item>
+        <item quantity="other">%1$d of %2$d beads in the jar</item>
+    </plurals>
+    <plurals name="habit_detail_board_description">
+        <item quantity="one">%1$d day with beads in %2$d</item>
+        <item quantity="other">%1$d days with beads in %2$d</item>
+    </plurals>
 </resources>
