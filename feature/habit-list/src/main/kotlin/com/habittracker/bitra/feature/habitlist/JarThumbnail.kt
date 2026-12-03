@@ -27,8 +27,8 @@ private val GlassHighlight = Color(0xCCFFFFFF)
 private val Shadow = Color(0x29503C14)
 internal val WhiteBead = Color(0xFFF1EDE7)
 internal val WhiteBeadShade = Color(0xFFD9D3CA)
-internal val BlackBead = Color(0xFF3A3430)
-internal val BlackBeadShade = Color(0xFF2B2623)
+internal val WoodBead = Color(0xFFA9875F)
+internal val WoodBeadShade = Color(0xFF8C6B47)
 
 /**
  * 목록 화면의 작은 유리병. 3D 장면 대신 2D로 그려 목록이 가볍다.
@@ -108,7 +108,7 @@ private fun DrawScope.drawBeads(top: Float, beadStyle: BeadStyle) {
         val bandTop = maxOf(top, y - BAND_HEIGHT)
         val white = isWhiteBand(beadStyle, band)
         drawRect(
-            color = if (white) WhiteBeadShade else BlackBeadShade,
+            color = if (white) WhiteBeadShade else WoodBeadShade,
             topLeft = Offset(0f, bandTop),
             size = Size(VIEW_W, y - bandTop),
         )
@@ -118,7 +118,7 @@ private fun DrawScope.drawBeads(top: Float, beadStyle: BeadStyle) {
     if (band == 0) return // 빈 병
     val topIsWhite = isWhiteBand(beadStyle, band - 1)
     drawOval(
-        color = if (topIsWhite) WhiteBead else BlackBead,
+        color = if (topIsWhite) WhiteBead else WoodBead,
         topLeft = Offset(SURFACE_LEFT, top - SURFACE_HEIGHT / 2f),
         size = Size(VIEW_W - 2 * SURFACE_LEFT, SURFACE_HEIGHT),
     )
@@ -126,7 +126,7 @@ private fun DrawScope.drawBeads(top: Float, beadStyle: BeadStyle) {
 
 private fun isWhiteBand(beadStyle: BeadStyle, band: Int) = when (beadStyle) {
     BeadStyle.WHITE -> true
-    BeadStyle.BLACK -> false
+    BeadStyle.WOOD -> false
     BeadStyle.ALTERNATING -> band % 2 == 0
 }
 

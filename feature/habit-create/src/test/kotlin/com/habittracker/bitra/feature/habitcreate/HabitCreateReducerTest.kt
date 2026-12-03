@@ -20,8 +20,8 @@ class HabitCreateReducerTest {
 
     @Test
     fun chooseBeadStyleChangesTheStyle() {
-        val state = HabitCreateReducer.reduce(ready, HabitCreateIntent.ChooseBeadStyle(BeadStyle.BLACK))
-        assertEquals(BeadStyle.BLACK, state.beadStyle)
+        val state = HabitCreateReducer.reduce(ready, HabitCreateIntent.ChooseBeadStyle(BeadStyle.WOOD))
+        assertEquals(BeadStyle.WOOD, state.beadStyle)
     }
 
     @Test
