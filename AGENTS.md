@@ -52,7 +52,7 @@
 | `app` | `habittracker.android.application(.compose)`, `habittracker.hilt` | 진입점, 화면 조립, DI 루트 |
 | `feature:habit-list` | `habittracker.android.library(.compose)`, `habittracker.hilt` | 습관 목록 화면 (MVI) |
 | `feature:habit-create` | 같음 | 습관 만들기 화면 (MVI). 시작 날짜는 오늘 고정 |
-| `feature:habit-detail` | 같음 | 상세 화면 (MVI): 담기·되돌리기·새 병. 3D 장면 자리는 아직 자리표시자 |
+| `feature:habit-detail` | 같음 | 상세 화면 (MVI): 담기·되돌리기·봉인·선반, 한 해 보기(세로 나무 기록판, 막대는 `PegSprite` 로 미리 그려 돌려 씀) |
 | `feature:onboarding` | 같음 | 첫 실행 안내 3장 (MVI). 1·2장은 Lottie(`res/raw`), 3장에서 이름만 받아 첫 습관을 만든다. 완료 여부는 `OnboardingRepository`(SharedPreferences) |
 | `feature:settings` | 같음 | 설정: 소리·진동 켜고 끄기, 앱 버전. 값은 `SettingsRepository`(SharedPreferences), 상세 화면이 `JarSceneState` 로 장면에 넘긴다. 계정 항목은 로그인 구현 후 |
 | `core:designsystem` | `habittracker.android.library(.compose)` | 테마, 공용 UI 컴포넌트 |

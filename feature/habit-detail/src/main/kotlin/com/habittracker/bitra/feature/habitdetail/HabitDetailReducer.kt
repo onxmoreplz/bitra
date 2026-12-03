@@ -25,14 +25,16 @@ internal object HabitDetailReducer {
 
     private fun reduceBoard(state: HabitDetailState, intent: HabitDetailBoardIntent): HabitDetailState =
         when (intent) {
-            HabitDetailIntent.OpenYearBoard -> state.copy(boardYear = state.today?.year, historyPage = 0)
-            HabitDetailIntent.CloseYearBoard -> state.copy(boardYear = null, historyPage = 0)
+            HabitDetailIntent.OpenYearBoard ->
+                state.copy(boardYear = state.today?.year, selectedBoardDay = state.today)
+            HabitDetailIntent.CloseYearBoard -> state.copy(boardYear = null, selectedBoardDay = null)
             HabitDetailIntent.ShowPreviousYear -> state.moveBoardYear(-1)
             HabitDetailIntent.ShowNextYear -> state.moveBoardYear(+1)
-            HabitDetailIntent.ShowPreviousHistoryPage ->
-                state.copy(historyPage = (state.historyPage - 1).coerceAtLeast(0))
-            HabitDetailIntent.ShowNextHistoryPage ->
-                state.copy(historyPage = (state.historyPage + 1).coerceAtMost(state.historyPageCount - 1))
+            is HabitDetailIntent.SelectBoardDay -> {
+                val today = state.today
+                val selectable = intent.date.year == state.boardYear && (today == null || !intent.date.isAfter(today))
+                if (selectable) state.copy(selectedBoardDay = intent.date) else state
+            }
         }
 
     private fun reduceDialog(state: HabitDetailState, intent: HabitDetailDialogIntent): HabitDetailState =
@@ -60,7 +62,9 @@ internal object HabitDetailReducer {
         val year = boardYear ?: return this
         val first = firstBoardYear ?: year
         val last = today?.year ?: year
-        return copy(boardYear = (year + delta).coerceIn(minOf(first, last), last), historyPage = 0)
+        val moved = (year + delta).coerceIn(minOf(first, last), last)
+        // 올해로 돌아오면 오늘을, 지난해로 가면 고른 날을 비운다
+        return copy(boardYear = moved, selectedBoardDay = today?.takeIf { it.year == moved })
     }
 
     /** 무더기가 멈췄을 때 저장할 위치: 장면과 병의 구슬 수가 같고, 아직 위치가 없는 구슬만. */
