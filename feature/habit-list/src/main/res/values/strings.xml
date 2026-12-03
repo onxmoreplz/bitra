@@ -9,4 +9,6 @@
     <string name="habit_list_of_jar">/%1$d</string>
     <string name="habit_list_today_beads">+%1$d today</string>
     <string name="habit_list_today_none">Not yet today</string>
+    <string name="habit_list_settings">Settings</string>
+    <string name="habit_list_settings_symbol" translatable="false">⚙︎</string>
 </resources>

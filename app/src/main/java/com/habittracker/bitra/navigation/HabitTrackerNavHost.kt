@@ -13,6 +13,8 @@ import com.habittracker.bitra.feature.habitlist.navigation.HABIT_LIST_ROUTE
 import com.habittracker.bitra.feature.habitlist.navigation.habitListScreen
 import com.habittracker.bitra.feature.onboarding.navigation.ONBOARDING_ROUTE
 import com.habittracker.bitra.feature.onboarding.navigation.onboardingScreen
+import com.habittracker.bitra.feature.settings.navigation.navigateToSettings
+import com.habittracker.bitra.feature.settings.navigation.settingsScreen
 
 /** 화면 간 이동은 app이 조립한다. feature끼리는 서로를 모른다 (ARCH-01). */
 @Composable
@@ -33,7 +35,9 @@ fun HabitTrackerNavHost(showOnboarding: Boolean, modifier: Modifier = Modifier) 
         habitListScreen(
             onOpenHabit = { habitId -> navController.navigateToHabitDetail(habitId) },
             onCreateHabit = { navController.navigateToHabitCreate() },
+            onOpenSettings = { navController.navigateToSettings() },
         )
+        settingsScreen(onBack = { navController.popBackStack() })
         habitCreateScreen(
             onBack = { navController.popBackStack() },
             onOpenCreatedHabit = { habitId ->

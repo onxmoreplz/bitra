@@ -5,4 +5,11 @@
     <style name="Theme.HabitTracker" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/white</item>
     </style>
+
+    <!-- 앱 시작 화면 (Android 12 SplashScreen API, 낮은 버전은 core-splashscreen 이 흉내 낸다). 흰 바탕에 병 아이콘 -->
+    <style name="Theme.HabitTracker.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/white</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_jar</item>
+        <item name="postSplashScreenTheme">@style/Theme.HabitTracker</item>
+    </style>
 </resources>

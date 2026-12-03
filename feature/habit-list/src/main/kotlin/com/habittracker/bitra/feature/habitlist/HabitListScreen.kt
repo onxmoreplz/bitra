@@ -62,6 +62,7 @@ private val ShelfEdge = Color(0xFFC9A98F)
 internal fun HabitListRoute(
     onOpenHabit: (String) -> Unit,
     onCreateHabit: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HabitListViewModel = hiltViewModel(),
 ) {
@@ -70,12 +71,14 @@ internal fun HabitListRoute(
     val context = LocalContext.current
     val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
     val currentOnCreateHabit by rememberUpdatedState(onCreateHabit)
+    val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
 
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 is HabitListSideEffect.NavigateToDetail -> currentOnOpenHabit(effect.habitId)
                 HabitListSideEffect.NavigateToCreate -> currentOnCreateHabit()
+                HabitListSideEffect.NavigateToSettings -> currentOnOpenSettings()
                 HabitListSideEffect.ShowSignInRequired ->
                     snackbarHostState.showSnackbar(context.getString(R.string.habit_list_sign_in_required))
                 HabitListSideEffect.ShowUpgradeRequired ->
@@ -155,6 +158,12 @@ private fun ListHeader(
                     )
                 }
             }
+            BitraRoundButton(
+                symbol = stringResource(R.string.habit_list_settings_symbol),
+                contentDescription = stringResource(R.string.habit_list_settings),
+                onClick = { onIntent(HabitListIntent.OpenSettings) },
+                contentAlignment = Alignment.CenterEnd,
+            )
             if (state.habits.isNotEmpty()) {
                 BitraRoundButton(
                     symbol = "+",

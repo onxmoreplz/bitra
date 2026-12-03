@@ -48,4 +48,10 @@ class HabitListViewModelTest {
         viewModel.onIntent(HabitListIntent.CreateHabit)
         assertEquals(HabitListSideEffect.ShowSignInRequired, viewModel.sideEffect.first())
     }
+
+    @Test
+    fun openSettingsNavigatesToSettings() = runTest {
+        viewModel.onIntent(HabitListIntent.OpenSettings)
+        assertEquals(HabitListSideEffect.NavigateToSettings, viewModel.sideEffect.first())
+    }
 }

@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.habitdetail
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.FeedbackSettings
 import com.habittracker.bitra.core.model.JarProgress
 import com.habittracker.bitra.core.model.JarSize
 import java.time.Instant
@@ -35,6 +36,8 @@ data class HabitDetailState(
     /** 기록판 아래 담은 내역 목록의 쪽 (0부터). */
     val historyPage: Int = 0,
     val zone: ZoneId = ZoneId.systemDefault(),
+    /** 구슬 소리·진동 (기기 설정). */
+    val feedback: FeedbackSettings = FeedbackSettings(),
     /** 삭제 확인 얼럿이 떠 있다. */
     val confirmingDelete: Boolean = false,
     /** 수정 창이 열려 있으면 편집 중인 값. null이면 닫혀 있다. */

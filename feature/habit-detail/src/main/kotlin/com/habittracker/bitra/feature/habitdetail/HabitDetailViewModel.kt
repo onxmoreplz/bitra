@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.data.repository.HabitEdit
 import com.habittracker.bitra.core.data.repository.HabitRepository
+import com.habittracker.bitra.core.data.repository.SettingsRepository
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.feature.habitdetail.navigation.HABIT_ID_ARG
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -27,6 +29,7 @@ class HabitDetailViewModel @Inject constructor(
     private val habitRepository: HabitRepository,
     private val beadRepository: BeadRepository,
     private val timeSource: TimeSource,
+    settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
     private val habitId: String = checkNotNull(savedStateHandle[HABIT_ID_ARG])
@@ -43,6 +46,9 @@ class HabitDetailViewModel @Inject constructor(
                 HabitDetailReducer.reduce(it, habit, drops, timeSource.today(), timeSource.zone())
             }
         }.launchIn(viewModelScope)
+        settingsRepository.feedback
+            .onEach { feedback -> mutableState.update { HabitDetailReducer.withFeedback(it, feedback) } }
+            .launchIn(viewModelScope)
     }
 
     fun onIntent(intent: HabitDetailIntent) {

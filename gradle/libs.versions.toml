@@ -26,6 +26,8 @@ navigationCompose = "2.8.9"
 hiltNavigationCompose = "1.2.0"
 # 온보딩 애니메이션. 6.6.0 은 Compose 1.7 (BOM 2024.09) 시기 릴리스. 올리기 전 Compose·Kotlin 최소 버전 확인 (WF-03)
 lottie = "6.6.0"
+# 스플래시: 1.0.1 은 Android 12 API 를 낮은 버전에도 맞춰 준다. 1.2+ 는 compileSdk 35·최신 core 를 요구할 수 있어 확인 후 올린다
+splashscreen = "1.0.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -50,6 +52,7 @@ room-compiler = { group = "androidx.room", name = "room-compiler", version.ref =
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycleRuntimeKtx" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
+androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashscreen" }
 lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutinesTest" }
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }

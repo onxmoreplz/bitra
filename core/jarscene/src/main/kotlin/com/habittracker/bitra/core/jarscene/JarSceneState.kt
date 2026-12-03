@@ -19,4 +19,8 @@ data class JarSceneState(
      * 위치가 없는(null) 구슬은 그 자리에서 다시 떨어뜨려 쌓는다.
      */
     val restingPositions: List<BeadPosition?> = emptyList(),
+    /** 구슬이 부딪힐 때 소리를 낼지 (설정 화면). */
+    val soundsEnabled: Boolean = true,
+    /** 구슬이 부딪힐 때 진동을 줄지 (설정 화면). */
+    val hapticsEnabled: Boolean = true,
 )

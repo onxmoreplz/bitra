@@ -9,8 +9,9 @@ const val HABIT_LIST_ROUTE = "habits"
 fun NavGraphBuilder.habitListScreen(
     onOpenHabit: (String) -> Unit,
     onCreateHabit: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     composable(route = HABIT_LIST_ROUTE) {
-        HabitListRoute(onOpenHabit = onOpenHabit, onCreateHabit = onCreateHabit)
+        HabitListRoute(onOpenHabit = onOpenHabit, onCreateHabit = onCreateHabit, onOpenSettings = onOpenSettings)
     }
 }

@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.habitdetail
 
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
+import com.habittracker.bitra.core.model.FeedbackSettings
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.beadCountsByDay
 import java.time.LocalDate
@@ -61,6 +62,10 @@ internal object HabitDetailReducer {
     }
 
     /** 무더기가 멈췄을 때 저장할 위치: 장면과 병의 구슬 수가 같고, 아직 위치가 없는 구슬만. */
+    /** 기기 설정(소리·진동)이 바뀌었다. */
+    fun withFeedback(state: HabitDetailState, feedback: FeedbackSettings): HabitDetailState =
+        state.copy(feedback = feedback)
+
     fun positionsToSave(state: HabitDetailState, positions: List<BeadPosition>): Map<String, BeadPosition> {
         val jar = state.jarDrops
         if (positions.size != jar.size) return emptyMap()

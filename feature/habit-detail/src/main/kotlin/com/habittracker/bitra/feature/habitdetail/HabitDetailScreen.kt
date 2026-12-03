@@ -85,6 +85,8 @@ internal fun HabitDetailScreen(
                     beadCapacity = state.jarSize.beads,
                     completedJars = state.progress.completedJars,
                     restingPositions = state.jarDrops.map { it.restingPosition },
+                    soundsEnabled = state.feedback.soundsEnabled,
+                    hapticsEnabled = state.feedback.hapticsEnabled,
                 ),
                 onPileSettle = { onIntent(HabitDetailIntent.PileSettled(it)) },
                 modifier = Modifier

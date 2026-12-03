@@ -10,6 +10,8 @@ import com.habittracker.bitra.core.data.repository.OfflineFirstBeadRepository
 import com.habittracker.bitra.core.data.repository.OfflineFirstHabitRepository
 import com.habittracker.bitra.core.data.repository.OnboardingRepository
 import com.habittracker.bitra.core.data.repository.PreferencesOnboardingRepository
+import com.habittracker.bitra.core.data.repository.PreferencesSettingsRepository
+import com.habittracker.bitra.core.data.repository.SettingsRepository
 import com.habittracker.bitra.core.data.time.IdGenerator
 import com.habittracker.bitra.core.domain.HabitLimitPolicy
 import dagger.Binds
@@ -33,6 +35,10 @@ internal abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindOnboardingRepository(impl: PreferencesOnboardingRepository): OnboardingRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSettingsRepository(impl: PreferencesSettingsRepository): SettingsRepository
 
     // TODO(auth): Firebase Auth 연결 시 교체
     @Binds

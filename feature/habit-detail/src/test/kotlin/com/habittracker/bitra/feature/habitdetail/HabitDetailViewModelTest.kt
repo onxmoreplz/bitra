@@ -8,6 +8,7 @@ import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.JarSize
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
+import com.habittracker.bitra.core.testing.repository.TestSettingsRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
 import com.habittracker.bitra.feature.habitdetail.navigation.HABIT_ID_ARG
 import kotlinx.coroutines.flow.first
@@ -31,12 +32,14 @@ class HabitDetailViewModelTest {
     private val habits = TestHabitRepository()
     private val beads = TestBeadRepository()
     private val timeSource = TimeSource(Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC))
+    private val settings = TestSettingsRepository()
     private lateinit var viewModel: HabitDetailViewModel
 
     @Before
     fun setUp() = runTest {
         habits.createHabit(HabitDraft("독서", null, LocalDate.of(2026, 12, 1), BeadStyle.WHITE))
-        viewModel = HabitDetailViewModel(SavedStateHandle(mapOf(HABIT_ID_ARG to "habit-1")), habits, beads, timeSource)
+        val handle = SavedStateHandle(mapOf(HABIT_ID_ARG to "habit-1"))
+        viewModel = HabitDetailViewModel(handle, habits, beads, timeSource, settings)
     }
 
     @Test
@@ -111,6 +114,7 @@ class HabitDetailViewModelTest {
             habits,
             beads,
             timeSource,
+            settings,
         )
         smallViewModel.onIntent(HabitDetailIntent.DropBead)
         beads.saveRestingPositions(mapOf("bead-0" to BeadPosition(0f, 0f, 0f)))
@@ -122,5 +126,12 @@ class HabitDetailViewModelTest {
         assertEquals("대형", habit.title)
         assertEquals(JarSize.LARGE, habit.jarSize)
         assertEquals(null, beads.drops.value.single().restingPosition)
+    }
+
+    @Test
+    fun turningSoundsOffReachesTheState() = runTest {
+        settings.setSoundsEnabled(false)
+        assertFalse(viewModel.state.value.feedback.soundsEnabled)
+        assertTrue(viewModel.state.value.feedback.hapticsEnabled)
     }
 }
