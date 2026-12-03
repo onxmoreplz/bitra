@@ -5,7 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.viewinterop.AndroidView
@@ -35,13 +37,16 @@ fun JarScene(
         val haptics = remember(view) { ImpactHaptics(view) }
         val sounds = remember(view) { ImpactSounds(view.context.assets) }
         DisposableEffect(sounds) { onDispose { sounds.release() } }
+        // 설정이 바뀌어도 장면을 새로 만들지 않도록 최신 값만 읽는다
+        val soundsEnabled by rememberUpdatedState(state.soundsEnabled)
+        val hapticsEnabled by rememberUpdatedState(state.hapticsEnabled)
         val simulation = rememberJarSimulation(
             initialBeadCount = state.beadCount,
             capacity = state.beadCapacity,
             initialPositions = { state.restingPositions.map { it?.let { p -> Vec3(p.x, p.y, p.z) } } },
             onImpact = { impact ->
-                haptics.onImpact(impact)
-                sounds.onImpact(impact)
+                if (hapticsEnabled) haptics.onImpact(impact)
+                if (soundsEnabled) sounds.onImpact(impact)
             },
             onSettle = { positions -> onPileSettle(positions.map { BeadPosition(it.x, it.y, it.z) }) },
         )

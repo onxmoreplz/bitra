@@ -28,12 +28,16 @@ sealed interface HabitListIntent {
     data class OpenHabit(val habitId: String) : HabitListIntent
 
     data object CreateHabit : HabitListIntent
+
+    data object OpenSettings : HabitListIntent
 }
 
 sealed interface HabitListSideEffect {
     data class NavigateToDetail(val habitId: String) : HabitListSideEffect
 
     data object NavigateToCreate : HabitListSideEffect
+
+    data object NavigateToSettings : HabitListSideEffect
 
     /** 비로그인 사용자가 두 번째 습관을 만들려 함. 로그인이 붙기 전까지는 안내만 띄운다. */
     data object ShowSignInRequired : HabitListSideEffect

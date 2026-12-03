@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.habittracker.bitra.core.data.repository.OnboardingRepository
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.navigation.HabitTrackerNavHost
@@ -19,6 +20,7 @@ class MainActivity : ComponentActivity() {
     lateinit var onboardingRepository: OnboardingRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         // 라이트 고정 테마에 맞춰 시스템 바 아이콘을 항상 어둡게 (다크 모드여도 흰 아이콘이 흰 화면에 묻히지 않게)
         enableEdgeToEdge(
