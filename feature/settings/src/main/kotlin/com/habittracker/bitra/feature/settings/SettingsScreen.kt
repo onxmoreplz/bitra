@@ -158,7 +158,7 @@ private fun SwitchRow(
 }
 
 @Composable
-private fun Divider(modifier: Modifier = Modifier) {
+internal fun Divider(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outline))
 }
 
