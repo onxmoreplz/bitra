@@ -12,6 +12,10 @@ internal val Charcoal = Color(0xFF2B2926)
 internal val Hairline = Color(0xFFE7E5E2)
 internal val Sage = Color(0xFF46563A)
 
+// 주색: 밝은 너도밤나무 #F0DDCC 와 그 위 글자색 (2026-12-03 확정)
+internal val Wood = Color(0xFFF0DDCC)
+internal val WoodGrain = Color(0xFF6E503D)
+
 internal val NightPaper = Color(0xFF1B1A18)
 internal val NightPaperRaised = Color(0xFF242320)
 internal val NightPaperSunken = Color(0xFF2E2C29)
