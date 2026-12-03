@@ -1,5 +1,9 @@
 package com.habittracker.bitra.core.designsystem.component
 
+import kotlin.math.roundToInt
+import kotlin.math.abs
+import com.habittracker.bitra.core.physics.JarShape
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
@@ -22,8 +26,9 @@ private const val VIEW_H = JarArt.VIEW_H
 private const val INSIDE_TOP = 12f
 private const val INSIDE_BOTTOM = 71f
 
-private val GlassFill = Color(0x99FFFFFF)
-private val GlassLine = Color(0xFFBDBAB6)
+private val GlassFill = Color(0xCCFFFFFF)
+// 시안: 진한 잉크색을 옅게 (#2b2926, 42%)
+private val GlassLine = Color(0x6B2B2926)
 private val GlassHighlight = Color(0xCCFFFFFF)
 /** 목록·선반·빈 병 애니메이션이 함께 쓰는 병 그림의 좌표계와 구슬 색. */
 object JarArt {
@@ -44,7 +49,7 @@ private val Shadow = Color(0x1F2B2926)
 
 /**
  * 목록 화면의 작은 유리병. 3D 장면 대신 2D로 그려 목록이 가볍다.
- * 병 안의 높이로 지금 병의 진행도(0~100)를 보여준다. 구슬을 한 알씩 그리지 않는다.
+ * 병 안에 쌓인 구슬 양으로 지금 병의 진행도(0~100)를 보여준다.
  */
 @Composable
 fun JarThumbnail(
@@ -86,9 +91,6 @@ private val RimTopLeft = Offset(20f, 6.2f)
 private val RimSize = Size(20f, 3.6f)
 private const val OUTLINE_WIDTH = 0.9f
 private const val RIM_WIDTH = 0.8f
-private const val BAND_HEIGHT = 9f
-private const val SURFACE_LEFT = 10f
-private const val SURFACE_HEIGHT = 3.4f
 
 private fun Path.curveTo(curve: Curve) =
     cubicTo(curve.c1.x, curve.c1.y, curve.c2.x, curve.c2.y, curve.end.x, curve.end.y)
@@ -102,7 +104,7 @@ private fun jarOutline() = Path().apply {
 }
 
 private fun DrawScope.drawJar(fraction: Float, beadStyle: BeadStyle) = drawJarGlass(
-    inside = { drawBeads(top = INSIDE_BOTTOM - (INSIDE_BOTTOM - INSIDE_TOP) * fraction, beadStyle) },
+    inside = { drawBeads(fraction, beadStyle) },
 )
 
 /**
@@ -121,38 +123,77 @@ internal fun DrawScope.drawJarGlass(inside: DrawScope.() -> Unit, above: DrawSco
 }
 
 /**
- * 구슬을 한 알씩 그리지 않고, 바닥부터 [top] 높이까지 구슬 색의 덩어리로 채운다.
- * 작은 크기에서 구슬 격자는 오히려 어색해 보여서, 윗면의 얇은 타원 하나로 "쌓인 면"만 암시한다.
- * 두 가지 색은 [BAND_HEIGHT] 두께의 띠로 번갈아 칠한다.
+ * 바닥부터 구슬을 한 알씩 엇갈려 쌓는다 (시안). 가득 찬 병의 자리 수를 [BeadSlots] 로 미리 구해 두고,
+ * 진행도만큼 아래 자리부터 채운다. 두 색 섞기(ALTERNATING)는 자리마다 정해진 섞임이라 다시 그려도 같다.
  */
-private fun DrawScope.drawBeads(top: Float, beadStyle: BeadStyle) {
-    var band = 0
-    var y = INSIDE_BOTTOM
-    while (y > top) {
-        val bandTop = maxOf(top, y - BAND_HEIGHT)
-        val white = isWhiteBand(beadStyle, band)
-        drawRect(
-            color = if (white) JarArt.WhiteBeadShade else JarArt.WoodBeadShade,
-            topLeft = Offset(0f, bandTop),
-            size = Size(VIEW_W, y - bandTop),
-        )
-        y = bandTop
-        band++
+private fun DrawScope.drawBeads(fraction: Float, beadStyle: BeadStyle) {
+    val count = (BeadSlots.size * fraction).roundToInt()
+    for (i in 0 until count) {
+        val wood = when (beadStyle) {
+            BeadStyle.WHITE -> false
+            BeadStyle.WOOD -> true
+            BeadStyle.ALTERNATING -> (i * MIX_PRIME + i / MIX_ROW) % 2 == 0
+        }
+        drawJarBead(BeadSlots[i], wood, radius = THUMB_BEAD_RADIUS)
     }
-    if (band == 0) return // 빈 병
-    val topIsWhite = isWhiteBand(beadStyle, band - 1)
-    drawOval(
-        color = if (topIsWhite) JarArt.WhiteBead else JarArt.WoodBead,
-        topLeft = Offset(SURFACE_LEFT, top - SURFACE_HEIGHT / 2f),
-        size = Size(VIEW_W - 2 * SURFACE_LEFT, SURFACE_HEIGHT),
+}
+
+/** 무광 구슬 한 알: 왼쪽 위가 밝은 방사형 그라데이션. 로딩 병과 같이 쓴다. */
+internal fun DrawScope.drawJarBead(
+    center: Offset,
+    wood: Boolean,
+    alpha: Float = 1f,
+    radius: Float = THUMB_BEAD_RADIUS,
+) {
+    if (alpha <= 0f) return
+    val light = if (wood) JarArt.WoodBead else JarArt.WhiteBead
+    val shade = if (wood) JarArt.WoodBeadShade else JarArt.WhiteBeadShade
+    val highlight = if (wood) WoodHighlight else WhiteHighlight
+    drawCircle(
+        brush = Brush.radialGradient(
+            0f to highlight,
+            HIGHLIGHT_STOP to light,
+            1f to shade,
+            center = center + Offset(-radius * HIGHLIGHT_SHIFT, -radius * HIGHLIGHT_SHIFT),
+            radius = radius * GRADIENT_REACH,
+        ),
+        radius = radius,
+        center = center,
+        alpha = alpha,
     )
 }
 
-private fun isWhiteBand(beadStyle: BeadStyle, band: Int) = when (beadStyle) {
-    BeadStyle.WHITE -> true
-    BeadStyle.WOOD -> false
-    BeadStyle.ALTERNATING -> band % 2 == 0
+/** 가득 찬 병의 구슬 자리: 바닥 줄부터, 줄마다 반 알씩 엇갈리고, 병 벽 안쪽에 들어오는 자리만. */
+private val BeadSlots: List<Offset> = buildList {
+    val shape = JarShape.teardrop(height = INSIDE_BOTTOM - INSIDE_TOP, maxRadius = JAR_HALF_WIDTH)
+    var row = 0
+    var y = INSIDE_BOTTOM - THUMB_BEAD_RADIUS
+    while (y >= INSIDE_TOP + THUMB_BEAD_RADIUS) {
+        val half = shape.innerRadiusAt(INSIDE_BOTTOM - y) - THUMB_BEAD_RADIUS * WALL_GAP
+        val offset = if (row % 2 == 0) 0f else THUMB_BEAD_RADIUS
+        var x = JAR_CENTER - THUMB_BEAD_RADIUS * 2 * BEADS_PER_HALF + offset
+        while (x <= JAR_CENTER + THUMB_BEAD_RADIUS * 2 * BEADS_PER_HALF) {
+            if (abs(x - JAR_CENTER) <= half) add(Offset(x, y))
+            x += THUMB_BEAD_RADIUS * 2
+        }
+        y -= THUMB_BEAD_RADIUS * ROW_STEP
+        row++
+    }
 }
+
+private val WoodHighlight = Color(0xFFFAF1E8)
+private val WhiteHighlight = Color(0xFFFFFFFF)
+internal const val THUMB_BEAD_RADIUS = 3.6f
+private const val HIGHLIGHT_STOP = 0.45f
+private const val HIGHLIGHT_SHIFT = 0.38f
+private const val GRADIENT_REACH = 1.6f
+private const val JAR_CENTER = 30f
+private const val JAR_HALF_WIDTH = 20f
+private const val WALL_GAP = 0.7f
+private const val ROW_STEP = 1.74f
+private const val BEADS_PER_HALF = 5
+private const val MIX_PRIME = 7
+private const val MIX_ROW = 3
 
 @Preview(widthDp = 112)
 @Composable
