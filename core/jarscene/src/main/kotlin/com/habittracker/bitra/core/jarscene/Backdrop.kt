@@ -1,8 +1,9 @@
 package com.habittracker.bitra.core.jarscene
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.graphics.ImageBitmap
@@ -34,7 +35,10 @@ private const val SILL_TARGET = 0.72f // 장면 높이 중 그 모서리를 놓�
 @Composable
 fun JarSceneBackdrop(modifier: Modifier = Modifier) {
     val image = ImageBitmap.imageResource(R.drawable.room_backdrop)
-    Canvas(modifier = modifier) { drawBackdrop(image) }
+    // 이 모듈은 foundation 없이 ui 만 쓰므로 Canvas 대신 크기만 차지하는 Layout 에 그린다
+    Layout(modifier = modifier.drawBehind { drawBackdrop(image) }) { _, constraints ->
+        layout(constraints.maxWidth, constraints.maxHeight) {}
+    }
 }
 
 private fun DrawScope.drawBackdrop(image: ImageBitmap) {
