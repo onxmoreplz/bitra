@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.habitlist
 import java.time.format.TextStyle
 import android.text.format.DateFormat
 import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
+import com.habittracker.bitra.core.designsystem.component.JarThumbnail
 import com.habittracker.bitra.core.designsystem.component.BitraNotice
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import androidx.compose.foundation.layout.Spacer

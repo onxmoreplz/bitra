@@ -12,8 +12,8 @@ data class JarSceneState(
     val beadStyle: BeadStyle,
     /** 병 하나에 들어가는 구슬 수. 30이면 작은 병, 아니면 기본 병(100). 습관마다 고정이다. */
     val beadCapacity: Int = 100,
-    /** 완성한 병 수. 트레이는 없앴고(2026-12-02) 이 수를 어떻게 보여줄지는 미정이다 (AGENTS.md). */
-    val completedJars: Int = 0,
+    /** 다 찬 병에 원목 뚜껑을 얹는다 (봉인하는 동안). */
+    val sealed: Boolean = false,
     /**
      * 병에 든 구슬의 저장된 정지 위치 (담은 순서, ARCH-05). 장면을 처음 만들 때만 쓴다.
      * 위치가 없는(null) 구슬은 그 자리에서 다시 떨어뜨려 쌓는다.

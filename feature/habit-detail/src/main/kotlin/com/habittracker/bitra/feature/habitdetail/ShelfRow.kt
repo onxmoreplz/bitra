@@ -1,0 +1,101 @@
+package com.habittracker.bitra.feature.habitdetail
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.JarThumbnail
+import com.habittracker.bitra.core.model.BeadStyle
+
+private val JarWidth = 30.dp
+private val SlotHeight = 39.dp
+private val PlankHeight = 4.dp
+private val ShelfWood = Color(0xFFE3C6AC)
+private val SlotLine = Color(0xFFDCBFA3)
+private const val EMPTY_SLOTS = 3
+private const val DASH = 8f
+private const val GAP = 6f
+private const val SLOT_CORNER = 18f
+
+/** 다 채워 봉인한 병이 놓이는 선반 (2026-12-03 A안). 개수 제한 없이 가로로 넘긴다. */
+@Composable
+internal fun ShelfRow(
+    jars: Int,
+    capacity: Int,
+    beadStyle: BeadStyle,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = if (jars == 0) {
+                stringResource(R.string.habit_detail_shelf_empty_label)
+            } else {
+                pluralStringResource(R.plurals.habit_detail_shelf_label, jars, jars)
+            }.uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
+        if (jars == 0) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                repeat(EMPTY_SLOTS) { EmptySlot() }
+                Text(
+                    text = stringResource(R.string.habit_detail_shelf_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                items(jars) {
+                    JarThumbnail(
+                        beadsInJar = capacity,
+                        capacity = capacity,
+                        beadStyle = beadStyle,
+                        sealed = true,
+                        modifier = Modifier.width(JarWidth),
+                    )
+                }
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(PlankHeight)
+                .background(ShelfWood, MaterialTheme.shapes.extraSmall),
+        ) {}
+    }
+}
+
+@Composable
+private fun EmptySlot(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(JarWidth, SlotHeight)) {
+        drawRoundRect(
+            color = SlotLine,
+            cornerRadius = CornerRadius(SLOT_CORNER),
+            style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH, GAP))),
+        )
+    }
+}

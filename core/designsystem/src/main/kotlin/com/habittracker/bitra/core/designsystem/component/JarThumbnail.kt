@@ -1,9 +1,10 @@
-package com.habittracker.bitra.feature.habitlist
+package com.habittracker.bitra.core.designsystem.component
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -16,36 +17,50 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.model.BeadStyle
 
 // 시안(Jar.dc.html)의 병 윤곽을 60×78 좌표계로 그린다
-internal const val VIEW_W = 60f
-internal const val VIEW_H = 78f
+private const val VIEW_W = JarArt.VIEW_W
+private const val VIEW_H = JarArt.VIEW_H
 private const val INSIDE_TOP = 12f
 private const val INSIDE_BOTTOM = 71f
 
 private val GlassFill = Color(0x99FFFFFF)
 private val GlassLine = Color(0xFFBDBAB6)
 private val GlassHighlight = Color(0xCCFFFFFF)
+/** 목록·선반·빈 병 애니메이션이 함께 쓰는 병 그림의 좌표계와 구슬 색. */
+object JarArt {
+    const val VIEW_W = 60f
+    const val VIEW_H = 78f
+    val WhiteBead = Color(0xFFF4F3F1)
+    val WhiteBeadShade = Color(0xFFDAD7D3)
+    val WoodBead = Color(0xFFF0DDCC)
+    val WoodBeadShade = Color(0xFFD9BEA6)
+}
+
+private val LidWood = Color(0xFFE3C6AC)
+private val LidTopLeft = Offset(18.5f, 4.2f)
+private val LidSize = Size(23f, 4.6f)
+private const val LID_CORNER = 1.6f
+
 private val Shadow = Color(0x1F2B2926)
-internal val WhiteBead = Color(0xFFF4F3F1)
-internal val WhiteBeadShade = Color(0xFFDAD7D3)
-internal val WoodBead = Color(0xFFF0DDCC)
-internal val WoodBeadShade = Color(0xFFD9BEA6)
 
 /**
  * 목록 화면의 작은 유리병. 3D 장면 대신 2D로 그려 목록이 가볍다.
  * 병 안의 높이로 지금 병의 진행도(0~100)를 보여준다. 구슬을 한 알씩 그리지 않는다.
  */
 @Composable
-internal fun JarThumbnail(
+fun JarThumbnail(
     beadsInJar: Int,
     capacity: Int,
     beadStyle: BeadStyle,
     modifier: Modifier = Modifier,
+    /** 다 채워 뚜껑을 닫은 병 (선반의 완성 병). */
+    sealed: Boolean = false,
 ) {
     Canvas(modifier = modifier.aspectRatio(VIEW_W / VIEW_H)) {
         val scale = size.width / VIEW_W
         withTransform({ scale(scale, scale, pivot = Offset.Zero) }) {
             val fraction = beadsInJar.coerceIn(0, capacity) / capacity.toFloat()
             drawJar(fraction, beadStyle)
+            if (sealed) drawRoundRect(LidWood, LidTopLeft, LidSize, CornerRadius(LID_CORNER))
         }
     }
 }
@@ -108,7 +123,7 @@ private fun DrawScope.drawBeads(top: Float, beadStyle: BeadStyle) {
         val bandTop = maxOf(top, y - BAND_HEIGHT)
         val white = isWhiteBand(beadStyle, band)
         drawRect(
-            color = if (white) WhiteBeadShade else WoodBeadShade,
+            color = if (white) JarArt.WhiteBeadShade else JarArt.WoodBeadShade,
             topLeft = Offset(0f, bandTop),
             size = Size(VIEW_W, y - bandTop),
         )
@@ -118,7 +133,7 @@ private fun DrawScope.drawBeads(top: Float, beadStyle: BeadStyle) {
     if (band == 0) return // 빈 병
     val topIsWhite = isWhiteBand(beadStyle, band - 1)
     drawOval(
-        color = if (topIsWhite) WhiteBead else WoodBead,
+        color = if (topIsWhite) JarArt.WhiteBead else JarArt.WoodBead,
         topLeft = Offset(SURFACE_LEFT, top - SURFACE_HEIGHT / 2f),
         size = Size(VIEW_W - 2 * SURFACE_LEFT, SURFACE_HEIGHT),
     )
