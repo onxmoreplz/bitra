@@ -22,13 +22,13 @@ private const val INSIDE_TOP = 12f
 private const val INSIDE_BOTTOM = 71f
 
 private val GlassFill = Color(0x99FFFFFF)
-private val GlassLine = Color(0xFFBDB3A6)
+private val GlassLine = Color(0xFFBDBAB6)
 private val GlassHighlight = Color(0xCCFFFFFF)
-private val Shadow = Color(0x29503C14)
-internal val WhiteBead = Color(0xFFF1EDE7)
-internal val WhiteBeadShade = Color(0xFFD9D3CA)
-internal val WoodBead = Color(0xFFA9875F)
-internal val WoodBeadShade = Color(0xFF8C6B47)
+private val Shadow = Color(0x1F2B2926)
+internal val WhiteBead = Color(0xFFF4F3F1)
+internal val WhiteBeadShade = Color(0xFFDAD7D3)
+internal val WoodBead = Color(0xFFD3B096)
+internal val WoodBeadShade = Color(0xFFB08A72)
 
 /**
  * 목록 화면의 작은 유리병. 3D 장면 대신 2D로 그려 목록이 가볍다.
