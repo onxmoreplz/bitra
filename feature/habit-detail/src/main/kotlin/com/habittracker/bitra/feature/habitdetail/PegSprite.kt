@@ -204,7 +204,7 @@ private class PegWood(random: Random) {
     /** 표준정규분포 값 (Box–Muller). kotlin.random 에는 가우스 분포가 없다. */
     private fun Random.gaussian(): Double {
         val u1 = nextDouble().coerceAtLeast(Double.MIN_VALUE)
-        return sqrt(-2 * ln(u1)) * cos(FULL_TURN * nextDouble())
+        return sqrt(2 * -ln(u1)) * cos(FULL_TURN * nextDouble())
     }
 
     private companion object {
@@ -273,7 +273,7 @@ private object PegRay {
     private fun sideHeight(x: Double, y: Double, k: Double, r: Double, length: Double): Double? {
         val uz = PegGeometry.unit.z
         val a = 1 - uz * uz
-        val b = -2 * k * uz
+        val b = -(2 * k * uz)
         val c = x * x + y * y - k * k - r * r
         val disc = b * b - QUADRATIC_FOUR * a * c
         if (disc < 0) return null
