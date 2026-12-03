@@ -24,13 +24,17 @@ import com.habittracker.bitra.core.physics.Vec3
  * 열 때마다 수십 알이 쏟아지지 않게 하기 위해서다.
  *
  * 무더기가 멈출 때마다 [onPileSettle] 로 모든 구슬의 위치를 담은 순서대로 알려준다 (저장은 호출한 쪽의 몫).
+ * 장면이 첫 프레임을 그리면 [onFirstFrame] 으로 알린다. 그 전까지는 화면이 비어 있으므로
+ * 호출한 쪽은 그동안 로딩 표시를 두었다가 이때 장면으로 넘어가면 된다.
  */
 @Composable
 fun JarScene(
     state: JarSceneState,
     modifier: Modifier = Modifier,
     onPileSettle: (List<BeadPosition>) -> Unit = {},
+    onFirstFrame: () -> Unit = {},
 ) {
+    val currentOnFirstFrame by rememberUpdatedState(onFirstFrame)
     // 색 구성과 병 크기는 습관마다 고정이라, 바뀌면 장면을 새로 만든다
     key(state.beadStyle, state.beadCapacity) {
         val view = LocalView.current
@@ -56,7 +60,12 @@ fun JarScene(
         LaunchedEffect(simulation, state.sealed) {
             simulation.showLid(state.sealed)
         }
-        JarSceneView(simulation = simulation, beadStyle = state.beadStyle, modifier = modifier)
+        JarSceneView(
+            simulation = simulation,
+            beadStyle = state.beadStyle,
+            onFirstFrame = { currentOnFirstFrame() },
+            modifier = modifier,
+        )
     }
 }
 
@@ -67,6 +76,7 @@ fun JarScene(
 internal fun JarSceneView(
     simulation: JarSimulation,
     beadStyle: BeadStyle,
+    onFirstFrame: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     AndroidView(
@@ -78,6 +88,7 @@ internal fun JarSceneView(
             val stage = FilamentStage(context, textureView)
             val scene = JarSceneRenderer(stage, context.assets, simulation, beadStyle)
             textureView.tag = FilamentHolder(stage, scene)
+            stage.onFirstFrame = onFirstFrame
             stage.start()
             textureView
         },

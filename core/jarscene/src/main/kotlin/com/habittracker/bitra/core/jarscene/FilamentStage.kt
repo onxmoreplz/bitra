@@ -55,6 +55,10 @@ internal class FilamentStage(context: Context, private val textureView: TextureV
     /** 매 vsync마다 호출된다. 장면이 바뀌었으면 true를 돌려준다. */
     var needsRender: () -> Boolean = { false }
 
+    /** 첫 프레임을 화면에 내보낸 직후 한 번 불린다 (메인 스레드). 로딩 표시에서 장면으로 넘어갈 때 쓴다. */
+    var onFirstFrame: () -> Unit = {}
+    private var firstFrameSent = false
+
     init {
         view.setScene(scene)
         view.setCamera(camera)
@@ -98,6 +102,10 @@ internal class FilamentStage(context: Context, private val textureView: TextureV
             renderer.render(view)
             renderer.endFrame()
             dirty = false
+            if (!firstFrameSent) {
+                firstFrameSent = true
+                onFirstFrame()
+            }
         }
     }
 

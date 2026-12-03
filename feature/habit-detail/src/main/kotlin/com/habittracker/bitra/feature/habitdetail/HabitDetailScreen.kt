@@ -26,7 +26,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -85,19 +93,12 @@ internal fun HabitDetailScreen(
 ) {
     // 3D 장면은 투명하게 지워지므로 그 뒤를 화면 바탕색으로 칠한다 (안 칠하면 창 기본 배경 #FAFAFA 가 비친다)
     Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        // 처음 그릴 때의 구슬 수로 미리 쌓으므로, 데이터가 오기 전에는 장면을 만들지 않는다
-        if (!state.isLoading && !state.isMissing) {
-            JarSceneArea(state = state, onIntent = onIntent)
-        } else if (state.isLoading) {
-            // 3D 병이 놓일 자리에 같은 모양의 작은 병을 띄워, 장면이 나타날 때 시선이 튀지 않게 한다
-            BitraLoadingIndicator(
-                contentDescription = stringResource(R.string.habit_detail_loading),
-                size = LOADING_JAR_WIDTH,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(SCENE_HEIGHT - SHEET_OVERLAP),
-            )
-        }
+        SceneWithLoading(
+            state = state,
+            onIntent = onIntent,
+            // 봉인하며 선반(시트) 쪽으로 내려가는 동안은 시트 위에 그린다 (zIndex는 형제끼리만 통한다)
+            modifier = Modifier.zIndex(if (state.isSealing) 1f else 0f),
+        )
         BackButton(onBack = onBack)
         if (!state.isLoading && !state.isMissing) {
             HabitMenu(
@@ -141,18 +142,62 @@ internal fun HabitDetailScreen(
     }
 }
 
+/**
+ * 3D 병 장면과 그 자리의 로딩 병. 데이터를 불러오는 동안과 장면이 첫 프레임을 그리기 전까지
+ * 같은 로딩 병 하나를 이어서 보여주고, 장면이 나타나면 둘을 겹쳐 바꾼다.
+ */
+@Composable
+private fun SceneWithLoading(
+    state: HabitDetailState,
+    onIntent: (HabitDetailIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // 3D 장면이 첫 프레임을 그렸는지. 그 전까지 장면은 투명하고 로딩 병이 자리를 지킨다
+    var sceneReady by remember { mutableStateOf(false) }
+    val sceneAlpha by animateFloatAsState(
+        targetValue = if (sceneReady) 1f else 0f,
+        animationSpec = tween(SCENE_FADE_MILLIS),
+        label = "sceneFadeIn",
+    )
+    Box(modifier = modifier.fillMaxWidth()) {
+        // 처음 그릴 때의 구슬 수로 미리 쌓으므로, 데이터가 오기 전에는 장면을 만들지 않는다
+        if (!state.isLoading && !state.isMissing) {
+            JarSceneArea(
+                state = state,
+                onIntent = onIntent,
+                onFirstFrame = { sceneReady = true },
+                modifier = Modifier.graphicsLayer { alpha = sceneAlpha },
+            )
+        }
+        // 데이터를 불러오는 동안과 3D 장면이 준비되는 동안을 한 로딩 병으로 이어서 보여준다 (중간에 다시 그려지지 않음).
+        // 장면이 나타나면 로딩 병은 그만큼 천천히 사라져 둘이 겹쳐 바뀐다
+        AnimatedVisibility(
+            visible = !state.isMissing && !sceneReady,
+            enter = EnterTransition.None,
+            exit = fadeOut(tween(SCENE_FADE_MILLIS)),
+        ) {
+            BitraLoadingIndicator(
+                contentDescription = stringResource(R.string.habit_detail_loading),
+                size = LOADING_JAR_WIDTH,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(SCENE_HEIGHT - SHEET_OVERLAP),
+            )
+        }
+    }
+}
+
 @Composable
 private fun JarSceneArea(
     state: HabitDetailState,
     onIntent: (HabitDetailIntent) -> Unit,
+    onFirstFrame: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SealingBox(
         isSealing = state.isSealing,
         onFinish = { onIntent(HabitDetailIntent.SealingFinished) },
-        // 선반(시트) 쪽으로 내려가는 동안은 시트 위에 그린다
         modifier = modifier
-            .zIndex(if (state.isSealing) 1f else 0f)
             .fillMaxWidth()
             .height(SCENE_HEIGHT),
     ) {
@@ -167,6 +212,7 @@ private fun JarSceneArea(
                 hapticsEnabled = state.feedback.hapticsEnabled,
             ),
             onPileSettle = { onIntent(HabitDetailIntent.PileSettled(it)) },
+            onFirstFrame = onFirstFrame,
             modifier = Modifier.fillMaxSize(),
         )
     }
@@ -338,6 +384,7 @@ private const val UNDO_VISIBLE_MILLIS = 4_000L
 private val SCENE_HEIGHT = 500.dp
 private val SHEET_OVERLAP = 32.dp
 private val LOADING_JAR_WIDTH = 72.dp
+private const val SCENE_FADE_MILLIS = 300
 // 기기 언어에 맞는 날짜 표기 (영어 "Dec 2, 2026", 한국어 "2026. 12. 2.")
 private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 
