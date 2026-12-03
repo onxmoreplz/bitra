@@ -50,7 +50,8 @@ internal fun FirstHabitPage(
         Text(
             text = stringResource(R.string.onboarding_first_title),
             style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(top = 24.dp),
+            // 머리 줄 바로 아래 첫 내용은 8dp (모든 화면 같은 간격)
+            modifier = Modifier.padding(top = 8.dp),
         )
         Text(
             text = stringResource(R.string.onboarding_first_body),

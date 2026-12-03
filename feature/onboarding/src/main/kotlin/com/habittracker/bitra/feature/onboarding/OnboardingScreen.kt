@@ -75,7 +75,7 @@ internal fun OnboardingScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding()
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
     ) {
         when (state.page) {
             0 -> IntroPage(

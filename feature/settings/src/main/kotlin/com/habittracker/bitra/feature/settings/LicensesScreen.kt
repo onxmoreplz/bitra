@@ -43,7 +43,7 @@ internal fun LicensesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             text = stringResource(R.string.settings_licenses_intro),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
+            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
         )
         OpenSourceComponents.forEachIndexed { index, component ->
             if (index > 0) Divider()

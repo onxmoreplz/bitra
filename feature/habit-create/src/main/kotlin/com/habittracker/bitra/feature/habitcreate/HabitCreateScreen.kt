@@ -143,7 +143,7 @@ private fun CreateHeader(
         Text(
             text = stringResource(R.string.habit_create_title),
             style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(top = 20.dp),
+            modifier = Modifier.padding(top = 8.dp),
         )
     }
 }

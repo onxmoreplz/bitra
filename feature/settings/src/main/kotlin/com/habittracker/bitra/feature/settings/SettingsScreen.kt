@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -95,7 +96,7 @@ internal fun SettingsScreen(
             backDescription = stringResource(R.string.settings_back),
             onBack = onBack,
         )
-        SectionLabel(R.string.settings_section_account)
+        SectionLabel(R.string.settings_section_account, top = 12.dp)
         AccountSection(account = state.account, onIntent = onIntent)
         SectionLabel(R.string.settings_section_feel)
         SwitchRow(
@@ -118,12 +119,12 @@ internal fun SettingsScreen(
 }
 
 @Composable
-private fun SectionLabel(@StringRes text: Int, modifier: Modifier = Modifier) {
+private fun SectionLabel(@StringRes text: Int, modifier: Modifier = Modifier, top: Dp = 28.dp) {
     Text(
         text = stringResource(text).uppercase(),
         style = MaterialTheme.typography.labelMedium.copy(fontWeight = SectionWeight, letterSpacing = SectionSpacing),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(top = 28.dp, bottom = 8.dp),
+        modifier = modifier.padding(top = top, bottom = 8.dp),
     )
 }
 
