@@ -31,6 +31,15 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      # Robolectric 은 테스트 중에 안드로이드 런타임 jar(수백 MB)를 Maven Central 에서 받는다.
+      # 매번 받으면 네트워크 오류로 테스트가 실패할 수 있어 캐시한다 (2026-12-03 실제로 실패함)
+      - name: Cache Robolectric runtime
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
+
       - name: Record
         run: ./gradlew recordRoborazziDebug
 
