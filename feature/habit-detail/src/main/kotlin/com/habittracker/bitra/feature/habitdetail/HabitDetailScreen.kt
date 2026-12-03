@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
 import com.habittracker.bitra.core.designsystem.component.BitraTextLink
 import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
@@ -87,6 +88,15 @@ internal fun HabitDetailScreen(
         // 처음 그릴 때의 구슬 수로 미리 쌓으므로, 데이터가 오기 전에는 장면을 만들지 않는다
         if (!state.isLoading && !state.isMissing) {
             JarSceneArea(state = state, onIntent = onIntent)
+        } else if (state.isLoading) {
+            // 3D 병이 놓일 자리에 같은 모양의 작은 병을 띄워, 장면이 나타날 때 시선이 튀지 않게 한다
+            BitraLoadingIndicator(
+                contentDescription = stringResource(R.string.habit_detail_loading),
+                size = LOADING_JAR_WIDTH,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(SCENE_HEIGHT - SHEET_OVERLAP),
+            )
         }
         BackButton(onBack = onBack)
         if (!state.isLoading && !state.isMissing) {
@@ -108,7 +118,7 @@ internal fun HabitDetailScreen(
                 .padding(top = SCENE_HEIGHT - SHEET_OVERLAP),
         ) {
             when {
-                // 기기 DB라 금방 끝난다. 돌아가는 스피너 대신 빈 시트로 둔다
+                // 불러오는 동안은 위쪽 병 자리에 로딩 병을 띄우고 시트는 비워 둔다
                 state.isLoading -> Unit
                 state.isMissing -> Text(
                     text = stringResource(R.string.habit_detail_missing),
@@ -327,6 +337,7 @@ private const val UNDO_VISIBLE_MILLIS = 4_000L
 // 선반을 시트에 넣으려고 560 → 500 (2026-12-03)
 private val SCENE_HEIGHT = 500.dp
 private val SHEET_OVERLAP = 32.dp
+private val LOADING_JAR_WIDTH = 72.dp
 // 기기 언어에 맞는 날짜 표기 (영어 "Dec 2, 2026", 한국어 "2026. 12. 2.")
 private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 

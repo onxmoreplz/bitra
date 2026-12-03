@@ -63,4 +63,5 @@
         <item quantity="other">%1$d beads</item>
     </plurals>
     <string name="habit_detail_board_hint">Tap a day on the board to see when you added its beads.</string>
+    <string name="habit_detail_loading">Loading</string>
 </resources>

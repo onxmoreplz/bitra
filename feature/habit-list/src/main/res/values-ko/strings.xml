@@ -16,4 +16,5 @@
     <plurals name="habit_list_count_description">
         <item quantity="other">구슬 %2$d알 중 %1$d알</item>
     </plurals>
+    <string name="habit_list_loading">불러오는 중</string>
 </resources>
