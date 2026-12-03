@@ -25,7 +25,7 @@
 - Origin: 2026-12-03 출시 전 데이터 안전장치 점검
 
 ### TEST-05 화면은 캡처 테스트로 기준 이미지와 비교한다
-- Rule: Screen 의 `@Preview` 는 `internal` 로 두고, 모듈의 `*ScreenshotTest` 가 그 프리뷰를 그려 `src/test/screenshots/` 의 기준 이미지와 비교한다. 화면을 일부러 바꿨으면 `./gradlew recordRoborazziDebug` 로 기준을 다시 찍어 함께 커밋한다. 새 화면을 만들면 캡처 테스트도 더한다.
+- Rule: Screen 의 `@Preview` 는 `internal` 로 두고, 모듈의 `*ScreenshotTest` 가 그 프리뷰를 그려 `src/test/screenshots/` 의 기준 이미지와 비교한다. 화면을 일부러 바꿨으면 커밋 메시지에 `[record screenshots]` 를 넣어 푸시한다 — CI(Linux)가 기준을 다시 찍어 같은 브랜치에 커밋한다 (`screenshots-record.yml`). 새 화면을 만들면 캡처 테스트도 더한다.
 - Why: 컴파일·단위 테스트가 통과해도 화면이 어긋날 수 있고(WF-05), 에이전트는 화면을 직접 볼 수 없다. 기준 이미지의 차이로 바뀐 화면을 사람과 에이전트가 같이 확인한다.
 - Verified by: CI `verifyRoborazziDebug` (Roborazzi + Robolectric Native Graphics, SDK 34, Pixel 7 크기). 기준 이미지는 CI(Linux)에서 찍는다 — 다른 OS에서 찍으면 글꼴 렌더링 차이로 어긋날 수 있다
 - 한계: 3D 장면(Filament)은 Robolectric 에서 그릴 수 없어 상세 화면 위쪽은 캡처하지 않는다. 시계를 멈춘 한 순간만 찍으므로 움직임은 확인하지 못한다

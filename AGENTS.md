@@ -99,7 +99,7 @@
 ./gradlew testDebugUnitTest   # 단위 테스트 (JVM 모듈 포함)
 ./gradlew :build-logic:convention:test   # 빌드 규칙(ARCH-01) 테스트
 ./gradlew verifyRoborazziDebug   # 화면 캡처를 기준 이미지와 비교 (TEST-05)
-./gradlew recordRoborazziDebug   # 화면을 일부러 바꿨을 때 기준 이미지를 다시 찍기
+# 화면을 일부러 바꿨으면 커밋 메시지에 [record screenshots] → CI가 기준 이미지를 다시 찍어 커밋
 scripts/agent/quality-gate.sh --manual   # 위 전체를 에이전트 게이트와 같은 방식으로 실행
 ```
 
