@@ -6,8 +6,8 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 private val LightColors = lightColorScheme(
-    primary = Charcoal,
-    onPrimary = Paper,
+    primary = Wood,
+    onPrimary = WoodGrain,
     secondary = Sage,
     onSecondary = Paper,
     background = Paper,
@@ -17,6 +17,13 @@ private val LightColors = lightColorScheme(
     surfaceVariant = PaperSunken,
     onSurfaceVariant = InkQuiet,
     surfaceContainer = PaperRaised,
+    // 지정하지 않으면 Material 기본(보랏빛 회색)이 대화상자·시트에 쓰인다. 모두 흰색으로
+    surfaceContainerLowest = PaperRaised,
+    surfaceContainerLow = PaperRaised,
+    surfaceContainerHigh = PaperRaised,
+    surfaceContainerHighest = PaperRaised,
+    surfaceBright = Paper,
+    surfaceTint = Paper,
     outline = Hairline,
     outlineVariant = Hairline,
 )

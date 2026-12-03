@@ -189,7 +189,7 @@ private fun BottomActions(state: OnboardingState, onIntent: (OnboardingIntent) -
 private val DOT = 6.dp
 private val DOT_ACTIVE = 20.dp
 private val DotActive = Color(0xFFB39276)
-private val DotIdle = Color(0xFFEAD8C4)
+private val DotIdle = Color(0xFFF0DDCC)
 
 // res/raw 의 Lottie 크기 (scripts 없이 시안 캔버스에서 만든 그림: 220×300, 320×400)
 private const val BEAD_DROP_ASPECT = 220f / 300f
