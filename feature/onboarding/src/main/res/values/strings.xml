@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_bead_title">One bead for every time you show up</string>
+    <string name="onboarding_bead_body">Did it today? Drop a bead in the jar. Did it twice? Drop two.</string>
+    <string name="onboarding_jar_title">At 100 beads, the jar is full</string>
+    <string name="onboarding_jar_body">A full jar is sealed and placed on your shelf. Your next bead starts a new jar.</string>
+    <string name="onboarding_first_title">Start your first jar</string>
+    <string name="onboarding_first_body">Pick one habit. You can change its name later.</string>
+    <string name="onboarding_habit_label">Habit name</string>
+    <string name="onboarding_habit_placeholder">Read 10 pages</string>
+    <string name="onboarding_suggestions">Or try one of these</string>
+    <string name="onboarding_suggestion_walk">Walk 5,000 steps</string>
+    <string name="onboarding_suggestion_water">Drink water</string>
+    <string name="onboarding_suggestion_stretch">Stretch</string>
+    <string name="onboarding_suggestion_journal">Journal</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_back_symbol" translatable="false">‹</string>
+    <string name="onboarding_start">Start my jar</string>
+    <string name="onboarding_local_note">No account needed. Your beads stay on this phone.</string>
+    <string name="onboarding_page_indicator">Page %1$d of %2$d</string>
+</resources>

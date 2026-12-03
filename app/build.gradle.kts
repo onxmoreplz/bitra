@@ -27,7 +27,9 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.data)
     implementation(projects.core.designsystem)
+    implementation(projects.feature.onboarding)
     implementation(projects.feature.habitList)
     implementation(projects.feature.habitCreate)
     implementation(projects.feature.habitDetail)
