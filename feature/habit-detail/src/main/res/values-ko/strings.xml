@@ -54,7 +54,8 @@
     <plurals name="habit_detail_day_beads">
         <item quantity="other">구슬 %1$d알</item>
     </plurals>
-    <string name="habit_detail_board_hint">판에서 날짜를 누르면 그날 담은 시각이 나와요.</string>
+    <string name="habit_detail_board_hint">막대를 누르면 그날 담은 시각이 나와요.</string>
     <string name="habit_detail_loading">불러오는 중</string>
     <string name="habit_detail_since_today">오늘</string>
+    <string name="habit_detail_day_bead_number">%1$d번째 구슬</string>
 </resources>

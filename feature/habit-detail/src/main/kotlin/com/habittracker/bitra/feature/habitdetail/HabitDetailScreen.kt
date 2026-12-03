@@ -1,5 +1,9 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.WindowInsets
+import com.habittracker.bitra.core.jarscene.JarSceneBackdrop
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import androidx.compose.ui.semantics.contentDescription
@@ -79,13 +83,34 @@ internal fun HabitDetailScreen(
 ) {
     // 3D 장면은 투명하게 지워지므로 그 뒤를 화면 바탕색으로 칠한다 (안 칠하면 창 기본 배경 #FAFAFA 가 비친다)
     Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // 창가 사진은 장면 밖에 깐다: 봉인 연출에서 장면만 작아져 선반으로 가고 배경은 남는다
+        JarSceneBackdrop(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(SCENE_HEIGHT),
+        )
         SceneWithLoading(
             state = state,
             onIntent = onIntent,
             // 봉인하며 선반(시트) 쪽으로 내려가는 동안은 시트 위에 그린다 (zIndex는 형제끼리만 통한다)
             modifier = Modifier.zIndex(if (state.isSealing) 1f else 0f),
         )
+        // 상태 바 자리는 사진 대신 화면 바탕색으로 (모든 화면의 상태 바를 흰색으로 맞춘다)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsTopHeight(WindowInsets.statusBars)
+                .background(MaterialTheme.colorScheme.background),
+        )
         BackButton(onBack = onBack)
+        BeadAddedToast(
+            visible = state.showUndo,
+            onUndo = { onIntent(HabitDetailIntent.UndoLastBead) },
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(top = 12.dp),
+        )
         if (!state.isLoading && !state.isMissing) {
             HabitMenu(
                 onIntent = onIntent,
@@ -216,7 +241,7 @@ private fun BackButton(
         // 장면은 상태 바 뒤까지 꽉 채우고, 버튼만 상태 바 아래로 내린다
         modifier = modifier
             .statusBarsPadding()
-            .padding(start = 12.dp, top = 8.dp),
+            .padding(start = 4.dp, top = 8.dp),
     )
 }
 

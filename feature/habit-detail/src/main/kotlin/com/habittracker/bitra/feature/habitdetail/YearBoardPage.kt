@@ -1,5 +1,11 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import com.habittracker.bitra.core.designsystem.component.FullScreenDialogProperties
+import com.habittracker.bitra.core.designsystem.component.BitraDialogSystemBars
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.background
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import android.text.format.DateFormat
@@ -8,8 +14,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,7 +37,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadDrop
 import java.time.Instant
@@ -55,8 +58,9 @@ internal fun YearBoardDialog(
     if (state.boardYear == null) return
     Dialog(
         onDismissRequest = { onIntent(HabitDetailIntent.CloseYearBoard) },
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = FullScreenDialogProperties,
     ) {
+        BitraDialogSystemBars()
         YearBoardPage(state = state, beadDays = beadDays, onIntent = onIntent)
     }
 }
@@ -73,6 +77,7 @@ internal fun YearBoardPage(
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
+                .safeDrawingPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 32.dp),
         ) {
@@ -102,7 +107,7 @@ private fun YearTopBar(
         modifier = modifier
             .fillMaxWidth()
             .height(TOP_BAR_HEIGHT)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 4.dp),
     ) {
         BitraIconButton(
             icon = BitraIcon.Back,
@@ -166,7 +171,6 @@ private fun StatCell(value: Int, label: String, modifier: Modifier = Modifier) {
 }
 
 /** 고른 날의 카드: 날짜, 담은 수, 담은 시각들. 고른 날이 없으면 판을 눌러보라는 안내만 둔다. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DayCard(state: HabitDetailState, modifier: Modifier = Modifier) {
     val day = state.selectedBoardDay
@@ -183,12 +187,11 @@ private fun DayCard(state: HabitDetailState, modifier: Modifier = Modifier) {
                 val timeFormat = remember(state.zone) {
                     DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withZone(state.zone)
                 }
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.padding(top = 12.dp),
-                ) {
-                    times.forEach { TimeChip(timeFormat.format(it)) }
+                // 담은 순서대로 한 줄씩. 페이지 전체가 스크롤되므로 줄이 많아도 그대로 이어진다
+                Column(modifier = Modifier.padding(top = 8.dp)) {
+                    times.forEachIndexed { index, time ->
+                        TimeRow(number = index + 1, time = timeFormat.format(time), showDivider = index > 0)
+                    }
                 }
             }
         }
@@ -228,24 +231,36 @@ private fun DayCardHeader(day: LocalDate, isToday: Boolean, beads: Int, modifier
 }
 
 @Composable
-private fun TimeChip(text: String, modifier: Modifier = Modifier) {
-    Surface(
-        color = MaterialTheme.colorScheme.primary,
-        shape = RoundedCornerShape(TIME_CHIP_CORNER),
-        modifier = modifier,
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-        )
+private fun TimeRow(number: Int, time: String, showDivider: Boolean, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (showDivider) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(RowLine),
+            )
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .semantics(mergeDescendants = true) {},
+        ) {
+            Text(text = time, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(
+                text = stringResource(R.string.habit_detail_day_bead_number, number),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
 private val TOP_BAR_HEIGHT = 56.dp
-private val TIME_CHIP_CORNER = 16.dp
+private val RowLine = Color(0xFFEBE7E2)
 
 @Preview(widthDp = 390, heightDp = 1100)
 @Composable

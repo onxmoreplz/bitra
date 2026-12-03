@@ -13,5 +13,6 @@ dependencies {
     // 빈 병 그림의 윤곽을 3D 병과 같은 물방울 프로필(JarShape)로 그린다
     implementation(projects.core.physics)
     implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.compose.material3)
 }

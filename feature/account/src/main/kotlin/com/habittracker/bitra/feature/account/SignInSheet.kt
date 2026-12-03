@@ -1,5 +1,10 @@
 package com.habittracker.bitra.feature.account
 
+import com.habittracker.bitra.core.designsystem.component.BitraDialogSystemBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextDecoration
@@ -97,6 +102,7 @@ internal fun SignInSheet(
     modifier: Modifier = Modifier,
 ) {
     val appear = remember { MutableTransitionState(false).apply { targetState = true } }
+    BitraDialogSystemBars()
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -106,6 +112,13 @@ internal fun SignInSheet(
                 onClick = { onIntent(SignInIntent.Dismiss) },
             ),
     ) {
+        // 상태 바 자리는 흰색 (모든 화면의 상태 바를 흰색으로)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsTopHeight(WindowInsets.statusBars)
+                .background(MaterialTheme.colorScheme.background),
+        )
         AnimatedVisibility(
             visibleState = appear,
             enter = slideInVertically { it },
@@ -128,6 +141,8 @@ private fun SheetContent(
             .background(MaterialTheme.colorScheme.background, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             // 시트 안을 눌러도 닫히지 않게 바깥 클릭을 막는다
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
+            // 시트 흰 바탕이 내비게이션 바 뒤까지 이어진다
+            .navigationBarsPadding()
             .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 32.dp),
     ) {
         SheetHeader()

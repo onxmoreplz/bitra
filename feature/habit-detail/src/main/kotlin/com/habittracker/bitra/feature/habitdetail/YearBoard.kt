@@ -79,25 +79,29 @@ internal fun YearBoard(
                 .aspectRatio(YearBoardGrid.WIDTH / YearBoardGrid.HEIGHT)
                 .shadow(BOARD_ELEVATION, RoundedCornerShape(BOARD_CORNER_DP), clip = false)
                 .semantics { contentDescription = description }
-                .pointerInput(year, today) {
+                .pointerInput(year, beadDays) {
                     detectTapGestures { tap ->
+                        // 막대가 꽂힌 날만 누를 수 있다
                         YearBoardGrid.dayAt(tap / unit, year)
-                            ?.takeIf { !it.isAfter(today) }
+                            ?.takeIf { it in beadDays }
                             ?.let(currentOnSelectDay)
                     }
                 },
         ) {
             drawBoardBase(unit)
             drawLabels(textMeasurer, unit)
-            drawDays(year, beadDays, today, pegs, unit)
+            // 고른 날: 칸 뒤에 은은한 원목색 판을 깔아 막대가 그 위에 서 있게 한다 (테두리 원은 막대와 겹쳐 어색해서 쓰지 않는다)
             selectedDay?.takeIf { it.year == year }?.let { day ->
-                drawCircle(
-                    SelectionRing,
-                    radius = SELECTION_RADIUS * unit,
-                    center = YearBoardGrid.center(day.monthValue, day.dayOfMonth) * unit,
-                    style = Stroke(width = SELECTION_STROKE * unit),
+                val center = YearBoardGrid.center(day.monthValue, day.dayOfMonth) * unit
+                val half = Offset(SELECTION_HALF_W, SELECTION_HALF_H) * unit
+                drawRoundRect(
+                    SelectionFill,
+                    topLeft = center - half,
+                    size = Size(half.x * 2, half.y * 2),
+                    cornerRadius = CornerRadius(SELECTION_CORNER * unit),
                 )
             }
+            drawDays(year, beadDays, today, pegs, unit)
         }
     }
 }
@@ -259,8 +263,9 @@ private const val LIP_RIGHT = 0.5f
 private const val LIP_TOP = 0.4f
 private const val LIP_BOTTOM = 1.0f
 private const val SHADE_REACH = 0.6f
-private const val SELECTION_RADIUS = 8f
-private const val SELECTION_STROKE = 1.5f
+private const val SELECTION_HALF_W = 12f
+private const val SELECTION_HALF_H = 10.5f
+private const val SELECTION_CORNER = 6f
 
 private val BoardWood = Color(0xFFECDDC7)
 private val BoardGrain = Color(0xFFA98A66)
@@ -271,7 +276,7 @@ private val HoleLip = Color(0xE6FFFAF0)
 private val HoleWall = Color(0xFF8C6E50)
 private val HoleShade = Color(0xFF604832)
 private val FutureRing = Color(0xFFBEA280)
-private val SelectionRing = Color(0xFF6E503D)
+private val SelectionFill = Color(0x3D8B6A50)
 
 @Preview(widthDp = 360)
 @Composable
