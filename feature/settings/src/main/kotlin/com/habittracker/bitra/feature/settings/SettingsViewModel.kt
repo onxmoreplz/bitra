@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.data.repository.SettingsRepository
+import com.habittracker.bitra.core.model.AppLinks
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -46,6 +47,10 @@ class SettingsViewModel @Inject constructor(
             SettingsIntent.SignIn -> effects.trySend(SettingsSideEffect.OpenSignIn)
             SettingsIntent.ConfirmSignOut -> viewModelScope.launch { accountRepository.signOut() }
             SettingsIntent.DeleteAccount -> effects.trySend(SettingsSideEffect.OpenDeleteAccount)
+            SettingsIntent.OpenPrivacyPolicy -> effects.trySend(SettingsSideEffect.OpenLink(AppLinks.PRIVACY_POLICY))
+            SettingsIntent.OpenTerms -> effects.trySend(SettingsSideEffect.OpenLink(AppLinks.TERMS))
+            SettingsIntent.OpenLicenses -> effects.trySend(SettingsSideEffect.OpenLicenses)
+            SettingsIntent.ContactUs -> effects.trySend(SettingsSideEffect.WriteEmail(AppLinks.CONTACT_EMAIL))
             SettingsIntent.SignOut, SettingsIntent.CancelSignOut -> Unit
         }
     }

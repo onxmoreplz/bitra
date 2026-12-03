@@ -1,8 +1,12 @@
 package com.habittracker.bitra.feature.settings
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,14 +28,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
+import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraSwitch
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.domain.Account
@@ -41,24 +49,28 @@ internal fun SettingsRoute(
     onBack: () -> Unit,
     onOpenSignIn: () -> Unit,
     onOpenDeleteAccount: () -> Unit,
+    onOpenLicenses: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val currentOnOpenSignIn by rememberUpdatedState(onOpenSignIn)
     val currentOnOpenDeleteAccount by rememberUpdatedState(onOpenDeleteAccount)
+    val currentOnOpenLicenses by rememberUpdatedState(onOpenLicenses)
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 SettingsSideEffect.OpenSignIn -> currentOnOpenSignIn()
                 SettingsSideEffect.OpenDeleteAccount -> currentOnOpenDeleteAccount()
+                SettingsSideEffect.OpenLicenses -> currentOnOpenLicenses()
+                is SettingsSideEffect.OpenLink -> runCatching { uriHandler.openUri(effect.url) }
+                is SettingsSideEffect.WriteEmail -> context.writeEmail(effect.address)
             }
         }
     }
-    // 앱 버전은 화면에만 쓰는 값이라 상태에 넣지 않고 여기서 읽는다
-    val version = remember(context) {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
-    }
+    // 앱 버전은 화면에만 쓰는 값이라 상태에 넣지 않고 여기서 읽는다: "1.0 (1)"
+    val version = remember(context) { context.versionLabel() }
     SettingsScreen(state = state, version = version, onIntent = viewModel::onIntent, onBack = onBack)
 }
 
@@ -76,16 +88,13 @@ internal fun SettingsScreen(
             .background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp),
+            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(56.dp)) {
-            BitraRoundButton(
-                symbol = stringResource(R.string.settings_back_symbol),
-                contentDescription = stringResource(R.string.settings_back),
-                onClick = onBack,
-            )
-            Text(text = stringResource(R.string.settings_title), style = MaterialTheme.typography.titleLarge)
-        }
+        BitraScreenHeader(
+            title = stringResource(R.string.settings_title),
+            backDescription = stringResource(R.string.settings_back),
+            onBack = onBack,
+        )
         SectionLabel(R.string.settings_section_account)
         AccountSection(account = state.account, onIntent = onIntent)
         SectionLabel(R.string.settings_section_feel)
@@ -103,18 +112,7 @@ internal fun SettingsScreen(
             onCheckedChange = { onIntent(SettingsIntent.TurnHaptics(it)) },
         )
         SectionLabel(R.string.settings_section_about)
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) {
-            Text(text = stringResource(R.string.settings_version), style = MaterialTheme.typography.bodyLarge)
-            Text(
-                text = version,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        AboutSection(version = version, onIntent = onIntent)
         if (state.confirmingSignOut) SignOutDialog(onIntent = onIntent)
     }
 }
@@ -123,7 +121,7 @@ internal fun SettingsScreen(
 private fun SectionLabel(@StringRes text: Int, modifier: Modifier = Modifier) {
     Text(
         text = stringResource(text).uppercase(),
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.labelMedium.copy(fontWeight = SectionWeight, letterSpacing = SectionSpacing),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(top = 28.dp, bottom = 8.dp),
     )
@@ -142,14 +140,15 @@ private fun SwitchRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+            .heightIn(min = 56.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(vertical = 8.dp),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(text = stringResource(title), style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = stringResource(detail),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = DetailSize, lineHeight = DetailLine),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -159,14 +158,46 @@ private fun SwitchRow(
 
 @Composable
 internal fun Divider(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outline))
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(RowLine),
+    )
 }
+
+/** 메일 앱이 없으면 아무 일도 하지 않는다 (주소는 화면에 보이므로 직접 적을 수 있다). */
+private fun Context.writeEmail(address: String) {
+    val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$address"))
+    try {
+        startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        // 메일 앱 없음
+    }
+}
+
+private fun Context.versionLabel(): String {
+    val info = packageManager.getPackageInfo(packageName, 0)
+    val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        info.longVersionCode
+    } else {
+        @Suppress("DEPRECATION") // reason: API 28 미만에서는 longVersionCode 가 없다
+        info.versionCode.toLong()
+    }
+    return getString(R.string.settings_version_value, info.versionName.orEmpty(), code)
+}
+
+internal val RowLine = Color(0xFFEBE7E2)
+private val SectionWeight = FontWeight.Medium
+private val SectionSpacing = 0.6.sp
+internal val DetailSize = 13.sp
+internal val DetailLine = 18.sp
 
 @Preview
 @Composable
 internal fun SettingsScreenPreview() {
     HabitTrackerTheme {
-        SettingsScreen(state = SettingsState(hapticsEnabled = false), version = "1.0", onIntent = {}, onBack = {})
+        SettingsScreen(state = SettingsState(hapticsEnabled = false), version = "1.0 (1)", onIntent = {}, onBack = {})
     }
 }
 
@@ -176,10 +207,9 @@ internal fun SettingsSignedInPreview() {
     HabitTrackerTheme {
         SettingsScreen(
             state = SettingsState(account = Account.SignedIn("uid", "Ada Lovelace", "ada@gmail.com")),
-            version = "1.0",
+            version = "1.0 (1)",
             onIntent = {},
             onBack = {},
         )
     }
 }
-

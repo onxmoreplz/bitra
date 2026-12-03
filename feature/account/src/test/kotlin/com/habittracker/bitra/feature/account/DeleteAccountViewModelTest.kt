@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.account
 
 import com.habittracker.bitra.core.data.repository.DeleteAccountResult
 import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.model.AppLinks
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import kotlinx.coroutines.flow.first
@@ -71,5 +72,11 @@ class DeleteAccountViewModelTest {
         viewModel.onIntent(DeleteAccountIntent.ConfirmDelete)
         viewModel.onIntent(DeleteAccountIntent.StartNewJar)
         assertEquals(DeleteAccountSideEffect.OpenNewJar, viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun webDeletionLinkOpensThePage() = runTest {
+        viewModel.onIntent(DeleteAccountIntent.OpenWebDeletion)
+        assertEquals(DeleteAccountSideEffect.OpenLink(AppLinks.ACCOUNT_DELETION), viewModel.sideEffect.first())
     }
 }

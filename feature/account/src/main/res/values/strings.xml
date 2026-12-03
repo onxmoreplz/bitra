@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="account_back_symbol" translatable="false">‹</string>
     <string name="account_back">Back</string>
 
     <string name="account_sign_in_title">Keep more than one jar</string>
@@ -12,7 +11,10 @@
     <string name="account_sign_in_progress">Signing in…</string>
     <string name="account_sign_in_failed">Couldn’t sign in. Check your connection and try again.</string>
     <string name="account_sign_in_not_now">Not now</string>
-    <string name="account_sign_in_legal">By continuing, you agree to the Terms and Privacy Policy.</string>
+    <string name="account_sign_in_legal">By continuing, you agree to the %1$s and %2$s.</string>
+    <string name="account_sign_in_terms">Terms</string>
+    <string name="account_sign_in_privacy">Privacy Policy</string>
+    <string name="account_google_letter" translatable="false">G</string>
 
     <string name="account_delete_header">Delete account</string>
     <string name="account_delete_title">Delete your account?</string>
@@ -20,7 +22,7 @@
     <string name="account_delete_body_no_email">This removes everything tied to your account.</string>
     <string name="account_delete_item_beads">Every jar and bead, on this phone and in your backup</string>
     <string name="account_delete_item_shelf">Finished jars on your shelf</string>
-    <string name="account_delete_item_sign_in">Your sign-in to bitra</string>
+    <string name="account_delete_item_sign_in">Your sign-in link to bitra</string>
     <string name="account_delete_warning">This can’t be undone. If you only want a fresh start, you can delete a single jar from its ··· menu instead.</string>
     <string name="account_delete_confirm">Delete account</string>
     <string name="account_delete_progress">Deleting…</string>
@@ -31,4 +33,5 @@
     <string name="account_deleted_title">Your account is deleted</string>
     <string name="account_deleted_body">Everything has been removed from this phone and from your backup.</string>
     <string name="account_deleted_start">Start a new jar</string>
+    <string name="account_delete_web">Can’t open the app? Request deletion at %1$s</string>
 </resources>

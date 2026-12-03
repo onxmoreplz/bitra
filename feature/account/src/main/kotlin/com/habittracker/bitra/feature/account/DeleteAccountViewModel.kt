@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.model.AppLinks
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -39,6 +40,8 @@ class DeleteAccountViewModel @Inject constructor(
             }
             DeleteAccountIntent.Cancel -> effects.trySend(DeleteAccountSideEffect.Close)
             DeleteAccountIntent.StartNewJar -> effects.trySend(DeleteAccountSideEffect.OpenNewJar)
+            DeleteAccountIntent.OpenWebDeletion ->
+                effects.trySend(DeleteAccountSideEffect.OpenLink(AppLinks.ACCOUNT_DELETION))
         }
     }
 }

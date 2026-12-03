@@ -17,6 +17,8 @@ import com.habittracker.bitra.feature.habitlist.navigation.HABIT_LIST_ROUTE
 import com.habittracker.bitra.feature.habitlist.navigation.habitListScreen
 import com.habittracker.bitra.feature.onboarding.navigation.ONBOARDING_ROUTE
 import com.habittracker.bitra.feature.onboarding.navigation.onboardingScreen
+import com.habittracker.bitra.feature.settings.navigation.licensesScreen
+import com.habittracker.bitra.feature.settings.navigation.navigateToLicenses
 import com.habittracker.bitra.feature.settings.navigation.navigateToSettings
 import com.habittracker.bitra.feature.settings.navigation.settingsScreen
 
@@ -46,7 +48,9 @@ fun HabitTrackerNavHost(showOnboarding: Boolean, modifier: Modifier = Modifier) 
             onBack = { navController.popBackStack() },
             onOpenSignIn = { navController.navigateToSignIn() },
             onOpenDeleteAccount = { navController.navigateToDeleteAccount() },
+            onOpenLicenses = { navController.navigateToLicenses() },
         )
+        licensesScreen(onBack = { navController.popBackStack() })
         signInSheet(onClose = { navController.popBackStack() })
         deleteAccountScreen(
             onClose = { navController.popBackStack() },

@@ -1,0 +1,142 @@
+package com.habittracker.bitra.core.designsystem.component
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/**
+ * 시안의 선 아이콘들. 글자 기호(‹ › ↗) 대신 같은 굵기의 선으로 그린다.
+ * 좌표는 시안 SVG 그대로이고 [BitraIcon.viewBox] 기준이다.
+ */
+enum class BitraIcon(internal val viewBox: Float, internal val strokeWidth: Float, internal val defaultSize: Dp) {
+    /** 뒤로 (20×20). */
+    Back(viewBox = 20f, strokeWidth = 2f, defaultSize = 20.dp),
+
+    /** 앞으로 (20×20). 해 넘기기 등. */
+    Forward(viewBox = 20f, strokeWidth = 2f, defaultSize = 20.dp),
+
+    /** 줄 끝의 작은 꺾쇠 (16×16). 다른 화면으로 간다. */
+    Chevron(viewBox = 16f, strokeWidth = 1.6f, defaultSize = 16.dp),
+
+    /** 바깥 링크 (16×16). 브라우저로 연다. */
+    External(viewBox = 16f, strokeWidth = 1.5f, defaultSize = 16.dp),
+
+    /** 사람 (20×20). 로그인 줄. */
+    Person(viewBox = 20f, strokeWidth = 1.6f, defaultSize = 20.dp),
+}
+
+@Composable
+fun BitraIconImage(
+    icon: BitraIcon,
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.onBackground,
+    size: Dp = icon.defaultSize,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val unit = this.size.width / icon.viewBox
+        val stroke = Stroke(width = icon.strokeWidth * unit, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        when (icon) {
+            BitraIcon.Back -> drawPolyline(unit, tint, stroke, BackLine)
+            BitraIcon.Forward -> drawPolyline(unit, tint, stroke, ForwardLine)
+            BitraIcon.Chevron -> drawPolyline(unit, tint, stroke, ChevronLine)
+            BitraIcon.External -> ExternalLines.forEach { drawPolyline(unit, tint, stroke, it) }
+            BitraIcon.Person -> {
+                drawCircle(tint, radius = PERSON_HEAD * unit, center = PersonHead * unit, style = stroke)
+                val body = Path().apply {
+                    moveTo(PersonBody[0].x * unit, PersonBody[0].y * unit)
+                    for (i in 1 until PersonBody.size step CUBIC_POINTS) {
+                        cubicTo(
+                            PersonBody[i].x * unit, PersonBody[i].y * unit,
+                            PersonBody[i + 1].x * unit, PersonBody[i + 1].y * unit,
+                            PersonBody[i + 2].x * unit, PersonBody[i + 2].y * unit,
+                        )
+                    }
+                }
+                drawPath(body, tint, style = stroke)
+            }
+        }
+    }
+}
+
+private fun DrawScope.drawPolyline(unit: Float, color: Color, stroke: Stroke, points: List<Offset>) {
+    val path = Path()
+    points.forEachIndexed { index, point ->
+        if (index == 0) path.moveTo(point.x * unit, point.y * unit) else path.lineTo(point.x * unit, point.y * unit)
+    }
+    drawPath(path, color, style = stroke)
+}
+
+// 시안 SVG 좌표 (viewBox 단위)
+private val BackLine = listOf(Offset(12.5f, 4f), Offset(6.5f, 10f), Offset(12.5f, 16f))
+private val ForwardLine = listOf(Offset(7.5f, 4f), Offset(13.5f, 10f), Offset(7.5f, 16f))
+private val ChevronLine = listOf(Offset(6f, 3.5f), Offset(10.5f, 8f), Offset(6f, 12.5f))
+private val ExternalLines = listOf(
+    listOf(Offset(6f, 3.5f), Offset(12.5f, 3.5f), Offset(12.5f, 10f)),
+    listOf(Offset(12.5f, 3.5f), Offset(4f, 12f)),
+)
+private val PersonHead = Offset(10f, 7f)
+
+/** 시작점 하나 + 3차 곡선 두 개 (제어점 2 + 끝점 1씩). */
+private val PersonBody = listOf(
+    Offset(4f, 16.5f),
+    Offset(5.2f, 13.5f), Offset(7.4f, 12.2f), Offset(10f, 12.2f),
+    Offset(12.6f, 12.2f), Offset(14.8f, 13.5f), Offset(16f, 16.5f),
+)
+private const val CUBIC_POINTS = 3
+
+/** 44dp 누름 자리에 선 아이콘 하나 (뒤로, 해 넘기기). [contentAlignment] 로 화면 가장자리에 붙인다. */
+@Composable
+fun BitraIconButton(
+    icon: BitraIcon,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    contentAlignment: Alignment = Alignment.Center,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    Box(
+        contentAlignment = contentAlignment,
+        modifier = modifier
+            .size(TOUCH_SIZE)
+            .alpha(if (!enabled) DISABLED_ICON_ALPHA else if (pressed) PRESSED_ICON_ALPHA else 1f)
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .semantics { this.contentDescription = contentDescription },
+    ) {
+        BitraIconImage(icon = icon)
+    }
+}
+
+private const val PERSON_HEAD = 3.2f
+private const val DISABLED_ICON_ALPHA = 0.3f
+private const val PRESSED_ICON_ALPHA = 0.6f
+private val TOUCH_SIZE = 44.dp

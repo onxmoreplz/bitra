@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="habit_detail_back" translatable="false">‹</string>
     <string name="habit_detail_back_description">Back</string>
     <string name="habit_detail_missing">This jar couldn’t be found.</string>
-    <string name="habit_detail_count" translatable="false">%1$d/%2$d</string>
     <string name="habit_detail_meta">Since %1$s · %2$d today</string>
     <string name="habit_detail_dropped">Bead added</string>
     <string name="habit_detail_undo">Undo</string>
@@ -64,4 +62,6 @@
     </plurals>
     <string name="habit_detail_board_hint">Tap a day on the board to see when you added its beads.</string>
     <string name="habit_detail_loading">Loading</string>
+    <string name="habit_detail_count_total" translatable="false">/%1$d</string>
+    <string name="habit_detail_since_today">today</string>
 </resources>

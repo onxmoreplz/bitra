@@ -56,4 +56,5 @@
     </plurals>
     <string name="habit_detail_board_hint">판에서 날짜를 누르면 그날 담은 시각이 나와요.</string>
     <string name="habit_detail_loading">불러오는 중</string>
+    <string name="habit_detail_since_today">오늘</string>
 </resources>

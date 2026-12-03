@@ -24,10 +24,26 @@ sealed interface SettingsIntent {
     data object CancelSignOut : SettingsIntent
 
     data object DeleteAccount : SettingsIntent
+
+    data object OpenPrivacyPolicy : SettingsIntent
+
+    data object OpenTerms : SettingsIntent
+
+    data object OpenLicenses : SettingsIntent
+
+    data object ContactUs : SettingsIntent
 }
 
 sealed interface SettingsSideEffect {
     data object OpenSignIn : SettingsSideEffect
 
     data object OpenDeleteAccount : SettingsSideEffect
+
+    /** 브라우저로 연다. */
+    data class OpenLink(val url: String) : SettingsSideEffect
+
+    data object OpenLicenses : SettingsSideEffect
+
+    /** 메일 앱을 받는 사람이 채워진 채로 연다. */
+    data class WriteEmail(val address: String) : SettingsSideEffect
 }

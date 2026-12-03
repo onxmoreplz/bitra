@@ -21,6 +21,10 @@ sealed interface SignInIntent {
     data object FailGoogleAccountPicker : SignInIntent
 
     data object Dismiss : SignInIntent
+
+    data object OpenTerms : SignInIntent
+
+    data object OpenPrivacyPolicy : SignInIntent
 }
 
 sealed interface SignInSideEffect {
@@ -28,4 +32,6 @@ sealed interface SignInSideEffect {
     data object OpenGoogleAccountPicker : SignInSideEffect
 
     data object Close : SignInSideEffect
+
+    data class OpenLink(val url: String) : SignInSideEffect
 }

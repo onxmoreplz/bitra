@@ -2,7 +2,6 @@
 <resources>
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
-    <string name="settings_back_symbol" translatable="false">‹</string>
     <string name="settings_section_feel">Feel</string>
     <string name="settings_sounds">Sounds</string>
     <string name="settings_sounds_detail">Glass and bead clinks</string>
@@ -11,13 +10,18 @@
     <string name="settings_section_about">About</string>
     <string name="settings_version">Version</string>
     <string name="settings_section_account">Account</string>
-    <string name="settings_sign_in">Sign in</string>
-    <string name="settings_sign_in_detail">Back up your beads and keep more jars</string>
+    <string name="settings_sign_in">Sign in with Google</string>
+    <string name="settings_sign_in_detail">Keep more jars and back up your beads</string>
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_delete_account">Delete account</string>
-    <string name="settings_chevron" translatable="false">›</string>
     <string name="settings_sign_out_title">Sign out?</string>
     <string name="settings_sign_out_message">Your jars stay in your backup and come back when you sign in again. Until then, they’ll be removed from this phone.</string>
     <string name="settings_sign_out_confirm">Sign out</string>
     <string name="settings_sign_out_cancel">Cancel</string>
+    <string name="settings_privacy">Privacy Policy</string>
+    <string name="settings_terms">Terms of Service</string>
+    <string name="settings_licenses">Open-source licenses</string>
+    <string name="settings_licenses_intro">bitra is built with these open-source projects. Tap one to read its license.</string>
+    <string name="settings_contact">Contact us</string>
+    <string name="settings_version_value" translatable="false">%1$s (%2$d)</string>
 </resources>

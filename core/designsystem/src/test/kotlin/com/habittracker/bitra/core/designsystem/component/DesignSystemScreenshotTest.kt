@@ -35,6 +35,9 @@ class DesignSystemScreenshotTest {
     fun jarThumbnail() = capture("jar_thumbnail") { JarThumbnailPreview() }
 
     @Test
+    fun emptyJar() = capture("empty_jar") { BitraEmptyJarPreview() }
+
+    @Test
     fun loadingIndicator() = capture("loading_indicator") { BitraLoadingIndicatorPreview() }
 
     private fun capture(name: String, content: @Composable () -> Unit) {

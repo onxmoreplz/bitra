@@ -1,5 +1,6 @@
 package com.habittracker.bitra.feature.onboarding
 
+import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +24,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraChip
-import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import com.habittracker.bitra.core.designsystem.component.BitraTextField
 import com.habittracker.bitra.core.designsystem.theme.Fraunces
 
@@ -43,10 +43,9 @@ internal fun FirstHabitPage(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        BitraRoundButton(
-            symbol = stringResource(R.string.onboarding_back_symbol),
-            contentDescription = stringResource(R.string.onboarding_back),
-            onClick = { onIntent(OnboardingIntent.GoBack) },
+        BitraScreenHeader(
+            backDescription = stringResource(R.string.onboarding_back),
+            onBack = { onIntent(OnboardingIntent.GoBack) },
         )
         Text(
             text = stringResource(R.string.onboarding_first_title),

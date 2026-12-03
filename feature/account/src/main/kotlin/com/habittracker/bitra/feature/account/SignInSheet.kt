@@ -1,5 +1,16 @@
 package com.habittracker.bitra.feature.account
 
+import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.foundation.shape.CircleShape
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -40,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
-import com.habittracker.bitra.core.designsystem.component.BitraTextLink
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -51,6 +61,7 @@ internal fun SignInRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val currentOnClose by rememberUpdatedState(onClose)
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
@@ -68,6 +79,7 @@ internal fun SignInRoute(
                     viewModel.onIntent(intent)
                 }
                 SignInSideEffect.Close -> currentOnClose()
+                is SignInSideEffect.OpenLink -> runCatching { uriHandler.openUri(effect.url) }
             }
         }
     }
@@ -130,6 +142,7 @@ private fun SheetContent(
             ),
             onClick = { onIntent(SignInIntent.ContinueWithGoogle) },
             enabled = !state.isSigningIn,
+            leading = { GoogleBadge() },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 32.dp),
@@ -142,21 +155,12 @@ private fun SheetContent(
                 modifier = Modifier.padding(top = 12.dp),
             )
         }
-        BitraTextLink(
+        BitraSecondaryButton(
             text = stringResource(R.string.account_sign_in_not_now),
             onClick = { onIntent(SignInIntent.Dismiss) },
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(top = 8.dp),
+            modifier = Modifier.padding(top = 12.dp),
         )
-        Text(
-            text = stringResource(R.string.account_sign_in_legal),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(top = 12.dp),
-        )
+        LegalText(onIntent = onIntent, modifier = Modifier.padding(top = 16.dp))
     }
 }
 
@@ -184,6 +188,54 @@ private fun SheetHeader(modifier: Modifier = Modifier) {
     }
 }
 
+/** "계속하면 이용약관과 개인정보처리방침에 동의…" — 두 이름에 밑줄 링크. */
+@Composable
+private fun LegalText(onIntent: (SignInIntent) -> Unit, modifier: Modifier = Modifier) {
+    val terms = stringResource(R.string.account_sign_in_terms)
+    val privacy = stringResource(R.string.account_sign_in_privacy)
+    val sentence = stringResource(R.string.account_sign_in_legal, terms, privacy)
+    val linkStyle = TextLinkStyles(
+        SpanStyle(color = MaterialTheme.colorScheme.onBackground, textDecoration = TextDecoration.Underline),
+    )
+    val text = buildAnnotatedString {
+        append(sentence)
+        listOf(terms to SignInIntent.OpenTerms, privacy to SignInIntent.OpenPrivacyPolicy).forEach { (label, intent) ->
+            val start = sentence.indexOf(label)
+            if (start >= 0) {
+                addLink(
+                    LinkAnnotation.Clickable(tag = label, styles = linkStyle) { onIntent(intent) },
+                    start,
+                    start + label.length,
+                )
+            }
+        }
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium.copy(lineHeight = LegalLine, textAlign = TextAlign.Center),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.fillMaxWidth(),
+    )
+}
+
+/** Google 로 계속하기 버튼 안의 흰 동그라미 G. */
+@Composable
+private fun GoogleBadge(modifier: Modifier = Modifier) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(24.dp)
+            .background(Color.White, CircleShape),
+    ) {
+        Text(
+            text = stringResource(R.string.account_google_letter),
+            fontSize = BadgeLetter,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimary,
+        )
+    }
+}
+
 @Composable
 private fun Benefit(@StringRes text: Int, modifier: Modifier = Modifier) {
     Row(
@@ -192,7 +244,10 @@ private fun Benefit(@StringRes text: Int, modifier: Modifier = Modifier) {
         modifier = modifier.semantics(mergeDescendants = true) {},
     ) {
         CheckBadge()
-        Text(text = stringResource(text), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            text = stringResource(text),
+            style = MaterialTheme.typography.bodyLarge.copy(fontSize = BenefitSize, lineHeight = BenefitLine),
+        )
     }
 }
 
@@ -214,6 +269,10 @@ private fun CheckBadge(modifier: Modifier = Modifier) {
 }
 
 private val Handle = Color(0xFFDCDAD6)
+private val LegalLine = 18.sp
+private val BadgeLetter = 13.sp
+private val BenefitSize = 15.sp
+private val BenefitLine = 22.sp
 private const val BADGE_UNITS = 20f
 private const val BADGE_RADIUS = 9f
 private const val CHECK_WIDTH = 1.8f

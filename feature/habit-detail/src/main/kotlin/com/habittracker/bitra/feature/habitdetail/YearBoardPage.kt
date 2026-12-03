@@ -1,5 +1,7 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import com.habittracker.bitra.core.designsystem.component.BitraIconButton
+import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
@@ -32,7 +34,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadDrop
 import java.time.Instant
@@ -103,15 +104,15 @@ private fun YearTopBar(
             .height(TOP_BAR_HEIGHT)
             .padding(horizontal = 8.dp),
     ) {
-        BitraRoundButton(
-            symbol = stringResource(R.string.habit_detail_back),
+        BitraIconButton(
+            icon = BitraIcon.Back,
             contentDescription = stringResource(R.string.habit_detail_back_description),
             onClick = { onIntent(HabitDetailIntent.CloseYearBoard) },
             modifier = Modifier.align(Alignment.CenterStart),
         )
         Row(modifier = Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
-            BitraRoundButton(
-                symbol = "‹",
+            BitraIconButton(
+                icon = BitraIcon.Back,
                 contentDescription = stringResource(R.string.habit_detail_board_previous),
                 onClick = { onIntent(HabitDetailIntent.ShowPreviousYear) },
                 enabled = year > (state.firstBoardYear ?: year),
@@ -121,8 +122,8 @@ private fun YearTopBar(
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
-            BitraRoundButton(
-                symbol = "›",
+            BitraIconButton(
+                icon = BitraIcon.Forward,
                 contentDescription = stringResource(R.string.habit_detail_board_next),
                 onClick = { onIntent(HabitDetailIntent.ShowNextYear) },
                 enabled = year < (state.today?.year ?: year),
