@@ -76,8 +76,8 @@ fun JarScene(
 internal fun JarSceneView(
     simulation: JarSimulation,
     beadStyle: BeadStyle,
-    onFirstFrame: () -> Unit,
     modifier: Modifier = Modifier,
+    onFirstFrame: () -> Unit = {},
 ) {
     AndroidView(
         // 장면은 투명하게 지워지므로 화면 바탕색 위에 병·구슬만 얹힌다 (배경 사진은 2026-12-03 제거)
