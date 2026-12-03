@@ -33,8 +33,8 @@ data class HabitDetailState(
     val beadsByDay: Map<LocalDate, Int> = emptyMap(),
     /** 연간 기록판에 보여주는 해. null이면 판이 닫혀 있다. */
     val boardYear: Int? = null,
-    /** 기록판 아래 담은 내역 목록의 쪽 (0부터). */
-    val historyPage: Int = 0,
+    /** 한 해 보기에서 고른 날. 그날 담은 시각을 카드로 보여준다. null이면 고른 날이 없다. */
+    val selectedBoardDay: LocalDate? = null,
     val zone: ZoneId = ZoneId.systemDefault(),
     /** 구슬 소리·진동 (기기 설정). */
     val feedback: FeedbackSettings = FeedbackSettings(),
@@ -68,30 +68,61 @@ data class HabitDetailState(
     val firstBoardYear: Int?
         get() = listOfNotNull(startDate?.year, beadsByDay.keys.minOrNull()?.year).minOrNull()
 
-    /** 기록판의 해에 담은 구슬, 최근 것부터. 번호는 전체에서 몇 번째로 담았는지. */
-    val boardHistory: List<BeadHistoryEntry>
+    /** 한 해 보기 위쪽 요약: 그 해 담은 구슬·담은 날·가장 긴 연속, 그리고 오늘까지 이어진 연속. */
+    val boardStats: YearStats
         get() {
-            val year = boardYear ?: return emptyList()
-            return drops.mapIndexed { index, drop -> BeadHistoryEntry(index + 1, drop.droppedAt) }
-                .filter { it.droppedAt.atZone(zone).year == year }
-                .asReversed()
+            val year = boardYear ?: return YearStats()
+            val days = beadsByDay.filterKeys { it.year == year }
+            return YearStats(
+                beads = days.values.sum(),
+                days = days.size,
+                currentStreak = currentStreak(beadsByDay.keys, today),
+                bestStreak = bestStreak(days.keys),
+            )
         }
 
-    val historyPageCount: Int get() = maxOf(1, (boardHistory.size + HISTORY_PAGE_SIZE - 1) / HISTORY_PAGE_SIZE)
-
-    val historyPageItems: List<BeadHistoryEntry>
-        get() = boardHistory.drop(historyPage * HISTORY_PAGE_SIZE).take(HISTORY_PAGE_SIZE)
+    /** 고른 날에 담은 시각, 이른 것부터. */
+    val selectedDayBeads: List<Instant>
+        get() {
+            val day = selectedBoardDay ?: return emptyList()
+            return drops.map { it.droppedAt }.filter { it.atZone(zone).toLocalDate() == day }
+        }
 
     val dayCount: Long?
         get() = if (startDate != null && today != null) ChronoUnit.DAYS.between(startDate, today) + 1 else null
-
-    companion object {
-        const val HISTORY_PAGE_SIZE = 6
-    }
 }
 
-/** 담은 내역 한 줄: [number]번째 구슬을 [droppedAt]에 담았다. */
-data class BeadHistoryEntry(val number: Int, val droppedAt: Instant)
+/** 한 해 보기 요약 네 칸. */
+data class YearStats(
+    val beads: Int = 0,
+    val days: Int = 0,
+    val currentStreak: Int = 0,
+    val bestStreak: Int = 0,
+)
+
+/** 오늘까지 하루도 빠지지 않고 담은 날 수. 오늘 아직 안 담았으면 어제까지 이어진 연속을 센다. */
+internal fun currentStreak(days: Set<LocalDate>, today: LocalDate?): Int {
+    if (today == null) return 0
+    var day = if (today in days) today else today.minusDays(1)
+    var count = 0
+    while (day in days) {
+        count++
+        day = day.minusDays(1)
+    }
+    return count
+}
+
+/** 가장 길게 이어서 담은 날 수. */
+internal fun bestStreak(days: Set<LocalDate>): Int {
+    var best = 0
+    for (day in days) {
+        if (day.minusDays(1) in days) continue
+        var length = 1
+        while (day.plusDays(length.toLong()) in days) length++
+        best = maxOf(best, length)
+    }
+    return best
+}
 
 /** 수정 창의 입력값. 병은 키울 수만 있어서 [originalJarSize]보다 작은 크기는 고를 수 없다. */
 data class HabitEditForm(
@@ -128,9 +159,8 @@ sealed interface HabitDetailIntent {
 
     data object ShowNextYear : HabitDetailBoardIntent
 
-    data object ShowPreviousHistoryPage : HabitDetailBoardIntent
-
-    data object ShowNextHistoryPage : HabitDetailBoardIntent
+    /** 한 해 보기 판에서 날짜를 눌렀다. 앞으로 올 날은 고를 수 없다. */
+    data class SelectBoardDay(val date: LocalDate) : HabitDetailBoardIntent
 
     /** "습관 삭제"를 눌렀다. 바로 지우지 않고 확인을 묻는다. */
     data object AskDeleteHabit : HabitDetailDialogIntent
@@ -159,7 +189,7 @@ sealed interface HabitDetailIntent {
     data class PileSettled(val positions: List<BeadPosition>) : HabitDetailIntent
 }
 
-/** 연간 기록판의 해 넘기기·내역 쪽 넘기기. Reducer에서 따로 처리한다. */
+/** 한 해 보기의 열고 닫기·해 넘기기·날짜 고르기. Reducer에서 따로 처리한다. */
 sealed interface HabitDetailBoardIntent : HabitDetailIntent
 
 /** 삭제 확인·수정 창처럼 대화상자 상태만 바꾸는 Intent. Reducer에서 따로 처리한다. */

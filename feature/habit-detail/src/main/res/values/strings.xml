@@ -42,12 +42,6 @@
     <string name="habit_detail_delete_cancel">Cancel</string>
     <string name="habit_detail_delete_confirm">Delete</string>
     <string name="habit_detail_board_year" translatable="false">%1$d</string>
-    <string name="habit_detail_history_title">Bead history</string>
-    <string name="habit_detail_history_empty">No beads this year</string>
-    <string name="habit_detail_history_number" translatable="false">#%1$d</string>
-    <string name="habit_detail_history_page" translatable="false">%1$d / %2$d</string>
-    <string name="habit_detail_history_previous">Previous page</string>
-    <string name="habit_detail_history_next">Next page</string>
     <string name="habit_detail_board_previous">Previous year</string>
     <string name="habit_detail_board_next">Next year</string>
     <plurals name="habit_detail_count_description">
@@ -58,4 +52,15 @@
         <item quantity="one">%1$d day with beads in %2$d</item>
         <item quantity="other">%1$d days with beads in %2$d</item>
     </plurals>
+    <string name="habit_detail_stat_beads">beads</string>
+    <string name="habit_detail_stat_days">days with beads</string>
+    <string name="habit_detail_stat_current">day streak</string>
+    <string name="habit_detail_stat_best">best streak</string>
+    <string name="habit_detail_day_today">Today · %1$s</string>
+    <string name="habit_detail_day_empty">No beads</string>
+    <plurals name="habit_detail_day_beads">
+        <item quantity="one">%1$d bead</item>
+        <item quantity="other">%1$d beads</item>
+    </plurals>
+    <string name="habit_detail_board_hint">Tap a day on the board to see when you added its beads.</string>
 </resources>
