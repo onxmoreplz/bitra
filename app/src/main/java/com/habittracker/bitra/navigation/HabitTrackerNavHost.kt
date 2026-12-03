@@ -4,6 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import com.habittracker.bitra.feature.account.navigation.deleteAccountScreen
+import com.habittracker.bitra.feature.account.navigation.navigateToDeleteAccount
+import com.habittracker.bitra.feature.account.navigation.navigateToSignIn
+import com.habittracker.bitra.feature.account.navigation.signInSheet
 import com.habittracker.bitra.feature.habitcreate.navigation.HABIT_CREATE_ROUTE
 import com.habittracker.bitra.feature.habitcreate.navigation.habitCreateScreen
 import com.habittracker.bitra.feature.habitcreate.navigation.navigateToHabitCreate
@@ -36,8 +40,22 @@ fun HabitTrackerNavHost(showOnboarding: Boolean, modifier: Modifier = Modifier) 
             onOpenHabit = { habitId -> navController.navigateToHabitDetail(habitId) },
             onCreateHabit = { navController.navigateToHabitCreate() },
             onOpenSettings = { navController.navigateToSettings() },
+            onRequireSignIn = { navController.navigateToSignIn() },
         )
-        settingsScreen(onBack = { navController.popBackStack() })
+        settingsScreen(
+            onBack = { navController.popBackStack() },
+            onOpenSignIn = { navController.navigateToSignIn() },
+            onOpenDeleteAccount = { navController.navigateToDeleteAccount() },
+        )
+        signInSheet(onClose = { navController.popBackStack() })
+        deleteAccountScreen(
+            onClose = { navController.popBackStack() },
+            // 계정을 지우면 쌓인 화면을 모두 비우고 빈 목록 위에 새 병 만들기를 연다
+            onStartNewJar = {
+                navController.navigate(HABIT_LIST_ROUTE) { popUpTo(navController.graph.id) { inclusive = true } }
+                navController.navigateToHabitCreate()
+            },
+        )
         habitCreateScreen(
             onBack = { navController.popBackStack() },
             onOpenCreatedHabit = { habitId ->
@@ -46,6 +64,7 @@ fun HabitTrackerNavHost(showOnboarding: Boolean, modifier: Modifier = Modifier) 
                     popUpTo(HABIT_CREATE_ROUTE) { inclusive = true }
                 }
             },
+            onRequireSignIn = { navController.navigateToSignIn() },
         )
         habitDetailScreen(onBack = { navController.popBackStack() })
     }

@@ -28,6 +28,9 @@ class SettingsScreenshotTest {
     @Test
     fun settings() = capture("settings") { SettingsScreenPreview() }
 
+    @Test
+    fun settingsSignedIn() = capture("settings_signed_in") { SettingsSignedInPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }

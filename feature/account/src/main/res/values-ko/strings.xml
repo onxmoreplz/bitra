@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_back">뒤로</string>
+
+    <string name="account_sign_in_title">병을 하나 더 두려면</string>
+    <string name="account_sign_in_body">로그인하면 두 번째 습관을 시작할 수 있어요. 첫 번째 병도 그대로 함께 가요.</string>
+    <string name="account_sign_in_benefit_jars">병을 원하는 만큼 둘 수 있어요</string>
+    <string name="account_sign_in_benefit_backup">담은 구슬이 백업돼요</string>
+    <string name="account_sign_in_benefit_new_phone">새 휴대폰에서도 이어서 할 수 있어요</string>
+    <string name="account_sign_in_google">Google로 계속하기</string>
+    <string name="account_sign_in_progress">로그인하는 중…</string>
+    <string name="account_sign_in_failed">로그인하지 못했어요. 연결을 확인하고 다시 시도해 주세요.</string>
+    <string name="account_sign_in_not_now">나중에</string>
+    <string name="account_sign_in_legal">계속하면 이용약관과 개인정보처리방침에 동의하게 돼요.</string>
+
+    <string name="account_delete_header">계정 삭제</string>
+    <string name="account_delete_title">계정을 삭제할까요?</string>
+    <string name="account_delete_body">%1$s 계정에 연결된 모든 것이 지워져요.</string>
+    <string name="account_delete_body_no_email">계정에 연결된 모든 것이 지워져요.</string>
+    <string name="account_delete_item_beads">이 휴대폰과 백업에 있는 모든 병과 구슬</string>
+    <string name="account_delete_item_shelf">선반에 놓인 완성한 병</string>
+    <string name="account_delete_item_sign_in">bitra 로그인 정보</string>
+    <string name="account_delete_warning">되돌릴 수 없어요. 새로 시작하고 싶은 거라면 병의 ··· 메뉴에서 병 하나만 지울 수도 있어요.</string>
+    <string name="account_delete_confirm">계정 삭제</string>
+    <string name="account_delete_progress">지우는 중…</string>
+    <string name="account_delete_cancel">취소</string>
+    <string name="account_delete_error_sign_in_again">보안을 위해 로그아웃한 뒤 다시 로그인하고 삭제해 주세요.</string>
+    <string name="account_delete_error_failed">계정을 삭제하지 못했어요. 연결을 확인하고 다시 시도해 주세요.</string>
+
+    <string name="account_deleted_title">계정이 삭제됐어요</string>
+    <string name="account_deleted_body">이 휴대폰과 백업에서 모든 기록을 지웠어요.</string>
+    <string name="account_deleted_start">새 병 시작하기</string>
+</resources>

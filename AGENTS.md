@@ -33,6 +33,8 @@
 - 기능 제한은 상품 ID가 아니라 `Entitlements`(무엇을 할 수 있는가)로 판단한다. 유료 기능은 같은 경로에 권한만 추가한다.
 - **습관 알림(푸시)은 유료 로그인 회원 전용이다** (2026-12-02). 권한은 `Feature.HABIT_REMINDERS`. 결제 도입 전까지는 누구에게도 열리지 않으므로 알림 기능은 아직 구현하지 않는다.
 - 계정을 만들 수 있으므로 **앱 내 계정 삭제 + 웹 삭제 요청 링크가 출시 필수**다 (Google Play 사용자 데이터 정책).
+- **로그아웃하면 이 기기의 기록을 지운다** (2026-12-03, 에이전트 제안 — 사람 확인 대기). 기록은 서버 백업에 남고 다시 로그인하면 돌아온다. 다음에 쓰는 사람이 보지 않게 하고, 비로그인 1개 제한과 어긋나지 않게 하려는 것.
+- **지금 계정 구현은 임시다** (`PlaceholderAccountRepository`, `PlaceholderGoogleCredentialRequester`): 서버 없이 기기 안에서만 로그인한 척한다. Firebase 연결 후 교체하며, 교체 전에는 출시하지 않는다 (docs/release.md).
 
 ## 2. 기술 스택과 확정된 결정
 
@@ -55,7 +57,8 @@
 | `feature:habit-create` | 같음 | 습관 만들기 화면 (MVI). 시작 날짜는 오늘 고정 |
 | `feature:habit-detail` | 같음 | 상세 화면 (MVI): 담기·되돌리기·봉인·선반, 한 해 보기(세로 나무 기록판, 막대는 `PegSprite` 로 미리 그려 돌려 씀) |
 | `feature:onboarding` | 같음 | 첫 실행 안내 3장 (MVI). 1·2장은 Lottie(`res/raw`), 3장에서 이름만 받아 첫 습관을 만든다. 완료 여부는 `OnboardingRepository`(SharedPreferences) |
-| `feature:settings` | 같음 | 설정: 소리·진동 켜고 끄기, 앱 버전. 값은 `SettingsRepository`(SharedPreferences), 상세 화면이 `JarSceneState` 로 장면에 넘긴다. 계정 항목은 로그인 구현 후 |
+| `feature:settings` | 같음 | 설정: 계정(로그인·로그아웃·계정 삭제로 이동), 소리·진동 켜고 끄기, 앱 버전. 값은 `SettingsRepository`(SharedPreferences), 상세 화면이 `JarSceneState` 로 장면에 넘긴다 |
+| `feature:account` | 같음 | 로그인 시트(대화상자 목적지), 계정 삭제·삭제 완료 화면 (MVI). Google 계정 선택 창은 Activity가 필요해 Route가 `GoogleCredentialRequester` 로 띄운다 |
 | `core:designsystem` | `habittracker.android.library(.compose)` | 테마, 공용 UI 컴포넌트 |
 | `core:model` | `habittracker.jvm.library` | 습관·구슬 기록 모델, 병 진행도 계산 (ARCH-02) |
 | `core:domain` | `habittracker.jvm.library` | 습관 생성 제한·권한, 동기화 병합, 구슬 담기·되돌리기 규칙 (ARCH-02) |

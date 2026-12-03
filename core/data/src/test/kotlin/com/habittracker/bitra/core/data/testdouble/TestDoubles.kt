@@ -1,6 +1,9 @@
 package com.habittracker.bitra.core.data.testdouble
 
 import com.habittracker.bitra.core.data.repository.AccountRepository
+import com.habittracker.bitra.core.data.repository.DeleteAccountResult
+import com.habittracker.bitra.core.data.repository.GoogleCredential
+import com.habittracker.bitra.core.data.repository.SignInResult
 import com.habittracker.bitra.core.data.repository.EntitlementRepository
 import com.habittracker.bitra.core.data.time.IdGenerator
 import com.habittracker.bitra.core.data.time.TimeSource
@@ -16,6 +19,20 @@ import java.time.ZoneOffset
 
 class TestAccountRepository(initial: Account = Account.Guest) : AccountRepository {
     override val account: MutableStateFlow<Account> = MutableStateFlow(initial)
+
+    override suspend fun signIn(credential: GoogleCredential): SignInResult {
+        account.value = Account.SignedIn("uid", credential.displayName, credential.email)
+        return SignInResult.SIGNED_IN
+    }
+
+    override suspend fun signOut() {
+        account.value = Account.Guest
+    }
+
+    override suspend fun deleteAccount(): DeleteAccountResult {
+        account.value = Account.Guest
+        return DeleteAccountResult.DELETED
+    }
 }
 
 class TestEntitlementRepository(initial: Entitlements = Entitlements.NONE) : EntitlementRepository {

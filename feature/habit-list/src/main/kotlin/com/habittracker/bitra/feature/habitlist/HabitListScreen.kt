@@ -68,6 +68,7 @@ internal fun HabitListRoute(
     onOpenHabit: (String) -> Unit,
     onCreateHabit: () -> Unit,
     onOpenSettings: () -> Unit,
+    onRequireSignIn: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HabitListViewModel = hiltViewModel(),
 ) {
@@ -77,6 +78,7 @@ internal fun HabitListRoute(
     val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
     val currentOnCreateHabit by rememberUpdatedState(onCreateHabit)
     val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
+    val currentOnRequireSignIn by rememberUpdatedState(onRequireSignIn)
 
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
@@ -84,8 +86,8 @@ internal fun HabitListRoute(
                 is HabitListSideEffect.NavigateToDetail -> currentOnOpenHabit(effect.habitId)
                 HabitListSideEffect.NavigateToCreate -> currentOnCreateHabit()
                 HabitListSideEffect.NavigateToSettings -> currentOnOpenSettings()
-                HabitListSideEffect.ShowSignInRequired ->
-                    snackbarHostState.showSnackbar(context.getString(R.string.habit_list_sign_in_required))
+                // 두 번째 병은 로그인이 필요하다: 로그인 시트를 연다
+                HabitListSideEffect.ShowSignInRequired -> currentOnRequireSignIn()
                 HabitListSideEffect.ShowUpgradeRequired ->
                     snackbarHostState.showSnackbar(context.getString(R.string.habit_list_upgrade_required))
             }
