@@ -6,18 +6,29 @@ import org.junit.Test
 
 class JarShapeTest {
 
-    private val jar = JarShape.barrel(height = 0.10f, baseRadius = 0.03f)
+    private val jar = JarShape.teardrop(height = 0.10f, maxRadius = 0.03f)
 
     @Test
-    fun barrelIsWidestInTheMiddle() {
-        val middle = jar.innerRadiusAt(0.05f)
-        assertTrue(middle > jar.innerRadiusAt(0.01f))
-        assertTrue(middle > jar.innerRadiusAt(0.10f))
+    fun teardropIsWidestNearTheBottomThird() {
+        val widest = jar.innerRadiusAt(0.03f)
+        assertEquals(0.03f, widest, DELTA)
+        assertTrue(widest > jar.innerRadiusAt(0.0f))
+        assertTrue(widest > jar.innerRadiusAt(0.06f))
     }
 
     @Test
-    fun rimRadiusIsEightyPercentOfBase() {
-        assertEquals(0.024f, jar.innerRadiusAt(0.10f), DELTA)
+    fun mouthIsHalfOfTheWidest() {
+        assertEquals(0.015f, jar.innerRadiusAt(0.10f), DELTA)
+    }
+
+    @Test
+    fun widensSteadilyFromMouthToBelly() {
+        var previous = jar.innerRadiusAt(0.10f)
+        for (step in 1..7) {
+            val radius = jar.innerRadiusAt(0.10f - step * 0.01f)
+            assertTrue("not wider at step $step", radius > previous)
+            previous = radius
+        }
     }
 
     @Test
@@ -32,6 +43,6 @@ class JarShapeTest {
     }
 
     private companion object {
-        const val DELTA = 1e-6f
+        const val DELTA = 1e-5f
     }
 }

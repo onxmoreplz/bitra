@@ -50,29 +50,29 @@ internal fun JarThumbnail(
     }
 }
 
-// 윤곽: 입구 왼쪽에서 시작해 바닥을 돌아 입구 오른쪽까지 (x, y 쌍)
-private val OutlineStart = Offset(17f, 8f)
+// 윤곽: 물방울형 화병 (JarShape.teardrop 과 같은 비율). 좁은 입구에서 시작해 아래 30% 높이가 가장 넓고 둥글게 바닥으로 모인다.
+private val OutlineStart = Offset(20f, 8f)
 private class Curve(val c1: Offset, val c2: Offset, val end: Offset)
 
 private val OutlineCurves = listOf(
-    Curve(Offset(13f, 20f), Offset(12f, 34f), Offset(13f, 50f)),
-    Curve(Offset(14f, 64f), Offset(17f, 71f), Offset(22f, 71f)),
+    Curve(Offset(17f, 24f), Offset(10f, 36f), Offset(10f, 52f)),
+    Curve(Offset(10f, 63f), Offset(13f, 71f), Offset(18.6f, 71f)),
 )
-private val OutlineBottomRight = Offset(38f, 71f)
+private val OutlineBottomRight = Offset(41.4f, 71f)
 private val OutlineCurvesUp = listOf(
-    Curve(Offset(43f, 71f), Offset(46f, 64f), Offset(47f, 50f)),
-    Curve(Offset(48f, 34f), Offset(47f, 20f), Offset(43f, 8f)),
+    Curve(Offset(47f, 71f), Offset(50f, 63f), Offset(50f, 52f)),
+    Curve(Offset(50f, 36f), Offset(43f, 24f), Offset(40f, 8f)),
 )
-private val ShadowTopLeft = Offset(11f, 69.4f)
-private val ShadowSize = Size(38f, 5.2f)
-private val HighlightTopLeft = Offset(15.5f, 18f)
-private val HighlightSize = Size(1.6f, 34f)
-private val RimTopLeft = Offset(17f, 6.2f)
-private val RimSize = Size(26f, 3.6f)
+private val ShadowTopLeft = Offset(14f, 69.4f)
+private val ShadowSize = Size(32f, 5.2f)
+private val HighlightTopLeft = Offset(15.5f, 24f)
+private val HighlightSize = Size(1.6f, 24f)
+private val RimTopLeft = Offset(20f, 6.2f)
+private val RimSize = Size(20f, 3.6f)
 private const val OUTLINE_WIDTH = 0.9f
 private const val RIM_WIDTH = 0.8f
 private const val BAND_HEIGHT = 9f
-private const val SURFACE_LEFT = 13f
+private const val SURFACE_LEFT = 10f
 private const val SURFACE_HEIGHT = 3.4f
 
 private fun Path.curveTo(curve: Curve) =

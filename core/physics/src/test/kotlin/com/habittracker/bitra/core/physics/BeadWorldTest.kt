@@ -140,7 +140,7 @@ class BeadWorldTest {
 
     @Test(expected = IllegalStateException::class)
     fun addingBeyondCapacityFails() {
-        val world = BeadWorld(JarShape.barrel(0.05f, 0.02f), beadRadius = 0.005f, capacity = 1)
+        val world = BeadWorld(JarShape.teardrop(0.05f, 0.02f), beadRadius = 0.005f, capacity = 1)
         world.addBead(Vec3(0f, 0.02f, 0f))
         world.addBead(Vec3(0f, 0.03f, 0f))
     }

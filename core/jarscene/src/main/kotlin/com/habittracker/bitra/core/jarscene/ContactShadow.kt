@@ -11,7 +11,7 @@ private const val TY = 13
 private const val TZ = 14
 private const val FLAT_HALF_HEIGHT = 1e-5f
 private const val LIFT = 0.0003f
-private const val JAR_SHADOW_HALF = 0.058f
+private const val JAR_SHADOW_HALF = 0.046f
 private const val JAR_SHADOW_SOLID = 0.55f
 private const val JAR_SHADOW_STRENGTH = 0.5f
 
