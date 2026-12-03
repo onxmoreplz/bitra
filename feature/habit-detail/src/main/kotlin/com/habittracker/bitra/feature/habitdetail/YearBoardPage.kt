@@ -1,7 +1,8 @@
 package com.habittracker.bitra.feature.habitdetail
 
-import com.habittracker.bitra.core.designsystem.component.FullScreenDialogProperties
-import com.habittracker.bitra.core.designsystem.component.BitraDialogSystemBars
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.heightIn
@@ -36,7 +37,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadDrop
 import java.time.Instant
@@ -46,23 +46,31 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /**
- * 한 해 보기: 화면 전체를 덮는 페이지. 위에서부터 해 넘기기 → 요약 네 칸 → 나무 기록판 → 고른 날의 카드.
+ * 한 해 보기: 화면 전체를 덮는 페이지.
+ * 대화상자(Dialog) 창으로 띄우면 시스템 바 자리를 창이 따로 칠해(뒤 화면이 어둡게 비침) 흰색으로 맞출 수 없어서,
+ * 상세 화면 위에 겹쳐 그린다 (2026-12-04). 시스템 바는 앱 창의 흰 바탕을 그대로 쓴다. 위에서부터 해 넘기기 → 요약 네 칸 → 나무 기록판 → 고른 날의 카드.
  * 상세 화면의 상태([HabitDetailState.boardYear])로 열고 닫으므로 따로 화면 이동(내비게이션)을 두지 않는다.
  */
 @Composable
-internal fun YearBoardDialog(
+internal fun YearBoardOverlay(
     state: HabitDetailState,
     beadDays: BeadDays,
     onIntent: (HabitDetailIntent) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     if (state.boardYear == null) return
-    Dialog(
-        onDismissRequest = { onIntent(HabitDetailIntent.CloseYearBoard) },
-        properties = FullScreenDialogProperties,
-    ) {
-        BitraDialogSystemBars()
-        YearBoardPage(state = state, beadDays = beadDays, onIntent = onIntent)
-    }
+    BackHandler { onIntent(HabitDetailIntent.CloseYearBoard) }
+    YearBoardPage(
+        state = state,
+        beadDays = beadDays,
+        onIntent = onIntent,
+        // 아래 상세 화면이 눌리지 않게 빈 곳의 누름을 받아 둔다
+        modifier = modifier.clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+            onClick = {},
+        ),
+    )
 }
 
 @Composable
