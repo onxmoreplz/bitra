@@ -5,11 +5,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import java.time.format.TextStyle
 import android.text.format.DateFormat
+import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
 import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import com.habittracker.bitra.core.designsystem.component.JarThumbnail
 import com.habittracker.bitra.core.designsystem.component.BitraNotice
 import com.habittracker.bitra.core.designsystem.component.BitraButton
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -116,8 +116,13 @@ internal fun HabitListScreen(
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             ListHeader(state = state, onIntent = onIntent)
             when {
-                // 기기 DB라 금방 끝난다. 돌아가는 스피너 대신 빈 화면으로 둔다
-                state.isLoading -> Spacer(Modifier.weight(1f))
+                // 기기 DB라 대개 금방 끝나고, 그때는 병이 나타나기 전에 목록이 뜬다 (BitraLoadingIndicator 가 늦게 나타남)
+                state.isLoading -> BitraLoadingIndicator(
+                    contentDescription = stringResource(R.string.habit_list_loading),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                )
                 state.habits.isEmpty() -> EmptyShelf(
                     onCreate = { onIntent(HabitListIntent.CreateHabit) },
                     modifier = Modifier.weight(1f),

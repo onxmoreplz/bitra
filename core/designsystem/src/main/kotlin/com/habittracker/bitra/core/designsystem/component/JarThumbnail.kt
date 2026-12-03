@@ -101,11 +101,20 @@ private fun jarOutline() = Path().apply {
     close()
 }
 
-private fun DrawScope.drawJar(fraction: Float, beadStyle: BeadStyle) {
+private fun DrawScope.drawJar(fraction: Float, beadStyle: BeadStyle) = drawJarGlass(
+    inside = { drawBeads(top = INSIDE_BOTTOM - (INSIDE_BOTTOM - INSIDE_TOP) * fraction, beadStyle) },
+)
+
+/**
+ * 60×78 좌표계의 유리병. [inside] 는 병 안쪽으로 잘라 그리고, [above] 는 자르지 않고 유리 앞에 그린다
+ * (입구 위에서 떨어지는 구슬처럼 병 밖으로 나가는 것).
+ */
+internal fun DrawScope.drawJarGlass(inside: DrawScope.() -> Unit, above: DrawScope.() -> Unit = {}) {
     val outline = jarOutline()
     drawOval(Shadow, topLeft = ShadowTopLeft, size = ShadowSize)
     drawPath(outline, GlassFill)
-    clipPath(outline) { drawBeads(top = INSIDE_BOTTOM - (INSIDE_BOTTOM - INSIDE_TOP) * fraction, beadStyle) }
+    clipPath(outline) { inside() }
+    above()
     drawPath(outline, GlassLine, style = Stroke(width = OUTLINE_WIDTH))
     drawRoundRect(GlassHighlight, topLeft = HighlightTopLeft, size = HighlightSize)
     drawOval(GlassLine, topLeft = RimTopLeft, size = RimSize, style = Stroke(width = RIM_WIDTH))

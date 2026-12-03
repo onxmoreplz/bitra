@@ -19,4 +19,5 @@
         <item quantity="one">%1$d of %2$d beads</item>
         <item quantity="other">%1$d of %2$d beads</item>
     </plurals>
+    <string name="habit_list_loading">Loading</string>
 </resources>
