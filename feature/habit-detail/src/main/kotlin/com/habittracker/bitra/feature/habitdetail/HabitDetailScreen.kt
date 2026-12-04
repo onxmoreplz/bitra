@@ -50,7 +50,6 @@ internal fun HabitDetailRoute(
     viewModel: HabitDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    TransparentStatusBar()
 
     // 되돌리기 안내는 잠시 보였다가 사라진다. 시간 흐름은 UI가 소유한다 (MVI-05)
     LaunchedEffect(state.showUndo, state.totalBeads) {

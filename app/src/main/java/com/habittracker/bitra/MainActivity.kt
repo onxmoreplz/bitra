@@ -24,9 +24,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        // 모든 화면의 시스템 바를 흰 바탕 + 어두운 아이콘으로 (라이트 고정 테마, 2026-12-03)
+        // 상태 바: 투명 + 어두운 아이콘. 흰 바탕은 각 화면(과 창 배경 흰색)이 바 뒤까지 칠해서 보인다.
+        //  상세 화면은 창가 사진이 바 뒤까지 보인다 (2026-12-04).
+        //  색을 여기서 흰색으로 정하면 Android 15 이상에서는 activity 라이브러리가 바 자리에 흰 막을 따로 그려,
+        //  화면에서 바꿀 수 없다. 그래서 투명으로 두고 화면이 칠한다
+        // 내비게이션 바: 흰 바탕 + 어두운 아이콘
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE),
+            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE),
         )
         // 3버튼 내비게이션에 시스템이 얹는 반투명 회색 막을 끈다
