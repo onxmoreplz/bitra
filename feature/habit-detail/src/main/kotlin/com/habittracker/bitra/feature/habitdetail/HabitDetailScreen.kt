@@ -1,8 +1,5 @@
 package com.habittracker.bitra.feature.habitdetail
 
-import androidx.compose.foundation.layout.windowInsetsTopHeight
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.WindowInsets
 import com.habittracker.bitra.core.jarscene.JarSceneBackdrop
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
@@ -53,6 +50,7 @@ internal fun HabitDetailRoute(
     viewModel: HabitDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    TransparentStatusBar()
 
     // 되돌리기 안내는 잠시 보였다가 사라진다. 시간 흐름은 UI가 소유한다 (MVI-05)
     LaunchedEffect(state.showUndo, state.totalBeads) {
@@ -207,7 +205,7 @@ private fun JarSceneArea(
     }
 }
 
-/** 장면 위쪽 줄: 흰 상태 바 자리, 뒤로, 담기 알림, ⋯ 메뉴. */
+/** 장면 위쪽 줄: 뒤로, 담기 알림, ⋯ 메뉴. 상태 바 뒤로는 창가 사진이 보인다. */
 @Composable
 private fun SceneTopBar(
     state: HabitDetailState,
@@ -216,13 +214,6 @@ private fun SceneTopBar(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxWidth()) {
-        // 상태 바 자리는 사진 대신 화면 바탕색으로 (모든 화면의 상태 바를 흰색으로 맞춘다)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsTopHeight(WindowInsets.statusBars)
-                .background(MaterialTheme.colorScheme.background),
-        )
         BackButton(onBack = onBack)
         BeadAddedToast(
             visible = state.showUndo,
