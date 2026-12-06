@@ -17,12 +17,14 @@ import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
@@ -47,7 +49,7 @@ internal fun WidgetContent(state: WidgetUiState, openApp: Intent) {
             .fillMaxSize()
             .background(Surface)
             .cornerRadius(24.dp)
-            .padding(12.dp)
+            .padding(CONTENT_PADDING)
             .clickable(actionStartActivity(openApp)),
     ) {
         when (state) {
@@ -69,18 +71,15 @@ private fun NoHabit() {
     }
 }
 
+/** 병을 위에 크게, 아래 한 줄에 이름·숫자와 둥근 담기 버튼. */
 @Composable
 private fun SmallJar(state: WidgetUiState.Jar, openApp: Intent) {
+    val titleWidth = LocalSize.current.width - CONTENT_PADDING * 2 - ROUND_BUTTON - 4.dp
     Column(modifier = GlanceModifier.fillMaxSize()) {
-        Box(
-            modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
-            contentAlignment = Alignment.Center,
-        ) {
-            JarImage(state, widthPx = SMALL_JAR_PX, modifier = GlanceModifier.size(width = 62.dp, height = 80.dp))
-        }
+        JarImage(state, modifier = GlanceModifier.fillMaxWidth().defaultWeight())
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             Column(modifier = GlanceModifier.defaultWeight()) {
-                Text(text = state.title, style = title(), maxLines = 1)
+                Text(text = ellipsized(state.title, titleWidth, TITLE_SIZE), style = title(), maxLines = 1)
                 Text(text = countLine(state), style = small(Sub), maxLines = 1)
             }
             RoundDropButton(state, openApp)
@@ -88,13 +87,18 @@ private fun SmallJar(state: WidgetUiState.Jar, openApp: Intent) {
     }
 }
 
+/** 병을 위젯 높이만큼 크게 왼쪽에, 오른쪽에 이름·숫자·오늘·담기 버튼. 시안 15번. */
 @Composable
 private fun MediumJar(state: WidgetUiState.Jar, openApp: Intent) {
+    val size = LocalSize.current
+    // 병 그림 비율(60:78) 그대로 높이를 꽉 채운다
+    val jarWidth = (size.height - CONTENT_PADDING * 2) * JAR_ASPECT
+    val titleWidth = size.width - CONTENT_PADDING * 2 - jarWidth - JAR_GAP
     Row(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-        JarImage(state, widthPx = MEDIUM_JAR_PX, modifier = GlanceModifier.size(width = 84.dp, height = 109.dp))
-        Spacer(modifier = GlanceModifier.width(12.dp))
+        JarImage(state, modifier = GlanceModifier.width(jarWidth).fillMaxHeight())
+        Spacer(modifier = GlanceModifier.width(JAR_GAP))
         Column(modifier = GlanceModifier.defaultWeight().fillMaxSize()) {
-            Text(text = state.title, style = title(), maxLines = 1)
+            Text(text = ellipsized(state.title, titleWidth, TITLE_SIZE), style = title(), maxLines = 1)
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     text = state.beadsInJar.toString(),
@@ -165,7 +169,7 @@ private fun RoundDropButton(state: WidgetUiState.Jar, openApp: Intent) {
     val description = dropDescription(state, null)
     Box(
         modifier = GlanceModifier
-            .size(44.dp)
+            .size(ROUND_BUTTON)
             .background(if (state.block == null) Primary else Muted)
             .cornerRadius(22.dp)
             .clickable(dropAction(state, openApp))
@@ -176,14 +180,16 @@ private fun RoundDropButton(state: WidgetUiState.Jar, openApp: Intent) {
     }
 }
 
+/** 병 그림은 넉넉한 해상도로 한 번 그리고, 놓인 칸에 맞춰 비율대로 줄인다 (위젯 크기를 사용자가 바꿀 수 있다). */
 @Composable
-private fun JarImage(state: WidgetUiState.Jar, widthPx: Int, modifier: GlanceModifier = GlanceModifier) {
-    val bitmap = remember(state.beadsInJar, state.capacity, state.beadStyle, widthPx) {
-        jarThumbnailBitmap(state.beadsInJar, state.capacity, state.beadStyle, widthPx)
+private fun JarImage(state: WidgetUiState.Jar, modifier: GlanceModifier = GlanceModifier) {
+    val bitmap = remember(state.beadsInJar, state.capacity, state.beadStyle) {
+        jarThumbnailBitmap(state.beadsInJar, state.capacity, state.beadStyle, JAR_BITMAP_PX, fineBeads = true)
     }
     Image(
         provider = ImageProvider(bitmap),
         contentDescription = string(R.string.widget_jar_description, state.beadsInJar, state.capacity),
+        contentScale = ContentScale.Fit,
         modifier = modifier,
     )
 }
@@ -196,6 +202,10 @@ internal val Muted = Color(0xFFF3EFEA)
 internal val Brown = Color(0xFF6E503D)
 internal val Added = Color(0xFF3D6B47)
 
-/** 병 그림의 비트맵 너비(px). 위젯 그림은 프로세스 밖으로 보내므로 화면에 필요한 만큼만. */
-private const val SMALL_JAR_PX = 186
-private const val MEDIUM_JAR_PX = 252
+/** 병 그림의 비트맵 너비(px). 위젯 그림은 프로세스 밖으로 보내므로 가장 큰 위젯에 필요한 만큼만. */
+private const val JAR_BITMAP_PX = 360
+private const val JAR_ASPECT = 60f / 78f
+private const val TITLE_SIZE = 14f
+private val CONTENT_PADDING = 12.dp
+private val ROUND_BUTTON = 44.dp
+private val JAR_GAP = 12.dp

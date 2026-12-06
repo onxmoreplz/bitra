@@ -2,6 +2,8 @@ package com.habittracker.bitra.core.designsystem.component
 
 import kotlin.math.roundToInt
 import kotlin.math.abs
+import kotlin.math.ceil
+import java.util.concurrent.ConcurrentHashMap
 import com.habittracker.bitra.core.physics.JarShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.Canvas
@@ -103,9 +105,8 @@ private fun jarOutline() = Path().apply {
     close()
 }
 
-internal fun DrawScope.drawJar(fraction: Float, beadStyle: BeadStyle) = drawJarGlass(
-    inside = { drawBeads(fraction, beadStyle) },
-)
+internal fun DrawScope.drawJar(fraction: Float, beadStyle: BeadStyle, beadRadius: Float = THUMB_BEAD_RADIUS) =
+    drawJarGlass(inside = { drawBeads(fraction, beadStyle, beadRadius) })
 
 /**
  * 60×78 좌표계의 유리병. [inside] 는 병 안쪽으로 잘라 그리고, [above] 는 자르지 않고 유리 앞에 그린다
@@ -123,18 +124,19 @@ internal fun DrawScope.drawJarGlass(inside: DrawScope.() -> Unit, above: DrawSco
 }
 
 /**
- * 바닥부터 구슬을 한 알씩 엇갈려 쌓는다 (시안). 가득 찬 병의 자리 수를 [BeadSlots] 로 미리 구해 두고,
+ * 바닥부터 구슬을 한 알씩 엇갈려 쌓는다 (시안). 가득 찬 병의 자리를 [beadSlots] 로 미리 구해 두고,
  * 진행도만큼 아래 자리부터 채운다. 두 색 섞기(ALTERNATING)는 자리마다 정해진 섞임이라 다시 그려도 같다.
  */
-private fun DrawScope.drawBeads(fraction: Float, beadStyle: BeadStyle) {
-    val count = (BeadSlots.size * fraction).roundToInt()
+private fun DrawScope.drawBeads(fraction: Float, beadStyle: BeadStyle, radius: Float) {
+    val slots = beadSlots(radius)
+    val count = (slots.size * fraction).roundToInt()
     for (i in 0 until count) {
         val wood = when (beadStyle) {
             BeadStyle.WHITE -> false
             BeadStyle.WOOD -> true
             BeadStyle.ALTERNATING -> (i * MIX_PRIME + i / MIX_ROW) % 2 == 0
         }
-        drawJarBead(BeadSlots[i], wood, radius = THUMB_BEAD_RADIUS)
+        drawJarBead(slots[i], wood, radius = radius)
     }
 }
 
@@ -163,23 +165,30 @@ internal fun DrawScope.drawJarBead(
     )
 }
 
-/** 가득 찬 병의 구슬 자리: 바닥 줄부터, 줄마다 반 알씩 엇갈리고, 병 벽 안쪽에 들어오는 자리만. */
-private val BeadSlots: List<Offset> = buildList {
-    val shape = JarShape.teardrop(height = INSIDE_BOTTOM - INSIDE_TOP, maxRadius = JAR_HALF_WIDTH)
-    var row = 0
-    var y = INSIDE_BOTTOM - THUMB_BEAD_RADIUS
-    while (y >= INSIDE_TOP + THUMB_BEAD_RADIUS) {
-        val half = shape.innerRadiusAt(INSIDE_BOTTOM - y) - THUMB_BEAD_RADIUS * WALL_GAP
-        val offset = if (row % 2 == 0) 0f else THUMB_BEAD_RADIUS
-        var x = JAR_CENTER - THUMB_BEAD_RADIUS * 2 * BEADS_PER_HALF + offset
-        while (x <= JAR_CENTER + THUMB_BEAD_RADIUS * 2 * BEADS_PER_HALF) {
-            if (abs(x - JAR_CENTER) <= half) add(Offset(x, y))
-            x += THUMB_BEAD_RADIUS * 2
+/**
+ * 가득 찬 병의 구슬 자리: 바닥 줄부터, 줄마다 반 알씩 엇갈리고, 병 벽 안쪽에 들어오는 자리만.
+ * 구슬 반지름마다 한 번만 계산해 둔다 (목록은 3.6 → 35자리, 위젯은 더 작은 구슬로 100자리 안팎).
+ */
+private fun beadSlots(radius: Float): List<Offset> = SlotCache.getOrPut(radius) {
+    buildList {
+        val shape = JarShape.teardrop(height = INSIDE_BOTTOM - INSIDE_TOP, maxRadius = JAR_HALF_WIDTH)
+        val span = ceil(JAR_HALF_WIDTH / (radius * 2)) * radius * 2
+        var row = 0
+        var y = INSIDE_BOTTOM - radius
+        while (y >= INSIDE_TOP + radius) {
+            val half = shape.innerRadiusAt(INSIDE_BOTTOM - y) - radius * WALL_GAP
+            var x = JAR_CENTER - span + if (row % 2 == 0) 0f else radius
+            while (x <= JAR_CENTER + span) {
+                if (abs(x - JAR_CENTER) <= half) add(Offset(x, y))
+                x += radius * 2
+            }
+            y -= radius * ROW_STEP
+            row++
         }
-        y -= THUMB_BEAD_RADIUS * ROW_STEP
-        row++
     }
 }
+
+private val SlotCache = ConcurrentHashMap<Float, List<Offset>>()
 
 private val WoodHighlight = Color(0xFFFAF1E8)
 private val WhiteHighlight = Color(0xFFFFFFFF)
@@ -191,7 +200,6 @@ private const val JAR_CENTER = 30f
 private const val JAR_HALF_WIDTH = 20f
 private const val WALL_GAP = 0.7f
 private const val ROW_STEP = 1.74f
-private const val BEADS_PER_HALF = 5
 private const val MIX_PRIME = 7
 private const val MIX_ROW = 3
 
