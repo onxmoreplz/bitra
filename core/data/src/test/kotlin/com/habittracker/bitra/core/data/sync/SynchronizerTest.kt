@@ -1,0 +1,145 @@
+package com.habittracker.bitra.core.data.sync
+
+import com.habittracker.bitra.core.data.testdouble.FakeLocalSyncStore
+import com.habittracker.bitra.core.data.testdouble.FakeRemoteSyncStore
+import com.habittracker.bitra.core.data.testdouble.FakeSyncCursors
+import com.habittracker.bitra.core.data.testdouble.FakeSyncOutbox
+import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.Habit
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Instant
+import java.time.LocalDate
+
+class SynchronizerTest {
+
+    private val local = FakeLocalSyncStore()
+    private val remote = FakeRemoteSyncStore()
+    private val outbox = FakeSyncOutbox()
+    private val cursors = FakeSyncCursors()
+    private val synchronizer = Synchronizer(local, remote, outbox, cursors)
+
+    @Test
+    fun firstSyncUploadsGuestRecordsAndDownloadsServerRecords() = runBlocking {
+        // 비로그인 때 만든 습관과 구슬 (변경 목록에는 아무것도 없어도 첫 동기화가 전체를 올린다)
+        local.habits["guest"] = habit("guest", "Read")
+        local.beads["g1"] = bead("g1", "guest")
+        remote.putFromAnotherDevice(habit("server", "Run"))
+
+        synchronizer.sync(UID)
+
+        assertEquals(setOf("guest", "server"), local.habits.keys)
+        assertEquals(setOf("guest", "server"), remote.habitValues.keys)
+        assertEquals(setOf("g1"), remote.beadValues.keys)
+        assertTrue(outbox.isEmpty())
+    }
+
+    @Test
+    fun newerServerCopyReplacesLocalAndNewerLocalCopyIsUploaded() = runBlocking {
+        local.habits["a"] = habit("a", "old local", updatedAt = T1)
+        local.habits["b"] = habit("b", "new local", updatedAt = T2)
+        remote.putFromAnotherDevice(habit("a", "new server", updatedAt = T2))
+        remote.putFromAnotherDevice(habit("b", "old server", updatedAt = T1))
+
+        synchronizer.sync(UID)
+
+        assertEquals("new server", local.habits.getValue("a").title)
+        assertEquals("new local", remote.habitValues.getValue("b").title)
+    }
+
+    @Test
+    fun localChangesAreUploadedAndClearedFromTheOutbox() = runBlocking {
+        synchronizer.sync(UID)
+        val drop = bead("x", "h")
+        local.beads["x"] = drop
+        outbox.record(SyncKind.BEAD, "x", drop.updatedAt)
+
+        synchronizer.sync(UID)
+
+        assertEquals(drop, remote.beadValues["x"])
+        assertTrue(outbox.isEmpty())
+    }
+
+    @Test
+    fun changeMadeWhileUploadingStaysInTheOutbox() = runBlocking {
+        synchronizer.sync(UID)
+        local.beads["x"] = bead("x", "h", updatedAt = T1)
+        outbox.record(SyncKind.BEAD, "x", T1)
+        remote.duringPush = {
+            // 올리는 사이 같은 구슬의 정지 위치가 저장됐다
+            local.beads["x"] = bead("x", "h", updatedAt = T2)
+            outbox.record(SyncKind.BEAD, "x", T2)
+        }
+
+        synchronizer.sync(UID)
+
+        assertEquals(mapOf("x" to T2), outbox.pending(SyncKind.BEAD))
+    }
+
+    @Test
+    fun failedUploadKeepsEverythingForTheNextTry() = runBlocking {
+        local.habits["guest"] = habit("guest", "Read")
+        remote.failPush = true
+
+        val failed = runCatching { synchronizer.sync(UID) }.isFailure
+
+        assertTrue(failed)
+        assertEquals(setOf("guest"), outbox.pending(SyncKind.HABIT).keys)
+        remote.failPush = false
+        synchronizer.sync(UID)
+        assertEquals(setOf("guest"), remote.habitValues.keys)
+        assertTrue(outbox.isEmpty())
+    }
+
+    @Test
+    fun laterSyncsReadOnlyWhatChangedOnTheServer() = runBlocking {
+        repeat(5) { remote.putFromAnotherDevice(bead("b$it", "h")) }
+        synchronizer.sync(UID)
+        val readsAfterFirstSync = remote.reads
+
+        remote.putFromAnotherDevice(bead("new", "h"))
+        synchronizer.sync(UID)
+
+        assertEquals(1, remote.reads - readsAfterFirstSync)
+        assertTrue("new" in local.beads)
+    }
+
+    @Test
+    fun serverDeletionReachesThisDevice() = runBlocking {
+        local.beads["x"] = bead("x", "h", updatedAt = T1)
+        synchronizer.sync(UID)
+
+        remote.putFromAnotherDevice(bead("x", "h", updatedAt = T2, deletedAt = T2))
+        synchronizer.sync(UID)
+
+        assertFalse(local.beads.getValue("x").isActive)
+    }
+
+    private fun habit(id: String, title: String, updatedAt: Instant = T1) = Habit(
+        id = id,
+        title = title,
+        subtitle = null,
+        startDate = LocalDate.of(2026, 12, 1),
+        beadStyle = BeadStyle.WOOD,
+        createdAt = T1,
+        updatedAt = updatedAt,
+    )
+
+    private fun bead(id: String, habitId: String, updatedAt: Instant = T1, deletedAt: Instant? = null) = BeadDrop(
+        id = id,
+        habitId = habitId,
+        droppedAt = T1,
+        updatedAt = updatedAt,
+        deletedAt = deletedAt,
+    )
+
+    private companion object {
+        const val UID = "uid"
+        val T1: Instant = Instant.parse("2026-12-01T09:00:00Z")
+        val T2: Instant = Instant.parse("2026-12-01T10:00:00Z")
+    }
+}

@@ -1,10 +1,12 @@
 package com.habittracker.bitra.feature.account
 
 import com.habittracker.bitra.core.data.repository.DeleteAccountResult
+import com.habittracker.bitra.core.data.repository.GoogleCredential
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.model.AppLinks
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
+import com.habittracker.bitra.core.testing.repository.TestGoogleCredentialRequester
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -22,9 +24,17 @@ class DeleteAccountViewModelTest {
     private val account = TestAccountRepository(Account.SignedIn("uid", "Ada", "ada@example.com"))
     private lateinit var viewModel: DeleteAccountViewModel
 
+    private val credential = GoogleCredential("token", "Ada", "ada@example.com")
+
     @Before
     fun setUp() {
-        viewModel = DeleteAccountViewModel(account)
+        viewModel = DeleteAccountViewModel(account, TestGoogleCredentialRequester())
+    }
+
+    /** 버튼을 누르고 본인 확인 창에서 계정을 고르기까지. */
+    private fun confirmWithGoogle() {
+        viewModel.onIntent(DeleteAccountIntent.ConfirmDelete)
+        viewModel.onIntent(DeleteAccountIntent.PickGoogleAccount(credential))
     }
 
     @Test
@@ -33,8 +43,34 @@ class DeleteAccountViewModelTest {
     }
 
     @Test
-    fun confirmDeletesAndShowsTheDoneScreen() {
+    fun confirmAsksForTheGoogleAccountFirst() = runTest {
         viewModel.onIntent(DeleteAccountIntent.ConfirmDelete)
+        assertEquals(DeleteAccountSideEffect.OpenGoogleAccountPicker, viewModel.sideEffect.first())
+        assertTrue(viewModel.state.value.isDeleting)
+        assertEquals(null, account.deleteCredential)
+    }
+
+    @Test
+    fun closingTheAccountPickerKeepsTheAccount() {
+        viewModel.onIntent(DeleteAccountIntent.ConfirmDelete)
+        viewModel.onIntent(DeleteAccountIntent.CloseGoogleAccountPicker)
+        assertFalse(viewModel.state.value.isDeleting)
+        assertEquals(null, viewModel.state.value.error)
+        assertTrue(account.account.value is Account.SignedIn)
+    }
+
+    @Test
+    fun pickerThatFailsToOpenShowsAnError() {
+        viewModel.onIntent(DeleteAccountIntent.ConfirmDelete)
+        viewModel.onIntent(DeleteAccountIntent.FailGoogleAccountPicker)
+        assertEquals(DeleteAccountError.FAILED, viewModel.state.value.error)
+        assertFalse(viewModel.state.value.isDeleting)
+    }
+
+    @Test
+    fun confirmDeletesAndShowsTheDoneScreen() {
+        confirmWithGoogle()
+        assertEquals(credential, account.deleteCredential)
         assertTrue(viewModel.state.value.deleted)
         assertFalse(viewModel.state.value.isDeleting)
         assertEquals(Account.Guest, account.account.value)
@@ -43,20 +79,20 @@ class DeleteAccountViewModelTest {
     }
 
     @Test
-    fun recentSignInRequirementIsShown() {
-        account.nextDelete = DeleteAccountResult.NEEDS_RECENT_SIGN_IN
-        viewModel.onIntent(DeleteAccountIntent.ConfirmDelete)
-        assertEquals(DeleteAccountError.NEEDS_RECENT_SIGN_IN, viewModel.state.value.error)
+    fun choosingAnotherGoogleAccountIsShown() {
+        account.nextDelete = DeleteAccountResult.WRONG_ACCOUNT
+        confirmWithGoogle()
+        assertEquals(DeleteAccountError.WRONG_ACCOUNT, viewModel.state.value.error)
         assertFalse(viewModel.state.value.deleted)
     }
 
     @Test
     fun failureCanBeRetried() {
         account.nextDelete = DeleteAccountResult.FAILED
-        viewModel.onIntent(DeleteAccountIntent.ConfirmDelete)
+        confirmWithGoogle()
         assertEquals(DeleteAccountError.FAILED, viewModel.state.value.error)
         account.nextDelete = DeleteAccountResult.DELETED
-        viewModel.onIntent(DeleteAccountIntent.ConfirmDelete)
+        confirmWithGoogle()
         assertTrue(viewModel.state.value.deleted)
         assertEquals(null, viewModel.state.value.error)
     }
@@ -69,8 +105,10 @@ class DeleteAccountViewModelTest {
 
     @Test
     fun startNewJarOpensCreate() = runTest {
-        viewModel.onIntent(DeleteAccountIntent.ConfirmDelete)
+        confirmWithGoogle()
         viewModel.onIntent(DeleteAccountIntent.StartNewJar)
+        // 앞의 본인 확인 창 요청 다음에 온다
+        assertEquals(DeleteAccountSideEffect.OpenGoogleAccountPicker, viewModel.sideEffect.first())
         assertEquals(DeleteAccountSideEffect.OpenNewJar, viewModel.sideEffect.first())
     }
 

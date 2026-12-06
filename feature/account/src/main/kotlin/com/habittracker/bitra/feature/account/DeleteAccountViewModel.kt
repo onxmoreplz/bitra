@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.account
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.AccountRepository
+import com.habittracker.bitra.core.data.repository.GoogleCredentialRequester
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.model.AppLinks
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,6 +20,8 @@ import javax.inject.Inject
 @HiltViewModel
 class DeleteAccountViewModel @Inject constructor(
     private val accountRepository: AccountRepository,
+    /** 화면(Route)이 본인 확인 창을 띄울 때 쓴다. ViewModel은 Activity를 들지 않는다. */
+    val googleAccountPicker: GoogleCredentialRequester,
 ) : ViewModel() {
 
     // 지운 뒤에는 계정이 비로그인으로 바뀌므로, 화면에 쓸 이메일은 처음 열 때 한 번만 읽는다
@@ -31,17 +34,24 @@ class DeleteAccountViewModel @Inject constructor(
     val sideEffect: Flow<DeleteAccountSideEffect> = effects.receiveAsFlow()
 
     fun onIntent(intent: DeleteAccountIntent) {
-        if (state.value.isDeleting) return
+        // 지우는 중에는 버튼 입력을 무시한다. 본인 확인 창의 결과만 받는다
+        if (state.value.isDeleting && !intent.isPickerResult()) return
         mutableState.update { DeleteAccountReducer.reduce(it, intent) }
         when (intent) {
-            DeleteAccountIntent.ConfirmDelete -> viewModelScope.launch {
-                val result = accountRepository.deleteAccount()
+            DeleteAccountIntent.ConfirmDelete -> effects.trySend(DeleteAccountSideEffect.OpenGoogleAccountPicker)
+            is DeleteAccountIntent.PickGoogleAccount -> viewModelScope.launch {
+                val result = accountRepository.deleteAccount(intent.credential)
                 mutableState.update { DeleteAccountReducer.deleteFinished(it, result) }
             }
+            DeleteAccountIntent.CloseGoogleAccountPicker, DeleteAccountIntent.FailGoogleAccountPicker -> Unit
             DeleteAccountIntent.Cancel -> effects.trySend(DeleteAccountSideEffect.Close)
             DeleteAccountIntent.StartNewJar -> effects.trySend(DeleteAccountSideEffect.OpenNewJar)
             DeleteAccountIntent.OpenWebDeletion ->
                 effects.trySend(DeleteAccountSideEffect.OpenLink(AppLinks.ACCOUNT_DELETION))
         }
     }
+
+    private fun DeleteAccountIntent.isPickerResult(): Boolean = this is DeleteAccountIntent.PickGoogleAccount ||
+        this == DeleteAccountIntent.CloseGoogleAccountPicker ||
+        this == DeleteAccountIntent.FailGoogleAccountPicker
 }

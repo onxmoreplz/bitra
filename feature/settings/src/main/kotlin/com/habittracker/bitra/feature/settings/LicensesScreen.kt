@@ -65,9 +65,13 @@ internal enum class License(val title: String, val url: String) {
 internal class OpenSourceComponent(val name: String, val license: License)
 
 internal val OpenSourceComponents = listOf(
-    OpenSourceComponent("AndroidX (Compose, Lifecycle, Navigation, Room, Activity, Core)", License.Apache2),
+    OpenSourceComponent(
+        "AndroidX (Compose, Lifecycle, Navigation, Room, Activity, Core, Credentials)",
+        License.Apache2,
+    ),
     OpenSourceComponent("Dagger Hilt", License.Apache2),
     OpenSourceComponent("Filament", License.Apache2),
+    OpenSourceComponent("Firebase Android SDK (Auth, Firestore)", License.Apache2),
     OpenSourceComponent("Kotlin, kotlinx.coroutines", License.Apache2),
     OpenSourceComponent("Lottie for Android", License.Apache2),
     OpenSourceComponent("Material Components (Material 3)", License.Apache2),

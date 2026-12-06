@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -67,6 +68,8 @@ internal fun SettingsRoute(
                 SettingsSideEffect.OpenLicenses -> currentOnOpenLicenses()
                 is SettingsSideEffect.OpenLink -> runCatching { uriHandler.openUri(effect.url) }
                 is SettingsSideEffect.WriteEmail -> context.writeEmail(effect.address)
+                SettingsSideEffect.SignOutBlockedNotBackedUp ->
+                    Toast.makeText(context, R.string.settings_sign_out_not_backed_up, Toast.LENGTH_LONG).show()
             }
         }
     }

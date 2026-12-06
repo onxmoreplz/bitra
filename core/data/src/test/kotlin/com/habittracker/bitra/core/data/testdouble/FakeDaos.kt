@@ -22,6 +22,8 @@ class FakeHabitDao : HabitDao {
 
     override suspend fun getAll(): List<HabitEntity> = rows.value.values.toList()
 
+    override suspend fun getByIds(ids: List<String>): List<HabitEntity> = ids.mapNotNull { rows.value[it] }
+
     override suspend fun upsert(habit: HabitEntity) {
         rows.value = rows.value + (habit.id to habit)
     }

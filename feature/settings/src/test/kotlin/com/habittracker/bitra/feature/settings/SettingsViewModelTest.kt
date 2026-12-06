@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.settings
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.model.AppLinks
+import com.habittracker.bitra.core.data.repository.SignOutResult
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestSettingsRepository
 import kotlinx.coroutines.flow.first
@@ -57,6 +58,14 @@ class SettingsViewModelTest {
         assertFalse(viewModel.state.value.confirmingSignOut)
         assertEquals(1, account.signOutCount)
         assertEquals(Account.Guest, viewModel.state.value.account)
+    }
+
+    @Test
+    fun signOutThatCannotBackUpKeepsTheAccountAndSaysWhy() = runTest {
+        account.nextSignOut = SignOutResult.NOT_BACKED_UP
+        viewModel.onIntent(SettingsIntent.ConfirmSignOut)
+        assertEquals(SettingsSideEffect.SignOutBlockedNotBackedUp, viewModel.sideEffect.first())
+        assertTrue(viewModel.state.value.account is Account.SignedIn)
     }
 
     @Test

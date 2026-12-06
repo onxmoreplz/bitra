@@ -4,6 +4,7 @@ import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.data.repository.DeleteAccountResult
 import com.habittracker.bitra.core.data.repository.GoogleCredential
 import com.habittracker.bitra.core.data.repository.SignInResult
+import com.habittracker.bitra.core.data.repository.SignOutResult
 import com.habittracker.bitra.core.data.repository.EntitlementRepository
 import com.habittracker.bitra.core.data.time.IdGenerator
 import com.habittracker.bitra.core.data.time.TimeSource
@@ -25,11 +26,12 @@ class TestAccountRepository(initial: Account = Account.Guest) : AccountRepositor
         return SignInResult.SIGNED_IN
     }
 
-    override suspend fun signOut() {
+    override suspend fun signOut(): SignOutResult {
         account.value = Account.Guest
+        return SignOutResult.SIGNED_OUT
     }
 
-    override suspend fun deleteAccount(): DeleteAccountResult {
+    override suspend fun deleteAccount(credential: GoogleCredential): DeleteAccountResult {
         account.value = Account.Guest
         return DeleteAccountResult.DELETED
     }

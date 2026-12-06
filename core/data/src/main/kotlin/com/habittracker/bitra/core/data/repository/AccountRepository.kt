@@ -17,11 +17,18 @@ interface AccountRepository {
 
     suspend fun signIn(credential: GoogleCredential): SignInResult
 
-    /** 로그아웃. 기록은 서버 백업에 남고, 이 기기에서는 지운다 (다음 사람이 보지 않게). */
-    suspend fun signOut()
+    /**
+     * 로그아웃. 기록은 서버 백업에 남고, 이 기기에서는 지운다 (다음 사람이 보지 않게).
+     * 아직 올리지 못한 기록이 있으면(오프라인 등) 지우면 사라지므로 로그아웃하지 않고 [SignOutResult.NOT_BACKED_UP] 을 돌려준다.
+     */
+    suspend fun signOut(): SignOutResult
 
-    /** 계정과 서버 백업, 이 기기의 기록을 모두 지운다. 되돌릴 수 없다. */
-    suspend fun deleteAccount(): DeleteAccountResult
+    /**
+     * 계정과 서버 백업, 이 기기의 기록을 모두 지운다. 되돌릴 수 없다.
+     * 지우기 직전에 Google 계정을 다시 고르게 해서 받은 [credential] 로 본인 확인을 한다
+     * (Firebase 는 로그인한 지 오래되면 계정 삭제를 거부한다).
+     */
+    suspend fun deleteAccount(credential: GoogleCredential): DeleteAccountResult
 }
 
 /** Google 계정 선택 창에서 받은 값. [idToken] 으로 서버(Firebase Auth)에 로그인한다. */
@@ -38,11 +45,18 @@ interface GoogleCredentialRequester {
 
 enum class SignInResult { SIGNED_IN, FAILED }
 
+enum class SignOutResult {
+    SIGNED_OUT,
+
+    /** 아직 서버에 올리지 못한 기록이 있어 로그아웃하지 않았다. */
+    NOT_BACKED_UP,
+}
+
 enum class DeleteAccountResult {
     DELETED,
 
-    /** 로그인한 지 오래돼 서버가 다시 로그인을 요구한다 (Firebase Auth 의 recent-login 규칙). */
-    NEEDS_RECENT_SIGN_IN,
+    /** 본인 확인 때 로그인한 계정과 다른 Google 계정을 골랐다. */
+    WRONG_ACCOUNT,
     FAILED,
 }
 

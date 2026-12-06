@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// bitra Firestore 보안 규칙. 콘솔(Firestore Database → 규칙)에 그대로 붙여 넣고 게시한다.
+// 저장소의 이 파일이 정본이다. 콘솔에서 고쳤으면 이 파일도 같이 고친다.
+//
+// 원칙
+// - 로그인한 사람은 users/{자기 uid}/habits, users/{자기 uid}/beads 만 읽고 쓰고 지울 수 있다.
+// - 그 밖의 경로는 모두 막는다 (규칙에 없는 경로는 기본 거부).
+// - 쓰는 문서의 id 필드는 문서 id 와 같아야 하고, syncedAt 은 서버 시각이어야 한다.
+//   syncedAt 은 기기가 "어디까지 받았는지" 의 기준이라, 기기가 임의 값을 넣으면 다른 기기가 기록을 놓친다.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validWrite(docId) {
+      return request.resource.data.id == docId
+        && request.resource.data.syncedAt == request.time
+        && request.resource.data.updatedAt is int;
+    }
+
+    match /users/{uid}/habits/{habitId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && validWrite(habitId)
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 200;
+    }
+
+    match /users/{uid}/beads/{beadId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && validWrite(beadId)
+        && request.resource.data.habitId is string;
+    }
+  }
+}

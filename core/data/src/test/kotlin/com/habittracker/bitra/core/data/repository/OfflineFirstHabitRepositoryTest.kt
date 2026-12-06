@@ -1,6 +1,7 @@
 package com.habittracker.bitra.core.data.repository
 
 import com.habittracker.bitra.core.data.testdouble.FakeHabitDao
+import com.habittracker.bitra.core.data.testdouble.FakeSyncOutbox
 import com.habittracker.bitra.core.data.testdouble.SequentialIds
 import com.habittracker.bitra.core.data.testdouble.TestAccountRepository
 import com.habittracker.bitra.core.data.testdouble.TestEntitlementRepository
@@ -23,11 +24,14 @@ class OfflineFirstHabitRepositoryTest {
     private val account = TestAccountRepository()
     private val repository = OfflineFirstHabitRepository(
         habitDao = dao,
-        accountRepository = account,
-        entitlementRepository = TestEntitlementRepository(),
-        limitPolicy = HabitLimitPolicy(),
+        creationRules = HabitCreationRules(
+            accountRepository = account,
+            entitlementRepository = TestEntitlementRepository(),
+            limitPolicy = HabitLimitPolicy(),
+        ),
         timeSource = timeSourceAt("2026-12-01T00:00:00Z"),
         idGenerator = SequentialIds("habit"),
+        outbox = FakeSyncOutbox(),
     )
 
     private val draft = HabitDraft(
