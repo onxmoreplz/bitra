@@ -1,5 +1,7 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import com.habittracker.bitra.core.domain.BeadDropRule
+import com.habittracker.bitra.core.domain.DropBlock
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
@@ -56,12 +58,21 @@ data class HabitDetailState(
     val jarDrops: List<BeadDrop> get() = drops.takeLast(beadsInJar)
 
     /** 오늘 담을 수 있는 만큼 다 담았다. 되돌리면 다시 풀린다. */
-    val isDailyLimitReached: Boolean get() = dailyLimit != null && todayBeads >= dailyLimit
+    val isDailyLimitReached: Boolean
+        get() = BeadDropRule.blockReason(totalBeads, todayBeads, jarSize.beads, dailyLimit, fullAcknowledged = true) ==
+            DropBlock.DAILY_LIMIT
 
     /** 선반에 놓인 병 수: 다 찼지만 아직 봉인하지 않은 병은 빼고 센다. */
     val shelfJars: Int get() = progress.completedJars - if (isJarFullPending) 1 else 0
 
-    val canDropBead: Boolean get() = !isLoading && !isMissing && !isJarFullPending && !isDailyLimitReached
+    val canDropBead: Boolean
+        get() = !isLoading && !isMissing && BeadDropRule.blockReason(
+            totalBeads = totalBeads,
+            todayBeads = todayBeads,
+            capacity = jarSize.beads,
+            dailyLimit = dailyLimit,
+            fullAcknowledged = acknowledgedFullAt == totalBeads,
+        ) == null
 
     /** 시작한 날을 1일째로 센다. */
     /** 기록판에서 넘겨볼 수 있는 가장 이른 해: 시작한 해와 첫 구슬의 해 중 이른 쪽. */
