@@ -2,11 +2,11 @@ package com.habittracker.bitra.core.data.di
 
 import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.data.repository.BeadRepository
+import com.habittracker.bitra.core.data.repository.CredentialManagerGoogleRequester
 import com.habittracker.bitra.core.data.repository.EntitlementRepository
+import com.habittracker.bitra.core.data.repository.FirebaseAccountRepository
 import com.habittracker.bitra.core.data.repository.FreeEntitlementRepository
 import com.habittracker.bitra.core.data.repository.GoogleCredentialRequester
-import com.habittracker.bitra.core.data.repository.PlaceholderAccountRepository
-import com.habittracker.bitra.core.data.repository.PlaceholderGoogleCredentialRequester
 import com.habittracker.bitra.core.data.repository.HabitRepository
 import com.habittracker.bitra.core.data.repository.OfflineFirstBeadRepository
 import com.habittracker.bitra.core.data.repository.OfflineFirstHabitRepository
@@ -42,14 +42,12 @@ internal abstract class DataModule {
     @Singleton
     abstract fun bindSettingsRepository(impl: PreferencesSettingsRepository): SettingsRepository
 
-    // TODO(auth): Firebase Auth 연결 시 교체. 출시 전 필수 (docs/release.md)
     @Binds
     @Singleton
-    abstract fun bindAccountRepository(impl: PlaceholderAccountRepository): AccountRepository
+    abstract fun bindAccountRepository(impl: FirebaseAccountRepository): AccountRepository
 
-    // TODO(auth): Credential Manager(Google) 연결 시 교체
     @Binds
-    abstract fun bindGoogleCredentialRequester(impl: PlaceholderGoogleCredentialRequester): GoogleCredentialRequester
+    abstract fun bindGoogleCredentialRequester(impl: CredentialManagerGoogleRequester): GoogleCredentialRequester
 
     // TODO(billing): Play Billing 연결 시 교체
     @Binds

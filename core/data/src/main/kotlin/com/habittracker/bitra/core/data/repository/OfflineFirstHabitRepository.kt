@@ -1,30 +1,35 @@
 package com.habittracker.bitra.core.data.repository
 
+import com.habittracker.bitra.core.data.sync.SyncKind
+import com.habittracker.bitra.core.data.sync.SyncOutbox
 import com.habittracker.bitra.core.data.time.IdGenerator
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.database.dao.HabitDao
+import com.habittracker.bitra.core.database.model.HabitEntity
 import com.habittracker.bitra.core.database.model.asEntity
 import com.habittracker.bitra.core.database.model.asModel
 import com.habittracker.bitra.core.domain.HabitCreation
-import com.habittracker.bitra.core.domain.HabitLimitPolicy
 import com.habittracker.bitra.core.model.Habit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** 화면은 항상 Room만 읽는다. 서버 동기화는 이 저장소 밖(동기화 작업)에서 Room을 갱신한다. */
+/**
+ * 화면은 항상 Room만 읽는다. 서버 동기화는 이 저장소 밖([com.habittracker.bitra.core.data.sync.SyncManager])이 맡고,
+ * 이 저장소는 바꾼 기록을 [SyncOutbox] 에 남기기만 한다.
+ */
 @Singleton
 internal class OfflineFirstHabitRepository @Inject constructor(
     private val habitDao: HabitDao,
-    private val accountRepository: AccountRepository,
-    private val entitlementRepository: EntitlementRepository,
-    private val limitPolicy: HabitLimitPolicy,
+    private val creationRules: HabitCreationRules,
     private val timeSource: TimeSource,
     private val idGenerator: IdGenerator,
+    private val outbox: SyncOutbox,
 ) : HabitRepository {
 
     // 개수 확인과 저장 사이에 다른 생성이 끼어들면 제한을 넘을 수 있어서 직렬화한다
@@ -36,11 +41,7 @@ internal class OfflineFirstHabitRepository @Inject constructor(
     override fun observeHabit(id: String): Flow<Habit?> =
         habitDao.observe(id).map { it?.asModel()?.takeIf(Habit::isActive) }
 
-    override suspend fun checkCreate(): HabitCreation = limitPolicy.checkCreate(
-        activeHabitCount = habitDao.countActive(),
-        account = accountRepository.account.value,
-        entitlements = entitlementRepository.entitlements.first(),
-    )
+    override suspend fun checkCreate(): HabitCreation = creationRules.check(habitDao.countActive())
 
     override suspend fun createHabit(draft: HabitDraft): CreateHabitResult = createMutex.withLock {
         val check = checkCreate()
@@ -58,14 +59,14 @@ internal class OfflineFirstHabitRepository @Inject constructor(
             jarSize = draft.jarSize,
             dailyLimit = draft.dailyLimit,
         )
-        habitDao.upsert(habit.asEntity())
+        save(habit.asEntity())
         CreateHabitResult.Created(habit)
     }
 
     override suspend fun updateHabit(id: String, edit: HabitEdit) {
         val habit = habitDao.observe(id).first()?.takeIf { it.deletedAt == null } ?: return
         val grown = edit.jarSize.beads > habit.jarCapacity
-        habitDao.upsert(
+        save(
             habit.copy(
                 title = edit.title.trim().takeIf(String::isNotEmpty) ?: habit.title,
                 jarCapacity = if (grown) edit.jarSize.beads else habit.jarCapacity,
@@ -79,6 +80,11 @@ internal class OfflineFirstHabitRepository @Inject constructor(
         val habit = habitDao.observe(id).first() ?: return
         if (habit.deletedAt != null) return
         val now = timeSource.now().toEpochMilli()
-        habitDao.upsert(habit.copy(deletedAt = now, updatedAt = now))
+        save(habit.copy(deletedAt = now, updatedAt = now))
+    }
+
+    private suspend fun save(habit: HabitEntity) {
+        habitDao.upsert(habit)
+        outbox.record(SyncKind.HABIT, habit.id, Instant.ofEpochMilli(habit.updatedAt))
     }
 }

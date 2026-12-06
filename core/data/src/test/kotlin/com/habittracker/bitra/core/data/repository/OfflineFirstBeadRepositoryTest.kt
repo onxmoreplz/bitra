@@ -1,6 +1,8 @@
 package com.habittracker.bitra.core.data.repository
 
+import com.habittracker.bitra.core.data.sync.SyncKind
 import com.habittracker.bitra.core.data.testdouble.FakeBeadDropDao
+import com.habittracker.bitra.core.data.testdouble.FakeSyncOutbox
 import com.habittracker.bitra.core.data.testdouble.SequentialIds
 import com.habittracker.bitra.core.data.testdouble.timeSourceAt
 import com.habittracker.bitra.core.model.BeadPosition
@@ -13,11 +15,24 @@ import org.junit.Test
 class OfflineFirstBeadRepositoryTest {
 
     private val dao = FakeBeadDropDao()
+    private val outbox = FakeSyncOutbox()
     private val repository = OfflineFirstBeadRepository(
         beadDropDao = dao,
         timeSource = timeSourceAt("2026-12-01T00:00:00Z"),
         idGenerator = SequentialIds("bead"),
+        outbox = outbox,
     )
+
+    @Test
+    fun everyChangeIsLeftForTheServer() = runBlocking {
+        repository.drop("h")
+        repository.drop("h")
+        repository.undoLast("h")
+        val pending = outbox.pending(SyncKind.BEAD)
+        assertEquals(setOf("bead0", "bead1"), pending.keys)
+        // 되돌린 구슬은 지운 시각으로 남는다 (서버에서도 지워지도록)
+        assertEquals(dao.getByIds(listOf("bead1")).single().updatedAt, pending.getValue("bead1").toEpochMilli())
+    }
 
     @Test
     fun dropsAccumulateWithoutDailyLimit() = runBlocking {

@@ -46,4 +46,7 @@ sealed interface SettingsSideEffect {
 
     /** 메일 앱을 받는 사람이 채워진 채로 연다. */
     data class WriteEmail(val address: String) : SettingsSideEffect
+
+    /** 아직 서버에 올리지 못한 기록이 있어 로그아웃하지 않았다 (지우면 사라지므로). */
+    data object SignOutBlockedNotBackedUp : SettingsSideEffect
 }

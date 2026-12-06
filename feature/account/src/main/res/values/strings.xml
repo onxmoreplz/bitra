@@ -27,7 +27,7 @@
     <string name="account_delete_confirm">Delete account</string>
     <string name="account_delete_progress">Deleting…</string>
     <string name="account_delete_cancel">Cancel</string>
-    <string name="account_delete_error_sign_in_again">For your security, sign out, sign in again, then delete your account.</string>
+    <string name="account_delete_error_wrong_account">That’s a different Google account. Choose the one you signed in with.</string>
     <string name="account_delete_error_failed">Couldn’t delete your account. Check your connection and try again.</string>
 
     <string name="account_deleted_title">Your account is deleted</string>

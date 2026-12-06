@@ -1,0 +1,71 @@
+package com.habittracker.bitra.core.data.sync
+
+import android.util.Log
+import com.habittracker.bitra.core.data.repository.AccountRepository
+import com.habittracker.bitra.core.domain.Account
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * 언제 동기화할지 정한다. 로그인한 동안에만 돈다.
+ *
+ * - 앱을 켤 때와 로그인한 직후: 서버의 새 기록을 받고 남은 변경을 올린다.
+ * - 이 기기에서 기록이 바뀔 때: 잠깐 모았다가(구슬을 연달아 담거나, 담은 뒤 정지 위치가 저장되는 것) 한 번에 올린다.
+ * - 실패하면(오프라인 등) 간격을 늘려 가며 다시 시도한다. 그 사이 새 변경이 생기면 그때 바로 다시 시도한다.
+ *
+ * 한계: 다른 기기의 변경은 앱을 다시 켜거나 이 기기에서 기록을 바꿀 때 받는다 (실시간 구독은 하지 않는다).
+ */
+@Singleton
+class SyncManager @Inject constructor(
+    private val accountRepository: AccountRepository,
+    private val synchronizer: Synchronizer,
+    private val outbox: SyncOutbox,
+) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+    fun start() {
+        scope.launch {
+            accountRepository.account
+                .map { (it as? Account.SignedIn)?.uid }
+                .distinctUntilChanged()
+                .flatMapLatest { uid ->
+                    if (uid == null) {
+                        emptyFlow()
+                    } else {
+                        outbox.changes.onStart { emit(Unit) }.debounce(CHANGE_DEBOUNCE_MILLIS).map { uid }
+                    }
+                }
+                .collectLatest { uid -> syncWithRetry(uid) }
+        }
+    }
+
+    private suspend fun syncWithRetry(uid: String) {
+        var wait = FIRST_RETRY_MILLIS
+        while (attempt { synchronizer.sync(uid) }.onFailure { Log.w(TAG, "sync failed", it) }.isFailure) {
+            delay(wait)
+            wait = (wait * 2).coerceAtMost(MAX_RETRY_MILLIS)
+        }
+    }
+
+    private companion object {
+        const val TAG = "SyncManager"
+        const val CHANGE_DEBOUNCE_MILLIS = 2_000L
+        const val FIRST_RETRY_MILLIS = 10_000L
+        const val MAX_RETRY_MILLIS = 10 * 60_000L
+    }
+}

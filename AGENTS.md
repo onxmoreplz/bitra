@@ -34,7 +34,13 @@
 - **습관 알림(푸시)은 유료 로그인 회원 전용이다** (2026-12-02). 권한은 `Feature.HABIT_REMINDERS`. 결제 도입 전까지는 누구에게도 열리지 않으므로 알림 기능은 아직 구현하지 않는다.
 - 계정을 만들 수 있으므로 **앱 내 계정 삭제 + 웹 삭제 요청 링크가 출시 필수**다 (Google Play 사용자 데이터 정책).
 - **로그아웃하면 이 기기의 기록을 지운다** (2026-12-03, 에이전트 제안 — 사람 확인 대기). 기록은 서버 백업에 남고 다시 로그인하면 돌아온다. 다음에 쓰는 사람이 보지 않게 하고, 비로그인 1개 제한과 어긋나지 않게 하려는 것.
-- **지금 계정 구현은 임시다** (`PlaceholderAccountRepository`, `PlaceholderGoogleCredentialRequester`): 서버 없이 기기 안에서만 로그인한 척한다. Firebase 연결 후 교체하며, 교체 전에는 출시하지 않는다 (docs/release.md).
+- **계정·동기화 구현 (2026-12-06)**: `FirebaseAccountRepository`(Firebase Auth) + `CredentialManagerGoogleRequester`(Google 계정 선택 창). 동기화는 `core:data` 의 `sync` 패키지가 맡는다.
+  - 서버 경로: `users/{uid}/habits/{id}`, `users/{uid}/beads/{id}`. 보안 규칙 정본은 `firebase/firestore.rules` (콘솔에 붙여 넣어 게시).
+  - 저장소가 바꾼 기록을 변경 목록(`SyncOutbox`)에 남기고, `SyncManager` 가 로그인한 동안 앱 시작·변경 시(2초 모아서) `Synchronizer` 로 받기 → 합치기(`SyncMerger`) → 올리기를 한다. 실패하면 간격을 늘려 다시 시도한다.
+  - 받기 기준은 서버가 찍는 `syncedAt` 이다 (기기 시계 차이로 기록을 놓치지 않게). 이 계정으로 처음 동기화하면 양쪽 전체를 합친다.
+  - 로그아웃은 남은 기록을 먼저 올리고, 못 올렸으면 로그아웃하지 않는다. 계정 삭제는 Google 계정을 다시 골라 본인 확인한 뒤 서버 기록 → 계정 → 기기 기록 순으로 지운다.
+  - 다른 기기의 변경은 앱을 다시 켜거나 이 기기에서 기록을 바꿀 때 받는다 (실시간 구독 없음).
+  - `app/google-services.json` 은 저장소에 없다. CI 는 `.github/ci/google-services.json`(가짜 값)으로 빌드만 한다.
 
 ## 2. 기술 스택과 확정된 결정
 
@@ -64,7 +70,7 @@
 | `core:domain` | `habittracker.jvm.library` | 습관 생성 제한·권한, 동기화 병합, 구슬 담기·되돌리기 규칙 (ARCH-02) |
 | `core:physics` | `habittracker.jvm.library` | 순수 Kotlin 3D 물리 (ARCH-02) |
 | `core:jarscene` | `habittracker.android.library(.compose)` | Filament 3D 병 장면. 공개 API는 `JarScene(JarSceneState)` 와 뒤에 까는 `JarSceneBackdrop` (ARCH-03). 재질 원본은 `core/jarscene/materials/` |
-| `core:data` | `habittracker.android.library`, `habittracker.hilt` | 저장소(오프라인 우선). 습관 생성 시 제한 정책 적용. 계정·권한은 현재 비로그인·무료 고정 구현 |
+| `core:data` | `habittracker.android.library`, `habittracker.hilt` | 저장소(오프라인 우선). 습관 생성 시 제한 정책 적용. 계정(Firebase Auth)·동기화(Firestore, `sync` 패키지). 권한은 현재 무료 고정 |
 | `core:testing` | `habittracker.android.library` | 테스트 전용: `MainDispatcherRule`, 메모리 저장소(`TestHabitRepository` 등). `testImplementation` 으로만 쓴다 |
 | `core:database` | `habittracker.android.library`, `habittracker.hilt` | Room 2.7 (습관·구슬 테이블). 스키마는 `core/database/schemas/` 에 커밋 |
 | `build-logic` | included build | convention plugin, 모듈 의존 규칙 검사 (ARCH-01). `habittracker.android.screenshot` 은 화면 캡처 테스트(TEST-05)를 붙인다 |

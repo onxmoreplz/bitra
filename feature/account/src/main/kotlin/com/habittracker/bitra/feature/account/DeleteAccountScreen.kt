@@ -27,6 +27,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -50,6 +51,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.AppLinks
+import kotlin.coroutines.cancellation.CancellationException
 
 @Composable
 internal fun DeleteAccountRoute(
@@ -59,11 +61,24 @@ internal fun DeleteAccountRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
     val currentOnClose by rememberUpdatedState(onClose)
     val currentOnStartNewJar by rememberUpdatedState(onStartNewJar)
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
+                DeleteAccountSideEffect.OpenGoogleAccountPicker -> {
+                    val picked = runCatching { viewModel.googleAccountPicker.request(context) }
+                        .onFailure { if (it is CancellationException) throw it }
+                    val intent = picked.fold(
+                        onSuccess = { credential ->
+                            credential?.let { DeleteAccountIntent.PickGoogleAccount(it) }
+                                ?: DeleteAccountIntent.CloseGoogleAccountPicker
+                        },
+                        onFailure = { DeleteAccountIntent.FailGoogleAccountPicker },
+                    )
+                    viewModel.onIntent(intent)
+                }
                 DeleteAccountSideEffect.Close -> currentOnClose()
                 DeleteAccountSideEffect.OpenNewJar -> currentOnStartNewJar()
                 is DeleteAccountSideEffect.OpenLink -> runCatching { uriHandler.openUri(effect.url) }
@@ -157,7 +172,7 @@ private fun DeleteActions(
             Text(
                 text = stringResource(
                     when (error) {
-                        DeleteAccountError.NEEDS_RECENT_SIGN_IN -> R.string.account_delete_error_sign_in_again
+                        DeleteAccountError.WRONG_ACCOUNT -> R.string.account_delete_error_wrong_account
                         DeleteAccountError.FAILED -> R.string.account_delete_error_failed
                     },
                 ),

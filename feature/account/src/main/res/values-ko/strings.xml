@@ -26,7 +26,7 @@
     <string name="account_delete_confirm">계정 삭제</string>
     <string name="account_delete_progress">지우는 중…</string>
     <string name="account_delete_cancel">취소</string>
-    <string name="account_delete_error_sign_in_again">보안을 위해 로그아웃한 뒤 다시 로그인하고 삭제해 주세요.</string>
+    <string name="account_delete_error_wrong_account">다른 Google 계정을 골랐어요. 로그인한 계정을 골라 주세요.</string>
     <string name="account_delete_error_failed">계정을 삭제하지 못했어요. 연결을 확인하고 다시 시도해 주세요.</string>
 
     <string name="account_deleted_title">계정이 삭제됐어요</string>

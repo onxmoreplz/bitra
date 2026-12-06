@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.data.repository.SettingsRepository
+import com.habittracker.bitra.core.data.repository.SignOutResult
 import com.habittracker.bitra.core.model.AppLinks
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -45,7 +46,11 @@ class SettingsViewModel @Inject constructor(
             is SettingsIntent.TurnSounds -> viewModelScope.launch { settingsRepository.setSoundsEnabled(intent.on) }
             is SettingsIntent.TurnHaptics -> viewModelScope.launch { settingsRepository.setHapticsEnabled(intent.on) }
             SettingsIntent.SignIn -> effects.trySend(SettingsSideEffect.OpenSignIn)
-            SettingsIntent.ConfirmSignOut -> viewModelScope.launch { accountRepository.signOut() }
+            SettingsIntent.ConfirmSignOut -> viewModelScope.launch {
+                if (accountRepository.signOut() == SignOutResult.NOT_BACKED_UP) {
+                    effects.send(SettingsSideEffect.SignOutBlockedNotBackedUp)
+                }
+            }
             SettingsIntent.DeleteAccount -> effects.trySend(SettingsSideEffect.OpenDeleteAccount)
             SettingsIntent.OpenPrivacyPolicy -> effects.trySend(SettingsSideEffect.OpenLink(AppLinks.PRIVACY_POLICY))
             SettingsIntent.OpenTerms -> effects.trySend(SettingsSideEffect.OpenLink(AppLinks.TERMS))
