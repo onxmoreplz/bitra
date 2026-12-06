@@ -2,6 +2,9 @@ plugins {
     alias(libs.plugins.habittracker.android.application)
     alias(libs.plugins.habittracker.android.application.compose)
     alias(libs.plugins.habittracker.hilt)
+    // app/google-services.json 을 읽어 Firebase 설정과 Google 로그인용 웹 클라이언트 ID(R.string.default_web_client_id)를 만든다.
+    // 파일은 저장소에 없다. CI 는 .github/ci/google-services.json(가짜 값)을 복사해 빌드한다 (docs/release.md)
+    alias(libs.plugins.google.services)
 }
 
 android {
