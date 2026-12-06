@@ -5,6 +5,7 @@ import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.state.updateAppWidgetState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
 internal val HabitIdParam = ActionParameters.Key<String>("habitId")
@@ -21,8 +22,20 @@ class DropBeadAction : ActionCallback {
         if (now is WidgetUiState.Jar && now.block == null) {
             val drop = entryPoint.beadRepository().drop(habitId)
             updateAppWidgetState(context, glanceId) { it[BitraWidget.LAST_DROP_ID] = drop.id }
+            BitraWidget().update(context, glanceId)
+            // "구슬을 담았어요 · 되돌리기" 는 잠깐만 보이고, 다시 몇 알 찼는지(오늘 몇 알)를 보여준다.
+            // 그 사이 또 담았으면 그 구슬의 안내가 이어지도록 같은 구슬일 때만 지운다
+            delay(ADDED_VISIBLE_MILLIS)
+            updateAppWidgetState(context, glanceId) {
+                if (it[BitraWidget.LAST_DROP_ID] == drop.id) it.remove(BitraWidget.LAST_DROP_ID)
+            }
         }
         BitraWidget().update(context, glanceId)
+    }
+
+    private companion object {
+        /** 되돌리기를 누를 여유. 그 뒤에는 앱의 상세 화면에서 되돌릴 수 있다. */
+        const val ADDED_VISIBLE_MILLIS = 4_000L
     }
 }
 
