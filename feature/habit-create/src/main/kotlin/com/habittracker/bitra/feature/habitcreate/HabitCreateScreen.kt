@@ -5,7 +5,13 @@ import com.habittracker.bitra.core.designsystem.component.BitraTextField
 import com.habittracker.bitra.core.designsystem.component.BitraNotice
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +22,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,6 +35,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.focus.onFocusEvent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -103,28 +113,35 @@ internal fun HabitCreateScreen(
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(horizontal = 24.dp),
         ) {
-            CreateHeader(onBack = onBack)
-            BeadStyleSelector(
-                selected = state.beadStyle,
-                onSelect = { onIntent(HabitCreateIntent.ChooseBeadStyle(it)) },
-            )
-            JarSizeSelector(
-                selected = state.jarSize,
-                onSelect = { onIntent(HabitCreateIntent.ChooseJarSize(it)) },
-            )
-            DailyLimitSelector(
-                selected = state.dailyLimit,
-                onSelect = { onIntent(HabitCreateIntent.ChooseDailyLimit(it)) },
-            )
-            HabitFields(state = state, onIntent = onIntent)
-            Spacer(modifier = Modifier.weight(1f))
+            // 키보드가 올라와 남은 높이가 줄면, 항목을 눌러 담지 않고 이 영역을 스크롤한다 (줄이면 칩이 찌그러졌다)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                CreateHeader(onBack = onBack)
+                BeadStyleSelector(
+                    selected = state.beadStyle,
+                    onSelect = { onIntent(HabitCreateIntent.ChooseBeadStyle(it)) },
+                )
+                JarSizeSelector(
+                    selected = state.jarSize,
+                    onSelect = { onIntent(HabitCreateIntent.ChooseJarSize(it)) },
+                )
+                DailyLimitSelector(
+                    selected = state.dailyLimit,
+                    onSelect = { onIntent(HabitCreateIntent.ChooseDailyLimit(it)) },
+                )
+                HabitFields(state = state, onIntent = onIntent)
+            }
+            // 만들기 버튼은 스크롤 밖에 두어 키보드 바로 위에 늘 보이게 한다
             BitraButton(
                 text = stringResource(R.string.habit_create_submit),
                 onClick = { onIntent(HabitCreateIntent.Submit) },
                 enabled = state.canSubmit,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 16.dp),
+                    .padding(top = 12.dp, bottom = 16.dp),
             )
         }
     }
@@ -178,19 +195,32 @@ private fun BeadStyleSelector(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HabitFields(
     state: HabitCreateState,
     onIntent: (HabitCreateIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier) {
+    // 입력 칸을 누르면 키보드가 올라오는 동안 계속 칸을 보이는 곳으로 끌어올린다.
+    // 키보드 높이는 매 프레임 바뀌므로 화면을 다시 그리지 않고 snapshotFlow 로만 읽는다
+    val requester = remember { BringIntoViewRequester() }
+    var focused by remember { mutableStateOf(false) }
+    val density = LocalDensity.current
+    val ime = WindowInsets.ime
+    LaunchedEffect(focused) {
+        if (focused) snapshotFlow { ime.getBottom(density) }.collect { requester.bringIntoView() }
+    }
+    Column(modifier = modifier.padding(bottom = 8.dp)) {
         BitraTextField(
             value = state.title,
             onValueChange = { onIntent(HabitCreateIntent.EditTitle(it)) },
             label = stringResource(R.string.habit_create_name_label),
             placeholder = stringResource(R.string.habit_create_name_placeholder),
             imeAction = ImeAction.Done,
+            modifier = Modifier
+                .bringIntoViewRequester(requester)
+                .onFocusEvent { focused = it.hasFocus },
         )
     }
 }
