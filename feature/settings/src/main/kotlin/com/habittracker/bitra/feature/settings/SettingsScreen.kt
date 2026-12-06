@@ -115,8 +115,7 @@ internal fun SettingsScreen(
             checked = state.hapticsEnabled,
             onCheckedChange = { onIntent(SettingsIntent.TurnHaptics(it)) },
         )
-        SectionLabel(R.string.settings_section_about)
-        AboutSection(version = version, onIntent = onIntent)
+        AboutFooter(version = version, onIntent = onIntent)
         if (state.confirmingSignOut) SignOutDialog(onIntent = onIntent)
     }
 }
@@ -170,13 +169,13 @@ internal fun Divider(modifier: Modifier = Modifier) {
     )
 }
 
-/** 메일 앱이 없으면 아무 일도 하지 않는다 (주소는 화면에 보이므로 직접 적을 수 있다). */
+/** 메일 앱이 없으면 주소를 알려 준다 (화면에는 주소를 적어 두지 않았다). */
 private fun Context.writeEmail(address: String) {
     val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$address"))
     try {
         startActivity(intent)
     } catch (_: ActivityNotFoundException) {
-        // 메일 앱 없음
+        Toast.makeText(this, getString(R.string.settings_contact_no_mail_app, address), Toast.LENGTH_LONG).show()
     }
 }
 
