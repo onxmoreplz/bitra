@@ -26,7 +26,7 @@ import kotlin.math.roundToInt
  */
 private const val ZOOM = 1.505f
 private const val SILL_IN_PHOTO = 0.732f // 사진 높이 중 창턱 안쪽 모서리 위치
-private const val SILL_TARGET = 0.72f // 장면 높이 중 그 모서리를 놓을 위치
+private const val SILL_TARGET = JarSceneLayout.FLOOR_FRACTION // 장면 높이 중 그 모서리를 놓을 위치
 
 /**
  * [JarScene] 뒤에 까는 창가 사진. 장면과 같은 크기로 두면 사진의 창턱이 병 바닥 높이에 맞는다.
@@ -51,4 +51,10 @@ private fun DrawScope.drawBackdrop(image: ImageBitmap) {
         dstSize = IntSize(width.roundToInt(), height.roundToInt()),
         filterQuality = FilterQuality.Medium,
     )
+}
+
+/** 장면 안 병의 자리. 장면 밖에서 병에 맞춰 무언가를 놓을 때(배경 창턱, 봉인 연출의 도착점) 쓴다. */
+object JarSceneLayout {
+    /** 병 바닥이 놓이는 높이: 장면 높이 중 위에서부터의 비율. */
+    const val FLOOR_FRACTION = 0.72f
 }

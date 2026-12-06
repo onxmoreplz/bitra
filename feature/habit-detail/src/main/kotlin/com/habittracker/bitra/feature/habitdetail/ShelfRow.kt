@@ -17,9 +17,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -27,6 +31,7 @@ import com.habittracker.bitra.core.designsystem.component.JarThumbnail
 import com.habittracker.bitra.core.model.BeadStyle
 
 private val JarWidth = 34.dp
+private val JarGap = 14.dp
 private val SlotHeight = 50.dp
 private val PlankHeight = 4.dp
 private val ShelfWood = Color(0xFFE3C6AC)
@@ -43,7 +48,9 @@ internal fun ShelfRow(
     capacity: Int,
     beadStyle: BeadStyle,
     modifier: Modifier = Modifier,
+    onNextSlotPlace: (Offset) -> Unit = {},
 ) {
+    val density = LocalDensity.current
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = if (jars == 0) {
@@ -57,7 +64,7 @@ internal fun ShelfRow(
         )
         if (jars == 0) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(JarGap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 repeat(EMPTY_SLOTS) { EmptySlot() }
@@ -68,7 +75,7 @@ internal fun ShelfRow(
                 )
             }
         } else {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(JarGap)) {
                 items(jars) {
                     JarThumbnail(
                         beadsInJar = capacity,
@@ -84,7 +91,15 @@ internal fun ShelfRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(PlankHeight)
-                .background(ShelfWood, MaterialTheme.shapes.extraSmall),
+                .background(ShelfWood, MaterialTheme.shapes.extraSmall)
+                // 다음 병이 놓일 자리(판 위, 지금 병들 바로 오른쪽)를 화면 좌표로 알린다. 봉인 연출의 도착점이다
+                .onGloballyPositioned { plank ->
+                    with(density) {
+                        val step = (JarWidth + JarGap).toPx()
+                        val left = (jars * step).coerceAtMost(plank.size.width - JarWidth.toPx())
+                        onNextSlotPlace(plank.positionInRoot() + Offset(left + JarWidth.toPx() / 2, 0f))
+                    }
+                },
         ) {}
     }
 }
