@@ -5,6 +5,8 @@ import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import androidx.compose.ui.semantics.contentDescription
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
+import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
+import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -29,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
@@ -68,7 +71,24 @@ internal fun HabitDetailRoute(
         }
     }
 
-    HabitDetailScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack, modifier = modifier)
+    // 알림을 켤 때 권한이 없으면 안내 → 권한 창을 거친 뒤에만 켠다
+    val context = LocalContext.current
+    var askingNotifications by remember { mutableStateOf(false) }
+    val onIntent: (HabitDetailIntent) -> Unit = { intent ->
+        val needsPermission = intent is HabitDetailIntent.TurnEditReminder && intent.on &&
+            context.needsNotificationPermission()
+        if (needsPermission) askingNotifications = true else viewModel.onIntent(intent)
+    }
+    Box(modifier = modifier) {
+        HabitDetailScreen(state = state, onIntent = onIntent, onBack = onBack)
+        NotificationPermissionGate(
+            asking = askingNotifications,
+            onResult = { granted ->
+                askingNotifications = false
+                if (granted) viewModel.onIntent(HabitDetailIntent.TurnEditReminder(true))
+            },
+        )
+    }
 }
 
 @Composable

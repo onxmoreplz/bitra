@@ -8,8 +8,11 @@ import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.FeedbackSettings
 import com.habittracker.bitra.core.model.JarProgress
 import com.habittracker.bitra.core.model.JarSize
+import com.habittracker.bitra.core.model.ReminderSettings
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
@@ -46,6 +49,8 @@ data class HabitDetailState(
     val confirmingDelete: Boolean = false,
     /** 수정 창이 열려 있으면 편집 중인 값. null이면 닫혀 있다. */
     val edit: HabitEditForm? = null,
+    /** 이 습관의 알림 설정 (이 기기). 수정 창을 열 때 쓴다. */
+    val reminder: ReminderSettings = ReminderSettings(),
 ) {
     val progress: JarProgress get() = JarProgress(totalBeads, jarSize.beads)
 
@@ -141,6 +146,7 @@ data class HabitEditForm(
     val jarSize: JarSize,
     val dailyLimit: Int?,
     val originalJarSize: JarSize,
+    val reminder: ReminderSettings = ReminderSettings(),
 ) {
     val canSave: Boolean get() = title.isNotBlank()
 
@@ -186,6 +192,13 @@ sealed interface HabitDetailIntent {
     data class ChooseEditJarSize(val size: JarSize) : HabitDetailDialogIntent
 
     data class ChooseEditDailyLimit(val limit: Int?) : HabitDetailDialogIntent
+
+    /** 수정 창의 알림 켜기·끄기. 켤 때 필요한 알림 권한은 화면(Route)이 먼저 받는다. */
+    data class TurnEditReminder(val on: Boolean) : HabitDetailDialogIntent
+
+    data class ChooseEditReminderTime(val time: LocalTime) : HabitDetailDialogIntent
+
+    data class ToggleEditReminderDay(val day: DayOfWeek) : HabitDetailDialogIntent
 
     data object SaveEditHabit : HabitDetailDialogIntent
 

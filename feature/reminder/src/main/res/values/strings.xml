@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_channel_name">Habit reminders</string>
+    <string name="reminder_channel_description">The reminders you set for each jar</string>
+    <string name="reminder_notification_text">Time for today’s bead. %1$d of %2$d in the jar.</string>
+</resources>

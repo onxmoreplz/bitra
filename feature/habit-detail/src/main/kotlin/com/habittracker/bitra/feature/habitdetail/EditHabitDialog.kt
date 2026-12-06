@@ -19,6 +19,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.ReminderEditor
 import com.habittracker.bitra.core.designsystem.component.BitraChip
 import com.habittracker.bitra.core.designsystem.component.BitraRadioRow
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
@@ -26,7 +27,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraTextField
 import com.habittracker.bitra.core.model.DailyLimits
 import com.habittracker.bitra.core.model.JarSize
 
-/** 습관 수정: 이름, 병 크기(키우기만 가능), 하루 한도. */
+/** 습관 수정: 이름, 병 크기(키우기만 가능), 하루 한도, 알림. */
 @Composable
 internal fun EditHabitDialog(
     form: HabitEditForm,
@@ -56,6 +57,13 @@ internal fun EditHabitDialog(
                     JarSizeChoice(form = form, onIntent = onIntent)
                 }
                 DailyLimitChoice(selected = form.dailyLimit, onIntent = onIntent)
+                ReminderEditor(
+                    settings = form.reminder,
+                    onEnabledChange = { onIntent(HabitDetailIntent.TurnEditReminder(it)) },
+                    onTimeChange = { onIntent(HabitDetailIntent.ChooseEditReminderTime(it)) },
+                    onDayToggle = { onIntent(HabitDetailIntent.ToggleEditReminderDay(it)) },
+                    modifier = Modifier.padding(top = 20.dp),
+                )
                 BitraButton(
                     text = stringResource(R.string.habit_detail_edit_save),
                     onClick = { onIntent(HabitDetailIntent.SaveEditHabit) },

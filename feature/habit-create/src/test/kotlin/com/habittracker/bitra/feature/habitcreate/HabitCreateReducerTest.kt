@@ -6,7 +6,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 
 class HabitCreateReducerTest {
 
@@ -51,5 +53,17 @@ class HabitCreateReducerTest {
         org.junit.Assert.assertEquals(3, state.dailyLimit)
         val cleared = HabitCreateReducer.reduce(state, HabitCreateIntent.ChooseDailyLimit(null))
         org.junit.Assert.assertNull(cleared.dailyLimit)
+    }
+
+    @Test
+    fun reminderIntentsEditTheReminder() {
+        val on = HabitCreateReducer.reduce(HabitCreateState(), HabitCreateIntent.TurnReminder(true))
+        assertTrue(on.reminder.enabled)
+        val timed = HabitCreateReducer.reduce(on, HabitCreateIntent.ChooseReminderTime(LocalTime.of(6, 45)))
+        assertEquals(LocalTime.of(6, 45), timed.reminder.time)
+        val noSunday = HabitCreateReducer.reduce(timed, HabitCreateIntent.ToggleReminderDay(DayOfWeek.SUNDAY))
+        assertFalse(DayOfWeek.SUNDAY in noSunday.reminder.days)
+        val back = HabitCreateReducer.reduce(noSunday, HabitCreateIntent.ToggleReminderDay(DayOfWeek.SUNDAY))
+        assertTrue(DayOfWeek.SUNDAY in back.reminder.days)
     }
 }

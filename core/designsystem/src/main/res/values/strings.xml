@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">Remind me</string>
+    <string name="reminder_detail">A gentle nudge if you haven’t added a bead yet</string>
+    <string name="reminder_time">Time</string>
+    <string name="reminder_days">Days</string>
+    <string name="reminder_note">May arrive a few minutes late — Android saves battery this way. Skipped on days you’ve already added a bead.</string>
+    <string name="reminder_pick_time">Reminder time</string>
+    <string name="reminder_ok">OK</string>
+    <string name="reminder_cancel">Cancel</string>
+    <string name="reminder_permission_title">Turn on reminders?</string>
+    <string name="reminder_permission_body">bitra needs permission to send notifications. We only send the reminders you set — no ads.</string>
+    <string name="reminder_permission_continue">Continue</string>
+    <string name="reminder_permission_not_now">Not now</string>
+    <string name="reminder_permission_denied">Notifications are off for bitra. You can turn them on in your phone’s settings.</string>
+</resources>

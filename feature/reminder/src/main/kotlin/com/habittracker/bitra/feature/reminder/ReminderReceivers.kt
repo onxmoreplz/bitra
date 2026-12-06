@@ -1,0 +1,57 @@
+package com.habittracker.bitra.feature.reminder
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+/** 리시버는 Hilt 가 만드는 객체가 아니라서 진입점으로 꺼낸다. */
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+internal interface ReminderEntryPoint {
+    fun coordinator(): ReminderCoordinator
+
+    fun notifier(): ReminderNotifier
+}
+
+private fun Context.reminders(): ReminderEntryPoint =
+    EntryPointAccessors.fromApplication(applicationContext, ReminderEntryPoint::class.java)
+
+/** 리시버의 일은 DB 를 잠깐 읽는 정도라 goAsync 로 끝날 때까지 프로세스를 붙잡아 둔다 (최대 약 10초). */
+private val receiverScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+private fun BroadcastReceiver.runAsync(work: suspend () -> Unit) {
+    val pending = goAsync()
+    receiverScope.launch {
+        runCatching { work() }.onFailure { Log.w("Reminder", "reminder work failed", it) }
+        pending.finish()
+    }
+}
+
+/** 예약한 시각: 보낼지 판단해 보내고, 다음 알림을 예약한다. */
+class ReminderReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val habitId = intent.getStringExtra(ReminderScheduler.EXTRA_HABIT_ID) ?: return
+        val entryPoint = context.reminders()
+        runAsync {
+            entryPoint.notifier().remindIfDue(habitId)
+            entryPoint.coordinator().rescheduleAll()
+        }
+    }
+}
+
+/** 재부팅·시각 변경·앱 업데이트: 예약이 사라지거나 어긋나므로 다시 예약한다. */
+class RescheduleReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val entryPoint = context.reminders()
+        runAsync { entryPoint.coordinator().rescheduleAll() }
+    }
+}
