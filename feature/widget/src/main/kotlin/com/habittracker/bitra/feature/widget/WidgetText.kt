@@ -53,4 +53,3 @@ internal fun title() = TextStyle(color = ColorProvider(Ink), fontSize = 14.sp, f
 internal fun body(color: Color) = TextStyle(color = ColorProvider(color), fontSize = 14.sp)
 
 internal fun small(color: Color) = TextStyle(color = ColorProvider(color), fontSize = 12.sp)
-
