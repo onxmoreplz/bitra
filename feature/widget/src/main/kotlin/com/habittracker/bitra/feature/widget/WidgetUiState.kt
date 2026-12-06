@@ -1,0 +1,63 @@
+package com.habittracker.bitra.feature.widget
+
+import com.habittracker.bitra.core.domain.BeadDropRule
+import com.habittracker.bitra.core.domain.DropBlock
+import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.Habit
+import com.habittracker.bitra.core.model.JarProgress
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** 위젯 하나가 그리는 내용. 저장소 값에서 [of] 로 만든다 (순수 함수라 JVM 테스트로 확인한다). */
+internal sealed interface WidgetUiState {
+
+    /** 고른 습관이 없거나 지워졌다. 누르면 앱을 연다. */
+    data object NoHabit : WidgetUiState
+
+    data class Jar(
+        val habitId: String,
+        val title: String,
+        val beadStyle: BeadStyle,
+        val beadsInJar: Int,
+        val capacity: Int,
+        val todayBeads: Int,
+        val dailyLimit: Int?,
+        /** 지금 담을 수 없는 이유. null이면 담을 수 있다. */
+        val block: DropBlock?,
+        /** 이 위젯에서 방금 담은 구슬이 아직 마지막 구슬이다: "구슬을 담았어요 · 되돌리기" 를 보여준다. */
+        val justAdded: Boolean,
+    ) : WidgetUiState
+
+    companion object {
+        /**
+         * [drops] 는 그 습관의 활성 구슬. [lastDropId] 는 이 위젯이 마지막으로 담은 구슬 id.
+         * 위젯은 병을 봉인할 수 없으므로, 꽉 찬 병은 앱에서 봉인할 때까지 담기를 막는다.
+         */
+        fun of(
+            habit: Habit?,
+            drops: List<BeadDrop>,
+            today: LocalDate,
+            zone: ZoneId,
+            lastDropId: String?,
+        ): WidgetUiState {
+            if (habit == null || !habit.isActive) return NoHabit
+            val active = drops.filter { it.isActive && it.habitId == habit.id }
+            val capacity = habit.jarSize.beads
+            val todayBeads = BeadDropRule.countOn(active, today, zone)
+            val latest = active.maxWithOrNull(compareBy<BeadDrop> { it.droppedAt }.thenBy { it.id })
+            return Jar(
+                habitId = habit.id,
+                title = habit.title,
+                beadStyle = habit.beadStyle,
+                beadsInJar = JarProgress(active.size, capacity).beadsInCurrentJar,
+                capacity = capacity,
+                todayBeads = todayBeads,
+                dailyLimit = habit.dailyLimit,
+                block = BeadDropRule.blockReason(active.size, todayBeads, capacity, habit.dailyLimit),
+                justAdded = lastDropId != null && latest?.id == lastDropId &&
+                    latest.droppedAt.atZone(zone).toLocalDate() == today,
+            )
+        }
+    }
+}

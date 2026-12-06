@@ -66,7 +66,7 @@ internal class OpenSourceComponent(val name: String, val license: License)
 
 internal val OpenSourceComponents = listOf(
     OpenSourceComponent(
-        "AndroidX (Compose, Lifecycle, Navigation, Room, Activity, Core, Credentials)",
+        "AndroidX (Compose, Glance, Lifecycle, Navigation, Room, Activity, Core, Credentials)",
         License.Apache2,
     ),
     OpenSourceComponent("Dagger Hilt", License.Apache2),

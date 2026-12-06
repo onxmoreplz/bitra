@@ -103,7 +103,7 @@ private fun jarOutline() = Path().apply {
     close()
 }
 
-private fun DrawScope.drawJar(fraction: Float, beadStyle: BeadStyle) = drawJarGlass(
+internal fun DrawScope.drawJar(fraction: Float, beadStyle: BeadStyle) = drawJarGlass(
     inside = { drawBeads(fraction, beadStyle) },
 )
 

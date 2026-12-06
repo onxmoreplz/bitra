@@ -56,6 +56,7 @@ dependencies {
     implementation(projects.feature.habitList)
     implementation(projects.feature.habitCreate)
     implementation(projects.feature.habitDetail)
+    implementation(projects.feature.widget)
     implementation(libs.androidx.navigation.compose)
 
     implementation(libs.androidx.core.ktx)
