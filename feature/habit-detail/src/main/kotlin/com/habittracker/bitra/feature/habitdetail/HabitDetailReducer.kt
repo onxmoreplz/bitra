@@ -1,5 +1,6 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import com.habittracker.bitra.core.domain.BeadDropRule
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.FeedbackSettings
@@ -107,7 +108,7 @@ internal object HabitDetailReducer {
             zone = zone,
             drops = active,
             totalBeads = active.size,
-            todayBeads = active.count { it.droppedAt.atZone(zone).toLocalDate() == today },
+            todayBeads = BeadDropRule.countOn(active, today, zone),
             beadsByDay = beadCountsByDay(active, zone),
         )
     }
