@@ -50,6 +50,15 @@ class WidgetUiStateTest {
     }
 
     @Test
+    fun aJarSealedInTheAppContinuesAsANewEmptyJar() {
+        val sealed = habit().copy(jarSize = JarSize.SMALL, sealedAtBeads = 30)
+        val full = (1..30).map { drop("b$it", day = 1) }
+        val state = WidgetUiState.of(sealed, full, today, zone, null) as WidgetUiState.Jar
+        assertEquals(null, state.block)
+        assertEquals(0, state.beadsInJar)
+    }
+
+    @Test
     fun undoIsOfferedOnlyWhileTheWidgetsBeadIsStillTheLastOne() {
         val mine = drop("mine", day = 6, hour = 9)
         val later = drop("later", day = 6, hour = 10)

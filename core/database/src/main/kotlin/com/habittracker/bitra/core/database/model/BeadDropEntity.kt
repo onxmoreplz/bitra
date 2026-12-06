@@ -24,4 +24,5 @@ data class BeadDropEntity(
     @ColumnInfo(name = "rest_z") val restZ: Float?,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
     @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+    val note: String? = null,
 )

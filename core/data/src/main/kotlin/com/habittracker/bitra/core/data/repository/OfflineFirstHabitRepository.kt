@@ -76,6 +76,12 @@ internal class OfflineFirstHabitRepository @Inject constructor(
         )
     }
 
+    override suspend fun sealJar(id: String, totalBeads: Int) {
+        val habit = habitDao.observe(id).first()?.takeIf { it.deletedAt == null } ?: return
+        if (habit.sealedAtBeads == totalBeads) return
+        save(habit.copy(sealedAtBeads = totalBeads, updatedAt = timeSource.now().toEpochMilli()))
+    }
+
     override suspend fun deleteHabit(id: String) {
         val habit = habitDao.observe(id).first() ?: return
         if (habit.deletedAt != null) return

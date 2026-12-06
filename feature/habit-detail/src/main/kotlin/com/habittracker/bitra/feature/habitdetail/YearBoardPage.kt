@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -99,7 +100,11 @@ internal fun YearBoardPage(
                 onSelectDay = { onIntent(HabitDetailIntent.SelectBoardDay(it)) },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
-            DayCard(state = state, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+            DayCard(
+                state = state,
+                onIntent = onIntent,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+            )
         }
     }
 }
@@ -178,11 +183,18 @@ private fun StatCell(value: Int, label: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** 고른 날의 카드: 날짜, 담은 수, 담은 시각들. 고른 날이 없으면 판을 눌러보라는 안내만 둔다. */
+/**
+ * 고른 날의 카드: 날짜, 담은 수, 담은 구슬마다 시각과 메모. 구슬 줄을 누르면 메모를 쓰거나 고친다.
+ * 고른 날이 없으면 판을 눌러보라는 안내만 둔다.
+ */
 @Composable
-private fun DayCard(state: HabitDetailState, modifier: Modifier = Modifier) {
+private fun DayCard(
+    state: HabitDetailState,
+    onIntent: (HabitDetailIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val day = state.selectedBoardDay
-    val times = state.selectedDayBeads
+    val beads = state.selectedDayBeads
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -190,21 +202,29 @@ private fun DayCard(state: HabitDetailState, modifier: Modifier = Modifier) {
             .padding(16.dp),
     ) {
         if (day != null) {
-            DayCardHeader(day = day, isToday = day == state.today, beads = times.size)
-            if (times.isNotEmpty()) {
+            DayCardHeader(day = day, isToday = day == state.today, beads = beads.size)
+            if (beads.isNotEmpty()) {
                 val timeFormat = remember(state.zone) {
                     DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withZone(state.zone)
                 }
                 // 담은 순서대로 한 줄씩. 페이지 전체가 스크롤되므로 줄이 많아도 그대로 이어진다
                 Column(modifier = Modifier.padding(top = 8.dp)) {
-                    times.forEachIndexed { index, time ->
-                        TimeRow(number = index + 1, time = timeFormat.format(time), showDivider = index > 0)
+                    beads.forEachIndexed { index, bead ->
+                        BeadRow(
+                            number = index + 1,
+                            time = timeFormat.format(bead.droppedAt),
+                            note = bead.note,
+                            showDivider = index > 0,
+                            onClick = { onIntent(HabitDetailNoteIntent.EditBeadNote(bead.id)) },
+                        )
                     }
                 }
             }
         }
         Text(
-            text = stringResource(R.string.habit_detail_board_hint),
+            text = stringResource(
+                if (beads.isEmpty()) R.string.habit_detail_board_hint else R.string.habit_detail_note_row_hint,
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = if (day != null) 10.dp else 0.dp),
@@ -238,8 +258,16 @@ private fun DayCardHeader(day: LocalDate, isToday: Boolean, beads: Int, modifier
     }
 }
 
+/** 구슬 한 알: 담은 시각, 몇 번째 구슬인지, 메모가 있으면 그 아래 회색 한 줄. */
 @Composable
-private fun TimeRow(number: Int, time: String, showDivider: Boolean, modifier: Modifier = Modifier) {
+private fun BeadRow(
+    number: Int,
+    time: String,
+    note: String?,
+    showDivider: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(modifier = modifier.fillMaxWidth()) {
         if (showDivider) {
             Box(
@@ -249,19 +277,37 @@ private fun TimeRow(number: Int, time: String, showDivider: Boolean, modifier: M
                     .background(RowLine),
             )
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            verticalArrangement = Arrangement.Center,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
+                .clickable(
+                    onClickLabel = stringResource(
+                        if (note == null) R.string.habit_detail_note_title else R.string.habit_detail_note_edit_title,
+                    ),
+                    role = Role.Button,
+                    onClick = onClick,
+                )
+                .padding(vertical = 8.dp)
                 .semantics(mergeDescendants = true) {},
         ) {
-            Text(text = time, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Text(
-                text = stringResource(R.string.habit_detail_day_bead_number, number),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = time, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text(
+                    text = stringResource(R.string.habit_detail_day_bead_number, number),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            note?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
         }
     }
 }
@@ -284,7 +330,9 @@ internal fun YearBoardPagePreview() {
         boardYear = 2026,
         selectedBoardDay = today,
         beadsByDay = days.associateWith { 1 },
-        drops = drops.mapIndexed { i, at -> BeadDrop("b$i", "h", at) },
+        drops = drops.mapIndexed { i, at ->
+            BeadDrop("b$i", "h", at, note = if (i == drops.lastIndex) "Read on the subway, 20 pages" else null)
+        },
     )
     HabitTrackerTheme {
         YearBoardPage(state = state, beadDays = BeadDays(state.beadsByDay.keys), onIntent = {})

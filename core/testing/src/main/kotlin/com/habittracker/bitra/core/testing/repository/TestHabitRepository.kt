@@ -39,6 +39,10 @@ class TestHabitRepository(
         }
     }
 
+    override suspend fun sealJar(id: String, totalBeads: Int) {
+        habits.value = habits.value.map { if (it.id == id) it.copy(sealedAtBeads = totalBeads) else it }
+    }
+
     override suspend fun deleteHabit(id: String) {
         deletedIds += id
         habits.value = habits.value.filterNot { it.id == id }

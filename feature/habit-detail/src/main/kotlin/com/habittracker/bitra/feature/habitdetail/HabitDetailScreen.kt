@@ -137,6 +137,7 @@ internal fun HabitDetailScreen(
             }
         }
         state.edit?.let { form -> EditHabitDialog(form = form, onIntent = onIntent) }
+        state.noteEditor?.let { form -> BeadNoteSheet(form = form, onIntent = onIntent) }
         if (state.confirmingDelete) {
             DeleteHabitDialog(title = state.title, onIntent = onIntent)
         }
@@ -244,6 +245,7 @@ private fun SceneTopBar(
         BackButton(onBack = onBack)
         BeadAddedToast(
             visible = state.showUndo,
+            onAddNote = { onIntent(HabitDetailNoteIntent.AddNoteToLastBead) },
             onUndo = { onIntent(HabitDetailIntent.UndoLastBead) },
             modifier = Modifier
                 .align(Alignment.TopCenter)

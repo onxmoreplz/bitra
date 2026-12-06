@@ -21,6 +21,11 @@ data class Habit(
     val jarSize: JarSize = JarSize.LARGE,
     /** 하루에 담을 수 있는 최대 구슬 수. null이면 제한 없음. */
     val dailyLimit: Int? = null,
+    /**
+     * 마지막으로 병을 봉인했을 때 담겨 있던 구슬 수. null이면 봉인한 적이 없다.
+     * 총 구슬 수가 이 값과 같으면 꽉 찬 병은 이미 선반에 있고 새 빈 병이 보인다 (2026-12-07, 전에는 화면에서만 기억했다).
+     */
+    val sealedAtBeads: Int? = null,
 ) : Syncable {
     override val syncId: String get() = id
     override val syncUpdatedAt: Instant get() = updatedAt

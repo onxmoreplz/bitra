@@ -20,4 +20,5 @@ data class HabitEntity(
     @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
     @ColumnInfo(name = "jar_capacity", defaultValue = "100") val jarCapacity: Int = 100,
     @ColumnInfo(name = "daily_limit") val dailyLimit: Int? = null,
+    @ColumnInfo(name = "sealed_at_beads") val sealedAtBeads: Int? = null,
 )

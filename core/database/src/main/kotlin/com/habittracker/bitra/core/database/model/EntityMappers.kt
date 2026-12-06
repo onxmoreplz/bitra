@@ -19,6 +19,7 @@ fun HabitEntity.asModel(): Habit = Habit(
     deletedAt = deletedAt?.let(Instant::ofEpochMilli),
     jarSize = JarSize.fromBeads(jarCapacity),
     dailyLimit = dailyLimit,
+    sealedAtBeads = sealedAtBeads,
 )
 
 fun Habit.asEntity(): HabitEntity = HabitEntity(
@@ -32,6 +33,7 @@ fun Habit.asEntity(): HabitEntity = HabitEntity(
     deletedAt = deletedAt?.toEpochMilli(),
     jarCapacity = jarSize.beads,
     dailyLimit = dailyLimit,
+    sealedAtBeads = sealedAtBeads,
 )
 
 fun BeadDropEntity.asModel(): BeadDrop = BeadDrop(
@@ -41,6 +43,7 @@ fun BeadDropEntity.asModel(): BeadDrop = BeadDrop(
     restingPosition = restingPositionOrNull(),
     updatedAt = Instant.ofEpochMilli(updatedAt),
     deletedAt = deletedAt?.let(Instant::ofEpochMilli),
+    note = note,
 )
 
 fun BeadDrop.asEntity(): BeadDropEntity = BeadDropEntity(
@@ -52,6 +55,7 @@ fun BeadDrop.asEntity(): BeadDropEntity = BeadDropEntity(
     restZ = restingPosition?.z,
     updatedAt = updatedAt.toEpochMilli(),
     deletedAt = deletedAt?.toEpochMilli(),
+    note = note,
 )
 
 /** 세 좌표가 모두 있어야 위치로 본다. 일부만 있는 행은 정지 전 기록으로 취급한다. */

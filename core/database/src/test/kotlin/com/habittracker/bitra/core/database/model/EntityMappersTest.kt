@@ -25,6 +25,7 @@ class EntityMappersTest {
             createdAt = t0,
             updatedAt = t0.plusSeconds(5),
             deletedAt = null,
+            sealedAtBeads = 100,
         )
         assertEquals(habit, habit.asEntity().asModel())
     }
@@ -38,6 +39,7 @@ class EntityMappersTest {
             restingPosition = BeadPosition(0.01f, 0.05f, -0.02f),
             updatedAt = t0.plusSeconds(2),
             deletedAt = t0.plusSeconds(3),
+            note = "비 오는 날 5km",
         )
         assertEquals(drop, drop.asEntity().asModel())
     }

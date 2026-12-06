@@ -65,4 +65,11 @@
     <string name="habit_detail_count_total" translatable="false">/%1$d</string>
     <string name="habit_detail_since_today">today</string>
     <string name="habit_detail_day_bead_number">Bead %1$d</string>
+    <string name="habit_detail_add_note">Add a note</string>
+    <string name="habit_detail_note_title">Add a note</string>
+    <string name="habit_detail_note_edit_title">Edit note</string>
+    <string name="habit_detail_note_placeholder">What happened today?</string>
+    <string name="habit_detail_note_hint">Leave it empty to remove the note.</string>
+    <string name="habit_detail_note_save">Save</string>
+    <string name="habit_detail_note_row_hint">Tap a bead to add or edit its note.</string>
 </resources>

@@ -58,4 +58,11 @@
     <string name="habit_detail_loading">불러오는 중</string>
     <string name="habit_detail_since_today">오늘</string>
     <string name="habit_detail_day_bead_number">%1$d번째 구슬</string>
+    <string name="habit_detail_add_note">메모 남기기</string>
+    <string name="habit_detail_note_title">메모 남기기</string>
+    <string name="habit_detail_note_edit_title">메모 고치기</string>
+    <string name="habit_detail_note_placeholder">오늘은 어땠나요?</string>
+    <string name="habit_detail_note_hint">비워 두고 저장하면 메모가 지워져요.</string>
+    <string name="habit_detail_note_save">저장</string>
+    <string name="habit_detail_note_row_hint">구슬을 누르면 메모를 남기거나 고칠 수 있어요.</string>
 </resources>

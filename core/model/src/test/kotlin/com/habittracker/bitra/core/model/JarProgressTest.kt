@@ -63,4 +63,15 @@ class JarProgressTest {
         assertEquals(JarSize.LARGE, JarSize.fromBeads(100))
         assertEquals(JarSize.LARGE, JarSize.fromBeads(7))
     }
+
+    @Test
+    fun aSealedFullJarShowsANewEmptyJar() {
+        val progress = JarProgress(100)
+        assertTrue(progress.isSealed(sealedAtBeads = 100))
+        assertEquals(0, progress.beadsInJar(sealedAtBeads = 100))
+        // 봉인하지 않았거나 예전에 봉인한 병이면 꽉 찬 병을 그대로 보여준다
+        assertEquals(100, progress.beadsInJar(sealedAtBeads = null))
+        assertEquals(100, progress.beadsInJar(sealedAtBeads = 50))
+        assertEquals(1, JarProgress(101).beadsInJar(sealedAtBeads = 100))
+    }
 }

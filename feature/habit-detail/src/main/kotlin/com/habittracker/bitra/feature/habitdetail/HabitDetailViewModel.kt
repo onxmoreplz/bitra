@@ -79,9 +79,19 @@ class HabitDetailViewModel @Inject constructor(
                 habitRepository.deleteHabit(habitId)
                 sideEffects.send(HabitDetailSideEffect.HabitDeleted)
             }
+            // 봉인을 저장해야 다시 열어도, 위젯·다른 기기에서도 새 병이 이어진다
+            HabitDetailIntent.SealingFinished -> if (before.isSealing) {
+                viewModelScope.launch { habitRepository.sealJar(habitId, before.totalBeads) }
+            }
+            HabitDetailNoteIntent.SaveBeadNote -> before.noteEditor?.let { form ->
+                viewModelScope.launch { beadRepository.saveNote(form.beadId, form.text) }
+            }
             HabitDetailIntent.SealJar,
-            HabitDetailIntent.SealingFinished,
             HabitDetailIntent.DismissUndo,
+            HabitDetailNoteIntent.AddNoteToLastBead,
+            is HabitDetailNoteIntent.EditBeadNote,
+            is HabitDetailNoteIntent.TypeBeadNote,
+            HabitDetailNoteIntent.CancelBeadNote,
             HabitDetailIntent.OpenYearBoard,
             HabitDetailIntent.CloseYearBoard,
             HabitDetailIntent.ShowPreviousYear,

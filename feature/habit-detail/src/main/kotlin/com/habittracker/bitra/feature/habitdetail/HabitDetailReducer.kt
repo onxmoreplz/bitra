@@ -22,6 +22,7 @@ internal object HabitDetailReducer {
         HabitDetailIntent.DismissUndo -> state.copy(showUndo = false)
         is HabitDetailIntent.PileSettled -> state
         is HabitDetailBoardIntent -> reduceBoard(state, intent)
+        is HabitDetailNoteIntent -> BeadNoteReducer.reduce(state, intent)
         is HabitDetailDialogIntent -> reduceDialog(state, intent)
     }
 
@@ -119,6 +120,8 @@ internal object HabitDetailReducer {
             today = today,
             zone = zone,
             drops = active,
+            // 저장된 봉인과 이 화면에서 방금 한 봉인(저장이 아직 안 돌아왔을 수 있음) 중 늦은 쪽
+            acknowledgedFullAt = listOfNotNull(habit.sealedAtBeads, state.acknowledgedFullAt).maxOrNull(),
             totalBeads = active.size,
             todayBeads = BeadDropRule.countOn(active, today, zone),
             beadsByDay = beadCountsByDay(active, zone),

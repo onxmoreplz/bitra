@@ -40,6 +40,8 @@ internal object FirestoreDocuments {
     private const val REST_X = "restX"
     private const val REST_Y = "restY"
     private const val REST_Z = "restZ"
+    private const val SEALED_AT_BEADS = "sealedAtBeads"
+    private const val NOTE = "note"
 
     fun Habit.toDocument(): Map<String, Any?> = mapOf(
         ID to id,
@@ -52,6 +54,7 @@ internal object FirestoreDocuments {
         DELETED_AT to deletedAt?.toEpochMilli(),
         JAR_CAPACITY to jarSize.beads,
         DAILY_LIMIT to dailyLimit,
+        SEALED_AT_BEADS to sealedAtBeads,
         SYNCED_AT to FieldValue.serverTimestamp(),
     )
 
@@ -64,6 +67,7 @@ internal object FirestoreDocuments {
         REST_Z to restingPosition?.z?.toDouble(),
         UPDATED_AT to updatedAt.toEpochMilli(),
         DELETED_AT to deletedAt?.toEpochMilli(),
+        NOTE to note,
         SYNCED_AT to FieldValue.serverTimestamp(),
     )
 
@@ -80,6 +84,8 @@ internal object FirestoreDocuments {
             deletedAt = getLong(DELETED_AT)?.let(Instant::ofEpochMilli),
             jarSize = JarSize.fromBeads(requireNotNull(getLong(JAR_CAPACITY)).toInt()),
             dailyLimit = getLong(DAILY_LIMIT)?.toInt(),
+            // 2026-12-07 이전에 올라간 문서에는 없다: 봉인한 적 없음으로 읽는다
+            sealedAtBeads = getLong(SEALED_AT_BEADS)?.toInt(),
         )
     }.getOrNull()
 
@@ -91,6 +97,7 @@ internal object FirestoreDocuments {
             restingPosition = position(),
             updatedAt = instant(UPDATED_AT),
             deletedAt = getLong(DELETED_AT)?.let(Instant::ofEpochMilli),
+            note = BeadDrop.normalizeNote(getString(NOTE)),
         )
     }.getOrNull()
 
