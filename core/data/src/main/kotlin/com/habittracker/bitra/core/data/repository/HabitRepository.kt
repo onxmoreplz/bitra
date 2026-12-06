@@ -23,6 +23,12 @@ interface HabitRepository {
      */
     suspend fun updateHabit(id: String, edit: HabitEdit)
 
+    /**
+     * 꽉 찬 병을 봉인했다고 저장한다. [totalBeads] 는 봉인할 때 담겨 있던 구슬 수다.
+     * 저장해 두어야 화면을 다시 열거나 다른 기기·위젯에서도 새 병이 이어진다.
+     */
+    suspend fun sealJar(id: String, totalBeads: Int)
+
     /** 습관을 지운다. 기록은 `deletedAt` 만 찍는 소프트 삭제라 다른 기기와 병합해도 되살아나지 않는다 (ARCH-05). */
     suspend fun deleteHabit(id: String)
 }

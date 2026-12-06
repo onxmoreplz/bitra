@@ -102,4 +102,11 @@ class OfflineFirstHabitRepositoryTest {
         assertEquals(created.title, updated.title)
         assertEquals(JarSize.LARGE, updated.jarSize)
     }
+
+    @Test
+    fun sealingIsSavedSoTheNewJarSurvivesReopening() = runBlocking {
+        val created = (repository.createHabit(draft) as CreateHabitResult.Created).habit
+        repository.sealJar(created.id, totalBeads = 100)
+        assertEquals(100, repository.observeHabit(created.id).first()!!.sealedAtBeads)
+    }
 }

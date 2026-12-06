@@ -80,4 +80,22 @@ class OfflineFirstBeadRepositoryTest {
         assertEquals("bead0", repository.undoLast("a")?.id)
         assertEquals(1, repository.observeDrops("b").first().size)
     }
+
+    @Test
+    fun noteIsSavedAndLeftForTheServer() = runBlocking {
+        val drop = repository.drop("h")
+        repository.saveNote(drop.id, "  ran 5k ")
+        assertEquals("ran 5k", repository.observeDrops("h").first().single().note)
+        assertEquals(setOf(drop.id), outbox.pending(SyncKind.BEAD).keys)
+        repository.saveNote(drop.id, "")
+        assertNull(repository.observeDrops("h").first().single().note)
+    }
+
+    @Test
+    fun undoneBeadKeepsItsNoteUntouched() = runBlocking {
+        val drop = repository.drop("h")
+        repository.undoLast("h")
+        repository.saveNote(drop.id, "too late")
+        assertNull(dao.getByIds(listOf(drop.id)).single().note)
+    }
 }

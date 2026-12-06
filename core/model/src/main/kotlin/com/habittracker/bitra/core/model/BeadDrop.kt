@@ -10,6 +10,8 @@ import java.time.Instant
  *
  * [restingPosition]은 물리 시뮬레이션이 멈춘 뒤에야 알 수 있어서, 담는 순간에는 null이고
  * 정지 후 위치를 채우면서 [updatedAt]을 갱신한다.
+ *
+ * [note]는 담은 뒤 남기는 한 줄 메모다 (2026-12-07). 쓰거나 고치면 [updatedAt]이 바뀌어 다른 기기로 간다.
  */
 data class BeadDrop(
     val id: String,
@@ -18,6 +20,7 @@ data class BeadDrop(
     val restingPosition: BeadPosition? = null,
     val updatedAt: Instant = droppedAt,
     val deletedAt: Instant? = null,
+    val note: String? = null,
 ) : Syncable {
     override val syncId: String get() = id
     override val syncUpdatedAt: Instant get() = updatedAt
@@ -25,6 +28,24 @@ data class BeadDrop(
 
     fun settledAt(position: BeadPosition, now: Instant): BeadDrop =
         copy(restingPosition = position, updatedAt = now)
+
+    /** 메모를 바꾼 사본. 앞뒤 공백을 지우고 [NOTE_MAX_LENGTH]자로 자른다. 비우면 메모가 없어진다. */
+    fun withNote(text: String?, now: Instant): BeadDrop = copy(note = normalizeNote(text), updatedAt = now)
+
+    companion object {
+        const val NOTE_MAX_LENGTH = 60
+
+        /** 저장할 메모: 한 줄로 펴고, 앞뒤 공백을 지우고, 길이를 자른다. 남는 글자가 없으면 null. */
+        fun normalizeNote(text: String?): String? =
+            text?.let { clipNote(it.replace('\n', ' ').trim()).trim().ifEmpty { null } }
+
+        /** 입력 중인 메모를 [NOTE_MAX_LENGTH]자로 자른다. 이모지처럼 두 칸을 쓰는 글자를 반만 남기지 않는다. */
+        fun clipNote(text: String): String {
+            if (text.length <= NOTE_MAX_LENGTH) return text
+            val end = if (text[NOTE_MAX_LENGTH - 1].isHighSurrogate()) NOTE_MAX_LENGTH - 1 else NOTE_MAX_LENGTH
+            return text.substring(0, end)
+        }
+    }
 }
 
 /** 병 바닥 중심을 원점으로 한 구슬 중심의 3D 좌표(미터). 재시뮬레이션 대신 이 값으로 병을 복원한다. */

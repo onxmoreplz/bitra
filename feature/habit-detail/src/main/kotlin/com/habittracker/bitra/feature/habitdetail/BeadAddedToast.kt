@@ -24,12 +24,13 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 
 /**
- * 구슬을 담은 직후 화면 위쪽에 잠깐 뜨는 작은 알림 "구슬을 담았어요 · 되돌리기".
+ * 구슬을 담은 직후 화면 위쪽에 잠깐 뜨는 작은 알림 "구슬을 담았어요 · 메모 남기기 · 되돌리기".
  * 시트 안에 두면 선반을 밀어 내려 시트가 갑자기 스크롤되어서 (2026-12-03) 장면 위에 띄운다.
  */
 @Composable
 internal fun BeadAddedToast(
     visible: Boolean,
+    onAddNote: () -> Unit,
     onUndo: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -51,14 +52,20 @@ internal fun BeadAddedToast(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.background,
             )
-            Text(
-                text = stringResource(R.string.habit_detail_undo),
-                style = MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.Underline),
-                color = MaterialTheme.colorScheme.background,
-                modifier = Modifier
-                    .clickable(role = Role.Button, onClick = onUndo)
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-            )
+            ToastAction(text = stringResource(R.string.habit_detail_add_note), onClick = onAddNote)
+            ToastAction(text = stringResource(R.string.habit_detail_undo), onClick = onUndo)
         }
     }
+}
+
+@Composable
+private fun ToastAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.Underline),
+        color = MaterialTheme.colorScheme.background,
+        modifier = modifier
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+    )
 }

@@ -23,6 +23,12 @@ data class JarProgress(val totalBeads: Int, val beadsPerJar: Int = BEADS_PER_JAR
     val beadsInCurrentJar: Int
         get() = if (isJarJustFilled) beadsPerJar else totalBeads % beadsPerJar
 
+    /** 꽉 찬 병을 이미 봉인했는가. [Habit.sealedAtBeads] 와 비교한다. */
+    fun isSealed(sealedAtBeads: Int?): Boolean = isJarJustFilled && sealedAtBeads == totalBeads
+
+    /** 봉인까지 반영한 지금 병의 구슬 수: 방금 찬 병을 봉인했으면 새 빈 병이라 0이다. */
+    fun beadsInJar(sealedAtBeads: Int?): Int = if (isSealed(sealedAtBeads)) 0 else beadsInCurrentJar
+
     companion object {
         const val BEADS_PER_JAR = 100
 

@@ -281,4 +281,55 @@ class HabitDetailReducerTest {
         val state = HabitDetailState(isLoading = false)
         assertEquals(state, HabitDetailReducer.reduce(state, HabitDetailIntent.SealingFinished))
     }
+
+    @Test
+    fun savedSealingShowsANewJarAfterReopening() {
+        val at = Instant.parse("2026-11-20T01:00:00Z")
+        val sealed = habit.copy(sealedAtBeads = 100)
+        val state = HabitDetailReducer.reduce(HabitDetailState(), sealed, drops(100, at), today, seoul)
+        assertFalse(state.isJarFullPending)
+        assertEquals(0, state.beadsInJar)
+        assertEquals(1, state.shelfJars)
+    }
+
+    @Test
+    fun aFreshSealOnThisScreenSurvivesAnOlderSavedValue() {
+        val at = Instant.parse("2026-11-20T01:00:00Z")
+        val sealedHere = HabitDetailState(acknowledgedFullAt = 100)
+        val state = HabitDetailReducer.reduce(sealedHere, habit, drops(100, at), today, seoul)
+        assertFalse(state.isJarFullPending)
+    }
+
+    @Test
+    fun addNoteOpensTheEditorForTheLastBeadAndHidesTheToast() {
+        val at = Instant.parse("2026-11-20T01:00:00Z")
+        val state = HabitDetailReducer.reduce(HabitDetailState(), habit, drops(3, at), today, seoul)
+            .copy(showUndo = true)
+        val opened = HabitDetailReducer.reduce(state, HabitDetailNoteIntent.AddNoteToLastBead)
+        assertEquals(BeadNoteForm("b2", "", isEditing = false), opened.noteEditor)
+        assertFalse(opened.showUndo)
+    }
+
+    @Test
+    fun editingABeadStartsFromItsNote() {
+        val at = Instant.parse("2026-11-20T01:00:00Z")
+        val noted = drops(2, at).mapIndexed { i, d -> if (i == 0) d.copy(note = "rainy") else d }
+        val state = HabitDetailReducer.reduce(HabitDetailState(), habit, noted, today, seoul)
+        val opened = HabitDetailReducer.reduce(state, HabitDetailNoteIntent.EditBeadNote("b0"))
+        assertEquals(BeadNoteForm("b0", "rainy", isEditing = true), opened.noteEditor)
+        // 없는 구슬이면 열지 않는다
+        assertEquals(null, HabitDetailReducer.reduce(state, HabitDetailNoteIntent.EditBeadNote("x")).noteEditor)
+    }
+
+    @Test
+    fun typingIsCutAtTheNoteLimitAndSaveOrCancelCloses() {
+        val open = HabitDetailState(noteEditor = BeadNoteForm("b0", "", isEditing = false))
+        val typed = HabitDetailReducer.reduce(open, HabitDetailNoteIntent.TypeBeadNote("a".repeat(80)))
+        assertEquals(BeadDrop.NOTE_MAX_LENGTH, typed.noteEditor!!.text.length)
+        assertEquals(null, HabitDetailReducer.reduce(typed, HabitDetailNoteIntent.SaveBeadNote).noteEditor)
+        assertEquals(null, HabitDetailReducer.reduce(typed, HabitDetailNoteIntent.CancelBeadNote).noteEditor)
+        // 창이 닫혀 있으면 입력은 무시한다
+        val closed = HabitDetailState()
+        assertEquals(closed, HabitDetailReducer.reduce(closed, HabitDetailNoteIntent.TypeBeadNote("x")))
+    }
 }

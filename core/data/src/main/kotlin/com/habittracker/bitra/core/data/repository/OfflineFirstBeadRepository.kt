@@ -60,6 +60,14 @@ internal class OfflineFirstBeadRepository @Inject constructor(
         beadDropDao.observeActive(habitId).first().forEach { outbox.record(SyncKind.BEAD, it.id, now) }
     }
 
+    override suspend fun saveNote(beadId: String, note: String?) {
+        val drop = beadDropDao.getByIds(listOf(beadId)).singleOrNull()?.asModel()?.takeIf { it.isActive } ?: return
+        if (drop.note == BeadDrop.normalizeNote(note)) return
+        val noted = drop.withNote(note, timeSource.now())
+        beadDropDao.upsert(noted.asEntity())
+        record(noted)
+    }
+
     override suspend fun undoLast(habitId: String): BeadDrop? {
         val latest = beadDropDao.latestActive(habitId)?.asModel()
         val undone = latest?.let { BeadActions.undoLast(listOf(it), habitId, timeSource.now()) }

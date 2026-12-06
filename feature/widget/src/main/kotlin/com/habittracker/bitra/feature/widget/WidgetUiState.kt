@@ -33,6 +33,7 @@ internal sealed interface WidgetUiState {
         /**
          * [drops] 는 그 습관의 활성 구슬. [lastDropId] 는 이 위젯이 마지막으로 담은 구슬 id.
          * 위젯은 병을 봉인할 수 없으므로, 꽉 찬 병은 앱에서 봉인할 때까지 담기를 막는다.
+         * 앱에서 봉인하면 [Habit.sealedAtBeads] 가 저장되어 위젯도 새 빈 병으로 이어 간다.
          */
         fun of(
             habit: Habit?,
@@ -45,16 +46,23 @@ internal sealed interface WidgetUiState {
             val active = drops.filter { it.isActive && it.habitId == habit.id }
             val capacity = habit.jarSize.beads
             val todayBeads = BeadDropRule.countOn(active, today, zone)
+            val progress = JarProgress(active.size, capacity)
             val latest = active.maxWithOrNull(compareBy<BeadDrop> { it.droppedAt }.thenBy { it.id })
             return Jar(
                 habitId = habit.id,
                 title = habit.title,
                 beadStyle = habit.beadStyle,
-                beadsInJar = JarProgress(active.size, capacity).beadsInCurrentJar,
+                beadsInJar = progress.beadsInJar(habit.sealedAtBeads),
                 capacity = capacity,
                 todayBeads = todayBeads,
                 dailyLimit = habit.dailyLimit,
-                block = BeadDropRule.blockReason(active.size, todayBeads, capacity, habit.dailyLimit),
+                block = BeadDropRule.blockReason(
+                    totalBeads = active.size,
+                    todayBeads = todayBeads,
+                    capacity = capacity,
+                    dailyLimit = habit.dailyLimit,
+                    fullAcknowledged = progress.isSealed(habit.sealedAtBeads),
+                ),
                 justAdded = lastDropId != null && latest?.id == lastDropId &&
                     latest.droppedAt.atZone(zone).toLocalDate() == today,
             )

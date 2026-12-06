@@ -21,19 +21,35 @@ service cloud.firestore {
         && request.resource.data.updatedAt is int;
     }
 
+    // 2026-12-07 이전 앱은 이 필드를 보내지 않는다: 없거나 null 이어도 통과
+    function optionalInt(field) {
+      return !(field in request.resource.data)
+        || request.resource.data[field] == null
+        || request.resource.data[field] is int;
+    }
+
+    // 구슬 메모: 한 줄, 앱과 같은 60자까지 (BeadDrop.NOTE_MAX_LENGTH)
+    function validNote() {
+      return !('note' in request.resource.data)
+        || request.resource.data.note == null
+        || (request.resource.data.note is string && request.resource.data.note.size() <= 60);
+    }
+
     match /users/{uid}/habits/{habitId} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid)
         && validWrite(habitId)
         && request.resource.data.title is string
-        && request.resource.data.title.size() <= 200;
+        && request.resource.data.title.size() <= 200
+        && optionalInt('sealedAtBeads');
     }
 
     match /users/{uid}/beads/{beadId} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid)
         && validWrite(beadId)
-        && request.resource.data.habitId is string;
+        && request.resource.data.habitId is string
+        && validNote();
     }
   }
 }

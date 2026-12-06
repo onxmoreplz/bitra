@@ -71,6 +71,28 @@ class HabitDetailViewModelTest {
         viewModel.onIntent(HabitDetailIntent.SealJar)
         viewModel.onIntent(HabitDetailIntent.SealingFinished)
         assertEquals(0, viewModel.state.value.beadsInJar)
+        // 봉인은 저장되어 화면을 다시 열어도 새 병이 이어진다
+        assertEquals(100, habits.habits.value.single().sealedAtBeads)
+    }
+
+    @Test
+    fun savingANoteStoresItOnTheJustAddedBead() = runTest {
+        viewModel.onIntent(HabitDetailIntent.DropBead)
+        viewModel.onIntent(HabitDetailNoteIntent.AddNoteToLastBead)
+        viewModel.onIntent(HabitDetailNoteIntent.TypeBeadNote("Ran 5k"))
+        viewModel.onIntent(HabitDetailNoteIntent.SaveBeadNote)
+        assertEquals("Ran 5k", beads.drops.value.single().note)
+        assertEquals(null, viewModel.state.value.noteEditor)
+    }
+
+    @Test
+    fun cancellingANoteSavesNothing() = runTest {
+        viewModel.onIntent(HabitDetailIntent.DropBead)
+        val id = beads.drops.value.single().id
+        viewModel.onIntent(HabitDetailNoteIntent.EditBeadNote(id))
+        viewModel.onIntent(HabitDetailNoteIntent.TypeBeadNote("draft"))
+        viewModel.onIntent(HabitDetailNoteIntent.CancelBeadNote)
+        assertEquals(null, beads.drops.value.single().note)
     }
 
     @Test

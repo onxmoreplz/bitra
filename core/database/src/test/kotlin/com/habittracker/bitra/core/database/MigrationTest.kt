@@ -48,11 +48,13 @@ class MigrationTest {
                 assertEquals("v$version: 습관 이름", "Read", habit.title)
                 assertEquals("v$version: 병 크기 기본값", DEFAULT_CAPACITY, habit.jarCapacity)
                 assertNull("v$version: 하루 한도 기본값", habit.dailyLimit)
+                assertNull("v$version: 봉인한 적 없음", habit.sealedAtBeads)
                 val drops = database.beadDropDao().getAll().sortedBy { it.id }
                 assertEquals("v$version: 구슬 수", 2, drops.size)
                 assertEquals("v$version: 정지 위치", REST_X, drops.first().restX!!, 0f)
                 assertNull("v$version: 되돌린 구슬 표시", drops.first().deletedAt)
                 assertEquals("v$version: 되돌린 구슬 표시", DELETED_AT, drops.last().deletedAt)
+                assertNull("v$version: 메모 없음", drops.first().note)
             } finally {
                 database.close()
             }

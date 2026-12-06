@@ -10,7 +10,6 @@ import com.habittracker.bitra.core.model.JarProgress
 import com.habittracker.bitra.core.model.JarSize
 import com.habittracker.bitra.core.model.ReminderSettings
 import java.time.DayOfWeek
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -31,7 +30,7 @@ data class HabitDetailState(
     val drops: List<BeadDrop> = emptyList(),
     val totalBeads: Int = 0,
     val todayBeads: Int = 0,
-    /** 꽉 찬 병에서 "새 병 시작하기"를 누른 시점의 구슬 수. 저장하지 않는 화면 상태다. */
+    /** 마지막으로 병을 봉인한 시점의 구슬 수 ([com.habittracker.bitra.core.model.Habit.sealedAtBeads]). */
     val acknowledgedFullAt: Int? = null,
     val showUndo: Boolean = false,
     /** 날짜별 담은 구슬 수 (연간 기록판). */
@@ -51,6 +50,8 @@ data class HabitDetailState(
     val edit: HabitEditForm? = null,
     /** 이 습관의 알림 설정 (이 기기). 수정 창을 열 때 쓴다. */
     val reminder: ReminderSettings = ReminderSettings(),
+    /** 메모 입력 창이 열려 있으면 쓰는 중인 메모. null이면 닫혀 있다. */
+    val noteEditor: BeadNoteForm? = null,
 ) {
     val progress: JarProgress get() = JarProgress(totalBeads, jarSize.beads)
 
@@ -97,11 +98,11 @@ data class HabitDetailState(
             )
         }
 
-    /** 고른 날에 담은 시각, 이른 것부터. */
-    val selectedDayBeads: List<Instant>
+    /** 고른 날에 담은 구슬(시각·메모), 이른 것부터. */
+    val selectedDayBeads: List<BeadDrop>
         get() {
             val day = selectedBoardDay ?: return emptyList()
-            return drops.map { it.droppedAt }.filter { it.atZone(zone).toLocalDate() == day }
+            return drops.filter { it.droppedAt.atZone(zone).toLocalDate() == day }
         }
 
     val dayCount: Long?
@@ -147,6 +148,8 @@ data class HabitEditForm(
     val dailyLimit: Int?,
     val originalJarSize: JarSize,
     val reminder: ReminderSettings = ReminderSettings(),
+    /** 메모 입력 창이 열려 있으면 쓰는 중인 메모. null이면 닫혀 있다. */
+    val noteEditor: BeadNoteForm? = null,
 ) {
     val canSave: Boolean get() = title.isNotBlank()
 
@@ -154,6 +157,14 @@ data class HabitEditForm(
         const val TITLE_MAX_LENGTH = 30
     }
 }
+
+/** 구슬 한 알에 남기는 한 줄 메모를 쓰는 중. [text] 는 [BeadDrop.NOTE_MAX_LENGTH] 자까지. */
+data class BeadNoteForm(
+    val beadId: String,
+    val text: String,
+    /** 처음부터 메모가 있던 구슬인가. 제목을 "메모 고치기" 로 바꾼다. */
+    val isEditing: Boolean,
+)
 
 sealed interface HabitDetailIntent {
     data object DropBead : HabitDetailIntent
@@ -211,6 +222,21 @@ sealed interface HabitDetailIntent {
      * 아직 위치가 없는 구슬만 저장한다 (ARCH-05).
      */
     data class PileSettled(val positions: List<BeadPosition>) : HabitDetailIntent
+}
+
+/** 구슬 메모 쓰기. Reducer에서 따로 처리한다. */
+sealed interface HabitDetailNoteIntent : HabitDetailIntent {
+    /** 담은 직후 뜨는 안내에서 "Add a note" 를 눌렀다. 방금 담은 구슬에 쓴다. */
+    data object AddNoteToLastBead : HabitDetailNoteIntent
+
+    /** 한 해 보기의 날짜 카드에서 구슬 줄을 눌렀다. */
+    data class EditBeadNote(val beadId: String) : HabitDetailNoteIntent
+
+    data class TypeBeadNote(val text: String) : HabitDetailNoteIntent
+
+    data object SaveBeadNote : HabitDetailNoteIntent
+
+    data object CancelBeadNote : HabitDetailNoteIntent
 }
 
 /** 한 해 보기의 열고 닫기·해 넘기기·날짜 고르기. Reducer에서 따로 처리한다. */

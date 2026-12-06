@@ -28,6 +28,9 @@ interface BeadRepository {
     /** 병 크기가 바뀐 습관의 구슬 위치를 비운다. 다음에 열면 장면이 새 병에서 다시 쌓는다. */
     suspend fun clearRestingPositions(habitId: String)
 
+    /** 구슬 한 알의 메모를 쓰거나 고친다. 비우면 메모를 지운다. 지운(되돌린) 구슬이면 아무것도 하지 않는다. */
+    suspend fun saveNote(beadId: String, note: String?)
+
     /** 마지막 한 알을 되돌린다. 되돌릴 구슬이 없으면 null. */
     suspend fun undoLast(habitId: String): BeadDrop?
 }

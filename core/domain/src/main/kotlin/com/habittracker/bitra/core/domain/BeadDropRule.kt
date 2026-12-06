@@ -19,7 +19,7 @@ object BeadDropRule {
 
     /**
      * 막는 이유. 담을 수 있으면 null.
-     * [fullAcknowledged] 는 꽉 찬 병을 이 화면에서 이미 봉인했는지다 (위젯은 봉인할 수 없으므로 늘 false).
+     * [fullAcknowledged] 는 꽉 찬 병을 이미 봉인했는지다 ([com.habittracker.bitra.core.model.JarProgress.isSealed]).
      */
     fun blockReason(
         totalBeads: Int,
