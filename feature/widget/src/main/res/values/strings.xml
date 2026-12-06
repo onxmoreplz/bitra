@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">bitra jar</string>
+    <string name="widget_description">Drop a bead from your home screen</string>
+    <string name="widget_drop">Drop a bead</string>
+    <string name="widget_drop_in">Drop a bead in %1$s</string>
+    <string name="widget_added">Bead added</string>
+    <string name="widget_undo">Undo</string>
+    <string name="widget_done_today">Done for today</string>
+    <string name="widget_jar_full">Jar full · Open to seal</string>
+    <string name="widget_today">%1$d today</string>
+    <string name="widget_today_of_limit">%1$d of %2$d today</string>
+    <string name="widget_count_total" translatable="false">/%1$d</string>
+    <string name="widget_jar_description">Jar with %1$d of %2$d beads</string>
+    <string name="widget_no_habit">Start your first jar in bitra</string>
+    <string name="widget_pick_title">Choose a jar</string>
+    <string name="widget_pick_body">This widget will show it on your home screen.</string>
+    <string name="widget_pick_empty">You don’t have a jar yet. Start one in bitra, then add the widget again.</string>
+</resources>

@@ -1,6 +1,9 @@
 package com.habittracker.bitra.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
@@ -24,8 +27,21 @@ import com.habittracker.bitra.feature.settings.navigation.settingsScreen
 
 /** 화면 간 이동은 app이 조립한다. feature끼리는 서로를 모른다 (ARCH-01). */
 @Composable
-fun HabitTrackerNavHost(showOnboarding: Boolean, modifier: Modifier = Modifier) {
+fun HabitTrackerNavHost(
+    showOnboarding: Boolean,
+    openHabitId: String?,
+    onOpenHabitConsume: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val navController = rememberNavController()
+    val currentOnOpenHabitConsume by rememberUpdatedState(onOpenHabitConsume)
+    // 홈 화면 위젯에서 연 병으로 이동한다. 지금 화면 위에 쌓으므로 뒤로 가기로 원래 화면에 돌아온다
+    LaunchedEffect(openHabitId) {
+        openHabitId?.let {
+            navController.navigateToHabitDetail(it)
+            currentOnOpenHabitConsume()
+        }
+    }
     val start = if (showOnboarding) ONBOARDING_ROUTE else HABIT_LIST_ROUTE
     NavHost(navController = navController, startDestination = start, modifier = modifier) {
         // 온보딩을 마치면 뒤로 가기로 돌아오지 않게 지우고, 목록 위에 첫 병을 연다

@@ -42,6 +42,8 @@
   - 로그아웃은 남은 기록을 먼저 올리고, 못 올렸으면 로그아웃하지 않는다. 계정 삭제는 Google 계정을 다시 골라 본인 확인한 뒤 서버 기록 → 계정 → 기기 기록 순으로 지운다.
   - 다른 기기의 변경은 앱을 다시 켜거나 이 기기에서 기록을 바꿀 때 받는다 (실시간 구독 없음).
   - `app/google-services.json` 은 저장소에 없다. CI 는 `.github/ci/google-services.json`(가짜 값)으로 빌드만 한다.
+- **홈 화면 위젯 (2026-12-06, A안 확정)**: 위젯 버튼은 앱을 열지 않고 바로 구슬을 담는다. 떨어지는 모습은 다음에 앱에서 그 병을 열 때 보인다.
+  담을 수 있는지는 상세 화면과 같은 규칙(`BeadDropRule`, core:domain)으로 누른 순간 다시 판단한다. 꽉 찬 병은 봉인을 앱에서만 하므로 위젯은 앱을 연다.
 - **법적 고지 페이지 (2026-12-06)**: 개인정보 처리방침·이용약관·계정 삭제 요청 페이지의 원본은 `site/public/`, Firebase Hosting(`bitra-e7025.web.app`)에 올린다 (docs/release.md).
   수집 항목·보관 기간·삭제 순서처럼 처리방침에 적힌 동작을 바꾸면 같은 작업에서 페이지도 고친다.
 
@@ -67,6 +69,7 @@
 | `feature:habit-detail` | 같음 | 상세 화면 (MVI): 담기·되돌리기·봉인·선반, 한 해 보기(세로 나무 기록판, 막대는 `PegSprite` 로 미리 그려 돌려 씀) |
 | `feature:onboarding` | 같음 | 첫 실행 안내 3장 (MVI). 1·2장은 Lottie(`res/raw`), 3장에서 이름만 받아 첫 습관을 만든다. 완료 여부는 `OnboardingRepository`(SharedPreferences) |
 | `feature:settings` | 같음 | 설정: 계정(로그인·로그아웃·계정 삭제로 이동), 소리·진동 켜고 끄기, 앱 버전. 값은 `SettingsRepository`(SharedPreferences), 상세 화면이 `JarSceneState` 로 장면에 넘긴다 |
+| `feature:widget` | 같음 | 홈 화면 병 위젯 (Glance): 습관 하나를 골라 2D 병 그림·숫자·"구슬 담기" 버튼. 담기·되돌리기는 위젯에서 바로 한다 (2026-12-06 A안). 저장소는 Hilt 진입점(`WidgetEntryPoint`)으로 꺼내고, 앱에서 기록이 바뀌면 `WidgetRefresher` 가 다시 그린다 |
 | `feature:account` | 같음 | 로그인 시트(대화상자 목적지), 계정 삭제·삭제 완료 화면 (MVI). Google 계정 선택 창은 Activity가 필요해 Route가 `GoogleCredentialRequester` 로 띄운다 |
 | `core:designsystem` | `habittracker.android.library(.compose)` | 테마, 공용 UI 컴포넌트 |
 | `core:model` | `habittracker.jvm.library` | 습관·구슬 기록 모델, 병 진행도 계산 (ARCH-02) |
