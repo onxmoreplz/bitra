@@ -42,7 +42,7 @@ internal fun AboutFooter(
         Text(
             text = stringResource(R.string.settings_version_footer, version),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = FADED),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp),
         )
     }
@@ -60,4 +60,3 @@ private fun FooterLink(@StringRes text: Int, onClick: () -> Unit, modifier: Modi
     )
 }
 
-private const val FADED = 0.7f
