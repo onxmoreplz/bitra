@@ -16,6 +16,6 @@ object AppLinks {
     const val ACCOUNT_DELETION = "$SITE/delete"
     const val ACCOUNT_DELETION_LABEL = "bitra-e7025.web.app/delete"
 
-    // TODO(release): 실제로 받는 문의 메일로 바꾼다. site/public 의 __CONTACT_EMAIL__ 과 같은 값
-    const val CONTACT_EMAIL = "hello@bitra.app"
+    // 앱 전용 메일을 만들면 site/public 의 주소와 함께 바꾼다 (docs/release.md)
+    const val CONTACT_EMAIL = "hamdoyoung95@gmail.com"
 }

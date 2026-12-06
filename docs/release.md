@@ -41,8 +41,9 @@ CI 에서 서명하려면 저장소 Secrets 에 키 파일(base64)과 비밀번�
 - [ ] Google Cloud 콘솔의 OAuth 동의 화면 앱 이름·지원 메일이 맞다 (로그인 창에 보인다)
 - [ ] 두 기기(또는 삭제 후 재설치)로 로그인해 기록이 합쳐지고, 로그아웃·계정 삭제 후 콘솔에 기록이 남지 않는지 확인했다
 - [x] 웹 삭제 요청 페이지 주소를 정했다: `https://bitra-e7025.web.app/delete` (앱 삭제 화면에 들어감)
-- [ ] `site/public/*.html` 의 `__OWNER_NAME__`, `__CONTACT_EMAIL__`, `__EFFECTIVE_DATE__` 를 실제 값으로 바꿨고, `AppLinks.CONTACT_EMAIL` 도 같은 메일이다
-      (`grep -rn "__" site/public` 결과가 비어야 한다)
+- [x] `site/public/*.html` 의 운영자·문의 메일·시행일을 채웠다 (2026-12-06: 함도영, 시행일 2026-12-20)
+- [ ] 앱 전용 문의 메일을 만들면 `site/public/*.html` 과 `AppLinks.CONTACT_EMAIL` 의 `hamdoyoung95@gmail.com` 을 함께 바꾸고 페이지를 다시 올린다
+- [ ] 시행일(2026-12-20)이 실제 출시보다 늦어지면 페이지의 시행일을 출시일로 맞춘다
 - [ ] 아래 "법적 고지 페이지 올리기" 로 페이지를 올렸고, 개인정보처리방침·이용약관·삭제 페이지가 폰 브라우저에서 열린다
 - [ ] 처리방침에 적은 대로 운영자 Google 계정에 2단계 인증을 켰다
 - [ ] 설정 > 오픈소스 라이선스 목록(`LicensesScreen.kt`)이 실제 의존성과 맞다
