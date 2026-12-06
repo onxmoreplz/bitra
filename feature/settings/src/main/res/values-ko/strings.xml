@@ -8,8 +8,6 @@
     <string name="settings_sounds_detail">유리와 구슬이 부딪히는 소리</string>
     <string name="settings_haptics">진동</string>
     <string name="settings_haptics_detail">구슬이 닿을 때 가볍게 톡</string>
-    <string name="settings_section_about">정보</string>
-    <string name="settings_version">버전</string>
     <string name="settings_section_account">계정</string>
     <string name="settings_sign_in">Google로 로그인</string>
     <string name="settings_sign_in_detail">병을 더 두고 구슬을 백업할 수 있어요</string>
@@ -24,5 +22,7 @@
     <string name="settings_terms">이용약관</string>
     <string name="settings_licenses">오픈소스 라이선스</string>
     <string name="settings_licenses_intro">bitra 는 아래 오픈소스로 만들었어요. 누르면 라이선스 전문을 볼 수 있어요.</string>
+    <string name="settings_version_footer">버전 %1$s</string>
+    <string name="settings_contact_no_mail_app">메일 앱이 없어요. %1$s 로 보내 주세요</string>
     <string name="settings_contact">문의하기</string>
 </resources>
