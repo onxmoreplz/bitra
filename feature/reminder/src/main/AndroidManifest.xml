@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 습관 알림 (Android 13 이상은 화면에서 한 번 묻는다) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 휴대폰을 다시 켜면 예약한 알림이 사라지므로 다시 예약한다 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application>
+        <!-- 예약한 시각이 되면 AlarmManager 가 깨운다 (앱 안에서만 보내는 신호라 밖에 열지 않는다) -->
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="false" />
+
+        <!-- 재부팅·시각 변경·앱 업데이트 뒤에 알림을 다시 예약한다. 시스템만 보내는 방송이다 -->
+        <receiver
+            android:name=".RescheduleReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

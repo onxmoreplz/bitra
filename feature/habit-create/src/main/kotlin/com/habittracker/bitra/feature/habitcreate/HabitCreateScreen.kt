@@ -4,6 +4,9 @@ import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraTextField
 import com.habittracker.bitra.core.designsystem.component.BitraNotice
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
+import com.habittracker.bitra.core.designsystem.component.ReminderEditor
+import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -85,8 +88,22 @@ internal fun HabitCreateRoute(
         }
     }
 
+    // 알림을 켤 때 권한이 없으면 안내 → 권한 창을 거친 뒤에만 켠다
+    var askingNotifications by remember { mutableStateOf(false) }
+    val onIntent: (HabitCreateIntent) -> Unit = { intent ->
+        val needsPermission = intent is HabitCreateIntent.TurnReminder && intent.on &&
+            context.needsNotificationPermission()
+        if (needsPermission) askingNotifications = true else viewModel.onIntent(intent)
+    }
     Box(modifier = modifier.fillMaxSize()) {
-        HabitCreateScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
+        HabitCreateScreen(state = state, onIntent = onIntent, onBack = onBack)
+        NotificationPermissionGate(
+            asking = askingNotifications,
+            onResult = { granted ->
+                askingNotifications = false
+                if (granted) viewModel.onIntent(HabitCreateIntent.TurnReminder(true))
+            },
+        )
         SnackbarHost(
             hostState = snackbarHostState,
             snackbar = { BitraNotice(message = it.visuals.message) },
@@ -131,6 +148,13 @@ internal fun HabitCreateScreen(
                 DailyLimitSelector(
                     selected = state.dailyLimit,
                     onSelect = { onIntent(HabitCreateIntent.ChooseDailyLimit(it)) },
+                )
+                ReminderEditor(
+                    settings = state.reminder,
+                    onEnabledChange = { onIntent(HabitCreateIntent.TurnReminder(it)) },
+                    onTimeChange = { onIntent(HabitCreateIntent.ChooseReminderTime(it)) },
+                    onDayToggle = { onIntent(HabitCreateIntent.ToggleReminderDay(it)) },
+                    modifier = Modifier.padding(bottom = 24.dp),
                 )
                 HabitFields(state = state, onIntent = onIntent)
             }

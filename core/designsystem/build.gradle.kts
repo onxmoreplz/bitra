@@ -15,4 +15,6 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.compose.material3)
+    // 알림 권한 요청 (NotificationPermissionGate)
+    implementation(libs.androidx.activity.compose)
 }

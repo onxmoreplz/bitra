@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_channel_name">습관 알림</string>
+    <string name="reminder_channel_description">병마다 정한 알림</string>
+    <string name="reminder_notification_text">오늘의 구슬을 담을 시간이에요. 병에 %2$d알 중 %1$d알.</string>
+</resources>

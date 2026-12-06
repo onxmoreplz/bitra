@@ -8,6 +8,7 @@ import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.JarSize
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
+import com.habittracker.bitra.core.testing.repository.TestReminderRepository
 import com.habittracker.bitra.core.testing.repository.TestSettingsRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
 import com.habittracker.bitra.feature.habitdetail.navigation.HABIT_ID_ARG
@@ -19,6 +20,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.time.LocalTime
+import java.time.DayOfWeek
+import com.habittracker.bitra.core.model.ReminderSettings
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -33,13 +37,14 @@ class HabitDetailViewModelTest {
     private val beads = TestBeadRepository()
     private val timeSource = TimeSource(Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC))
     private val settings = TestSettingsRepository()
+    private val reminders = TestReminderRepository()
     private lateinit var viewModel: HabitDetailViewModel
 
     @Before
     fun setUp() = runTest {
         habits.createHabit(HabitDraft("독서", null, LocalDate.of(2026, 12, 1), BeadStyle.WHITE))
         val handle = SavedStateHandle(mapOf(HABIT_ID_ARG to "habit-1"))
-        viewModel = HabitDetailViewModel(handle, habits, beads, timeSource, settings)
+        viewModel = HabitDetailViewModel(handle, habits, beads, timeSource, settings, reminders)
     }
 
     @Test
@@ -116,6 +121,7 @@ class HabitDetailViewModelTest {
             beads,
             timeSource,
             settings,
+            reminders,
         )
         smallViewModel.onIntent(HabitDetailIntent.DropBead)
         beads.saveRestingPositions(mapOf("bead-0" to BeadPosition(0f, 0f, 0f)))
@@ -134,5 +140,22 @@ class HabitDetailViewModelTest {
         settings.setSoundsEnabled(false)
         assertFalse(viewModel.state.value.feedback.soundsEnabled)
         assertTrue(viewModel.state.value.feedback.hapticsEnabled)
+    }
+
+    @Test
+    fun editDialogStartsFromTheSavedReminderAndSavesChanges() = runTest {
+        reminders.set("habit-1", ReminderSettings(enabled = true, time = LocalTime.of(21, 0)))
+        viewModel.onIntent(HabitDetailIntent.StartEditHabit)
+        assertEquals(LocalTime.of(21, 0), viewModel.state.value.edit?.reminder?.time)
+
+        viewModel.onIntent(HabitDetailIntent.ToggleEditReminderDay(DayOfWeek.MONDAY))
+        viewModel.onIntent(HabitDetailIntent.ChooseEditReminderTime(LocalTime.of(7, 0)))
+        viewModel.onIntent(HabitDetailIntent.TurnEditReminder(false))
+        viewModel.onIntent(HabitDetailIntent.SaveEditHabit)
+
+        val saved = reminders.get("habit-1")
+        assertEquals(false, saved.enabled)
+        assertEquals(LocalTime.of(7, 0), saved.time)
+        assertEquals(false, DayOfWeek.MONDAY in saved.days)
     }
 }

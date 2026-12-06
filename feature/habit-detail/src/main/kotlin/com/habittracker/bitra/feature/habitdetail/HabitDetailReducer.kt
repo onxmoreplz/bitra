@@ -5,6 +5,7 @@ import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.FeedbackSettings
 import com.habittracker.bitra.core.model.Habit
+import com.habittracker.bitra.core.model.ReminderSettings
 import com.habittracker.bitra.core.model.beadCountsByDay
 import java.time.LocalDate
 import java.time.ZoneId
@@ -46,10 +47,18 @@ internal object HabitDetailReducer {
             HabitDetailIntent.CancelDeleteHabit,
             -> state.copy(confirmingDelete = false)
             HabitDetailIntent.StartEditHabit ->
-                state.copy(edit = HabitEditForm(state.title, state.jarSize, state.dailyLimit, state.jarSize))
+                state.copy(
+                    edit = HabitEditForm(state.title, state.jarSize, state.dailyLimit, state.jarSize, state.reminder),
+                )
             is HabitDetailIntent.EditHabitTitle ->
                 state.editing { copy(title = intent.text.take(HabitEditForm.TITLE_MAX_LENGTH)) }
             is HabitDetailIntent.ChooseEditDailyLimit -> state.editing { copy(dailyLimit = intent.limit) }
+            is HabitDetailIntent.TurnEditReminder ->
+                state.editing { copy(reminder = reminder.copy(enabled = intent.on)) }
+            is HabitDetailIntent.ChooseEditReminderTime ->
+                state.editing { copy(reminder = reminder.copy(time = intent.time)) }
+            is HabitDetailIntent.ToggleEditReminderDay ->
+                state.editing { copy(reminder = reminder.withDayToggled(intent.day)) }
             is HabitDetailIntent.ChooseEditJarSize ->
                 state.editing { if (intent.size.beads >= originalJarSize.beads) copy(jarSize = intent.size) else this }
             HabitDetailIntent.SaveEditHabit -> if (state.edit?.canSave == false) state else state.copy(edit = null)
@@ -77,6 +86,9 @@ internal object HabitDetailReducer {
     /** 기기 설정(소리·진동)이 바뀌었다. */
     fun withFeedback(state: HabitDetailState, feedback: FeedbackSettings): HabitDetailState =
         state.copy(feedback = feedback)
+
+    fun withReminder(state: HabitDetailState, reminder: ReminderSettings): HabitDetailState =
+        state.copy(reminder = reminder)
 
     fun positionsToSave(state: HabitDetailState, positions: List<BeadPosition>): Map<String, BeadPosition> {
         val jar = state.jarDrops

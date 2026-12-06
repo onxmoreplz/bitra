@@ -6,8 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.data.repository.HabitEdit
 import com.habittracker.bitra.core.data.repository.HabitRepository
+import com.habittracker.bitra.core.data.repository.ReminderRepository
 import com.habittracker.bitra.core.data.repository.SettingsRepository
 import com.habittracker.bitra.core.data.time.TimeSource
+import com.habittracker.bitra.core.model.ReminderSettings
 import com.habittracker.bitra.feature.habitdetail.navigation.HABIT_ID_ARG
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -17,6 +19,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
@@ -30,6 +34,7 @@ class HabitDetailViewModel @Inject constructor(
     private val beadRepository: BeadRepository,
     private val timeSource: TimeSource,
     settingsRepository: SettingsRepository,
+    private val reminderRepository: ReminderRepository,
 ) : ViewModel() {
 
     private val habitId: String = checkNotNull(savedStateHandle[HABIT_ID_ARG])
@@ -48,6 +53,11 @@ class HabitDetailViewModel @Inject constructor(
         }.launchIn(viewModelScope)
         settingsRepository.feedback
             .onEach { feedback -> mutableState.update { HabitDetailReducer.withFeedback(it, feedback) } }
+            .launchIn(viewModelScope)
+        reminderRepository.observeAll()
+            .map { all -> all[habitId] ?: ReminderSettings() }
+            .distinctUntilChanged()
+            .onEach { reminder -> mutableState.update { HabitDetailReducer.withReminder(it, reminder) } }
             .launchIn(viewModelScope)
     }
 
@@ -83,6 +93,9 @@ class HabitDetailViewModel @Inject constructor(
             is HabitDetailIntent.EditHabitTitle,
             is HabitDetailIntent.ChooseEditJarSize,
             is HabitDetailIntent.ChooseEditDailyLimit,
+            is HabitDetailIntent.TurnEditReminder,
+            is HabitDetailIntent.ChooseEditReminderTime,
+            is HabitDetailIntent.ToggleEditReminderDay,
             HabitDetailIntent.CancelEditHabit,
             -> Unit
         }
@@ -90,6 +103,7 @@ class HabitDetailViewModel @Inject constructor(
 
     private fun save(form: HabitEditForm) = viewModelScope.launch {
         habitRepository.updateHabit(habitId, HabitEdit(form.title, form.jarSize, form.dailyLimit))
+        reminderRepository.set(habitId, form.reminder)
         // 병이 커지면 옛 병 기준 좌표가 맞지 않으므로 위치를 비워 새 병에서 다시 쌓게 한다
         if (form.jarSize.beads > form.originalJarSize.beads) beadRepository.clearRestingPositions(habitId)
     }

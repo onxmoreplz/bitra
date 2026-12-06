@@ -32,7 +32,9 @@
 - 화면은 로그인 여부와 무관하게 항상 Room만 읽는다. 서버는 백업·동기화 대상이지 화면의 데이터 출처가 아니다.
 - 기능 제한은 상품 ID가 아니라 `Entitlements`(무엇을 할 수 있는가)로 판단한다. 유료 기능은 같은 경로에 권한만 추가한다.
 - **습관 알림은 모든 사용자에게 무료다** (2026-12-06, 2026-12-02 "유료 로그인 회원 전용" 결정을 바꿈). 서버 푸시(FCM)가 아니라 기기 안에서 예약하는 알림이라 비용이 들지 않기 때문이다.
-  정확한 시각 알람 권한(`SCHEDULE_EXACT_ALARM`)은 쓰지 않는다 (Android 14부터 기본 거부). 몇 분 오차를 허용하는 예약으로 보낸다. 화면 시안 확인 후 구현한다.
+  정확한 시각 알람 권한(`SCHEDULE_EXACT_ALARM`)은 쓰지 않는다 (Android 14부터 기본 거부). 몇 분 오차를 허용하는 예약으로 보낸다.
+  **그날 이미 구슬을 담았으면 보내지 않는다** (2026-12-06 확정, `ReminderRule`). 알림 설정(켜기·시각·요일)은 습관 만들기 화면과 습관 고치기 창에서 하고,
+  이 기기에만 저장한다(`ReminderRepository`, SharedPreferences — 서버로 동기화하지 않음). 로그아웃·계정 삭제 때 함께 지운다.
 - 계정을 만들 수 있으므로 **앱 내 계정 삭제 + 웹 삭제 요청 링크가 출시 필수**다 (Google Play 사용자 데이터 정책).
 - **로그아웃하면 이 기기의 기록을 지운다** (2026-12-03, 에이전트 제안 — 사람 확인 대기). 기록은 서버 백업에 남고 다시 로그인하면 돌아온다. 다음에 쓰는 사람이 보지 않게 하고, 비로그인 1개 제한과 어긋나지 않게 하려는 것.
 - **계정·동기화 구현 (2026-12-06)**: `FirebaseAccountRepository`(Firebase Auth) + `CredentialManagerGoogleRequester`(Google 계정 선택 창). 동기화는 `core:data` 의 `sync` 패키지가 맡는다.
@@ -70,6 +72,7 @@
 | `feature:onboarding` | 같음 | 첫 실행 안내 3장 (MVI). 1·2장은 Lottie(`res/raw`), 3장에서 이름만 받아 첫 습관을 만든다. 완료 여부는 `OnboardingRepository`(SharedPreferences) |
 | `feature:settings` | 같음 | 설정: 계정(로그인·로그아웃·계정 삭제로 이동), 소리·진동 켜고 끄기, 앱 버전. 값은 `SettingsRepository`(SharedPreferences), 상세 화면이 `JarSceneState` 로 장면에 넘긴다 |
 | `feature:widget` | 같음 | 홈 화면 병 위젯 (Glance): 습관 하나를 골라 2D 병 그림·숫자·"구슬 담기" 버튼. 담기·되돌리기는 위젯에서 바로 한다 (2026-12-06 A안). 저장소는 Hilt 진입점(`WidgetEntryPoint`)으로 꺼내고, 앱에서 기록이 바뀌면 `WidgetRefresher` 가 다시 그린다 |
+| `feature:reminder` | `habittracker.android.library`, `habittracker.hilt` | 습관 알림: `ReminderCoordinator` 가 설정·습관 변경을 지켜보며 AlarmManager 로 예약(`setWindow`), 시각이 되면 `ReminderReceiver` 가 보낼지 판단해 알림을 띄우고 다음 알림을 예약. 재부팅·시각 변경 때 다시 예약. 화면 쪽 설정 UI 는 `core:designsystem` 의 `ReminderEditor` |
 | `feature:account` | 같음 | 로그인 시트(대화상자 목적지), 계정 삭제·삭제 완료 화면 (MVI). Google 계정 선택 창은 Activity가 필요해 Route가 `GoogleCredentialRequester` 로 띄운다 |
 | `core:designsystem` | `habittracker.android.library(.compose)` | 테마, 공용 UI 컴포넌트 |
 | `core:model` | `habittracker.jvm.library` | 습관·구슬 기록 모델, 병 진행도 계산 (ARCH-02) |
