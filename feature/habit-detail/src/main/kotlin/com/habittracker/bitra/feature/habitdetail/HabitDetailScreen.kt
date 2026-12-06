@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -98,6 +99,8 @@ internal fun HabitDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 봉인한 병이 내려앉을 선반 자리 (화면 좌표). 선반이 그려질 때 재고, 연출이 그리기 단계에서만 읽는다
+    var shelfSlot by remember { mutableStateOf<Offset?>(null) }
     // 3D 장면은 투명하게 지워지므로 그 뒤를 화면 바탕색으로 칠한다 (안 칠하면 창 기본 배경 #FAFAFA 가 비친다)
     Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // 창가 사진은 장면 밖에 깐다: 봉인 연출에서 장면만 작아져 선반으로 가고 배경은 남는다
@@ -109,6 +112,7 @@ internal fun HabitDetailScreen(
         SceneWithLoading(
             state = state,
             onIntent = onIntent,
+            shelfSlot = { shelfSlot },
             // 봉인하며 선반(시트) 쪽으로 내려가는 동안은 시트 위에 그린다 (zIndex는 형제끼리만 통한다)
             modifier = Modifier.zIndex(if (state.isSealing) 1f else 0f),
         )
@@ -129,7 +133,7 @@ internal fun HabitDetailScreen(
                     text = stringResource(R.string.habit_detail_missing),
                     modifier = Modifier.padding(24.dp),
                 )
-                else -> HabitSheet(state = state, onIntent = onIntent)
+                else -> HabitSheet(state = state, onIntent = onIntent, onShelfSlotPlace = { shelfSlot = it })
             }
         }
         state.edit?.let { form -> EditHabitDialog(form = form, onIntent = onIntent) }
@@ -156,6 +160,7 @@ internal fun HabitDetailScreen(
 private fun SceneWithLoading(
     state: HabitDetailState,
     onIntent: (HabitDetailIntent) -> Unit,
+    shelfSlot: () -> Offset?,
     modifier: Modifier = Modifier,
 ) {
     // 3D 장면이 첫 프레임을 그렸는지. 그 전까지 장면은 투명하고 로딩 병이 자리를 지킨다
@@ -171,6 +176,7 @@ private fun SceneWithLoading(
             JarSceneArea(
                 state = state,
                 onIntent = onIntent,
+                shelfSlot = shelfSlot,
                 onFirstFrame = { sceneReady = true },
                 modifier = Modifier.graphicsLayer { alpha = sceneAlpha },
             )
@@ -197,11 +203,13 @@ private fun SceneWithLoading(
 private fun JarSceneArea(
     state: HabitDetailState,
     onIntent: (HabitDetailIntent) -> Unit,
+    shelfSlot: () -> Offset?,
     onFirstFrame: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SealingBox(
         isSealing = state.isSealing,
+        shelfSlot = shelfSlot,
         onFinish = { onIntent(HabitDetailIntent.SealingFinished) },
         modifier = modifier
             .fillMaxWidth()
