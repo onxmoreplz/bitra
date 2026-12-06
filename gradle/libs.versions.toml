@@ -33,6 +33,15 @@ hiltNavigationCompose = "1.2.0"
 lottie = "6.6.0"
 # 스플래시: 1.0.1 은 Android 12 API 를 낮은 버전에도 맞춰 준다. 1.2+ 는 compileSdk 35·최신 core 를 요구할 수 있어 확인 후 올린다
 splashscreen = "1.0.1"
+# 계정·동기화 (2026-12-06). WF-03: Kotlin 2.0.21 로 읽을 수 있는 라인으로 고정한다.
+# BoM 34.x 는 2025-07 이후 릴리스라 더 새 Kotlin 메타데이터일 수 있어, 올리기 전 빌드로 확인한다
+firebaseBom = "33.7.0"
+googleServices = "4.4.2"
+# Credential Manager(Google 계정 선택 창). 1.5+ 는 compileSdk 35·새 Kotlin 을 요구할 수 있어 확인 후 올린다
+credentials = "1.3.0"
+googleId = "1.1.1"
+# Firebase Task 를 코루틴으로 기다린다. 코루틴 1.9.x (Kotlin 2.0) 와 같은 라인
+coroutinesPlayServices = "1.9.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -59,6 +68,13 @@ androidx-navigation-compose = { group = "androidx.navigation", name = "navigatio
 androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashscreen" }
 lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie" }
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
+firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
+androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
+androidx-credentials-play-services = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
+googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleId" }
+kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "coroutinesPlayServices" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutinesTest" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
@@ -82,6 +98,7 @@ detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 
 # Convention plugins (build-logic)
 habittracker-android-application = { id = "habittracker.android.application" }
