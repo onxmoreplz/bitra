@@ -152,8 +152,7 @@ class HabitDetailViewModelTest {
             habits,
             beads,
             timeSource,
-            settings,
-            reminders,
+            HabitDetailServices(settings, reminders, sharedJars, account),
         )
         smallViewModel.onIntent(HabitDetailIntent.DropBead)
         beads.saveRestingPositions(mapOf("bead-0" to BeadPosition(0f, 0f, 0f)))
