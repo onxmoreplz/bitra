@@ -35,8 +35,16 @@ internal fun BoardViewToggle(
             .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(TOGGLE_CORNER))
             .padding(TOGGLE_PADDING),
     ) {
-        ToggleOption(stringResource(R.string.habit_detail_board_view_year), selected = !monthly) { onChoose(false) }
-        ToggleOption(stringResource(R.string.habit_detail_board_view_month), selected = monthly) { onChoose(true) }
+        ToggleOption(
+            label = stringResource(R.string.habit_detail_board_view_year),
+            selected = !monthly,
+            onClick = { onChoose(false) },
+        )
+        ToggleOption(
+            label = stringResource(R.string.habit_detail_board_view_month),
+            selected = monthly,
+            onClick = { onChoose(true) },
+        )
     }
 }
 
