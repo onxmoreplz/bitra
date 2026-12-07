@@ -9,6 +9,11 @@ internal object HabitCreateReducer {
         is HabitCreateIntent.EditTitle -> state.copy(title = intent.text.take(HabitCreateState.TITLE_MAX_LENGTH))
         is HabitCreateIntent.ChooseBeadStyle -> chooseStyle(state, intent.style)
         is HabitCreateIntent.TurnFillTogether -> turnFillTogether(state, intent.on)
+        is HabitCreateIntent.ChooseJarSize -> state.copy(jarSize = intent.size)
+        is HabitCreateIntent.ChooseDailyLimit -> state.copy(dailyLimit = intent.limit)
+        is HabitCreateIntent.TurnReminder -> state.copy(reminder = state.reminder.copy(enabled = intent.on))
+        is HabitCreateIntent.ChooseReminderTime -> state.copy(reminder = state.reminder.copy(time = intent.time))
+        is HabitCreateIntent.ToggleReminderDay -> state.copy(reminder = state.reminder.withDayToggled(intent.day))
         HabitCreateIntent.Submit -> if (state.canSubmit) state.copy(isSaving = true) else state
     }
 
