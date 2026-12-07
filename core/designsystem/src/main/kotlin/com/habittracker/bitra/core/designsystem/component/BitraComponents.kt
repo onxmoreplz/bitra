@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import com.habittracker.bitra.core.designsystem.motion.pressFeedback
+import com.habittracker.bitra.core.designsystem.motion.rememberPressFeedback
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -41,7 +43,6 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 // Material 기본 부품(리플, 그림자, 톤 표면, 테두리 상자 입력칸) 대신 쓰는 작은 부품들.
 // 눌림은 리플 대신 살짝 옅어지는 것으로만 보여준다: 화면이 조용해야 구슬이 돋보인다.
 private const val PRESSED_ALPHA = 0.72f
-private const val DISABLED_ALPHA = 0.32f
 private const val PLACEHOLDER_ALPHA = 0.6f
 // 주색 (primary, 2026-12-03 확정): 밝은 너도밤나무. 버튼·선택된 칩 채움, 원목 구슬 가운데 톤
 internal val WoodFill = Color(0xFFF0DDCC)
@@ -81,12 +82,12 @@ fun BitraButton(
     loading: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
+    val feedback = rememberPressFeedback(interaction.collectIsPressedAsState(), enabled = enabled)
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .height(56.dp)
-            .alpha(if (!enabled) DISABLED_ALPHA else if (pressed) PRESSED_ALPHA else 1f)
+            .pressFeedback(feedback)
             .background(WoodFill, RoundedCornerShape(PRIMARY_CORNER))
             .clickable(
                 interactionSource = interaction,
@@ -151,12 +152,12 @@ fun BitraRoundButton(
     contentAlignment: Alignment = Alignment.Center,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
+    val feedback = rememberPressFeedback(interaction.collectIsPressedAsState(), enabled = enabled)
     Box(
         contentAlignment = contentAlignment,
         modifier = modifier
             .size(44.dp)
-            .alpha(if (!enabled) DISABLED_ALPHA else if (pressed) PRESSED_ALPHA else 1f)
+            .pressFeedback(feedback)
             .clickable(
                 interactionSource = interaction,
                 indication = null,

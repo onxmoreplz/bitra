@@ -25,8 +25,12 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.shape.CircleShape
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.habittracker.bitra.core.designsystem.motion.BitraMotion
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -75,6 +79,9 @@ internal fun SignInRoute(
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val currentOnClose by rememberUpdatedState(onClose)
+    // 시트는 밑에서 올라오고, 닫을 때도 내려간 뒤에 화면을 걷는다 (2026-12-07)
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { visible = true }
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
@@ -90,12 +97,16 @@ internal fun SignInRoute(
                     )
                     viewModel.onIntent(intent)
                 }
-                SignInSideEffect.Close -> currentOnClose()
+                SignInSideEffect.Close -> {
+                    visible = false
+                    delay(BitraMotion.SHEET_MILLIS.toLong())
+                    currentOnClose()
+                }
                 is SignInSideEffect.OpenLink -> runCatching { uriHandler.openUri(effect.url) }
             }
         }
     }
-    SignInSheet(state = state, onIntent = viewModel::onIntent)
+    SignInSheet(state = state, onIntent = viewModel::onIntent, visible = visible)
 }
 
 /**
@@ -107,8 +118,8 @@ internal fun SignInSheet(
     state: SignInState,
     onIntent: (SignInIntent) -> Unit,
     modifier: Modifier = Modifier,
+    visible: Boolean = true,
 ) {
-    val appear = remember { MutableTransitionState(false).apply { targetState = true } }
     BitraDialogSystemBars()
     Box(
         modifier = modifier
@@ -127,8 +138,9 @@ internal fun SignInSheet(
                 .background(MaterialTheme.colorScheme.background),
         )
         AnimatedVisibility(
-            visibleState = appear,
-            enter = slideInVertically { it },
+            visible = visible,
+            enter = slideInVertically(animationSpec = BitraMotion.sheet()) { it },
+            exit = slideOutVertically(animationSpec = BitraMotion.sheet()) { it },
             // 글씨가 아주 크면 시트가 상태 바 밑까지 올라가지 못하게 하고, 넘치는 만큼은 시트 안에서 스크롤한다
             modifier = Modifier
                 .align(Alignment.BottomCenter)

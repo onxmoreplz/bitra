@@ -6,6 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import com.habittracker.bitra.core.designsystem.motion.pressFeedback
+import com.habittracker.bitra.core.designsystem.motion.rememberPressFeedback
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -27,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -41,8 +42,6 @@ import androidx.compose.ui.window.PopupProperties
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 
 // Material 기본 부품(보라색 선택 칩, 라디오, 드롭다운) 대신 쓰는 앱 전용 선택·메뉴 부품들.
-private const val PRESSED_ALPHA = 0.72f
-private const val DISABLED_ALPHA = 0.32f
 private val ControlCorner = 14.dp
 private val ControlBorder = 1.5.dp
 private val DestructiveFill = Color(0xFF9A4A3C)
@@ -57,13 +56,13 @@ fun BitraSecondaryButton(
     enabled: Boolean = true,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
+    val feedback = rememberPressFeedback(interaction.collectIsPressedAsState(), enabled = enabled)
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxWidth()
             .height(BUTTON_HEIGHT)
-            .alpha(if (!enabled) DISABLED_ALPHA else if (pressed) PRESSED_ALPHA else 1f)
+            .pressFeedback(feedback)
             .border(BorderStroke(ControlBorder, WoodDeep), RoundedCornerShape(ControlCorner))
             .clickable(
                 interactionSource = interaction,
@@ -85,13 +84,13 @@ fun BitraDestructiveButton(
     modifier: Modifier = Modifier,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
+    val feedback = rememberPressFeedback(interaction.collectIsPressedAsState())
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxWidth()
             .height(BUTTON_HEIGHT)
-            .alpha(if (pressed) PRESSED_ALPHA else 1f)
+            .pressFeedback(feedback)
             .background(DestructiveFill, RoundedCornerShape(ControlCorner))
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
     ) {
@@ -205,13 +204,13 @@ fun BitraMenuItem(
     destructive: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
+    val feedback = rememberPressFeedback(interaction.collectIsPressedAsState())
     Box(
         contentAlignment = Alignment.CenterStart,
         modifier = modifier
             .fillMaxWidth()
             .height(MENU_ITEM_HEIGHT)
-            .alpha(if (pressed) PRESSED_ALPHA else 1f)
+            .pressFeedback(feedback)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp),
     ) {
