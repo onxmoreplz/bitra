@@ -79,6 +79,15 @@ data class HabitDetailState(
     val jarBeadsPerMember: Map<String, Int>
         get() = shared?.let { SharedJar.beadsPerMember(jarDrops, it.members) }.orEmpty()
 
+    /** 오늘 멤버마다 담은 수 ("today: you 1 · Mina 2"). 하루 한도처럼 담은 날로 센다. 개인 병이면 빈 값. */
+    val todayBeadsPerMember: Map<String, Int>
+        get() {
+            val members = shared?.members ?: return emptyMap()
+            val day = today ?: return emptyMap()
+            val todays = drops.filter { it.isActive && it.droppedAt.atZone(zone).toLocalDate() == day }
+            return SharedJar.beadsPerMember(todays, members)
+        }
+
     /** 오늘 담을 수 있는 만큼 다 담았다. 되돌리면 다시 풀린다. */
     val isDailyLimitReached: Boolean
         get() = BeadDropRule.blockReason(totalBeads, todayBeads, jarSize.beads, dailyLimit, fullAcknowledged = true) ==

@@ -2,10 +2,12 @@ package com.habittracker.bitra.feature.habitlist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.data.repository.HabitRepository
 import com.habittracker.bitra.core.data.repository.SharedJarRepository
 import com.habittracker.bitra.core.data.time.TimeSource
+import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.HabitCreation
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,6 +32,7 @@ class HabitListViewModel @Inject constructor(
     private val habitRepository: HabitRepository,
     private val beadRepository: BeadRepository,
     private val sharedJarRepository: SharedJarRepository,
+    private val accountRepository: AccountRepository,
     timeSource: TimeSource,
 ) : ViewModel() {
 
@@ -47,30 +50,32 @@ class HabitListViewModel @Inject constructor(
             habitRepository.observeHabits(),
             beadRepository.observeActiveCounts(),
             beadRepository.observeActiveCountsSince(startOfToday),
-            observeWoodShares(),
-        ) { habits, counts, todayCounts, woodShares ->
+            observeSharedCards(),
+        ) { habits, counts, todayCounts, sharedCards ->
             mutableState.update {
                 val cards = HabitListReducer.reduce(it, habits, counts, todayCounts, today)
-                HabitListReducer.withWoodShares(cards, woodShares)
+                HabitListReducer.withSharedCards(cards, sharedCards)
             }
         }.launchIn(viewModelScope)
     }
 
-    /** 함께 채우는 병마다 두 색 비율. 함께 채우는 병이 없으면 구슬·멤버를 지켜보지 않는다. */
+    /** 함께 채우는 병마다 두 색 비율과 몫. 함께 채우는 병이 없으면 구슬·멤버를 지켜보지 않는다. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun observeWoodShares(): Flow<Map<String, Float>> =
+    private fun observeSharedCards(): Flow<Map<String, SharedCardUi>> =
         habitRepository.observeHabits()
             .map { habits -> habits.filter { it.isShared } }
             .distinctUntilChanged()
             .flatMapLatest { shared ->
                 if (shared.isEmpty()) return@flatMapLatest flowOf(emptyMap())
+                val myUid = accountRepository.account.map { (it as? Account.SignedIn)?.uid }.distinctUntilChanged()
                 val perJar = shared.map { habit ->
                     combine(
                         beadRepository.observeDrops(habit.id),
                         sharedJarRepository.observeMembers(checkNotNull(habit.sharedJarId)),
-                    ) { drops, members -> habit.id to HabitListReducer.woodShareOf(habit, drops, members) }
+                        myUid,
+                    ) { drops, members, uid -> habit.id to HabitListReducer.sharedCardOf(habit, drops, members, uid) }
                 }
-                combine(perJar) { pairs -> pairs.mapNotNull { (id, share) -> share?.let { id to it } }.toMap() }
+                combine(perJar) { pairs -> pairs.toMap() }
             }
 
     fun onIntent(intent: HabitListIntent) {

@@ -415,4 +415,19 @@ class HabitDetailReducerTest {
         )
         assertEquals(gone, info.owner(bead))
     }
+
+    @Test
+    fun todaysBeadsAreCountedPerMember() {
+        val zone = java.time.ZoneOffset.UTC
+        val today = java.time.LocalDate.of(2026, 12, 7)
+        val drops = listOf(
+            BeadDrop("y", "h", Instant.parse("2026-12-06T23:00:00Z"), ownerUid = "me"),
+            BeadDrop("a", "h", Instant.parse("2026-12-07T01:00:00Z"), ownerUid = "me"),
+            BeadDrop("b", "h", Instant.parse("2026-12-07T02:00:00Z"), ownerUid = "mina"),
+            BeadDrop("c", "h", Instant.parse("2026-12-07T03:00:00Z"), ownerUid = "mina"),
+        )
+        val state = HabitDetailState(today = today, zone = zone, drops = drops, shared = sharedInfo)
+        assertEquals(mapOf("me" to 1, "mina" to 2), state.todayBeadsPerMember)
+        assertEquals(emptyMap<String, Int>(), state.copy(shared = null).todayBeadsPerMember)
+    }
 }

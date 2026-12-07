@@ -1,5 +1,6 @@
 package com.habittracker.bitra.feature.habitlist
 
+import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
 import java.time.LocalDate
 
@@ -22,9 +23,23 @@ data class HabitCardUi(
     val todayBeads: Int = 0,
     /** 이 습관의 병 하나에 들어가는 구슬 수. */
     val jarCapacity: Int = 100,
-    /** 함께 채우는 병: 지금 병의 원목색 구슬 비율. 개인 병이나 빈 병은 null ([beadStyle] 로 그린다). */
-    val woodShare: Float? = null,
+    /** 함께 채우는 병이면 두 색 비율과 몫 줄. 개인 병이면 null. */
+    val shared: SharedCardUi? = null,
+) {
+    /** 지금 병의 원목색 구슬 비율. 개인 병이나 빈 병은 null ([beadStyle] 로 그린다). */
+    val woodShare: Float? get() = shared?.woodShare
+}
+
+/** 함께 채우는 병 카드의 몫 줄 "● 41 · ● 35 · with Mina" (시안 31). [counts] 는 나부터. */
+data class SharedCardUi(
+    val woodShare: Float?,
+    val counts: List<MemberBeads>,
+    /** 지금 함께 채우는 상대의 이름. 아직 없거나 떠났거나 이름이 비었으면 null. */
+    val partnerName: String?,
 )
+
+/** 한 사람이 지금 병에 담은 수와 그 사람의 구슬 색. */
+data class MemberBeads(val color: BeadColor, val count: Int)
 
 sealed interface HabitListIntent {
     data class OpenHabit(val habitId: String) : HabitListIntent

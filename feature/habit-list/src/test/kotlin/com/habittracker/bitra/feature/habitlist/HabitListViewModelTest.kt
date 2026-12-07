@@ -7,7 +7,9 @@ import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
+import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.testing.MainDispatcherRule
+import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
 import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
@@ -32,13 +34,14 @@ class HabitListViewModelTest {
     private val habits = TestHabitRepository()
     private val beads = TestBeadRepository()
     private val sharedJars = TestSharedJarRepository()
+    private val account = TestAccountRepository(Account.SignedIn("me"))
     private lateinit var viewModel: HabitListViewModel
 
     // 필드 초기화로 만들면 MainDispatcherRule이 적용되기 전에 init의 viewModelScope(Main)가 실행된다
     @Before
     fun setUp() {
         val clock = Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC)
-        viewModel = HabitListViewModel(habits, beads, sharedJars, TimeSource(clock))
+        viewModel = HabitListViewModel(habits, beads, sharedJars, account, TimeSource(clock))
     }
 
     @Test
@@ -86,5 +89,9 @@ class HabitListViewModelTest {
         val cards = viewModel.state.filter { s -> s.habits.any { it.woodShare != null } }.first().habits
         assertEquals(0.25f, cards.first { it.id == "jar" }.woodShare!!, 1e-6f)
         assertNull("개인 병은 습관의 구슬 색으로 그린다", cards.first { it.id == "solo" }.woodShare)
+        // 몫은 나부터, 상대 이름과 함께 (시안 31)
+        val shared = cards.first { it.id == "jar" }.shared!!
+        assertEquals(listOf(MemberBeads(BeadColor.WOOD, 1), MemberBeads(BeadColor.WHITE, 3)), shared.counts)
+        assertEquals("Mina", shared.partnerName)
     }
 }

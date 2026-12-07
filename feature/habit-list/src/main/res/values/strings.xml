@@ -20,4 +20,5 @@
     </plurals>
     <string name="habit_list_loading">Loading</string>
     <string name="habit_list_join_with_code">Join with a code</string>
+    <string name="habit_list_shared_with">with %1$s</string>
 </resources>

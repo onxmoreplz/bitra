@@ -17,4 +17,5 @@
     </plurals>
     <string name="habit_list_loading">불러오는 중</string>
     <string name="habit_list_join_with_code">코드로 참여하기</string>
+    <string name="habit_list_shared_with">%1$s님과 함께</string>
 </resources>

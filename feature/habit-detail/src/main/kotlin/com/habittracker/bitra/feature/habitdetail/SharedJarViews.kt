@@ -31,7 +31,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.model.BeadColor
@@ -56,12 +58,28 @@ internal fun SharedCounts(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(top = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
         ) {
             me?.let { MemberCount(it.color, stringResource(R.string.habit_detail_shared_you), counts[it.uid] ?: 0) }
             if (partner != null) {
                 Box(modifier = Modifier.size(10.dp))
                 MemberCount(partner.color, partner.displayLabel(), counts[partner.uid] ?: 0)
+                // 오늘 각자 담은 수: 하루 한도가 사람마다라 내 몫만으로는 둘의 하루가 보이지 않는다 (시안 30)
+                val today = state.todayBeadsPerMember
+                Text(
+                    text = stringResource(
+                        R.string.habit_detail_shared_today,
+                        today[shared.myUid] ?: 0,
+                        partner.displayLabel(),
+                        today[partner.uid] ?: 0,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.End,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
             } else {
                 Text(
                     text = stringResource(R.string.habit_detail_shared_waiting),

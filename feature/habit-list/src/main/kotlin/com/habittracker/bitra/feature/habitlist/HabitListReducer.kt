@@ -35,13 +35,26 @@ internal object HabitListReducer {
             },
         )
 
-    /** 함께 채우는 병마다 두 색 비율을 카드에 붙인다 (습관 id → 원목색 비율, [woodShareOf] 로 만든다). 없는 카드는 null. */
-    fun withWoodShares(state: HabitListState, woodShares: Map<String, Float>): HabitListState =
-        state.copy(habits = state.habits.map { it.copy(woodShare = woodShares[it.id]) })
+    /** 함께 채우는 병마다 몫을 카드에 붙인다 (습관 id → [sharedCardOf]). 없는 카드는 개인 병이다. */
+    fun withSharedCards(state: HabitListState, cards: Map<String, SharedCardUi>): HabitListState =
+        state.copy(habits = state.habits.map { it.copy(shared = cards[it.id]) })
 
-    /** 함께 채우는 병의 지금 병 원목색 비율. 상세 화면처럼 병 순서로 마지막 [JarProgress.beadsInCurrentJar] 알을 센다. */
-    fun woodShareOf(habit: Habit, drops: List<BeadDrop>, members: List<JarMember>): Float? {
-        val inJar = JarProgress(drops.count { it.isActive }, habit.jarSize.beads).beadsInCurrentJar
-        return SharedJar.woodShare(drops, members, habit.beadStyle.colorAt(0), inJar)
+    /**
+     * 함께 채우는 병 카드의 두 색 비율과 몫. 상세 화면처럼 병 순서로 지금 병([JarProgress.beadsInCurrentJar])만 센다.
+     * 몫은 나부터, 지금 함께하는 사람과 지금 병에 구슬이 남아 있는 사람만 (떠난 사람의 구슬도 병에 남는다).
+     */
+    fun sharedCardOf(habit: Habit, drops: List<BeadDrop>, members: List<JarMember>, myUid: String?): SharedCardUi {
+        val active = drops.filter { it.isActive }.sortedWith(BeadDrop.JAR_ORDER)
+        val inJar = JarProgress(active.size, habit.jarSize.beads).beadsInCurrentJar
+        val perMember = SharedJar.beadsPerMember(active.takeLast(inJar), members)
+        val counts = members.sortedBy { it.uid != myUid }
+            .filter { it.isActive || (perMember[it.uid] ?: 0) > 0 }
+            .map { MemberBeads(it.color, perMember[it.uid] ?: 0) }
+        val partner = members.firstOrNull { it.uid != myUid && it.isActive }
+        return SharedCardUi(
+            woodShare = SharedJar.woodShare(active, members, habit.beadStyle.colorAt(0), inJar),
+            counts = counts,
+            partnerName = partner?.displayName?.takeIf(String::isNotBlank),
+        )
     }
 }

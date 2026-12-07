@@ -54,6 +54,8 @@ import com.habittracker.bitra.core.designsystem.component.BitraNotice
 import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import com.habittracker.bitra.core.designsystem.component.JarThumbnail
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.designsystem.component.BeadDot
+import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -262,6 +264,7 @@ private fun ShelfJar(
                 modifier = Modifier.padding(start = 2.dp, bottom = 3.dp),
             )
         }
+        habit.shared?.let { SharedLine(it) }
         Text(
             text = if (habit.todayBeads > 0) {
                 stringResource(R.string.habit_list_today_beads, habit.todayBeads)
@@ -274,6 +277,35 @@ private fun ShelfJar(
         )
     }
 }
+
+/** 함께 채우는 병의 몫 "● 41 · ● 35 · with Mina" (시안 31). 이름이 길면 이름만 줄인다. */
+@Composable
+private fun SharedLine(shared: SharedCardUi, modifier: Modifier = Modifier) {
+    val style = MaterialTheme.typography.labelMedium
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+    ) {
+        shared.counts.forEachIndexed { index, member ->
+            if (index > 0) Text(text = SEPARATOR, style = style, color = muted)
+            BeadDot(member.color, size = 8.dp)
+            Text(text = member.count.toString(), style = style, modifier = Modifier.padding(start = 4.dp))
+        }
+        shared.partnerName?.let { name ->
+            Text(
+                text = SEPARATOR + stringResource(R.string.habit_list_shared_with, name),
+                style = style,
+                color = muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+        }
+    }
+}
+
+private const val SEPARATOR = " · "
 
 @Composable
 private fun Shelf(modifier: Modifier = Modifier) {
@@ -331,7 +363,19 @@ internal fun HabitListScreenPreview() {
                         todayBeads = 1,
                     ),
                     HabitCardUi("2", "Reading", null, BeadStyle.WHITE, 7, 0),
-                    HabitCardUi("3", "Walk together", null, BeadStyle.WOOD, 74, 0, woodShare = 41f / 74),
+                    HabitCardUi(
+                        "3",
+                        "Walk together",
+                        null,
+                        BeadStyle.WOOD,
+                        76,
+                        0,
+                        shared = SharedCardUi(
+                            woodShare = 41f / 76,
+                            counts = listOf(MemberBeads(BeadColor.WOOD, 41), MemberBeads(BeadColor.WHITE, 35)),
+                            partnerName = "Mina",
+                        ),
+                    ),
                 ),
             ),
             onIntent = {},
