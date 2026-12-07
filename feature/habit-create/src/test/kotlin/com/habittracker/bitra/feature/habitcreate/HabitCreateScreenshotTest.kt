@@ -28,6 +28,9 @@ class HabitCreateScreenshotTest {
     @Test
     fun habitCreate() = capture("habit_create") { HabitCreateScreenPreview() }
 
+    @Test
+    fun habitCreateFillTogether() = capture("habit_create_fill_together") { HabitCreateFillTogetherPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }

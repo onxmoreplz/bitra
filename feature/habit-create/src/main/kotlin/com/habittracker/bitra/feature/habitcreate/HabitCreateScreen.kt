@@ -341,3 +341,22 @@ internal fun HabitCreateScreenPreview() {
         )
     }
 }
+
+/** "Fill together" 를 켠 모습 (시안 25): 내 구슬 색은 원목색·흰색 중 하나, 하루 한도는 사람마다. */
+@Preview
+@Composable
+internal fun HabitCreateFillTogetherPreview() {
+    HabitTrackerTheme {
+        HabitCreateScreen(
+            state = HabitCreateState(
+                title = "Run 3 times a week",
+                beadStyle = BeadStyle.WOOD,
+                startDate = LocalDate.of(2026, 12, 7),
+                fillTogether = true,
+                signedIn = true,
+            ),
+            onIntent = {},
+            onBack = {},
+        )
+    }
+}
