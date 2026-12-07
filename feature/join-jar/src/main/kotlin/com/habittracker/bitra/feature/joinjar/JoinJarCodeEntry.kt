@@ -97,29 +97,35 @@ internal fun CodeEntry(state: JoinJarState, onIntent: (JoinJarIntent) -> Unit, m
 
 @Composable
 private fun CodeBoxes(code: String, modifier: Modifier = Modifier) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        repeat(InviteCode.LENGTH) { index ->
-            val char = code.getOrNull(index)
-            // 다음에 들어갈 칸을 진하게
-            val current = index == code.length
-            // 큰 글씨에서는 칸이 글자를 따라 커지고, 좁은 화면에서는 여섯 칸이 함께 줄어든다
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .weight(1f)
-                    .widthIn(max = 46.dp)
-                    .heightIn(min = 58.dp)
-                    .border(
-                        width = if (current) 1.5.dp else 1.dp,
-                        color = if (current) MaterialTheme.colorScheme.onBackground else BoxLine,
-                        shape = RoundedCornerShape(12.dp),
-                    ),
-            ) {
-                Text(text = char?.toString().orEmpty(), style = MaterialTheme.typography.headlineSmall)
+    // 여섯 칸은 46dp, 사이 8dp 가 원래 모양이다. 줄의 최대 너비로 그 모양을 지키고,
+    // 좁은 화면에서는 같은 비율로 함께 줄어든다 (칸에 직접 widthIn 을 걸면 부모가 정한 너비에 밀려 소용없다)
+    Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(BOX_GAP),
+            modifier = Modifier.widthIn(max = BOX_WIDTH * InviteCode.LENGTH + BOX_GAP * (InviteCode.LENGTH - 1)),
+        ) {
+            repeat(InviteCode.LENGTH) { index ->
+                val char = code.getOrNull(index)
+                // 다음에 들어갈 칸을 진하게
+                val current = index == code.length
+                // 높이는 글씨를 따라 커진다 (큰 글씨에서 글자가 잘리지 않게)
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 58.dp)
+                        .border(
+                            width = if (current) 1.5.dp else 1.dp,
+                            color = if (current) MaterialTheme.colorScheme.onBackground else BoxLine,
+                            shape = RoundedCornerShape(12.dp),
+                        ),
+                ) {
+                    Text(text = char?.toString().orEmpty(), style = MaterialTheme.typography.headlineSmall)
+                }
             }
         }
     }
 }
+
+private val BOX_WIDTH = 46.dp
+private val BOX_GAP = 8.dp
