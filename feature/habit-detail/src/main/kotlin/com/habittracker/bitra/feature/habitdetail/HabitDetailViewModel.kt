@@ -6,11 +6,15 @@ import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.data.repository.HabitEdit
 import com.habittracker.bitra.core.data.repository.HabitRepository
-import com.habittracker.bitra.core.data.repository.ReminderRepository
-import com.habittracker.bitra.core.data.repository.SettingsRepository
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.model.ReminderSettings
 import com.habittracker.bitra.feature.habitdetail.navigation.HABIT_ID_ARG
+import com.habittracker.bitra.feature.habitdetail.navigation.OPEN_INVITE_ARG
+import com.habittracker.bitra.core.data.repository.CreateInviteResult
+import com.habittracker.bitra.core.domain.Account
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -33,9 +37,10 @@ class HabitDetailViewModel @Inject constructor(
     private val habitRepository: HabitRepository,
     private val beadRepository: BeadRepository,
     private val timeSource: TimeSource,
-    settingsRepository: SettingsRepository,
-    private val reminderRepository: ReminderRepository,
+    private val services: HabitDetailServices,
 ) : ViewModel() {
+
+    private val reminderRepository = services.reminders
 
     private val habitId: String = checkNotNull(savedStateHandle[HABIT_ID_ARG])
 
@@ -51,19 +56,76 @@ class HabitDetailViewModel @Inject constructor(
                 HabitDetailReducer.reduce(it, habit, drops, timeSource.today(), timeSource.zone())
             }
         }.launchIn(viewModelScope)
-        settingsRepository.feedback
-            .onEach { feedback -> mutableState.update { HabitDetailReducer.withFeedback(it, feedback) } }
+        services.settings.feedback
+            .onEach { feedback -> mutableState.update { DeviceSettingsReducer.withFeedback(it, feedback) } }
             .launchIn(viewModelScope)
         reminderRepository.observeAll()
             .map { all -> all[habitId] ?: ReminderSettings() }
             .distinctUntilChanged()
-            .onEach { reminder -> mutableState.update { HabitDetailReducer.withReminder(it, reminder) } }
+            .onEach { reminder -> mutableState.update { DeviceSettingsReducer.withReminder(it, reminder) } }
             .launchIn(viewModelScope)
+        observeSharedJar()
+        // 함께 채우는 병을 막 만들었으면 초대 시트를 바로 연다
+        if (savedStateHandle.get<Boolean>(OPEN_INVITE_ARG) == true) {
+            savedStateHandle[OPEN_INVITE_ARG] = false
+            onIntent(HabitDetailSharedIntent.OpenInvite)
+        }
+    }
+
+    /** 함께 채우는 병이면 멤버와 로그인 계정을 지켜본다. 개인 병이면 shared 는 null 로 남는다. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeSharedJar() {
+        habitRepository.observeHabit(habitId)
+            .map { it?.sharedJarId }
+            .distinctUntilChanged()
+            .flatMapLatest { jarId ->
+                if (jarId == null) {
+                    flowOf(null)
+                } else {
+                    combine(services.sharedJars.observeMembers(jarId), services.account.account) { members, account ->
+                        SharedJarInfo(members, (account as? Account.SignedIn)?.uid)
+                    }
+                }
+            }
+            .onEach { shared -> mutableState.update { SharedJarReducer.withShared(it, shared) } }
+            .launchIn(viewModelScope)
+    }
+
+    private fun createInvite() = viewModelScope.launch {
+        val result = services.sharedJars.createInvite(habitId)
+        mutableState.update { state ->
+            when (result) {
+                is CreateInviteResult.Created -> SharedJarReducer.withInviteCode(state, result.code)
+                CreateInviteResult.JarFull -> SharedJarReducer.withInviteProblem(state, InviteSheet.JarFull)
+                CreateInviteResult.Failed -> SharedJarReducer.withInviteProblem(state, InviteSheet.Failed)
+            }
+        }
+    }
+
+    private fun onSharedIntent(before: HabitDetailState, intent: HabitDetailSharedIntent) {
+        when (intent) {
+            // 열 때마다 서버에서 코드를 새로 받는다 (이미 받는 중이면 다시 묻지 않는다)
+            HabitDetailSharedIntent.OpenInvite -> {
+                val started = before.invite !is InviteSheet.Loading && mutableState.value.invite is InviteSheet.Loading
+                if (started) createInvite()
+            }
+            HabitDetailSharedIntent.ShareInvite -> (before.invite as? InviteSheet.Ready)?.let { ready ->
+                viewModelScope.launch { sideEffects.send(HabitDetailSideEffect.ShareInvite(before.title, ready)) }
+            }
+            HabitDetailSharedIntent.CloseInvite,
+            HabitDetailSharedIntent.DismissArrival,
+            -> Unit
+        }
     }
 
     fun onIntent(intent: HabitDetailIntent) {
         val before = mutableState.value
         mutableState.update { HabitDetailReducer.reduce(it, intent) }
+        if (intent is HabitDetailSharedIntent) onSharedIntent(before, intent) else runEffects(before, intent)
+    }
+
+    /** 상태 전이 뒤에 저장소에 남길 일. */
+    private fun runEffects(before: HabitDetailState, intent: HabitDetailIntent) {
         when (intent) {
             // 담은 사실만 저장한다. 낙하 연출은 렌더러(UI)의 몫이다 (MVI-05)
             HabitDetailIntent.DropBead -> if (before.canDropBead) {
@@ -107,6 +169,7 @@ class HabitDetailViewModel @Inject constructor(
             is HabitDetailIntent.ChooseEditReminderTime,
             is HabitDetailIntent.ToggleEditReminderDay,
             HabitDetailIntent.CancelEditHabit,
+            is HabitDetailSharedIntent,
             -> Unit
         }
     }

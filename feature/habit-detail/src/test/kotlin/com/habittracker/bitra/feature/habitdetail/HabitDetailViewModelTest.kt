@@ -7,7 +7,9 @@ import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.JarSize
 import com.habittracker.bitra.core.testing.MainDispatcherRule
+import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
+import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
 import com.habittracker.bitra.core.testing.repository.TestReminderRepository
 import com.habittracker.bitra.core.testing.repository.TestSettingsRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
@@ -38,13 +40,21 @@ class HabitDetailViewModelTest {
     private val timeSource = TimeSource(Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC))
     private val settings = TestSettingsRepository()
     private val reminders = TestReminderRepository()
+    private val sharedJars = TestSharedJarRepository(habits)
+    private val account = TestAccountRepository()
     private lateinit var viewModel: HabitDetailViewModel
 
     @Before
     fun setUp() = runTest {
         habits.createHabit(HabitDraft("독서", null, LocalDate.of(2026, 12, 1), BeadStyle.WHITE))
         val handle = SavedStateHandle(mapOf(HABIT_ID_ARG to "habit-1"))
-        viewModel = HabitDetailViewModel(handle, habits, beads, timeSource, settings, reminders)
+        viewModel = HabitDetailViewModel(
+            handle,
+            habits,
+            beads,
+            timeSource,
+            HabitDetailServices(settings, reminders, sharedJars, account),
+        )
     }
 
     @Test
@@ -179,5 +189,26 @@ class HabitDetailViewModelTest {
         assertEquals(false, saved.enabled)
         assertEquals(LocalTime.of(7, 0), saved.time)
         assertEquals(false, DayOfWeek.MONDAY in saved.days)
+    }
+
+    @Test
+    fun openingTheInviteSheetFetchesAFreshCodeAndSharingSendsTheLink() = runTest {
+        viewModel.onIntent(HabitDetailSharedIntent.OpenInvite)
+        val ready = viewModel.state.value.invite as InviteSheet.Ready
+        assertEquals("4KQ7PZ", ready.code)
+        assertTrue(ready.link.endsWith("/j/4KQ7PZ"))
+
+        viewModel.onIntent(HabitDetailSharedIntent.ShareInvite)
+        assertEquals(HabitDetailSideEffect.ShareInvite("독서", ready), viewModel.sideEffect.first())
+
+        viewModel.onIntent(HabitDetailSharedIntent.CloseInvite)
+        assertEquals(null, viewModel.state.value.invite)
+    }
+
+    @Test
+    fun aFullJarCannotBeInvitedTo() = runTest {
+        sharedJars.inviteResult = com.habittracker.bitra.core.data.repository.CreateInviteResult.JarFull
+        viewModel.onIntent(HabitDetailSharedIntent.OpenInvite)
+        assertEquals(InviteSheet.JarFull, viewModel.state.value.invite)
     }
 }

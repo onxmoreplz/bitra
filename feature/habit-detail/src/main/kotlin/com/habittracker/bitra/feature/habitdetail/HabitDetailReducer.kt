@@ -13,6 +13,15 @@ import java.time.ZoneId
 internal object HabitDetailReducer {
 
     fun reduce(state: HabitDetailState, intent: HabitDetailIntent): HabitDetailState = when (intent) {
+        is HabitDetailBoardIntent -> reduceBoard(state, intent)
+        is HabitDetailNoteIntent -> BeadNoteReducer.reduce(state, intent)
+        is HabitDetailSharedIntent -> SharedJarReducer.reduce(state, intent)
+        is HabitDetailDialogIntent -> reduceDialog(state, intent)
+        else -> reduceJar(state, intent)
+    }
+
+    /** 담기·되돌리기·봉인: 병 자체에 대한 Intent. */
+    private fun reduceJar(state: HabitDetailState, intent: HabitDetailIntent): HabitDetailState = when (intent) {
         HabitDetailIntent.DropBead -> if (state.canDropBead) state.copy(showUndo = true) else state
         HabitDetailIntent.UndoLastBead -> state.copy(showUndo = false)
         HabitDetailIntent.SealJar ->
@@ -20,10 +29,7 @@ internal object HabitDetailReducer {
         HabitDetailIntent.SealingFinished ->
             if (state.isSealing) state.copy(isSealing = false, acknowledgedFullAt = state.totalBeads) else state
         HabitDetailIntent.DismissUndo -> state.copy(showUndo = false)
-        is HabitDetailIntent.PileSettled -> state
-        is HabitDetailBoardIntent -> reduceBoard(state, intent)
-        is HabitDetailNoteIntent -> BeadNoteReducer.reduce(state, intent)
-        is HabitDetailDialogIntent -> reduceDialog(state, intent)
+        else -> state
     }
 
     private fun reduceBoard(state: HabitDetailState, intent: HabitDetailBoardIntent): HabitDetailState =
@@ -84,12 +90,6 @@ internal object HabitDetailReducer {
         beadsByDay.keys.filter { it.year == year }.maxOrNull()
 
     /** 무더기가 멈췄을 때 저장할 위치: 장면과 병의 구슬 수가 같고, 아직 위치가 없는 구슬만. */
-    /** 기기 설정(소리·진동)이 바뀌었다. */
-    fun withFeedback(state: HabitDetailState, feedback: FeedbackSettings): HabitDetailState =
-        state.copy(feedback = feedback)
-
-    fun withReminder(state: HabitDetailState, reminder: ReminderSettings): HabitDetailState =
-        state.copy(reminder = reminder)
 
     fun positionsToSave(state: HabitDetailState, positions: List<BeadPosition>): Map<String, BeadPosition> {
         val jar = state.jarDrops
@@ -124,8 +124,20 @@ internal object HabitDetailReducer {
             // 저장된 봉인과 이 화면에서 방금 한 봉인(저장이 아직 안 돌아왔을 수 있음) 중 늦은 쪽
             acknowledgedFullAt = listOfNotNull(habit.sealedAtBeads, state.acknowledgedFullAt).maxOrNull(),
             totalBeads = active.size,
-            todayBeads = BeadDropRule.countOn(active, today, zone),
+            // 함께 채우는 병은 하루 한도를 사람마다 센다: 내 구슬만
+            todayBeads = BeadDropRule.countOn(active, today, zone, ownerUid = state.shared?.myUid),
+            arrival = SharedJarReducer.arrivalAfter(state, active),
             beadsByDay = beadCountsByDay(active, zone),
         )
     }
+}
+
+/** 이 기기의 설정(소리·진동, 알림)이 바뀌었을 때의 상태 전이. 병 기록과 따로 들어온다. */
+internal object DeviceSettingsReducer {
+    /** 기기 설정(소리·진동)이 바뀌었다. */
+    fun withFeedback(state: HabitDetailState, feedback: FeedbackSettings): HabitDetailState =
+        state.copy(feedback = feedback)
+
+    fun withReminder(state: HabitDetailState, reminder: ReminderSettings): HabitDetailState =
+        state.copy(reminder = reminder)
 }

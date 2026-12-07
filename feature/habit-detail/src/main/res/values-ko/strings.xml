@@ -65,4 +65,24 @@
     <string name="habit_detail_note_hint">비워 두고 저장하면 메모가 지워져요.</string>
     <string name="habit_detail_note_save">저장</string>
     <string name="habit_detail_note_row_hint">구슬을 누르면 메모를 남기거나 고칠 수 있어요.</string>
+    <string name="habit_detail_menu_invite">초대하기</string>
+    <string name="habit_detail_shared_you">나</string>
+    <string name="habit_detail_shared_partner">함께하는 사람</string>
+    <string name="habit_detail_shared_deleted_account">삭제된 계정</string>
+    <string name="habit_detail_shared_member_count">%1$s %2$d</string>
+    <string name="habit_detail_shared_waiting">함께할 사람을 기다리는 중</string>
+    <string name="habit_detail_shared_invite">초대하기</string>
+    <plurals name="habit_detail_shared_arrival">
+        <item quantity="other">%1$s님이 구슬 %2$d개를 담았어요</item>
+    </plurals>
+    <string name="habit_detail_invite_title">함께 채울 사람을 초대하세요</string>
+    <string name="habit_detail_invite_body">링크를 보내 주세요. bitra가 없으면 스토어를 거쳐 이 병으로 돌아와요.</string>
+    <string name="habit_detail_invite_code_hint">또는 앱에서 이 코드를 넣어도 돼요 · 48시간 · 한 사람</string>
+    <string name="habit_detail_invite_share">초대 링크 보내기</string>
+    <string name="habit_detail_invite_copy">코드 복사</string>
+    <string name="habit_detail_invite_full">이미 두 사람이 이 병을 채우고 있어요.</string>
+    <string name="habit_detail_invite_failed">초대를 만들지 못했어요. 연결을 확인하고 다시 해 주세요.</string>
+    <string name="habit_detail_invite_retry">다시 해 보기</string>
+    <string name="habit_detail_invite_share_title">초대 보내기</string>
+    <string name="habit_detail_invite_message">bitra에서 “%1$s” 병을 함께 채워요.\n%2$s\n앱에서 코드 %3$s 를 넣어도 돼요.</string>
 </resources>

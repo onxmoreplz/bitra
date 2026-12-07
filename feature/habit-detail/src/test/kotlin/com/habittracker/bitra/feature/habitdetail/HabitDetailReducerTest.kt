@@ -1,6 +1,8 @@
 package com.habittracker.bitra.feature.habitdetail
 
 import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.JarMember
+import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.JarSize
@@ -331,5 +333,60 @@ class HabitDetailReducerTest {
         // 창이 닫혀 있으면 입력은 무시한다
         val closed = HabitDetailState()
         assertEquals(closed, HabitDetailReducer.reduce(closed, HabitDetailNoteIntent.TypeBeadNote("x")))
+    }
+
+    private val me = JarMember("h", "me", "Doyoung", BeadColor.WOOD, Instant.EPOCH)
+    private val mina = JarMember("h", "mina", "Mina", BeadColor.WHITE, Instant.EPOCH)
+    private val sharedInfo = SharedJarInfo(listOf(me, mina), myUid = "me")
+
+    @Test
+    fun aSharedJarPaintsEachBeadInItsOwnersColourAndCountsThem() {
+        val at = Instant.parse("2026-11-20T01:00:00Z")
+        val drops = listOf(
+            BeadDrop("a", "h", at, ownerUid = "me"),
+            BeadDrop("b", "h", at.plusSeconds(1), ownerUid = "mina"),
+            BeadDrop("c", "h", at.plusSeconds(2), ownerUid = "mina"),
+        )
+        val state = SharedJarReducer.withShared(HabitDetailState(), sharedInfo)
+            .let { HabitDetailReducer.reduce(it, habit.copy(sharedJarId = "h"), drops, today, seoul) }
+        assertEquals(listOf(BeadColor.WOOD, BeadColor.WHITE, BeadColor.WHITE), state.jarBeadColors)
+        assertEquals(mapOf("me" to 1, "mina" to 2), state.jarBeadsPerMember)
+    }
+
+    @Test
+    fun theDailyLimitCountsOnlyMyBeads() {
+        val now = Instant.parse("2026-12-01T01:00:00Z")
+        val drops = listOf(
+            BeadDrop("a", "h", now, ownerUid = "mina"),
+            BeadDrop("b", "h", now, ownerUid = "mina"),
+        )
+        val loaded = HabitDetailReducer.reduce(HabitDetailState(), habit.copy(dailyLimit = 1), drops, today, seoul)
+        val shared = SharedJarReducer.withShared(loaded, sharedInfo)
+        assertEquals(0, shared.todayBeads)
+        assertTrue("상대가 담은 만큼 내 한도가 줄지 않는다", shared.canDropBead)
+    }
+
+    @Test
+    fun partnerBeadsArrivingWhileOpenAreAnnounced() {
+        val at = Instant.parse("2026-11-20T01:00:00Z")
+        val first = listOf(BeadDrop("a", "h", at, ownerUid = "me"))
+        val opened = SharedJarReducer.withShared(HabitDetailState(), sharedInfo)
+            .let { HabitDetailReducer.reduce(it, habit, first, today, seoul) }
+        assertEquals("처음 열 때는 알리지 않는다", null, opened.arrival)
+
+        val more = first + BeadDrop("b", "h", at.plusSeconds(5), ownerUid = "mina") +
+            BeadDrop("c", "h", at.plusSeconds(6), ownerUid = "mina")
+        val arrived = HabitDetailReducer.reduce(opened, habit, more, today, seoul)
+        assertEquals(PartnerArrival(mina, 2), arrived.arrival)
+        assertEquals(null, HabitDetailReducer.reduce(arrived, HabitDetailSharedIntent.DismissArrival).arrival)
+    }
+
+    @Test
+    fun aPartnersNoteCanBeReadButNotEdited() {
+        val at = Instant.parse("2026-11-20T01:00:00Z")
+        val drops = listOf(BeadDrop("theirs", "h", at, ownerUid = "mina", note = "so cold"))
+        val state = SharedJarReducer.withShared(HabitDetailState(), sharedInfo)
+            .let { HabitDetailReducer.reduce(it, habit, drops, today, seoul) }
+        assertEquals(null, HabitDetailReducer.reduce(state, HabitDetailNoteIntent.EditBeadNote("theirs")).noteEditor)
     }
 }

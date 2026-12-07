@@ -55,6 +55,7 @@ internal fun HabitSheet(
                 .verticalScroll(rememberScrollState()),
         ) {
             SheetHeader(state = state)
+            SharedCounts(state = state, onIntent = onIntent, modifier = Modifier.padding(top = 14.dp))
             ShelfRow(
                 jars = state.shelfJars,
                 capacity = state.jarSize.beads,

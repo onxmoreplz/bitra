@@ -10,6 +10,7 @@ import com.habittracker.bitra.core.model.FeedbackSettings
 import com.habittracker.bitra.core.model.JarProgress
 import com.habittracker.bitra.core.model.JarSize
 import com.habittracker.bitra.core.model.ReminderSettings
+import com.habittracker.bitra.core.model.SharedJar
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -53,6 +54,10 @@ data class HabitDetailState(
     val reminder: ReminderSettings = ReminderSettings(),
     /** 메모 입력 창이 열려 있으면 쓰는 중인 메모. null이면 닫혀 있다. */
     val noteEditor: BeadNoteForm? = null,
+    /** 함께 채우는 병이면 멤버와 내 계정. 개인 병이면 null. */
+    val shared: SharedJarInfo? = null,
+    val invite: InviteSheet? = null,
+    val arrival: PartnerArrival? = null,
 ) {
     val progress: JarProgress get() = JarProgress(totalBeads, jarSize.beads)
 
@@ -64,8 +69,14 @@ data class HabitDetailState(
     /** 지금 병에 들어 있는 구슬 (담은 순서). 장면의 구슬 순서와 같다. */
     val jarDrops: List<BeadDrop> get() = drops.takeLast(beadsInJar)
 
-    /** 지금 병의 구슬마다 색 (장면 입력). 개인 병은 색 구성을 따른다. */
-    val jarBeadColors: List<BeadColor> get() = beadStyle.colorsFor(beadsInJar)
+    /** 지금 병의 구슬마다 색 (장면 입력). 개인 병은 색 구성을, 함께 채우는 병은 구슬 주인의 색을 따른다. */
+    val jarBeadColors: List<BeadColor>
+        get() = shared?.let { SharedJar.beadColors(jarDrops, it.members, fallback = beadStyle.colorAt(0)) }
+            ?: beadStyle.colorsFor(beadsInJar)
+
+    /** 지금 병에서 멤버마다 담은 수 ("You 41 · Mina 35"). 개인 병이면 빈 값. */
+    val jarBeadsPerMember: Map<String, Int>
+        get() = shared?.let { SharedJar.beadsPerMember(jarDrops, it.members) }.orEmpty()
 
     /** 오늘 담을 수 있는 만큼 다 담았다. 되돌리면 다시 풀린다. */
     val isDailyLimitReached: Boolean
@@ -154,6 +165,10 @@ data class HabitEditForm(
     val reminder: ReminderSettings = ReminderSettings(),
     /** 메모 입력 창이 열려 있으면 쓰는 중인 메모. null이면 닫혀 있다. */
     val noteEditor: BeadNoteForm? = null,
+    /** 함께 채우는 병이면 멤버와 내 계정. 개인 병이면 null. */
+    val shared: SharedJarInfo? = null,
+    val invite: InviteSheet? = null,
+    val arrival: PartnerArrival? = null,
 ) {
     val canSave: Boolean get() = title.isNotBlank()
 
@@ -252,4 +267,7 @@ sealed interface HabitDetailDialogIntent : HabitDetailIntent
 sealed interface HabitDetailSideEffect {
     /** 습관을 지웠다. 목록으로 돌아간다. */
     data object HabitDeleted : HabitDetailSideEffect
+
+    /** 초대 링크를 Android 공유 창으로 보낸다 (카카오톡·문자 등). */
+    data class ShareInvite(val jarTitle: String, val invite: InviteSheet.Ready) : HabitDetailSideEffect
 }

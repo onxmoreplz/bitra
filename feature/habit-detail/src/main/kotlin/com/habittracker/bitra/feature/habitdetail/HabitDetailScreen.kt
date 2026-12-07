@@ -63,17 +63,26 @@ internal fun HabitDetailRoute(
         }
     }
 
+    // 상대 구슬 도착 안내도 잠시 보였다가 사라진다. 그 사이 더 오면 수가 늘고 시간이 다시 흐른다
+    LaunchedEffect(state.arrival) {
+        if (state.arrival != null) {
+            delay(UNDO_VISIBLE_MILLIS)
+            viewModel.onIntent(HabitDetailSharedIntent.DismissArrival)
+        }
+    }
+
+    val context = LocalContext.current
     val currentOnBack by rememberUpdatedState(onBack)
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 HabitDetailSideEffect.HabitDeleted -> currentOnBack()
+                is HabitDetailSideEffect.ShareInvite -> context.shareInvite(effect)
             }
         }
     }
 
     // 알림을 켤 때 권한이 없으면 안내 → 권한 창을 거친 뒤에만 켠다
-    val context = LocalContext.current
     var askingNotifications by remember { mutableStateOf(false) }
     val onIntent: (HabitDetailIntent) -> Unit = { intent ->
         val needsPermission = intent is HabitDetailIntent.TurnEditReminder && intent.on &&
@@ -138,6 +147,7 @@ internal fun HabitDetailScreen(
         }
         state.edit?.let { form -> EditHabitDialog(form = form, onIntent = onIntent) }
         state.noteEditor?.let { form -> BeadNoteSheet(form = form, onIntent = onIntent) }
+        state.invite?.let { sheet -> InviteSheetView(sheet = sheet, onIntent = onIntent) }
         if (state.confirmingDelete) {
             DeleteHabitDialog(title = state.title, onIntent = onIntent)
         }
@@ -252,8 +262,18 @@ private fun SceneTopBar(
                 .statusBarsPadding()
                 .padding(top = 12.dp),
         )
+        // 내 담기 안내가 떠 있지 않을 때만 상대 도착 안내를 같은 자리에 띄운다
+        PartnerArrivalToast(
+            arrival = state.arrival.takeIf { !state.showUndo },
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(top = 12.dp),
+        )
         if (!state.isLoading && !state.isMissing) {
             HabitMenu(
+                shared = state.shared != null,
+                canInvite = state.shared?.hasOpenSeat == true,
                 onIntent = onIntent,
                 modifier = Modifier
                     .align(Alignment.TopEnd)

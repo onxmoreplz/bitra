@@ -40,6 +40,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.JarMember
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -210,12 +211,19 @@ private fun DayCard(
                 // 담은 순서대로 한 줄씩. 페이지 전체가 스크롤되므로 줄이 많아도 그대로 이어진다
                 Column(modifier = Modifier.padding(top = 8.dp)) {
                     beads.forEachIndexed { index, bead ->
+                        if (index > 0) RowDivider()
+                        // 함께 채우는 병: 누가 담았는지 붙이고, 상대 구슬의 메모는 볼 수만 있다
+                        val editable = state.shared?.isMine(bead) ?: true
                         BeadRow(
                             number = index + 1,
                             time = timeFormat.format(bead.droppedAt),
                             note = bead.note,
-                            showDivider = index > 0,
-                            onClick = { onIntent(HabitDetailNoteIntent.EditBeadNote(bead.id)) },
+                            owner = state.shared?.member(bead.ownerUid),
+                            onClick = if (editable) {
+                                { onIntent(HabitDetailNoteIntent.EditBeadNote(bead.id)) }
+                            } else {
+                                null
+                            },
                         )
                     }
                 }
@@ -258,41 +266,57 @@ private fun DayCardHeader(day: LocalDate, isToday: Boolean, beads: Int, modifier
     }
 }
 
-/** 구슬 한 알: 담은 시각, 몇 번째 구슬인지, 메모가 있으면 그 아래 회색 한 줄. */
+@Composable
+private fun RowDivider(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(RowLine),
+    )
+}
+
+/**
+ * 구슬 한 알: 담은 시각, 몇 번째 구슬인지, 메모가 있으면 그 아래 회색 한 줄.
+ * 함께 채우는 병이면 시각 앞에 담은 사람의 색 점과 이름을 붙인다. [onClick] 이 없으면 누를 수 없다(상대 구슬).
+ */
 @Composable
 private fun BeadRow(
     number: Int,
     time: String,
     note: String?,
-    showDivider: Boolean,
-    onClick: () -> Unit,
+    owner: JarMember?,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val clickLabel = stringResource(
+        if (note == null) R.string.habit_detail_note_title else R.string.habit_detail_note_edit_title,
+    )
     Column(modifier = modifier.fillMaxWidth()) {
-        if (showDivider) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(RowLine),
-            )
-        }
         Column(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .clickable(
-                    onClickLabel = stringResource(
-                        if (note == null) R.string.habit_detail_note_title else R.string.habit_detail_note_edit_title,
-                    ),
-                    role = Role.Button,
-                    onClick = onClick,
+                .then(
+                    if (onClick == null) {
+                        Modifier
+                    } else {
+                        Modifier.clickable(onClickLabel = clickLabel, role = Role.Button, onClick = onClick)
+                    },
                 )
                 .padding(vertical = 8.dp)
                 .semantics(mergeDescendants = true) {},
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                owner?.let {
+                    BeadDot(it.color)
+                    Text(
+                        text = it.displayLabel(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(start = 6.dp, end = 8.dp),
+                    )
+                }
                 Text(text = time, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 Text(
                     text = stringResource(R.string.habit_detail_day_bead_number, number),
