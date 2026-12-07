@@ -90,8 +90,8 @@ class HabitListViewModelTest {
         assertEquals(0.25f, cards.first { it.id == "jar" }.woodShare!!, 1e-6f)
         assertNull("개인 병은 습관의 구슬 색으로 그린다", cards.first { it.id == "solo" }.woodShare)
         // 몫은 나부터, 상대 이름과 함께 (시안 31)
-        val shared = cards.first { it.id == "jar" }.shared!!
-        assertEquals(listOf(MemberBeads(BeadColor.WOOD, 1), MemberBeads(BeadColor.WHITE, 3)), shared.counts)
-        assertEquals("Mina", shared.partnerName)
+        val card = cards.first { it.id == "jar" }.shared!!
+        assertEquals(listOf(MemberBeads(BeadColor.WOOD, 1), MemberBeads(BeadColor.WHITE, 3)), card.counts)
+        assertEquals("Mina", card.partnerName)
     }
 }
