@@ -1,0 +1,231 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 5,
+    "identityHash": "19bef1c7e96caccc10b098b16cb58fce",
+    "entities": [
+      {
+        "tableName": "habits",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `subtitle` TEXT, `start_epoch_day` INTEGER NOT NULL, `bead_style` TEXT NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `deleted_at` INTEGER, `jar_capacity` INTEGER NOT NULL DEFAULT 100, `daily_limit` INTEGER, `sealed_at_beads` INTEGER, `shared_jar_id` TEXT, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "subtitle",
+            "columnName": "subtitle",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "startEpochDay",
+            "columnName": "start_epoch_day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "beadStyle",
+            "columnName": "bead_style",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "created_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updated_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deletedAt",
+            "columnName": "deleted_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "jarCapacity",
+            "columnName": "jar_capacity",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "100"
+          },
+          {
+            "fieldPath": "dailyLimit",
+            "columnName": "daily_limit",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "sealedAtBeads",
+            "columnName": "sealed_at_beads",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "sharedJarId",
+            "columnName": "shared_jar_id",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "bead_drops",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `habit_id` TEXT NOT NULL, `dropped_at` INTEGER NOT NULL, `rest_x` REAL, `rest_y` REAL, `rest_z` REAL, `updated_at` INTEGER NOT NULL, `deleted_at` INTEGER, `note` TEXT, `owner_uid` TEXT, `received_at` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "habitId",
+            "columnName": "habit_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "droppedAt",
+            "columnName": "dropped_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "restX",
+            "columnName": "rest_x",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "restY",
+            "columnName": "rest_y",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "restZ",
+            "columnName": "rest_z",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updated_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deletedAt",
+            "columnName": "deleted_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ownerUid",
+            "columnName": "owner_uid",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "receivedAt",
+            "columnName": "received_at",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_bead_drops_habit_id_dropped_at",
+            "unique": false,
+            "columnNames": [
+              "habit_id",
+              "dropped_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_bead_drops_habit_id_dropped_at` ON `${TABLE_NAME}` (`habit_id`, `dropped_at`)"
+          }
+        ]
+      },
+      {
+        "tableName": "jar_members",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`jar_id` TEXT NOT NULL, `uid` TEXT NOT NULL, `display_name` TEXT NOT NULL, `color` TEXT NOT NULL, `joined_at` INTEGER NOT NULL, `left_at` INTEGER, `account_deleted` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`jar_id`, `uid`))",
+        "fields": [
+          {
+            "fieldPath": "jarId",
+            "columnName": "jar_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "uid",
+            "columnName": "uid",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayName",
+            "columnName": "display_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "color",
+            "columnName": "color",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "joinedAt",
+            "columnName": "joined_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "leftAt",
+            "columnName": "left_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "accountDeleted",
+            "columnName": "account_deleted",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "jar_id",
+            "uid"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '19bef1c7e96caccc10b098b16cb58fce')"
+    ]
+  }
+}
