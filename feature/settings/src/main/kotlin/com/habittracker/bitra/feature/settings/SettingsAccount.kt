@@ -171,7 +171,12 @@ private fun SigningOutRow(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+        CircularProgressIndicator(
+            modifier = Modifier.size(20.dp),
+            strokeWidth = 2.dp,
+            // 기본색(원목 베이지)은 흰 바탕에서 거의 안 보인다
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
