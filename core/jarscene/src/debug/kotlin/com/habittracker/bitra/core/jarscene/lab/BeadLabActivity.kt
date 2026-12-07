@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.jarscene.BeadPaint
 import com.habittracker.bitra.core.jarscene.ImpactHaptics
 import com.habittracker.bitra.core.jarscene.JarSceneView
 import com.habittracker.bitra.core.jarscene.JarSimulation
@@ -57,6 +59,9 @@ private fun BeadLabScreen(modifier: Modifier = Modifier) {
     val view = LocalView.current
     val haptics = remember(view) { ImpactHaptics(view) }
     var style by remember { mutableStateOf(BeadStyle.ALTERNATING) }
+    val paint = remember { BeadPaint() }
+    // 색 구성을 바꾸면 장면을 다시 만들지 않고 구슬만 다시 칠한다 (함께 채우는 병과 같은 길)
+    SideEffect { paint.colors = style.colorsFor(BeadWorld.TUMBLER_CAPACITY) }
     val simulation = rememberJarSimulation(
         initialBeadCount = 0,
         capacity = BeadWorld.TUMBLER_CAPACITY,
@@ -70,7 +75,7 @@ private fun BeadLabScreen(modifier: Modifier = Modifier) {
         ) {
             JarSceneView(
                 simulation = simulation,
-                beadStyle = style,
+                paint = paint,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),

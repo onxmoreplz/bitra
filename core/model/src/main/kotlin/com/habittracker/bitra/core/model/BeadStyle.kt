@@ -21,6 +21,9 @@ enum class BeadStyle {
         }
     }
 
+    /** 병에 든 [count] 알의 색, 담은 순서. 장면이 구슬마다 색을 받으므로 개인 병은 이것으로 만든다. */
+    fun colorsFor(count: Int): List<BeadColor> = List(count, ::colorAt)
+
     companion object {
         /**
          * 저장된 이름으로 되돌린다. 2026-12-03 이전에 저장된 "BLACK"은 [WOOD]로 읽는다.

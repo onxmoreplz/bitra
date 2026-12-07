@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.habitdetail
 
 import com.habittracker.bitra.core.domain.BeadDropRule
 import com.habittracker.bitra.core.domain.DropBlock
+import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
@@ -62,6 +63,9 @@ data class HabitDetailState(
 
     /** 지금 병에 들어 있는 구슬 (담은 순서). 장면의 구슬 순서와 같다. */
     val jarDrops: List<BeadDrop> get() = drops.takeLast(beadsInJar)
+
+    /** 지금 병의 구슬마다 색 (장면 입력). 개인 병은 색 구성을 따른다. */
+    val jarBeadColors: List<BeadColor> get() = beadStyle.colorsFor(beadsInJar)
 
     /** 오늘 담을 수 있는 만큼 다 담았다. 되돌리면 다시 풀린다. */
     val isDailyLimitReached: Boolean
