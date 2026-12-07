@@ -25,4 +25,7 @@ data class BeadDropEntity(
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
     @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
     val note: String? = null,
+    @ColumnInfo(name = "owner_uid") val ownerUid: String? = null,
+    /** 이 기기에 들어온 시각. 서버로 보내지 않는다 (BeadDrop.receivedAt). */
+    @ColumnInfo(name = "received_at") val receivedAt: Long? = null,
 )

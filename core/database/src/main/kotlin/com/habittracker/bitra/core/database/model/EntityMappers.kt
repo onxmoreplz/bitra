@@ -1,9 +1,11 @@
 package com.habittracker.bitra.core.database.model
 
+import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.Habit
+import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.JarSize
 import java.time.Instant
 import java.time.LocalDate
@@ -20,6 +22,7 @@ fun HabitEntity.asModel(): Habit = Habit(
     jarSize = JarSize.fromBeads(jarCapacity),
     dailyLimit = dailyLimit,
     sealedAtBeads = sealedAtBeads,
+    sharedJarId = sharedJarId,
 )
 
 fun Habit.asEntity(): HabitEntity = HabitEntity(
@@ -34,6 +37,7 @@ fun Habit.asEntity(): HabitEntity = HabitEntity(
     jarCapacity = jarSize.beads,
     dailyLimit = dailyLimit,
     sealedAtBeads = sealedAtBeads,
+    sharedJarId = sharedJarId,
 )
 
 fun BeadDropEntity.asModel(): BeadDrop = BeadDrop(
@@ -44,6 +48,8 @@ fun BeadDropEntity.asModel(): BeadDrop = BeadDrop(
     updatedAt = Instant.ofEpochMilli(updatedAt),
     deletedAt = deletedAt?.let(Instant::ofEpochMilli),
     note = note,
+    ownerUid = ownerUid,
+    receivedAt = receivedAt?.let(Instant::ofEpochMilli),
 )
 
 fun BeadDrop.asEntity(): BeadDropEntity = BeadDropEntity(
@@ -56,6 +62,29 @@ fun BeadDrop.asEntity(): BeadDropEntity = BeadDropEntity(
     updatedAt = updatedAt.toEpochMilli(),
     deletedAt = deletedAt?.toEpochMilli(),
     note = note,
+    ownerUid = ownerUid,
+    receivedAt = receivedAt?.toEpochMilli(),
+)
+
+fun JarMemberEntity.asModel(): JarMember = JarMember(
+    jarId = jarId,
+    uid = uid,
+    displayName = displayName,
+    // 모르는 색(뒤 버전에서 색이 늘어난 경우)은 흰색으로 읽는다
+    color = BeadColor.entries.firstOrNull { it.name == color } ?: BeadColor.WHITE,
+    joinedAt = Instant.ofEpochMilli(joinedAt),
+    leftAt = leftAt?.let(Instant::ofEpochMilli),
+    accountDeleted = accountDeleted,
+)
+
+fun JarMember.asEntity(): JarMemberEntity = JarMemberEntity(
+    jarId = jarId,
+    uid = uid,
+    displayName = displayName,
+    color = color.name,
+    joinedAt = joinedAt.toEpochMilli(),
+    leftAt = leftAt?.toEpochMilli(),
+    accountDeleted = accountDeleted,
 )
 
 /** 세 좌표가 모두 있어야 위치로 본다. 일부만 있는 행은 정지 전 기록으로 취급한다. */

@@ -26,8 +26,14 @@ data class Habit(
      * 총 구슬 수가 이 값과 같으면 꽉 찬 병은 이미 선반에 있고 새 빈 병이 보인다 (2026-12-07, 전에는 화면에서만 기억했다).
      */
     val sealedAtBeads: Int? = null,
+    /**
+     * 함께 채우는 병이면 서버의 병 id (`jars/{id}`), 개인 병이면 null (2026-12-07).
+     * 함께 채우는 병은 새 병으로만 시작하므로 만든 뒤에는 바뀌지 않는다 (떠나면 개인 사본이 새 습관으로 생긴다).
+     */
+    val sharedJarId: String? = null,
 ) : Syncable {
     override val syncId: String get() = id
     override val syncUpdatedAt: Instant get() = updatedAt
     val isActive: Boolean get() = deletedAt == null
+    val isShared: Boolean get() = sharedJarId != null
 }

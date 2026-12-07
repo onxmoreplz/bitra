@@ -10,7 +10,11 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface BeadDropDao {
 
-    @Query("SELECT * FROM bead_drops WHERE habit_id = :habitId AND deleted_at IS NULL ORDER BY dropped_at, id")
+    /** 병에 쌓인 순서 = 이 기기에 들어온 순서 (BeadDrop.JAR_ORDER). 개인 병은 담은 순서와 같다. */
+    @Query(
+        "SELECT * FROM bead_drops WHERE habit_id = :habitId AND deleted_at IS NULL " +
+            "ORDER BY COALESCE(received_at, dropped_at), id",
+    )
     fun observeActive(habitId: String): Flow<List<BeadDropEntity>>
 
     /** 습관별 담긴 구슬 수. 구슬이 없는 습관은 결과에 없다. */

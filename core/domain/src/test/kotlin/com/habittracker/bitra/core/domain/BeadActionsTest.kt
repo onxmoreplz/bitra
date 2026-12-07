@@ -42,4 +42,20 @@ class BeadActionsTest {
         val drops = (0 until 10).map { BeadActions.drop("h", "id$it", t0.plusSeconds(it.toLong())) }
         assertEquals(10, drops.count { it.isActive })
     }
+
+    @Test
+    fun inASharedJarOnlyYourOwnLastBeadIsUndone() {
+        val drops = listOf(
+            BeadDrop("mine", "h", t0, ownerUid = "me"),
+            BeadDrop("theirs", "h", t0.plusSeconds(10), ownerUid = "mina"),
+        )
+        assertEquals("mine", BeadActions.undoLast(drops, "h", t0.plusSeconds(20), ownerUid = "me")?.id)
+        assertEquals(null, BeadActions.undoLast(drops.drop(1), "h", t0, ownerUid = "me"))
+    }
+
+    @Test
+    fun aSharedDropRemembersWhoAddedIt() {
+        assertEquals("me", BeadActions.drop("h", "b1", t0, ownerUid = "me").ownerUid)
+        assertEquals(null, BeadActions.drop("h", "b1", t0).ownerUid)
+    }
 }

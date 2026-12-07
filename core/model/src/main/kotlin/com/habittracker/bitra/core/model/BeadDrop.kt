@@ -12,6 +12,11 @@ import java.time.Instant
  * 정지 후 위치를 채우면서 [updatedAt]을 갱신한다.
  *
  * [note]는 담은 뒤 남기는 한 줄 메모다 (2026-12-07). 쓰거나 고치면 [updatedAt]이 바뀌어 다른 기기로 간다.
+ *
+ * 함께 채우는 병의 구슬은 [ownerUid] 로 누가 담았는지 안다 (개인 병은 null).
+ * [receivedAt] 은 이 기기에 들어온 시각으로, 서버로 보내지 않는다. 상대가 오프라인에서 담은 구슬은 담은 시각이
+ * 내 구슬보다 이를 수 있는데, 담은 시각 순서로 끼워 넣으면 이미 쌓인 무더기의 순서가 흐트러진다.
+ * 그래서 병 안의 순서는 도착 순서([JAR_ORDER])로 정하고, 날짜별 기록과 하루 한도는 [droppedAt] 으로 센다.
  */
 data class BeadDrop(
     val id: String,
@@ -21,6 +26,8 @@ data class BeadDrop(
     val updatedAt: Instant = droppedAt,
     val deletedAt: Instant? = null,
     val note: String? = null,
+    val ownerUid: String? = null,
+    val receivedAt: Instant? = null,
 ) : Syncable {
     override val syncId: String get() = id
     override val syncUpdatedAt: Instant get() = updatedAt
@@ -34,6 +41,9 @@ data class BeadDrop(
 
     companion object {
         const val NOTE_MAX_LENGTH = 60
+
+        /** 병 안에 쌓이는 순서: 이 기기에 들어온 순서 (내가 담은 구슬은 담은 시각), 같으면 id. */
+        val JAR_ORDER: Comparator<BeadDrop> = compareBy<BeadDrop> { it.receivedAt ?: it.droppedAt }.thenBy { it.id }
 
         /** 저장할 메모: 한 줄로 펴고, 앞뒤 공백을 지우고, 길이를 자른다. 남는 글자가 없으면 null. */
         fun normalizeNote(text: String?): String? =

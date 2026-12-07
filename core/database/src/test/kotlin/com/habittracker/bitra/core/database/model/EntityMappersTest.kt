@@ -1,9 +1,11 @@
 package com.habittracker.bitra.core.database.model
 
+import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.Habit
+import com.habittracker.bitra.core.model.JarMember
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -26,6 +28,7 @@ class EntityMappersTest {
             updatedAt = t0.plusSeconds(5),
             deletedAt = null,
             sealedAtBeads = 100,
+            sharedJarId = "jar-1",
         )
         assertEquals(habit, habit.asEntity().asModel())
     }
@@ -40,6 +43,8 @@ class EntityMappersTest {
             updatedAt = t0.plusSeconds(2),
             deletedAt = t0.plusSeconds(3),
             note = "비 오는 날 5km",
+            ownerUid = "uid-mina",
+            receivedAt = t0.plusSeconds(9),
         )
         assertEquals(drop, drop.asEntity().asModel())
     }
@@ -55,5 +60,12 @@ class EntityMappersTest {
         val precise = Instant.parse("2026-12-01T10:15:30.123456Z")
         val stored = BeadDrop("b1", "h1", precise).asEntity().asModel()
         assertEquals(Instant.parse("2026-12-01T10:15:30.123Z"), stored.droppedAt)
+    }
+
+    @Test
+    fun jarMemberRoundTripsAndUnknownColorFallsBackToWhite() {
+        val member = JarMember("j", "u", "Mina", BeadColor.WOOD, t0, leftAt = t0.plusSeconds(1), accountDeleted = true)
+        assertEquals(member, member.asEntity().asModel())
+        assertEquals(BeadColor.WHITE, member.asEntity().copy(color = "TEAL").asModel().color)
     }
 }

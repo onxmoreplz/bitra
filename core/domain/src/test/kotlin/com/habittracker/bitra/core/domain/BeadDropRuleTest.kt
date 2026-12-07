@@ -64,4 +64,18 @@ class BeadDropRuleTest {
     fun emptyJarIsNotFull() {
         assertNull(BeadDropRule.blockReason(totalBeads = 0, todayBeads = 0, capacity = 100, dailyLimit = 1))
     }
+
+    @Test
+    fun inASharedJarTodayIsCountedPerPerson() {
+        val noon = Instant.parse("2026-12-06T03:00:00Z")
+        val drops = listOf(
+            BeadDrop("a", "h", noon, ownerUid = "me"),
+            BeadDrop("b", "h", noon, ownerUid = "mina"),
+            BeadDrop("c", "h", noon, ownerUid = "mina"),
+        )
+        val today = LocalDate.of(2026, 12, 6)
+        assertEquals(1, BeadDropRule.countOn(drops, today, seoul, ownerUid = "me"))
+        assertEquals(2, BeadDropRule.countOn(drops, today, seoul, ownerUid = "mina"))
+        assertEquals(3, BeadDropRule.countOn(drops, today, seoul))
+    }
 }
