@@ -1,0 +1,26 @@
+package com.habittracker.bitra.core.jarscene
+
+import com.habittracker.bitra.core.model.BeadColor
+
+/**
+ * 장면의 구슬마다 색 (병에 담긴 순서). 화면이 [colors] 를 바꾸면 렌더러가 다음 프레임에 그 구슬의 재질만 바꿔 끼운다.
+ *
+ * 전에는 병 하나에 색 구성(BeadStyle) 하나를 받아 장면을 만들 때 색을 고정했다. 함께 채우는 병에서는
+ * 구슬 주인이 색을 정하고, 상대 구슬이 나중에 도착하면 색이 들어설 자리가 바뀔 수 있어 장면을 다시 만들지 않고 칠한다.
+ */
+internal class BeadPaint(colors: List<BeadColor> = emptyList()) {
+
+    var colors: List<BeadColor> = colors
+        set(value) {
+            if (field == value) return
+            field = value
+            version++
+        }
+
+    /** 색이 바뀔 때마다 오른다. 렌더러는 마지막으로 칠한 값과 다르면 다시 칠한다. */
+    var version: Int = 0
+        private set
+
+    /** 목록보다 뒤의 구슬(아직 화면 상태가 따라오지 않은 구슬)은 마지막 색을 따른다. */
+    fun colorAt(index: Int): BeadColor = colors.getOrElse(index) { colors.lastOrNull() ?: BeadColor.WHITE }
+}

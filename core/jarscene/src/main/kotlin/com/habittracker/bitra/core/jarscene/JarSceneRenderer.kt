@@ -2,7 +2,6 @@ package com.habittracker.bitra.core.jarscene
 
 import android.content.res.AssetManager
 import com.habittracker.bitra.core.model.BeadColor
-import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.physics.BeadWorld
 import com.google.android.filament.Colors
 import com.google.android.filament.Engine
@@ -72,7 +71,7 @@ private const val CAMERA_DISTANCE = 0.64
 private val TARGET = doubleArrayOf(0.0, 0.115, 0.0)
 
 /**
- * 구슬 병 장면: 조명, 유리병 (배경은 화면 바탕색이 비친다), 구슬 [BeadWorld.capacity]개. 구슬 색은 [beadStyle]을 따른다.
+ * 구슬 병 장면: 조명, 유리병 (배경은 화면 바탕색이 비친다), 구슬 [BeadWorld.capacity]개. 구슬 색은 [paint]를 따른다.
  *
  * - 구슬 엔티티는 처음에 용량만큼 만들어 두고, 담긴 수만큼만 장면에 넣고 뺀다 (프레임 중 생성/파괴 없음).
  * - 매 프레임 물리 위치를 TransformManager에 반영한다. 행렬 배열 하나를 재사용한다.
@@ -82,7 +81,7 @@ internal class JarSceneRenderer(
     private val stage: FilamentStage,
     assets: AssetManager,
     private val simulation: JarSimulation,
-    private val beadStyle: BeadStyle,
+    private val paint: BeadPaint,
 ) {
     private val engine: Engine = stage.engine
     private val entities = EntityManager.get()
@@ -134,6 +133,9 @@ internal class JarSceneRenderer(
     private val matrix = FloatArray(MATRIX_SIZE).also { it[0] = 1f; it[5] = 1f; it[10] = 1f; it[15] = 1f }
     private var beadsInScene = 0
     private var lastFrame = -1L
+    // 구슬마다 지금 칠해 둔 색. 바뀐 구슬만 재질을 바꿔 끼운다
+    private val paintedColors = arrayOfNulls<BeadColor>(beadEntities.size)
+    private var paintedVersion = -1
 
     init {
         setUpCamera()
@@ -144,21 +146,46 @@ internal class JarSceneRenderer(
         matrix[TY] = simulation.world.jar.height
         engine.transformManager.setTransform(engine.transformManager.getInstance(lipEntity), matrix)
         beadEntities.forEachIndexed { i, entity ->
-            val variants = when (beadStyle.colorAt(i)) {
-                BeadColor.WOOD -> woodBeads
-                BeadColor.WHITE -> whiteBeads
-            }
-            val material = variants[i * VARIANT_STRIDE % variants.size]
-            buildRenderable(entity, beadMesh, material, castShadows = true)
+            val color = paint.colorAt(i)
+            buildRenderable(entity, beadMesh, beadMaterialFor(i, color), castShadows = true)
+            paintedColors[i] = color
             engine.transformManager.create(entity)
         }
+        paintedVersion = paint.version
         stage.needsRender = ::sync
     }
 
-    /** 시뮬레이션이 새 프레임을 냈으면 구슬 위치를 반영하고 true. */
+    /** 구슬 [index] 에 [color] 를 칠할 재질. 같은 색 안에서도 구슬마다 변형을 돌려 쓴다. */
+    private fun beadMaterialFor(index: Int, color: BeadColor): MaterialInstance {
+        val variants = when (color) {
+            BeadColor.WOOD -> woodBeads
+            BeadColor.WHITE -> whiteBeads
+        }
+        return variants[index * VARIANT_STRIDE % variants.size]
+    }
+
+    /** 색이 바뀐 구슬만 재질을 바꿔 끼운다. 바꾼 게 있으면 true. */
+    private fun repaint(): Boolean {
+        if (paint.version == paintedVersion) return false
+        paintedVersion = paint.version
+        val renderables = engine.renderableManager
+        var changed = false
+        beadEntities.forEachIndexed { i, entity ->
+            val color = paint.colorAt(i)
+            if (paintedColors[i] != color) {
+                renderables.setMaterialInstanceAt(renderables.getInstance(entity), 0, beadMaterialFor(i, color))
+                paintedColors[i] = color
+                changed = true
+            }
+        }
+        return changed
+    }
+
+    /** 시뮬레이션이 새 프레임을 냈거나 구슬 색이 바뀌었으면 반영하고 true. */
     private fun sync(): Boolean {
+        val repainted = repaint()
         val frame = simulation.frame
-        if (frame == lastFrame) return false
+        if (frame == lastFrame) return repainted
         lastFrame = frame
         val world = simulation.world
         showBeads(world.beadCount)

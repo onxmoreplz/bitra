@@ -219,7 +219,7 @@ private fun JarSceneArea(
         JarScene(
             state = JarSceneState(
                 beadCount = state.beadsInJar,
-                beadStyle = state.beadStyle,
+                beadColors = state.jarBeadColors,
                 beadCapacity = state.jarSize.beads,
                 sealed = state.isSealing,
                 restingPositions = state.jarDrops.map { it.restingPosition },

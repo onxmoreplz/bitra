@@ -27,4 +27,13 @@ class BeadStyleTest {
         assertEquals(BeadStyle.WOOD, BeadStyle.fromStored("BLACK"))
         assertEquals(BeadStyle.WHITE, BeadStyle.fromStored("WHITE"))
     }
+
+    @Test
+    fun colorsForFollowsColorAtInOrder() {
+        assertEquals(
+            listOf(BeadColor.WOOD, BeadColor.WHITE, BeadColor.WOOD),
+            BeadStyle.ALTERNATING.colorsFor(3),
+        )
+        assertEquals(emptyList<BeadColor>(), BeadStyle.WHITE.colorsFor(0))
+    }
 }

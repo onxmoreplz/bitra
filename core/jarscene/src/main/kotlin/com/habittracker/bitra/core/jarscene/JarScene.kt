@@ -4,6 +4,7 @@ import android.view.TextureView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -13,7 +14,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.filament.Filament
 import com.habittracker.bitra.core.model.BeadPosition
-import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.physics.Vec3
 
 /**
@@ -35,8 +35,10 @@ fun JarScene(
     onFirstFrame: () -> Unit = {},
 ) {
     val currentOnFirstFrame by rememberUpdatedState(onFirstFrame)
-    // 색 구성과 병 크기는 습관마다 고정이라, 바뀌면 장면을 새로 만든다
-    key(state.beadStyle, state.beadCapacity) {
+    // 병 크기는 습관마다 고정이라, 바뀌면 장면을 새로 만든다. 색은 장면을 그대로 두고 다시 칠한다
+    key(state.beadCapacity) {
+        val paint = remember { BeadPaint(state.beadColors) }
+        SideEffect { paint.colors = state.beadColors }
         val view = LocalView.current
         val haptics = remember(view) { ImpactHaptics(view) }
         val sounds = remember(view) { ImpactSounds(view.context.assets) }
@@ -62,7 +64,7 @@ fun JarScene(
         }
         JarSceneView(
             simulation = simulation,
-            beadStyle = state.beadStyle,
+            paint = paint,
             onFirstFrame = { currentOnFirstFrame() },
             modifier = modifier,
         )
@@ -75,7 +77,7 @@ fun JarScene(
 @Composable
 internal fun JarSceneView(
     simulation: JarSimulation,
-    beadStyle: BeadStyle,
+    paint: BeadPaint,
     modifier: Modifier = Modifier,
     onFirstFrame: () -> Unit = {},
 ) {
@@ -86,7 +88,7 @@ internal fun JarSceneView(
             Filament.init()
             val textureView = TextureView(context)
             val stage = FilamentStage(context, textureView)
-            val scene = JarSceneRenderer(stage, context.assets, simulation, beadStyle)
+            val scene = JarSceneRenderer(stage, context.assets, simulation, paint)
             textureView.tag = FilamentHolder(stage, scene)
             stage.onFirstFrame = onFirstFrame
             stage.start()
