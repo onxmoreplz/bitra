@@ -122,14 +122,6 @@ class FakeRemoteSyncStore : RemoteSyncStore {
         return Pulled(picked.map { it.first }, picked.maxOfOrNull { it.second })
     }
 
-    val left = mutableListOf<Triple<String, String, Boolean>>()
-
-    override suspend fun leave(jarId: String, uid: String, now: Instant, forAccountDeletion: Boolean) {
-        left += Triple(jarId, uid, forAccountDeletion)
-        val jar = jars[jarId] ?: return
-        jars[jarId] = jar.copy(members = jar.members.map { if (it.uid == uid) it.copy(leftAt = now) else it })
-    }
-
     private fun tick(): Instant = serverClock.also { serverClock = serverClock.plus(Duration.ofSeconds(1)) }
 }
 
