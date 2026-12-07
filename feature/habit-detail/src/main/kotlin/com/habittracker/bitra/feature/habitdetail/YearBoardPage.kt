@@ -94,11 +94,6 @@ internal fun YearBoardPage(
                 .padding(bottom = 32.dp),
         ) {
             YearTopBar(state = state, year = year, onIntent = onIntent)
-            BoardViewToggle(
-                monthly = state.boardMonth != null,
-                onChoose = { onIntent(HabitDetailIntent.ChooseBoardView(it)) },
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
             YearStatsRow(stats = state.boardStats, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
             val month = state.boardMonth
             if (month == null) {
@@ -137,7 +132,8 @@ private fun YearTopBar(
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .height(TOP_BAR_HEIGHT)
@@ -147,38 +143,20 @@ private fun YearTopBar(
             icon = BitraIcon.Back,
             contentDescription = stringResource(R.string.habit_detail_back_description),
             onClick = { onIntent(HabitDetailIntent.CloseYearBoard) },
-            modifier = Modifier.align(Alignment.CenterStart),
         )
-        val month = state.boardMonth
-        if (month != null) {
-            MonthSwitcher(
-                state = state,
-                year = year,
-                month = month,
-                onIntent = onIntent,
-                modifier = Modifier.align(Alignment.Center),
-            )
-            return@Box
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f)) {
+            val month = state.boardMonth
+            if (month != null) {
+                MonthSwitcher(state = state, year = year, month = month, onIntent = onIntent)
+            } else {
+                YearSwitcher(state = state, year = year, onIntent = onIntent)
+            }
         }
-        Row(modifier = Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
-            BitraIconButton(
-                icon = BitraIcon.Back,
-                contentDescription = stringResource(R.string.habit_detail_board_previous),
-                onClick = { onIntent(HabitDetailIntent.ShowPreviousYear) },
-                enabled = year > (state.firstBoardYear ?: year),
-            )
-            Text(
-                text = stringResource(R.string.habit_detail_board_year, year),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
-            BitraIconButton(
-                icon = BitraIcon.Forward,
-                contentDescription = stringResource(R.string.habit_detail_board_next),
-                onClick = { onIntent(HabitDetailIntent.ShowNextYear) },
-                enabled = year < (state.today?.year ?: year),
-            )
-        }
+        BoardViewToggle(
+            monthly = state.boardMonth != null,
+            onChoose = { onIntent(HabitDetailIntent.ChooseBoardView(it)) },
+            modifier = Modifier.padding(end = 12.dp),
+        )
     }
 }
 

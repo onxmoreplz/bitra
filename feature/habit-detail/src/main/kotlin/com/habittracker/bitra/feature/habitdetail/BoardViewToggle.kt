@@ -23,7 +23,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
-/** 한 해 보기 위쪽의 "연 / 월" 전환. 고른 쪽이 원목색 알약으로 채워진다. */
+/** 한 해 보기 위쪽 줄 오른쪽의 "연 / 월" 전환. 고른 쪽이 원목색 알약으로 채워진다. */
 @Composable
 internal fun BoardViewToggle(
     monthly: Boolean,
@@ -69,7 +69,7 @@ private fun ToggleOption(label: String, selected: Boolean, onClick: () -> Unit, 
     }
 }
 
-/** 달 단위 보기의 위쪽 가운데: 이전 달, "2026년 12월" 같은 달 이름, 다음 달. 시작한 달과 이번 달 밖으로는 넘기지 못한다. */
+/** 달 단위 보기의 위쪽 줄 가운데: 이전 달, "2026년 12월" 같은 달 이름, 다음 달. 시작한 달과 이번 달 밖으로는 넘기지 못한다. */
 @Composable
 internal fun MonthSwitcher(
     state: HabitDetailState,
@@ -94,7 +94,7 @@ internal fun MonthSwitcher(
         )
         Text(
             text = formatter.format(current),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
         BitraIconButton(
@@ -106,8 +106,37 @@ internal fun MonthSwitcher(
     }
 }
 
+/** 한 해 보기 위쪽의 이전 해 / 해 이름 / 다음 해. */
+@Composable
+internal fun YearSwitcher(
+    state: HabitDetailState,
+    year: Int,
+    onIntent: (HabitDetailIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        BitraIconButton(
+            icon = BitraIcon.Back,
+            contentDescription = stringResource(R.string.habit_detail_board_previous),
+            onClick = { onIntent(HabitDetailIntent.ShowPreviousYear) },
+            enabled = year > (state.firstBoardYear ?: year),
+        )
+        Text(
+            text = stringResource(R.string.habit_detail_board_year, year),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+        BitraIconButton(
+            icon = BitraIcon.Forward,
+            contentDescription = stringResource(R.string.habit_detail_board_next),
+            onClick = { onIntent(HabitDetailIntent.ShowNextYear) },
+            enabled = year < (state.today?.year ?: year),
+        )
+    }
+}
+
 private const val MONTH_PATTERN_SKELETON = "yMMMM"
 private val TOGGLE_CORNER = 12.dp
 private val TOGGLE_PADDING = 3.dp
-private val TOGGLE_HEIGHT = 34.dp
-private val TOGGLE_OPTION_PADDING = 20.dp
+private val TOGGLE_HEIGHT = 32.dp
+private val TOGGLE_OPTION_PADDING = 10.dp
