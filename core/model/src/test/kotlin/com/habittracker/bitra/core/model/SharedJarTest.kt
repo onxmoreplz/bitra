@@ -51,4 +51,18 @@ class SharedJarTest {
         val theirs = BeadDrop("theirs", "h", t0, ownerUid = "mina", receivedAt = t0.plusSeconds(200))
         assertEquals(listOf("mine", "theirs"), listOf(theirs, mine).sortedWith(BeadDrop.JAR_ORDER).map { it.id })
     }
+
+    @Test
+    fun woodShareCountsOnlyTheBeadsInTheCurrentJar() {
+        val drops = listOf(
+            BeadDrop("1", "h", t0, ownerUid = "me"),
+            BeadDrop("2", "h", t0.plusSeconds(1), ownerUid = "me"),
+            BeadDrop("3", "h", t0.plusSeconds(2), ownerUid = "mina"),
+            BeadDrop("4", "h", t0.plusSeconds(3), ownerUid = "me", deletedAt = t0),
+        )
+        // 봉인한 병에 든 1·2 번은 빼고, 지운 4 번도 빼면 지금 병에는 mina 의 흰 구슬 하나
+        assertEquals(0f, SharedJar.woodShare(drops, listOf(me, mina), BeadColor.WOOD, beadsInJar = 1)!!, 0f)
+        assertEquals(2f / 3, SharedJar.woodShare(drops, listOf(me, mina), BeadColor.WOOD, beadsInJar = 3)!!, 1e-6f)
+        assertNull("빈 병", SharedJar.woodShare(drops, listOf(me, mina), BeadColor.WOOD, beadsInJar = 0))
+    }
 }

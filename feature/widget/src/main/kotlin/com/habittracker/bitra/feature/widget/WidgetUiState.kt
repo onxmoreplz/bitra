@@ -5,7 +5,9 @@ import com.habittracker.bitra.core.domain.DropBlock
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.Habit
+import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.JarProgress
+import com.habittracker.bitra.core.model.SharedJar
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -27,6 +29,8 @@ internal sealed interface WidgetUiState {
         val block: DropBlock?,
         /** 이 위젯에서 방금 담은 구슬이 아직 마지막 구슬이다: "구슬을 담았어요 · 되돌리기" 를 보여준다. */
         val justAdded: Boolean,
+        /** 함께 채우는 병: 지금 병의 원목색 비율. 개인 병이나 빈 병은 null. */
+        val woodShare: Float? = null,
     ) : WidgetUiState
 
     companion object {
@@ -67,5 +71,19 @@ internal sealed interface WidgetUiState {
                     latest.droppedAt.atZone(zone).toLocalDate() == today,
             )
         }
+
+        /** 함께 채우는 병이면 멤버의 색으로 두 색 비율을 붙인다. 개인 병·빈 병은 그대로 둔다. */
+        fun withSharedColors(
+            state: WidgetUiState,
+            habit: Habit?,
+            drops: List<BeadDrop>,
+            members: List<JarMember>,
+        ): WidgetUiState =
+            if (state is Jar && habit?.isShared == true) {
+                val fallback = habit.beadStyle.colorAt(0)
+                state.copy(woodShare = SharedJar.woodShare(drops, members, fallback, state.beadsInJar))
+            } else {
+                state
+            }
     }
 }

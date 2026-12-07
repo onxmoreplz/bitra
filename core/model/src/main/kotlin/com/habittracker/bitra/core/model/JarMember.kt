@@ -50,6 +50,17 @@ object SharedJar {
         return jarDrops.map { colorOf[it.ownerUid] ?: fallback }
     }
 
+    /**
+     * 지금 병에 든 구슬 중 원목색의 비율 (목록·위젯의 2D 병이 두 색을 섞어 그릴 때). 병 순서([BeadDrop.JAR_ORDER])로
+     * 마지막 [beadsInJar] 알을 센다. 병이 비었으면 null — 그때는 습관의 [BeadStyle] 로 그린다.
+     */
+    fun woodShare(drops: List<BeadDrop>, members: List<JarMember>, fallback: BeadColor, beadsInJar: Int): Float? {
+        val jar = drops.filter { it.isActive }.sortedWith(BeadDrop.JAR_ORDER).takeLast(beadsInJar)
+        if (jar.isEmpty()) return null
+        val wood = beadColors(jar, members, fallback).count { it == BeadColor.WOOD }
+        return wood / jar.size.toFloat()
+    }
+
     /** 멤버별 활성 구슬 수 ("You 41 · Mina 33"). 구슬이 없는 멤버는 0. */
     fun beadsPerMember(drops: List<BeadDrop>, members: List<JarMember>): Map<String, Int> {
         val counts = drops.filter { it.isActive }.groupingBy { it.ownerUid }.eachCount()

@@ -238,6 +238,7 @@ private fun ShelfJar(
             beadsInJar = habit.beadsInCurrentJar,
             capacity = habit.jarCapacity,
             beadStyle = habit.beadStyle,
+            woodShare = habit.woodShare,
             modifier = Modifier.width(112.dp),
         )
         Shelf(modifier = Modifier.fillMaxWidth().offset(y = (-4).dp))
@@ -330,6 +331,7 @@ internal fun HabitListScreenPreview() {
                         todayBeads = 1,
                     ),
                     HabitCardUi("2", "Reading", null, BeadStyle.WHITE, 7, 0),
+                    HabitCardUi("3", "Walk together", null, BeadStyle.WOOD, 74, 0, woodShare = 41f / 74),
                 ),
             ),
             onIntent = {},

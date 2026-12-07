@@ -183,8 +183,14 @@ private fun RoundDropButton(state: WidgetUiState.Jar, openApp: Intent) {
 /** 병 그림은 넉넉한 해상도로 한 번 그리고, 놓인 칸에 맞춰 비율대로 줄인다 (위젯 크기를 사용자가 바꿀 수 있다). */
 @Composable
 private fun JarImage(state: WidgetUiState.Jar, modifier: GlanceModifier = GlanceModifier) {
-    val bitmap = remember(state.beadsInJar, state.capacity, state.beadStyle) {
-        jarThumbnailBitmap(state.beadsInJar, state.capacity, state.beadStyle, JAR_BITMAP_PX, fineBeads = true)
+    val bitmap = remember(state.beadsInJar, state.capacity, state.beadStyle, state.woodShare) {
+        jarThumbnailBitmap(
+            state.beadsInJar,
+            state.capacity,
+            state.beadStyle,
+            JAR_BITMAP_PX,
+            woodShare = state.woodShare,
+        )
     }
     Image(
         provider = ImageProvider(bitmap),

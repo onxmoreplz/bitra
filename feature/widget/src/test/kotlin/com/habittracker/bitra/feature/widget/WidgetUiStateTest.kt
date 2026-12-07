@@ -1,12 +1,15 @@
 package com.habittracker.bitra.feature.widget
 
 import com.habittracker.bitra.core.domain.DropBlock
+import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.Habit
+import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.JarSize
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
@@ -69,6 +72,25 @@ class WidgetUiStateTest {
         // 어제 담은 구슬은 되돌리기를 보여주지 않는다
         val yesterday = drop("old", day = 5)
         assertFalse((WidgetUiState.of(habit(), listOf(yesterday), today, zone, "old") as WidgetUiState.Jar).justAdded)
+    }
+
+    @Test
+    fun sharedJarCarriesBothColorsButAPersonalJarDoesNot() {
+        val t0 = Instant.parse("2026-12-01T00:00:00Z")
+        val members = listOf(
+            JarMember("h", "me", "Me", BeadColor.WOOD, t0),
+            JarMember("h", "mina", "Mina", BeadColor.WHITE, t0),
+        )
+        val drops = listOf(
+            drop("1", day = 2).copy(ownerUid = "me"),
+            drop("2", day = 3).copy(ownerUid = "mina"),
+        )
+        val sharedHabit = habit().copy(sharedJarId = "h")
+        val shared = WidgetUiState.of(sharedHabit, drops, today, zone, null)
+        val colored = WidgetUiState.withSharedColors(shared, sharedHabit, drops, members) as WidgetUiState.Jar
+        assertEquals(0.5f, colored.woodShare!!, 1e-6f)
+        val personal = WidgetUiState.of(habit(), drops, today, zone, null)
+        assertNull((WidgetUiState.withSharedColors(personal, habit(), drops, members) as WidgetUiState.Jar).woodShare)
     }
 
     private fun habit() = Habit(

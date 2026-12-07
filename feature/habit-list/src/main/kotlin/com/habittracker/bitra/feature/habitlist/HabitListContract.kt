@@ -22,6 +22,8 @@ data class HabitCardUi(
     val todayBeads: Int = 0,
     /** 이 습관의 병 하나에 들어가는 구슬 수. */
     val jarCapacity: Int = 100,
+    /** 함께 채우는 병: 지금 병의 원목색 구슬 비율. 개인 병이나 빈 병은 null ([beadStyle] 로 그린다). */
+    val woodShare: Float? = null,
 )
 
 sealed interface HabitListIntent {

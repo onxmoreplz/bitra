@@ -2,17 +2,26 @@ package com.habittracker.bitra.feature.habitlist
 
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.domain.HabitCreation
+import com.habittracker.bitra.core.model.BeadColor
+import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.Habit
+import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
+import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 
 class HabitListViewModelTest {
@@ -21,13 +30,15 @@ class HabitListViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val habits = TestHabitRepository()
+    private val beads = TestBeadRepository()
+    private val sharedJars = TestSharedJarRepository()
     private lateinit var viewModel: HabitListViewModel
 
     // 필드 초기화로 만들면 MainDispatcherRule이 적용되기 전에 init의 viewModelScope(Main)가 실행된다
     @Before
     fun setUp() {
         val clock = Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC)
-        viewModel = HabitListViewModel(habits, TestBeadRepository(), TimeSource(clock))
+        viewModel = HabitListViewModel(habits, beads, sharedJars, TimeSource(clock))
     }
 
     @Test
@@ -53,5 +64,27 @@ class HabitListViewModelTest {
     fun openSettingsNavigatesToSettings() = runTest {
         viewModel.onIntent(HabitListIntent.OpenSettings)
         assertEquals(HabitListSideEffect.NavigateToSettings, viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun sharedJarShowsBothColorsInProportion() = runTest {
+        val t0 = Instant.parse("2026-12-01T00:00:00Z")
+        val shared = Habit(
+            id = "jar", title = "Walk", subtitle = null, startDate = LocalDate.of(2026, 12, 1),
+            beadStyle = BeadStyle.WOOD, createdAt = t0, updatedAt = t0, sharedJarId = "jar",
+        )
+        val personal = shared.copy(id = "solo", sharedJarId = null)
+        habits.habits.value = listOf(shared, personal)
+        sharedJars.members.value = listOf(
+            JarMember("jar", "me", "Me", BeadColor.WOOD, t0),
+            JarMember("jar", "mina", "Mina", BeadColor.WHITE, t0),
+        )
+        beads.drops.value = listOf("me", "mina", "mina", "mina").mapIndexed { i, owner ->
+            BeadDrop("b$i", "jar", t0.plusSeconds(i.toLong()), ownerUid = owner)
+        } + BeadDrop("s", "solo", t0)
+
+        val cards = viewModel.state.filter { s -> s.habits.any { it.woodShare != null } }.first().habits
+        assertEquals(0.25f, cards.first { it.id == "jar" }.woodShare!!, 1e-6f)
+        assertNull("개인 병은 습관의 구슬 색으로 그린다", cards.first { it.id == "solo" }.woodShare)
     }
 }

@@ -3,6 +3,7 @@ package com.habittracker.bitra.core.designsystem.component
 import kotlin.math.roundToInt
 import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.floor
 import java.util.concurrent.ConcurrentHashMap
 import com.habittracker.bitra.core.physics.JarShape
 import androidx.compose.ui.graphics.Brush
@@ -61,12 +62,14 @@ fun JarThumbnail(
     modifier: Modifier = Modifier,
     /** 다 채워 뚜껑을 닫은 병 (선반의 완성 병). */
     sealed: Boolean = false,
+    /** 함께 채우는 병: 원목색 구슬의 비율. 주면 [beadStyle] 대신 이 비율로 두 색을 고르게 섞는다. */
+    woodShare: Float? = null,
 ) {
     Canvas(modifier = modifier.aspectRatio(VIEW_W / VIEW_H)) {
         val scale = size.width / VIEW_W
         withTransform({ scale(scale, scale, pivot = Offset.Zero) }) {
             val fraction = beadsInJar.coerceIn(0, capacity) / capacity.toFloat()
-            drawJar(fraction, beadStyle)
+            drawJar(fraction, beadStyle, woodShare = woodShare)
             if (sealed) drawRoundRect(LidWood, LidTopLeft, LidSize, CornerRadius(LID_CORNER))
         }
     }
@@ -105,8 +108,12 @@ private fun jarOutline() = Path().apply {
     close()
 }
 
-internal fun DrawScope.drawJar(fraction: Float, beadStyle: BeadStyle, beadRadius: Float = THUMB_BEAD_RADIUS) =
-    drawJarGlass(inside = { drawBeads(fraction, beadStyle, beadRadius) })
+internal fun DrawScope.drawJar(
+    fraction: Float,
+    beadStyle: BeadStyle,
+    beadRadius: Float = THUMB_BEAD_RADIUS,
+    woodShare: Float? = null,
+) = drawJarGlass(inside = { drawBeads(fraction, beadStyle, beadRadius, woodShare) })
 
 /**
  * 60×78 좌표계의 유리병. [inside] 는 병 안쪽으로 잘라 그리고, [above] 는 자르지 않고 유리 앞에 그린다
@@ -126,18 +133,30 @@ internal fun DrawScope.drawJarGlass(inside: DrawScope.() -> Unit, above: DrawSco
 /**
  * 바닥부터 구슬을 한 알씩 엇갈려 쌓는다 (시안). 가득 찬 병의 자리를 [beadSlots] 로 미리 구해 두고,
  * 진행도만큼 아래 자리부터 채운다. 두 색 섞기(ALTERNATING)는 자리마다 정해진 섞임이라 다시 그려도 같다.
+ * [woodShare] 가 있으면(함께 채우는 병) 자리마다 비율을 누적해 원목색을 고르게 흩는다.
+ * 실제 병의 담긴 순서와는 다르다 — 작은 그림의 자리 수(35)가 구슬 수와 맞지 않아 비율만 옮긴다.
  */
-private fun DrawScope.drawBeads(fraction: Float, beadStyle: BeadStyle, radius: Float) {
+private fun DrawScope.drawBeads(fraction: Float, beadStyle: BeadStyle, radius: Float, woodShare: Float?) {
     val slots = beadSlots(radius)
     val count = (slots.size * fraction).roundToInt()
     for (i in 0 until count) {
-        val wood = when (beadStyle) {
-            BeadStyle.WHITE -> false
-            BeadStyle.WOOD -> true
-            BeadStyle.ALTERNATING -> (i * MIX_PRIME + i / MIX_ROW) % 2 == 0
+        val wood = if (woodShare != null) {
+            isWoodSlot(i, woodShare)
+        } else {
+            when (beadStyle) {
+                BeadStyle.WHITE -> false
+                BeadStyle.WOOD -> true
+                BeadStyle.ALTERNATING -> (i * MIX_PRIME + i / MIX_ROW) % 2 == 0
+            }
         }
         drawJarBead(slots[i], wood, radius = radius)
     }
+}
+
+/** [index] 번째 자리가 원목색인가: 앞 자리까지의 원목색 수가 비율을 따라가도록 한 알씩 정한다. */
+internal fun isWoodSlot(index: Int, woodShare: Float): Boolean {
+    val share = woodShare.coerceIn(0f, 1f)
+    return floor((index + 1) * share + SHARE_EPSILON) > floor(index * share + SHARE_EPSILON)
 }
 
 /** 무광 구슬 한 알: 왼쪽 위가 밝은 방사형 그라데이션. 로딩 병과 같이 쓴다. */
@@ -202,6 +221,8 @@ private const val WALL_GAP = 0.7f
 private const val ROW_STEP = 1.74f
 private const val MIX_PRIME = 7
 private const val MIX_ROW = 3
+// 0.5 × 2 = 0.99999 같은 오차로 자리가 하나 밀리지 않게
+private const val SHARE_EPSILON = 1e-4f
 
 @Preview(widthDp = 112)
 @Composable
