@@ -33,9 +33,12 @@ internal fun ProblemCard(kind: JoinProblem, onIntent: (JoinJarIntent) -> Unit, m
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(40.dp)
+                .size(44.dp)
                 .background(CardTint, CircleShape),
-        ) { Text(text = copy.mark, style = MaterialTheme.typography.titleMedium) }
+        ) {
+            // "48h" 처럼 세 글자인 표시도 원 안에 들어가게 한 단계 작은 글자로
+            Text(text = copy.mark, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+        }
         Text(
             text = stringResource(copy.title),
             style = MaterialTheme.typography.titleMedium,
