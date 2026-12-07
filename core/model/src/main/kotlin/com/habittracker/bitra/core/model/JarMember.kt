@@ -45,10 +45,23 @@ object SharedJar {
      * 병에 든 구슬마다 색 (장면 입력). 구슬 주인의 색을 따르고, 주인을 모르는 구슬(멤버 목록이 아직 안 왔거나
      * 함께 채우기 전에 담은 구슬)은 [fallback] 으로 칠한다.
      */
-    fun beadColors(jarDrops: List<BeadDrop>, members: List<JarMember>, fallback: BeadColor): List<BeadColor> {
-        val colorOf = members.associate { it.uid to it.color }
-        return jarDrops.map { colorOf[it.ownerUid] ?: fallback }
-    }
+    fun beadColors(jarDrops: List<BeadDrop>, members: List<JarMember>, fallback: BeadColor): List<BeadColor> =
+        jarDrops.map { ownerOf(it, members)?.color ?: fallback }
+
+    /**
+     * 구슬의 주인. 계정을 지운 사람의 구슬은 주인이 [DELETED_OWNER] 로 바뀌어 있어(서버에서 연결을 끊는다)
+     * 계정을 지운 멤버 중 가장 늦게 지운 사람으로 본다. 그래야 색이 그대로 남고 "Deleted account" 로 보인다.
+     * 계정을 지운 사람이 둘 이상이면 구분하지 못한다 — 두 사람까지라 드물고, 색은 두 가지뿐이다.
+     */
+    fun ownerOf(drop: BeadDrop, members: List<JarMember>): JarMember? =
+        if (drop.ownerUid == DELETED_OWNER) {
+            members.filter { it.accountDeleted }.maxByOrNull { it.leftAt ?: it.joinedAt }
+        } else {
+            members.firstOrNull { it.uid == drop.ownerUid }
+        }
+
+    /** 계정을 지운 사람의 구슬 주인 자리에 남는 값. 보안 규칙(firestore.rules)도 이 값만 허용한다. */
+    const val DELETED_OWNER = "deleted"
 
     /**
      * 지금 병에 든 구슬 중 원목색의 비율 (목록·위젯의 2D 병이 두 색을 섞어 그릴 때). 병 순서([BeadDrop.JAR_ORDER])로
@@ -61,9 +74,47 @@ object SharedJar {
         return wood / jar.size.toFloat()
     }
 
+    /**
+     * 떠나는 사람이 가져가는 개인 병 (2026-12-07 결정). 함께 채우던 병의 이름·크기·한도를 이어받고,
+     * 내 활성 구슬만 새 id 로 옮긴다. 메모와 담은 시각은 그대로, 정지 위치는 비운다 — 상대 구슬이 빠져
+     * 무더기 모양이 달라지므로 처음 열 때 다시 쌓아 저장한다 (ARCH-05). 구슬 색은 내 색 하나로 정해진다.
+     * 함께 채우던 병은 그대로 두고(상대가 계속 채운다) 이 사본만 새로 만든다.
+     */
+    fun personalCopy(
+        jar: Habit,
+        drops: List<BeadDrop>,
+        me: JarMember,
+        newId: () -> String,
+        now: Instant,
+    ): Pair<Habit, List<BeadDrop>> {
+        val habit = jar.copy(
+            id = newId(),
+            beadStyle = if (me.color == BeadColor.WOOD) BeadStyle.WOOD else BeadStyle.WHITE,
+            createdAt = now,
+            updatedAt = now,
+            deletedAt = null,
+            sealedAtBeads = null,
+            sharedJarId = null,
+        )
+        val beads = drops
+            .filter { it.isActive && it.ownerUid == me.uid }
+            .sortedWith(compareBy<BeadDrop> { it.droppedAt }.thenBy { it.id })
+            .map { drop ->
+                drop.copy(
+                    id = newId(),
+                    habitId = habit.id,
+                    restingPosition = null,
+                    updatedAt = now,
+                    ownerUid = null,
+                    receivedAt = null,
+                )
+            }
+        return habit to beads
+    }
+
     /** 멤버별 활성 구슬 수 ("You 41 · Mina 33"). 구슬이 없는 멤버는 0. */
     fun beadsPerMember(drops: List<BeadDrop>, members: List<JarMember>): Map<String, Int> {
-        val counts = drops.filter { it.isActive }.groupingBy { it.ownerUid }.eachCount()
+        val counts = drops.filter { it.isActive }.groupingBy { ownerOf(it, members)?.uid }.eachCount()
         return members.associate { it.uid to (counts[it.uid] ?: 0) }
     }
 }

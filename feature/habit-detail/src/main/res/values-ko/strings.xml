@@ -85,4 +85,15 @@
     <string name="habit_detail_invite_retry">다시 해 보기</string>
     <string name="habit_detail_invite_share_title">초대 보내기</string>
     <string name="habit_detail_invite_message">bitra에서 “%1$s” 병을 함께 채워요.\n%2$s\n앱에서 코드 %3$s 를 넣어도 돼요.</string>
+    <string name="habit_detail_menu_leave">이 병에서 나가기</string>
+    <string name="habit_detail_shared_former_member">떠난 멤버</string>
+    <string name="habit_detail_leave_title">“%1$s”에서 나갈까요?</string>
+    <plurals name="habit_detail_leave_stays">
+        <item quantity="other">내 구슬 %1$d알과 메모는 %2$s님을 위해 이 병에 남아요.</item>
+    </plurals>
+    <string name="habit_detail_leave_alone">함께 채우는 사람이 없어 이 병은 지워져요.</string>
+    <string name="habit_detail_leave_own_jar">내 구슬만 담긴 병을 새로 받아 혼자 이어서 채울 수 있어요.</string>
+    <string name="habit_detail_leave_confirm">나가기</string>
+    <string name="habit_detail_leave_leaving">나가는 중…</string>
+    <string name="habit_detail_leave_failed">나가지 못했어요. 연결을 확인하고 다시 해 주세요.</string>
 </resources>

@@ -16,6 +16,7 @@ import com.habittracker.bitra.feature.account.navigation.signInSheet
 import com.habittracker.bitra.feature.habitcreate.navigation.HABIT_CREATE_ROUTE
 import com.habittracker.bitra.feature.habitcreate.navigation.habitCreateScreen
 import com.habittracker.bitra.feature.habitcreate.navigation.navigateToHabitCreate
+import com.habittracker.bitra.feature.habitdetail.navigation.HABIT_DETAIL_ROUTE
 import com.habittracker.bitra.feature.habitdetail.navigation.habitDetailScreen
 import com.habittracker.bitra.feature.habitdetail.navigation.navigateToHabitDetail
 import com.habittracker.bitra.feature.habitlist.navigation.HABIT_LIST_ROUTE
@@ -95,8 +96,18 @@ fun HabitTrackerNavHost(
             },
             onRequireSignIn = { navController.navigateToSignIn() },
         )
-        habitDetailScreen(onBack = { navController.popBackStack() })
+        habitDetailDestination(navController)
     }
+}
+
+/** 습관 상세. 함께 채우던 병을 떠나면 그 화면을 걷고 새 개인 병을 연다 (뒤로 가면 목록). */
+private fun NavGraphBuilder.habitDetailDestination(navController: NavController) {
+    habitDetailScreen(
+        onBack = { navController.popBackStack() },
+        onOpenHabit = { habitId ->
+            navController.navigateToHabitDetail(habitId) { popUpTo(HABIT_DETAIL_ROUTE) { inclusive = true } }
+        },
+    )
 }
 
 /** 함께 채우는 병 참여: 참여하면 참여 화면을 걷고 병을 연다 (뒤로 가면 목록). */

@@ -29,6 +29,12 @@ interface SharedJarRepository {
 
     /** 확인한 초대로 병에 참여한다. 성공하면 병과 멤버가 이 기기에 저장되고, 구슬은 이어지는 동기화가 받는다. */
     suspend fun join(preview: InvitePreview): JoinResult
+
+    /**
+     * 병을 떠난다 (2026-12-07 결정). 내 구슬은 병에 남아 상대가 계속 채우고, 나에게는 내 구슬만 담긴 개인 병이 새로 생긴다.
+     * 마지막 사람이면 서버의 병과 구슬을 지운다. 서버에서 떠나기를 마친 뒤에만 이 기기를 바꾼다.
+     */
+    suspend fun leave(jarId: String): LeaveResult
 }
 
 sealed interface CreateSharedJarResult {
@@ -75,4 +81,12 @@ sealed interface JoinResult {
     data object Refused : JoinResult
 
     data object Failed : JoinResult
+}
+
+sealed interface LeaveResult {
+    /** [personalHabitId]: 새로 생긴 개인 병. 내가 담은 구슬이 없었으면 만들지 않아 null. */
+    data class Left(val personalHabitId: String?) : LeaveResult
+
+    /** 서버에 닿지 못했거나, 떠나기 전에 내 구슬을 다 올리지 못했다. 아무것도 바꾸지 않았다. */
+    data object Failed : LeaveResult
 }

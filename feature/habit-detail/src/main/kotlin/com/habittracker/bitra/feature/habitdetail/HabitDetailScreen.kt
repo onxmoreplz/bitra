@@ -50,6 +50,8 @@ import java.time.LocalDate
 @Composable
 internal fun HabitDetailRoute(
     onBack: () -> Unit,
+    /** 떠나며 생긴 개인 병을 이 화면 대신 연다. */
+    onOpenHabit: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HabitDetailViewModel = hiltViewModel(),
 ) {
@@ -73,11 +75,14 @@ internal fun HabitDetailRoute(
 
     val context = LocalContext.current
     val currentOnBack by rememberUpdatedState(onBack)
+    val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 HabitDetailSideEffect.HabitDeleted -> currentOnBack()
                 is HabitDetailSideEffect.ShareInvite -> context.shareInvite(effect)
+                is HabitDetailSideEffect.LeftJar ->
+                    effect.personalHabitId?.let { currentOnOpenHabit(it) } ?: currentOnBack()
             }
         }
     }
@@ -148,6 +153,7 @@ internal fun HabitDetailScreen(
         state.edit?.let { form -> EditHabitDialog(form = form, onIntent = onIntent) }
         state.noteEditor?.let { form -> BeadNoteSheet(form = form, onIntent = onIntent) }
         state.invite?.let { sheet -> InviteSheetView(sheet = sheet, onIntent = onIntent) }
+        LeaveJarDialog(state = state, onIntent = onIntent)
         if (state.confirmingDelete) {
             DeleteHabitDialog(title = state.title, onIntent = onIntent)
         }

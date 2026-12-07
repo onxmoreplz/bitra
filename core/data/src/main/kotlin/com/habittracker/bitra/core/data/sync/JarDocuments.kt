@@ -20,11 +20,11 @@ internal object JarDocuments {
     const val MEMBER_UIDS = "memberUids"
     const val MEMBERS = "members"
 
-    private const val DISPLAY_NAME = "displayName"
+    const val DISPLAY_NAME = "displayName"
+    const val LEFT_AT = "leftAt"
+    const val ACCOUNT_DELETED = "accountDeleted"
     private const val COLOR = "color"
     private const val JOINED_AT = "joinedAt"
-    private const val LEFT_AT = "leftAt"
-    private const val ACCOUNT_DELETED = "accountDeleted"
 
     fun JarMember.toMemberMap(): Map<String, Any?> = mapOf(
         DISPLAY_NAME to displayName,

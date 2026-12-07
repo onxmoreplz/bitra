@@ -93,4 +93,16 @@
     <string name="habit_detail_invite_retry">Try again</string>
     <string name="habit_detail_invite_share_title">Share invite</string>
     <string name="habit_detail_invite_message">Fill “%1$s” with me on bitra.\n%2$s\nOr enter the code %3$s in the app.</string>
+    <string name="habit_detail_menu_leave">Leave this jar</string>
+    <string name="habit_detail_shared_former_member">Former member</string>
+    <string name="habit_detail_leave_title">Leave “%1$s”?</string>
+    <plurals name="habit_detail_leave_stays">
+        <item quantity="one">Your %1$d bead and its note stay in this jar for %2$s.</item>
+        <item quantity="other">Your %1$d beads and notes stay in this jar for %2$s.</item>
+    </plurals>
+    <string name="habit_detail_leave_alone">No one else is filling this jar, so it will be removed.</string>
+    <string name="habit_detail_leave_own_jar">You’ll also get your own jar with just your beads, so you can keep going alone.</string>
+    <string name="habit_detail_leave_confirm">Leave</string>
+    <string name="habit_detail_leave_leaving">Leaving…</string>
+    <string name="habit_detail_leave_failed">Couldn’t leave. Check your connection and try again.</string>
 </resources>

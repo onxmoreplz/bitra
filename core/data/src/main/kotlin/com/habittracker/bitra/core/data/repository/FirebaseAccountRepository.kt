@@ -37,6 +37,7 @@ internal class FirebaseAccountRepository @Inject constructor(
     private val remote: RemoteSyncStore,
     private val synchronizer: Synchronizer,
     private val device: DeviceSyncState,
+    private val sharedJars: SharedJarLeaving,
 ) : AccountRepository {
     private val state = MutableStateFlow(auth.currentUser.asAccount())
 
@@ -84,9 +85,11 @@ internal class FirebaseAccountRepository @Inject constructor(
         )
     }
 
-    /** 서버 기록 → 계정 → 기기 기록 순서. 계정을 먼저 지우면 권한이 사라져 서버 기록을 지울 수 없다. */
+    /** 함께 채우는 병 → 서버 기록 → 계정 → 기기 기록 순서. 계정을 먼저 지우면 권한이 사라져 서버 기록을 지울 수 없다. */
     private suspend fun deleteEverything(user: FirebaseUser): DeleteAccountResult = synchronizer.whilePaused {
         val deleted = attempt {
+            // 함께 채우는 병을 먼저: 멤버여야 내 구슬을 고칠 수 있다
+            sharedJars.leaveAllForAccountDeletion(user.uid)
             remote.deleteAll(user.uid)
             user.delete().await()
         }

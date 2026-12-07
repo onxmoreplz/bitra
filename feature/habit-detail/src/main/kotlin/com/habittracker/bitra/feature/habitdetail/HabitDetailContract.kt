@@ -58,6 +58,7 @@ data class HabitDetailState(
     val shared: SharedJarInfo? = null,
     val invite: InviteSheet? = null,
     val arrival: PartnerArrival? = null,
+    val leave: LeaveDialog? = null,
 ) {
     val progress: JarProgress get() = JarProgress(totalBeads, jarSize.beads)
 
@@ -270,4 +271,7 @@ sealed interface HabitDetailSideEffect {
 
     /** 초대 링크를 Android 공유 창으로 보낸다 (카카오톡·문자 등). */
     data class ShareInvite(val jarTitle: String, val invite: InviteSheet.Ready) : HabitDetailSideEffect
+
+    /** 함께 채우던 병을 떠났다. 새로 생긴 개인 병을 연다 (내 구슬이 없었으면 null → 목록으로). */
+    data class LeftJar(val personalHabitId: String?) : HabitDetailSideEffect
 }

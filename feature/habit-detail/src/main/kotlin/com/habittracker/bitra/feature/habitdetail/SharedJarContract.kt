@@ -23,6 +23,9 @@ data class SharedJarInfo(
     fun isMine(drop: BeadDrop): Boolean = drop.ownerUid == myUid
 
     fun member(uid: String?): JarMember? = members.firstOrNull { it.uid == uid }
+
+    /** 구슬의 주인. 계정을 지운 사람의 구슬도 그 사람 자리로 찾는다 ("Deleted account"). */
+    fun owner(drop: BeadDrop): JarMember? = SharedJar.ownerOf(drop, members)
 }
 
 /** 상대 구슬이 막 도착했다: 위쪽에 "Mina added 2 beads" 를 잠깐 띄운다. */
@@ -41,6 +44,17 @@ sealed interface InviteSheet {
     data object Failed : InviteSheet
 }
 
+/** "Leave this jar" 확인 창 (시안 31). */
+sealed interface LeaveDialog {
+    data object Asking : LeaveDialog
+
+    /** 남은 구슬을 올리고 서버에서 떠나는 중. 이때는 닫을 수 없다. */
+    data object Leaving : LeaveDialog
+
+    /** 오프라인 등으로 떠나지 못했다. 아무것도 바뀌지 않았다. */
+    data object Failed : LeaveDialog
+}
+
 /** 함께 채우는 병의 화면 Intent. Reducer 에서 따로 처리한다. */
 sealed interface HabitDetailSharedIntent : HabitDetailIntent {
     /** ⋯ 메뉴나 "Invite" 를 눌렀다 (또는 병을 막 만들었다). */
@@ -52,4 +66,11 @@ sealed interface HabitDetailSharedIntent : HabitDetailIntent {
     data object ShareInvite : HabitDetailSharedIntent
 
     data object DismissArrival : HabitDetailSharedIntent
+
+    /** ⋯ 메뉴의 "Leave this jar". */
+    data object AskLeave : HabitDetailSharedIntent
+
+    data object ConfirmLeave : HabitDetailSharedIntent
+
+    data object CancelLeave : HabitDetailSharedIntent
 }

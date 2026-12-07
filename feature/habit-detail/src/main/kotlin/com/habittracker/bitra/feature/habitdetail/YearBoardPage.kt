@@ -219,7 +219,7 @@ private fun DayCard(
                             number = index + 1,
                             time = timeFormat.format(bead.droppedAt),
                             note = bead.note,
-                            owner = state.shared?.member(bead.ownerUid),
+                            owner = state.shared?.owner(bead),
                             onClick = if (editable) {
                                 { onIntent(HabitDetailNoteIntent.EditBeadNote(bead.id)) }
                             } else {

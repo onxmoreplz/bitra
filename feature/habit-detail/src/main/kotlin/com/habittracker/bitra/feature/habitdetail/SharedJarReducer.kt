@@ -14,7 +14,19 @@ internal object SharedJarReducer {
         HabitDetailSharedIntent.CloseInvite -> state.copy(invite = null)
         HabitDetailSharedIntent.ShareInvite -> state
         HabitDetailSharedIntent.DismissArrival -> state.copy(arrival = null)
+        HabitDetailSharedIntent.AskLeave -> state.copy(leave = LeaveDialog.Asking)
+        HabitDetailSharedIntent.ConfirmLeave -> when (state.leave) {
+            null, LeaveDialog.Leaving -> state
+            else -> state.copy(leave = LeaveDialog.Leaving)
+        }
+        // 떠나는 중에는 닫지 않는다: 서버에서는 이미 떠났을 수 있다
+        HabitDetailSharedIntent.CancelLeave ->
+            if (state.leave == LeaveDialog.Leaving) state else state.copy(leave = null)
     }
+
+    /** 떠나지 못했다: 창에 다시 해 보라고 알린다. */
+    fun withLeaveFailed(state: HabitDetailState): HabitDetailState =
+        if (state.leave == LeaveDialog.Leaving) state.copy(leave = LeaveDialog.Failed) else state
 
     /** 멤버나 로그인 계정이 바뀌었다. 하루 한도는 사람마다 세므로 오늘 담은 수도 다시 센다. */
     fun withShared(state: HabitDetailState, shared: SharedJarInfo?): HabitDetailState {

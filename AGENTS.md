@@ -48,6 +48,8 @@
   - **함께 채우는 병 (2026-12-07, 구현 중)**: 서버 경로 `jars/{jarId}`, `jars/{jarId}/beads/{id}`, `invites/{code}`. 이 기기에서 습관 id = 병 id.
     변경 목록은 `SyncKind.SHARED_*` 로 따로 남기고 `SharedJarSynchronizer` 가 개인 병 다음에 맞춘다. 올리는 것은 내 구슬뿐(규칙이 상대 구슬 쓰기를 막는다).
     병 안의 순서는 이 기기에 들어온 순서(`BeadDrop.receivedAt`, `JAR_ORDER`). 앱이 화면에 있는 동안 `SharedJarWatcher` 가 실시간으로 받는다.
+    떠나기(`SharedJarLeaving`): 남은 내 구슬을 먼저 올리고(못 올리면 떠나지 않음) 서버에서 나간 뒤, 내 구슬만 담은 개인 병(`SharedJar.personalCopy`, 새 id·위치 비움)을 만들고 함께 채우던 병을 이 기기에서 내린다. 마지막 사람이면 서버의 병과 구슬을 지운다.
+    다른 기기에서 떠난 병은 다음 동기화가 "이미 떠난 병"으로 내린다. 계정 삭제는 먼저 모든 병에서 떠나며 내 구슬의 주인을 `"deleted"` 로 바꾸고 메모·이름을 지운다(구슬은 상대 병에 남고 "Deleted account").
   - `app/google-services.json` 은 저장소에 없다. CI 는 `.github/ci/google-services.json`(가짜 값)으로 빌드만 한다.
 - **홈 화면 위젯 (2026-12-06, A안 확정)**: 위젯 버튼은 앱을 열지 않고 바로 구슬을 담는다. 떨어지는 모습은 다음에 앱에서 그 병을 열 때 보인다.
   담을 수 있는지는 상세 화면과 같은 규칙(`BeadDropRule`, core:domain)으로 누른 순간 다시 판단한다. 꽉 찬 병은 봉인을 앱에서만 하므로 위젯은 앱을 연다.

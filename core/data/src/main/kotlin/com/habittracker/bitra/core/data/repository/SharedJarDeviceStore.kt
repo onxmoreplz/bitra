@@ -5,11 +5,13 @@ import com.habittracker.bitra.core.database.dao.HabitDao
 import com.habittracker.bitra.core.database.dao.JarMemberDao
 import com.habittracker.bitra.core.database.model.asEntity
 import com.habittracker.bitra.core.database.model.asModel
+import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.time.Instant
 import javax.inject.Inject
 
 /**
@@ -32,6 +34,28 @@ internal class SharedJarDeviceStore @Inject constructor(
 
     suspend fun activeBeadCount(jarId: String): Int =
         beadDropDao.observeActiveCounts().first().firstOrNull { it.habitId == jarId }?.beadCount ?: 0
+
+    /** 그 병의 활성 구슬 (병 순서). */
+    suspend fun activeDrops(jarId: String): List<BeadDrop> =
+        beadDropDao.observeActive(jarId).first().map { it.asModel() }
+
+    /**
+     * 떠난 뒤: 개인 사본을 먼저 넣고, 함께 채우던 병을 이 기기에서 내린다. 중간에 멈춰도 개인 사본이 사라지지 않게 이 순서다
+     * (내리지 못한 병은 다음 동기화가 "이미 떠난 병"으로 내린다). 개인 사본을 서버에 올리는 표시는 부르는 쪽이 남긴다.
+     */
+    suspend fun replaceWithPersonalCopy(
+        jar: Habit,
+        personal: Pair<Habit, List<BeadDrop>>?,
+        me: JarMember,
+        now: Instant,
+    ) {
+        personal?.let { (habit, beads) ->
+            habitDao.upsert(habit.asEntity())
+            beadDropDao.upsertAll(beads.map { it.asEntity() })
+        }
+        jarMemberDao.upsertAll(listOf(me.copy(leftAt = now).asEntity()))
+        habitDao.upsert(jar.copy(deletedAt = now).asEntity())
+    }
 
     suspend fun saveJar(habit: Habit, members: List<JarMember>) {
         habitDao.upsert(habit.asEntity())

@@ -31,7 +31,7 @@ internal object FirestoreDocuments {
     private const val START_EPOCH_DAY = "startEpochDay"
     private const val BEAD_STYLE = "beadStyle"
     private const val CREATED_AT = "createdAt"
-    private const val UPDATED_AT = "updatedAt"
+    const val UPDATED_AT = "updatedAt"
     private const val DELETED_AT = "deletedAt"
     private const val JAR_CAPACITY = "jarCapacity"
     private const val DAILY_LIMIT = "dailyLimit"
@@ -41,8 +41,8 @@ internal object FirestoreDocuments {
     private const val REST_Y = "restY"
     private const val REST_Z = "restZ"
     private const val SEALED_AT_BEADS = "sealedAtBeads"
-    private const val NOTE = "note"
-    private const val OWNER_UID = "ownerUid"
+    const val NOTE = "note"
+    const val OWNER_UID = "ownerUid"
 
     fun Habit.toDocument(): Map<String, Any?> = mapOf(
         ID to id,

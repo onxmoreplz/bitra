@@ -210,4 +210,26 @@ class HabitDetailViewModelTest {
         viewModel.onIntent(HabitDetailSharedIntent.OpenInvite)
         assertEquals(InviteSheet.JarFull, viewModel.state.value.invite)
     }
+
+    @Test
+    fun leavingOpensTheNewPersonalJar() = runTest {
+        viewModel.onIntent(HabitDetailSharedIntent.AskLeave)
+        assertEquals(LeaveDialog.Asking, viewModel.state.value.leave)
+
+        viewModel.onIntent(HabitDetailSharedIntent.ConfirmLeave)
+
+        assertEquals(HabitDetailSideEffect.LeftJar("personal-1"), viewModel.sideEffect.first())
+        assertEquals(listOf("habit-1"), sharedJars.left)
+    }
+
+    @Test
+    fun aFailedLeaveKeepsTheDialogOpenToTryAgain() = runTest {
+        sharedJars.leaveResult = com.habittracker.bitra.core.data.repository.LeaveResult.Failed
+        viewModel.onIntent(HabitDetailSharedIntent.AskLeave)
+        viewModel.onIntent(HabitDetailSharedIntent.ConfirmLeave)
+
+        assertEquals(LeaveDialog.Failed, viewModel.state.value.leave)
+        viewModel.onIntent(HabitDetailSharedIntent.CancelLeave)
+        assertEquals(null, viewModel.state.value.leave)
+    }
 }

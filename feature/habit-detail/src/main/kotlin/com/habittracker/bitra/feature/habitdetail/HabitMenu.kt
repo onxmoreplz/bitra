@@ -48,7 +48,17 @@ internal fun HabitMenu(
                     onIntent(HabitDetailIntent.StartEditHabit)
                 },
             )
-            if (!shared) {
+            if (shared) {
+                BitraMenuDivider()
+                BitraMenuItem(
+                    text = stringResource(R.string.habit_detail_menu_leave),
+                    destructive = true,
+                    onClick = {
+                        expanded = false
+                        onIntent(HabitDetailSharedIntent.AskLeave)
+                    },
+                )
+            } else {
                 BitraMenuDivider()
                 BitraMenuItem(
                     text = stringResource(R.string.habit_detail_menu_delete),

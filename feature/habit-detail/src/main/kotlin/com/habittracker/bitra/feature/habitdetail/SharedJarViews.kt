@@ -129,6 +129,7 @@ private fun MemberCount(color: BeadColor, name: String, count: Int, modifier: Mo
 @Composable
 internal fun JarMember.displayLabel(): String = when {
     accountDeleted -> stringResource(R.string.habit_detail_shared_deleted_account)
+    leftAt != null -> stringResource(R.string.habit_detail_shared_former_member)
     displayName.isBlank() -> stringResource(R.string.habit_detail_shared_partner)
     else -> displayName
 }

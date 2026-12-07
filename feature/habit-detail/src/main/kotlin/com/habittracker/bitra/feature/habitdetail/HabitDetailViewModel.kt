@@ -11,6 +11,7 @@ import com.habittracker.bitra.core.model.ReminderSettings
 import com.habittracker.bitra.feature.habitdetail.navigation.HABIT_ID_ARG
 import com.habittracker.bitra.feature.habitdetail.navigation.OPEN_INVITE_ARG
 import com.habittracker.bitra.core.data.repository.CreateInviteResult
+import com.habittracker.bitra.core.data.repository.LeaveResult
 import com.habittracker.bitra.core.domain.Account
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
@@ -102,6 +103,13 @@ class HabitDetailViewModel @Inject constructor(
         }
     }
 
+    private fun leaveJar() = viewModelScope.launch {
+        when (val result = services.sharedJars.leave(habitId)) {
+            is LeaveResult.Left -> sideEffects.send(HabitDetailSideEffect.LeftJar(result.personalHabitId))
+            LeaveResult.Failed -> mutableState.update(SharedJarReducer::withLeaveFailed)
+        }
+    }
+
     private fun onSharedIntent(before: HabitDetailState, intent: HabitDetailSharedIntent) {
         when (intent) {
             // 열 때마다 서버에서 코드를 새로 받는다 (이미 받는 중이면 다시 묻지 않는다)
@@ -112,8 +120,12 @@ class HabitDetailViewModel @Inject constructor(
             HabitDetailSharedIntent.ShareInvite -> (before.invite as? InviteSheet.Ready)?.let { ready ->
                 viewModelScope.launch { sideEffects.send(HabitDetailSideEffect.ShareInvite(before.title, ready)) }
             }
+            HabitDetailSharedIntent.ConfirmLeave ->
+                if (before.leave != LeaveDialog.Leaving && mutableState.value.leave == LeaveDialog.Leaving) leaveJar()
             HabitDetailSharedIntent.CloseInvite,
             HabitDetailSharedIntent.DismissArrival,
+            HabitDetailSharedIntent.AskLeave,
+            HabitDetailSharedIntent.CancelLeave,
             -> Unit
         }
     }

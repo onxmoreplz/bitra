@@ -41,6 +41,18 @@ class SharedJarSynchronizerTest {
     }
 
     @Test
+    fun aJarILeftOnAnotherDeviceIsRetiredHereWithoutUploading() = runBlocking {
+        // 다른 기기에서 떠났다: 서버의 멤버 목록에 내가 없다
+        remote.jars[JAR] = RemoteJar(jarHabit(), listOf(me.copy(leftAt = T0), mina))
+        local.habits[JAR] = jarHabit()
+
+        synchronizer.sync(ME)
+
+        assertNotNull("이 기기에서도 내린다", local.habits.getValue(JAR).deletedAt)
+        assertTrue("이미 떠난 병이라 올리지 않는다", outbox.pending(SyncKind.SHARED_HABIT).isEmpty())
+    }
+
+    @Test
     fun partnerBeadsArriveStampedWithTheirArrivalTime() = runBlocking {
         remote.jars[JAR] = RemoteJar(jarHabit(), listOf(me, mina))
         // 상대가 오프라인에서 오래전에 담은 구슬

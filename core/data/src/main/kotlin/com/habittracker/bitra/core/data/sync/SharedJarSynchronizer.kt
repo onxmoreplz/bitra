@@ -21,6 +21,14 @@ interface SharedJarRemote {
 
     /** 병 정보(이름·한도·크기·봉인)와 내 구슬을 올린다. 멤버 목록은 건드리지 않는다. */
     suspend fun push(habits: List<Habit>, beads: List<BeadDrop>)
+
+    /**
+     * [uid] 가 병을 떠난다. 남은 사람이 없으면 구슬과 병을 지운다 (마지막 사람).
+     * [forAccountDeletion] 이면 먼저 내 구슬의 주인을 [com.habittracker.bitra.core.model.SharedJar.DELETED_OWNER] 로
+     * 바꾸고 메모를 지우며, 멤버 정보의 이름을 비운다 — 구슬과 담은 시각만 상대 병에 남는다 (2026-12-07 결정).
+     * 이미 멤버가 아니거나 병이 없으면 아무것도 하지 않는다.
+     */
+    suspend fun leave(jarId: String, uid: String, now: Instant, forAccountDeletion: Boolean)
 }
 
 /**
@@ -48,6 +56,7 @@ class SharedJarSynchronizer @Inject constructor(
 
     private suspend fun pullJars(uid: String) {
         val jars = remote.pullJars(uid)
+        retireJarsILeft(jars.mapTo(HashSet()) { it.habit.id })
         if (jars.isEmpty()) return
         val pulled = jars.map { it.habit }
         val localItems = local.habits(pulled.map { it.id })
@@ -57,6 +66,17 @@ class SharedJarSynchronizer @Inject constructor(
         result.toUpload.forEach { outbox.record(SyncKind.SHARED_HABIT, it.id, it.updatedAt) }
         // 멤버 목록은 서버가 정본이다 (참여·떠나기는 서버에서 바로 처리한다)
         local.saveMembers(jars.flatMap { it.members })
+    }
+
+    /**
+     * 이 기기에는 있지만 서버에서 더는 내가 멤버가 아닌 병: 다른 기기에서 떠났다. 이 기기에서도 내린다.
+     * 그대로 두면 구슬을 받을 때마다 권한이 없어 동기화 전체가 실패한다. 서버에 올리지 않는다(이미 떠났다).
+     * 떠나며 만든 개인 병은 개인 기록 동기화로 따로 들어온다.
+     */
+    private suspend fun retireJarsILeft(stillMember: Set<String>) {
+        val now = timeSource.now()
+        val left = local.sharedHabits().filter { it.isActive && it.id !in stillMember }
+        if (left.isNotEmpty()) local.saveHabits(left.map { it.copy(deletedAt = now) })
     }
 
     private suspend fun pullBeads(uid: String, habit: Habit) {

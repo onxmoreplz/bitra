@@ -389,4 +389,30 @@ class HabitDetailReducerTest {
             .let { HabitDetailReducer.reduce(it, habit, drops, today, seoul) }
         assertEquals(null, HabitDetailReducer.reduce(state, HabitDetailNoteIntent.EditBeadNote("theirs")).noteEditor)
     }
+
+    @Test
+    fun leaveDialogCannotBeClosedWhileLeaving() {
+        val asking = HabitDetailReducer.reduce(HabitDetailState(), HabitDetailSharedIntent.AskLeave)
+        val leaving = HabitDetailReducer.reduce(asking, HabitDetailSharedIntent.ConfirmLeave)
+        assertEquals(LeaveDialog.Leaving, leaving.leave)
+        val cancelled = HabitDetailReducer.reduce(leaving, HabitDetailSharedIntent.CancelLeave)
+        assertEquals("서버에서는 이미 떠났을 수 있다", leaving, cancelled)
+
+        val failed = SharedJarReducer.withLeaveFailed(leaving)
+        assertEquals(LeaveDialog.Failed, failed.leave)
+        assertEquals(LeaveDialog.Leaving, HabitDetailReducer.reduce(failed, HabitDetailSharedIntent.ConfirmLeave).leave)
+        assertEquals(null, HabitDetailReducer.reduce(failed, HabitDetailSharedIntent.CancelLeave).leave)
+        // 창이 없을 때 온 확인은 무시한다
+        assertEquals(null, HabitDetailReducer.reduce(HabitDetailState(), HabitDetailSharedIntent.ConfirmLeave).leave)
+    }
+
+    @Test
+    fun aDeletedAccountsBeadIsStillTracedToItsSeat() {
+        val gone = sharedInfo.members.last().copy(accountDeleted = true, leftAt = java.time.Instant.EPOCH)
+        val info = sharedInfo.copy(members = sharedInfo.members.dropLast(1) + gone)
+        val bead = com.habittracker.bitra.core.model.BeadDrop(
+            "d", "h", java.time.Instant.EPOCH, ownerUid = com.habittracker.bitra.core.model.SharedJar.DELETED_OWNER,
+        )
+        assertEquals(gone, info.owner(bead))
+    }
 }

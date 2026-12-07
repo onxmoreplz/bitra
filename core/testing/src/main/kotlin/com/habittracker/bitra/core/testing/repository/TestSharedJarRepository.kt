@@ -5,6 +5,7 @@ import com.habittracker.bitra.core.data.repository.CreateSharedJarResult
 import com.habittracker.bitra.core.data.repository.HabitDraft
 import com.habittracker.bitra.core.data.repository.InviteLookup
 import com.habittracker.bitra.core.data.repository.JoinResult
+import com.habittracker.bitra.core.data.repository.LeaveResult
 import com.habittracker.bitra.core.data.repository.SharedJarRepository
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.Habit
@@ -26,6 +27,8 @@ class TestSharedJarRepository(
     var lookup: InviteLookup = InviteLookup.NotFound
     var joinResult: JoinResult? = null
     val joined = mutableListOf<InvitePreview>()
+    var leaveResult: LeaveResult = LeaveResult.Left("personal-1")
+    val left = mutableListOf<String>()
 
     override fun observeMembers(jarId: String): Flow<List<JarMember>> =
         members.map { list -> list.filter { it.jarId == jarId } }
@@ -58,5 +61,13 @@ class TestSharedJarRepository(
     override suspend fun join(preview: InvitePreview): JoinResult {
         joined += preview
         return joinResult ?: JoinResult.Joined(preview.jarId)
+    }
+
+    override suspend fun leave(jarId: String): LeaveResult {
+        left += jarId
+        if (leaveResult is LeaveResult.Left) {
+            habits?.habits?.let { flow -> flow.value = flow.value.filterNot { it.id == jarId } }
+        }
+        return leaveResult
     }
 }

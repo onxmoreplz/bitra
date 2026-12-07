@@ -23,6 +23,7 @@
     <ul>
       <li>로그인하지 않고 쓰면 기록은 휴대폰 안에만 저장되고, 운영자는 아무 개인정보도 받지 않습니다.</li>
       <li>Google 계정으로 로그인하면 백업·동기화를 위해 이메일, 이름, 계정 식별값과 습관 기록을 서버(Google Firebase)에 저장합니다.</li>
+      <li>"함께 채우는 병"을 만들거나 참여하면, 그 병의 상대가 내 이름과 구슬을 담은 시각, 구슬 메모를 볼 수 있습니다.</li>
       <li>광고, 분석 도구, 위치 정보, 제3자 제공은 없습니다.</li>
       <li>앱의 설정 › 계정 삭제에서 언제든 계정과 모든 기록을 즉시 지울 수 있습니다.</li>
     </ul>
@@ -34,24 +35,29 @@
     <tr><th>구분</th><th>항목</th><th>목적</th></tr>
     <tr><td>로그인 정보</td><td>Google 계정 이메일, 이름(표시 이름), 계정 식별값(UID)</td><td>이용자 식별, 계정 화면 표시, 계정 삭제 시 본인 확인</td></tr>
     <tr><td>서비스 기록</td><td>습관 이름·한 줄 다짐·시작 날짜·병 설정, 구슬을 담은 시각과 병 안의 위치, 구슬에 남긴 메모, 병을 봉인한 시점, 각 기록의 수정·삭제 시각</td><td>기록의 백업과 여러 기기 간 동기화</td></tr>
+    <tr><td>함께 채우는 병 (만들거나 참여한 경우)</td><td>병 정보(이름·크기·하루 한도), 멤버의 계정 식별값·이름(표시 이름)·구슬 색·참여 시각·나간 시각, 각 구슬을 담은 사람, 초대 코드와 그 만료·사용 시각, 초대한 사람의 이름</td><td>두 사람이 한 병을 함께 채우는 기능 제공</td></tr>
     <tr><td>자동 생성 정보</td><td>접속 IP 주소, 기기·앱 정보 등 접속 기록 (Google Firebase가 보안·부정 이용 방지를 위해 처리)</td><td>로그인 보안, 서비스 안정성 유지</td></tr>
     <tr><td>문의 시</td><td>이메일 주소와 문의 내용</td><td>문의·삭제 요청 처리</td></tr>
   </table>
+  <p><strong>함께 채우는 병에서 상대에게 보이는 정보.</strong> 함께 채우는 병은 두 사람이 같은 병을 보는 기능이라, 그 병의 다른 멤버는 내 이름(Google 표시 이름), 내가 그 병에 구슬을 담은 시각, 그 구슬에 남긴 메모를 볼 수 있습니다. 이메일 주소는 보이지 않습니다. 이 공유는 이용자가 직접 초대 링크를 보내거나 받은 초대로 참여해야만 일어나며, 이용자는 언제든 병에서 나갈 수 있습니다. 초대 링크를 받은 사람은 참여 전에도 병 이름, 초대한 사람의 이름, 지금 담긴 구슬 수를 볼 수 있습니다.</p>
   <p>로그인하지 않고 쓰는 동안의 기록과 앱 설정(소리·진동 등), 그리고 습관 알림 설정(시각·요일)은 로그인 여부와 관계없이 휴대폰에만 저장되며 운영자에게 전송되지 않습니다. 알림은 휴대폰 안에서 예약해 보내며, 서버를 거치는 푸시 알림은 쓰지 않습니다. 서비스는 광고 식별자, 위치 정보, 연락처, 사진을 수집하지 않습니다.</p>
 
   <h2>2. 보유 및 이용 기간</h2>
   <ul>
     <li>로그인 정보와 서버에 백업된 기록은 계정을 삭제할 때까지 보관하고, 계정 삭제 즉시 지웁니다.</li>
     <li>로그아웃하면 휴대폰의 기록은 지워지지만 서버 백업은 다시 로그인할 수 있도록 계정 삭제 전까지 남습니다.</li>
+    <li>함께 채우는 병에서 나가면 내가 담은 구슬과 메모, 이름은 상대가 계속 채우는 병에 남습니다. 나에게는 내 구슬만 담긴 개인 병이 새로 생깁니다. 마지막 사람이 나가면 그 병과 구슬은 서버에서 모두 지웁니다.</li>
+    <li>계정을 삭제하면 함께 채우는 병에 담은 구슬은 예외로 상대 병에 남습니다. 이때 남는 것은 구슬과 담은 시각뿐이고, 구슬과 내 계정의 연결, 내 메모, 내 이름은 지우며 이름 자리에는 "삭제된 계정"으로 표시합니다. 상대가 쌓아 온 병의 기록이 갑자기 줄지 않게 하기 위해서입니다.</li>
+    <li>초대 기록(초대 코드, 병 이름, 초대한 사람의 이름)은 48시간 뒤 만료되어 더는 쓸 수 없지만 서버에는 남아 있습니다. 지우기를 원하면 아래 연락처로 요청해 주세요.</li>
     <li>문의 내용은 처리 완료 후 1년간 보관한 뒤 지웁니다.</li>
     <li>Google Firebase가 보안 목적으로 남기는 접속 기록은 Google의 보관 정책에 따릅니다.</li>
   </ul>
 
   <h2>3. 개인정보의 파기 절차와 방법</h2>
-  <p>보유 기간이 끝나거나 처리 목적이 달성된 개인정보는 지체 없이 파기합니다. 전자 파일은 복구할 수 없는 방법으로 삭제합니다. 앱에서 계정을 삭제하면 서버의 기록, 로그인 계정, 휴대폰의 기록이 이 순서로 즉시 삭제됩니다.</p>
+  <p>보유 기간이 끝나거나 처리 목적이 달성된 개인정보는 지체 없이 파기합니다. 전자 파일은 복구할 수 없는 방법으로 삭제합니다. 앱에서 계정을 삭제하면 함께 채우는 병에서 나가기(2항의 예외 처리), 서버의 기록, 로그인 계정, 휴대폰의 기록이 이 순서로 즉시 처리됩니다.</p>
 
   <h2>4. 개인정보의 제3자 제공</h2>
-  <p>운영자는 이용자의 개인정보를 제3자에게 제공하지 않습니다. 법령에 특별한 규정이 있는 경우는 예외로 합니다.</p>
+  <p>운영자는 이용자의 개인정보를 제3자에게 제공하지 않습니다. 법령에 특별한 규정이 있는 경우는 예외로 합니다. 함께 채우는 병의 상대에게 보이는 정보(1항)는 이용자가 직접 초대하거나 참여해 서로 보여주는 것으로, 운영자가 제공하는 것이 아닙니다.</p>
 
   <h2>5. 개인정보 처리의 위탁과 국외 이전</h2>
   <p>서비스는 로그인과 백업 저장을 위해 Google의 Firebase를 사용하며, 이 과정에서 개인정보가 국외로 이전되거나 국외에서 처리될 수 있습니다.</p>
@@ -76,7 +82,7 @@
   <h2>7. 개인정보의 안전성 확보 조치</h2>
   <ul>
     <li>모든 전송은 암호화(HTTPS)됩니다.</li>
-    <li>서버 보안 규칙으로 로그인한 본인만 자신의 기록에 접근할 수 있게 제한합니다.</li>
+    <li>서버 보안 규칙으로 로그인한 본인만 자신의 기록에 접근할 수 있게 제한합니다. 함께 채우는 병은 그 병의 멤버만 볼 수 있고, 다른 멤버의 구슬과 메모는 고치거나 지울 수 없습니다.</li>
     <li>운영자 계정에 2단계 인증을 사용하고, 접근 권한을 운영자 1인으로 제한합니다.</li>
   </ul>
 
@@ -119,18 +125,25 @@
     <li><strong>Without signing in:</strong> nothing. Your habits and settings stay on your phone.</li>
     <li><strong>Reminders:</strong> reminder times and days stay on your phone whether or not you sign in. Reminders are scheduled on the phone; we do not send server push notifications.</li>
     <li><strong>When you sign in with Google:</strong> your Google email address, name and account ID, and your habit records (habit names, notes, start dates, jar settings, when each bead was added, where it rests in the jar and any note you left on it, when you sealed a jar, and when records were changed or deleted). Google Firebase also processes connection data such as IP address for security.</li>
+    <li><strong>Shared jars (if you create or join one):</strong> the jar's name and settings, each member's account ID, name, bead color and when they joined or left, who added each bead, and invite codes with the inviter's name and when the code expires or was used.</li>
     <li><strong>When you contact us:</strong> your email address and message.</li>
   </ul>
+  <p><strong>What the other person in a shared jar sees.</strong> The other member of a shared jar sees your name (your Google display name), when you added each bead to that jar, and any note on those beads. They do not see your email address. This only happens when you send an invite or join one, and you can leave at any time. Someone who opens your invite link sees the jar's name, your name and how many beads it holds before joining.</p>
   <p>We do not use ads, advertising IDs, analytics, location, contacts or photos, and we do not sell or share your data with third parties.</p>
 
   <h2>Why</h2>
   <p>To back up your records and sync them across your devices, to show your account in the app, and to answer your requests.</p>
 
   <h2>Where it is stored</h2>
-  <p>We use Google Firebase (Google LLC). Habit records are stored in Google's Seoul region; sign-in data may be processed in the United States and other countries where Google operates. Data is encrypted in transit (HTTPS), and server rules let only you access your records.</p>
+  <p>We use Google Firebase (Google LLC). Habit records are stored in Google's Seoul region; sign-in data may be processed in the United States and other countries where Google operates. Data is encrypted in transit (HTTPS), and server rules let only you access your records. A shared jar can be read only by its members, and no one can change or delete another member's beads or notes.</p>
 
   <h2>How long we keep it</h2>
   <p>Until you delete your account. Signing out removes records from your phone but keeps your backup so you can sign in again. Deleting your account erases the backup, your sign-in account and the records on your phone immediately. Support emails are kept for one year after we resolve them.</p>
+  <ul>
+    <li><strong>Leaving a shared jar:</strong> your beads, notes and name stay in the jar the other person keeps filling, and you get a new personal jar with just your beads. When the last member leaves, the jar and its beads are deleted from our servers.</li>
+    <li><strong>Deleting your account:</strong> as an exception, the beads you added to a shared jar stay in the other person's jar, with only the time each was added. We remove the link to your account, your notes and your name, which is shown as "Deleted account".</li>
+    <li><strong>Invites:</strong> invite codes (with the jar's name and the inviter's name) stop working after 48 hours but remain on our servers. Ask us at the email below to delete them.</li>
+  </ul>
 
   <h2>Your choices</h2>
   <ul>

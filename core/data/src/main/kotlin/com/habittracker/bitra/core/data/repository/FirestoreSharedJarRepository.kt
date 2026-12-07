@@ -41,6 +41,7 @@ internal class FirestoreSharedJarRepository @Inject constructor(
     private val local: SharedJarDeviceStore,
     private val timeSource: TimeSource,
     private val idGenerator: IdGenerator,
+    private val leaving: SharedJarLeaving,
 ) : SharedJarRepository {
 
     override fun observeMembers(jarId: String): Flow<List<JarMember>> = local.observeMembers(jarId)
@@ -67,7 +68,7 @@ internal class FirestoreSharedJarRepository @Inject constructor(
             JarDocuments.MEMBER_UIDS to listOf(me.uid),
             JarDocuments.MEMBERS to mapOf(me.uid to member.toMemberMap()),
         )
-        return attempt { jars().document(jarId).set(document).await() }.fold(
+        return attempt { jars.document(jarId).set(document).await() }.fold(
             onSuccess = {
                 local.saveJar(habit, listOf(member))
                 CreateSharedJarResult.Created(habit)
@@ -105,7 +106,7 @@ internal class FirestoreSharedJarRepository @Inject constructor(
         // 이미 있는 코드에 쓰면 규칙이 "고치기"로 보고 거절한다: 다른 코드로 몇 번 다시 해 본다
         val code = (1..CODE_ATTEMPTS).firstNotNullOfOrNull {
             val candidate = InviteCode.generate()
-            attempt { invites().document(candidate).set(fields).await() }
+            attempt { invites.document(candidate).set(fields).await() }
                 .onFailure { Log.w(TAG, "create invite failed", it) }
                 .map { candidate }
                 .getOrNull()
@@ -115,7 +116,7 @@ internal class FirestoreSharedJarRepository @Inject constructor(
 
     override suspend fun lookUpInvite(code: String): InviteLookup {
         val me = signedIn() ?: return InviteLookup.NeedsSignIn
-        val snapshot = attempt { invites().document(code).get(Source.SERVER).await() }
+        val snapshot = attempt { invites.document(code).get(Source.SERVER).await() }
             .onFailure { Log.w(TAG, "look up invite failed", it) }
             .getOrNull()
         val preview = snapshot?.toPreview(code)
@@ -134,10 +135,10 @@ internal class FirestoreSharedJarRepository @Inject constructor(
     override suspend fun join(preview: InvitePreview): JoinResult {
         val me = signedIn() ?: return JoinResult.Failed
         val member = JarMember(preview.jarId, me.uid, me.displayName.orEmpty(), preview.joinerColor, timeSource.now())
-        val jar = jars().document(preview.jarId)
+        val jar = jars.document(preview.jarId)
         val error = attempt {
             firestore.batch()
-                .update(invites().document(preview.code), USED_BY, me.uid, USED_AT, FieldValue.serverTimestamp())
+                .update(invites.document(preview.code), USED_BY, me.uid, USED_AT, FieldValue.serverTimestamp())
                 .update(
                     jar,
                     JarDocuments.MEMBER_UIDS, FieldValue.arrayUnion(me.uid),
@@ -160,6 +161,11 @@ internal class FirestoreSharedJarRepository @Inject constructor(
         }
     }
 
+    override suspend fun leave(jarId: String): LeaveResult {
+        val me = signedIn() ?: return LeaveResult.Failed
+        return leaving.leave(jarId, me.uid)
+    }
+
     private fun signedIn(): Account.SignedIn? = accountRepository.account.value as? Account.SignedIn
 
     private fun DocumentSnapshot.toPreview(code: String): InvitePreview? = if (!exists()) {
@@ -180,9 +186,9 @@ internal class FirestoreSharedJarRepository @Inject constructor(
         }.getOrNull()
     }
 
-    private fun jars() = firestore.collection(JarDocuments.JARS)
+    private val jars get() = firestore.collection(JarDocuments.JARS)
 
-    private fun invites() = firestore.collection(INVITES)
+    private val invites get() = firestore.collection(INVITES)
 
     private companion object {
         const val TAG = "SharedJarRepository"
