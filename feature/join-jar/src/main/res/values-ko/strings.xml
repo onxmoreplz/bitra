@@ -5,6 +5,9 @@
     <string name="join_jar_code_title">코드로 참여하기</string>
     <string name="join_jar_code_body">초대한 사람에게 받은 6자리 코드를 넣어 주세요.</string>
     <string name="join_jar_code_hint">영문과 숫자만 써요. O와 0, I와 1은 쓰지 않아요.</string>
+    <string name="join_jar_code_field">초대 코드</string>
+    <string name="join_jar_code_empty">비어 있음</string>
+    <string name="join_jar_code_progress">%1$s, %3$d자 중 %2$d자</string>
     <string name="join_jar_continue">계속</string>
     <string name="join_jar_invited_by">%1$s님이 초대했어요</string>
     <plurals name="join_jar_beads_so_far">

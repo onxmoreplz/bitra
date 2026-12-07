@@ -13,6 +13,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -28,13 +32,17 @@ internal fun ProblemCard(kind: JoinProblem, onIntent: (JoinJarIntent) -> Unit, m
             .fillMaxWidth()
             .padding(top = 8.dp)
             .border(1.dp, CardLine, RoundedCornerShape(16.dp))
-            .padding(20.dp),
+            .padding(20.dp)
+            // 화면이 바뀌어 카드가 나타나면 무슨 일인지 바로 읽어 준다
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(44.dp)
-                .background(CardTint, CircleShape),
+                .background(CardTint, CircleShape)
+                // "?" "✓" 같은 기호는 장식이다. 제목이 같은 뜻을 말하므로 읽지 않는다
+                .clearAndSetSemantics {},
         ) {
             // "48h" 처럼 세 글자인 표시도 원 안에 들어가게 한 단계 작은 글자로
             Text(text = copy.mark, style = MaterialTheme.typography.titleSmall, maxLines = 1)

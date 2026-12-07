@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -77,7 +79,9 @@ internal fun JoinJarScreen(
                 JoinStep.NeedsSignIn -> SignInNeeded(onIntent = onIntent)
                 is JoinStep.Ready -> InvitePreviewView(preview = step.preview, joining = false, onIntent = onIntent)
                 is JoinStep.Joining -> InvitePreviewView(preview = step.preview, joining = true, onIntent = onIntent)
-                is JoinStep.Problem -> ProblemCard(kind = step.kind, onIntent = onIntent)
+                is JoinStep.Problem -> Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    ProblemCard(kind = step.kind, onIntent = onIntent)
+                }
             }
         }
     }
@@ -85,7 +89,7 @@ internal fun JoinJarScreen(
 
 @Composable
 private fun SignInNeeded(onIntent: (JoinJarIntent) -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         Title(stringResource(R.string.join_jar_sign_in_title))
         Body(stringResource(R.string.join_jar_sign_in_body))
         BitraButton(

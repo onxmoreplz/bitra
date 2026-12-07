@@ -5,6 +5,9 @@
     <string name="join_jar_code_title">Join with a code</string>
     <string name="join_jar_code_body">Enter the 6-letter code from the person who invited you.</string>
     <string name="join_jar_code_hint">Letters and numbers only. O and 0, I and 1 are never used.</string>
+    <string name="join_jar_code_field">Invite code</string>
+    <string name="join_jar_code_empty">Empty</string>
+    <string name="join_jar_code_progress">%1$s, %2$d of %3$d characters</string>
     <string name="join_jar_continue">Continue</string>
     <string name="join_jar_invited_by">%1$s invited you</string>
     <plurals name="join_jar_beads_so_far">

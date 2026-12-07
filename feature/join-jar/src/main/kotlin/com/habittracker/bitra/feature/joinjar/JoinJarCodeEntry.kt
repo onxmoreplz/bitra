@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -25,6 +27,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -38,7 +41,18 @@ import com.habittracker.bitra.core.model.InviteCode
 internal fun CodeEntry(state: JoinJarState, onIntent: (JoinJarIntent) -> Unit, modifier: Modifier = Modifier) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    Column(modifier = modifier.fillMaxWidth()) {
+    val label = stringResource(R.string.join_jar_code_field)
+    val progress = if (state.code.isEmpty()) {
+        stringResource(R.string.join_jar_code_empty)
+    } else {
+        stringResource(
+            R.string.join_jar_code_progress,
+            state.code.toList().joinToString(" "),
+            state.code.length,
+            InviteCode.LENGTH,
+        )
+    }
+    Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         Title(stringResource(R.string.join_jar_code_title))
         Body(stringResource(R.string.join_jar_code_body))
         BasicTextField(
@@ -56,7 +70,11 @@ internal fun CodeEntry(state: JoinJarState, onIntent: (JoinJarIntent) -> Unit, m
                 .fillMaxWidth()
                 .padding(top = 28.dp, bottom = 10.dp)
                 .focusRequester(focus)
-                .semantics { contentDescription = state.code.toList().joinToString(" ") },
+                // 글자만 읽으면 무엇을 넣는 칸인지 모른다: 이름과, 몇 글자까지 넣었는지를 함께 읽는다
+                .semantics {
+                    contentDescription = label
+                    stateDescription = progress
+                },
             decorationBox = { CodeBoxes(state.code) },
         )
         Text(
@@ -87,10 +105,13 @@ private fun CodeBoxes(code: String, modifier: Modifier = Modifier) {
             val char = code.getOrNull(index)
             // 다음에 들어갈 칸을 진하게
             val current = index == code.length
+            // 큰 글씨에서는 칸이 글자를 따라 커지고, 좁은 화면에서는 여섯 칸이 함께 줄어든다
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(width = 46.dp, height = 58.dp)
+                    .weight(1f)
+                    .widthIn(max = 46.dp)
+                    .heightIn(min = 58.dp)
                     .border(
                         width = if (current) 1.5.dp else 1.dp,
                         color = if (current) MaterialTheme.colorScheme.onBackground else BoxLine,

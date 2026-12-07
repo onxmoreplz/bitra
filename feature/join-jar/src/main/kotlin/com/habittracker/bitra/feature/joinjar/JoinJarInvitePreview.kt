@@ -4,12 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,36 +38,38 @@ internal fun InvitePreviewView(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        Text(
-            text = stringResource(R.string.join_jar_invited_by, preview.inviterName.ifBlank { "?" }),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Title(preview.jarTitle)
-        JarThumbnail(
-            beadsInJar = preview.beadCount,
-            capacity = JAR_CAPACITY,
-            beadStyle = if (preview.inviterColor == BeadColor.WOOD) BeadStyle.WOOD else BeadStyle.WHITE,
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .width(150.dp),
-        )
-        Text(
-            text = pluralStringResource(R.plurals.join_jar_beads_so_far, preview.beadCount, preview.beadCount),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 6.dp),
-        )
-        ColorCard(preview = preview, modifier = Modifier.padding(top = 24.dp))
-        Spacer(modifier = Modifier.weight(1f))
+        // 큰 글씨나 작은 화면에서는 위쪽 내용이 스크롤되고, 참여 버튼은 늘 아래에 보인다
+        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Text(
+                text = stringResource(R.string.join_jar_invited_by, preview.inviterName.ifBlank { "?" }),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Title(preview.jarTitle)
+            JarThumbnail(
+                beadsInJar = preview.beadCount,
+                capacity = JAR_CAPACITY,
+                beadStyle = if (preview.inviterColor == BeadColor.WOOD) BeadStyle.WOOD else BeadStyle.WHITE,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .width(150.dp),
+            )
+            Text(
+                text = pluralStringResource(R.plurals.join_jar_beads_so_far, preview.beadCount, preview.beadCount),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp),
+            )
+            ColorCard(preview = preview, modifier = Modifier.padding(top = 24.dp))
+        }
         Text(
             text = stringResource(R.string.join_jar_privacy, preview.inviterName.ifBlank { "?" }),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 12.dp),
+            modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
         )
         BitraButton(
             text = stringResource(if (joining) R.string.join_jar_joining else R.string.join_jar_join),

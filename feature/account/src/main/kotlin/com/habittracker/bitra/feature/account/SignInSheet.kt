@@ -4,6 +4,13 @@ import com.habittracker.bitra.core.designsystem.component.BitraDialogSystemBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.foundation.layout.WindowInsets
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import androidx.compose.ui.unit.sp
@@ -122,7 +129,10 @@ internal fun SignInSheet(
         AnimatedVisibility(
             visibleState = appear,
             enter = slideInVertically { it },
-            modifier = Modifier.align(Alignment.BottomCenter),
+            // 글씨가 아주 크면 시트가 상태 바 밑까지 올라가지 못하게 하고, 넘치는 만큼은 시트 안에서 스크롤한다
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .statusBarsPadding(),
         ) {
             SheetContent(state = state, onIntent = onIntent)
         }
@@ -143,6 +153,7 @@ private fun SheetContent(
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
             // 시트 흰 바탕이 내비게이션 바 뒤까지 이어진다
             .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
             .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 32.dp),
     ) {
         SheetHeader()
@@ -157,7 +168,7 @@ private fun SheetContent(
             ),
             onClick = { onIntent(SignInIntent.ContinueWithGoogle) },
             enabled = !state.isSigningIn,
-            leading = { GoogleBadge() },
+            leading = { if (state.isSigningIn) SigningInSpinner() else GoogleBadge() },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 32.dp),
@@ -167,7 +178,10 @@ private fun SheetContent(
                 text = stringResource(R.string.account_sign_in_failed),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 12.dp),
+                // 실패하면 바로 읽어 준다 (화면만 보지 않는 사람도 알 수 있게)
+                modifier = Modifier
+                    .padding(top = 12.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
         BitraSecondaryButton(
@@ -230,6 +244,16 @@ private fun LegalText(onIntent: (SignInIntent) -> Unit, modifier: Modifier = Mod
         style = MaterialTheme.typography.labelMedium.copy(lineHeight = LegalLine, textAlign = TextAlign.Center),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.fillMaxWidth(),
+    )
+}
+
+/** 로그인하는 동안 G 자리에 놓는 작은 진행 표시. 버튼 글씨 색을 따른다. */
+@Composable
+private fun SigningInSpinner(modifier: Modifier = Modifier) {
+    CircularProgressIndicator(
+        modifier = modifier.size(20.dp),
+        strokeWidth = 2.dp,
+        color = LocalContentColor.current,
     )
 }
 

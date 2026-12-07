@@ -4,6 +4,8 @@ import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
@@ -47,42 +49,45 @@ internal fun FirstHabitPage(
             backDescription = stringResource(R.string.onboarding_back),
             onBack = { onIntent(OnboardingIntent.GoBack) },
         )
-        Text(
-            text = stringResource(R.string.onboarding_first_title),
-            style = MaterialTheme.typography.headlineMedium,
-            // 머리 줄 바로 아래 첫 내용은 8dp (모든 화면 같은 간격)
-            modifier = Modifier.padding(top = 8.dp),
-        )
-        Text(
-            text = stringResource(R.string.onboarding_first_body),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 12.dp),
-        )
-        BitraTextField(
-            value = state.habitName,
-            onValueChange = { onIntent(OnboardingIntent.EditHabitName(it)) },
-            label = stringResource(R.string.onboarding_habit_label),
-            placeholder = stringResource(R.string.onboarding_habit_placeholder),
-            modifier = Modifier.fillMaxWidth().padding(top = 40.dp),
-        )
-        Text(
-            text = stringResource(R.string.onboarding_suggestions),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 24.dp, bottom = 12.dp),
-        )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Suggestions.forEach { res ->
-                val name = stringResource(res)
-                BitraChip(
-                    text = name,
-                    selected = state.habitName == name,
-                    onClick = { onIntent(OnboardingIntent.PickSuggestion(name)) },
-                )
+        // 키보드가 올라오거나 글씨가 크면 이름 칸과 추천 목록이 스크롤된다 (머리 줄과 아래 버튼은 그대로)
+        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Text(
+                text = stringResource(R.string.onboarding_first_title),
+                style = MaterialTheme.typography.headlineMedium,
+                // 머리 줄 바로 아래 첫 내용은 8dp (모든 화면 같은 간격)
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            Text(
+                text = stringResource(R.string.onboarding_first_body),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            BitraTextField(
+                value = state.habitName,
+                onValueChange = { onIntent(OnboardingIntent.EditHabitName(it)) },
+                label = stringResource(R.string.onboarding_habit_label),
+                placeholder = stringResource(R.string.onboarding_habit_placeholder),
+                modifier = Modifier.fillMaxWidth().padding(top = 40.dp),
+            )
+            Text(
+                text = stringResource(R.string.onboarding_suggestions),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 24.dp, bottom = 12.dp),
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Suggestions.forEach { res ->
+                    val name = stringResource(res)
+                    BitraChip(
+                        text = name,
+                        selected = state.habitName == name,
+                        onClick = { onIntent(OnboardingIntent.PickSuggestion(name)) },
+                    )
+                }
             }
         }
     }
