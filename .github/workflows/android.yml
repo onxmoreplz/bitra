@@ -72,6 +72,10 @@ jobs:
           BITRA_VERSION_CODE: ${{ github.run_number }}
         run: ./gradlew assembleRelease bundleRelease
 
+      # Google Play 는 Android 15 이상 대상 앱이 16KB 페이지 기기를 지원하도록 요구한다. Filament 등 네이티브 라이브러리를 쓰므로 확인한다
+      - name: Native libraries support 16 KB pages
+        run: python3 scripts/check-16kb-alignment.py app/build/outputs/apk/release/app-release.apk
+
       - name: Print Room schemas
         if: always()
         run: for f in core/database/schemas/*/*.json; do echo "=== $f"; cat "$f"; echo; done
