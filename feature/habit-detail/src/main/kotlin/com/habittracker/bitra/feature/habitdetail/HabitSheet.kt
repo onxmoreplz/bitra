@@ -1,17 +1,17 @@
 package com.habittracker.bitra.feature.habitdetail
 
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.platform.LocalConfiguration
 import android.text.format.DateFormat
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import com.habittracker.bitra.core.designsystem.component.BitraRollingNumber
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
+import com.habittracker.bitra.core.designsystem.component.BitraTextSwap
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -98,20 +98,20 @@ private fun SheetHeader(
             // "86" 은 진하게, "/100" 은 옅게 (시안)
             val total = stringResource(R.string.habit_detail_count_total, state.jarSize.beads)
             val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-            Text(
-                text = buildAnnotatedString {
-                    append(state.beadsInJar.toString())
-                    withStyle(SpanStyle(color = quiet)) { append(total) }
-                },
-                style = MaterialTheme.typography.displaySmall,
+            // 구슬을 담을 때마다 "86" 이 위로 밀려 오르고 새 숫자가 올라온다 (되돌리면 반대로)
+            Row(
+                verticalAlignment = Alignment.Bottom,
                 // "86/100" 대신 문장으로 읽고, 구슬을 담을 때마다 바뀐 수를 알린다
-                modifier = Modifier.semantics {
+                modifier = Modifier.clearAndSetSemantics {
                     contentDescription = countDescription
                     liveRegion = LiveRegionMode.Polite
                 },
-            )
+            ) {
+                BitraRollingNumber(value = state.beadsInJar, style = MaterialTheme.typography.displaySmall)
+                Text(text = total, style = MaterialTheme.typography.displaySmall, color = quiet)
+            }
         }
-        Text(
+        BitraTextSwap(
             text = stringResource(
                 R.string.habit_detail_meta,
                 sinceLabel(state.startDate, state.today),

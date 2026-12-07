@@ -7,6 +7,12 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
@@ -31,6 +37,24 @@ object BitraMotion {
     /** 작은 상태 변화(비활성↔활성, 눌림 투명도). */
     const val STATE_MILLIS = 120
 
+    /** 숫자가 아래서 올라오며 바뀌는 시간. */
+    const val ROLL_MILLIS = 260
+
+    /** 숫자가 바뀔 때 투명해지는 시간. */
+    const val ROLL_FADE_MILLIS = 160
+
+    /** 글자가 다른 글자로 바뀔 때 새 글자가 나타나는 시간과 옛 글자가 사라지는 시간. */
+    const val TEXT_SWAP_IN_MILLIS = 180
+    const val TEXT_SWAP_OUT_MILLIS = 100
+
+    /** 목록 항목이 처음 나타나는 시간, 항목마다 늦추는 시간, 늦추는 항목 수의 상한. */
+    const val ENTRANCE_MILLIS = 320
+    const val ENTRANCE_STAGGER_MILLIS = 40
+    const val ENTRANCE_MAX_STAGGER = 6
+
+    /** 항목이 나타나며 올라오는 거리(dp). */
+    const val ENTRANCE_RISE_DP = 14
+
     /** 눌렀을 때 줄어드는 정도. */
     const val PRESS_SCALE = 0.96f
 
@@ -45,6 +69,8 @@ object BitraMotion {
     fun <T> screenFade() = tween<T>(durationMillis = SCREEN_FADE_MILLIS)
 
     fun <T> sheet() = tween<T>(durationMillis = SHEET_MILLIS, easing = Emphasized)
+
+    fun <T> roll() = tween<T>(durationMillis = ROLL_MILLIS, easing = Emphasized)
 }
 
 private const val PRESS_STIFFNESS = 700f
@@ -89,3 +115,28 @@ fun Modifier.pressFeedback(feedback: PressFeedback): Modifier = graphicsLayer {
 
 /** 크기 반응이 부담스러운 곳(목록 줄 전체 등)에 쓰는 [Spring] 기본 스프링. */
 fun <T> defaultSpring() = spring<T>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
+
+/**
+ * 목록 항목이 처음 나타날 때 0 에서 1 로 차오르는 값. 앞쪽 항목부터 조금씩 늦게 시작해 차례로 나타난다.
+ * 한 번 나타난 항목은 [key] 로 기억해, 스크롤로 다시 보이거나 화면이 다시 만들어져도 되풀이하지 않는다.
+ */
+@Composable
+fun rememberEntrance(key: Any, order: Int): State<Float> {
+    var shown by rememberSaveable(key) { mutableStateOf(false) }
+    LaunchedEffect(key) { shown = true }
+    return animateFloatAsState(
+        targetValue = if (shown) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = BitraMotion.ENTRANCE_MILLIS,
+            delayMillis = order.coerceAtMost(BitraMotion.ENTRANCE_MAX_STAGGER) * BitraMotion.ENTRANCE_STAGGER_MILLIS,
+            easing = BitraMotion.Emphasized,
+        ),
+        label = "entrance",
+    )
+}
+
+/** [rememberEntrance] 의 값만큼 투명도와 높이를 바꾼다. 그리는 단계에서만 읽는다 (CMP-03). */
+fun Modifier.entrance(progress: State<Float>): Modifier = graphicsLayer {
+    alpha = progress.value
+    translationY = (1f - progress.value) * BitraMotion.ENTRANCE_RISE_DP.dp.toPx()
+}

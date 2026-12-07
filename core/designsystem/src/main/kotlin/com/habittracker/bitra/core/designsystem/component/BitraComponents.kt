@@ -1,14 +1,23 @@
 package com.habittracker.bitra.core.designsystem.component
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import com.habittracker.bitra.core.designsystem.motion.BitraMotion
 import com.habittracker.bitra.core.designsystem.motion.pressFeedback
 import com.habittracker.bitra.core.designsystem.motion.rememberPressFeedback
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
@@ -60,8 +69,6 @@ private val SYMBOL_SIZE = 26.sp
 private val FIELD_TEXT_SIZE = 18.sp
 private val BUTTON_PADDING = 24.dp
 private val LEADING_GAP = 10.dp
-/** 남은 글자가 이만큼 이하가 되면 글자 수를 보인다. */
-private const val COUNTER_SHOWN_WITHIN = 5
 private val SPINNER_SIZE = 18.dp
 private val SPINNER_STROKE = 2.dp
 private val HEADER_HEIGHT = 56.dp
@@ -99,15 +106,26 @@ fun BitraButton(
             // 폭을 정하지 않고 쓰여도 글자가 가장자리에 붙지 않게 안쪽 여백을 둔다
             .padding(horizontal = BUTTON_PADDING),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(LEADING_GAP), verticalAlignment = Alignment.CenterVertically) {
-            if (loading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(SPINNER_SIZE),
-                    strokeWidth = SPINNER_STROKE,
-                    color = OnWood,
-                )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // 스피너는 간격까지 한 덩어리로 넣고 빼서, 나타날 때 글자가 갑자기 밀리지 않고 부드럽게 비켜난다
+            AnimatedVisibility(
+                visible = loading,
+                enter = fadeIn(tween(BitraMotion.STATE_MILLIS)) + expandHorizontally(tween(BitraMotion.STATE_MILLIS)),
+                exit = fadeOut(tween(BitraMotion.STATE_MILLIS)) + shrinkHorizontally(tween(BitraMotion.STATE_MILLIS)),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(SPINNER_SIZE),
+                        strokeWidth = SPINNER_STROKE,
+                        color = OnWood,
+                    )
+                    Spacer(Modifier.width(LEADING_GAP))
+                }
             }
-            leading?.invoke()
+            leading?.let {
+                it()
+                Spacer(Modifier.width(LEADING_GAP))
+            }
             Text(text = text, style = MaterialTheme.typography.labelLarge, color = OnWood)
         }
     }
@@ -255,17 +273,8 @@ fun BitraTextField(
                 .height(1.dp)
                 .background(MaterialTheme.colorScheme.onBackground),
         )
-        if (maxLength != null && value.length >= maxLength - COUNTER_SHOWN_WITHIN) {
-            Text(
-                text = "${value.length}/$maxLength",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .padding(top = 6.dp)
-                    // 글자 수가 읽히는 소리는 한도에 닿았을 때만 (타이핑마다 읽지 않게)
-                    .semantics { if (value.length >= maxLength) contentDescription = "${value.length}/$maxLength" },
-            )
+        if (maxLength != null) {
+            FieldCounter(length = value.length, maxLength = maxLength, modifier = Modifier.align(Alignment.End))
         }
     }
 }

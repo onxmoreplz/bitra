@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -51,6 +51,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
 import com.habittracker.bitra.core.designsystem.component.BitraNotice
+import com.habittracker.bitra.core.designsystem.component.BitraTextSwap
+import com.habittracker.bitra.core.designsystem.motion.entrance
+import com.habittracker.bitra.core.designsystem.motion.rememberEntrance
 import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import com.habittracker.bitra.core.designsystem.component.JarThumbnail
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
@@ -142,8 +145,14 @@ internal fun HabitListScreen(
                     verticalArrangement = Arrangement.spacedBy(28.dp),
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
                 ) {
-                    items(state.habits, key = { it.id }) { habit ->
-                        ShelfJar(habit = habit, onClick = { onIntent(HabitListIntent.OpenHabit(habit.id)) })
+                    itemsIndexed(state.habits, key = { _, habit -> habit.id }) { index, habit ->
+                        // 처음 열면 병이 앞에서부터 차례로 떠오르고, 습관을 더하거나 지우면 나머지가 자리를 옮긴다
+                        val entrance = rememberEntrance(key = habit.id, order = index)
+                        ShelfJar(
+                            habit = habit,
+                            onClick = { onIntent(HabitListIntent.OpenHabit(habit.id)) },
+                            modifier = Modifier.animateItem().entrance(entrance),
+                        )
                     }
                 }
             }
@@ -192,7 +201,7 @@ private fun ListHeader(
             }
         }
         if (state.habits.isNotEmpty()) {
-            Text(
+            BitraTextSwap(
                 text = pluralStringResource(
                     R.plurals.habit_list_today_summary,
                     state.habits.size,
