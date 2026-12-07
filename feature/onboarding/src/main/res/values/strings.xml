@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="onboarding_bead_title">One bead for every time you show up</string>
-    <string name="onboarding_bead_body">Did it today? Drop a bead in the jar. Did it twice? Drop two.</string>
-    <string name="onboarding_jar_title">100 beads fill a jar</string>
-    <string name="onboarding_jar_body">A full jar is sealed and placed on your shelf. Your next bead starts a new jar.</string>
+    <string name="onboarding_bead_title">Build a habit, one bead at a time</string>
+    <string name="onboarding_bead_body">Add a bead each time you complete your habit, as often as you do it in a day.</string>
+    <string name="onboarding_jar_title">Fill a jar, build your shelf</string>
+    <string name="onboarding_jar_body">Every full jar is kept on your shelf as a record of your effort. A new jar begins right after.</string>
     <string name="onboarding_first_title">Start your first jar</string>
-    <string name="onboarding_first_body">Pick one habit. You can change its name later.</string>
+    <string name="onboarding_first_body">Pick one habit.\nYou can change its name later.</string>
     <string name="onboarding_habit_label">Habit name</string>
     <string name="onboarding_habit_placeholder">Read 10 pages</string>
     <string name="onboarding_suggestions">Or try one of these</string>

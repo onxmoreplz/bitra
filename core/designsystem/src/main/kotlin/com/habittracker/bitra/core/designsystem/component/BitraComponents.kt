@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -236,6 +237,7 @@ fun BitraTextField(
     /** 글자 수 제한. 한도에 가까워지면 칸 아래에 "현재/한도" 를 보여, 말없이 잘리지 않게 한다. */
     maxLength: Int? = null,
 ) {
+    val fieldLineHeight = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.lineHeight.toDp() }
     Column(modifier = modifier) {
         Text(
             text = label,
@@ -256,7 +258,8 @@ fun BitraTextField(
                 .fillMaxWidth()
                 .padding(top = 8.dp, bottom = 10.dp),
             decorationBox = { inner ->
-                Box {
+                // 비었을 때(안내 글)와 글이 있을 때 높이가 1px 도 달라지지 않게 한 줄 높이를 바닥으로 둔다
+                Box(modifier = Modifier.defaultMinSize(minHeight = fieldLineHeight)) {
                     if (value.isEmpty()) {
                         Text(
                             text = placeholder,

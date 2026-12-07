@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 한국어 언어팩. 정본은 values/strings.xml (영어) -->
 <resources>
-    <string name="onboarding_bead_title">해낼 때마다 구슬 한 알</string>
-    <string name="onboarding_bead_body">오늘 했나요? 병에 구슬 한 알. 두 번 했다면 두 알.</string>
-    <string name="onboarding_jar_title">100알이면 병이 가득 차요</string>
-    <string name="onboarding_jar_body">가득 찬 병은 뚜껑을 닫아 선반에 올려요. 다음 구슬은 새 병에서 시작해요.</string>
+    <string name="onboarding_bead_title">습관을 지킬 때마다\n구슬 한 알</string>
+    <string name="onboarding_bead_body">실천할 때마다 구슬을 담아요.\n하루 몇 번이든 그만큼 담을 수 있어요.</string>
+    <string name="onboarding_jar_title">병을 채울 때마다\n선반이 채워져요</string>
+    <string name="onboarding_jar_body">가득 찬 병은 선반에 보관돼요.\n노력의 기록이 하나씩 쌓여요.\n새 병에서 다시 시작해요.</string>
     <string name="onboarding_first_title">첫 병을 시작해요</string>
-    <string name="onboarding_first_body">습관 하나를 골라요. 이름은 나중에 바꿀 수 있어요.</string>
+    <string name="onboarding_first_body">습관 하나를 골라요.\n이름은 나중에 바꿀 수 있어요.</string>
     <string name="onboarding_habit_label">습관 이름</string>
     <string name="onboarding_habit_placeholder">책 10쪽 읽기</string>
     <string name="onboarding_suggestions">이런 건 어때요</string>
@@ -18,6 +18,6 @@
     <string name="onboarding_next">다음</string>
     <string name="onboarding_back">뒤로</string>
     <string name="onboarding_start">내 병 시작하기</string>
-    <string name="onboarding_local_note">계정 없이도 시작돼요. 구슬은 이 폰에 저장돼요.</string>
+    <string name="onboarding_local_note">계정 없이 시작해요. 구슬은 이 폰에 저장돼요.</string>
     <string name="onboarding_page_indicator">%2$d쪽 중 %1$d쪽</string>
 </resources>

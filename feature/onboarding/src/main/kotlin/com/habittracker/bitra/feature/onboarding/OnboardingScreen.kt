@@ -14,6 +14,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -232,12 +233,16 @@ private fun BottomActions(state: OnboardingState, onIntent: (OnboardingIntent) -
                     modifier = Modifier.weight(1f),
                 )
             }
+            // 마지막 장의 안내 글줄만큼 비워 둬, 장이 바뀔 때 아래 영역 높이가 달라져 위쪽이 출렁이지 않게 한다
+            Spacer(modifier = Modifier.height(NOTE_AREA))
         }
     }
 }
 
 private const val PAGE_MILLIS = 320
 private const val STILL_PROGRESS = 1f
+// 안내 글줄 하나: 위 간격 12dp + labelMedium 줄 높이 16dp
+private val NOTE_AREA = 28.dp
 private val DOT = 6.dp
 private val DOT_ACTIVE = 20.dp
 private val DotActive = Color(0xFFB39276)
