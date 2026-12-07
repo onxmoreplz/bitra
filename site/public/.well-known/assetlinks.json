@@ -5,8 +5,7 @@
       "namespace": "android_app",
       "package_name": "com.habittracker.bitra",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_DEBUG_SHA256",
-        "REPLACE_WITH_PLAY_APP_SIGNING_SHA256"
+        "E7:C3:C1:94:49:BE:1A:34:2E:9D:24:28:7D:E5:0F:83:CC:80:07:54:14:19:89:0F:D2:E7:31:16:5D:46:19:E4"
       ]
     }
   }
