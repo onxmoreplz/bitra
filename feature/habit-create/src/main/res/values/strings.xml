@@ -15,4 +15,10 @@
     <string name="habit_create_name_placeholder">e.g. Morning stretch</string>
     <string name="habit_create_submit">Create jar</string>
     <string name="habit_create_upgrade_required">Upgrade to Pro to add more jars.</string>
+    <string name="habit_create_fill_together">Fill together</string>
+    <string name="habit_create_fill_together_hint">Two people, one jar. You’ll get an invite link after you create it.</string>
+    <string name="habit_create_my_bead_color">Your bead colour</string>
+    <string name="habit_create_other_color_hint">The person you invite gets the other colour, so you can always tell your beads apart.</string>
+    <string name="habit_create_daily_limit_per_person">Max beads per day · per person</string>
+    <string name="habit_create_shared_failed">Couldn’t create the jar. Check your connection and try again.</string>
 </resources>

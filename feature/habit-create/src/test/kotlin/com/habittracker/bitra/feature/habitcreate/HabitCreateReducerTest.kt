@@ -66,4 +66,16 @@ class HabitCreateReducerTest {
         val back = HabitCreateReducer.reduce(noSunday, HabitCreateIntent.ToggleReminderDay(DayOfWeek.SUNDAY))
         assertTrue(DayOfWeek.SUNDAY in back.reminder.days)
     }
+
+    @Test
+    fun fillTogetherNeedsSignInAndSwapsTwoToneForWood() {
+        val guest = HabitCreateState(beadStyle = BeadStyle.ALTERNATING)
+        assertEquals(guest, HabitCreateReducer.reduce(guest, HabitCreateIntent.TurnFillTogether(true)))
+        val signedIn = guest.copy(signedIn = true)
+        val on = HabitCreateReducer.reduce(signedIn, HabitCreateIntent.TurnFillTogether(true))
+        assertEquals(true, on.fillTogether)
+        assertEquals("함께 채우는 병은 사람마다 한 색", BeadStyle.WOOD, on.beadStyle)
+        assertEquals(on, HabitCreateReducer.reduce(on, HabitCreateIntent.ChooseBeadStyle(BeadStyle.ALTERNATING)))
+        assertEquals(false, HabitCreateReducer.withSignedIn(on, signedIn = false).fillTogether)
+    }
 }

@@ -65,7 +65,7 @@ import java.time.LocalDate
 @Composable
 internal fun HabitCreateRoute(
     onBack: () -> Unit,
-    onOpenCreatedHabit: (String) -> Unit,
+    onOpenCreatedHabit: (habitId: String, openInvite: Boolean) -> Unit,
     onRequireSignIn: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HabitCreateViewModel = hiltViewModel(),
@@ -79,11 +79,14 @@ internal fun HabitCreateRoute(
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                is HabitCreateSideEffect.NavigateToDetail -> currentOnOpenCreatedHabit(effect.habitId)
+                is HabitCreateSideEffect.NavigateToDetail ->
+                    currentOnOpenCreatedHabit(effect.habitId, effect.openInvite)
                 // 두 번째 병은 로그인이 필요하다: 로그인 시트를 연다
                 HabitCreateSideEffect.ShowSignInRequired -> currentOnRequireSignIn()
                 HabitCreateSideEffect.ShowUpgradeRequired ->
                     snackbarHostState.showSnackbar(context.getString(R.string.habit_create_upgrade_required))
+                HabitCreateSideEffect.ShowCreateFailed ->
+                    snackbarHostState.showSnackbar(context.getString(R.string.habit_create_shared_failed))
             }
         }
     }
@@ -137,8 +140,13 @@ internal fun HabitCreateScreen(
                     .verticalScroll(rememberScrollState()),
             ) {
                 CreateHeader(onBack = onBack)
+                FillTogetherCard(
+                    on = state.fillTogether,
+                    onToggle = { onIntent(HabitCreateIntent.TurnFillTogether(it)) },
+                )
                 BeadStyleSelector(
                     selected = state.beadStyle,
+                    fillTogether = state.fillTogether,
                     onSelect = { onIntent(HabitCreateIntent.ChooseBeadStyle(it)) },
                 )
                 JarSizeSelector(
@@ -147,6 +155,7 @@ internal fun HabitCreateScreen(
                 )
                 DailyLimitSelector(
                     selected = state.dailyLimit,
+                    perPerson = state.fillTogether,
                     onSelect = { onIntent(HabitCreateIntent.ChooseDailyLimit(it)) },
                 )
                 ReminderEditor(
@@ -189,15 +198,20 @@ private fun CreateHeader(
     }
 }
 
+/** 구슬 색 고르기. 함께 채우는 병이면 내 구슬 색(원목색·흰색)만 고르고, 상대는 남은 색을 받는다고 알린다. */
 @Composable
 private fun BeadStyleSelector(
     selected: BeadStyle,
+    fillTogether: Boolean,
     onSelect: (BeadStyle) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val options = if (fillTogether) listOf(BeadStyle.WOOD, BeadStyle.WHITE) else BeadStyle.entries
     Column(modifier = modifier.padding(bottom = 24.dp)) {
         Text(
-            text = stringResource(R.string.habit_create_bead_color),
+            text = stringResource(
+                if (fillTogether) R.string.habit_create_my_bead_color else R.string.habit_create_bead_color,
+            ),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -207,7 +221,7 @@ private fun BeadStyleSelector(
                 .padding(top = 12.dp)
                 .selectableGroup(),
         ) {
-            BeadStyle.entries.forEach { style ->
+            options.forEach { style ->
                 BeadStyleChip(
                     style = style,
                     selected = selected == style,
@@ -215,6 +229,14 @@ private fun BeadStyleSelector(
                     modifier = Modifier.weight(1f),
                 )
             }
+        }
+        if (fillTogether) {
+            Text(
+                text = stringResource(R.string.habit_create_other_color_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 10.dp),
+            )
         }
     }
 }

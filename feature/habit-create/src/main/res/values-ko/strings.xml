@@ -16,4 +16,10 @@
     <string name="habit_create_name_placeholder">예: 아침 스트레칭</string>
     <string name="habit_create_submit">병 만들기</string>
     <string name="habit_create_upgrade_required">병을 더 두려면 Pro로 업그레이드하세요.</string>
+    <string name="habit_create_fill_together">함께 채우기</string>
+    <string name="habit_create_fill_together_hint">두 사람이 병 하나를 채워요. 만들고 나면 초대 링크를 보낼 수 있어요.</string>
+    <string name="habit_create_my_bead_color">내 구슬 색</string>
+    <string name="habit_create_other_color_hint">초대받은 사람은 다른 색을 받아서, 누구 구슬인지 늘 구분돼요.</string>
+    <string name="habit_create_daily_limit_per_person">하루 최대 구슬 · 사람마다</string>
+    <string name="habit_create_shared_failed">병을 만들지 못했어요. 연결을 확인하고 다시 해 주세요.</string>
 </resources>

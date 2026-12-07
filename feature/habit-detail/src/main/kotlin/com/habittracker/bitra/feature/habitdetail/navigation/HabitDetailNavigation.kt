@@ -9,15 +9,27 @@ import androidx.navigation.navArgument
 import com.habittracker.bitra.feature.habitdetail.HabitDetailRoute
 
 internal const val HABIT_ID_ARG = "habitId"
-const val HABIT_DETAIL_ROUTE = "habit/{$HABIT_ID_ARG}"
 
-fun NavController.navigateToHabitDetail(habitId: String, builder: NavOptionsBuilder.() -> Unit = {}) =
-    navigate("habit/$habitId", builder)
+/** 함께 채우는 병을 막 만들었을 때 초대 시트를 바로 띄운다. */
+internal const val OPEN_INVITE_ARG = "invite"
+const val HABIT_DETAIL_ROUTE = "habit/{$HABIT_ID_ARG}?$OPEN_INVITE_ARG={$OPEN_INVITE_ARG}"
+
+fun NavController.navigateToHabitDetail(
+    habitId: String,
+    openInvite: Boolean = false,
+    builder: NavOptionsBuilder.() -> Unit = {},
+) = navigate("habit/$habitId?$OPEN_INVITE_ARG=$openInvite", builder)
 
 fun NavGraphBuilder.habitDetailScreen(onBack: () -> Unit) {
     composable(
         route = HABIT_DETAIL_ROUTE,
-        arguments = listOf(navArgument(HABIT_ID_ARG) { type = NavType.StringType }),
+        arguments = listOf(
+            navArgument(HABIT_ID_ARG) { type = NavType.StringType },
+            navArgument(OPEN_INVITE_ARG) {
+                type = NavType.BoolType
+                defaultValue = false
+            },
+        ),
     ) {
         HabitDetailRoute(onBack = onBack)
     }

@@ -45,12 +45,16 @@ internal fun JarSizeSelector(
 @Composable
 internal fun DailyLimitSelector(
     selected: Int?,
+    perPerson: Boolean,
     onSelect: (Int?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.padding(bottom = 24.dp)) {
         Text(
-            text = stringResource(R.string.habit_create_daily_limit),
+            // 함께 채우는 병은 한도를 사람마다 따로 센다
+            text = stringResource(
+                if (perPerson) R.string.habit_create_daily_limit_per_person else R.string.habit_create_daily_limit,
+            ),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

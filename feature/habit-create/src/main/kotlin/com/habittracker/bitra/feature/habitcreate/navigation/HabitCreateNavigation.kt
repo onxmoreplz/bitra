@@ -11,7 +11,7 @@ fun NavController.navigateToHabitCreate() = navigate(HABIT_CREATE_ROUTE)
 
 fun NavGraphBuilder.habitCreateScreen(
     onBack: () -> Unit,
-    onOpenCreatedHabit: (String) -> Unit,
+    onOpenCreatedHabit: (habitId: String, openInvite: Boolean) -> Unit,
     onRequireSignIn: () -> Unit,
 ) {
     composable(route = HABIT_CREATE_ROUTE) {

@@ -78,9 +78,9 @@ fun HabitTrackerNavHost(
         )
         habitCreateScreen(
             onBack = { navController.popBackStack() },
-            onOpenCreatedHabit = { habitId ->
+            onOpenCreatedHabit = { habitId, openInvite ->
                 // 만들고 나면 뒤로 가기 시 만들기 화면이 아니라 목록으로 돌아가게 한다
-                navController.navigateToHabitDetail(habitId) {
+                navController.navigateToHabitDetail(habitId, openInvite) {
                     popUpTo(HABIT_CREATE_ROUTE) { inclusive = true }
                 }
             },
