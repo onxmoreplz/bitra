@@ -32,7 +32,8 @@ private const val MINA_BEADS = 35
 
 /** 나 41알, Mina 35알에 오늘 한 알씩 더 (시안 30). 오늘 Mina 의 구슬에는 메모가 있다. */
 private fun sharedPreviewState(): HabitDetailState {
-    val start = Instant.parse("2026-11-20T22:00:00Z")
+    // 8시간마다 한 알: 어제까지 76알이 차도록 시작을 잡는다 (오늘 수가 "1 today" 와 맞게)
+    val start = Instant.parse("2026-11-10T22:00:00Z")
     val drops = List(MY_BEADS + MINA_BEADS) { i ->
         // 처음 70알은 번갈아, 나머지는 내 구슬
         val mine = i >= MINA_BEADS * 2 || i % 2 == 0
@@ -51,7 +52,7 @@ private fun sharedPreviewState(): HabitDetailState {
         isLoading = false,
         title = "Run 3 times a week",
         beadStyle = BeadStyle.WOOD,
-        startDate = LocalDate.parse("2026-11-20"),
+        startDate = LocalDate.parse("2026-11-11"),
         today = PreviewToday,
         zone = PreviewZone,
         drops = drops,
