@@ -6,6 +6,12 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -22,6 +28,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import android.provider.Settings
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,26 +88,53 @@ internal fun OnboardingScreen(
             .safeDrawingPadding()
             .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
     ) {
-        when (state.page) {
-            0 -> IntroPage(
-                animation = R.raw.onboarding_bead_drop,
-                title = R.string.onboarding_bead_title,
-                body = R.string.onboarding_bead_body,
-                aspectRatio = BEAD_DROP_ASPECT,
-                modifier = Modifier.weight(1f),
-            )
-            1 -> IntroPage(
-                animation = R.raw.onboarding_jar_to_shelf,
-                title = R.string.onboarding_jar_title,
-                body = R.string.onboarding_jar_body,
-                aspectRatio = JAR_TO_SHELF_ASPECT,
-                modifier = Modifier.weight(1f),
-                overlay = { JarCountOverlay(it) },
-            )
-            else -> FirstHabitPage(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
+        // 앞으로 가면 왼쪽으로, 뒤로 가면 오른쪽으로 밀린다. 기기의 '애니메이션 끄기'는 Compose 가 알아서 따른다
+        AnimatedContent(
+            targetState = state.page,
+            transitionSpec = { pageTransition() },
+            label = "onboardingPage",
+            modifier = Modifier.weight(1f),
+        ) { page ->
+            when (page) {
+                0 -> IntroPage(
+                    animation = R.raw.onboarding_bead_drop,
+                    title = R.string.onboarding_bead_title,
+                    body = R.string.onboarding_bead_body,
+                    aspectRatio = BEAD_DROP_ASPECT,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                1 -> IntroPage(
+                    animation = R.raw.onboarding_jar_to_shelf,
+                    title = R.string.onboarding_jar_title,
+                    body = R.string.onboarding_jar_body,
+                    aspectRatio = JAR_TO_SHELF_ASPECT,
+                    modifier = Modifier.fillMaxSize(),
+                    overlay = { JarCountOverlay(it) },
+                )
+                else -> FirstHabitPage(state = state, onIntent = onIntent, modifier = Modifier.fillMaxSize())
+            }
         }
         PageDots(page = state.page, modifier = Modifier.padding(vertical = 24.dp))
         BottomActions(state = state, onIntent = onIntent)
+    }
+}
+
+private fun AnimatedContentTransitionScope<Int>.pageTransition() = run {
+    val direction = if (targetState > initialState) {
+        AnimatedContentTransitionScope.SlideDirection.Left
+    } else {
+        AnimatedContentTransitionScope.SlideDirection.Right
+    }
+    (slideIntoContainer(direction, tween(PAGE_MILLIS)) + fadeIn(tween(PAGE_MILLIS))) togetherWith
+        (slideOutOfContainer(direction, tween(PAGE_MILLIS)) + fadeOut(tween(PAGE_MILLIS / 2)))
+}
+
+/** 기기에서 애니메이션을 끈 상태인지 (설정 > 개발자 옵션 / 접근성의 '애니메이션 제거'). Lottie 는 이 설정을 모른다. */
+@Composable
+private fun rememberAnimationsOff(): Boolean {
+    val resolver = LocalContext.current.contentResolver
+    return remember(resolver) {
+        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
 }
 
@@ -110,13 +148,21 @@ private fun IntroPage(
     overlay: @Composable (progress: () -> Float) -> Unit = {},
 ) {
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(animation))
-    val progress by animateLottieCompositionAsState(composition, iterations = LottieConstants.IterateForever)
+    val animationsOff = rememberAnimationsOff()
+    val playing by animateLottieCompositionAsState(
+        composition,
+        iterations = LottieConstants.IterateForever,
+        isPlaying = !animationsOff,
+    )
+    // 애니메이션을 끈 사람에게는 반복하지 않고 끝난 장면(구슬이 담긴 병)을 한 장으로 보여 준다
+    // 값을 읽는 일은 그릴 때까지 미룬다 (매 프레임 리컴포지션하지 않게, CMP-03)
+    val progress: () -> Float = { if (animationsOff) STILL_PROGRESS else playing }
     Column(modifier = modifier) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             // 숫자 겹침이 애니메이션 좌표와 맞도록 그림과 같은 비율의 상자 안에 둔다
             Box(modifier = Modifier.fillMaxHeight().aspectRatio(aspectRatio, matchHeightConstraintsFirst = true)) {
-                LottieAnimation(composition = composition, progress = { progress }, modifier = Modifier.fillMaxSize())
-                overlay { progress }
+                LottieAnimation(composition = composition, progress = progress, modifier = Modifier.fillMaxSize())
+                overlay(progress)
             }
         }
         Text(text = stringResource(title), style = MaterialTheme.typography.headlineMedium)
@@ -134,7 +180,11 @@ private fun PageDots(page: Int, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.onboarding_page_indicator, page + 1, OnboardingState.PAGE_COUNT)
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        modifier = modifier.fillMaxWidth().semantics { contentDescription = description },
+        modifier = modifier.fillMaxWidth().semantics {
+            contentDescription = description
+            // 장이 바뀌면 "2 / 3" 을 바로 읽어 준다
+            liveRegion = LiveRegionMode.Polite
+        },
     ) {
         repeat(OnboardingState.PAGE_COUNT) { index ->
             val current = index == page
@@ -186,6 +236,8 @@ private fun BottomActions(state: OnboardingState, onIntent: (OnboardingIntent) -
     }
 }
 
+private const val PAGE_MILLIS = 320
+private const val STILL_PROGRESS = 1f
 private val DOT = 6.dp
 private val DOT_ACTIVE = 20.dp
 private val DotActive = Color(0xFFB39276)

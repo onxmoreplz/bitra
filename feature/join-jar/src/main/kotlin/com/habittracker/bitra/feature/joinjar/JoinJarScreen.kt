@@ -1,6 +1,11 @@
 package com.habittracker.bitra.feature.joinjar
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -73,19 +78,44 @@ internal fun JoinJarScreen(
                 .padding(horizontal = 24.dp),
         ) {
             BitraScreenHeader(backDescription = stringResource(R.string.join_jar_back), onBack = onBack)
-            when (val step = state.step) {
-                JoinStep.EnterCode -> CodeEntry(state = state, onIntent = onIntent)
-                JoinStep.Checking -> Waiting(stringResource(R.string.join_jar_checking))
-                JoinStep.NeedsSignIn -> SignInNeeded(onIntent = onIntent)
-                is JoinStep.Ready -> InvitePreviewView(preview = step.preview, joining = false, onIntent = onIntent)
-                is JoinStep.Joining -> InvitePreviewView(preview = step.preview, joining = true, onIntent = onIntent)
-                is JoinStep.Problem -> Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                    ProblemCard(kind = step.kind, onIntent = onIntent)
+            // 단계가 바뀔 때 겹쳐 사라지고 나타난다. "참여하기" → "참여하는 중" 은 같은 카드라 다시 그리지 않는다
+            AnimatedContent(
+                targetState = state.step,
+                transitionSpec = { fadeIn(tween(STEP_FADE_IN)) togetherWith fadeOut(tween(STEP_FADE_OUT)) },
+                contentKey = { it.screenKey() },
+                label = "joinStep",
+                modifier = Modifier.weight(1f),
+            ) { step ->
+                when (step) {
+                    JoinStep.EnterCode -> CodeEntry(state = state, onIntent = onIntent)
+                    JoinStep.Checking -> Waiting(stringResource(R.string.join_jar_checking))
+                    JoinStep.NeedsSignIn -> SignInNeeded(onIntent = onIntent)
+                    is JoinStep.Ready ->
+                        InvitePreviewView(preview = step.preview, joining = false, onIntent = onIntent)
+                    is JoinStep.Joining ->
+                        InvitePreviewView(preview = step.preview, joining = true, onIntent = onIntent)
+                    is JoinStep.Problem -> Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        ProblemCard(kind = step.kind, onIntent = onIntent)
+                    }
                 }
             }
         }
     }
 }
+
+/** 같은 화면으로 치는 단계끼리 같은 값을 돌려준다 (참여 전/중은 하나의 카드). */
+private fun JoinStep.screenKey(): JoinScreen = when (this) {
+    JoinStep.EnterCode -> JoinScreen.CODE
+    JoinStep.Checking -> JoinScreen.CHECKING
+    JoinStep.NeedsSignIn -> JoinScreen.SIGN_IN
+    is JoinStep.Ready, is JoinStep.Joining -> JoinScreen.INVITE
+    is JoinStep.Problem -> JoinScreen.PROBLEM
+}
+
+private enum class JoinScreen { CODE, CHECKING, SIGN_IN, INVITE, PROBLEM }
+
+private const val STEP_FADE_IN = 220
+private const val STEP_FADE_OUT = 120
 
 @Composable
 private fun SignInNeeded(onIntent: (JoinJarIntent) -> Unit, modifier: Modifier = Modifier) {
