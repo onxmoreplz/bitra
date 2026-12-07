@@ -32,3 +32,4 @@ build/
 google-services.json
 # CI 빌드용 가짜 Firebase 설정 (실제 키 아님)
 !.github/ci/google-services.json
+.firebase/
