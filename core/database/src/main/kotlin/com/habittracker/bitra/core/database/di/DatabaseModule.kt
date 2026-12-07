@@ -6,6 +6,7 @@ import com.habittracker.bitra.core.database.HabitTrackerDatabase
 import com.habittracker.bitra.core.database.ALL_MIGRATIONS
 import com.habittracker.bitra.core.database.dao.BeadDropDao
 import com.habittracker.bitra.core.database.dao.HabitDao
+import com.habittracker.bitra.core.database.dao.JarMemberDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -31,4 +32,7 @@ internal object DatabaseModule {
 
     @Provides
     fun provideBeadDropDao(database: HabitTrackerDatabase): BeadDropDao = database.beadDropDao()
+
+    @Provides
+    fun provideJarMemberDao(database: HabitTrackerDatabase): JarMemberDao = database.jarMemberDao()
 }

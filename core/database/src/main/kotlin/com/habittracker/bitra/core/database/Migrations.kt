@@ -29,7 +29,24 @@ internal val MIGRATION_3_4 = object : Migration(3, 4) {
 }
 
 /**
+ * 4 → 5 (2026-12-07): 함께 채우는 병. 습관에 서버 병 id, 구슬에 담은 사람과 이 기기에 들어온 시각,
+ * 그리고 병의 멤버 테이블. 기존 기록은 모두 개인 병이라 새 컬럼은 NULL 이다.
+ */
+internal val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE habits ADD COLUMN shared_jar_id TEXT")
+        db.execSQL("ALTER TABLE bead_drops ADD COLUMN owner_uid TEXT")
+        db.execSQL("ALTER TABLE bead_drops ADD COLUMN received_at INTEGER")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `jar_members` (`jar_id` TEXT NOT NULL, `uid` TEXT NOT NULL, " +
+                "`display_name` TEXT NOT NULL, `color` TEXT NOT NULL, `joined_at` INTEGER NOT NULL, " +
+                "`left_at` INTEGER, `account_deleted` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`jar_id`, `uid`))",
+        )
+    }
+}
+
+/**
  * 모든 마이그레이션. 새 버전을 올리면 여기에 더한다.
  * `MigrationTest` 가 1번부터 현재 버전까지 빠짐없이 이어지는지, 옛 기록이 살아남는지 검사한다.
  */
-internal val ALL_MIGRATIONS = listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+internal val ALL_MIGRATIONS = listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)

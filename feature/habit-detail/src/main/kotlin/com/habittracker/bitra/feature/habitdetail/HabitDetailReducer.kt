@@ -107,7 +107,8 @@ internal object HabitDetailReducer {
         zone: ZoneId,
     ): HabitDetailState {
         if (habit == null) return state.copy(isLoading = false, isMissing = true)
-        val active = drops.filter { it.isActive }.sortedWith(compareBy<BeadDrop> { it.droppedAt }.thenBy { it.id })
+        // 병 안의 순서는 도착 순서 (함께 채우는 병에서 늦게 온 상대 구슬이 무더기 중간에 끼지 않게)
+        val active = drops.filter { it.isActive }.sortedWith(BeadDrop.JAR_ORDER)
         return state.copy(
             isLoading = false,
             isMissing = false,
