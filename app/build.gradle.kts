@@ -60,6 +60,7 @@ dependencies {
     implementation(projects.feature.widget)
     implementation(projects.feature.reminder)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.install.referrer)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)

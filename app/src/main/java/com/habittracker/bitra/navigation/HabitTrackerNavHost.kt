@@ -34,18 +34,20 @@ import com.habittracker.bitra.feature.settings.navigation.settingsScreen
 @Composable
 fun HabitTrackerNavHost(
     showOnboarding: Boolean,
-    openHabitId: String?,
-    onOpenHabitConsume: () -> Unit,
+    pendingDestination: PendingDestination?,
+    onPendingConsume: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
-    val currentOnOpenHabitConsume by rememberUpdatedState(onOpenHabitConsume)
-    // 홈 화면 위젯에서 연 병으로 이동한다. 지금 화면 위에 쌓으므로 뒤로 가기로 원래 화면에 돌아온다
-    LaunchedEffect(openHabitId) {
-        openHabitId?.let {
-            navController.navigateToHabitDetail(it)
-            currentOnOpenHabitConsume()
+    val currentOnPendingConsume by rememberUpdatedState(onPendingConsume)
+    // 위젯의 병이나 초대 링크로 이동한다. 지금 화면 위에 쌓으므로 뒤로 가기로 원래 화면에 돌아온다
+    LaunchedEffect(pendingDestination) {
+        when (val destination = pendingDestination) {
+            is PendingDestination.OpenHabit -> navController.navigateToHabitDetail(destination.habitId)
+            is PendingDestination.JoinJar -> navController.navigateToJoinJar(destination.code)
+            null -> return@LaunchedEffect
         }
+        currentOnPendingConsume()
     }
     val start = if (showOnboarding) ONBOARDING_ROUTE else HABIT_LIST_ROUTE
     NavHost(navController = navController, startDestination = start, modifier = modifier) {

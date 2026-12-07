@@ -24,6 +24,18 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- 함께 채우는 병 초대 링크 (앱 링크). Hosting 의 .well-known/assetlinks.json 으로 이 앱이 주인임을 확인한다 -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="bitra-e7025.web.app"
+                    android:pathPrefix="/j/"
+                    android:scheme="https" />
+            </intent-filter>
         </activity>
     </application>
 

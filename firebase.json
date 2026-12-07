@@ -3,6 +3,26 @@
     "public": "site/public",
     "cleanUrls": true,
     "trailingSlash": false,
-    "ignore": ["**/.*"]
+    "ignore": [
+      "**/.DS_Store",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/j/**",
+        "destination": "/join.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "/.well-known/assetlinks.json",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    ]
   }
 }

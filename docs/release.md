@@ -65,6 +65,19 @@ firebase deploy --only hosting  # https://bitra-e7025.web.app 에 올라간다
   법률 검토를 받은 문서가 아니다. 앱의 실제 동작(수집 항목, 보관 기간, 삭제 순서)이 바뀌면 같은 커밋에서 이 페이지도 고친다.
 - 처리방침을 바꾸면 시행 7일 전(중요한 변경은 30일 전)에 알린다고 적어 두었다. 바꿀 때 날짜와 변경 이력을 더한다.
 
+## 함께 채우는 병 초대 링크 (앱 링크, 2026-12-07)
+
+초대 링크 `https://bitra-e7025.web.app/j/{코드}` 를 누르면 앱이 바로 열리려면, Android 가 "이 주소의 주인이 이 앱"임을 확인해야 한다.
+확인 파일은 `site/public/.well-known/assetlinks.json` 이고, 지금은 지문 자리에 `REPLACE_WITH_…` 가 들어 있다 (확인 실패 → 링크가 브라우저의 초대 페이지로 열린다. 페이지의 "Open in bitra" 로는 앱이 열린다).
+
+1. debug 키 지문: `./gradlew :app:signingReport` 의 `Variant: debug` → `SHA-256`
+2. 스토어 배포 지문: Play Console → 앱 무결성 → 앱 서명 → "앱 서명 키 인증서"의 SHA-256 (업로드 키가 아니다. 스토어에서 받은 앱은 이 키로 서명된다)
+3. 두 값을 `assetlinks.json` 에 넣고 `firebase deploy --only hosting`
+4. 확인: `adb shell pm get-app-links com.habittracker.bitra` 에서 `bitra-e7025.web.app: verified`
+
+- 지문 형식은 `AB:CD:…` (대문자, 콜론). 잘못 넣으면 오류 없이 확인만 실패한다.
+- 설치 후 이어지기: 초대 페이지의 스토어 링크에 `referrer=invite={코드}` 가 실린다. 스토어에서 설치해야만 확인할 수 있다 (비공개 테스트 트랙에서 시험).
+
 ## 메일로 온 계정 삭제 요청 처리 (사람이 직접)
 
 `delete.html` 은 앱을 쓸 수 없는 사람에게 메일 요청을 안내한다. 받으면 10일 안에:

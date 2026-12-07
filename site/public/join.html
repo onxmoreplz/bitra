@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fill a jar together — bitra</title>
+<meta property="og:title" content="Fill a jar together on bitra">
+<meta property="og:description" content="You’ve been invited to fill a habit jar together, one bead at a time.">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .code { display: flex; gap: 8px; margin: 24px 0 8px; }
+  .code span { width: 44px; height: 56px; border-radius: 10px; background: #f6f1ea; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 600; }
+  .actions { display: flex; flex-direction: column; gap: 12px; margin-top: 28px; max-width: 360px; }
+  .button { display: block; text-align: center; padding: 16px; border-radius: 14px; text-decoration: none; font-weight: 600; }
+  .primary { background: #ddc4a6; color: #2b2926; }
+  .secondary { border: 1px solid #d6d3cf; color: #2b2926; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header><a class="brand" href="/">bitra</a></header>
+
+  <!--
+    초대 링크 https://bitra-e7025.web.app/j/{코드} 가 앱 대신 브라우저로 열렸을 때의 페이지 (2026-12-07).
+    앱이 있으면 "Open in bitra" 가 앱을 열고, 없으면 Play 스토어로 보낸다.
+    스토어 링크에는 referrer=invite={코드} 를 실어, 설치 후 첫 실행에서 앱이 참여 화면을 바로 연다 (InstallReferrerInvites).
+    코드는 이 페이지에서만 보여줄 뿐 서버에 묻지 않는다: 초대 내용은 로그인한 앱에서만 확인할 수 있다.
+  -->
+  <section id="invite" class="hidden">
+    <h1 lang="en">You’re invited to fill a jar together</h1>
+    <p lang="ko" class="meta">함께 채우는 병에 초대받았어요</p>
+    <p>Two people, one jar. Each of you drops a bead when you keep the habit, and the jar fills up with both colors.</p>
+    <div class="code" id="code" aria-label="Invite code"></div>
+    <p class="meta">Expires 48 hours after it was sent · works once · 48시간, 한 번만</p>
+    <div class="actions">
+      <a class="button primary" id="open">Open in bitra · 앱에서 열기</a>
+      <a class="button secondary" id="store">Get bitra on Google Play · 설치하기</a>
+    </div>
+    <p class="meta" style="margin-top: 24px">If the app opens without the invite, choose <strong>Join with a code</strong> on your jars and enter the code above.<br>앱에서 초대가 열리지 않으면 목록의 <strong>코드로 참여하기</strong>에 위 코드를 넣어 주세요.</p>
+  </section>
+
+  <section id="invalid" class="hidden">
+    <h1>This invite link looks incomplete</h1>
+    <p>Ask the person who invited you to send it again.</p>
+    <p lang="ko" class="meta">초대 링크가 잘렸어요. 다시 보내 달라고 해 주세요.</p>
+  </section>
+</main>
+<script>
+  (function () {
+    var PACKAGE = 'com.habittracker.bitra';
+    var ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var raw = (location.pathname.split('/j/')[1] || '').split('/')[0].toUpperCase();
+    var valid = raw.length === 6 && raw.split('').every(function (c) { return ALPHABET.indexOf(c) >= 0; });
+    if (!valid) { document.getElementById('invalid').classList.remove('hidden'); return; }
+
+    document.getElementById('invite').classList.remove('hidden');
+    var box = document.getElementById('code');
+    raw.split('').forEach(function (c) {
+      var s = document.createElement('span'); s.textContent = c; box.appendChild(s);
+    });
+    var store = 'https://play.google.com/store/apps/details?id=' + PACKAGE +
+      '&referrer=' + encodeURIComponent('invite=' + raw);
+    document.getElementById('store').href = store;
+    // 안드로이드 Chrome·대부분의 인앱 브라우저: intent 주소로 앱을 연다. 앱이 없으면 스토어로 간다
+    var isAndroid = /Android/i.test(navigator.userAgent);
+    document.getElementById('open').href = isAndroid
+      ? 'intent://' + location.host + '/j/' + raw + '#Intent;scheme=https;package=' + PACKAGE +
+        ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end'
+      : store;
+  })();
+</script>
+</body>
+</html>

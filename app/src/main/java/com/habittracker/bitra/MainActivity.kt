@@ -13,11 +13,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
 import com.habittracker.bitra.core.data.repository.OnboardingRepository
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
-import com.habittracker.bitra.core.model.AppIntents
 import com.habittracker.bitra.navigation.HabitTrackerNavHost
+import com.habittracker.bitra.navigation.PendingDestination
+import com.habittracker.bitra.navigation.pendingDestination
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -26,8 +29,11 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var onboardingRepository: OnboardingRepository
 
-    /** 홈 화면 위젯에서 연 병. 화면이 그 병으로 이동하면 비운다. */
-    private var openHabitId by mutableStateOf<String?>(null)
+    @Inject
+    lateinit var installReferrerInvites: InstallReferrerInvites
+
+    /** 위젯의 병이나 초대 링크처럼 앱 밖에서 열라고 한 화면. 화면이 그곳으로 이동하면 비운다. */
+    private var pending by mutableStateOf<PendingDestination?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -48,14 +54,22 @@ class MainActivity : ComponentActivity() {
         //  확인이 끝나면 ALWAYS_SHOW_ONBOARDING_IN_DEBUG 를 false 로 되돌린다. release 빌드에는 영향 없음
         val isDebuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         val showOnboarding = (ALWAYS_SHOW_ONBOARDING_IN_DEBUG && isDebuggable) || !onboardingRepository.isCompleted()
-        // 회전 등으로 다시 만들어질 때는 이미 그 병을 열었으므로 다시 이동하지 않는다
-        if (savedInstanceState == null) openHabitId = intent.openHabitId()
+        // 회전 등으로 다시 만들어질 때는 이미 그곳으로 이동했으므로 다시 이동하지 않는다
+        if (savedInstanceState == null) {
+            pending = intent.pendingDestination()
+            // 링크 없이 켜졌으면, 초대 링크로 설치한 첫 실행인지 Play 에 한 번 묻는다
+            if (pending == null) {
+                lifecycleScope.launch {
+                    installReferrerInvites.takeInviteCode()?.let { pending = PendingDestination.JoinJar(it) }
+                }
+            }
+        }
         setContent {
             HabitTrackerTheme {
                 HabitTrackerNavHost(
                     showOnboarding = showOnboarding,
-                    openHabitId = openHabitId,
-                    onOpenHabitConsume = { openHabitId = null },
+                    pendingDestination = pending,
+                    onPendingConsume = { pending = null },
                 )
             }
         }
@@ -64,10 +78,8 @@ class MainActivity : ComponentActivity() {
     /** 앱이 이미 열려 있을 때 위젯을 누르면 새 화면 대신 여기로 온다 (위젯이 SINGLE_TOP 으로 연다). */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        openHabitId = intent.openHabitId()
+        intent.pendingDestination()?.let { pending = it }
     }
 }
 
 private const val ALWAYS_SHOW_ONBOARDING_IN_DEBUG = true
-
-private fun Intent?.openHabitId(): String? = this?.getStringExtra(AppIntents.EXTRA_OPEN_HABIT_ID)
