@@ -52,6 +52,7 @@ internal fun EditHabitDialog(
                     label = stringResource(R.string.habit_detail_edit_name),
                     placeholder = stringResource(R.string.habit_detail_edit_name_placeholder),
                     imeAction = ImeAction.Done,
+                    maxLength = HabitEditForm.TITLE_MAX_LENGTH,
                 )
                 if (form.originalJarSize != JarSize.entries.last()) {
                     JarSizeChoice(form = form, onIntent = onIntent)

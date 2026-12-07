@@ -54,13 +54,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadStyle
-import java.time.LocalDate
 
 @Composable
 internal fun HabitCreateRoute(
@@ -172,6 +169,7 @@ internal fun HabitCreateScreen(
                 text = stringResource(R.string.habit_create_submit),
                 onClick = { onIntent(HabitCreateIntent.Submit) },
                 enabled = state.canSubmit,
+                loading = state.isSaving,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 12.dp, bottom = 16.dp),
@@ -264,6 +262,7 @@ private fun HabitFields(
             label = stringResource(R.string.habit_create_name_label),
             placeholder = stringResource(R.string.habit_create_name_placeholder),
             imeAction = ImeAction.Done,
+            maxLength = HabitCreateState.TITLE_MAX_LENGTH,
             modifier = Modifier
                 .bringIntoViewRequester(requester)
                 .onFocusEvent { focused = it.hasFocus },
@@ -329,34 +328,3 @@ private fun swatch(style: BeadStyle): Brush = when (style) {
 private const val HALF = 0.5f
 private val BEAD_WHITE = Color(0xFFF2F1EE)
 private val BEAD_WOOD = Color(0xFFF0DDCC)
-
-@Preview
-@Composable
-internal fun HabitCreateScreenPreview() {
-    HabitTrackerTheme {
-        HabitCreateScreen(
-            state = HabitCreateState(title = "Morning stretch", startDate = LocalDate.of(2026, 12, 1)),
-            onIntent = {},
-            onBack = {},
-        )
-    }
-}
-
-/** "Fill together" 를 켠 모습 (시안 25): 내 구슬 색은 원목색·흰색 중 하나, 하루 한도는 사람마다. */
-@Preview
-@Composable
-internal fun HabitCreateFillTogetherPreview() {
-    HabitTrackerTheme {
-        HabitCreateScreen(
-            state = HabitCreateState(
-                title = "Run 3 times a week",
-                beadStyle = BeadStyle.WOOD,
-                startDate = LocalDate.of(2026, 12, 7),
-                fillTogether = true,
-                signedIn = true,
-            ),
-            onIntent = {},
-            onBack = {},
-        )
-    }
-}

@@ -29,6 +29,9 @@ class HabitCreateScreenshotTest {
     fun habitCreate() = capture("habit_create") { HabitCreateScreenPreview() }
 
     @Test
+    fun habitCreateNearLimitSaving() = capture("habit_create_near_limit_saving") { HabitCreateNearLimitSavingPreview() }
+
+    @Test
     fun habitCreateFillTogether() = capture("habit_create_fill_together") { HabitCreateFillTogetherPreview() }
 
     private fun capture(name: String, content: @Composable () -> Unit) {

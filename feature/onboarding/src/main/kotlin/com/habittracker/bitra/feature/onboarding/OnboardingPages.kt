@@ -68,6 +68,7 @@ internal fun FirstHabitPage(
                 onValueChange = { onIntent(OnboardingIntent.EditHabitName(it)) },
                 label = stringResource(R.string.onboarding_habit_label),
                 placeholder = stringResource(R.string.onboarding_habit_placeholder),
+                maxLength = OnboardingState.NAME_MAX_LENGTH,
                 modifier = Modifier.fillMaxWidth().padding(top = 40.dp),
             )
             Text(

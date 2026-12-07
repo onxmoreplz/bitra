@@ -1,0 +1,55 @@
+package com.habittracker.bitra.feature.habitcreate
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
+import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.model.BeadStyle
+import java.time.LocalDate
+
+@Preview
+@Composable
+internal fun HabitCreateScreenPreview() {
+    HabitTrackerTheme {
+        HabitCreateScreen(
+            state = HabitCreateState(title = "Morning stretch", startDate = LocalDate.of(2026, 12, 1)),
+            onIntent = {},
+            onBack = {},
+        )
+    }
+}
+
+/** 이름이 한도에 가까운 모습과, 저장 중인 만들기 버튼. */
+@Preview
+@Composable
+internal fun HabitCreateNearLimitSavingPreview() {
+    HabitTrackerTheme {
+        HabitCreateScreen(
+            state = HabitCreateState(
+                title = "Stretch every morning before work",
+                startDate = LocalDate.of(2026, 12, 7),
+                isSaving = true,
+            ),
+            onIntent = {},
+            onBack = {},
+        )
+    }
+}
+
+/** "Fill together" 를 켠 모습 (시안 25): 내 구슬 색은 원목색·흰색 중 하나, 하루 한도는 사람마다. */
+@Preview
+@Composable
+internal fun HabitCreateFillTogetherPreview() {
+    HabitTrackerTheme {
+        HabitCreateScreen(
+            state = HabitCreateState(
+                title = "Run 3 times a week",
+                beadStyle = BeadStyle.WOOD,
+                startDate = LocalDate.of(2026, 12, 7),
+                fillTogether = true,
+                signedIn = true,
+            ),
+            onIntent = {},
+            onBack = {},
+        )
+    }
+}

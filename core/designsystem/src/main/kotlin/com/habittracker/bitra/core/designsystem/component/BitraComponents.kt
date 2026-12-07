@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -58,6 +59,10 @@ private val SYMBOL_SIZE = 26.sp
 private val FIELD_TEXT_SIZE = 18.sp
 private val BUTTON_PADDING = 24.dp
 private val LEADING_GAP = 10.dp
+/** 남은 글자가 이만큼 이하가 되면 글자 수를 보인다. */
+private const val COUNTER_SHOWN_WITHIN = 5
+private val SPINNER_SIZE = 18.dp
+private val SPINNER_STROKE = 2.dp
 private val HEADER_HEIGHT = 56.dp
 // 아이콘(20dp)이 44dp 누름 자리 가운데 있으므로, 화면 여백 24dp 에서 20dp 당기면 아이콘이 가장자리에서 16dp 에 온다
 private val HEADER_PULL = 20.dp
@@ -72,6 +77,8 @@ fun BitraButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     leading: (@Composable () -> Unit)? = null,
+    /** 처리 중이면 글자 앞에 작은 스피너를 보인다. 누를 수 없게 하는 것(enabled)은 부르는 쪽이 정한다. */
+    loading: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -92,6 +99,13 @@ fun BitraButton(
             .padding(horizontal = BUTTON_PADDING),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(LEADING_GAP), verticalAlignment = Alignment.CenterVertically) {
+            if (loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(SPINNER_SIZE),
+                    strokeWidth = SPINNER_STROKE,
+                    color = OnWood,
+                )
+            }
             leading?.invoke()
             Text(text = text, style = MaterialTheme.typography.labelLarge, color = OnWood)
         }
@@ -199,6 +213,8 @@ fun BitraTextField(
     placeholder: String,
     modifier: Modifier = Modifier,
     imeAction: ImeAction = ImeAction.Next,
+    /** 글자 수 제한. 한도에 가까워지면 칸 아래에 "현재/한도" 를 보여, 말없이 잘리지 않게 한다. */
+    maxLength: Int? = null,
 ) {
     Column(modifier = modifier) {
         Text(
@@ -238,6 +254,18 @@ fun BitraTextField(
                 .height(1.dp)
                 .background(MaterialTheme.colorScheme.onBackground),
         )
+        if (maxLength != null && value.length >= maxLength - COUNTER_SHOWN_WITHIN) {
+            Text(
+                text = "${value.length}/$maxLength",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .padding(top = 6.dp)
+                    // 글자 수가 읽히는 소리는 한도에 닿았을 때만 (타이핑마다 읽지 않게)
+                    .semantics { if (value.length >= maxLength) contentDescription = "${value.length}/$maxLength" },
+            )
+        }
     }
 }
 
