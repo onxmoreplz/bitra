@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.JarMember
 import java.time.Instant

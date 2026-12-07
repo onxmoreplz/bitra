@@ -49,6 +49,7 @@ class HabitListViewModel @Inject constructor(
         when (intent) {
             is HabitListIntent.OpenHabit -> sideEffects.trySend(HabitListSideEffect.NavigateToDetail(intent.habitId))
             HabitListIntent.OpenSettings -> sideEffects.trySend(HabitListSideEffect.NavigateToSettings)
+            HabitListIntent.JoinWithCode -> sideEffects.trySend(HabitListSideEffect.NavigateToJoin)
             HabitListIntent.CreateHabit -> viewModelScope.launch {
                 val effect = when (habitRepository.checkCreate()) {
                     HabitCreation.Allowed -> HabitListSideEffect.NavigateToCreate

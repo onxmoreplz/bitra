@@ -16,4 +16,5 @@
         <item quantity="other">구슬 %2$d알 중 %1$d알</item>
     </plurals>
     <string name="habit_list_loading">불러오는 중</string>
+    <string name="habit_list_join_with_code">코드로 참여하기</string>
 </resources>

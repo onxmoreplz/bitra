@@ -1,0 +1,104 @@
+package com.habittracker.bitra.feature.joinjar
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.BitraButton
+
+/** 초대가 안 될 때의 카드 (시안 28): 무엇이 일어났고, 다음에 무엇을 하면 되는지. */
+@Composable
+internal fun ProblemCard(kind: JoinProblem, onIntent: (JoinJarIntent) -> Unit, modifier: Modifier = Modifier) {
+    val copy = problemCopy(kind)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+            .border(1.dp, CardLine, RoundedCornerShape(16.dp))
+            .padding(20.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(40.dp)
+                .background(CardTint, CircleShape),
+        ) { Text(text = copy.mark, style = MaterialTheme.typography.titleMedium) }
+        Text(
+            text = stringResource(copy.title),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = 14.dp),
+        )
+        Text(
+            text = stringResource(copy.body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+        BitraButton(
+            text = stringResource(copy.action),
+            onClick = { onIntent(JoinJarIntent.ResolveProblem) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 20.dp),
+        )
+    }
+}
+
+/** 문제 카드의 표시: 짧은 기호, 무엇이 일어났는지, 왜/어떻게, 다음 행동. */
+internal data class ProblemCopy(
+    val mark: String,
+    @StringRes val title: Int,
+    @StringRes val body: Int,
+    @StringRes val action: Int,
+)
+
+internal fun problemCopy(kind: JoinProblem): ProblemCopy = when (kind) {
+    JoinProblem.NOT_FOUND -> ProblemCopy(
+        "?",
+        R.string.join_jar_not_found_title,
+        R.string.join_jar_not_found_body,
+        R.string.join_jar_enter_another,
+    )
+    JoinProblem.EXPIRED -> ProblemCopy(
+        "48h",
+        R.string.join_jar_expired_title,
+        R.string.join_jar_expired_body,
+        R.string.join_jar_enter_another,
+    )
+    JoinProblem.USED -> ProblemCopy(
+        "✓",
+        R.string.join_jar_used_title,
+        R.string.join_jar_used_body,
+        R.string.join_jar_enter_another,
+    )
+    JoinProblem.FULL -> ProblemCopy(
+        "2",
+        R.string.join_jar_full_title,
+        R.string.join_jar_full_body,
+        R.string.join_jar_ok,
+    )
+    JoinProblem.ALREADY_MINE -> ProblemCopy(
+        "↺",
+        R.string.join_jar_mine_title,
+        R.string.join_jar_mine_body,
+        R.string.join_jar_open_jar,
+    )
+    JoinProblem.OFFLINE -> ProblemCopy(
+        "…",
+        R.string.join_jar_offline_title,
+        R.string.join_jar_offline_body,
+        R.string.join_jar_try_again,
+    )
+}

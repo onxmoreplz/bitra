@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="join_jar_back">Back</string>
+    <string name="join_jar_checking">Checking the invite…</string>
+    <string name="join_jar_code_title">Join with a code</string>
+    <string name="join_jar_code_body">Enter the 6-letter code from the person who invited you.</string>
+    <string name="join_jar_code_hint">Letters and numbers only. O and 0, I and 1 are never used.</string>
+    <string name="join_jar_continue">Continue</string>
+    <string name="join_jar_invited_by">%1$s invited you</string>
+    <plurals name="join_jar_beads_so_far">
+        <item quantity="one">%d bead in the jar so far</item>
+        <item quantity="other">%d beads in the jar so far</item>
+    </plurals>
+    <string name="join_jar_your_wood">Your beads will be wood</string>
+    <string name="join_jar_your_white">Your beads will be white</string>
+    <string name="join_jar_theirs_wood">%1$s’s are wood</string>
+    <string name="join_jar_theirs_white">%1$s’s are white</string>
+    <string name="join_jar_privacy">%1$s will see your name, when you add beads, and your notes. You can leave any time and keep your beads.</string>
+    <string name="join_jar_join">Join the jar</string>
+    <string name="join_jar_joining">Joining…</string>
+    <string name="join_jar_not_now">Not now</string>
+    <string name="join_jar_sign_in_title">Sign in to join</string>
+    <string name="join_jar_sign_in_body">Filling a jar together needs an account, so both of you see the same jar on every phone.</string>
+    <string name="join_jar_sign_in">Sign in</string>
+    <string name="join_jar_not_found_title">We couldn’t find that invite</string>
+    <string name="join_jar_not_found_body">Check the code and try again.</string>
+    <string name="join_jar_expired_title">This invite has expired</string>
+    <string name="join_jar_expired_body">Invites last 48 hours. Ask the person who invited you to send a new one.</string>
+    <string name="join_jar_used_title">This invite was already used</string>
+    <string name="join_jar_used_body">Each invite works once. Ask for a new one.</string>
+    <string name="join_jar_full_title">This jar already has two people</string>
+    <string name="join_jar_full_body">A jar can be filled by two people. Ask the person who invited you if someone left.</string>
+    <string name="join_jar_mine_title">This is already your jar</string>
+    <string name="join_jar_mine_body">You’re already filling it. Share the link with someone else.</string>
+    <string name="join_jar_offline_title">Couldn’t check the invite</string>
+    <string name="join_jar_offline_body">You seem to be offline. Try again when you’re connected.</string>
+    <string name="join_jar_enter_another">Enter another code</string>
+    <string name="join_jar_ok">OK</string>
+    <string name="join_jar_open_jar">Open the jar</string>
+    <string name="join_jar_try_again">Try again</string>
+</resources>

@@ -5,6 +5,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.habittracker.bitra.feature.account.navigation.deleteAccountScreen
@@ -18,6 +20,9 @@ import com.habittracker.bitra.feature.habitdetail.navigation.habitDetailScreen
 import com.habittracker.bitra.feature.habitdetail.navigation.navigateToHabitDetail
 import com.habittracker.bitra.feature.habitlist.navigation.HABIT_LIST_ROUTE
 import com.habittracker.bitra.feature.habitlist.navigation.habitListScreen
+import com.habittracker.bitra.feature.joinjar.navigation.JOIN_JAR_ROUTE
+import com.habittracker.bitra.feature.joinjar.navigation.joinJarScreen
+import com.habittracker.bitra.feature.joinjar.navigation.navigateToJoinJar
 import com.habittracker.bitra.feature.onboarding.navigation.ONBOARDING_ROUTE
 import com.habittracker.bitra.feature.onboarding.navigation.onboardingScreen
 import com.habittracker.bitra.feature.settings.navigation.licensesScreen
@@ -58,8 +63,10 @@ fun HabitTrackerNavHost(
             onOpenHabit = { habitId -> navController.navigateToHabitDetail(habitId) },
             onCreateHabit = { navController.navigateToHabitCreate() },
             onOpenSettings = { navController.navigateToSettings() },
+            onJoinWithCode = { navController.navigateToJoinJar() },
             onRequireSignIn = { navController.navigateToSignIn() },
         )
+        joinJarDestination(navController)
         settingsScreen(
             onBack = { navController.popBackStack() },
             onOpenSignIn = { navController.navigateToSignIn() },
@@ -88,4 +95,15 @@ fun HabitTrackerNavHost(
         )
         habitDetailScreen(onBack = { navController.popBackStack() })
     }
+}
+
+/** 함께 채우는 병 참여: 참여하면 참여 화면을 걷고 병을 연다 (뒤로 가면 목록). */
+private fun NavGraphBuilder.joinJarDestination(navController: NavController) {
+    joinJarScreen(
+        onOpenJar = { jarId ->
+            navController.navigateToHabitDetail(jarId) { popUpTo(JOIN_JAR_ROUTE) { inclusive = true } }
+        },
+        onRequireSignIn = { navController.navigateToSignIn() },
+        onClose = { navController.popBackStack() },
+    )
 }

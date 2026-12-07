@@ -1,15 +1,6 @@
 package com.habittracker.bitra.feature.habitlist
 
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import java.time.format.TextStyle
 import android.text.format.DateFormat
-import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
-import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
-import com.habittracker.bitra.core.designsystem.component.JarThumbnail
-import com.habittracker.bitra.core.designsystem.component.BitraNotice
-import com.habittracker.bitra.core.designsystem.component.BitraButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,9 +27,9 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -48,15 +39,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
+import com.habittracker.bitra.core.designsystem.component.BitraNotice
+import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
+import com.habittracker.bitra.core.designsystem.component.JarThumbnail
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadStyle
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.util.Locale
 
 private val DoneToday = Color(0xFF46563A)
@@ -68,6 +69,7 @@ internal fun HabitListRoute(
     onOpenHabit: (String) -> Unit,
     onCreateHabit: () -> Unit,
     onOpenSettings: () -> Unit,
+    onJoinWithCode: () -> Unit,
     onRequireSignIn: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HabitListViewModel = hiltViewModel(),
@@ -78,6 +80,7 @@ internal fun HabitListRoute(
     val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
     val currentOnCreateHabit by rememberUpdatedState(onCreateHabit)
     val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
+    val currentOnJoinWithCode by rememberUpdatedState(onJoinWithCode)
     val currentOnRequireSignIn by rememberUpdatedState(onRequireSignIn)
 
     LaunchedEffect(viewModel) {
@@ -86,6 +89,7 @@ internal fun HabitListRoute(
                 is HabitListSideEffect.NavigateToDetail -> currentOnOpenHabit(effect.habitId)
                 HabitListSideEffect.NavigateToCreate -> currentOnCreateHabit()
                 HabitListSideEffect.NavigateToSettings -> currentOnOpenSettings()
+                HabitListSideEffect.NavigateToJoin -> currentOnJoinWithCode()
                 // 두 번째 병은 로그인이 필요하다: 로그인 시트를 연다
                 HabitListSideEffect.ShowSignInRequired -> currentOnRequireSignIn()
                 HabitListSideEffect.ShowUpgradeRequired ->
@@ -198,6 +202,16 @@ private fun ListHeader(
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
+        // 초대 코드를 받은 사람을 위한 조용한 입구 (링크가 앱을 바로 열지 못했을 때)
+        Text(
+            text = stringResource(R.string.habit_list_join_with_code),
+            style = MaterialTheme.typography.labelLarge.copy(textDecoration = TextDecoration.Underline),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .clickable(role = Role.Button) { onIntent(HabitListIntent.JoinWithCode) }
+                .padding(vertical = 6.dp),
+        )
     }
 }
 

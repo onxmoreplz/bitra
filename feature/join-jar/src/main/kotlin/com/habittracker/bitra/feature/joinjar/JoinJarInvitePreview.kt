@@ -1,0 +1,125 @@
+package com.habittracker.bitra.feature.joinjar
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.BeadDot
+import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
+import com.habittracker.bitra.core.designsystem.component.JarThumbnail
+import com.habittracker.bitra.core.model.BeadColor
+import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.InvitePreview
+
+/** 참여 화면 (시안 27). 내 구슬 색은 고르지 않고 알려준다 (초대한 사람과 다른 색). */
+@Composable
+internal fun InvitePreviewView(
+    preview: InvitePreview,
+    joining: Boolean,
+    onIntent: (JoinJarIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize()) {
+        Text(
+            text = stringResource(R.string.join_jar_invited_by, preview.inviterName.ifBlank { "?" }),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Title(preview.jarTitle)
+        JarThumbnail(
+            beadsInJar = preview.beadCount,
+            capacity = JAR_CAPACITY,
+            beadStyle = if (preview.inviterColor == BeadColor.WOOD) BeadStyle.WOOD else BeadStyle.WHITE,
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .width(150.dp),
+        )
+        Text(
+            text = pluralStringResource(R.plurals.join_jar_beads_so_far, preview.beadCount, preview.beadCount),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 6.dp),
+        )
+        ColorCard(preview = preview, modifier = Modifier.padding(top = 24.dp))
+        Spacer(modifier = Modifier.weight(1f))
+        Text(
+            text = stringResource(R.string.join_jar_privacy, preview.inviterName.ifBlank { "?" }),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 12.dp),
+        )
+        BitraButton(
+            text = stringResource(if (joining) R.string.join_jar_joining else R.string.join_jar_join),
+            onClick = { onIntent(JoinJarIntent.Join) },
+            enabled = !joining,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        BitraSecondaryButton(
+            text = stringResource(R.string.join_jar_not_now),
+            onClick = { onIntent(JoinJarIntent.NotNow) },
+            modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
+        )
+    }
+}
+
+@Composable
+private fun ColorCard(preview: InvitePreview, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .background(CardTint, RoundedCornerShape(16.dp))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+    ) {
+        BeadDot(color = preview.joinerColor, size = 28.dp)
+        Column {
+            Text(
+                text = stringResource(
+                    if (preview.joinerColor == BeadColor.WOOD) {
+                        R.string.join_jar_your_wood
+                    } else {
+                        R.string.join_jar_your_white
+                    },
+                ),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+                BeadDot(color = preview.inviterColor, size = 9.dp)
+                Text(
+                    text = stringResource(
+                        if (preview.inviterColor == BeadColor.WOOD) {
+                            R.string.join_jar_theirs_wood
+                        } else {
+                            R.string.join_jar_theirs_white
+                        },
+                        preview.inviterName.ifBlank { "?" },
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 6.dp),
+                )
+            }
+        }
+    }
+}

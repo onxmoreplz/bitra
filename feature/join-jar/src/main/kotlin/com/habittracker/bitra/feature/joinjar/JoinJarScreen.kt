@@ -1,0 +1,174 @@
+package com.habittracker.bitra.feature.joinjar
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
+import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.model.BeadColor
+import com.habittracker.bitra.core.model.InvitePreview
+import java.time.Instant
+
+@Composable
+internal fun JoinJarRoute(
+    onOpenJar: (jarId: String) -> Unit,
+    onRequireSignIn: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: JoinJarViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val currentOnOpenJar by rememberUpdatedState(onOpenJar)
+    val currentOnRequireSignIn by rememberUpdatedState(onRequireSignIn)
+    val currentOnClose by rememberUpdatedState(onClose)
+    LaunchedEffect(viewModel) {
+        viewModel.sideEffect.collect { effect ->
+            when (effect) {
+                is JoinJarSideEffect.OpenJar -> currentOnOpenJar(effect.jarId)
+                JoinJarSideEffect.RequireSignIn -> currentOnRequireSignIn()
+                JoinJarSideEffect.Close -> currentOnClose()
+            }
+        }
+    }
+    JoinJarScreen(state = state, onIntent = viewModel::onIntent, onBack = onClose, modifier = modifier)
+}
+
+@Composable
+internal fun JoinJarScreen(
+    state: JoinJarState,
+    onIntent: (JoinJarIntent) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            modifier = Modifier
+                .safeDrawingPadding()
+                .imePadding()
+                .padding(horizontal = 24.dp),
+        ) {
+            BitraScreenHeader(backDescription = stringResource(R.string.join_jar_back), onBack = onBack)
+            when (val step = state.step) {
+                JoinStep.EnterCode -> CodeEntry(state = state, onIntent = onIntent)
+                JoinStep.Checking -> Waiting(stringResource(R.string.join_jar_checking))
+                JoinStep.NeedsSignIn -> SignInNeeded(onIntent = onIntent)
+                is JoinStep.Ready -> InvitePreviewView(preview = step.preview, joining = false, onIntent = onIntent)
+                is JoinStep.Joining -> InvitePreviewView(preview = step.preview, joining = true, onIntent = onIntent)
+                is JoinStep.Problem -> ProblemCard(kind = step.kind, onIntent = onIntent)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SignInNeeded(onIntent: (JoinJarIntent) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Title(stringResource(R.string.join_jar_sign_in_title))
+        Body(stringResource(R.string.join_jar_sign_in_body))
+        BitraButton(
+            text = stringResource(R.string.join_jar_sign_in),
+            onClick = { onIntent(JoinJarIntent.SignIn) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 24.dp),
+        )
+    }
+}
+
+@Composable
+private fun Waiting(label: String, modifier: Modifier = Modifier) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 120.dp),
+    ) {
+        CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 2.dp)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 16.dp),
+        )
+    }
+}
+
+@Composable
+internal fun Title(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.headlineMedium,
+        modifier = modifier.padding(top = 4.dp, bottom = 14.dp),
+    )
+}
+
+@Composable
+internal fun Body(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+    )
+}
+
+internal const val JAR_CAPACITY = 100
+internal val BoxLine = Color(0xFFD6D3CF)
+internal val CardTint = Color(0xFFF8F4EF)
+internal val CardLine = Color(0xFFEBE7E2)
+
+private val samplePreview = InvitePreview(
+    code = "4KQ7PZ",
+    jarId = "jar",
+    jarTitle = "Run 3 times a week",
+    inviterName = "Mina",
+    inviterColor = BeadColor.WHITE,
+    beadCount = 41,
+    expiresAt = Instant.EPOCH,
+)
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+internal fun JoinJarCodePreview() {
+    HabitTrackerTheme { JoinJarScreen(state = JoinJarState(code = "4KQ"), onIntent = {}, onBack = {}) }
+}
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+internal fun JoinJarReadyPreview() {
+    HabitTrackerTheme {
+        JoinJarScreen(state = JoinJarState(step = JoinStep.Ready(samplePreview)), onIntent = {}, onBack = {})
+    }
+}
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+internal fun JoinJarExpiredPreview() {
+    HabitTrackerTheme {
+        JoinJarScreen(state = JoinJarState(step = JoinStep.Problem(JoinProblem.EXPIRED)), onIntent = {}, onBack = {})
+    }
+}

@@ -30,6 +30,9 @@ sealed interface HabitListIntent {
     data object CreateHabit : HabitListIntent
 
     data object OpenSettings : HabitListIntent
+
+    /** "Join with a code": 받은 초대 코드로 함께 채우는 병에 참여한다. */
+    data object JoinWithCode : HabitListIntent
 }
 
 sealed interface HabitListSideEffect {
@@ -38,6 +41,8 @@ sealed interface HabitListSideEffect {
     data object NavigateToCreate : HabitListSideEffect
 
     data object NavigateToSettings : HabitListSideEffect
+
+    data object NavigateToJoin : HabitListSideEffect
 
     /** 비로그인 사용자가 두 번째 습관을 만들려 함. 로그인이 붙기 전까지는 안내만 띄운다. */
     data object ShowSignInRequired : HabitListSideEffect

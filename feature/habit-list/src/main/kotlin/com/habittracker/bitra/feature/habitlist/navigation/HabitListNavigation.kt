@@ -10,6 +10,7 @@ fun NavGraphBuilder.habitListScreen(
     onOpenHabit: (String) -> Unit,
     onCreateHabit: () -> Unit,
     onOpenSettings: () -> Unit,
+    onJoinWithCode: () -> Unit,
     onRequireSignIn: () -> Unit,
 ) {
     composable(route = HABIT_LIST_ROUTE) {
@@ -17,6 +18,7 @@ fun NavGraphBuilder.habitListScreen(
             onOpenHabit = onOpenHabit,
             onCreateHabit = onCreateHabit,
             onOpenSettings = onOpenSettings,
+            onJoinWithCode = onJoinWithCode,
             onRequireSignIn = onRequireSignIn,
         )
     }

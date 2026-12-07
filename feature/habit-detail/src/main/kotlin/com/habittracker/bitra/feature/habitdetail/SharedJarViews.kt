@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -35,26 +32,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.JarArt
+import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.JarMember
-
-/** 구슬 색 점. 함께 채우는 병에서 이름 옆에 붙여, 색만이 아니라 이름으로도 누구 구슬인지 알게 한다. */
-@Composable
-internal fun BeadDot(color: BeadColor, modifier: Modifier = Modifier, size: Dp = 10.dp) {
-    val (light, shade) = when (color) {
-        BeadColor.WOOD -> JarArt.WoodBead to JarArt.WoodBeadShade
-        BeadColor.WHITE -> JarArt.WhiteBead to JarArt.WhiteBeadShade
-    }
-    Box(
-        modifier = modifier
-            .size(size)
-            .background(Brush.radialGradient(listOf(light, shade)), CircleShape)
-            .border(1.dp, shade, CircleShape),
-    )
-}
 
 /**
  * 함께 채우는 병의 몫 (시안 30): 두 색으로 나눈 막대와 "● You 41 ● Mina 35".
