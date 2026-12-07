@@ -15,6 +15,7 @@ import javax.inject.Singleton
  *    그래서 비로그인 때 만든 기록이 로그인하면서 서버로 올라간다 (AGENTS.md 계정·저장 규칙).
  * 2. 합치기: [SyncMerger] (id 기준, 늦게 바뀐 쪽이 이긴다). 서버 쪽이 이기면 로컬 DB에 쓴다.
  * 3. 올리기: [SyncOutbox] 에 남은 로컬 변경을 올린다. 받기를 먼저 해서, 다른 기기의 새 기록을 옛 사본으로 덮을 틈을 줄인다.
+ * 4. 함께 채우는 병: [SharedJarSynchronizer] 가 같은 순서로 `jars/{jarId}` 와 맞춘다.
  *
  * 한계: 받기와 올리기 사이(보통 1초 미만)에 다른 기기가 같은 기록을 바꾸면 이 기기의 값이 덮어쓴다.
  * 기록 하나를 두 기기에서 동시에 고칠 일이 드물어(구슬은 기기마다 새 id) 서버 트랜잭션 비용을 쓰지 않았다.
@@ -25,6 +26,7 @@ class Synchronizer @Inject constructor(
     private val remote: RemoteSyncStore,
     private val outbox: SyncOutbox,
     private val cursors: SyncCursors,
+    private val shared: SharedJarSynchronizer,
 ) {
     private val mutex = Mutex()
 
@@ -58,6 +60,9 @@ class Synchronizer @Inject constructor(
         pullAndMerge(uid, habits)
         pullAndMerge(uid, beads)
         pushOutbox(uid)
+        // 함께 채우는 병은 개인 기록과 다른 경로(jars/{jarId})라 따로 맞춘다. 개인 병을 먼저 끝내서,
+        // 함께 채우는 병 쪽이 실패해도(오프라인, 이미 떠난 병 등) 개인 기록의 백업은 막히지 않게 한다
+        shared.sync(uid)
     }
 
     private suspend fun <T : Syncable> pullAndMerge(uid: String, access: KindAccess<T>) {

@@ -2,11 +2,28 @@ package com.habittracker.bitra.core.data.sync
 
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.Habit
+import com.habittracker.bitra.core.model.JarMember
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 
-/** 동기화하는 기록의 종류. 서버에서는 컬렉션 하나씩이다. */
-enum class SyncKind { HABIT, BEAD }
+/**
+ * 동기화하는 기록의 종류. 서버에서는 컬렉션 하나씩이다.
+ * 함께 채우는 병의 기록은 `users/{uid}` 가 아니라 `jars/{jarId}` 로 가므로 종류를 따로 둔다 (2026-12-07).
+ * 저장소가 기록을 남길 때 [forHabit] 으로 고른다.
+ */
+enum class SyncKind {
+    HABIT,
+    BEAD,
+    SHARED_HABIT,
+    SHARED_BEAD,
+    ;
+
+    companion object {
+        fun forHabit(shared: Boolean): SyncKind = if (shared) SHARED_HABIT else HABIT
+
+        fun forBead(shared: Boolean): SyncKind = if (shared) SHARED_BEAD else BEAD
+    }
+}
 
 /**
  * 아직 서버에 올리지 않은 이 기기의 변경 목록 (id → 바꾼 시각).
@@ -43,9 +60,17 @@ interface SyncCursors {
     fun clear()
 }
 
-/** 이 기기의 DB. 서버에서 받은 기록을 쓸 때는 [SyncOutbox] 에 남기지 않는다 (다시 올릴 이유가 없다). */
+/**
+ * 이 기기의 DB. 서버에서 받은 기록을 쓸 때는 [SyncOutbox] 에 남기지 않는다 (다시 올릴 이유가 없다).
+ * [allHabits]·[allBeads] 는 개인 병의 기록만 돌려준다: 첫 동기화에서 함께 채우는 병이 `users/{uid}` 로 올라가지 않게.
+ */
 interface LocalSyncStore {
     suspend fun allHabits(): List<Habit>
+
+    /** 함께 채우는 병 (지운 것 포함). */
+    suspend fun sharedHabits(): List<Habit>
+
+    suspend fun saveMembers(members: List<JarMember>)
 
     suspend fun habits(ids: Collection<String>): List<Habit>
 

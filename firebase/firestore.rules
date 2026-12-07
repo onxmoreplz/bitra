@@ -5,6 +5,7 @@ rules_version = '2';
 //
 // 원칙
 // - 로그인한 사람은 users/{자기 uid}/habits, users/{자기 uid}/beads 만 읽고 쓰고 지울 수 있다.
+// - 함께 채우는 병(jars/{jarId})은 멤버만 읽고, 구슬은 자기 것만 쓴다. 초대(invites/{code})는 코드를 아는 사람만 읽는다.
 // - 그 밖의 경로는 모두 막는다 (규칙에 없는 경로는 기본 거부).
 // - 쓰는 문서의 id 필드는 문서 id 와 같아야 하고, syncedAt 은 서버 시각이어야 한다.
 //   syncedAt 은 기기가 "어디까지 받았는지" 의 기준이라, 기기가 임의 값을 넣으면 다른 기기가 기록을 놓친다.
@@ -50,6 +51,129 @@ service cloud.firestore {
         && validWrite(beadId)
         && request.resource.data.habitId is string
         && validNote();
+    }
+    // ---------- 함께 채우는 병 (2026-12-07) ----------
+    // 두 사람이 동등한 멤버다. 멤버 목록(memberUids, members)은 참여·떠나기 때만 바뀐다.
+    // 참여는 유효한 초대 코드로만 하고, 그 코드는 같은 묶음 쓰기(batch)에서 쓴 것으로 표시된다.
+
+    function jarPath(jarId) {
+      return /databases/$(database)/documents/jars/$(jarId);
+    }
+
+    function isJarMember(jarId) {
+      return request.auth != null && request.auth.uid in get(jarPath(jarId)).data.memberUids;
+    }
+
+    // 바뀐 필드가 keys 밖에 없다
+    function onlyChanged(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // 멤버 목록에서 바뀐 사람이 나뿐이다
+    function onlyMyMemberEntry() {
+      return request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid]);
+    }
+
+    function validJarInfo(jarId) {
+      return request.resource.data.id == jarId
+        && request.resource.data.syncedAt == request.time
+        && request.resource.data.updatedAt is int
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 200
+        && optionalInt('sealedAtBeads');
+    }
+
+    match /jars/{jarId} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.memberUids;
+
+      // 만들기: 나 혼자인 병
+      allow create: if request.auth != null
+        && validJarInfo(jarId)
+        && request.resource.data.memberUids == [request.auth.uid]
+        && request.resource.data.members.keys().hasOnly([request.auth.uid]);
+
+      allow update: if request.auth != null && (editInfo() || join() || leave());
+
+      // 마지막 사람이 떠나며 지운다 (구슬을 먼저 지운다)
+      allow delete: if request.auth != null && resource.data.memberUids == [request.auth.uid];
+
+      // 멤버가 병 정보(이름·한도·크기·봉인)를 고친다. 멤버 목록과 초대 코드는 그대로
+      function editInfo() {
+        return request.auth.uid in resource.data.memberUids
+          && validJarInfo(jarId)
+          && request.resource.data.memberUids == resource.data.memberUids
+          && request.resource.data.members == resource.data.members
+          && request.resource.data.get('joinCode', null) == resource.data.get('joinCode', null);
+      }
+
+      // 참여: 아직 쓰지 않은, 이 병의, 만료되지 않은 초대 코드로 나를 더한다. 두 사람까지
+      function join() {
+        let code = request.resource.data.joinCode;
+        let before = get(/databases/$(database)/documents/invites/$(code)).data;
+        let after = getAfter(/databases/$(database)/documents/invites/$(code)).data;
+        return !(request.auth.uid in resource.data.memberUids)
+          && resource.data.memberUids.size() < 2
+          && request.resource.data.memberUids == resource.data.memberUids.concat([request.auth.uid])
+          && onlyMyMemberEntry()
+          && onlyChanged(['memberUids', 'members', 'joinCode', 'syncedAt'])
+          && request.resource.data.syncedAt == request.time
+          && before.jarId == jarId
+          && before.usedBy == null
+          && after.usedBy == request.auth.uid
+          && before.expiresAt > request.time;
+      }
+
+      // 떠나기: 나를 뺀다 (멤버 정보에는 떠난 시각만 남긴다)
+      function leave() {
+        return request.auth.uid in resource.data.memberUids
+          && request.resource.data.memberUids == resource.data.memberUids.removeAll([request.auth.uid])
+          && onlyMyMemberEntry()
+          && onlyChanged(['memberUids', 'members', 'syncedAt'])
+          && request.resource.data.syncedAt == request.time;
+      }
+
+      match /beads/{beadId} {
+        allow read: if isJarMember(jarId);
+
+        // 담기·고치기는 내 구슬만 (상대의 기록을 지우거나 바꿀 수 없다)
+        allow create: if isJarMember(jarId)
+          && validWrite(beadId)
+          && request.resource.data.habitId == jarId
+          && request.resource.data.ownerUid == request.auth.uid
+          && validNote();
+
+        allow update: if isJarMember(jarId)
+          && validWrite(beadId)
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.habitId == jarId
+          && validNote()
+          // 계정을 지울 때는 주인을 "deleted" 로 바꿔 구슬만 남긴다
+          && (request.resource.data.ownerUid == request.auth.uid || request.resource.data.ownerUid == 'deleted');
+
+        // 마지막 사람이 떠나며 병을 지울 때만
+        allow delete: if request.auth != null
+          && get(jarPath(jarId)).data.memberUids == [request.auth.uid];
+      }
+    }
+
+    // 초대 코드: 코드를 아는 사람만 한 건씩 읽을 수 있다 (목록 조회는 막는다). 48시간, 한 번만.
+    match /invites/{code} {
+      allow get: if request.auth != null;
+
+      allow create: if isJarMember(request.resource.data.jarId)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.usedBy == null
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt <= request.time + duration.value(49, 'h');
+
+      // 참여하면서 쓴 것으로 표시한다 (병 문서의 참여 규칙이 같은 묶음 쓰기인지 본다)
+      allow update: if request.auth != null
+        && resource.data.usedBy == null
+        && resource.data.expiresAt > request.time
+        && request.resource.data.usedBy == request.auth.uid
+        && onlyChanged(['usedBy', 'usedAt']);
+
+      allow delete: if request.auth != null && resource.data.createdBy == request.auth.uid;
     }
   }
 }

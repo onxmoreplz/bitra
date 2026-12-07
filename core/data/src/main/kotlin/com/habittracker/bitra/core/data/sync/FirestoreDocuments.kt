@@ -42,6 +42,7 @@ internal object FirestoreDocuments {
     private const val REST_Z = "restZ"
     private const val SEALED_AT_BEADS = "sealedAtBeads"
     private const val NOTE = "note"
+    private const val OWNER_UID = "ownerUid"
 
     fun Habit.toDocument(): Map<String, Any?> = mapOf(
         ID to id,
@@ -68,6 +69,7 @@ internal object FirestoreDocuments {
         UPDATED_AT to updatedAt.toEpochMilli(),
         DELETED_AT to deletedAt?.toEpochMilli(),
         NOTE to note,
+        OWNER_UID to ownerUid,
         SYNCED_AT to FieldValue.serverTimestamp(),
     )
 
@@ -98,6 +100,7 @@ internal object FirestoreDocuments {
             updatedAt = instant(UPDATED_AT),
             deletedAt = getLong(DELETED_AT)?.let(Instant::ofEpochMilli),
             note = BeadDrop.normalizeNote(getString(NOTE)),
+            ownerUid = getString(OWNER_UID),
         )
     }.getOrNull()
 
@@ -107,7 +110,7 @@ internal object FirestoreDocuments {
 
     private fun Timestamp.toInstantValue(): Instant = Instant.ofEpochSecond(seconds, nanoseconds.toLong())
 
-    private fun DocumentSnapshot.instant(field: String): Instant =
+    internal fun DocumentSnapshot.instant(field: String): Instant =
         Instant.ofEpochMilli(requireNotNull(getLong(field)))
 
     /** Room 과 같이 세 좌표가 모두 있어야 위치로 본다. Float 를 Double 로 올렸다 내려도 값은 그대로다. */

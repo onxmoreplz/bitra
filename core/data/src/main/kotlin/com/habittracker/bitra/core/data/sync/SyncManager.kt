@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -27,13 +28,16 @@ import javax.inject.Singleton
  * - 이 기기에서 기록이 바뀔 때: 잠깐 모았다가(구슬을 연달아 담거나, 담은 뒤 정지 위치가 저장되는 것) 한 번에 올린다.
  * - 실패하면(오프라인 등) 간격을 늘려 가며 다시 시도한다. 그 사이 새 변경이 생기면 그때 바로 다시 시도한다.
  *
- * 한계: 다른 기기의 변경은 앱을 다시 켜거나 이 기기에서 기록을 바꿀 때 받는다 (실시간 구독은 하지 않는다).
+ * - 함께 채우는 병: 앱이 화면에 있는 동안 상대의 변경이 서버에 올라오면 받는다 ([SharedJarWatcher], 2026-12-07).
+ *
+ * 한계: 개인 병의 다른 기기 변경은 앱을 다시 켜거나 이 기기에서 기록을 바꿀 때 받는다 (실시간 구독은 함께 채우는 병만).
  */
 @Singleton
 class SyncManager @Inject constructor(
     private val accountRepository: AccountRepository,
     private val synchronizer: Synchronizer,
     private val outbox: SyncOutbox,
+    private val sharedJarWatcher: SharedJarWatcher,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -47,7 +51,9 @@ class SyncManager @Inject constructor(
                     if (uid == null) {
                         emptyFlow()
                     } else {
-                        outbox.changes.onStart { emit(Unit) }.debounce(CHANGE_DEBOUNCE_MILLIS).map { uid }
+                        merge(outbox.changes.onStart { emit(Unit) }, sharedJarWatcher.changes(uid))
+                            .debounce(CHANGE_DEBOUNCE_MILLIS)
+                            .map { uid }
                     }
                 }
                 .collectLatest { uid -> syncWithRetry(uid) }

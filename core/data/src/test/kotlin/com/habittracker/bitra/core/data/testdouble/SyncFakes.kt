@@ -2,12 +2,15 @@ package com.habittracker.bitra.core.data.testdouble
 
 import com.habittracker.bitra.core.data.sync.LocalSyncStore
 import com.habittracker.bitra.core.data.sync.Pulled
+import com.habittracker.bitra.core.data.sync.RemoteJar
 import com.habittracker.bitra.core.data.sync.RemoteSyncStore
+import com.habittracker.bitra.core.data.sync.SharedJarRemote
 import com.habittracker.bitra.core.data.sync.SyncCursors
 import com.habittracker.bitra.core.data.sync.SyncKind
 import com.habittracker.bitra.core.data.sync.SyncOutbox
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.Habit
+import com.habittracker.bitra.core.model.JarMember
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import java.time.Duration
@@ -49,13 +52,23 @@ class FakeLocalSyncStore : LocalSyncStore {
     val habits = mutableMapOf<String, Habit>()
     val beads = mutableMapOf<String, BeadDrop>()
 
-    override suspend fun allHabits(): List<Habit> = habits.values.toList()
+    val members = mutableMapOf<Pair<String, String>, JarMember>()
+
+    override suspend fun allHabits(): List<Habit> = habits.values.filterNot { it.isShared }
+
+    override suspend fun sharedHabits(): List<Habit> = habits.values.filter { it.isShared }
+
+    override suspend fun saveMembers(members: List<JarMember>) =
+        members.forEach { this.members[it.jarId to it.uid] = it }
 
     override suspend fun habits(ids: Collection<String>): List<Habit> = ids.mapNotNull { habits[it] }
 
     override suspend fun saveHabits(habits: List<Habit>) = habits.forEach { this.habits[it.id] = it }
 
-    override suspend fun allBeads(): List<BeadDrop> = beads.values.toList()
+    override suspend fun allBeads(): List<BeadDrop> {
+        val shared = habits.values.filter { it.isShared }.map { it.id }.toSet()
+        return beads.values.filterNot { it.habitId in shared }
+    }
 
     override suspend fun beads(ids: Collection<String>): List<BeadDrop> = ids.mapNotNull { beads[it] }
 
@@ -107,6 +120,38 @@ class FakeRemoteSyncStore : RemoteSyncStore {
         val picked = store.values.filter { after == null || it.second > after }
         reads += picked.size
         return Pulled(picked.map { it.first }, picked.maxOfOrNull { it.second })
+    }
+
+    private fun tick(): Instant = serverClock.also { serverClock = serverClock.plus(Duration.ofSeconds(1)) }
+}
+
+/** 함께 채우는 병 서버 흉내. [FakeRemoteSyncStore] 처럼 쓸 때마다 서버 시각이 1초씩 흐른다. */
+class FakeSharedJarRemote : SharedJarRemote {
+    private var serverClock = Instant.parse("2026-12-07T00:00:00Z")
+    val jars = mutableMapOf<String, RemoteJar>()
+    private val beads = mutableMapOf<String, Pair<BeadDrop, Instant>>()
+    var failPush = false
+
+    val beadValues: Map<String, BeadDrop> get() = beads.mapValues { it.value.first }
+
+    /** 상대 기기가 올린 것처럼 서버에 넣는다. */
+    fun putFromPartner(bead: BeadDrop) {
+        beads[bead.id] = bead to tick()
+    }
+
+    override suspend fun pullJars(uid: String): List<RemoteJar> =
+        jars.values.filter { jar -> jar.members.any { it.uid == uid && it.isActive } }
+
+    override suspend fun pullBeads(jarId: String, after: Instant?): Pulled<BeadDrop> {
+        val picked = beads.values.filter { it.first.habitId == jarId && (after == null || it.second > after) }
+        return Pulled(picked.map { it.first }, picked.maxOfOrNull { it.second })
+    }
+
+    override suspend fun push(habits: List<Habit>, beads: List<BeadDrop>) {
+        check(!failPush) { "offline" }
+        val at = tick()
+        habits.forEach { habit -> jars[habit.id]?.let { jars[habit.id] = it.copy(habit = habit) } }
+        beads.forEach { this.beads[it.id] = it to at }
     }
 
     private fun tick(): Instant = serverClock.also { serverClock = serverClock.plus(Duration.ofSeconds(1)) }

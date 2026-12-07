@@ -35,6 +35,13 @@ interface BeadDropDao {
     )
     suspend fun latestActive(habitId: String): BeadDropEntity?
 
+    /** 함께 채우는 병의 되돌리기 대상: [ownerUid] 가 마지막으로 담은 활성 구슬 (자기 구슬만 되돌린다). */
+    @Query(
+        "SELECT * FROM bead_drops WHERE habit_id = :habitId AND owner_uid = :ownerUid AND deleted_at IS NULL " +
+            "ORDER BY dropped_at DESC, id DESC LIMIT 1",
+    )
+    suspend fun latestActiveOwnedBy(habitId: String, ownerUid: String): BeadDropEntity?
+
     @Query("SELECT * FROM bead_drops WHERE id IN (:ids)")
     suspend fun getByIds(ids: List<String>): List<BeadDropEntity>
 

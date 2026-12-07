@@ -2,6 +2,8 @@ package com.habittracker.bitra.core.data.sync
 
 import com.habittracker.bitra.core.data.testdouble.FakeLocalSyncStore
 import com.habittracker.bitra.core.data.testdouble.FakeRemoteSyncStore
+import com.habittracker.bitra.core.data.testdouble.FakeSharedJarRemote
+import com.habittracker.bitra.core.data.testdouble.timeSourceAt
 import com.habittracker.bitra.core.data.testdouble.FakeSyncCursors
 import com.habittracker.bitra.core.data.testdouble.FakeSyncOutbox
 import com.habittracker.bitra.core.model.BeadDrop
@@ -21,7 +23,14 @@ class SynchronizerTest {
     private val remote = FakeRemoteSyncStore()
     private val outbox = FakeSyncOutbox()
     private val cursors = FakeSyncCursors()
-    private val synchronizer = Synchronizer(local, remote, outbox, cursors)
+    private val sharedRemote = FakeSharedJarRemote()
+    private val synchronizer = Synchronizer(
+        local,
+        remote,
+        outbox,
+        cursors,
+        SharedJarSynchronizer(local, sharedRemote, outbox, cursors, timeSourceAt("2026-12-07T09:00:00Z")),
+    )
 
     @Test
     fun firstSyncUploadsGuestRecordsAndDownloadsServerRecords() = runBlocking {
@@ -141,5 +150,17 @@ class SynchronizerTest {
         const val UID = "uid"
         val T1: Instant = Instant.parse("2026-12-01T09:00:00Z")
         val T2: Instant = Instant.parse("2026-12-01T10:00:00Z")
+    }
+
+    @Test
+    fun sharedJarsNeverGoToThePersonalBackup() = runBlocking {
+        local.habits["jar"] = habit("jar", "Run together").copy(sharedJarId = "jar")
+        local.beads["s1"] = bead("s1", "jar")
+        local.habits["mine"] = habit("mine", "Read")
+
+        synchronizer.sync(UID)
+
+        assertEquals(setOf("mine"), remote.habitValues.keys)
+        assertTrue(remote.beadValues.isEmpty())
     }
 }

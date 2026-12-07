@@ -62,6 +62,11 @@ class FakeBeadDropDao : BeadDropDao {
         .filter { it.habitId == habitId && it.deletedAt == null }
         .maxWithOrNull(compareBy<BeadDropEntity> { it.droppedAt }.thenBy { it.id })
 
+    override suspend fun latestActiveOwnedBy(habitId: String, ownerUid: String): BeadDropEntity? =
+        rows.value.values
+            .filter { it.habitId == habitId && it.ownerUid == ownerUid && it.deletedAt == null }
+            .maxWithOrNull(compareBy<BeadDropEntity> { it.droppedAt }.thenBy { it.id })
+
     override suspend fun getAll(): List<BeadDropEntity> = rows.value.values.toList()
 
     override suspend fun clearRestingPositions(habitId: String, now: Long) {

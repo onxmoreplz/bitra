@@ -2,26 +2,36 @@ package com.habittracker.bitra.core.data.sync
 
 import com.habittracker.bitra.core.database.dao.BeadDropDao
 import com.habittracker.bitra.core.database.dao.HabitDao
+import com.habittracker.bitra.core.database.dao.JarMemberDao
 import com.habittracker.bitra.core.database.model.asEntity
 import com.habittracker.bitra.core.database.model.asModel
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.Habit
+import com.habittracker.bitra.core.model.JarMember
 import javax.inject.Inject
 
 /** 저장소(Repository)를 거치지 않고 DAO에 바로 쓴다. 서버에서 받은 기록을 변경 목록에 남기지 않기 위해서다. */
 internal class RoomLocalSyncStore @Inject constructor(
     private val habitDao: HabitDao,
     private val beadDropDao: BeadDropDao,
+    private val jarMemberDao: JarMemberDao,
 ) : LocalSyncStore {
 
-    override suspend fun allHabits(): List<Habit> = habitDao.getAll().map { it.asModel() }
+    override suspend fun allHabits(): List<Habit> = habitDao.getAll().map { it.asModel() }.filterNot { it.isShared }
+
+    override suspend fun sharedHabits(): List<Habit> = habitDao.getAll().map { it.asModel() }.filter { it.isShared }
+
+    override suspend fun saveMembers(members: List<JarMember>) = jarMemberDao.upsertAll(members.map { it.asEntity() })
 
     override suspend fun habits(ids: Collection<String>): List<Habit> =
         ids.chunked(QUERY_CHUNK).flatMap { chunk -> habitDao.getByIds(chunk) }.map { it.asModel() }
 
     override suspend fun saveHabits(habits: List<Habit>) = habitDao.upsertAll(habits.map { it.asEntity() })
 
-    override suspend fun allBeads(): List<BeadDrop> = beadDropDao.getAll().map { it.asModel() }
+    override suspend fun allBeads(): List<BeadDrop> {
+        val shared = sharedHabits().map { it.id }.toSet()
+        return beadDropDao.getAll().map { it.asModel() }.filterNot { it.habitId in shared }
+    }
 
     override suspend fun beads(ids: Collection<String>): List<BeadDrop> =
         ids.chunked(QUERY_CHUNK).flatMap { chunk -> beadDropDao.getByIds(chunk) }.map { it.asModel() }

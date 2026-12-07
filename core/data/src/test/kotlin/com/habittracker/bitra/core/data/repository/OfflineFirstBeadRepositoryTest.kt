@@ -2,10 +2,20 @@ package com.habittracker.bitra.core.data.repository
 
 import com.habittracker.bitra.core.data.sync.SyncKind
 import com.habittracker.bitra.core.data.testdouble.FakeBeadDropDao
+import com.habittracker.bitra.core.data.testdouble.FakeHabitDao
+import com.habittracker.bitra.core.data.testdouble.TestAccountRepository
 import com.habittracker.bitra.core.data.testdouble.FakeSyncOutbox
 import com.habittracker.bitra.core.data.testdouble.SequentialIds
 import com.habittracker.bitra.core.data.testdouble.timeSourceAt
 import com.habittracker.bitra.core.model.BeadPosition
+import com.habittracker.bitra.core.database.model.asEntity
+import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.Habit
+import org.junit.Assert.assertTrue
+import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -16,8 +26,12 @@ class OfflineFirstBeadRepositoryTest {
 
     private val dao = FakeBeadDropDao()
     private val outbox = FakeSyncOutbox()
+    private val habitDao = FakeHabitDao()
+    private val account = TestAccountRepository()
     private val repository = OfflineFirstBeadRepository(
         beadDropDao = dao,
+        habitDao = habitDao,
+        accountRepository = account,
         timeSource = timeSourceAt("2026-12-01T00:00:00Z"),
         idGenerator = SequentialIds("bead"),
         outbox = outbox,
@@ -98,4 +112,49 @@ class OfflineFirstBeadRepositoryTest {
         repository.saveNote(drop.id, "too late")
         assertNull(dao.getByIds(listOf(drop.id)).single().note)
     }
+
+    @Test
+    fun inASharedJarBeadsCarryTheOwnerAndGoToTheSharedOutbox() = runBlocking {
+        habitDao.upsert(sharedHabit())
+        account.account.value = Account.SignedIn("me", "Doyoung", null)
+        val drop = repository.drop("jar")
+        assertEquals("me", drop.ownerUid)
+        assertEquals(setOf(drop.id), outbox.pending(SyncKind.SHARED_BEAD).keys)
+        assertTrue(outbox.pending(SyncKind.BEAD).isEmpty())
+    }
+
+    @Test
+    fun inASharedJarOnlyYourOwnBeadIsUndoneAndNoted() = runBlocking {
+        habitDao.upsert(sharedHabit())
+        account.account.value = Account.SignedIn("me", "Doyoung", null)
+        val mine = repository.drop("jar")
+        // 상대가 나중에 담은 구슬 (서버에서 받아 온 것처럼 DAO 에 바로 넣는다)
+        val theirs = BeadDrop("theirs", "jar", mine.droppedAt.plusSeconds(5), ownerUid = "mina")
+        dao.upsert(theirs.asEntity())
+        repository.saveNote("theirs", "not mine to write")
+        assertNull(dao.getByIds(listOf("theirs")).single().note)
+        assertEquals(mine.id, repository.undoLast("jar")?.id)
+        assertNull("되돌릴 내 구슬이 더 없다", repository.undoLast("jar"))
+    }
+
+    @Test
+    fun partnerBeadPositionsStayOnThisDevice() = runBlocking {
+        habitDao.upsert(sharedHabit())
+        account.account.value = Account.SignedIn("me", "Doyoung", null)
+        dao.upsert(BeadDrop("theirs", "jar", Instant.parse("2026-12-01T00:00:00Z"), ownerUid = "mina").asEntity())
+        repository.saveRestingPositions(mapOf("theirs" to BeadPosition(0f, 0.01f, 0f)))
+        assertEquals(0.01f, dao.getByIds(listOf("theirs")).single().restY!!, 0f)
+        assertTrue("상대 구슬은 서버에 쓸 권한이 없다", outbox.pending(SyncKind.SHARED_BEAD).isEmpty())
+    }
+
+    private fun sharedHabit() = Habit(
+        id = "jar",
+        title = "Run together",
+        subtitle = null,
+        startDate = LocalDate.of(2026, 12, 7),
+        beadStyle = BeadStyle.WOOD,
+        createdAt = Instant.EPOCH,
+        updatedAt = Instant.EPOCH,
+        sharedJarId = "jar",
+    ).asEntity()
 }

@@ -84,13 +84,14 @@ internal class OfflineFirstHabitRepository @Inject constructor(
 
     override suspend fun deleteHabit(id: String) {
         val habit = habitDao.observe(id).first() ?: return
-        if (habit.deletedAt != null) return
+        // 함께 채우는 병은 지우지 않고 떠나기만 한다 (한 사람이 지우면 상대 기록까지 사라지므로)
+        if (habit.deletedAt != null || habit.sharedJarId != null) return
         val now = timeSource.now().toEpochMilli()
         save(habit.copy(deletedAt = now, updatedAt = now))
     }
 
     private suspend fun save(habit: HabitEntity) {
         habitDao.upsert(habit)
-        outbox.record(SyncKind.HABIT, habit.id, Instant.ofEpochMilli(habit.updatedAt))
+        outbox.record(SyncKind.forHabit(habit.sharedJarId != null), habit.id, Instant.ofEpochMilli(habit.updatedAt))
     }
 }
