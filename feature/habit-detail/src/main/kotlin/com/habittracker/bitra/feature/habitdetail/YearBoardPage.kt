@@ -44,6 +44,7 @@ import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.JarMember
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -93,15 +94,33 @@ internal fun YearBoardPage(
                 .padding(bottom = 32.dp),
         ) {
             YearTopBar(state = state, year = year, onIntent = onIntent)
-            YearStatsRow(stats = state.boardStats, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
-            YearBoard(
-                year = year,
-                beadDays = beadDays,
-                today = today,
-                selectedDay = state.selectedBoardDay,
-                onSelectDay = { onIntent(HabitDetailIntent.SelectBoardDay(it)) },
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            BoardViewToggle(
+                monthly = state.boardMonth != null,
+                onChoose = { onIntent(HabitDetailIntent.ChooseBoardView(it)) },
+                modifier = Modifier.align(Alignment.CenterHorizontally),
             )
+            YearStatsRow(stats = state.boardStats, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+            val month = state.boardMonth
+            if (month == null) {
+                YearBoard(
+                    year = year,
+                    beadDays = beadDays,
+                    today = today,
+                    selectedDay = state.selectedBoardDay,
+                    onSelectDay = { onIntent(HabitDetailIntent.SelectBoardDay(it)) },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            } else {
+                MonthBoard(
+                    month = YearMonth.of(year, month),
+                    beadCounts = remember(state.beadsByDay) { BeadCounts(state.beadsByDay) },
+                    today = today,
+                    startDate = state.startDate,
+                    selectedDay = state.selectedBoardDay,
+                    onSelectDay = { onIntent(HabitDetailIntent.SelectBoardDay(it)) },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
             DayCard(
                 state = state,
                 onIntent = onIntent,
@@ -130,6 +149,17 @@ private fun YearTopBar(
             onClick = { onIntent(HabitDetailIntent.CloseYearBoard) },
             modifier = Modifier.align(Alignment.CenterStart),
         )
+        val month = state.boardMonth
+        if (month != null) {
+            MonthSwitcher(
+                state = state,
+                year = year,
+                month = month,
+                onIntent = onIntent,
+                modifier = Modifier.align(Alignment.Center),
+            )
+            return@Box
+        }
         Row(modifier = Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
             BitraIconButton(
                 icon = BitraIcon.Back,
@@ -232,7 +262,11 @@ private fun DayCard(
         }
         Text(
             text = stringResource(
-                if (beads.isEmpty()) R.string.habit_detail_board_hint else R.string.habit_detail_note_row_hint,
+                when {
+                    beads.isNotEmpty() -> R.string.habit_detail_note_row_hint
+                    state.boardMonth != null -> R.string.habit_detail_month_hint
+                    else -> R.string.habit_detail_board_hint
+                },
             ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -11,7 +11,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 internal object HabitDetailReducer {
-
     fun reduce(state: HabitDetailState, intent: HabitDetailIntent): HabitDetailState = when (intent) {
         is HabitDetailBoardIntent -> reduceBoard(state, intent)
         is HabitDetailNoteIntent -> BeadNoteReducer.reduce(state, intent)
@@ -37,7 +36,10 @@ internal object HabitDetailReducer {
             HabitDetailIntent.OpenYearBoard -> state.today?.year.let { year ->
                 state.copy(boardYear = year, selectedBoardDay = state.latestBeadDayIn(year))
             }
-            HabitDetailIntent.CloseYearBoard -> state.copy(boardYear = null, selectedBoardDay = null)
+            HabitDetailIntent.CloseYearBoard -> state.copy(boardYear = null, boardMonth = null, selectedBoardDay = null)
+            is HabitDetailIntent.ChooseBoardView -> BoardMonthReducer.chooseView(state, intent.monthly)
+            HabitDetailIntent.ShowPreviousMonth -> BoardMonthReducer.move(state, -1)
+            HabitDetailIntent.ShowNextMonth -> BoardMonthReducer.move(state, +1)
             HabitDetailIntent.ShowPreviousYear -> state.moveBoardYear(-1)
             HabitDetailIntent.ShowNextYear -> state.moveBoardYear(+1)
             is HabitDetailIntent.SelectBoardDay -> {

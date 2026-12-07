@@ -49,6 +49,12 @@ internal class BeadDays(private val days: Set<LocalDate>) {
     fun countIn(year: Int) = days.count { it.year == year }
 }
 
+/** 날짜별 담은 구슬 수. Compose 가 안정적으로 다루도록 감싼다. */
+@Immutable
+internal class BeadCounts(private val counts: Map<LocalDate, Int>) {
+    operator fun get(day: LocalDate): Int = counts[day] ?: 0
+}
+
 /**
  * 세로로 긴 나무 기록판: 위에 달(1~12월), 왼쪽에 날짜(1~31일). 없는 날짜(2월 30일 등)에는 구멍이 없다.
  * 담은 날엔 너도밤나무 막대가 꽂히고, 지나간 빈 날은 홈, 앞으로 올 날은 테두리만 있다.

@@ -32,6 +32,9 @@ class HabitDetailKoScreenshotTest {
     fun yearBoardPage() = capture("year_board_page") { YearBoardPagePreview() }
 
     @Test
+    fun monthBoardPage() = capture("month_board_page") { MonthBoardPagePreview() }
+
+    @Test
     fun habitSheet() = capture("habit_sheet") { HabitSheetPreview() }
 
     @Test

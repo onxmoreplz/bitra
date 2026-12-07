@@ -97,4 +97,9 @@
     <string name="habit_detail_leave_leaving">나가는 중…</string>
     <string name="habit_detail_leave_failed">나가지 못했어요. 연결을 확인하고 다시 해 주세요.</string>
     <string name="habit_detail_shared_today">오늘 나 %1$d · %2$s %3$d</string>
+    <string name="habit_detail_board_view_year">연</string>
+    <string name="habit_detail_board_view_month">월</string>
+    <string name="habit_detail_board_previous_month">이전 달</string>
+    <string name="habit_detail_board_next_month">다음 달</string>
+    <string name="habit_detail_month_hint">구슬을 담은 날을 누르면 그날 담은 시각이 나와요.</string>
 </resources>

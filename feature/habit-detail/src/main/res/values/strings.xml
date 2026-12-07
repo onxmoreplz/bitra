@@ -106,4 +106,9 @@
     <string name="habit_detail_leave_leaving">Leaving…</string>
     <string name="habit_detail_leave_failed">Couldn’t leave. Check your connection and try again.</string>
     <string name="habit_detail_shared_today">today: you %1$d · %2$s %3$d</string>
+    <string name="habit_detail_board_view_year">Year</string>
+    <string name="habit_detail_board_view_month">Month</string>
+    <string name="habit_detail_board_previous_month">Previous month</string>
+    <string name="habit_detail_board_next_month">Next month</string>
+    <string name="habit_detail_month_hint">Tap a day with a bead to see when you added it.</string>
 </resources>
