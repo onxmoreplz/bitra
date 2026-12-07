@@ -99,7 +99,8 @@ fun BitraButton(
             .clickable(
                 interactionSource = interaction,
                 indication = null,
-                enabled = enabled,
+                // 처리 중에는 흐려지지 않지만(스피너가 보이도록) 다시 눌리지는 않는다
+                enabled = enabled && !loading,
                 role = Role.Button,
                 onClick = onClick,
             )

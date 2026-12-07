@@ -168,7 +168,8 @@ internal fun HabitCreateScreen(
             BitraButton(
                 text = stringResource(R.string.habit_create_submit),
                 onClick = { onIntent(HabitCreateIntent.Submit) },
-                enabled = state.canSubmit,
+                // 저장 중에는 버튼을 흐리게 하지 않고 스피너를 또렷이 보인다 (눌리지는 않음)
+                enabled = state.canSubmit || state.isSaving,
                 loading = state.isSaving,
                 modifier = Modifier
                     .fillMaxWidth()

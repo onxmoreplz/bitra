@@ -25,7 +25,7 @@ internal fun HabitCreateNearLimitSavingPreview() {
     HabitTrackerTheme {
         HabitCreateScreen(
             state = HabitCreateState(
-                title = "Stretch every morning before work",
+                title = "Stretch every morning at six",
                 startDate = LocalDate.of(2026, 12, 7),
                 isSaving = true,
             ),
