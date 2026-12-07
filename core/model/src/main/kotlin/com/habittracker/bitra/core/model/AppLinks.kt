@@ -18,4 +18,7 @@ object AppLinks {
 
     // 앱 전용 문의 메일. 바꿀 때는 site/public 의 주소도 함께 바꾼다 (docs/release.md)
     const val CONTACT_EMAIL = "bitra.help@gmail.com"
+
+    /** 함께 채우는 병 초대 링크. 앱이 있으면 앱이 열고(앱 링크), 없으면 웹 초대 페이지가 연다. */
+    fun invite(code: String): String = "$SITE/j/$code"
 }
