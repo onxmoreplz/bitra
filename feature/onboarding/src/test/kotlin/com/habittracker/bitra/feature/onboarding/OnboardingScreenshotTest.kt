@@ -28,6 +28,16 @@ class OnboardingScreenshotTest {
     @Test
     fun onboarding() = capture("onboarding") { OnboardingScreenPreview() }
 
+    @Test
+    fun onboardingBeadPage() = capture("onboarding_page1") {
+        OnboardingScreen(state = OnboardingState(page = 0), onIntent = {})
+    }
+
+    @Test
+    fun onboardingJarPage() = capture("onboarding_page2") {
+        OnboardingScreen(state = OnboardingState(page = 1), onIntent = {})
+    }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }
