@@ -100,7 +100,7 @@ internal fun SettingsScreen(
             onBack = onBack,
         )
         SectionLabel(R.string.settings_section_account, top = 12.dp)
-        AccountSection(account = state.account, onIntent = onIntent)
+        AccountSection(account = state.account, signingOut = state.signingOut, onIntent = onIntent)
         SectionLabel(R.string.settings_section_feel)
         SwitchRow(
             title = R.string.settings_sounds,
@@ -201,6 +201,22 @@ internal val DetailLine = 18.sp
 internal fun SettingsScreenPreview() {
     HabitTrackerTheme {
         SettingsScreen(state = SettingsState(hapticsEnabled = false), version = "1.0 (1)", onIntent = {}, onBack = {})
+    }
+}
+
+@Preview
+@Composable
+internal fun SettingsSigningOutPreview() {
+    HabitTrackerTheme {
+        SettingsScreen(
+            state = SettingsState(
+                account = Account.SignedIn("uid", "Ada Lovelace", "ada@gmail.com"),
+                signingOut = true,
+            ),
+            version = "1.0 (1)",
+            onIntent = {},
+            onBack = {},
+        )
     }
 }
 

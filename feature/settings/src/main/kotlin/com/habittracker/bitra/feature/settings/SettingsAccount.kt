@@ -14,15 +14,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -39,6 +43,7 @@ import com.habittracker.bitra.core.domain.Account
 @Composable
 internal fun AccountSection(
     account: Account,
+    signingOut: Boolean,
     onIntent: (SettingsIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -48,16 +53,21 @@ internal fun AccountSection(
             is Account.SignedIn -> {
                 AccountRow(account = account)
                 Divider()
-                ActionRow(
-                    title = stringResource(R.string.settings_sign_out),
-                    onClick = { onIntent(SettingsIntent.SignOut) },
-                )
+                if (signingOut) {
+                    SigningOutRow()
+                } else {
+                    ActionRow(
+                        title = stringResource(R.string.settings_sign_out),
+                        onClick = { onIntent(SettingsIntent.SignOut) },
+                    )
+                }
                 Divider()
                 ActionRow(
                     title = stringResource(R.string.settings_delete_account),
                     onClick = { onIntent(SettingsIntent.DeleteAccount) },
                     color = Destructive,
                     trailing = BitraIcon.Chevron,
+                    enabled = !signingOut,
                 )
             }
         }
@@ -140,7 +150,35 @@ private fun AccountRow(account: Account.SignedIn, modifier: Modifier = Modifier)
     }
 }
 
-/** 설정의 한 줄. [trailing] 아이콘이 있으면 오른쪽에 둔다 (꺾쇠: 다른 화면, 화살표: 브라우저). */
+/**
+ * 로그아웃하는 동안 "Sign out" 줄 자리에 놓는다. 남은 기록을 서버에 올리는 데 시간이 걸릴 수 있어서,
+ * 눌렀는데 아무 일도 없는 것처럼 보이지 않게 진행을 보인다. TalkBack 은 바뀐 문구를 바로 읽어 준다.
+ */
+@Composable
+private fun SigningOutRow(modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .padding(vertical = 8.dp)
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+    ) {
+        Text(
+            text = stringResource(R.string.settings_signing_out),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+    }
+}
+
+/**
+ * 설정의 한 줄. [trailing] 아이콘이 있으면 오른쪽에 둔다 (꺾쇠: 다른 화면, 화살표: 브라우저).
+ * [enabled] 가 꺼지면 눌리지 않고 흐리게 보인다.
+ */
 @Composable
 internal fun ActionRow(
     title: String,
@@ -149,6 +187,7 @@ internal fun ActionRow(
     detail: String? = null,
     color: Color = Color.Unspecified,
     trailing: BitraIcon? = null,
+    enabled: Boolean = true,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -156,7 +195,8 @@ internal fun ActionRow(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clickable(role = Role.Button, onClick = onClick)
+            .alpha(if (enabled) 1f else DISABLED_ALPHA)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(vertical = 8.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
@@ -206,3 +246,4 @@ internal fun SignOutDialog(onIntent: (SettingsIntent) -> Unit, modifier: Modifie
 }
 
 private val Destructive = Color(0xFF9A4A3C)
+private const val DISABLED_ALPHA = 0.38f

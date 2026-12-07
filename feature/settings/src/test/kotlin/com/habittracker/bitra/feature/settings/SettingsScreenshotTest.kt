@@ -32,6 +32,9 @@ class SettingsScreenshotTest {
     fun settingsSignedIn() = capture("settings_signed_in") { SettingsSignedInPreview() }
 
     @Test
+    fun settingsSigningOut() = capture("settings_signing_out") { SettingsSigningOutPreview() }
+
+    @Test
     fun licenses() = capture("licenses") { LicensesScreenPreview() }
 
     private fun capture(name: String, content: @Composable () -> Unit) {

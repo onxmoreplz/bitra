@@ -6,7 +6,9 @@ import com.habittracker.bitra.core.model.AppLinks
 import com.habittracker.bitra.core.data.repository.SignOutResult
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestSettingsRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -98,5 +100,48 @@ class SettingsViewModelTest {
         assertEquals(SettingsSideEffect.OpenLicenses, viewModel.sideEffect.first())
         viewModel.onIntent(SettingsIntent.ContactUs)
         assertEquals(SettingsSideEffect.WriteEmail(AppLinks.CONTACT_EMAIL), viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun signingOutShowsProgressUntilItFinishes() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        account.signOutGate = gate
+        viewModel.onIntent(SettingsIntent.SignOut)
+        viewModel.onIntent(SettingsIntent.ConfirmSignOut)
+        assertTrue(viewModel.state.value.signingOut)
+        assertFalse(viewModel.state.value.confirmingSignOut)
+
+        gate.complete(Unit)
+        assertFalse(viewModel.state.value.signingOut)
+    }
+
+    @Test
+    fun signOutIsNotStartedTwiceWhileItRuns() = runTest {
+        account.signOutGate = CompletableDeferred()
+        viewModel.onIntent(SettingsIntent.ConfirmSignOut)
+        viewModel.onIntent(SettingsIntent.ConfirmSignOut)
+        assertEquals(1, account.signOutCount)
+    }
+
+    @Test
+    fun rowsAreLockedWhileSigningOut() = runTest {
+        val effects = mutableListOf<SettingsSideEffect>()
+        backgroundScope.launch { viewModel.sideEffect.collect { effects += it } }
+        account.signOutGate = CompletableDeferred()
+        viewModel.onIntent(SettingsIntent.ConfirmSignOut)
+
+        viewModel.onIntent(SettingsIntent.SignOut)
+        assertFalse(viewModel.state.value.confirmingSignOut)
+
+        viewModel.onIntent(SettingsIntent.DeleteAccount)
+        assertEquals(emptyList<SettingsSideEffect>(), effects)
+    }
+
+    @Test
+    fun aBlockedSignOutReopensTheRow() = runTest {
+        account.nextSignOut = SignOutResult.NOT_BACKED_UP
+        viewModel.onIntent(SettingsIntent.ConfirmSignOut)
+        assertEquals(SettingsSideEffect.SignOutBlockedNotBackedUp, viewModel.sideEffect.first())
+        assertFalse(viewModel.state.value.signingOut)
     }
 }

@@ -8,6 +8,8 @@ data class SettingsState(
     val account: Account = Account.Guest,
     /** 로그아웃 확인 대화상자를 띄웠는지. */
     val confirmingSignOut: Boolean = false,
+    /** 로그아웃 중인지. 남은 기록을 올리느라 길게는 십수 초가 걸릴 수 있어 그동안 줄을 잠그고 진행을 보인다. */
+    val signingOut: Boolean = false,
 )
 
 sealed interface SettingsIntent {

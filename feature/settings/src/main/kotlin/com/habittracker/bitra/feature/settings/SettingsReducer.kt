@@ -8,8 +8,9 @@ object SettingsReducer {
     fun reduce(state: SettingsState, intent: SettingsIntent): SettingsState = when (intent) {
         is SettingsIntent.TurnSounds -> state.copy(soundsEnabled = intent.on)
         is SettingsIntent.TurnHaptics -> state.copy(hapticsEnabled = intent.on)
-        SettingsIntent.SignOut -> state.copy(confirmingSignOut = true)
-        SettingsIntent.ConfirmSignOut, SettingsIntent.CancelSignOut -> state.copy(confirmingSignOut = false)
+        SettingsIntent.SignOut -> if (state.signingOut) state else state.copy(confirmingSignOut = true)
+        SettingsIntent.ConfirmSignOut -> state.copy(confirmingSignOut = false, signingOut = true)
+        SettingsIntent.CancelSignOut -> state.copy(confirmingSignOut = false)
         SettingsIntent.SignIn,
         SettingsIntent.DeleteAccount,
         SettingsIntent.OpenPrivacyPolicy,
@@ -23,4 +24,7 @@ object SettingsReducer {
         state.copy(soundsEnabled = feedback.soundsEnabled, hapticsEnabled = feedback.hapticsEnabled)
 
     fun withAccount(state: SettingsState, account: Account): SettingsState = state.copy(account = account)
+
+    /** 로그아웃이 끝났다 (성공이든 막혔든). 막혔으면 계정은 그대로이고 줄이 다시 열린다. */
+    fun signOutFinished(state: SettingsState): SettingsState = state.copy(signingOut = false)
 }

@@ -17,6 +17,7 @@
     <string name="settings_sign_out_confirm">Sign out</string>
     <string name="settings_sign_out_not_backed_up">Some records aren’t backed up yet, so you’re still signed in. Connect to the internet and try again.</string>
     <string name="settings_sign_out_cancel">Cancel</string>
+    <string name="settings_signing_out">Signing out…</string>
     <string name="settings_privacy">Privacy Policy</string>
     <string name="settings_terms">Terms of Service</string>
     <string name="settings_licenses">Open-source licenses</string>

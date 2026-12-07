@@ -8,6 +8,7 @@ import com.habittracker.bitra.core.data.repository.GoogleCredentialRequester
 import com.habittracker.bitra.core.data.repository.SignInResult
 import com.habittracker.bitra.core.data.repository.SignOutResult
 import com.habittracker.bitra.core.domain.Account
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** 메모리 계정. 다음 결과를 [nextSignIn]·[nextSignOut]·[nextDelete] 로 정해 실패 흐름도 시험한다. */
@@ -30,8 +31,12 @@ class TestAccountRepository(initial: Account = Account.Guest) : AccountRepositor
         return nextSignIn
     }
 
+    /** 설정하면 [signOut] 이 이 값이 끝날 때까지 기다린다 (로그아웃이 오래 걸리는 동안의 화면을 시험하려고). */
+    var signOutGate: CompletableDeferred<Unit>? = null
+
     override suspend fun signOut(): SignOutResult {
         signOutCount++
+        signOutGate?.await()
         if (nextSignOut == SignOutResult.SIGNED_OUT) account.value = Account.Guest
         return nextSignOut
     }
