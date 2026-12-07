@@ -48,6 +48,7 @@ internal fun WidgetEntryPoint.observeWidget(habitId: String?, lastDropId: String
             val state = WidgetUiState.of(habit, drops, time.today(), time.zone(), lastDropId)
             WidgetUiState.withSharedColors(state, habit, drops, members)
         }
+    }
 
 /** 함께 채우는 병이면 그 멤버 (구슬 색). 개인 병은 빈 목록. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -56,4 +57,3 @@ private fun WidgetEntryPoint.observeMembers(habitId: String): Flow<List<JarMembe
         .map { it?.sharedJarId }
         .distinctUntilChanged()
         .flatMapLatest { jarId -> jarId?.let { sharedJarRepository().observeMembers(it) } ?: flowOf(emptyList()) }
-    }
