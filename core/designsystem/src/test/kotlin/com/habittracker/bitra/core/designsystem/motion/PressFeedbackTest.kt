@@ -2,6 +2,7 @@ package com.habittracker.bitra.core.designsystem.motion
 
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.junit4.createComposeRule
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -31,6 +32,12 @@ class PressFeedbackTest {
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
     }
 
+    /** 시계를 멈춘 채 상태를 바꾸면 Compose 가 변경을 모르므로, 바꾼 뒤 알려 준다. */
+    private fun change(block: () -> Unit) {
+        compose.runOnUiThread(block)
+        Snapshot.sendApplyNotifications()
+    }
+
     @Test
     fun restsAtFullSizeAndOpacity() {
         start()
@@ -41,11 +48,11 @@ class PressFeedbackTest {
     @Test
     fun shrinksWhilePressedAndReturnsWhenReleased() {
         start()
-        pressed.value = true
+        change { pressed.value = true }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
         assertEquals(BitraMotion.PRESS_SCALE, scale.value, TOLERANCE)
 
-        pressed.value = false
+        change { pressed.value = false }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
         assertEquals(1f, scale.value, TOLERANCE)
     }
@@ -53,8 +60,10 @@ class PressFeedbackTest {
     @Test
     fun disabledFadesAndIgnoresPress() {
         start()
-        enabled.value = false
-        pressed.value = true
+        change {
+            enabled.value = false
+            pressed.value = true
+        }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
         assertEquals(1f, scale.value, TOLERANCE)
         assertEquals(DISABLED_ALPHA, alpha.value, TOLERANCE)

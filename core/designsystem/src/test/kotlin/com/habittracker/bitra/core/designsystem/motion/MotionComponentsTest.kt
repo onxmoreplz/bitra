@@ -4,6 +4,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -35,6 +36,12 @@ class MotionComponentsTest {
     private var typed by mutableStateOf("")
     private lateinit var entrance: State<Float>
 
+    /** 시계를 멈춘 채 상태를 바꾸면 Compose 가 변경을 모르므로, 바꾼 뒤 알려 준다. */
+    private fun change(block: () -> Unit) {
+        compose.runOnUiThread(block)
+        Snapshot.sendApplyNotifications()
+    }
+
     @Test
     fun rollingNumberShowsOnlyTheNewValueAfterRolling() {
         compose.mainClock.autoAdvance = false
@@ -42,7 +49,7 @@ class MotionComponentsTest {
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
         compose.onNodeWithText("1").assertIsDisplayed()
 
-        number = 2
+        change { number = 2 }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
         compose.onNodeWithText("2").assertIsDisplayed()
         compose.onAllNodesWithText("1").assertCountEquals(0)
@@ -54,7 +61,7 @@ class MotionComponentsTest {
         compose.setContent { HabitTrackerTheme { BitraTextSwap(text = text) } }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
 
-        text = "b"
+        change { text = "b" }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
         compose.onNodeWithText("b").assertIsDisplayed()
         compose.onAllNodesWithText("a").assertCountEquals(0)
@@ -96,7 +103,7 @@ class MotionComponentsTest {
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
         compose.onAllNodesWithText("0/$LIMIT").assertCountEquals(0)
 
-        typed = "x".repeat(LIMIT - 5)
+        change { typed = "x".repeat(LIMIT - 5) }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
         compose.onNodeWithText("${LIMIT - 5}/$LIMIT").assertIsDisplayed()
     }
