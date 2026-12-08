@@ -12,7 +12,9 @@
     <string name="widget_today_of_limit">%1$d of %2$d today</string>
     <string name="widget_count_total" translatable="false">/%1$d</string>
     <string name="widget_jar_description">Jar with %1$d of %2$d beads</string>
-    <string name="widget_no_habit">Start your first jar in Bitra</string>
+    <string name="widget_empty_title">No jar yet</string>
+    <string name="widget_empty_body">Tap to start your first jar in Bitra</string>
+    <string name="widget_empty_jar_description">Empty jar</string>
     <string name="widget_pick_title">Choose a jar</string>
     <string name="widget_pick_body">This widget will show it on your home screen.</string>
     <string name="widget_pick_empty">You don’t have a jar yet. Start one in Bitra, then add the widget again.</string>

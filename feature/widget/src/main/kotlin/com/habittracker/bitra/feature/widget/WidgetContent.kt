@@ -40,6 +40,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.habittracker.bitra.core.designsystem.component.jarThumbnailBitmap
 import com.habittracker.bitra.core.domain.DropBlock
+import com.habittracker.bitra.core.model.BeadStyle
 
 /** 위젯 화면. 작은 크기(2×2)는 병·이름·숫자·둥근 담기 버튼, 중간 크기(4×2)는 시안 15번 그대로. */
 @Composable
@@ -64,11 +65,36 @@ internal fun WidgetContent(state: WidgetUiState, openApp: Intent) {
     }
 }
 
+/** 채울 병이 없을 때(로그아웃·병 없음·고른 병이 지워짐): 빈 병과 안내 문구. 누르면 앱을 연다. */
 @Composable
 private fun NoHabit() {
-    Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = string(R.string.widget_no_habit), style = body(Sub), maxLines = 3)
+    if (LocalSize.current.width >= BitraWidget.MEDIUM.width) {
+        val jarWidth = (LocalSize.current.height - CONTENT_PADDING * 2) * JAR_ASPECT
+        Row(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            EmptyJarImage(modifier = GlanceModifier.width(jarWidth).fillMaxHeight())
+            Spacer(modifier = GlanceModifier.width(JAR_GAP))
+            Column(modifier = GlanceModifier.defaultWeight()) {
+                Text(text = string(R.string.widget_empty_title), style = title(), maxLines = 1)
+                Text(text = string(R.string.widget_empty_body), style = body(Sub), maxLines = 3)
+            }
+        }
+    } else {
+        Column(modifier = GlanceModifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            EmptyJarImage(modifier = GlanceModifier.fillMaxWidth().defaultWeight())
+            Text(text = string(R.string.widget_empty_body), style = small(Sub), maxLines = 2)
+        }
     }
+}
+
+@Composable
+private fun EmptyJarImage(modifier: GlanceModifier = GlanceModifier) {
+    val bitmap = remember { jarThumbnailBitmap(0, EMPTY_JAR_CAPACITY, BeadStyle.WHITE, JAR_BITMAP_PX) }
+    Image(
+        provider = ImageProvider(bitmap),
+        contentDescription = string(R.string.widget_empty_jar_description),
+        contentScale = ContentScale.Fit,
+        modifier = modifier,
+    )
 }
 
 /** 병을 위에 크게, 아래 한 줄에 이름·숫자와 둥근 담기 버튼. */
@@ -210,6 +236,7 @@ internal val Added = Color(0xFF3D6B47)
 
 /** 병 그림의 비트맵 너비(px). 위젯 그림은 프로세스 밖으로 보내므로 가장 큰 위젯에 필요한 만큼만. */
 private const val JAR_BITMAP_PX = 360
+private const val EMPTY_JAR_CAPACITY = 100
 private const val JAR_ASPECT = 60f / 78f
 private const val TITLE_SIZE = 14f
 private val CONTENT_PADDING = 12.dp
