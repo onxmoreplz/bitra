@@ -9,8 +9,6 @@ import androidx.compose.foundation.background
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import android.text.format.DateFormat
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -166,8 +164,8 @@ private fun YearStatsRow(stats: YearStats, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .border(BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary), RoundedCornerShape(16.dp))
-            .padding(vertical = 14.dp, horizontal = 4.dp),
+            .background(CardFill, RoundedCornerShape(CARD_CORNER))
+            .padding(vertical = 16.dp, horizontal = 4.dp),
     ) {
         StatCell(stats.beads, stringResource(R.string.habit_detail_stat_beads), Modifier.weight(1f))
         StatCell(stats.days, stringResource(R.string.habit_detail_stat_days), Modifier.weight(1f))

@@ -132,7 +132,7 @@ private fun NumberBadge(number: Int, label: String, modifier: Modifier = Modifie
 }
 
 private const val NOTE_ALPHA = 0.8f
-private const val PLACEHOLDER_ALPHA = 0.7f
+private const val PLACEHOLDER_ALPHA = 0.9f
 private val BADGE_SIZE = 32.dp
 private val ROW_GAP = 14.dp
 private val RowLine = Color(0xFFEBE4DA)

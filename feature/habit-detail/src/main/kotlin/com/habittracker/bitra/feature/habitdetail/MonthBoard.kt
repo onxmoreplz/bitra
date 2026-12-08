@@ -120,8 +120,8 @@ private fun WeekdayHeader(firstDayOfWeek: DayOfWeek, locale: Locale, modifier: M
         for (offset in 0 until DAYS_IN_WEEK) {
             Text(
                 text = firstDayOfWeek.plus(offset.toLong()).getDisplayName(TextStyle.SHORT, locale),
-                style = MaterialTheme.typography.labelLarge.copy(shadow = Engraved),
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.bodyMedium.copy(shadow = Engraved),
+                fontWeight = FontWeight.Medium,
                 color = BoardInk.copy(alpha = HEADER_ALPHA),
                 textAlign = TextAlign.Center,
                 modifier = Modifier
@@ -308,8 +308,8 @@ internal fun monthWeeks(month: YearMonth, firstDayOfWeek: DayOfWeek): List<List<
 
 private const val DAYS_IN_WEEK = 7
 private const val MUTED_ALPHA = 0.35f
-private const val ENGRAVED_ALPHA = 0.72f
-private const val HEADER_ALPHA = 0.75f
+private const val ENGRAVED_ALPHA = 0.8f
+private const val HEADER_ALPHA = 0.85f
 private const val SHADOW_STEPS = 3
 private const val SHADOW_ALPHA = 0.2f
 private const val GRAIN_SHIFT_X = 53
