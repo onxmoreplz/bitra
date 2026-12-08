@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.habitlist
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -119,8 +120,8 @@ internal fun HabitListScreen(
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        // 엣지투엣지: 상태 바·내비게이션 바만큼 안쪽으로 들인다
-        Box {
+        // 엣지투엣지: 상태 바·내비게이션 바만큼 안쪽으로 들인다. 바탕은 따뜻한 벽 색
+        Box(modifier = Modifier.background(Brush.verticalGradient(listOf(WallTop, WallBottom)))) {
             Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
                 ListHeader(state = state, onIntent = onIntent)
                 if (state.isLoading) {
@@ -307,6 +308,8 @@ private fun Modifier.jarOnShelf(lit: Boolean): Modifier = this
     .alpha(if (lit) 1f else DIM_ALPHA)
 
 
+private val WallTop = Color(0xFFFCF8F1)
+private val WallBottom = Color(0xFFF2E8D8)
 private const val SLOTS_PER_ROW = 3
 private val JAR_WIDTH = 72.dp
 private const val EMPTY_JAR_RATIO = 194f / 136f

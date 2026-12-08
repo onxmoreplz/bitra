@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -47,7 +48,23 @@ private val LidTopLeft = Offset(18.5f, 4.2f)
 private val LidSize = Size(23f, 4.6f)
 private const val LID_CORNER = 1.6f
 
-private val Shadow = Color(0x1F2B2926)
+private val Shadow = Color(0x2E2B2926)
+private val ShadowSoft = Color(0x142B2926)
+private val EdgeShade = Brush.horizontalGradient(
+    0f to Color(0x2E2B2926),
+    EDGE_FADE to Color(0x00000000),
+    1f - EDGE_FADE to Color(0x00000000),
+    1f to Color(0x2E2B2926),
+    startX = JAR_CENTER - JAR_HALF_WIDTH - EDGE_PAD,
+    endX = JAR_CENTER + JAR_HALF_WIDTH + EDGE_PAD,
+)
+private val GlassHalo = Color(0x1A2B2926)
+private val GlassBase = Color(0x242B2926)
+private val BaseTopLeft = Offset(12f, 64f)
+private val BaseSize = Size(36f, 9f)
+private val WoodDeep = Color(0xFFC98B68)
+private val WhiteDeep = Color(0xFFD8CFC2)
+private val BeadContact = Color(0x2E2B2926)
 
 /**
  * 목록 화면의 작은 유리병. 3D 장면 대신 2D로 그려 목록이 가볍다.
@@ -89,9 +106,22 @@ private val OutlineCurvesUp = listOf(
 )
 private val ShadowTopLeft = Offset(14f, 69.4f)
 private val ShadowSize = Size(32f, 5.2f)
+private val SoftTopLeft = ShadowTopLeft - Offset(SHADOW_SPREAD, 0f)
+private val SoftSize = Size(ShadowSize.width + SHADOW_SPREAD * 2, ShadowSize.height + 1f)
 private val RimTopLeft = Offset(20f, 6.2f)
 private val RimSize = Size(20f, 3.6f)
 private const val OUTLINE_WIDTH = 0.9f
+private const val HALO_WIDTH = 2.2f
+private const val BASE_WIDTH = 0.8f
+private const val SHADOW_SPREAD = 3f
+private const val EDGE_FADE = 0.2f
+private const val EDGE_PAD = 10f
+private const val TONE_REACH = 0.4f
+private const val TONE_PRIME = 37
+private const val TONE_STEPS = 11
+private const val CONTACT_SCALE = 1.04f
+private const val CONTACT_SHIFT_X = 0.12f
+private const val CONTACT_SHIFT_Y = 0.22f
 private const val RIM_WIDTH = 0.8f
 
 private fun Path.curveTo(curve: Curve) =
@@ -119,9 +149,17 @@ internal fun DrawScope.drawJar(
 internal fun DrawScope.drawJarGlass(inside: DrawScope.() -> Unit, above: DrawScope.() -> Unit = {}) {
     val outline = jarOutline()
     drawOval(Shadow, topLeft = ShadowTopLeft, size = ShadowSize)
+    drawOval(ShadowSoft, topLeft = SoftTopLeft, size = SoftSize)
     drawPath(outline, GlassFill)
-    clipPath(outline) { inside() }
+    clipPath(outline) {
+        // 유리가 두꺼운 가장자리는 옅게 어둡고 가운데는 맑다 (흰 줄 반사 대신)
+        drawRect(EdgeShade, topLeft = Offset(0f, 0f), size = Size(VIEW_W, VIEW_H))
+        inside()
+        // 바닥은 유리가 두꺼워 한 겹 더 보인다
+        drawOval(GlassBase, topLeft = BaseTopLeft, size = BaseSize, style = Stroke(width = BASE_WIDTH))
+    }
     above()
+    drawPath(outline, GlassHalo, style = Stroke(width = HALO_WIDTH))
     drawPath(outline, GlassLine, style = Stroke(width = OUTLINE_WIDTH))
     drawOval(GlassLine, topLeft = RimTopLeft, size = RimSize, style = Stroke(width = RIM_WIDTH))
 }
@@ -145,7 +183,7 @@ private fun DrawScope.drawBeads(fraction: Float, beadStyle: BeadStyle, radius: F
                 BeadStyle.ALTERNATING -> (i * MIX_PRIME + i / MIX_ROW) % 2 == 0
             }
         }
-        drawJarBead(slots[i], wood, radius = radius)
+        drawJarBead(slots[i], wood, radius = radius, tone = ((i * TONE_PRIME) % TONE_STEPS) / TONE_STEPS.toFloat())
     }
 }
 
@@ -161,11 +199,21 @@ internal fun DrawScope.drawJarBead(
     wood: Boolean,
     alpha: Float = 1f,
     radius: Float = THUMB_BEAD_RADIUS,
+    /** 0~1: 구슬마다 색이 조금씩 달라 보이게 한다. 0 이면 기본색. */
+    tone: Float = 0f,
 ) {
     if (alpha <= 0f) return
-    val light = if (wood) JarArt.WoodBead else JarArt.WhiteBead
-    val shade = if (wood) JarArt.WoodBeadShade else JarArt.WhiteBeadShade
+    val deep = if (wood) WoodDeep else WhiteDeep
+    val light = lerp(if (wood) JarArt.WoodBead else JarArt.WhiteBead, deep, tone * TONE_REACH)
+    val shade = lerp(if (wood) JarArt.WoodBeadShade else JarArt.WhiteBeadShade, deep, tone * TONE_REACH)
     val highlight = if (wood) WoodHighlight else WhiteHighlight
+    // 구슬 아래에 맞닿은 곳의 어두운 그림자 (구슬이 떠 보이지 않게)
+    drawCircle(
+        color = BeadContact,
+        radius = radius * CONTACT_SCALE,
+        center = center + Offset(radius * CONTACT_SHIFT_X, radius * CONTACT_SHIFT_Y),
+        alpha = alpha,
+    )
     drawCircle(
         brush = Brush.radialGradient(
             0f to highlight,
