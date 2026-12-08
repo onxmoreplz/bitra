@@ -107,23 +107,14 @@ internal fun DrawScope.drawEngraved() {
     )
 }
 
-/** 담지 않은 지난 날: 판과 비슷한 색으로 눌린 조각. 위쪽 안쪽에 얇은 그늘, 아래쪽에 얇은 빛. 오늘은 진한 테. */
-internal fun DrawScope.drawPressed(isToday: Boolean) {
+/** 오늘 표시: 아직 담지 않은 오늘만 진한 테를 두른다. 담지 않은 지난 날은 아무것도 그리지 않아 맨 판으로 남는다. */
+internal fun DrawScope.drawTodayMark() {
     val r = size.minDimension / 2
-    val line = 1.dp.toPx()
-    drawCircle(color = PressedFill, radius = r)
     drawCircle(
-        brush = Brush.verticalGradient(listOf(PressedShade, Color.Transparent, PressedLight)),
-        radius = r - line / 2,
-        style = Stroke(width = line),
+        color = BoardInk.copy(alpha = TODAY_ALPHA),
+        radius = r - 1.dp.toPx(),
+        style = Stroke(width = TODAY_RING.toPx()),
     )
-    if (isToday) {
-        drawCircle(
-            color = BoardInk.copy(alpha = TODAY_ALPHA),
-            radius = r - line,
-            style = Stroke(width = TODAY_RING.toPx()),
-        )
-    }
 }
 
 internal const val BOARD_CORNER_PX = 6
@@ -158,7 +149,4 @@ private val BoardLightTop = Color.White.copy(alpha = 0.1f)
 private val BoardShadeBottom = Color(0xFF2A1C10).copy(alpha = 0.09f)
 private val BoardHighlight = Color.White.copy(alpha = 0.3f)
 private val TokenEdge = Color(0xFFC7A57A)
-private val PressedFill = Color(0xFF2A1C10).copy(alpha = 0.035f)
-private val PressedShade = Color(0xFF2A1C10).copy(alpha = 0.10f)
-private val PressedLight = Color.White.copy(alpha = 0.14f)
 private val SelectedLine = Color(0xFF5B4330)

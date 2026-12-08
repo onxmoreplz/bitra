@@ -149,7 +149,7 @@ private fun DayCell(
                     when {
                         done -> drawToken(wood, day.dayOfMonth, selected)
                         upcoming -> drawEngraved()
-                        else -> drawPressed(isToday)
+                        isToday -> drawTodayMark()
                     }
                     drawContent()
                     // 못은 담은 날에만 박힌다
@@ -163,7 +163,7 @@ private fun DayCell(
                 color = when {
                     done -> TokenInk
                     upcoming -> BoardInk.copy(alpha = UPCOMING_ALPHA)
-                    else -> BoardInk.copy(alpha = PRESSED_ALPHA)
+                    else -> BoardInk.copy(alpha = MISSED_ALPHA)
                 },
                 modifier = Modifier.padding(top = NUMBER_DROP),
             )
@@ -202,7 +202,7 @@ internal fun monthWeeks(month: YearMonth, firstDayOfWeek: DayOfWeek): List<List<
 private const val DAYS_IN_WEEK = 7
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
 private const val HEADER_ALPHA = 0.8f
-private const val PRESSED_ALPHA = 0.55f
+private const val MISSED_ALPHA = 0.55f
 private const val UPCOMING_ALPHA = 0.3f
 private val NUMBER_SIZE = 17.sp
 private val HEADER_GAP = 8.dp
