@@ -2,17 +2,30 @@ package com.habittracker.bitra.feature.habitdetail
 
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 
 // 월 달력의 판·못·조각을 그린다. 사진처럼 납작하고 무광으로: 광택·비네트 없이 짧고 옅은 그림자와 얇은 단면만 쓴다.
 
-/** 판 가장자리: 바깥에 가는 어두운 선 하나. */
+/** 판 가장자리: 위에서 비추는 빛(위는 밝고 아래는 어둡게)과 윗변의 밝은 선, 바깥에 가는 어두운 선. */
 internal fun DrawScope.drawBoardEdge() {
+    drawRect(brush = Brush.verticalGradient(listOf(BoardLightTop, Color.Transparent, BoardShadeBottom)))
+    drawLine(
+        color = BoardHighlight,
+        start = Offset(BOARD_CORNER_PX.dp.toPx(), 1.dp.toPx()),
+        end = Offset(size.width - BOARD_CORNER_PX.dp.toPx(), 1.dp.toPx()),
+        strokeWidth = 1.dp.toPx(),
+    )
     val stroke = 1.dp.toPx()
     drawRoundRect(
         color = EdgeLine,
@@ -30,6 +43,14 @@ internal fun DrawScope.drawPeg(faded: Boolean) {
     val topLeft = Offset(center.x - w / 2, PEG_TOP.toPx())
     val radius = CornerRadius(h / 2)
     val alpha = if (faded) FADED_ALPHA else 1f
+    // 못이 박힌 구멍: 막대보다 조금 넓은 어두운 홈이 막대 뒤에 보인다
+    val rim = HOLE_RIM.toPx()
+    drawRoundRect(
+        color = ShadowInk.copy(alpha = HOLE_ALPHA * alpha),
+        topLeft = topLeft - Offset(rim, rim),
+        size = Size(w + 2 * rim, h + 2 * rim),
+        cornerRadius = CornerRadius(h / 2 + rim),
+    )
     drawRoundRect(
         color = ShadowInk.copy(alpha = PEG_SHADOW_ALPHA * alpha),
         topLeft = topLeft + Offset(1.dp.toPx(), 1.5f.dp.toPx()),
@@ -49,14 +70,28 @@ internal fun DrawScope.drawPeg(faded: Boolean) {
  * 담은 날의 조각: 납작한 크림 원판. 오른쪽 아래로 얇은 나무 단면(두께)과 짧고 옅은 그림자.
  * 윗면은 나뭇결 사진 위에 크림색을 덮어 밝고 결이 살짝만 비친다. 고른 날은 진한 테.
  */
-internal fun DrawScope.drawToken(wood: Brush, selected: Boolean) {
+internal fun DrawScope.drawToken(wood: ImageBitmap, grainSeed: Int, selected: Boolean) {
     val r = size.minDimension / 2
     val depth = Offset(THICKNESS.toPx(), THICKNESS.toPx())
     val shadowShift = Offset(SHADOW_OFFSET.toPx(), SHADOW_OFFSET.toPx())
     drawCircle(color = ShadowInk.copy(alpha = SHADOW_ALPHA), radius = r, center = center + depth + shadowShift)
     drawCircle(color = TokenEdge, radius = r, center = center + depth)
-    drawCircle(brush = wood, radius = r)
-    drawCircle(color = TokenCream, radius = r)
+    // 조각마다 나뭇결 사진의 다른 자리를 오려 쓴다 (모든 조각이 같은 무늬면 찍어낸 것처럼 보인다)
+    val face = Path().apply { addOval(Rect(center, r)) }
+    val src = (size.minDimension * GRAIN_SCALE).toInt().coerceAtMost(wood.width)
+    val ox = (grainSeed * GRAIN_STEP_X) % (wood.width - src).coerceAtLeast(1)
+    val oy = (grainSeed * GRAIN_STEP_Y) % (wood.height - src).coerceAtLeast(1)
+    clipPath(face) {
+        drawImage(
+            image = wood,
+            srcOffset = IntOffset(ox, oy),
+            srcSize = IntSize(src, src),
+            dstSize = IntSize(size.width.toInt(), size.height.toInt()),
+        )
+        drawRect(color = TokenCream)
+        val corner = Offset(size.width, size.height)
+        drawRect(brush = Brush.linearGradient(listOf(TokenLight, Color.Transparent), end = corner))
+    }
     if (selected) {
         drawCircle(color = SelectedLine, radius = r - 1.dp.toPx(), style = Stroke(width = SELECT_BORDER.toPx()))
     }
@@ -83,12 +118,17 @@ internal fun DrawScope.drawPressed(isToday: Boolean) {
 
 internal const val BOARD_CORNER_PX = 6
 private const val FADED_ALPHA = 0.35f
+private const val HOLE_ALPHA = 0.3f
+private const val GRAIN_SCALE = 1.1f
+private const val GRAIN_STEP_X = 53
+private const val GRAIN_STEP_Y = 97
 private const val PEG_SHADOW_ALPHA = 0.25f
 private const val SHADOW_ALPHA = 0.16f
 private const val TODAY_ALPHA = 0.75f
 private val PEG_W = 12.dp
 private val PEG_H = 6.dp
-private val PEG_TOP = 1.dp
+private val PEG_TOP = 2.dp
+private val HOLE_RIM = 1.5f.dp
 private val THICKNESS = 1.5f.dp
 private val SHADOW_OFFSET = 2.dp
 private val SELECT_BORDER = 2.dp
@@ -99,7 +139,11 @@ internal val ShadowInk = Color(0xFF2A1C10)
 private val EdgeLine = Color(0xFF2A1C10).copy(alpha = 0.18f)
 private val PegLight = Color(0xFFB48B5C)
 private val PegDark = Color(0xFF8F6740)
-private val TokenCream = Color(0xFFF5EBDA).copy(alpha = 0.72f)
+private val TokenCream = Color(0xFFF5EBDA).copy(alpha = 0.42f)
+private val TokenLight = Color.White.copy(alpha = 0.2f)
+private val BoardLightTop = Color.White.copy(alpha = 0.1f)
+private val BoardShadeBottom = Color(0xFF2A1C10).copy(alpha = 0.09f)
+private val BoardHighlight = Color.White.copy(alpha = 0.3f)
 private val TokenEdge = Color(0xFFC7A57A)
 private val PressedFill = Color(0xFF2A1C10).copy(alpha = 0.035f)
 private val PressedShade = Color(0xFF2A1C10).copy(alpha = 0.10f)

@@ -20,11 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.ImageShader
-import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.imageResource
@@ -69,7 +65,6 @@ internal fun MonthBoard(
     val firstDayOfWeek = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val weeks = remember(month, firstDayOfWeek) { monthWeeks(month, firstDayOfWeek) }
     val woodBitmap = ImageBitmap.imageResource(R.drawable.month_token_wood)
-    val wood = remember(woodBitmap) { ShaderBrush(ImageShader(woodBitmap, TileMode.Repeated, TileMode.Repeated)) }
     val shape = RoundedCornerShape(BOARD_CORNER)
     Box(
         modifier = modifier
@@ -99,7 +94,7 @@ internal fun MonthBoard(
                             startDate = startDate,
                             selected = day != null && day == selectedDay,
                             onSelect = onSelectDay,
-                            wood = wood,
+                            wood = woodBitmap,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -135,7 +130,7 @@ private fun DayCell(
     startDate: LocalDate?,
     selected: Boolean,
     onSelect: (LocalDate) -> Unit,
-    wood: Brush,
+    wood: ImageBitmap,
     modifier: Modifier = Modifier,
 ) {
     Box(contentAlignment = Alignment.TopCenter, modifier = modifier.height(CELL_HEIGHT)) {
@@ -152,7 +147,7 @@ private fun DayCell(
                 .dayCellSemantics(dayDescription(day, beads), selected, done)
                 .drawWithContent {
                     when {
-                        done -> drawToken(wood, selected)
+                        done -> drawToken(wood, day.dayOfMonth, selected)
                         !upcoming -> drawPressed(isToday)
                     }
                     drawContent()
