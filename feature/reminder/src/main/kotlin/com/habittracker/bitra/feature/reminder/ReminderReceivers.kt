@@ -42,8 +42,12 @@ class ReminderReceiver : BroadcastReceiver() {
         val habitId = intent.getStringExtra(ReminderScheduler.EXTRA_HABIT_ID) ?: return
         val entryPoint = context.reminders()
         runAsync {
-            entryPoint.notifier().remindIfDue(habitId)
-            entryPoint.coordinator().rescheduleAll()
+            // 알림을 보내다 실패해도 다음 알림은 예약한다. 예약이 한 번 끊기면 앱을 다시 열 때까지 알림이 멈춘다
+            try {
+                entryPoint.notifier().remindIfDue(habitId)
+            } finally {
+                entryPoint.coordinator().rescheduleAll()
+            }
         }
     }
 }

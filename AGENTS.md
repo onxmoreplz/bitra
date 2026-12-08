@@ -80,7 +80,7 @@
 | `feature:onboarding` | 같음 | 첫 실행 안내 3장 (MVI). 1·2장은 Lottie(`res/raw`), 3장에서 이름만 받아 첫 습관을 만든다. 완료 여부는 `OnboardingRepository`(SharedPreferences) |
 | `feature:settings` | 같음 | 설정: 계정(로그인·로그아웃·계정 삭제로 이동), 소리·진동 켜고 끄기, 앱 버전. 값은 `SettingsRepository`(SharedPreferences), 상세 화면이 `JarSceneState` 로 장면에 넘긴다 |
 | `feature:widget` | 같음 | 홈 화면 병 위젯 (Glance): 습관 하나를 골라 2D 병 그림·숫자·"구슬 담기" 버튼. 담기·되돌리기는 위젯에서 바로 한다 (2026-12-06 A안). 저장소는 Hilt 진입점(`WidgetEntryPoint`)으로 꺼내고, 앱에서 기록이 바뀌면 `WidgetRefresher` 가 다시 그린다 |
-| `feature:reminder` | `habittracker.android.library`, `habittracker.hilt` | 습관 알림: `ReminderCoordinator` 가 설정·습관 변경을 지켜보며 AlarmManager 로 예약(`setWindow`), 시각이 되면 `ReminderReceiver` 가 보낼지 판단해 알림을 띄우고 다음 알림을 예약. 재부팅·시각 변경 때 다시 예약. 화면 쪽 설정 UI 는 `core:designsystem` 의 `ReminderEditor` |
+| `feature:reminder` | `habittracker.android.library`, `habittracker.hilt` | 습관 알림: `ReminderCoordinator` 가 설정·습관 변경을 지켜보며 AlarmManager 로 예약(`setAndAllowWhileIdle`, 정확한 시각 아님), 시각이 되면 `ReminderReceiver` 가 보낼지 판단해 알림을 띄우고 다음 알림을 예약. 재부팅·시각 변경 때 다시 예약. 화면 쪽 설정 UI 는 `core:designsystem` 의 `ReminderEditor` |
 | `feature:join-jar` | `habittracker.android.library(.compose)`, `habittracker.hilt` | 함께 채우는 병 참여 (MVI, 시안 27~29): 코드 입력, 초대 확인(만료·이미 씀·자리 없음·내 병·오프라인), 참여. 링크(`join?code=`)로 열리면 바로 확인한다. 목록의 "Join with a code" 로도 연다 |
 | `feature:account` | 같음 | 로그인 시트(대화상자 목적지), 계정 삭제·삭제 완료 화면 (MVI). Google 계정 선택 창은 Activity가 필요해 Route가 `GoogleCredentialRequester` 로 띄운다 |
 | `core:designsystem` | `habittracker.android.library(.compose)` | 테마, 공용 UI 컴포넌트 |

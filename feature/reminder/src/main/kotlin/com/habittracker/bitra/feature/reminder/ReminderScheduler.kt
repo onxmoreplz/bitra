@@ -12,14 +12,15 @@ import javax.inject.Singleton
 
 /**
  * AlarmManager 로 알림 시각을 예약한다. 정확한 알람 권한(SCHEDULE_EXACT_ALARM)은 쓰지 않는다 (Android 14부터 기본 거부).
- * 대신 "이 시각부터 10분 안" 이라는 창으로 예약해, 몇 분 늦을 수 있다 (화면에 그렇게 적었다).
+ * 대신 Doze(절전) 중에도 울리는 부정확한 예약(setAndAllowWhileIdle)을 써서, 몇 분 늦을 수 있다 (화면에 그렇게 적었다).
+ * 기기가 Doze 에 들어가 있으면 시스템 제한으로 더 늦어질 수 있다 (보통 최대 십여 분).
  */
 @Singleton
 internal class ReminderScheduler @Inject constructor(@ApplicationContext private val context: Context) {
     private val alarms: AlarmManager = requireNotNull(context.getSystemService(AlarmManager::class.java))
 
     fun schedule(habitId: String, at: Instant) {
-        alarms.setWindow(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), WINDOW_MILLIS, pendingIntent(habitId))
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), pendingIntent(habitId))
     }
 
     fun cancel(habitId: String) {
@@ -39,6 +40,5 @@ internal class ReminderScheduler @Inject constructor(@ApplicationContext private
     companion object {
         const val EXTRA_HABIT_ID = "habit_id"
         private const val URI_SCHEME = "bitra-reminder"
-        private const val WINDOW_MILLIS = 10 * 60_000L
     }
 }
