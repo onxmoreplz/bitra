@@ -1,19 +1,18 @@
 package com.habittracker.bitra.feature.habitdetail
 
 import android.text.format.DateFormat
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,10 +20,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -44,9 +53,9 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
- * 달 단위 달력: 나무판에 못이 박혀 있고, 구슬을 담은 날엔 나무 날짜 조각이 걸린다(누르면 그날 카드).
- * 담지 않은 날은 못과 판에 새긴 숫자만 보인다. 오늘은 가는 테두리, 시작한 날 이전과 앞으로 올 날은 흐리게만 보인다.
- * 한 주의 첫 요일은 기기 지역 설정을 따른다. 색은 임시값이다.
+ * 달 단위 달력: 나뭇결 사진(Poly Haven, CC0)을 깐 판에 못이 박혀 있고, 구슬을 담은 날엔 둥근 나무 조각이 걸린다(누르면 그날 카드).
+ * 담지 않은 날은 판에 새긴 숫자만 보인다. 판·못·조각은 그림자와 빛 테두리로 입체감을 낸다.
+ * 오늘은 가는 테두리, 시작한 날 이전과 앞으로 올 날은 흐리게. 한 주의 첫 요일은 기기 지역 설정을 따른다.
  */
 @Composable
 internal fun MonthBoard(
@@ -61,26 +70,38 @@ internal fun MonthBoard(
     val locale = LocalConfiguration.current.locales[0]
     val firstDayOfWeek = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val weeks = remember(month, firstDayOfWeek) { monthWeeks(month, firstDayOfWeek) }
-    Column(
+    val shape = RoundedCornerShape(BOARD_CORNER)
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(BoardWood, RoundedCornerShape(BOARD_CORNER))
-            .drawBehind { drawGrain() }
-            .padding(horizontal = BOARD_PADDING, vertical = BOARD_PADDING),
+            .shadow(BOARD_ELEVATION, shape)
+            .clip(shape)
+            .drawWithContent {
+                drawContent()
+                drawBoardEdge()
+            },
     ) {
-        WeekdayHeader(firstDayOfWeek = firstDayOfWeek, locale = locale)
-        weeks.forEach { week ->
-            Row(modifier = Modifier.fillMaxWidth()) {
-                week.forEach { day ->
-                    DayCell(
-                        day = day,
-                        beads = day?.let { beadCounts[it] } ?: 0,
-                        today = today,
-                        startDate = startDate,
-                        selected = day != null && day == selectedDay,
-                        onSelect = onSelectDay,
-                        modifier = Modifier.weight(1f),
-                    )
+        Image(
+            painter = painterResource(R.drawable.month_board_wood),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.matchParentSize(),
+        )
+        Column(modifier = Modifier.padding(horizontal = BOARD_PADDING, vertical = BOARD_PADDING_VERTICAL)) {
+            WeekdayHeader(firstDayOfWeek = firstDayOfWeek, locale = locale)
+            weeks.forEach { week ->
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    week.forEach { day ->
+                        DayCell(
+                            day = day,
+                            beads = day?.let { beadCounts[it] } ?: 0,
+                            today = today,
+                            startDate = startDate,
+                            selected = day != null && day == selectedDay,
+                            onSelect = onSelectDay,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
         }
@@ -89,11 +110,11 @@ internal fun MonthBoard(
 
 @Composable
 private fun WeekdayHeader(firstDayOfWeek: DayOfWeek, locale: Locale, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+    Row(modifier = modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         for (offset in 0 until DAYS_IN_WEEK) {
             Text(
-                text = firstDayOfWeek.plus(offset.toLong()).getDisplayName(TextStyle.NARROW, locale),
-                style = MaterialTheme.typography.labelMedium,
+                text = firstDayOfWeek.plus(offset.toLong()).getDisplayName(TextStyle.SHORT, locale),
+                style = MaterialTheme.typography.labelMedium.copy(shadow = Engraved),
                 color = BoardInk.copy(alpha = HEADER_ALPHA),
                 textAlign = TextAlign.Center,
                 modifier = Modifier
@@ -118,26 +139,22 @@ private fun DayCell(
         if (day == null) return@Box
         val done = beads > 0
         val muted = day.isAfter(today) || (startDate != null && day.isBefore(startDate))
-        val label = dayDescription(day, beads)
-        Box(
-            modifier = Modifier
-                .width(PEG_WIDTH)
-                .height(PEG_HEIGHT)
-                .background(Peg.copy(alpha = if (muted) MUTED_ALPHA else 1f), RoundedCornerShape(PEG_CORNER)),
-        )
+        val isToday = day == today
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .padding(top = TOKEN_TOP)
                 .size(TOKEN_SIZE)
                 .then(if (done) Modifier.clickable(role = Role.Button) { onSelect(day) } else Modifier)
-                .dayCellSemantics(label, selected, done)
-                .dayLook(done = done, selected = selected, isToday = day == today),
+                .dayCellSemantics(dayDescription(day, beads), selected, done)
+                .drawBehind {
+                    if (done) drawToken(selected) else if (isToday) drawTodayRing()
+                },
         ) {
             Text(
                 text = day.dayOfMonth.toString(),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (day == today || done) FontWeight.SemiBold else FontWeight.Normal,
+                style = MaterialTheme.typography.bodyMedium.copy(shadow = if (done) null else Engraved),
+                fontWeight = if (isToday || done) FontWeight.SemiBold else FontWeight.Medium,
                 color = when {
                     done -> TokenInk
                     muted -> BoardInk.copy(alpha = MUTED_ALPHA)
@@ -145,6 +162,12 @@ private fun DayCell(
                 },
             )
         }
+        Box(
+            modifier = Modifier
+                .width(PEG_WIDTH)
+                .height(PEG_HEIGHT)
+                .drawBehind { drawPeg(muted && !done) },
+        )
     }
 }
 
@@ -169,29 +192,71 @@ private fun Modifier.dayCellSemantics(label: String, selected: Boolean, done: Bo
         if (done) role = Role.Button
     }
 
-/** 구슬을 담은 날은 걸린 나무 조각, 고른 날은 진한 테두리, 오늘은 가는 테두리. */
-private fun Modifier.dayLook(done: Boolean, selected: Boolean, isToday: Boolean): Modifier = when {
-    selected -> background(Token, CircleShape).border(BorderStroke(SELECT_BORDER, SelectedLine), CircleShape)
-    done -> background(Token, CircleShape)
-    isToday -> border(BorderStroke(TODAY_BORDER, BoardInk.copy(alpha = ENGRAVED_ALPHA)), CircleShape)
-    else -> this
+/** 판 가장자리: 위는 빛이 닿은 밝은 테, 아래는 어두운 테. */
+private fun DrawScope.drawBoardEdge() {
+    val stroke = BOARD_EDGE.toPx()
+    drawRoundRect(
+        brush = Brush.verticalGradient(listOf(EdgeLight, Color.Transparent, EdgeDark)),
+        topLeft = Offset(stroke / 2, stroke / 2),
+        size = size.copy(width = size.width - stroke, height = size.height - stroke),
+        cornerRadius = CornerRadius(BOARD_CORNER.toPx()),
+        style = Stroke(width = stroke),
+    )
 }
 
-/** 판의 나뭇결: 세로로 가는 줄을 일정한 간격과 농도로 긋는다 (그릴 때마다 같은 모양). */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGrain() {
-    val step = GRAIN_STEP.toPx()
-    var x = step / 2
-    var i = 0
-    while (x < size.width) {
-        drawLine(
-            color = Grain.copy(alpha = GRAIN_ALPHAS[i % GRAIN_ALPHAS.size]),
-            start = Offset(x, 0f),
-            end = Offset(x, size.height),
-            strokeWidth = 1.dp.toPx(),
+/** 못: 판에 드리운 짧은 그림자 위에 위가 밝은 둥근 막대. */
+private fun DrawScope.drawPeg(faded: Boolean) {
+    val radius = CornerRadius(size.width / 2)
+    val alpha = if (faded) MUTED_ALPHA else 1f
+    drawRoundRect(
+        color = ShadowInk.copy(alpha = PEG_SHADOW_ALPHA * alpha),
+        topLeft = Offset(1.dp.toPx(), 2.dp.toPx()),
+        size = size,
+        cornerRadius = radius,
+    )
+    drawRoundRect(
+        brush = Brush.verticalGradient(listOf(PegLight, PegDark)),
+        size = size,
+        cornerRadius = radius,
+        alpha = alpha,
+    )
+}
+
+/** 걸린 나무 조각: 아래로 번지는 그림자, 왼쪽 위에서 빛을 받은 원판, 위쪽 걸이 구멍, 빛 테두리. 고른 날은 진한 테. */
+private fun DrawScope.drawToken(selected: Boolean) {
+    val r = size.minDimension / 2
+    for (step in 1..SHADOW_STEPS) {
+        drawCircle(
+            color = ShadowInk.copy(alpha = SHADOW_ALPHA / step),
+            radius = r + step * 0.8f.dp.toPx(),
+            center = center + Offset(0f, (1 + step).dp.toPx()),
         )
-        x += step
-        i++
     }
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(TokenLight, TokenMid, TokenDark),
+            center = center - Offset(r * LIGHT_X, r * LIGHT_Y),
+            radius = r * LIGHT_SPREAD,
+        ),
+        radius = r,
+    )
+    drawCircle(
+        brush = Brush.verticalGradient(listOf(RimLight, RimDark)),
+        radius = r - 0.5f.dp.toPx(),
+        style = Stroke(width = 1.dp.toPx()),
+    )
+    drawCircle(color = HoleInk, radius = HOLE_RADIUS.toPx(), center = Offset(center.x, HOLE_TOP.toPx()))
+    if (selected) {
+        drawCircle(color = SelectedLine, radius = r - 1.dp.toPx(), style = Stroke(width = SELECT_BORDER.toPx()))
+    }
+}
+
+private fun DrawScope.drawTodayRing() {
+    drawCircle(
+        color = BoardInk.copy(alpha = ENGRAVED_ALPHA),
+        radius = size.minDimension / 2 - 1.dp.toPx(),
+        style = Stroke(1.dp.toPx()),
+    )
 }
 
 /** [month] 를 한 주씩(첫 요일부터 7칸) 나눈다. 달 밖의 칸은 null. */
@@ -203,25 +268,40 @@ internal fun monthWeeks(month: YearMonth, firstDayOfWeek: DayOfWeek): List<List<
 
 private const val DAYS_IN_WEEK = 7
 private const val MUTED_ALPHA = 0.35f
-private const val ENGRAVED_ALPHA = 0.7f
-private const val HEADER_ALPHA = 0.6f
+private const val ENGRAVED_ALPHA = 0.72f
+private const val HEADER_ALPHA = 0.75f
+private const val SHADOW_STEPS = 3
+private const val SHADOW_ALPHA = 0.28f
+private const val PEG_SHADOW_ALPHA = 0.35f
+private const val LIGHT_X = 0.35f
+private const val LIGHT_Y = 0.45f
+private const val LIGHT_SPREAD = 1.5f
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
-private val GRAIN_ALPHAS = listOf(0.05f, 0.12f, 0.07f, 0.16f, 0.04f)
-private val CELL_HEIGHT = 62.dp
-private val PEG_WIDTH = 8.dp
-private val PEG_HEIGHT = 12.dp
-private val PEG_CORNER = 2.dp
-private val TOKEN_TOP = 8.dp
+private val CELL_HEIGHT = 60.dp
+private val PEG_WIDTH = 7.dp
+private val PEG_HEIGHT = 11.dp
+private val TOKEN_TOP = 7.dp
 private val TOKEN_SIZE = 40.dp
-private val GRAIN_STEP = 9.dp
-private val BOARD_CORNER = 6.dp
+private val HOLE_RADIUS = 2.dp
+private val HOLE_TOP = 6.dp
+private val BOARD_CORNER = 8.dp
+private val BOARD_ELEVATION = 6.dp
+private val BOARD_EDGE = 2.dp
 private val BOARD_PADDING = 8.dp
+private val BOARD_PADDING_VERTICAL = 14.dp
 private val SELECT_BORDER = 2.dp
-private val TODAY_BORDER = 1.dp
-private val BoardWood = Color(0xFFC9A273)
-private val Grain = Color(0xFF8A6439)
-private val Peg = Color(0xFF9C6F43)
-private val Token = Color(0xFFF4E4C8)
+private val Engraved = Shadow(color = Color.White.copy(alpha = 0.35f), offset = Offset(0f, 1.5f), blurRadius = 0f)
+private val RimLight = Color.White.copy(alpha = 0.55f)
+private val RimDark = Color(0xFF2A1C10).copy(alpha = 0.25f)
+private val EdgeLight = Color.White.copy(alpha = 0.35f)
+private val EdgeDark = Color.Black.copy(alpha = 0.25f)
+private val ShadowInk = Color(0xFF2A1C10)
+private val PegLight = Color(0xFFB08458)
+private val PegDark = Color(0xFF7A5534)
+private val TokenLight = Color(0xFFFBF3E4)
+private val TokenMid = Color(0xFFEEDDC2)
+private val TokenDark = Color(0xFFD9C19E)
 private val TokenInk = Color(0xFF3F2E20)
-private val BoardInk = Color(0xFF4A3524)
+private val HoleInk = Color(0xFF6B5038)
+private val BoardInk = Color(0xFF3E2C1E)
 private val SelectedLine = Color(0xFF5B4330)
