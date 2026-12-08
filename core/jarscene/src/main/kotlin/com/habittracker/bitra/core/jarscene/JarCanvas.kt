@@ -67,7 +67,7 @@ private val LidSide = Color(0xFFC9A482)
 private val LidEdge = Color(0xFF9C7A5A)
 private val SillShadow = Color(0x2E000000)
 
-/** 병 그림과 구슬 그림(나무 2장, 흰색 3장). 구슬은 빛이 왼쪽 위에서 오는 그림이라 돌리거나 뒤집지 않는다. */
+/** 병 그림과 구슬 그림(나무 6장, 흰색 3장). 구슬은 빛이 왼쪽 위에서 오는 그림이라 돌리거나 뒤집지 않는다. */
 internal class JarArt(
     val glass: ImageBitmap,
     private val wood: Array<ImageBitmap>,
@@ -85,6 +85,10 @@ private fun rememberJarArt(): JarArt {
     val wood = arrayOf(
         ImageBitmap.imageResource(R.drawable.bead_wood_1),
         ImageBitmap.imageResource(R.drawable.bead_wood_2),
+        ImageBitmap.imageResource(R.drawable.bead_wood_3),
+        ImageBitmap.imageResource(R.drawable.bead_wood_4),
+        ImageBitmap.imageResource(R.drawable.bead_wood_5),
+        ImageBitmap.imageResource(R.drawable.bead_wood_6),
     )
     val white = arrayOf(
         ImageBitmap.imageResource(R.drawable.bead_white_1),
