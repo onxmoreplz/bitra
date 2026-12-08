@@ -8,8 +8,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -20,6 +21,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
@@ -41,9 +44,9 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
- * 달 단위 달력: 요일 줄 아래에 날짜가 7열로 깔린다. 구슬을 담은 날엔 원목색 구슬이 놓이고(누르면 그날 카드),
- * 오늘은 가는 테두리, 시작한 날 이전과 앞으로 올 날은 흐리게만 보인다 (구슬 판과 같이 담은 날만 고를 수 있다).
- * 한 주의 첫 요일은 기기 지역 설정을 따른다.
+ * 달 단위 달력: 나무판에 못이 박혀 있고, 구슬을 담은 날엔 나무 날짜 조각이 걸린다(누르면 그날 카드).
+ * 담지 않은 날은 못과 판에 새긴 숫자만 보인다. 오늘은 가는 테두리, 시작한 날 이전과 앞으로 올 날은 흐리게만 보인다.
+ * 한 주의 첫 요일은 기기 지역 설정을 따른다. 색은 임시값이다.
  */
 @Composable
 internal fun MonthBoard(
@@ -61,7 +64,8 @@ internal fun MonthBoard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(MonthBoardWood, RoundedCornerShape(BOARD_CORNER))
+            .background(BoardWood, RoundedCornerShape(BOARD_CORNER))
+            .drawBehind { drawGrain() }
             .padding(horizontal = BOARD_PADDING, vertical = BOARD_PADDING),
     ) {
         WeekdayHeader(firstDayOfWeek = firstDayOfWeek, locale = locale)
@@ -90,7 +94,7 @@ private fun WeekdayHeader(firstDayOfWeek: DayOfWeek, locale: Locale, modifier: M
             Text(
                 text = firstDayOfWeek.plus(offset.toLong()).getDisplayName(TextStyle.NARROW, locale),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = BoardInk.copy(alpha = HEADER_ALPHA),
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .weight(1f)
@@ -110,27 +114,34 @@ private fun DayCell(
     onSelect: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(contentAlignment = Alignment.Center, modifier = modifier.heightIn(min = CELL_HEIGHT)) {
+    Box(contentAlignment = Alignment.TopCenter, modifier = modifier.height(CELL_HEIGHT)) {
         if (day == null) return@Box
         val done = beads > 0
         val muted = day.isAfter(today) || (startDate != null && day.isBefore(startDate))
         val label = dayDescription(day, beads)
-        val cellModifier = Modifier
-            .size(BEAD_SIZE)
-            .then(if (done) Modifier.clickable(role = Role.Button) { onSelect(day) } else Modifier)
-            .dayCellSemantics(label, selected, done)
+        Box(
+            modifier = Modifier
+                .width(PEG_WIDTH)
+                .height(PEG_HEIGHT)
+                .background(Peg.copy(alpha = if (muted) MUTED_ALPHA else 1f), RoundedCornerShape(PEG_CORNER)),
+        )
         Box(
             contentAlignment = Alignment.Center,
-            modifier = cellModifier.dayLook(done = done, selected = selected, isToday = day == today),
+            modifier = Modifier
+                .padding(top = TOKEN_TOP)
+                .size(TOKEN_SIZE)
+                .then(if (done) Modifier.clickable(role = Role.Button) { onSelect(day) } else Modifier)
+                .dayCellSemantics(label, selected, done)
+                .dayLook(done = done, selected = selected, isToday = day == today),
         ) {
             Text(
                 text = day.dayOfMonth.toString(),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (day == today || done) FontWeight.SemiBold else FontWeight.Normal,
                 color = when {
-                    done -> BeadInk
-                    muted -> MaterialTheme.colorScheme.onSurface.copy(alpha = MUTED_ALPHA)
-                    else -> MaterialTheme.colorScheme.onSurface
+                    done -> TokenInk
+                    muted -> BoardInk.copy(alpha = MUTED_ALPHA)
+                    else -> BoardInk.copy(alpha = ENGRAVED_ALPHA)
                 },
             )
         }
@@ -158,12 +169,29 @@ private fun Modifier.dayCellSemantics(label: String, selected: Boolean, done: Bo
         if (done) role = Role.Button
     }
 
-/** 구슬이 놓인 날은 원목색 원, 고른 날은 진한 테두리, 오늘은 가는 테두리. */
+/** 구슬을 담은 날은 걸린 나무 조각, 고른 날은 진한 테두리, 오늘은 가는 테두리. */
 private fun Modifier.dayLook(done: Boolean, selected: Boolean, isToday: Boolean): Modifier = when {
-    selected -> background(BeadFill, CircleShape).border(BorderStroke(SELECT_BORDER, BeadSelectedLine), CircleShape)
-    done -> background(BeadFill, CircleShape)
-    isToday -> border(BorderStroke(TODAY_BORDER, BeadSelectedLine), CircleShape)
+    selected -> background(Token, CircleShape).border(BorderStroke(SELECT_BORDER, SelectedLine), CircleShape)
+    done -> background(Token, CircleShape)
+    isToday -> border(BorderStroke(TODAY_BORDER, BoardInk.copy(alpha = ENGRAVED_ALPHA)), CircleShape)
     else -> this
+}
+
+/** 판의 나뭇결: 세로로 가는 줄을 일정한 간격과 농도로 긋는다 (그릴 때마다 같은 모양). */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGrain() {
+    val step = GRAIN_STEP.toPx()
+    var x = step / 2
+    var i = 0
+    while (x < size.width) {
+        drawLine(
+            color = Grain.copy(alpha = GRAIN_ALPHAS[i % GRAIN_ALPHAS.size]),
+            start = Offset(x, 0f),
+            end = Offset(x, size.height),
+            strokeWidth = 1.dp.toPx(),
+        )
+        x += step
+        i++
+    }
 }
 
 /** [month] 를 한 주씩(첫 요일부터 7칸) 나눈다. 달 밖의 칸은 null. */
@@ -175,14 +203,25 @@ internal fun monthWeeks(month: YearMonth, firstDayOfWeek: DayOfWeek): List<List<
 
 private const val DAYS_IN_WEEK = 7
 private const val MUTED_ALPHA = 0.35f
+private const val ENGRAVED_ALPHA = 0.7f
+private const val HEADER_ALPHA = 0.6f
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
-private val CELL_HEIGHT = 48.dp
-private val BEAD_SIZE = 38.dp
-private val BOARD_CORNER = 16.dp
+private val GRAIN_ALPHAS = listOf(0.05f, 0.12f, 0.07f, 0.16f, 0.04f)
+private val CELL_HEIGHT = 62.dp
+private val PEG_WIDTH = 8.dp
+private val PEG_HEIGHT = 12.dp
+private val PEG_CORNER = 2.dp
+private val TOKEN_TOP = 8.dp
+private val TOKEN_SIZE = 40.dp
+private val GRAIN_STEP = 9.dp
+private val BOARD_CORNER = 6.dp
 private val BOARD_PADDING = 8.dp
 private val SELECT_BORDER = 2.dp
 private val TODAY_BORDER = 1.dp
-private val MonthBoardWood = Color(0xFFF6EEE2)
-private val BeadFill = Color(0xFFE6CDB0)
-private val BeadInk = Color(0xFF5B4330)
-private val BeadSelectedLine = Color(0xFF967A5C)
+private val BoardWood = Color(0xFFC9A273)
+private val Grain = Color(0xFF8A6439)
+private val Peg = Color(0xFF9C6F43)
+private val Token = Color(0xFFF4E4C8)
+private val TokenInk = Color(0xFF3F2E20)
+private val BoardInk = Color(0xFF4A3524)
+private val SelectedLine = Color(0xFF5B4330)
