@@ -26,7 +26,10 @@
   - **이스터에그 (2026-12-08, 기준 변경 2026-12-09)**: 올리브나무는 앱을 연 **서로 다른 시간대 수**(1시간 단위, 같은 시간에 여러 번 열어도 1 — `ActiveHours`)에 따라 자라 1000시간째에 15% 커진 채 멈춘다 (`OliveGrowth`). 며칠 쉬어도 시들거나 줄지 않는다(그런 연출은 하지 않기로 함). 사용자가 알아채지 못하는 것이 의도이므로 화면에 설명·표시를 달지 않는다. 올리브는 메인 화면에서만 다루고 상세 화면에는 두지 않는다.
 - **선반의 완성 병을 누르면 그 병에 남긴 메모를 읽을 수 있다** (2026-12-09 확정). 메모는 포춘쿠키 속 종이 조각처럼 한 장씩 보이고 (`FortuneSlipsSheet`), 메모가 없는 구슬은 조각이 없다. 읽기만 하고 고치지 않는다(고치기는 한 해 보기). 병 안 구슬은 담은 순서대로 `drops` 를 병 용량씩 끊어 정한다. 병을 다시 "열어" 구슬을 쏟아 보는 연출은 하지 않는다.
 - 화면의 큰 숫자는 "담은 구슬 수 / 100" 이다. 날짜 기반 DAY 표기는 쓰지 않는다 (하루 여러 알이 가능하므로).
-- **최종 경험 목표: 3D 시뮬레이터처럼 구슬이 담기는 감성.** 렌더러는 Filament 3D로 결정했다 (2D는 비교 후 제거).
+- **병 렌더러는 2D 그림 방식이다 (2026-12-09, Filament 3D 결정을 바꿈).** 병 유리 그림(`jar_glass.webp`) 위에 나무·흰색 두 가지 구슬 그림을 겹쳐 그린다 (`JarCanvas.kt`).
+  구슬 위치는 지금처럼 3D 물리(x, y, z)를 그대로 쓰고, 화면에는 비스듬히 내려다본 모양으로 옮겨 그린다 (뒤쪽 구슬부터 그리고 멀수록 조금 어둡게). 떨어짐·소리·진동은 렌더러와 무관해 그대로다.
+  구슬 색은 **나무색·흰색 두 가지뿐**이다 (`BeadColor`). 구슬 그림은 빛이 왼쪽 위에서 오는 사진이라 돌리거나 뒤집지 않는다.
+  물리 병의 크기는 그림의 비율에 맞췄다 (`BeadWorld.TUMBLER_*`, 부피는 이전과 거의 같음). Filament 코드(`FilamentJarSceneView` 등)는 실기기 확인 전까지 되돌릴 수 있게 남겨 두었다.
   물리·데이터는 렌더러와 분리해 유지한다 (ARCH-02, ARCH-03, ARCH-05, PHY-01).
 
 ### 계정·저장 규칙 (2026-12-01)
@@ -70,7 +73,7 @@
 | DI | Hilt 2.57.x (KSP) — 버전 제약은 WF-03 |
 | 구조 | 멀티모듈 + `build-logic` convention plugin (아래 모듈 맵) |
 | 물리 | 순수 Kotlin 3D 시뮬레이션 (`core:physics`), 렌더러와 분리 |
-| 렌더링 | Filament 1.74 직접 사용 (3D). 2D Canvas 렌더러는 비교 후 제거 (2026-11-30). SceneView는 툴체인 비호환으로 미사용 (WF-03) |
+| 렌더링 | 2D 그림 병 + 3D 물리 (Compose Canvas, 2026-12-09). 이전 Filament 1.74 3D 렌더러는 실기기 확인 전까지 코드만 남김. SceneView는 툴체인 비호환으로 미사용 (WF-03) |
 | 정적 분석 | detekt 1.23.8 + compose-rules 0.4.23, Android Lint |
 
 ### 모듈 맵
@@ -91,7 +94,7 @@
 | `core:model` | `habittracker.jvm.library` | 습관·구슬 기록 모델, 병 진행도 계산 (ARCH-02) |
 | `core:domain` | `habittracker.jvm.library` | 습관 생성 제한·권한, 동기화 병합, 구슬 담기·되돌리기 규칙 (ARCH-02) |
 | `core:physics` | `habittracker.jvm.library` | 순수 Kotlin 3D 물리 (ARCH-02) |
-| `core:jarscene` | `habittracker.android.library(.compose)` | Filament 3D 병 장면. 공개 API는 `JarScene(JarSceneState)` 와 뒤에 까는 `JarSceneBackdrop` (ARCH-03). 재질 원본은 `core/jarscene/materials/` |
+| `core:jarscene` | `habittracker.android.library(.compose)` | 2D 그림 병 장면(유리 그림 + 구슬 그림, 3D 물리 투영). 공개 API는 `JarScene(JarSceneState)` 와 뒤에 까는 `JarSceneBackdrop` (ARCH-03). 재질 원본은 `core/jarscene/materials/` |
 | `core:data` | `habittracker.android.library`, `habittracker.hilt` | 저장소(오프라인 우선). 습관 생성 시 제한 정책 적용. 계정(Firebase Auth)·동기화(Firestore, `sync` 패키지). 권한은 현재 무료 고정 |
 | `core:testing` | `habittracker.android.library` | 테스트 전용: `MainDispatcherRule`, 메모리 저장소(`TestHabitRepository` 등). `testImplementation` 으로만 쓴다 |
 | `core:database` | `habittracker.android.library`, `habittracker.hilt` | Room 2.7 (습관·구슬 테이블). 스키마는 `core/database/schemas/` 에 커밋 |

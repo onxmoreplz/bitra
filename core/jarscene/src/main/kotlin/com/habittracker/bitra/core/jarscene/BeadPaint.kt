@@ -1,5 +1,8 @@
 package com.habittracker.bitra.core.jarscene
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import com.habittracker.bitra.core.model.BeadColor
 
 /**
@@ -17,8 +20,8 @@ internal class BeadPaint(colors: List<BeadColor> = emptyList()) {
             version++
         }
 
-    /** 색이 바뀔 때마다 오른다. 렌더러는 마지막으로 칠한 값과 다르면 다시 칠한다. */
-    var version: Int = 0
+    /** 색이 바뀔 때마다 오른다. 그리기 단계에서 읽으면 색이 바뀔 때 다시 그려진다. */
+    var version: Int by mutableIntStateOf(0)
         private set
 
     /** 목록보다 뒤의 구슬(아직 화면 상태가 따라오지 않은 구슬)은 마지막 색을 따른다. */

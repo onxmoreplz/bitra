@@ -136,17 +136,18 @@ class BeadWorld(
         const val AXES = 3
 
         /**
-         * 제품 기본 병: 높이 13cm 물방울형 화병 ([JarShape.teardrop]), 반지름 6.5mm 구슬 100알.
-         * 가장 넓은 반지름은 예전 배럴형(높이 12cm)과 부피가 같도록 잡았다 (2026-12-03).
+         * 제품 기본 병: 물방울형 화병 ([JarShape.teardrop]), 반지름 6.5mm 구슬 100알.
+         * 2026-12-09 2D 화병 그림(높이:폭 약 1.74:1)의 비율에 맞춰 낮고 넓게 바꿨다.
+         * 부피(반지름² × 높이)는 이전(높이 13cm, 반지름 2.78cm)과 거의 같아 100알이 차는 높이가 비슷하다.
          */
-        const val TUMBLER_HEIGHT = 0.13f
-        const val TUMBLER_MAX_RADIUS = 0.0278f
+        const val TUMBLER_HEIGHT = 0.1085f
+        const val TUMBLER_MAX_RADIUS = 0.0307f
         const val TUMBLER_BEAD_RADIUS = 0.0065f
         const val TUMBLER_CAPACITY = 100
 
         /** 구슬 30알용 작은 병. 구슬 크기는 같고 병만 낮고 좁다 (30알이면 큰 병의 100알처럼 85~90% 높이까지 찬다). */
-        const val SMALL_TUMBLER_HEIGHT = 0.065f
-        const val SMALL_TUMBLER_MAX_RADIUS = 0.0222f
+        const val SMALL_TUMBLER_HEIGHT = 0.0735f
+        const val SMALL_TUMBLER_MAX_RADIUS = 0.021f
         const val SMALL_TUMBLER_CAPACITY = 30
 
         /** [capacity] 가 [SMALL_TUMBLER_CAPACITY] 이하면 작은 병, 아니면 기본 병 ([TUMBLER_CAPACITY]알). */

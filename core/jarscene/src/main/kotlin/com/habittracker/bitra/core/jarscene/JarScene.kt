@@ -72,10 +72,12 @@ fun JarScene(
 }
 
 /**
+ * 3D(Filament) 병 장면. 2026-12-09 2D 그림 렌더러([JarSceneView])로 바꾸면서 쓰지 않는다.
+ * 실기기에서 2D를 확인할 때까지 되돌릴 수 있게 남겨 둔다.
  * Filament 객체는 TextureView와 수명을 같이 한다: factory에서 만들고 onRelease에서 정리한다.
  */
 @Composable
-internal fun JarSceneView(
+internal fun FilamentJarSceneView(
     simulation: JarSimulation,
     paint: BeadPaint,
     modifier: Modifier = Modifier,
