@@ -148,10 +148,12 @@ private fun DayCell(
                 .drawWithContent {
                     when {
                         done -> drawToken(wood, day.dayOfMonth, selected)
-                        !upcoming -> drawPressed(isToday)
+                        upcoming -> drawEngraved()
+                        else -> drawPressed(isToday)
                     }
                     drawContent()
-                    drawPeg(faded = upcoming && !done)
+                    // 못은 담은 날에만 박힌다
+                    if (done) drawPeg()
                 },
         ) {
             Text(

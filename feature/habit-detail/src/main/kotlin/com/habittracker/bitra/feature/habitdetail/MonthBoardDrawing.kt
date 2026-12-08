@@ -37,22 +37,21 @@ internal fun DrawScope.drawBoardEdge() {
 }
 
 /** 못: 판보다 한 톤 어두운 짧은 나무 막대. 오른쪽 아래로 옅은 그림자, 위는 살짝 밝다. */
-internal fun DrawScope.drawPeg(faded: Boolean) {
+internal fun DrawScope.drawPeg() {
     val w = PEG_W.toPx()
     val h = PEG_H.toPx()
     val topLeft = Offset(center.x - w / 2, PEG_TOP.toPx())
     val radius = CornerRadius(h / 2)
-    val alpha = if (faded) FADED_ALPHA else 1f
     // 못이 박힌 구멍: 막대보다 조금 넓은 어두운 홈이 막대 뒤에 보인다
     val rim = HOLE_RIM.toPx()
     drawRoundRect(
-        color = ShadowInk.copy(alpha = HOLE_ALPHA * alpha),
+        color = ShadowInk.copy(alpha = HOLE_ALPHA),
         topLeft = topLeft - Offset(rim, rim),
         size = Size(w + 2 * rim, h + 2 * rim),
         cornerRadius = CornerRadius(h / 2 + rim),
     )
     drawRoundRect(
-        color = ShadowInk.copy(alpha = PEG_SHADOW_ALPHA * alpha),
+        color = ShadowInk.copy(alpha = PEG_SHADOW_ALPHA),
         topLeft = topLeft + Offset(1.dp.toPx(), 1.5f.dp.toPx()),
         size = Size(w, h),
         cornerRadius = radius,
@@ -62,7 +61,6 @@ internal fun DrawScope.drawPeg(faded: Boolean) {
         topLeft = topLeft,
         size = Size(w, h),
         cornerRadius = radius,
-        alpha = alpha,
     )
 }
 
@@ -97,6 +95,18 @@ internal fun DrawScope.drawToken(wood: ImageBitmap, grainSeed: Int, selected: Bo
     }
 }
 
+/** 아직 오지 않은 날: 판을 살짝 판 홈. 위쪽 안쪽에 그늘, 아래쪽에 옅은 빛만 있어 조각이 놓일 자리처럼 보인다. */
+internal fun DrawScope.drawEngraved() {
+    val r = size.minDimension / 2
+    val rim = ENGRAVE_RIM.toPx()
+    drawCircle(color = EngraveFill, radius = r)
+    drawCircle(
+        brush = Brush.verticalGradient(listOf(EngraveShade, Color.Transparent, EngraveLight)),
+        radius = r - rim / 2,
+        style = Stroke(width = rim),
+    )
+}
+
 /** 담지 않은 지난 날: 판과 비슷한 색으로 눌린 조각. 위쪽 안쪽에 얇은 그늘, 아래쪽에 얇은 빛. 오늘은 진한 테. */
 internal fun DrawScope.drawPressed(isToday: Boolean) {
     val r = size.minDimension / 2
@@ -117,7 +127,6 @@ internal fun DrawScope.drawPressed(isToday: Boolean) {
 }
 
 internal const val BOARD_CORNER_PX = 6
-private const val FADED_ALPHA = 0.35f
 private const val HOLE_ALPHA = 0.3f
 private const val GRAIN_SCALE = 1.1f
 private const val GRAIN_STEP_X = 53
@@ -129,6 +138,10 @@ private val PEG_W = 12.dp
 private val PEG_H = 6.dp
 private val PEG_TOP = 2.dp
 private val HOLE_RIM = 1.5f.dp
+private val ENGRAVE_RIM = 2.dp
+private val EngraveFill = Color(0xFF2A1C10).copy(alpha = 0.05f)
+private val EngraveShade = Color(0xFF2A1C10).copy(alpha = 0.16f)
+private val EngraveLight = Color.White.copy(alpha = 0.28f)
 private val THICKNESS = 1.5f.dp
 private val SHADOW_OFFSET = 2.dp
 private val SELECT_BORDER = 2.dp
