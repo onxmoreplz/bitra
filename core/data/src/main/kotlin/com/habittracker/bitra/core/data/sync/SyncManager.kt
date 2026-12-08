@@ -1,6 +1,7 @@
 package com.habittracker.bitra.core.data.sync
 
 import android.util.Log
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.domain.Account
 import kotlinx.coroutines.CoroutineScope
@@ -62,14 +63,28 @@ class SyncManager @Inject constructor(
 
     private suspend fun syncWithRetry(uid: String) {
         var wait = FIRST_RETRY_MILLIS
-        while (attempt { synchronizer.sync(uid) }.onFailure { Log.w(TAG, "sync failed", it) }.isFailure) {
-            delay(wait)
-            wait = (wait * 2).coerceAtMost(MAX_RETRY_MILLIS)
+        var retry = true
+        while (retry) {
+            val failure = attempt { synchronizer.sync(uid) }.exceptionOrNull()
+            retry = failure != null && !failure.isPermanent()
+            failure?.let { Log.w(TAG, "sync failed", it) }
+            if (retry) {
+                delay(wait)
+                wait = (wait * 2).coerceAtMost(MAX_RETRY_MILLIS)
+            }
         }
     }
 
+    /** 다시 해도 같은 결과인 실패(권한 거부·로그인 만료). 서버 읽기·쓰기 비용과 배터리만 쓰므로 다음 변경이나 앱 시작 때까지 쉰다. */
+    private fun Throwable.isPermanent(): Boolean =
+        this is FirebaseFirestoreException && code in PERMANENT_CODES
+
     private companion object {
         const val TAG = "SyncManager"
+        val PERMANENT_CODES = setOf(
+            FirebaseFirestoreException.Code.PERMISSION_DENIED,
+            FirebaseFirestoreException.Code.UNAUTHENTICATED,
+        )
         const val CHANGE_DEBOUNCE_MILLIS = 2_000L
         const val FIRST_RETRY_MILLIS = 10_000L
         const val MAX_RETRY_MILLIS = 10 * 60_000L
