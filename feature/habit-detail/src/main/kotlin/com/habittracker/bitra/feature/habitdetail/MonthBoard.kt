@@ -2,7 +2,6 @@ package com.habittracker.bitra.feature.habitdetail
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
@@ -85,7 +83,7 @@ internal fun MonthBoard(
             .clip(shape)
             .drawWithContent {
                 drawContent()
-                drawBoardEdge()
+                drawBoardFinish()
             },
     ) {
         Image(
@@ -118,11 +116,12 @@ internal fun MonthBoard(
 
 @Composable
 private fun WeekdayHeader(firstDayOfWeek: DayOfWeek, locale: Locale, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+    Row(modifier = modifier.fillMaxWidth().padding(bottom = 10.dp)) {
         for (offset in 0 until DAYS_IN_WEEK) {
             Text(
                 text = firstDayOfWeek.plus(offset.toLong()).getDisplayName(TextStyle.SHORT, locale),
-                style = MaterialTheme.typography.labelMedium.copy(shadow = Engraved),
+                style = MaterialTheme.typography.labelLarge.copy(shadow = Engraved),
+                fontWeight = FontWeight.SemiBold,
                 color = BoardInk.copy(alpha = HEADER_ALPHA),
                 textAlign = TextAlign.Center,
                 modifier = Modifier
@@ -156,8 +155,10 @@ private fun DayCell(
                 .size(TOKEN_SIZE)
                 .then(if (done) Modifier.clickable(role = Role.Button) { onSelect(day) } else Modifier)
                 .dayCellSemantics(dayDescription(day, beads), selected, done)
-                .drawBehind {
+                .drawWithContent {
                     if (done) drawToken(wood, day.dayOfMonth, selected) else if (isToday) drawTodayRing()
+                    drawContent()
+                    drawPeg(wood, faded = muted && !done)
                 },
         ) {
             Text(
@@ -169,14 +170,9 @@ private fun DayCell(
                     muted -> BoardInk.copy(alpha = MUTED_ALPHA)
                     else -> BoardInk.copy(alpha = ENGRAVED_ALPHA)
                 },
+                modifier = Modifier.padding(top = NUMBER_DROP),
             )
         }
-        Box(
-            modifier = Modifier
-                .width(PEG_WIDTH)
-                .height(PEG_HEIGHT)
-                .drawBehind { drawPeg(wood, muted && !done) },
-        )
     }
 }
 
@@ -201,8 +197,18 @@ private fun Modifier.dayCellSemantics(label: String, selected: Boolean, done: Bo
         if (done) role = Role.Button
     }
 
-/** 판 가장자리: 위는 빛이 닿은 밝은 테, 아래는 어두운 테. */
-private fun DrawScope.drawBoardEdge() {
+/**
+ * 판 마감: 왼쪽 위는 살짝 밝고 오른쪽 아래와 네 귀퉁이는 살짝 어둡게 빛을 얹고,
+ * 가장자리는 위가 빛이 닿은 밝은 테, 아래가 어두운 테.
+ */
+private fun DrawScope.drawBoardFinish() {
+    drawRect(brush = Brush.linearGradient(listOf(LightWash, Color.Transparent, ShadeWash)))
+    drawRect(
+        brush = Brush.radialGradient(
+            colors = listOf(Color.Transparent, Vignette),
+            radius = size.maxDimension * VIGNETTE_REACH,
+        ),
+    )
     val stroke = BOARD_EDGE.toPx()
     drawRoundRect(
         brush = Brush.verticalGradient(listOf(EdgeLight, Color.Transparent, EdgeDark)),
@@ -213,29 +219,43 @@ private fun DrawScope.drawBoardEdge() {
     )
 }
 
-/** 못: 판에 드리운 짧은 그림자 위에 조각과 같은 나뭇결을 짙은 월넛색으로 물들인 둥근 막대, 위는 빛을 받아 밝다. */
+/**
+ * 못: 정면에서 본 월넛 나무 못의 끝. 판(또는 조각) 위로 오른쪽 아래 그림자, 아래로 살짝 보이는 옆면,
+ * 나뭇결을 짙게 물들인 끝면에 왼쪽 위 빛과 나이테 한 줄. 조각이 걸린 날은 조각 위에 그려 못에 꿰인 것처럼 보인다.
+ */
 private fun DrawScope.drawPeg(wood: Brush, faded: Boolean) {
-    val radius = CornerRadius(size.width / 2)
+    val r = PEG_RADIUS.toPx()
+    val c = Offset(center.x, PEG_Y.toPx())
     val alpha = if (faded) MUTED_ALPHA else 1f
-    drawRoundRect(
-        color = ShadowInk.copy(alpha = PEG_SHADOW_ALPHA * alpha),
-        topLeft = Offset(1.dp.toPx(), 2.dp.toPx()),
-        size = size,
-        cornerRadius = radius,
+    val shadowCenter = c + Offset(PEG_SHADOW_X.toPx(), PEG_SHADOW_Y.toPx())
+    val shadow = ShadowInk.copy(alpha = PEG_SHADOW_ALPHA * alpha)
+    drawCircle(color = shadow, radius = r + 1.dp.toPx(), center = shadowCenter)
+    drawCircle(color = shadow, radius = r, center = shadowCenter)
+    drawCircle(color = PegSide, radius = r, center = c + Offset(0f, PEG_DEPTH.toPx()), alpha = alpha)
+    drawCircle(brush = wood, radius = r, center = c, alpha = alpha)
+    drawCircle(color = PegTint, radius = r, center = c, alpha = alpha)
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(PegGlint, Color.Transparent),
+            center = c - Offset(r * PEG_GLINT_SHIFT, r * PEG_GLINT_SHIFT),
+            radius = r * PEG_GLINT_SPREAD,
+        ),
+        radius = r,
+        center = c,
+        alpha = alpha,
     )
-    drawRoundRect(brush = wood, size = size, cornerRadius = radius, alpha = alpha)
-    drawRoundRect(color = PegTint, size = size, cornerRadius = radius, alpha = alpha)
-    drawRoundRect(
-        brush = Brush.verticalGradient(listOf(RimLight, Color.Transparent, RimDark)),
-        size = size,
-        cornerRadius = radius,
+    drawCircle(
+        color = PegRing,
+        radius = r * PEG_RING,
+        center = c,
+        style = Stroke(width = 0.6f.dp.toPx()),
         alpha = alpha,
     )
 }
 
 /**
  * 걸린 나무 조각: 아래로 번지는 그림자, 나뭇결 원판(날짜마다 결의 자리를 옮겨 조각마다 다르게), 왼쪽 위 빛과 가장자리 그늘,
- * 위쪽 걸이 구멍, 빛 테두리. 고른 날은 진한 테.
+ * 빛 테두리. 걸이 구멍 자리는 못이 덮는다. 고른 날은 진한 테.
  */
 private fun DrawScope.drawToken(wood: Brush, dayOfMonth: Int, selected: Boolean) {
     val r = size.minDimension / 2
@@ -266,7 +286,6 @@ private fun DrawScope.drawToken(wood: Brush, dayOfMonth: Int, selected: Boolean)
         radius = r - 0.5f.dp.toPx(),
         style = Stroke(width = 1.dp.toPx()),
     )
-    drawCircle(color = HoleInk, radius = HOLE_RADIUS.toPx(), center = Offset(center.x, HOLE_TOP.toPx()))
     if (selected) {
         drawCircle(color = SelectedLine, radius = r - 1.dp.toPx(), style = Stroke(width = SELECT_BORDER.toPx()))
     }
@@ -300,17 +319,23 @@ private const val PEG_SHADOW_ALPHA = 0.35f
 private const val LIGHT_X = 0.35f
 private const val LIGHT_Y = 0.45f
 private const val LIGHT_SPREAD = 1.5f
+private const val VIGNETTE_REACH = 0.75f
+private const val PEG_GLINT_SHIFT = 0.4f
+private const val PEG_GLINT_SPREAD = 1.2f
+private const val PEG_RING = 0.55f
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
-private val CELL_HEIGHT = 60.dp
-private val PEG_WIDTH = 7.dp
-private val PEG_HEIGHT = 11.dp
-private val TOKEN_TOP = 7.dp
+private val CELL_HEIGHT = 50.dp
+private val TOKEN_TOP = 3.dp
+private val PEG_RADIUS = 4.5.dp
+private val PEG_Y = 6.dp
+private val PEG_DEPTH = 1.dp
+private val PEG_SHADOW_X = 1.2.dp
+private val PEG_SHADOW_Y = 2.4.dp
+private val NUMBER_DROP = 6.dp
 private val TOKEN_SIZE = 40.dp
-private val HOLE_RADIUS = 2.dp
-private val HOLE_TOP = 6.dp
 private val BOARD_CORNER = 8.dp
 private val BOARD_ELEVATION = 6.dp
-private val BOARD_EDGE = 2.dp
+private val BOARD_EDGE = 3.dp
 private val BOARD_PADDING = 8.dp
 private val BOARD_PADDING_VERTICAL = 14.dp
 private val SELECT_BORDER = 2.dp
@@ -320,10 +345,15 @@ private val RimDark = Color(0xFF2A1C10).copy(alpha = 0.25f)
 private val EdgeLight = Color.White.copy(alpha = 0.35f)
 private val EdgeDark = Color.Black.copy(alpha = 0.25f)
 private val ShadowInk = Color(0xFF2A1C10)
-private val PegTint = Color(0xFF3B2416).copy(alpha = 0.85f)
+private val PegTint = Color(0xFF3B2416).copy(alpha = 0.8f)
+private val PegSide = Color(0xFF24150B)
+private val PegGlint = Color.White.copy(alpha = 0.35f)
+private val PegRing = Color(0xFF1A0E06).copy(alpha = 0.35f)
+private val LightWash = Color.White.copy(alpha = 0.12f)
+private val ShadeWash = Color(0xFF2A1C10).copy(alpha = 0.10f)
+private val Vignette = Color(0xFF2A1C10).copy(alpha = 0.14f)
 private val TokenHighlight = Color.White.copy(alpha = 0.4f)
 private val TokenShade = Color(0xFF2A1C10).copy(alpha = 0.18f)
 private val TokenInk = Color(0xFF3F2E20)
-private val HoleInk = Color(0xFF6B5038)
 private val BoardInk = Color(0xFF3E2C1E)
 private val SelectedLine = Color(0xFF5B4330)

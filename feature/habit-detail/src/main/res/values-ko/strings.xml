@@ -64,7 +64,6 @@
     <string name="habit_detail_note_placeholder">오늘은 어땠나요?</string>
     <string name="habit_detail_note_hint">비워 두고 저장하면 메모가 지워져요.</string>
     <string name="habit_detail_note_save">저장</string>
-    <string name="habit_detail_note_row_hint">구슬을 누르면 메모를 남기거나 고칠 수 있어요.</string>
     <string name="habit_detail_menu_invite">초대하기</string>
     <string name="habit_detail_shared_you">나</string>
     <string name="habit_detail_shared_partner">함께하는 사람</string>

@@ -71,7 +71,6 @@
     <string name="habit_detail_note_placeholder">What happened today?</string>
     <string name="habit_detail_note_hint">Leave it empty to remove the note.</string>
     <string name="habit_detail_note_save">Save</string>
-    <string name="habit_detail_note_row_hint">Tap a bead to add or edit its note.</string>
     <string name="habit_detail_menu_invite">Invite someone</string>
     <string name="habit_detail_shared_you">You</string>
     <string name="habit_detail_shared_partner">Partner</string>

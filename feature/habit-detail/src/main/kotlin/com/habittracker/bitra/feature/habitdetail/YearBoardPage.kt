@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
@@ -22,6 +21,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,15 +36,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
-import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.model.BeadDrop
-import com.habittracker.bitra.core.model.JarMember
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -208,8 +208,8 @@ private fun DayCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .border(BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary), RoundedCornerShape(16.dp))
-            .padding(16.dp),
+            .background(CardFill, RoundedCornerShape(CARD_CORNER))
+            .padding(horizontal = 20.dp, vertical = 18.dp),
     ) {
         if (day != null) {
             DayCardHeader(day = day, isToday = day == state.today, beads = beads.size)
@@ -218,7 +218,7 @@ private fun DayCard(
                     DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withZone(state.zone)
                 }
                 // 담은 순서대로 한 줄씩. 페이지 전체가 스크롤되므로 줄이 많아도 그대로 이어진다
-                Column(modifier = Modifier.padding(top = 8.dp)) {
+                Column(modifier = Modifier.padding(top = 12.dp)) {
                     beads.forEachIndexed { index, bead ->
                         if (index > 0) RowDivider()
                         // 함께 채우는 병: 누가 담았는지 붙이고, 상대 구슬의 메모는 볼 수만 있다
@@ -238,18 +238,21 @@ private fun DayCard(
                 }
             }
         }
-        Text(
-            text = stringResource(
-                when {
-                    beads.isNotEmpty() -> R.string.habit_detail_note_row_hint
-                    state.boardMonth != null -> R.string.habit_detail_month_hint
-                    else -> R.string.habit_detail_board_hint
-                },
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = if (day != null) 10.dp else 0.dp),
-        )
+        // 구슬이 있으면 줄마다 "메모 남기기"·꺾쇠가 보이므로 따로 안내하지 않는다
+        if (beads.isEmpty()) {
+            Text(
+                text = stringResource(
+                    if (state.boardMonth != null) {
+                        R.string.habit_detail_month_hint
+                    } else {
+                        R.string.habit_detail_board_hint
+                    },
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = if (day != null) 8.dp else 0.dp),
+            )
+        }
     }
 }
 
@@ -270,88 +273,28 @@ private fun DayCardHeader(day: LocalDate, isToday: Boolean, beads: Int, modifier
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = dateFormat.format(day), style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = dateFormat.format(day),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.weight(1f, fill = false),
+        )
         Text(
             text = if (isToday) stringResource(R.string.habit_detail_day_today, count) else count,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun RowDivider(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .background(RowLine),
-    )
-}
-
-/**
- * 구슬 한 알: 담은 시각, 몇 번째 구슬인지, 메모가 있으면 그 아래 회색 한 줄.
- * 함께 채우는 병이면 시각 앞에 담은 사람의 색 점과 이름을 붙인다. [onClick] 이 없으면 누를 수 없다(상대 구슬).
- */
-@Composable
-private fun BeadRow(
-    number: Int,
-    time: String,
-    note: String?,
-    owner: JarMember?,
-    onClick: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
-    val clickLabel = stringResource(
-        if (note == null) R.string.habit_detail_note_title else R.string.habit_detail_note_edit_title,
-    )
-    Column(modifier = modifier.fillMaxWidth()) {
-        Column(
-            verticalArrangement = Arrangement.Center,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = CountInk,
             modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .then(
-                    if (onClick == null) {
-                        Modifier
-                    } else {
-                        Modifier.clickable(onClickLabel = clickLabel, role = Role.Button, onClick = onClick)
-                    },
-                )
-                .padding(vertical = 8.dp)
-                .semantics(mergeDescendants = true) {},
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                owner?.let {
-                    BeadDot(it.color)
-                    Text(
-                        text = it.displayLabel(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(start = 6.dp, end = 8.dp),
-                    )
-                }
-                Text(text = time, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                Text(
-                    text = stringResource(R.string.habit_detail_day_bead_number, number),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            note?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
-            }
-        }
+                .padding(start = 12.dp)
+                .background(CountFill, CircleShape)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+        )
     }
 }
 
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
 private val TOP_BAR_HEIGHT = 56.dp
-private val RowLine = Color(0xFFEBE7E2)
+private val CARD_CORNER = 20.dp
+private val CardFill = Color(0xFFF8F4EE)
 
 @Preview(widthDp = 390, heightDp = 1100)
 @Composable
