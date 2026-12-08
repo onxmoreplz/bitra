@@ -266,6 +266,12 @@ sealed interface HabitDetailIntent {
      * 아직 위치가 없는 구슬만 저장한다 (ARCH-05).
      */
     data class PileSettled(val positions: List<BeadPosition>) : HabitDetailIntent
+
+    /**
+     * 화면이 다시 보였다. 자정을 넘겨 앱을 켜 두거나 백그라운드에 두면 "오늘 담은 수"가 어제 기준으로 남으므로
+     * 이때 오늘 날짜로 상태를 다시 계산한다.
+     */
+    data object AppResumed : HabitDetailIntent
 }
 
 /** 구슬 메모 쓰기. Reducer에서 따로 처리한다. */

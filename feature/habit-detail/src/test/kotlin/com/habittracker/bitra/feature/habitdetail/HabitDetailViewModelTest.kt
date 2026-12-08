@@ -65,6 +65,22 @@ class HabitDetailViewModelTest {
     }
 
     @Test
+    fun appResumedRecomputesTodayAfterMidnight() = runTest {
+        val clock = MovableClock(Instant.parse("2026-12-01T12:00:00Z"))
+        val movingViewModel = HabitDetailViewModel(
+            SavedStateHandle(mapOf(HABIT_ID_ARG to "habit-1")),
+            habits,
+            beads,
+            TimeSource(clock),
+            HabitDetailServices(settings, reminders, sharedJars, account),
+        )
+        assertEquals(LocalDate.of(2026, 12, 1), movingViewModel.state.value.today)
+        clock.now = Instant.parse("2026-12-02T01:00:00Z")
+        movingViewModel.onIntent(HabitDetailIntent.AppResumed)
+        assertEquals(LocalDate.of(2026, 12, 2), movingViewModel.state.value.today)
+    }
+
+    @Test
     fun undoLastBeadRemovesIt() = runTest {
         viewModel.onIntent(HabitDetailIntent.DropBead)
         viewModel.onIntent(HabitDetailIntent.UndoLastBead)
@@ -232,4 +248,12 @@ class HabitDetailViewModelTest {
         viewModel.onIntent(HabitDetailSharedIntent.CancelLeave)
         assertEquals(null, viewModel.state.value.leave)
     }
+}
+
+private class MovableClock(var now: Instant) : Clock() {
+    override fun getZone() = ZoneOffset.UTC
+
+    override fun withZone(zone: java.time.ZoneId?): Clock = this
+
+    override fun instant(): Instant = now
 }

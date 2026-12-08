@@ -51,8 +51,15 @@ class HabitDetailViewModel @Inject constructor(
     private val sideEffects = Channel<HabitDetailSideEffect>(Channel.BUFFERED)
     val sideEffect: Flow<HabitDetailSideEffect> = sideEffects.receiveAsFlow()
 
+    /** 화면이 다시 보일 때마다 올라간다. 기록이 그대로여도 "오늘" 기준으로 상태를 다시 계산하게 한다. */
+    private val resumeCount = MutableStateFlow(0)
+
     init {
-        combine(habitRepository.observeHabit(habitId), beadRepository.observeDrops(habitId)) { habit, drops ->
+        combine(
+            habitRepository.observeHabit(habitId),
+            beadRepository.observeDrops(habitId),
+            resumeCount,
+        ) { habit, drops, _ ->
             mutableState.update {
                 HabitDetailReducer.reduce(it, habit, drops, timeSource.today(), timeSource.zone())
             }
@@ -131,6 +138,11 @@ class HabitDetailViewModel @Inject constructor(
     }
 
     fun onIntent(intent: HabitDetailIntent) {
+        // 상태가 아니라 "오늘" 날짜를 다시 읽게 하는 신호라 reduce 를 거치지 않는다
+        if (intent == HabitDetailIntent.AppResumed) {
+            resumeCount.update { it + 1 }
+            return
+        }
         val before = mutableState.value
         mutableState.update { HabitDetailReducer.reduce(it, intent) }
         if (intent is HabitDetailSharedIntent) onSharedIntent(before, intent) else runEffects(before, intent)
@@ -161,6 +173,7 @@ class HabitDetailViewModel @Inject constructor(
                 viewModelScope.launch { beadRepository.saveNote(form.beadId, form.text) }
             }
             HabitDetailIntent.SealJar,
+            HabitDetailIntent.AppResumed,
             HabitDetailIntent.DismissUndo,
             HabitDetailNoteIntent.AddNoteToLastBead,
             is HabitDetailNoteIntent.EditBeadNote,

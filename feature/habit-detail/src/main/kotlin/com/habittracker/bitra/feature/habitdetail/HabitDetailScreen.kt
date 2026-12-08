@@ -40,6 +40,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.jarscene.JarScene
@@ -56,6 +58,9 @@ internal fun HabitDetailRoute(
     viewModel: HabitDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    // 자정을 넘기고 돌아왔을 때 "오늘" 이 어제로 남지 않게 한다
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onIntent(HabitDetailIntent.AppResumed) }
 
     // 되돌리기 안내는 잠시 보였다가 사라진다. 시간 흐름은 UI가 소유한다 (MVI-05)
     LaunchedEffect(state.showUndo, state.totalBeads) {
