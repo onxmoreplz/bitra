@@ -58,7 +58,7 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
- * 달 단위 달력: 나뭇결 사진(Poly Haven, CC0. 판은 원본보다 밝게, 조각·못은 더 밝게 보정한 사본)을 깐 판에 못이 박혀 있고, 구슬을 담은 날엔 둥근 나무 조각이 걸린다(누르면 그날 카드).
+ * 달 단위 달력: 나뭇결 사진(Poly Haven, CC0. 판은 노란 오크 톤으로, 조각은 더 밝게 보정한 사본)을 깐 판에 못이 박혀 있고, 구슬을 담은 날엔 둥근 나무 조각이 걸린다(누르면 그날 카드).
  * 담지 않은 날은 판에 새긴 숫자만 보인다. 판·못·조각은 그림자와 빛 테두리로 입체감을 낸다.
  * 오늘은 가는 테두리, 시작한 날 이전과 앞으로 올 날은 흐리게. 한 주의 첫 요일은 기기 지역 설정을 따른다.
  */
@@ -213,7 +213,7 @@ private fun DrawScope.drawBoardEdge() {
     )
 }
 
-/** 못: 판에 드리운 짧은 그림자 위에 조각과 같은 나뭇결을 어둡게 물들인 둥근 막대, 위는 빛을 받아 밝다. */
+/** 못: 판에 드리운 짧은 그림자 위에 조각과 같은 나뭇결을 짙은 월넛색으로 물들인 둥근 막대, 위는 빛을 받아 밝다. */
 private fun DrawScope.drawPeg(wood: Brush, faded: Boolean) {
     val radius = CornerRadius(size.width / 2)
     val alpha = if (faded) MUTED_ALPHA else 1f
@@ -320,7 +320,7 @@ private val RimDark = Color(0xFF2A1C10).copy(alpha = 0.25f)
 private val EdgeLight = Color.White.copy(alpha = 0.35f)
 private val EdgeDark = Color.Black.copy(alpha = 0.25f)
 private val ShadowInk = Color(0xFF2A1C10)
-private val PegTint = Color(0xFF6B4527).copy(alpha = 0.55f)
+private val PegTint = Color(0xFF3B2416).copy(alpha = 0.85f)
 private val TokenHighlight = Color.White.copy(alpha = 0.4f)
 private val TokenShade = Color(0xFF2A1C10).copy(alpha = 0.18f)
 private val TokenInk = Color(0xFF3F2E20)
