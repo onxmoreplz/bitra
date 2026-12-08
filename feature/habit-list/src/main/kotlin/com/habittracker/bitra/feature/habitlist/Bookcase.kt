@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,6 +30,7 @@ private val LegHeight = 34.dp
 private val SideShadowWidth = 14.dp
 private val PanelTop = Color(0xFFDBC9AB)
 private val PanelBottom = Color(0xFFEFE3CF)
+private val WoodTint = Color(0x33B8793A)
 private val Highlight = Color(0x33FFFFFF)
 private val Shade = Color(0x40000000)
 
@@ -40,6 +42,7 @@ private val Shade = Color(0x40000000)
 internal fun Plank(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxWidth().height(PlankHeight)) {
         OakWood(modifier = Modifier.matchParentSize())
+        Box(modifier = Modifier.matchParentSize().background(WoodTint))
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -63,6 +66,7 @@ private fun Frame(innerOnRight: Boolean, modifier: Modifier = Modifier) {
     val colors = if (innerOnRight) listOf(Highlight, Shade) else listOf(Shade, Highlight)
     Box(modifier = modifier.width(FrameWidth)) {
         OakWood(modifier = Modifier.matchParentSize())
+        Box(modifier = Modifier.matchParentSize().background(WoodTint))
         Box(modifier = Modifier.matchParentSize().background(Brush.horizontalGradient(colors)))
     }
 }
@@ -80,11 +84,15 @@ internal fun ShelfRow(modifier: Modifier = Modifier, content: @Composable RowSco
                 .padding(horizontal = FrameWidth)
                 .background(Brush.verticalGradient(listOf(PanelTop, PanelBottom), endY = PANEL_FADE_PX)),
         )
-        SideShadow(innerOnRight = false, modifier = Modifier.align(Alignment.CenterStart))
-        SideShadow(innerOnRight = true, modifier = Modifier.align(Alignment.CenterEnd))
         Plank(modifier = Modifier.align(Alignment.BottomCenter))
-        Frame(innerOnRight = false, modifier = Modifier.align(Alignment.CenterStart).fillMaxHeight())
-        Frame(innerOnRight = true, modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight())
+        // 줄의 높이는 병 쪽이 정하므로, 기둥과 옆 그림자는 그 높이에 맞춰 깐다 (matchParentSize)
+        Row(modifier = Modifier.matchParentSize()) {
+            Frame(innerOnRight = false, modifier = Modifier.fillMaxHeight())
+            SideShadow(innerOnRight = false)
+            Spacer(modifier = Modifier.weight(1f))
+            SideShadow(innerOnRight = true)
+            Frame(innerOnRight = true, modifier = Modifier.fillMaxHeight())
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -102,7 +110,6 @@ private fun SideShadow(innerOnRight: Boolean, modifier: Modifier = Modifier) {
     val colors = if (innerOnRight) listOf(Color.Transparent, soft) else listOf(soft, Color.Transparent)
     Box(
         modifier = modifier
-            .padding(start = if (innerOnRight) 0.dp else FrameWidth, end = if (innerOnRight) FrameWidth else 0.dp)
             .fillMaxHeight()
             .width(SideShadowWidth)
             .background(Brush.horizontalGradient(colors)),
