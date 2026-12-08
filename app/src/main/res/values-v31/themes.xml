@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12+ 의 시작 화면: 아이콘 아래(화면 맨 아래)에 bitra 워드마크를 브랜딩 이미지로 더한다.
+    <!-- Android 12+ 의 시작 화면: 아이콘 아래(화면 맨 아래)에 Bitra 워드마크를 브랜딩 이미지로 더한다.
          브랜딩 이미지는 12 미만에서 지원되지 않아 values/themes.xml 의 같은 이름 스타일을 통째로 대신한다 -->
     <style name="Theme.HabitTracker.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/white</item>

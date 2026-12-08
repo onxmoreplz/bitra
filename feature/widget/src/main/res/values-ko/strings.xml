@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_name">bitra 병</string>
+    <string name="widget_name">Bitra 병</string>
     <string name="widget_description">홈 화면에서 구슬을 담아요</string>
     <string name="widget_drop">구슬 담기</string>
     <string name="widget_drop_in">%1$s에 구슬 담기</string>
@@ -11,8 +11,8 @@
     <string name="widget_today">오늘 %1$d알</string>
     <string name="widget_today_of_limit">오늘 %1$d / %2$d알</string>
     <string name="widget_jar_description">구슬 %2$d알 중 %1$d알이 담긴 병</string>
-    <string name="widget_no_habit">bitra에서 첫 병을 시작해 보세요</string>
+    <string name="widget_no_habit">Bitra에서 첫 병을 시작해 보세요</string>
     <string name="widget_pick_title">병 고르기</string>
     <string name="widget_pick_body">이 위젯이 홈 화면에 보여줄 병이에요.</string>
-    <string name="widget_pick_empty">아직 병이 없어요. bitra에서 병을 시작한 뒤 위젯을 다시 놓아 주세요.</string>
+    <string name="widget_pick_empty">아직 병이 없어요. Bitra에서 병을 시작한 뒤 위젯을 다시 놓아 주세요.</string>
 </resources>

@@ -9,8 +9,8 @@
     <string name="reminder_ok">OK</string>
     <string name="reminder_cancel">Cancel</string>
     <string name="reminder_permission_title">Turn on reminders?</string>
-    <string name="reminder_permission_body">bitra needs permission to send notifications. We only send the reminders you set — no ads.</string>
+    <string name="reminder_permission_body">Bitra needs permission to send notifications. We only send the reminders you set — no ads.</string>
     <string name="reminder_permission_continue">Continue</string>
     <string name="reminder_permission_not_now">Not now</string>
-    <string name="reminder_permission_denied">Notifications are off for bitra. You can turn them on in your phone’s settings.</string>
+    <string name="reminder_permission_denied">Notifications are off for Bitra. You can turn them on in your phone’s settings.</string>
 </resources>

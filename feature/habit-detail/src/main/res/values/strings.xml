@@ -83,15 +83,15 @@
         <item quantity="other">%1$s added %2$d beads</item>
     </plurals>
     <string name="habit_detail_invite_title">Invite someone to fill it with you</string>
-    <string name="habit_detail_invite_body">Send the link. If they don’t have bitra yet, it takes them to the store and back to this jar.</string>
-    <string name="habit_detail_invite_code_hint">or they can enter this code in bitra · expires in 48 hours · one person</string>
+    <string name="habit_detail_invite_body">Send the link. If they don’t have Bitra yet, it takes them to the store and back to this jar.</string>
+    <string name="habit_detail_invite_code_hint">or they can enter this code in Bitra · expires in 48 hours · one person</string>
     <string name="habit_detail_invite_share">Share invite link</string>
     <string name="habit_detail_invite_copy">Copy code</string>
     <string name="habit_detail_invite_full">Two people are already filling this jar.</string>
     <string name="habit_detail_invite_failed">Couldn’t make an invite. Check your connection and try again.</string>
     <string name="habit_detail_invite_retry">Try again</string>
     <string name="habit_detail_invite_share_title">Share invite</string>
-    <string name="habit_detail_invite_message">Fill “%1$s” with me on bitra.\n%2$s\nOr enter the code %3$s in the app.</string>
+    <string name="habit_detail_invite_message">Fill “%1$s” with me on Bitra.\n%2$s\nOr enter the code %3$s in the app.</string>
     <string name="habit_detail_menu_leave">Leave this jar</string>
     <string name="habit_detail_shared_former_member">Former member</string>
     <string name="habit_detail_leave_title">Leave “%1$s”?</string>

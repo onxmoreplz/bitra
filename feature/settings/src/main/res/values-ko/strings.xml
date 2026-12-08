@@ -22,7 +22,7 @@
     <string name="settings_privacy">개인정보처리방침</string>
     <string name="settings_terms">이용약관</string>
     <string name="settings_licenses">오픈소스 라이선스</string>
-    <string name="settings_licenses_intro">bitra 는 아래 오픈소스로 만들었어요. 누르면 라이선스 전문을 볼 수 있어요.</string>
+    <string name="settings_licenses_intro">Bitra 는 아래 오픈소스로 만들었어요. 누르면 라이선스 전문을 볼 수 있어요.</string>
     <string name="settings_version_footer">버전 %1$s</string>
     <string name="settings_contact_no_mail_app">메일 앱이 없어요. %1$s 로 보내 주세요</string>
     <string name="settings_contact">문의하기</string>

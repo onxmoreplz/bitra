@@ -21,7 +21,7 @@
     <string name="settings_privacy">Privacy Policy</string>
     <string name="settings_terms">Terms of Service</string>
     <string name="settings_licenses">Open-source licenses</string>
-    <string name="settings_licenses_intro">bitra is built with these open-source projects. Tap one to read its license.</string>
+    <string name="settings_licenses_intro">Bitra is built with these open-source projects. Tap one to read its license.</string>
     <string name="settings_version_footer">Version %1$s</string>
     <string name="settings_contact_no_mail_app">No email app found. Write to us at %1$s</string>
     <string name="settings_contact">Contact us</string>

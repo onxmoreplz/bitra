@@ -21,7 +21,7 @@
     <string name="account_delete_body_no_email">계정에 연결된 모든 것이 지워져요.</string>
     <string name="account_delete_item_beads">이 휴대폰과 백업에 있는 모든 병과 구슬</string>
     <string name="account_delete_item_shelf">선반에 놓인 완성한 병</string>
-    <string name="account_delete_item_sign_in">bitra 로그인 정보</string>
+    <string name="account_delete_item_sign_in">Bitra 로그인 정보</string>
     <string name="account_delete_warning">되돌릴 수 없어요. 새로 시작하고 싶은 거라면 병의 ··· 메뉴에서 병 하나만 지울 수도 있어요.</string>
     <string name="account_delete_confirm">계정 삭제</string>
     <string name="account_delete_progress">지우는 중…</string>
