@@ -27,11 +27,17 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -52,7 +58,7 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
- * 달 단위 달력: 나뭇결 사진(Poly Haven, CC0)을 깐 판에 못이 박혀 있고, 구슬을 담은 날엔 둥근 나무 조각이 걸린다(누르면 그날 카드).
+ * 달 단위 달력: 나뭇결 사진(Poly Haven, CC0. 판은 원본보다 밝게, 조각·못은 더 밝게 보정한 사본)을 깐 판에 못이 박혀 있고, 구슬을 담은 날엔 둥근 나무 조각이 걸린다(누르면 그날 카드).
  * 담지 않은 날은 판에 새긴 숫자만 보인다. 판·못·조각은 그림자와 빛 테두리로 입체감을 낸다.
  * 오늘은 가는 테두리, 시작한 날 이전과 앞으로 올 날은 흐리게. 한 주의 첫 요일은 기기 지역 설정을 따른다.
  */
@@ -69,6 +75,8 @@ internal fun MonthBoard(
     val locale = LocalConfiguration.current.locales[0]
     val firstDayOfWeek = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val weeks = remember(month, firstDayOfWeek) { monthWeeks(month, firstDayOfWeek) }
+    val woodBitmap = ImageBitmap.imageResource(R.drawable.month_token_wood)
+    val wood = remember(woodBitmap) { ShaderBrush(ImageShader(woodBitmap, TileMode.Repeated, TileMode.Repeated)) }
     val shape = RoundedCornerShape(BOARD_CORNER)
     Box(
         modifier = modifier
@@ -98,6 +106,7 @@ internal fun MonthBoard(
                             startDate = startDate,
                             selected = day != null && day == selectedDay,
                             onSelect = onSelectDay,
+                            wood = wood,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -132,6 +141,7 @@ private fun DayCell(
     startDate: LocalDate?,
     selected: Boolean,
     onSelect: (LocalDate) -> Unit,
+    wood: Brush,
     modifier: Modifier = Modifier,
 ) {
     Box(contentAlignment = Alignment.TopCenter, modifier = modifier.height(CELL_HEIGHT)) {
@@ -147,7 +157,7 @@ private fun DayCell(
                 .then(if (done) Modifier.clickable(role = Role.Button) { onSelect(day) } else Modifier)
                 .dayCellSemantics(dayDescription(day, beads), selected, done)
                 .drawBehind {
-                    if (done) drawToken(selected) else if (isToday) drawTodayRing()
+                    if (done) drawToken(wood, day.dayOfMonth, selected) else if (isToday) drawTodayRing()
                 },
         ) {
             Text(
@@ -165,7 +175,7 @@ private fun DayCell(
             modifier = Modifier
                 .width(PEG_WIDTH)
                 .height(PEG_HEIGHT)
-                .drawBehind { drawPeg(muted && !done) },
+                .drawBehind { drawPeg(wood, muted && !done) },
         )
     }
 }
@@ -203,8 +213,8 @@ private fun DrawScope.drawBoardEdge() {
     )
 }
 
-/** 못: 판에 드리운 짧은 그림자 위에 위가 밝은 둥근 막대. */
-private fun DrawScope.drawPeg(faded: Boolean) {
+/** 못: 판에 드리운 짧은 그림자 위에 조각과 같은 나뭇결을 어둡게 물들인 둥근 막대, 위는 빛을 받아 밝다. */
+private fun DrawScope.drawPeg(wood: Brush, faded: Boolean) {
     val radius = CornerRadius(size.width / 2)
     val alpha = if (faded) MUTED_ALPHA else 1f
     drawRoundRect(
@@ -213,16 +223,21 @@ private fun DrawScope.drawPeg(faded: Boolean) {
         size = size,
         cornerRadius = radius,
     )
+    drawRoundRect(brush = wood, size = size, cornerRadius = radius, alpha = alpha)
+    drawRoundRect(color = PegTint, size = size, cornerRadius = radius, alpha = alpha)
     drawRoundRect(
-        brush = Brush.verticalGradient(listOf(PegLight, PegDark)),
+        brush = Brush.verticalGradient(listOf(RimLight, Color.Transparent, RimDark)),
         size = size,
         cornerRadius = radius,
         alpha = alpha,
     )
 }
 
-/** 걸린 나무 조각: 아래로 번지는 그림자, 왼쪽 위에서 빛을 받은 원판, 위쪽 걸이 구멍, 빛 테두리. 고른 날은 진한 테. */
-private fun DrawScope.drawToken(selected: Boolean) {
+/**
+ * 걸린 나무 조각: 아래로 번지는 그림자, 나뭇결 원판(날짜마다 결의 자리를 옮겨 조각마다 다르게), 왼쪽 위 빛과 가장자리 그늘,
+ * 위쪽 걸이 구멍, 빛 테두리. 고른 날은 진한 테.
+ */
+private fun DrawScope.drawToken(wood: Brush, dayOfMonth: Int, selected: Boolean) {
     val r = size.minDimension / 2
     for (step in 1..SHADOW_STEPS) {
         drawCircle(
@@ -231,9 +246,16 @@ private fun DrawScope.drawToken(selected: Boolean) {
             center = center + Offset(0f, (1 + step).dp.toPx()),
         )
     }
+    val shift = Offset(
+        x = (dayOfMonth * GRAIN_SHIFT_X % GRAIN_SPAN).toFloat(),
+        y = (dayOfMonth * GRAIN_SHIFT_Y % GRAIN_SPAN).toFloat(),
+    )
+    translate(left = -shift.x, top = -shift.y) {
+        drawCircle(brush = wood, radius = r, center = center + shift)
+    }
     drawCircle(
         brush = Brush.radialGradient(
-            colors = listOf(TokenLight, TokenMid, TokenDark),
+            colors = listOf(TokenHighlight, Color.Transparent, TokenShade),
             center = center - Offset(r * LIGHT_X, r * LIGHT_Y),
             radius = r * LIGHT_SPREAD,
         ),
@@ -270,7 +292,10 @@ private const val MUTED_ALPHA = 0.35f
 private const val ENGRAVED_ALPHA = 0.72f
 private const val HEADER_ALPHA = 0.75f
 private const val SHADOW_STEPS = 3
-private const val SHADOW_ALPHA = 0.28f
+private const val SHADOW_ALPHA = 0.2f
+private const val GRAIN_SHIFT_X = 53
+private const val GRAIN_SHIFT_Y = 31
+private const val GRAIN_SPAN = 300
 private const val PEG_SHADOW_ALPHA = 0.35f
 private const val LIGHT_X = 0.35f
 private const val LIGHT_Y = 0.45f
@@ -295,11 +320,9 @@ private val RimDark = Color(0xFF2A1C10).copy(alpha = 0.25f)
 private val EdgeLight = Color.White.copy(alpha = 0.35f)
 private val EdgeDark = Color.Black.copy(alpha = 0.25f)
 private val ShadowInk = Color(0xFF2A1C10)
-private val PegLight = Color(0xFFB08458)
-private val PegDark = Color(0xFF7A5534)
-private val TokenLight = Color(0xFFFBF3E4)
-private val TokenMid = Color(0xFFEEDDC2)
-private val TokenDark = Color(0xFFD9C19E)
+private val PegTint = Color(0xFF6B4527).copy(alpha = 0.55f)
+private val TokenHighlight = Color.White.copy(alpha = 0.4f)
+private val TokenShade = Color(0xFF2A1C10).copy(alpha = 0.18f)
 private val TokenInk = Color(0xFF3F2E20)
 private val HoleInk = Color(0xFF6B5038)
 private val BoardInk = Color(0xFF3E2C1E)
