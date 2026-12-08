@@ -219,7 +219,8 @@ private fun BottomActions(state: OnboardingState, onIntent: (OnboardingIntent) -
 }
 
 private const val PAGE_MILLIS = 320
-private const val STILL_PROGRESS = 1f
+// 애니메이션을 끈 사람에게 보일 한 장: 병이 선반에 놓여 세 병이 된 장면 (끝 프레임은 반복 직전에 모두 옅어져 있다)
+private const val STILL_PROGRESS = 170f / 195f
 private val DOT = 6.dp
 private val DOT_ACTIVE = 20.dp
 private val DotActive = Color(0xFFB39276)
