@@ -62,8 +62,8 @@ private val GlassHalo = Color(0x1A2B2926)
 private val GlassBase = Color(0x242B2926)
 private val BaseTopLeft = Offset(12f, 64f)
 private val BaseSize = Size(36f, 9f)
-private val WoodDeep = Color(0xFFC98B68)
-private val WhiteDeep = Color(0xFFD8CFC2)
+private val WoodBeadDeep = Color(0xFFC98B68)
+private val WhiteBeadDeep = Color(0xFFD8CFC2)
 private val BeadContact = Color(0x2E2B2926)
 
 /**
@@ -203,7 +203,7 @@ internal fun DrawScope.drawJarBead(
     tone: Float = 0f,
 ) {
     if (alpha <= 0f) return
-    val deep = if (wood) WoodDeep else WhiteDeep
+    val deep = if (wood) WoodBeadDeep else WhiteBeadDeep
     val light = lerp(if (wood) JarArt.WoodBead else JarArt.WhiteBead, deep, tone * TONE_REACH)
     val shade = lerp(if (wood) JarArt.WoodBeadShade else JarArt.WhiteBeadShade, deep, tone * TONE_REACH)
     val highlight = if (wood) WoodHighlight else WhiteHighlight
