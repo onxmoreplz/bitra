@@ -19,8 +19,6 @@ data class OnboardingState(
 sealed interface OnboardingIntent {
     data object Next : OnboardingIntent
 
-    data object Skip : OnboardingIntent
-
     data object GoBack : OnboardingIntent
 
     data class EditHabitName(val text: String) : OnboardingIntent

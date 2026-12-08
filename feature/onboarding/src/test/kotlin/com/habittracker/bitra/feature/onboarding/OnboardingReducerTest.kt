@@ -17,8 +17,8 @@ class OnboardingReducerTest {
     }
 
     @Test
-    fun skipJumpsToTheFirstHabitPage() {
-        assertTrue(reduce(OnboardingState(), OnboardingIntent.Skip).isFirstHabitPage)
+    fun nextTwiceReachesTheFirstHabitPage() {
+        assertTrue(reduce(OnboardingState(), OnboardingIntent.Next, OnboardingIntent.Next).isFirstHabitPage)
     }
 
     @Test

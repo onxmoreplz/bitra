@@ -7,7 +7,6 @@ import com.habittracker.bitra.feature.onboarding.OnboardingState.Companion.NAME_
 object OnboardingReducer {
     fun reduce(state: OnboardingState, intent: OnboardingIntent): OnboardingState = when (intent) {
         OnboardingIntent.Next -> state.copy(page = (state.page + 1).coerceAtMost(LAST_PAGE))
-        OnboardingIntent.Skip -> state.copy(page = LAST_PAGE)
         OnboardingIntent.GoBack -> state.copy(page = (state.page - 1).coerceAtLeast(0))
         is OnboardingIntent.EditHabitName -> state.copy(habitName = intent.text.take(NAME_MAX_LENGTH))
         is OnboardingIntent.PickSuggestion -> state.copy(habitName = intent.name.take(NAME_MAX_LENGTH))

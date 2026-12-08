@@ -36,7 +36,8 @@ class OnboardingViewModelTest {
 
     @Test
     fun startJarCreatesTheFirstHabitAndOpensIt() = runTest {
-        viewModel.onIntent(OnboardingIntent.Skip)
+        viewModel.onIntent(OnboardingIntent.Next)
+        viewModel.onIntent(OnboardingIntent.Next)
         viewModel.onIntent(OnboardingIntent.EditHabitName("  Read  "))
         viewModel.onIntent(OnboardingIntent.StartJar)
         assertEquals(OnboardingSideEffect.OpenHabit("habit-1"), viewModel.sideEffect.first())

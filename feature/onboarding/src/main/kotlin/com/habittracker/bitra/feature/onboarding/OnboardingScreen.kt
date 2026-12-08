@@ -14,7 +14,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,7 +40,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -52,7 +50,6 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.habittracker.bitra.core.designsystem.component.BitraButton
-import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 
 @Composable
@@ -87,7 +84,7 @@ internal fun OnboardingScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding()
-            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
+            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 12.dp),
     ) {
         // 앞으로 가면 왼쪽으로, 뒤로 가면 오른쪽으로 밀린다. 기기의 '애니메이션 끄기'는 Compose 가 알아서 따른다
         AnimatedContent(
@@ -115,7 +112,7 @@ internal fun OnboardingScreen(
                 else -> FirstHabitPage(state = state, onIntent = onIntent, modifier = Modifier.fillMaxSize())
             }
         }
-        PageDots(page = state.page, modifier = Modifier.padding(vertical = 24.dp))
+        PageDots(page = state.page, modifier = Modifier.padding(top = 12.dp, bottom = 16.dp))
         BottomActions(state = state, onIntent = onIntent)
     }
 }
@@ -204,45 +201,25 @@ private fun PageDots(page: Int, modifier: Modifier = Modifier) {
 
 @Composable
 private fun BottomActions(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        if (state.isFirstHabitPage) {
-            BitraButton(
-                text = stringResource(R.string.onboarding_start),
-                onClick = { onIntent(OnboardingIntent.StartJar) },
-                enabled = state.canStart,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                text = stringResource(R.string.onboarding_local_note),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                textAlign = TextAlign.Center,
-            )
-        } else {
-            // 무게가 비슷한 짧은 두 행동: 가로 투버튼 (보조 왼쪽, 주 오른쪽)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BitraSecondaryButton(
-                    text = stringResource(R.string.onboarding_skip),
-                    onClick = { onIntent(OnboardingIntent.Skip) },
-                    modifier = Modifier.weight(1f),
-                )
-                BitraButton(
-                    text = stringResource(R.string.onboarding_next),
-                    onClick = { onIntent(OnboardingIntent.Next) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            // 마지막 장의 안내 글줄만큼 비워 둬, 장이 바뀔 때 아래 영역 높이가 달라져 위쪽이 출렁이지 않게 한다
-            Spacer(modifier = Modifier.height(NOTE_AREA))
-        }
+    // 모든 장에 버튼은 하나: 마지막 장만 "시작", 나머지는 "다음"
+    if (state.isFirstHabitPage) {
+        BitraButton(
+            text = stringResource(R.string.onboarding_start),
+            onClick = { onIntent(OnboardingIntent.StartJar) },
+            enabled = state.canStart,
+            modifier = modifier.fillMaxWidth(),
+        )
+    } else {
+        BitraButton(
+            text = stringResource(R.string.onboarding_next),
+            onClick = { onIntent(OnboardingIntent.Next) },
+            modifier = modifier.fillMaxWidth(),
+        )
     }
 }
 
 private const val PAGE_MILLIS = 320
 private const val STILL_PROGRESS = 1f
-// 안내 글줄 하나: 위 간격 12dp + labelMedium 줄 높이 16dp
-private val NOTE_AREA = 28.dp
 private val DOT = 6.dp
 private val DOT_ACTIVE = 20.dp
 private val DotActive = Color(0xFFB39276)

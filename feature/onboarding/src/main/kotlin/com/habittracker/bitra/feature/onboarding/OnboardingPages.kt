@@ -4,11 +4,15 @@ import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import com.habittracker.bitra.core.designsystem.component.BitraEmptyJar
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -54,8 +58,6 @@ internal fun FirstHabitPage(
             Text(
                 text = stringResource(R.string.onboarding_first_title),
                 style = MaterialTheme.typography.headlineMedium,
-                // 머리 줄 바로 아래 첫 내용은 8dp (모든 화면 같은 간격)
-                modifier = Modifier.padding(top = 8.dp),
             )
             Text(
                 text = stringResource(R.string.onboarding_first_body),
@@ -90,8 +92,27 @@ internal fun FirstHabitPage(
                     )
                 }
             }
+            JarHint()
         }
     }
+}
+
+/** 이름을 치기 전에도 "여기에 구슬이 쌓인다"가 보이도록 빈 병과 안내 글줄을 둔다. */
+@Composable
+private fun ColumnScope.JarHint() {
+    BitraEmptyJar(
+        modifier = Modifier
+            .align(Alignment.CenterHorizontally)
+            .padding(top = 32.dp)
+            .size(width = 102.dp, height = 146.dp),
+    )
+    Text(
+        text = stringResource(R.string.onboarding_local_note),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp),
+    )
 }
 
 // 병이 차는 Lottie 와 같은 타임라인 (195프레임): 구슬이 닿는 프레임마다 수가 오르고, 선반으로 옮길 때 사라진다
