@@ -1,10 +1,9 @@
 package com.habittracker.bitra.feature.habitdetail
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,8 +37,6 @@ private val JarWidth = 34.dp
 private val JarGap = 14.dp
 private val SlotHeight = 50.dp
 private val PlankHeight = 8.dp
-private val PlantWidth = 40.dp
-private val PlantSink = 2.dp
 private val ShelfWood = Color(0xFFD9B88F)
 private val ShelfWoodLight = Color(0xFFEBD3B0)
 private val SlotLine = Color(0xFFDCBFA3)
@@ -56,6 +53,7 @@ internal fun ShelfRow(
     beadStyle: BeadStyle,
     modifier: Modifier = Modifier,
     onNextSlotPlace: (Offset) -> Unit = {},
+    onOpenJar: (Int) -> Unit = {},
 ) {
     val density = LocalDensity.current
     Column(modifier = modifier.fillMaxWidth()) {
@@ -83,18 +81,19 @@ internal fun ShelfRow(
             }
         } else {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(JarGap)) {
-                items(jars) {
+                items(jars) { index ->
                     JarThumbnail(
                         beadsInJar = capacity,
                         capacity = capacity,
                         beadStyle = beadStyle,
                         sealed = true,
-                        modifier = Modifier.width(JarWidth),
+                        modifier = Modifier
+                            .width(JarWidth)
+                            .clickable(role = Role.Button) { onOpenJar(index) },
                     )
                 }
             }
         }
-        ShelfPlant(modifier = Modifier.align(Alignment.End))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -113,16 +112,6 @@ internal fun ShelfRow(
                 },
         ) {}
     }
-}
-
-/** 판 위의 올리브 화분은 장식이다 (시안). 판 오른쪽 끝에 앉는다. */
-@Composable
-private fun ShelfPlant(modifier: Modifier = Modifier) {
-    Image(
-        painter = painterResource(R.drawable.olive_plant),
-        contentDescription = null,
-        modifier = modifier.width(PlantWidth).padding(end = 6.dp).offset(y = PlantSink),
-    )
 }
 
 @Composable

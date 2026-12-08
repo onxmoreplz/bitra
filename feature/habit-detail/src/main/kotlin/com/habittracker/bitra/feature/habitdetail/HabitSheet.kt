@@ -62,6 +62,7 @@ internal fun HabitSheet(
                 beadStyle = state.beadStyle,
                 modifier = Modifier.padding(top = 20.dp),
                 onNextSlotPlace = onShelfSlotPlace,
+                onOpenJar = { onIntent(HabitDetailShelfIntent.OpenShelfJar(it)) },
             )
         }
         SheetActions(

@@ -175,7 +175,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
             // 햇살은 책장 윗부분과 함께 스크롤된다 (화면에 고정하면 날짜 글줄 밑에서 잘려 보임)
             Box(modifier = Modifier.clipToBounds()) {
                 SunBeams(modifier = Modifier.matchParentSize())
-                BookcaseTop(growth = OliveGrowth.scale(state.appEntries))
+                BookcaseTop(growth = OliveGrowth.scale(state.activeHours))
             }
         }
         itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "new-$index" }) { rowIndex, row ->

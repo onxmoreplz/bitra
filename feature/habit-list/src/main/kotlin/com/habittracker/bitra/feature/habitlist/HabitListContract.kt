@@ -9,7 +9,7 @@ data class HabitListState(
     val today: LocalDate? = null,
     val habits: List<HabitCardUi> = emptyList(),
     /** 앱을 연 횟수. 책장 위 올리브나무가 [OliveGrowth] 로 아주 조금씩 자라는 데만 쓴다. */
-    val appEntries: Int = 0,
+    val activeHours: Int = 0,
 ) {
     /** 오늘 한 알이라도 담은 병 수. 머리말 "오늘 N병 중 M병에 담았어요"에 쓴다. */
     val habitsDoneToday: Int get() = habits.count { it.todayBeads > 0 }

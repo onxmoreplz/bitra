@@ -198,6 +198,7 @@ class HabitDetailViewModel @Inject constructor(
             is HabitDetailIntent.ToggleEditReminderDay,
             HabitDetailIntent.CancelEditHabit,
             is HabitDetailSharedIntent,
+            is HabitDetailShelfIntent,
             -> Unit
         }
     }

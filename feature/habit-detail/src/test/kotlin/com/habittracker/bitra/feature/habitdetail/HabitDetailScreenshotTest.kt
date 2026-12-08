@@ -58,6 +58,9 @@ class HabitDetailScreenshotTest {
     @Test
     fun leaveJarDialog() = captureScreen("leave_jar_dialog") { LeaveJarDialogPreview() }
 
+    @Test
+    fun fortuneSlips() = capture("fortune_slips") { FortuneSlipsPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }

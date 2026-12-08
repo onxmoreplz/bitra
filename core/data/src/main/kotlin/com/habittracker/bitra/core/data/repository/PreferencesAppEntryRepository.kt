@@ -1,23 +1,30 @@
 package com.habittracker.bitra.core.data.repository
 
 import android.content.Context
+import com.habittracker.bitra.core.domain.ActiveHours
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
-/** SharedPreferences 한 칸에 정수 하나. 앱을 지우면 함께 지워진다. */
+/** SharedPreferences 에 시간 수와 마지막으로 센 시간대를 남긴다. 앱을 지우면 함께 지워진다. */
 internal class PreferencesAppEntryRepository @Inject constructor(
     @ApplicationContext context: Context,
 ) : AppEntryRepository {
     private val preferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    override fun recordEntry() {
-        preferences.edit().putInt(KEY_COUNT, entryCount() + 1).apply()
+    override fun recordEntry(nowMillis: Long) {
+        val last = if (preferences.contains(KEY_LAST_HOUR)) preferences.getLong(KEY_LAST_HOUR, 0L) else null
+        if (!ActiveHours.isNewHour(last, nowMillis)) return
+        preferences.edit()
+            .putInt(KEY_HOURS, activeHours() + 1)
+            .putLong(KEY_LAST_HOUR, ActiveHours.hourOf(nowMillis))
+            .apply()
     }
 
-    override fun entryCount(): Int = preferences.getInt(KEY_COUNT, 0)
+    override fun activeHours(): Int = preferences.getInt(KEY_HOURS, 0)
 
     private companion object {
         const val FILE = "bitra_app"
-        const val KEY_COUNT = "app_entry_count"
+        const val KEY_HOURS = "app_active_hours"
+        const val KEY_LAST_HOUR = "app_last_hour"
     }
 }

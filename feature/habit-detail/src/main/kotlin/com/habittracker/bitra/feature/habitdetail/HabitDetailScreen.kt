@@ -154,6 +154,7 @@ internal fun HabitDetailScreen(
         }
         state.edit?.let { form -> EditHabitDialog(form = form, onIntent = onIntent) }
         state.noteEditor?.let { form -> BeadNoteSheet(form = form, onIntent = onIntent) }
+        state.openShelfJar?.let { FortuneSlipsSheet(state = state, jarIndex = it, onIntent = onIntent) }
         state.invite?.let { sheet -> InviteSheetView(sheet = sheet, onIntent = onIntent) }
         LeaveJarDialog(state = state, onIntent = onIntent)
         if (state.confirmingDelete) {

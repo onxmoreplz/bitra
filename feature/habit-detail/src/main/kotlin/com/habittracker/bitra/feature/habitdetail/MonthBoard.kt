@@ -26,6 +26,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -65,6 +67,7 @@ internal fun MonthBoard(
     val locale = LocalConfiguration.current.locales[0]
     val firstDayOfWeek = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val weeks = remember(month, firstDayOfWeek) { monthWeeks(month, firstDayOfWeek) }
+    val woodBitmap = ImageBitmap.imageResource(R.drawable.month_token_wood)
     val shape = RoundedCornerShape(BOARD_CORNER)
     Box(
         modifier = modifier
@@ -95,6 +98,7 @@ internal fun MonthBoard(
                             startDate = startDate,
                             selected = day != null && day == selectedDay,
                             onSelect = onSelectDay,
+                            wood = woodBitmap,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -130,6 +134,7 @@ private fun DayCell(
     startDate: LocalDate?,
     selected: Boolean,
     onSelect: (LocalDate) -> Unit,
+    wood: ImageBitmap,
     modifier: Modifier = Modifier,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.height(CELL_HEIGHT)) {
@@ -150,7 +155,7 @@ private fun DayCell(
                     .size(TOKEN_SIZE)
                     .drawBehind {
                         when {
-                            done -> drawBeadInHole(day.dayOfMonth, selected)
+                            done -> drawBeadInHole(wood, day.dayOfMonth, selected)
                             // 지났는데 담지 않은 날은 구슬이 빠진 홈만 남고, 오지 않은 날은 아무것도 그리지 않는다
                             !upcoming -> drawEngraved()
                         }

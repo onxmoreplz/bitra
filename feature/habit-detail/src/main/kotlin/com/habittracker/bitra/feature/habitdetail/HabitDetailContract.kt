@@ -62,6 +62,8 @@ data class HabitDetailState(
     val invite: InviteSheet? = null,
     val arrival: PartnerArrival? = null,
     val leave: LeaveDialog? = null,
+    /** 선반에서 연 완성 병의 순서(0부터). null이면 닫혀 있다. */
+    val openShelfJar: Int? = null,
 ) {
     val progress: JarProgress get() = JarProgress(totalBeads, jarSize.beads)
 
@@ -98,6 +100,12 @@ data class HabitDetailState(
 
     /** 선반에 놓인 병 수: 다 찼지만 아직 봉인하지 않은 병은 빼고 센다. */
     val shelfJars: Int get() = progress.completedJars - if (isJarFullPending) 1 else 0
+
+    /** 선반에서 연 병에 담겼던 구슬 (담은 순서). 병이 다 찬 것만 연다. */
+    val openShelfJarDrops: List<BeadDrop>
+        get() = openShelfJar?.let { drops.chunked(jarSize.beads).getOrNull(it) }
+            ?.takeIf { it.size == jarSize.beads }
+            .orEmpty()
 
     val canDropBead: Boolean
         get() = !isLoading && !isMissing && BeadDropRule.blockReason(
@@ -272,6 +280,13 @@ sealed interface HabitDetailIntent {
      * 이때 오늘 날짜로 상태를 다시 계산한다.
      */
     data object AppResumed : HabitDetailIntent
+}
+
+/** 선반의 완성 병을 열고 닫기. 병에 남긴 메모를 포춘쿠키 속 종이 조각처럼 꺼내 본다 (2026-12-09). */
+sealed interface HabitDetailShelfIntent : HabitDetailIntent {
+    data class OpenShelfJar(val index: Int) : HabitDetailShelfIntent
+
+    data object CloseShelfJar : HabitDetailShelfIntent
 }
 
 /** 구슬 메모 쓰기. Reducer에서 따로 처리한다. */

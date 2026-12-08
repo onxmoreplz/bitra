@@ -46,7 +46,7 @@ class HabitListViewModel @Inject constructor(
 
     init {
         // 화면에 들어올 때 한 번만 읽는다. 보는 동안에는 자라지 않는다
-        mutableState.update { it.copy(appEntries = appEntryRepository.entryCount()) }
+        mutableState.update { it.copy(activeHours = appEntryRepository.activeHours()) }
         // 자정을 넘겨 화면을 켜 두면 "오늘"이 갱신되지 않는다. 화면에 다시 들어오면 새로 만든다
         val today = timeSource.today()
         val startOfToday = today.atStartOfDay(timeSource.zone()).toInstant()

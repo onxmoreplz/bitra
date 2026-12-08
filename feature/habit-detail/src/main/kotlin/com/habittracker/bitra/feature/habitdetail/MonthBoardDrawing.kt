@@ -2,6 +2,12 @@ package com.habittracker.bitra.feature.habitdetail
 
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -30,40 +36,44 @@ internal fun DrawScope.drawBoardEdge() {
 }
 
 /**
- * 담은 날: 판에 판 홈 위에 구슬이 얹혀 있다. 왼쪽 위에서 빛을 받는 구슬(밝은 점 → 본색 → 어두운 가장자리)과 오른쪽 아래의 짧은 그림자.
- * 구슬 색은 날짜마다 다르다. 고른 날은 진한 테.
+ * 담은 날: 판에 판 홈 위에 구슬이 얹혀 있다. 구슬은 모두 같은 나무(나뭇결 사진을 구슬 모양으로 오려 쓴다)이고,
+ * 날짜마다 사진의 다른 자리를 써서 결이 조금씩 다르다. 왼쪽 위는 밝고 가장자리는 어둡게 눌러 둥글어 보이게 한다.
+ * 오른쪽 아래로 짧은 그림자. 고른 날은 진한 테.
  */
-internal fun DrawScope.drawBeadInHole(tone: Int, selected: Boolean) {
+internal fun DrawScope.drawBeadInHole(wood: ImageBitmap, grainSeed: Int, selected: Boolean) {
     drawEngraved()
     val bead = size.minDimension / 2 * BEAD_SHARE
     val c = center - Offset(0f, BEAD_LIFT.toPx())
-    val colors = BeadTones[tone % BeadTones.size]
     val shadowAt = c + Offset(SHADOW_X.toPx(), SHADOW_Y.toPx())
     drawCircle(color = ShadowInk.copy(alpha = SHADOW_ALPHA), radius = bead, center = shadowAt)
-    drawCircle(
-        brush = Brush.radialGradient(
-            colors = listOf(colors.light, colors.base, colors.dark),
-            center = c - Offset(bead * LIGHT_SHIFT_X, bead * LIGHT_SHIFT_Y),
-            radius = bead * LIGHT_REACH,
-        ),
-        radius = bead,
-        center = c,
-    )
+    val face = Path().apply { addOval(Rect(c, bead)) }
+    val src = (bead * 2 * GRAIN_SCALE).toInt().coerceAtMost(wood.width)
+    val ox = (grainSeed * GRAIN_STEP_X) % (wood.width - src).coerceAtLeast(1)
+    val oy = (grainSeed * GRAIN_STEP_Y) % (wood.height - src).coerceAtLeast(1)
+    clipPath(face) {
+        drawImage(
+            image = wood,
+            srcOffset = IntOffset(ox, oy),
+            srcSize = IntSize(src, src),
+            dstOffset = IntOffset((c.x - bead).toInt(), (c.y - bead).toInt()),
+            dstSize = IntSize((bead * 2).toInt(), (bead * 2).toInt()),
+        )
+        drawRect(color = BeadCream)
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color.White.copy(alpha = HIGHLIGHT_ALPHA), Color.Transparent, BeadRim),
+                center = c - Offset(bead * LIGHT_SHIFT_X, bead * LIGHT_SHIFT_Y),
+                radius = bead * LIGHT_REACH,
+            ),
+            radius = bead,
+            center = c,
+        )
+    }
     if (selected) {
         val ring = size.minDimension / 2 - 1.dp.toPx()
         drawCircle(color = SelectedLine, radius = ring, style = Stroke(width = SELECT_BORDER.toPx()))
     }
 }
-
-private class BeadTone(val light: Color, val base: Color, val dark: Color)
-
-private val BeadTones = listOf(
-    BeadTone(Color(0xFFFFFFFF), Color(0xFFF1EEE9), Color(0xFFCFC8BE)),
-    BeadTone(Color(0xFFF8E6CB), Color(0xFFE6C69E), Color(0xFFBA946A)),
-    BeadTone(Color(0xFFEBB090), Color(0xFFCC7A5E), Color(0xFF9C503A)),
-    BeadTone(Color(0xFFEFD2A2), Color(0xFFD2A878), Color(0xFFA37C4E)),
-    BeadTone(Color(0xFFE9E6E1), Color(0xFFC8C3BC), Color(0xFF9A938A)),
-)
 
 /** 지났는데 담지 않은 날: 조각이 빠진 자리로 판을 살짝 판 홈. 위쪽 안쪽에 그늘, 아래쪽에 옅은 빛만 있다. */
 internal fun DrawScope.drawEngraved() {
@@ -90,6 +100,10 @@ internal fun DrawScope.drawTodayMark() {
 internal const val BOARD_CORNER_PX = 6
 private const val SHADOW_ALPHA = 0.26f
 private const val BEAD_SHARE = 0.86f
+private const val GRAIN_SCALE = 1.1f
+private const val GRAIN_STEP_X = 53
+private const val GRAIN_STEP_Y = 97
+private const val HIGHLIGHT_ALPHA = 0.35f
 private const val LIGHT_SHIFT_X = 0.35f
 private const val LIGHT_SHIFT_Y = 0.4f
 private const val LIGHT_REACH = 1.7f
@@ -109,4 +123,6 @@ private val EdgeLine = Color(0xFF2A1C10).copy(alpha = 0.18f)
 private val BoardLightTop = Color.White.copy(alpha = 0.1f)
 private val BoardShadeBottom = Color(0xFF2A1C10).copy(alpha = 0.09f)
 private val BoardHighlight = Color.White.copy(alpha = 0.3f)
+private val BeadCream = Color(0xFFFFF1D6).copy(alpha = 0.3f)
+private val BeadRim = Color(0xFF6B4524).copy(alpha = 0.34f)
 private val SelectedLine = Color(0xFF5B4330)

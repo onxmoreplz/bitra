@@ -430,4 +430,32 @@ class HabitDetailReducerTest {
         assertEquals(mapOf("me" to 1, "mina" to 2), state.todayBeadsPerMember)
         assertEquals(emptyMap<String, Int>(), state.copy(shared = null).todayBeadsPerMember)
     }
+
+    // 선반의 완성 병: 두 병을 채웠고 세 번째 병에 구슬 5알이 있다
+    private val shelved = HabitDetailState(
+        isLoading = false,
+        drops = (0 until 205).map { BeadDrop("b$it", "h", Instant.EPOCH.plusSeconds(it.toLong())) },
+        totalBeads = 205,
+        acknowledgedFullAt = 200,
+    )
+
+    @Test
+    fun openingAShelfJarShowsItsOwnBeadsInOrder() {
+        val opened = HabitDetailReducer.reduce(shelved, HabitDetailShelfIntent.OpenShelfJar(1))
+        assertEquals(1, opened.openShelfJar)
+        assertEquals((100 until 200).map { "b$it" }, opened.openShelfJarDrops.map { it.id })
+    }
+
+    @Test
+    fun aJarThatIsNotOnTheShelfCannotBeOpened() {
+        // 선반에는 병이 2개뿐이다. 지금 채우는 병(2번)이나 없는 병은 열리지 않는다
+        assertEquals(null, HabitDetailReducer.reduce(shelved, HabitDetailShelfIntent.OpenShelfJar(2)).openShelfJar)
+        assertEquals(null, HabitDetailReducer.reduce(shelved, HabitDetailShelfIntent.OpenShelfJar(-1)).openShelfJar)
+    }
+
+    @Test
+    fun closingTheShelfJarClearsIt() {
+        val opened = HabitDetailReducer.reduce(shelved, HabitDetailShelfIntent.OpenShelfJar(0))
+        assertEquals(null, HabitDetailReducer.reduce(opened, HabitDetailShelfIntent.CloseShelfJar).openShelfJar)
+    }
 }

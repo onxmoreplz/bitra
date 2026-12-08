@@ -36,7 +36,7 @@ class HabitListViewModelTest {
     private val beads = TestBeadRepository()
     private val sharedJars = TestSharedJarRepository()
     private val account = TestAccountRepository(Account.SignedIn("me"))
-    private val appEntries = 7
+    private val activeHours = 7
     private lateinit var viewModel: HabitListViewModel
 
     // 필드 초기화로 만들면 MainDispatcherRule이 적용되기 전에 init의 viewModelScope(Main)가 실행된다
@@ -48,14 +48,14 @@ class HabitListViewModelTest {
             beads,
             sharedJars,
             account,
-            TestAppEntryRepository(appEntries),
+            TestAppEntryRepository(activeHours),
             TimeSource(clock),
         )
     }
 
     @Test
-    fun stateCarriesTheAppEntryCount() = runTest {
-        assertEquals(appEntries, viewModel.state.value.appEntries)
+    fun stateCarriesTheActiveHours() = runTest {
+        assertEquals(activeHours, viewModel.state.value.activeHours)
     }
 
     @Test

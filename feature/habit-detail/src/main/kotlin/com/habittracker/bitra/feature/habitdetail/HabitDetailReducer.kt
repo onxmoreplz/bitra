@@ -14,6 +14,7 @@ internal object HabitDetailReducer {
     fun reduce(state: HabitDetailState, intent: HabitDetailIntent): HabitDetailState = when (intent) {
         is HabitDetailBoardIntent -> reduceBoard(state, intent)
         is HabitDetailNoteIntent -> BeadNoteReducer.reduce(state, intent)
+        is HabitDetailShelfIntent -> reduceShelf(state, intent)
         is HabitDetailSharedIntent -> SharedJarReducer.reduce(state, intent)
         is HabitDetailDialogIntent -> reduceDialog(state, intent)
         else -> reduceJar(state, intent)
@@ -30,6 +31,13 @@ internal object HabitDetailReducer {
         HabitDetailIntent.DismissUndo -> state.copy(showUndo = false)
         else -> state
     }
+
+    private fun reduceShelf(state: HabitDetailState, intent: HabitDetailShelfIntent): HabitDetailState =
+        when (intent) {
+            is HabitDetailShelfIntent.OpenShelfJar ->
+                if (intent.index in 0 until state.shelfJars) state.copy(openShelfJar = intent.index) else state
+            HabitDetailShelfIntent.CloseShelfJar -> state.copy(openShelfJar = null)
+        }
 
     private fun reduceBoard(state: HabitDetailState, intent: HabitDetailBoardIntent): HabitDetailState =
         when (intent) {

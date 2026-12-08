@@ -12,6 +12,13 @@
         <item quantity="other">Shelf · %1$d jars</item>
     </plurals>
     <string name="habit_detail_shelf_empty_label">Shelf</string>
+    <string name="habit_detail_shelf_jar_title">Jar %1$d</string>
+    <string name="habit_detail_shelf_jar_range">%1$s – %2$s</string>
+    <plurals name="habit_detail_shelf_jar_notes">
+        <item quantity="one">%1$d note in %2$d beads</item>
+        <item quantity="other">%1$d notes in %2$d beads</item>
+    </plurals>
+    <string name="habit_detail_shelf_jar_no_notes">No notes in this jar.</string>
     <string name="habit_detail_shelf_empty">Every full jar rests here.</string>
     <plurals name="habit_detail_daily_limit_reached">
         <item quantity="one">You’ve added today’s %1$d bead. Come back tomorrow.</item>
