@@ -10,6 +10,7 @@ import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
+import com.habittracker.bitra.core.testing.repository.TestAppEntryRepository
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
 import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
@@ -35,13 +36,26 @@ class HabitListViewModelTest {
     private val beads = TestBeadRepository()
     private val sharedJars = TestSharedJarRepository()
     private val account = TestAccountRepository(Account.SignedIn("me"))
+    private val appEntries = 7
     private lateinit var viewModel: HabitListViewModel
 
     // 필드 초기화로 만들면 MainDispatcherRule이 적용되기 전에 init의 viewModelScope(Main)가 실행된다
     @Before
     fun setUp() {
         val clock = Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC)
-        viewModel = HabitListViewModel(habits, beads, sharedJars, account, TimeSource(clock))
+        viewModel = HabitListViewModel(
+            habits,
+            beads,
+            sharedJars,
+            account,
+            TestAppEntryRepository(appEntries),
+            TimeSource(clock),
+        )
+    }
+
+    @Test
+    fun stateCarriesTheAppEntryCount() = runTest {
+        assertEquals(appEntries, viewModel.state.value.appEntries)
     }
 
     @Test

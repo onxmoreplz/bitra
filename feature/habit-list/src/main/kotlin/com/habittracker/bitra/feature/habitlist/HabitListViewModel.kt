@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.habitlist
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.AccountRepository
+import com.habittracker.bitra.core.data.repository.AppEntryRepository
 import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.data.repository.HabitRepository
 import com.habittracker.bitra.core.data.repository.SharedJarRepository
@@ -33,6 +34,7 @@ class HabitListViewModel @Inject constructor(
     private val beadRepository: BeadRepository,
     private val sharedJarRepository: SharedJarRepository,
     private val accountRepository: AccountRepository,
+    appEntryRepository: AppEntryRepository,
     timeSource: TimeSource,
 ) : ViewModel() {
 
@@ -43,6 +45,8 @@ class HabitListViewModel @Inject constructor(
     val sideEffect: Flow<HabitListSideEffect> = sideEffects.receiveAsFlow()
 
     init {
+        // 화면에 들어올 때 한 번만 읽는다. 보는 동안에는 자라지 않는다
+        mutableState.update { it.copy(appEntries = appEntryRepository.entryCount()) }
         // 자정을 넘겨 화면을 켜 두면 "오늘"이 갱신되지 않는다. 화면에 다시 들어오면 새로 만든다
         val today = timeSource.today()
         val startOfToday = today.atStartOfDay(timeSource.zone()).toInstant()

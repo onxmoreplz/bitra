@@ -12,7 +12,9 @@ import com.habittracker.bitra.core.data.repository.HabitRepository
 import com.habittracker.bitra.core.data.repository.SharedJarRepository
 import com.habittracker.bitra.core.data.repository.OfflineFirstBeadRepository
 import com.habittracker.bitra.core.data.repository.OfflineFirstHabitRepository
+import com.habittracker.bitra.core.data.repository.AppEntryRepository
 import com.habittracker.bitra.core.data.repository.OnboardingRepository
+import com.habittracker.bitra.core.data.repository.PreferencesAppEntryRepository
 import com.habittracker.bitra.core.data.repository.PreferencesOnboardingRepository
 import com.habittracker.bitra.core.data.repository.PreferencesReminderRepository
 import com.habittracker.bitra.core.data.repository.PreferencesSettingsRepository
@@ -44,6 +46,10 @@ internal abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindOnboardingRepository(impl: PreferencesOnboardingRepository): OnboardingRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAppEntryRepository(impl: PreferencesAppEntryRepository): AppEntryRepository
 
     @Binds
     @Singleton

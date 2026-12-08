@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.dp
 import kotlin.math.atan2
 
-private val TopHeight = 176.dp
+private val TopHeight = 188.dp
 private val PotColors = listOf(Color(0xFFD9D0BF), Color(0xFFF3EEE4), Color(0xFFC4BAA7))
 private val RibColor = Color(0x553E3A33)
 private val SoilColor = Color(0xFF3B2A1E)
@@ -49,18 +49,18 @@ private val Olives = listOf(Offset(-14f, -52f), Offset(22f, -60f), Offset(8f, -8
  * 화분은 윗면 판자의 윗면 위에 서서, 판자 위에 접촉 그림자를 드리운다.
  */
 @Composable
-internal fun BookcaseTop(modifier: Modifier = Modifier) {
+internal fun BookcaseTop(growth: Float, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxWidth().height(TopHeight)) {
         Canvas(modifier = Modifier.fillMaxWidth().height(TopHeight)) {
             val unit = density
             val base = Offset(size.width * POT_X, size.height - (PlankFront.toPx() + PlankFace.toPx() * POT_DEPTH))
-            drawPlant(base, unit)
+            drawPlant(base, unit, growth)
         }
         Plank(modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 
-private fun DrawScope.drawPlant(base: Offset, unit: Float) {
+private fun DrawScope.drawPlant(base: Offset, unit: Float, growth: Float) {
     val potTop = base.y - POT_HEIGHT * unit
     val mouth = Offset(base.x, potTop)
     // 판자에 드리운 접촉 그림자
@@ -69,9 +69,12 @@ private fun DrawScope.drawPlant(base: Offset, unit: Float) {
         topLeft = Offset(base.x - POT_SHADOW_HALF * unit, base.y - SHADOW_RAISE * unit),
         size = Size(POT_SHADOW_HALF * 2 * unit, SHADOW_HEIGHT * unit),
     )
-    (Twigs + Trunk).forEach { drawBranch(mouth, it, unit) }
-    Twigs.forEachIndexed { index, twig -> drawLeaves(mouth, twig, index, unit) }
-    Olives.forEach { drawCircle(OliveColor, OLIVE_RADIUS * unit, mouth + it * unit) }
+    // 나무만 화분 입구를 축으로 키운다. 화분은 그대로
+    withTransform({ scale(growth, growth, pivot = mouth) }) {
+        (Twigs + Trunk).forEach { drawBranch(mouth, it, unit) }
+        Twigs.forEachIndexed { index, twig -> drawLeaves(mouth, twig, index, unit) }
+        Olives.forEach { drawCircle(OliveColor, OLIVE_RADIUS * unit, mouth + it * unit) }
+    }
     drawPot(base, potTop, unit)
 }
 

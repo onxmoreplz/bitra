@@ -120,19 +120,22 @@ internal fun HabitListScreen(
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         // 엣지투엣지: 상태 바·내비게이션 바만큼 안쪽으로 들인다
-        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            ListHeader(state = state, onIntent = onIntent)
-            if (state.isLoading) {
-                // 기기 DB라 대개 금방 끝나고, 그때는 병이 나타나기 전에 책장이 뜬다 (BitraLoadingIndicator 가 늦게 나타남)
-                BitraLoadingIndicator(
-                    contentDescription = stringResource(R.string.habit_list_loading),
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                )
-            } else {
-                Bookcase(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
+        Box {
+            Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
+                ListHeader(state = state, onIntent = onIntent)
+                if (state.isLoading) {
+                    // 기기 DB라 대개 금방 끝나고, 그때는 병이 나타나기 전에 책장이 뜬다 (BitraLoadingIndicator 가 늦게 나타남)
+                    BitraLoadingIndicator(
+                        contentDescription = stringResource(R.string.habit_list_loading),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                    )
+                } else {
+                    Bookcase(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
+                }
             }
+            SunBeams(modifier = Modifier.matchParentSize())
         }
     }
 }
@@ -156,7 +159,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
                 )
             }
         }
-        item(key = "top") { BookcaseTop() }
+        item(key = "top") { BookcaseTop(growth = OliveGrowth.scale(state.appEntries)) }
         itemsIndexed(rows, key = { _, row -> row.first()?.id ?: "new" }) { rowIndex, row ->
             ShelfRow {
                 row.forEachIndexed { column, habit ->
