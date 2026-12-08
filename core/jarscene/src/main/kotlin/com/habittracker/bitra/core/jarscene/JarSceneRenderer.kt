@@ -34,7 +34,18 @@ private const val IBL_PATH = "ibl/room_ibl.ktx"
 private const val IBL_INTENSITY = 40_000f
 private const val VARIANT_STRIDE = 3
 private const val VARIANT_ROUGHNESS_STEP = 0.05f
-private val VARIANT_SHADES = floatArrayOf(0.94f, 1.0f, 1.05f, 0.97f)
+private val WoodTones = listOf(
+    floatArrayOf(0.84f, 0.72f, 0.58f),
+    floatArrayOf(0.78f, 0.60f, 0.45f),
+    floatArrayOf(0.73f, 0.48f, 0.35f),
+    floatArrayOf(0.88f, 0.76f, 0.62f),
+)
+private val WhiteTones = listOf(
+    floatArrayOf(0.96f, 0.95f, 0.93f),
+    floatArrayOf(0.93f, 0.91f, 0.87f),
+    floatArrayOf(0.86f, 0.85f, 0.84f),
+    floatArrayOf(0.95f, 0.94f, 0.92f),
+)
 private const val APERTURE = 16f
 private const val SHUTTER = 1f / 125f
 private const val ISO = 100f
@@ -90,19 +101,20 @@ internal class JarSceneRenderer(
     private val glassMaterial = loadMaterial(engine, assets, "materials/glass.filamat")
     private val lipMaterial = loadMaterial(engine, assets, "materials/lip.filamat")
     private val shadowMaterial = loadMaterial(engine, assets, "materials/shadow.filamat")
-    // 손으로 빚은 구슬처럼 보이도록 밝기·거칠기가 조금씩 다른 변형을 색마다 둔다 (구슬마다 하나를 고른다)
-    private val woodBeads = beadVariants(0.94f, 0.87f, 0.80f)
-    private val whiteBeads = beadVariants(0.93f, 0.93f, 0.92f)
+    // 도자기 구슬처럼 보이도록 색조·거칠기가 조금씩 다른 변형을 색마다 둔다 (구슬마다 하나를 고른다).
+    // 원목색은 베이지에서 테라코타까지, 흰색은 흰색에서 옅은 회색까지만 흩어 두 색이 서로 헷갈리지 않게 한다
+    private val woodBeads = beadTones(WoodTones)
+    private val whiteBeads = beadTones(WhiteTones)
     private val glass = glassMaterial.createInstance().apply {
         setParameter("tint", Colors.RgbaType.SRGB, 0.88f, 0.95f, 0.95f, GLASS_ALPHA)
         setParameter("roughness", GLASS_ROUGHNESS)
         setParameter("edge", Colors.RgbaType.SRGB, 0.92f, 0.98f, 1f, GLASS_EDGE_ALPHA)
         setParameter("edgePower", GLASS_EDGE_POWER)
     }
-    private fun beadVariants(r: Float, g: Float, b: Float): List<MaterialInstance> =
-        VARIANT_SHADES.mapIndexed { index, shade ->
+    private fun beadTones(tones: List<FloatArray>): List<MaterialInstance> =
+        tones.mapIndexed { index, rgb ->
             beadMaterial.createInstance().apply {
-                setParameter("baseColor", Colors.RgbType.SRGB, r * shade, g * shade, b * shade)
+                setParameter("baseColor", Colors.RgbType.SRGB, rgb[0], rgb[1], rgb[2])
                 setParameter("roughness", MATTE_ROUGHNESS + VARIANT_ROUGHNESS_STEP * (index - 1))
             }
         }

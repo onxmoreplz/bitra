@@ -1,6 +1,5 @@
 package com.habittracker.bitra.feature.habitdetail
 
-import com.habittracker.bitra.core.jarscene.JarSceneBackdrop
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import androidx.compose.ui.semantics.contentDescription
@@ -26,6 +25,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -111,6 +111,9 @@ internal fun HabitDetailRoute(
     }
 }
 
+/** 상세 화면 바탕: 따뜻한 아이보리. */
+private val Ivory = Color(0xFFF7F4EE)
+
 @Composable
 internal fun HabitDetailScreen(
     state: HabitDetailState,
@@ -121,13 +124,7 @@ internal fun HabitDetailScreen(
     // 봉인한 병이 내려앉을 선반 자리 (화면 좌표). 선반이 그려질 때 재고, 연출이 그리기 단계에서만 읽는다
     var shelfSlot by remember { mutableStateOf<Offset?>(null) }
     // 3D 장면은 투명하게 지워지므로 그 뒤를 화면 바탕색으로 칠한다 (안 칠하면 창 기본 배경 #FAFAFA 가 비친다)
-    Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        // 창가 사진은 장면 밖에 깐다: 봉인 연출에서 장면만 작아져 선반으로 가고 배경은 남는다
-        JarSceneBackdrop(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(SCENE_HEIGHT),
-        )
+    Box(modifier = modifier.fillMaxSize().background(Ivory)) {
         SceneWithLoading(
             state = state,
             onIntent = onIntent,
@@ -138,7 +135,7 @@ internal fun HabitDetailScreen(
         SceneTopBar(state = state, onIntent = onIntent, onBack = onBack)
         Surface(
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            color = MaterialTheme.colorScheme.background,
+            color = Ivory,
             shadowElevation = 8.dp,
             // 시트가 장면 아래쪽을 살짝 덮고 화면 끝까지 차도록 위쪽 여백으로 위치를 잡는다
             modifier = Modifier
