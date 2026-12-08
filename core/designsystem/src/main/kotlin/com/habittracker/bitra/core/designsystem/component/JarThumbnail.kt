@@ -32,7 +32,6 @@ private const val INSIDE_BOTTOM = 71f
 private val GlassFill = Color(0xCCFFFFFF)
 // 시안: 진한 잉크색을 옅게 (#2b2926, 42%)
 private val GlassLine = Color(0x6B2B2926)
-private val GlassHighlight = Color(0xCCFFFFFF)
 /** 목록·선반·빈 병 애니메이션이 함께 쓰는 병 그림의 좌표계와 구슬 색. */
 object JarArt {
     const val VIEW_W = 60f
@@ -90,8 +89,6 @@ private val OutlineCurvesUp = listOf(
 )
 private val ShadowTopLeft = Offset(14f, 69.4f)
 private val ShadowSize = Size(32f, 5.2f)
-private val HighlightTopLeft = Offset(15.5f, 24f)
-private val HighlightSize = Size(1.6f, 24f)
 private val RimTopLeft = Offset(20f, 6.2f)
 private val RimSize = Size(20f, 3.6f)
 private const val OUTLINE_WIDTH = 0.9f
@@ -126,7 +123,6 @@ internal fun DrawScope.drawJarGlass(inside: DrawScope.() -> Unit, above: DrawSco
     clipPath(outline) { inside() }
     above()
     drawPath(outline, GlassLine, style = Stroke(width = OUTLINE_WIDTH))
-    drawRoundRect(GlassHighlight, topLeft = HighlightTopLeft, size = HighlightSize)
     drawOval(GlassLine, topLeft = RimTopLeft, size = RimSize, style = Stroke(width = RIM_WIDTH))
 }
 

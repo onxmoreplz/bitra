@@ -11,7 +11,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.tooling.preview.Preview
@@ -56,9 +55,6 @@ fun BitraEmptyJar(modifier: Modifier = Modifier) {
         drawPath(base, GlassFaint, style = Stroke(BASE_LINE * unit))
         // 입구 앞쪽 테 (진하게)
         drawArc(GlassFront, 0f, HALF_TURN, false, scaled.topLeft, scaled.size, style = Stroke(LINE * unit))
-        // 유리 반사 두 줄
-        drawLine(Highlight, HighlightA.first * unit, HighlightA.second * unit, HIGHLIGHT_A * unit, StrokeCap.Round)
-        drawLine(HighlightSoft, HighlightB.first * unit, HighlightB.second * unit, HIGHLIGHT_B * unit, StrokeCap.Round)
     }
 }
 
@@ -91,20 +87,14 @@ private const val BASE_Y = 168.1f
 private const val BASE_CTRL_Y = 173.2f
 private const val LINE = 1.4f
 private const val BASE_LINE = 1.1f
-private const val HIGHLIGHT_A = 2.4f
-private const val HIGHLIGHT_B = 1.7f
 private const val STEPS = 60
 private const val HALF_TURN = 180f
 private const val SHAPE_HEIGHT = 0.13f
 private const val SHAPE_MAX_RADIUS = 0.0278f
-private val HighlightA = Offset(48.4f, 27f) to Offset(29.7f, 132.4f)
-private val HighlightB = Offset(107.1f, 103.5f) to Offset(106.6f, 149.4f)
 private val GlassLine = Color(0x6B2B2926)
 private val GlassBack = Color(0x4D2B2926)
 private val GlassFront = Color(0x802B2926)
 private val GlassFaint = Color(0x2E2B2926)
-private val Highlight = Color(0x99FFFFFF)
-private val HighlightSoft = Color(0x73FFFFFF)
 private val FloorShadow = Color(0x292B2926)
 
 @Preview
