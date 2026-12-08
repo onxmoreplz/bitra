@@ -10,14 +10,18 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.IntOffset
@@ -50,7 +54,7 @@ private const val TILT = 0.12f
 private const val JAR_HEIGHT_FRACTION = 0.56f
 private const val SPRITE_SCALE = 1.04f
 private const val TINT_LEVELS = 8
-private const val FAR_BRIGHTNESS = 0.78f
+private const val FAR_BRIGHTNESS = 0.86f
 private const val SHADOW_ALPHA = 0.18f
 private const val SHADOW_SCALE = 0.95f
 private const val SHADOW_DX = 0.12f
@@ -58,14 +62,28 @@ private const val SHADOW_DY = 0.16f
 private const val VARIANT_STEP = 7
 private const val HALF = 0.5f
 
-private const val LID_OVERHANG = 1.12f
+private const val LID_OVERHANG = 1.06f
 private const val LID_THICKNESS = 26f
-private const val LID_LIFT = 8f
+private const val LID_SINK = 4f
 private const val LID_FLATTEN = 0.18f
-private val LidTop = Color(0xFFE6CBAE)
-private val LidSide = Color(0xFFC9A482)
-private val LidEdge = Color(0xFF9C7A5A)
-private val SillShadow = Color(0x2E000000)
+private const val GRAIN_LINES = 7
+private const val GRAIN_ALPHA = 0.16f
+private const val GRAIN_BOW = 0.12f
+private const val GRAIN_WIDTH = 2.5f
+private val LidTop = Color(0xFFE2C39C)
+private val LidSide = Color(0xFFC49A6E)
+private val LidEdge = Color(0xFF8E6A48)
+private val LidGrain = Color(0xFF7A5634)
+private val SillShadowColor = Color(0xFF5A4630)
+private const val SHADOW_LAYERS = 4
+private const val SHADOW_LAYER_ALPHA = 0.07f
+private const val SHADOW_WIDTH = 1.16f
+private const val SHADOW_SHIFT = 0.05f
+private const val SHADOW_LAYER_STEP = 0.14f
+private const val SHADOW_FLATTEN = 0.16f
+
+/** 그림자 타원 가운데를 병 밑면 높이보다 올려, 병 바닥 둘레에 맞게 한다. */
+private const val SILL_SHADOW_RISE = 8f
 
 /** 병 그림과 구슬 그림(나무 6장, 흰색 3장). 구슬은 빛이 왼쪽 위에서 오는 그림이라 돌리거나 뒤집지 않는다. */
 internal class JarArt(
@@ -149,13 +167,19 @@ private class JarPainter(private val art: JarArt, capacity: Int) {
         }
     }
 
+    /** 병 밑의 부드러운 그림자: 겹쳐 그린 타원이 바깥으로 갈수록 옅어진다. 빛이 왼쪽 위라 살짝 오른쪽으로 번진다. */
     private fun DrawScope.drawSillShadow() {
-        val width = projection.scale * IMG_INNER_HALF_WIDTH * 2f
-        val center = Offset(projection.imageX(IMG_CENTER_X), projection.imageY(IMG_SILL_Y))
-        repeat(2) { layer ->
-            val w = width * (1f - layer * LID_FLATTEN)
-            val h = w * LID_FLATTEN
-            drawOval(SillShadow, Offset(center.x - w * HALF, center.y - h * HALF), Size(w, h))
+        val full = projection.scale * IMG_INNER_HALF_WIDTH * 2f * SHADOW_WIDTH
+        val cx = projection.imageX(IMG_CENTER_X) + full * SHADOW_SHIFT
+        val cy = projection.imageY(IMG_SILL_Y - SILL_SHADOW_RISE)
+        repeat(SHADOW_LAYERS) { layer ->
+            val w = full * (1f - layer * SHADOW_LAYER_STEP)
+            val h = w * SHADOW_FLATTEN
+            drawOval(
+                SillShadowColor.copy(alpha = SHADOW_LAYER_ALPHA),
+                Offset(cx - w * HALF, cy - h * HALF),
+                Size(w, h),
+            )
         }
     }
 
@@ -221,13 +245,13 @@ private class JarPainter(private val art: JarArt, capacity: Int) {
         )
     }
 
-    /** 다 찬 병에 얹는 원목 뚜껑: 옆면 띠 + 아래 모서리 + 윗면 타원. */
+    /** 다 찬 병에 얹는 원목 뚜껑: 입구 테두리에 얹힌 두께 있는 원판. 윗면에 나뭇결 줄을 긋는다. */
     private fun DrawScope.drawLid() {
         val s = projection.scale
         val half = IMG_RIM_HALF_WIDTH * LID_OVERHANG * s
         val cx = projection.imageX(IMG_CENTER_X)
-        val topY = projection.imageY(IMG_RIM_Y - LID_LIFT)
         val thickness = LID_THICKNESS * s
+        val topY = projection.imageY(IMG_RIM_Y + LID_SINK) - thickness
         val flat = half * 2f * LID_FLATTEN
         val side = Brush.horizontalGradient(
             listOf(LidEdge, LidSide, LidSide, LidEdge),
@@ -237,7 +261,22 @@ private class JarPainter(private val art: JarArt, capacity: Int) {
         drawOval(LidEdge, Offset(cx - half, topY + thickness - flat * HALF), Size(half * 2f, flat))
         drawRect(side, Offset(cx - half, topY), Size(half * 2f, thickness))
         drawOval(LidSide, Offset(cx - half, topY + thickness - flat * HALF), Size(half * 2f, flat))
-        drawOval(LidTop, Offset(cx - half, topY - flat * HALF), Size(half * 2f, flat))
+        val top = Rect(Offset(cx - half, topY - flat * HALF), Size(half * 2f, flat))
+        drawOval(LidTop, top.topLeft, top.size)
+        clipPath(Path().apply { addOval(top) }) { drawGrain(top) }
+    }
+
+    private fun DrawScope.drawGrain(area: Rect) {
+        for (n in 1..GRAIN_LINES) {
+            val y = area.top + area.height * n / (GRAIN_LINES + 1)
+            // 가운데에서 살짝 휘는 결: 양 끝보다 가운데가 위로 간다
+            val bow = area.height * GRAIN_BOW * (if (n % 2 == 0) 1f else -1f)
+            val path = Path().apply {
+                moveTo(area.left, y)
+                quadraticTo(area.center.x, y + bow, area.right, y)
+            }
+            drawPath(path, LidGrain.copy(alpha = GRAIN_ALPHA), style = Stroke(width = GRAIN_WIDTH * projection.scale))
+        }
     }
 }
 

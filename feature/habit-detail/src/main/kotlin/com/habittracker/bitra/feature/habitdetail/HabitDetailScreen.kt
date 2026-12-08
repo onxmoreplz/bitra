@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.jarscene.JarScene
+import com.habittracker.bitra.core.jarscene.JarSceneBackdrop
 import com.habittracker.bitra.core.jarscene.JarSceneState
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -125,6 +126,8 @@ internal fun HabitDetailScreen(
     var shelfSlot by remember { mutableStateOf<Offset?>(null) }
     // 3D 장면은 투명하게 지워지므로 그 뒤를 화면 바탕색으로 칠한다 (안 칠하면 창 기본 배경 #FAFAFA 가 비친다)
     Box(modifier = modifier.fillMaxSize().background(Ivory)) {
+        // 벽과 선반 배경 사진. 봉인 연출에서 병만 움직이도록 장면 밖에 둔다
+        JarSceneBackdrop(Modifier.fillMaxWidth().height(SCENE_HEIGHT))
         SceneWithLoading(
             state = state,
             onIntent = onIntent,

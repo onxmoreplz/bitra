@@ -13,19 +13,16 @@ import androidx.compose.ui.unit.IntSize
 import kotlin.math.roundToInt
 
 /**
- * 방 배경 사진: 나무 창틀이 있는 창과 창턱 (`res/drawable-nodpi/room_backdrop.jpg`, 800×1392).
+ * 배경 사진: 밝은 벽, 나뭇잎 그림자, 연한 원목 선반 (`res/drawable-nodpi/room_backdrop.jpg`, 900×1081).
  *
- * 원본은 개발자가 제공한 참고 사진이다 (2026-12-02). 오른쪽 열린 창문짝을 잘라내고 창턱을 아래로 늘렸다.
- * 2026-12-03 다시 넣으면서 원목 창가는 선명하게 두고 조금 밝혔으며, 창밖 풍경(나무·언덕)만 흐리고 옅게 했다
- * (처음엔 너무 어둡다, 다음엔 너무 희미하다는 의견 반영).
- * 스토어 출시 전에 사용 권한(라이선스)을 확인하거나 직접 찍은 사진으로 바꿔야 한다.
+ * 2026-12-09 시안 이미지(AI 생성)에서 병과 구슬을 지우고 만든 배경판이다. 스토어 출시 전에 사용 권한(라이선스)을
+ * 확인하거나 직접 찍은 사진·그린 그림으로 바꿔야 한다.
  *
- * 3D 카메라로 병 바닥이 장면 높이의 0.76 쯤에 오므로, 사진의 창턱 안쪽 모서리가
- * 장면 높이의 [SILL_TARGET] 에 오도록 [ZOOM] 배로 키워 위아래로 밀어 놓는다.
- * 카메라([JarSceneRenderer])를 바꾸면 두 값을 다시 맞춘다.
+ * 병이 놓이는 선반 위 점이 사진 높이의 [SILL_IN_PHOTO] 에 있고, 그 점이 장면 높이의 [SILL_TARGET] 에 오도록
+ * [ZOOM] 배로 키워 위아래로 밀어 놓는다. 병 그림 크기·위치([JarCanvas])를 바꾸면 두 값을 다시 맞춘다.
  */
-private const val ZOOM = 1.505f
-private const val SILL_IN_PHOTO = 0.732f // 사진 높이 중 창턱 안쪽 모서리 위치
+private const val ZOOM = 1.05f
+private const val SILL_IN_PHOTO = 0.742f // 사진 높이 중 병 밑면이 닿는 선반 위 위치
 private const val SILL_TARGET = JarSceneLayout.FLOOR_FRACTION // 장면 높이 중 그 모서리를 놓을 위치
 
 /**
