@@ -1,5 +1,6 @@
 package com.habittracker.bitra.feature.habitlist
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,8 +18,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.OakWood
 
 /** 책장의 치수. 위 책장 윗면과 아래 선반 줄이 같은 값을 쓴다. */
 internal val FrameWidth = 12.dp
@@ -28,9 +30,9 @@ internal val PlankHeight = PlankFace + PlankFront
 internal val Overhang = 6.dp
 private val LegHeight = 34.dp
 private val SideShadowWidth = 14.dp
-private val PanelTop = Color(0xFFDBC9AB)
-private val PanelBottom = Color(0xFFEFE3CF)
-private val WoodTint = Color(0x33B8793A)
+private val PanelTop = Color(0xFFEFE5D3)
+private val PanelBottom = Color(0xFFF7F1E6)
+private val ShelfShadowHeight = 16.dp
 private val Highlight = Color(0x33FFFFFF)
 private val Shade = Color(0x40000000)
 
@@ -41,21 +43,25 @@ private val Shade = Color(0x40000000)
 @Composable
 internal fun Plank(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxWidth().height(PlankHeight)) {
-        OakWood(modifier = Modifier.matchParentSize())
-        Box(modifier = Modifier.matchParentSize().background(WoodTint))
+        // 판자 아래 벽에 드리운 부드러운 그림자 (판자 밖으로 번진다)
         Box(
             modifier = Modifier
+                .offset(y = PlankHeight)
                 .fillMaxWidth()
-                .height(PlankFace)
-                .background(Brush.verticalGradient(listOf(Shade.copy(alpha = 0.14f), Highlight))),
+                .height(ShelfShadowHeight)
+                .background(Brush.verticalGradient(listOf(Shade.copy(alpha = 0.16f), Color.Transparent))),
         )
-        Box(modifier = Modifier.offset(y = PlankFace).fillMaxWidth().height(1.dp).background(Highlight))
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .height(PlankFront)
-                .background(Brush.verticalGradient(listOf(Shade.copy(alpha = 0.08f), Shade.copy(alpha = 0.34f)))),
+        Image(
+            painter = painterResource(R.drawable.oak_shelf_top),
+            contentDescription = null,
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier.fillMaxWidth().height(PlankFace),
+        )
+        Image(
+            painter = painterResource(R.drawable.oak_shelf_front),
+            contentDescription = null,
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(PlankFront),
         )
     }
 }
@@ -65,8 +71,12 @@ internal fun Plank(modifier: Modifier = Modifier) {
 private fun Frame(innerOnRight: Boolean, modifier: Modifier = Modifier) {
     val colors = if (innerOnRight) listOf(Highlight, Shade) else listOf(Shade, Highlight)
     Box(modifier = modifier.width(FrameWidth)) {
-        OakWood(modifier = Modifier.matchParentSize())
-        Box(modifier = Modifier.matchParentSize().background(WoodTint))
+        Image(
+            painter = painterResource(R.drawable.oak_shelf_post),
+            contentDescription = null,
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier.matchParentSize(),
+        )
         Box(modifier = Modifier.matchParentSize().background(Brush.horizontalGradient(colors)))
     }
 }

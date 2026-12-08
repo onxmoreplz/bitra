@@ -32,18 +32,18 @@ private const val INSIDE_BOTTOM = 71f
 
 private val GlassFill = Color(0xCCFFFFFF)
 // 시안: 진한 잉크색을 옅게 (#2b2926, 42%)
-private val GlassLine = Color(0x6B2B2926)
+private val GlassLine = Color(0x8C6F7A82)
 /** 목록·선반·빈 병 애니메이션이 함께 쓰는 병 그림의 좌표계와 구슬 색. */
 object JarArt {
     const val VIEW_W = 60f
     const val VIEW_H = 78f
-    val WhiteBead = Color(0xFFF4F3F1)
-    val WhiteBeadShade = Color(0xFFDAD7D3)
-    val WoodBead = Color(0xFFF0DDCC)
-    val WoodBeadShade = Color(0xFFD9BEA6)
+    val WhiteBead = Color(0xFFF1EEE9)
+    val WhiteBeadShade = Color(0xFFD3CCC4)
+    val WoodBead = Color(0xFFEBD3B6)
+    val WoodBeadShade = Color(0xFFCDA983)
 }
 
-private val LidWood = Color(0xFFE3C6AC)
+private val LidWood = Color(0xFFCFA474)
 private val LidTopLeft = Offset(18.5f, 4.2f)
 private val LidSize = Size(23f, 4.6f)
 private const val LID_CORNER = 1.6f
@@ -62,8 +62,8 @@ private val GlassHalo = Color(0x1A2B2926)
 private val GlassBase = Color(0x242B2926)
 private val BaseTopLeft = Offset(12f, 64f)
 private val BaseSize = Size(36f, 9f)
-private val WoodBeadDeep = Color(0xFFC98B68)
-private val WhiteBeadDeep = Color(0xFFD8CFC2)
+private val WoodBeadDeep = Color(0xFFC27A58)
+private val WhiteBeadDeep = Color(0xFFB9AEA9)
 private val BeadContact = Color(0x2E2B2926)
 
 /**
