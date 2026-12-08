@@ -1,6 +1,9 @@
 package com.habittracker.bitra.feature.habitdetail
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -33,8 +37,11 @@ import com.habittracker.bitra.core.model.BeadStyle
 private val JarWidth = 34.dp
 private val JarGap = 14.dp
 private val SlotHeight = 50.dp
-private val PlankHeight = 4.dp
-private val ShelfWood = Color(0xFFE3C6AC)
+private val PlankHeight = 8.dp
+private val PlantWidth = 40.dp
+private val PlantSink = 2.dp
+private val ShelfWood = Color(0xFFD9B88F)
+private val ShelfWoodLight = Color(0xFFEBD3B0)
 private val SlotLine = Color(0xFFDCBFA3)
 private const val EMPTY_SLOTS = 3
 private const val DASH = 8f
@@ -87,11 +94,15 @@ internal fun ShelfRow(
                 }
             }
         }
+        ShelfPlant(modifier = Modifier.align(Alignment.End))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(PlankHeight)
-                .background(ShelfWood, MaterialTheme.shapes.extraSmall)
+                .background(
+                    Brush.verticalGradient(listOf(ShelfWoodLight, ShelfWood)),
+                    MaterialTheme.shapes.extraSmall,
+                )
                 // 다음 병이 놓일 자리(판 위, 지금 병들 바로 오른쪽)를 화면 좌표로 알린다. 봉인 연출의 도착점이다
                 .onGloballyPositioned { plank ->
                     with(density) {
@@ -102,6 +113,16 @@ internal fun ShelfRow(
                 },
         ) {}
     }
+}
+
+/** 판 위의 올리브 화분은 장식이다 (시안). 판 오른쪽 끝에 앉는다. */
+@Composable
+private fun ShelfPlant(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(R.drawable.olive_plant),
+        contentDescription = null,
+        modifier = modifier.width(PlantWidth).padding(end = 6.dp).offset(y = PlantSink),
+    )
 }
 
 @Composable

@@ -157,22 +157,25 @@ private fun SheetActions(
                 modifier = Modifier.padding(bottom = 12.dp),
             )
         }
-        if (!state.isJarFullPending) {
-            BitraSecondaryButton(
-                text = stringResource(R.string.habit_detail_open_board),
-                onClick = { onIntent(HabitDetailIntent.OpenYearBoard) },
-                modifier = Modifier.padding(bottom = 12.dp),
+        // 시안처럼 "한 해 보기" 와 "구슬 담기" 를 한 줄에 나란히 둔다. 봉인 차례에는 봉인 버튼 하나만 넓게
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+            if (!state.isJarFullPending) {
+                BitraSecondaryButton(
+                    text = stringResource(R.string.habit_detail_open_board),
+                    onClick = { onIntent(HabitDetailIntent.OpenYearBoard) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            val label = if (state.isJarFullPending) R.string.habit_detail_seal else R.string.habit_detail_drop
+            BitraButton(
+                text = stringResource(label),
+                onClick = {
+                    onIntent(if (state.isJarFullPending) HabitDetailIntent.SealJar else HabitDetailIntent.DropBead)
+                },
+                enabled = state.canDropBead || (state.isJarFullPending && !state.isSealing),
+                modifier = Modifier.weight(1f),
             )
         }
-        val label = if (state.isJarFullPending) R.string.habit_detail_seal else R.string.habit_detail_drop
-        BitraButton(
-            text = stringResource(label),
-            onClick = {
-                onIntent(if (state.isJarFullPending) HabitDetailIntent.SealJar else HabitDetailIntent.DropBead)
-            },
-            enabled = state.canDropBead || (state.isJarFullPending && !state.isSealing),
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 

@@ -31,7 +31,8 @@ private val Sun = Color(0xFFFFDE9C)
 private val Core = Color(0xFFFFF4D6)
 
 /**
- * 창이 왼쪽 위에 있는 듯 비스듬히 들어오는 햇살. 눌러도 반응하지 않는다.
+ * 창이 왼쪽 위에 있는 듯 비스듬히 들어오는 옅은 햇살. 책장 윗부분 안에만 그려 목록과 함께 스크롤된다
+ * (화면에 고정하면 위의 날짜 글줄 아래에서 잘려 보인다). 눌러도 반응하지 않는다.
  * 모서리에 번지는 빛, 가장자리가 부드럽고 아래로 갈수록 옅어지는 빛줄기(밝은 속심 포함),
  * 그 안에서 떠다니는 먼지 알갱이로 빛이 공기 속을 지나는 느낌을 낸다.
  */
@@ -90,15 +91,15 @@ private fun DrawScope.drawMotes() {
 }
 
 private const val GLOW_REACH = 1.0f
-private const val GLOW_ALPHA = 0.34f
+private const val GLOW_ALPHA = 0.14f
 private const val BEAM_ANGLE = -24f
 private const val BEAM_LENGTH = 1.15f
 private const val BEAM_LIFT = 0.12f
-private const val BEAM_ALPHA = 0.34f
+private const val BEAM_ALPHA = 0.13f
 private const val CORE_BOOST = 1.3f
 private const val FEATHER_IN = 0.28f
 private const val BEAM_MIDDLE = 0.5f
 private const val FADE_HOLD = 0.25f
-private const val MOTE_ALPHA = 0.7f
-private const val MOTE_HALO = 0.22f
+private const val MOTE_ALPHA = 0.45f
+private const val MOTE_HALO = 0.12f
 private const val MOTE_HALO_SCALE = 3.2f

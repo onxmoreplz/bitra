@@ -17,12 +17,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.imageResource
-import com.habittracker.bitra.core.designsystem.component.OakWood
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -44,9 +47,9 @@ import java.util.Locale
 
 /**
  * 달 단위 달력: 연한 무광 오크 판(Poly Haven 나뭇결, CC0, 밝게 보정한 사본)에 날마다 나무 날짜 조각이 걸려 있다.
- * - 구슬을 담은 날: 크림색 납작한 조각이 판에서 떠 있다(누르면 그날 카드).
- * - 담지 않은 지난 날: 판과 비슷한 색으로 눌린 조각.
- * - 오늘 이후·시작한 날 이전: 조각 없이 판에 새긴 숫자와 못만 흐리게.
+ * - 구슬을 담은 날: 홈에 구슬이 얹혀 있다(누르면 그날 카드).
+ * - 담지 않은 지난 날: 구슬이 빠진 홈.
+ * - 오늘 이후·시작한 날 이전: 숫자만 흐리게. 오늘은 진한 테.
  * 한 주의 첫 요일은 기기 지역 설정을 따른다.
  */
 @Composable
@@ -62,7 +65,6 @@ internal fun MonthBoard(
     val locale = LocalConfiguration.current.locales[0]
     val firstDayOfWeek = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val weeks = remember(month, firstDayOfWeek) { monthWeeks(month, firstDayOfWeek) }
-    val woodBitmap = ImageBitmap.imageResource(R.drawable.month_token_wood)
     val shape = RoundedCornerShape(BOARD_CORNER)
     Box(
         modifier = modifier
@@ -74,7 +76,13 @@ internal fun MonthBoard(
                 drawBoardEdge()
             },
     ) {
-        OakWood(modifier = Modifier.matchParentSize())
+        Image(
+            painter = painterResource(R.drawable.month_token_wood),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.matchParentSize(),
+        )
+        Box(modifier = Modifier.matchParentSize().background(BoardWash))
         Column(modifier = Modifier.padding(horizontal = BOARD_PADDING, vertical = BOARD_PADDING_VERTICAL)) {
             WeekdayHeader(firstDayOfWeek = firstDayOfWeek, locale = locale)
             weeks.forEach { week ->
@@ -87,7 +95,6 @@ internal fun MonthBoard(
                             startDate = startDate,
                             selected = day != null && day == selectedDay,
                             onSelect = onSelectDay,
-                            wood = woodBitmap,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -123,44 +130,38 @@ private fun DayCell(
     startDate: LocalDate?,
     selected: Boolean,
     onSelect: (LocalDate) -> Unit,
-    wood: ImageBitmap,
     modifier: Modifier = Modifier,
 ) {
-    Box(contentAlignment = Alignment.TopCenter, modifier = modifier.height(CELL_HEIGHT)) {
-        if (day == null) return@Box
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.height(CELL_HEIGHT)) {
+        if (day == null) return@Column
         val done = beads > 0
         val upcoming = day.isAfter(today) || (startDate != null && day.isBefore(startDate))
         val isToday = day == today
-        Box(
-            contentAlignment = Alignment.Center,
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .padding(top = TOKEN_TOP)
-                .size(TOKEN_SIZE)
                 .then(if (done) Modifier.clickable(role = Role.Button) { onSelect(day) } else Modifier)
-                .dayCellSemantics(dayDescription(day, beads), selected, done)
-                .drawWithContent {
-                    when {
-                        done -> drawToken(wood, day.dayOfMonth, selected)
-                        // 지났는데 담지 않은 날(오늘 포함)은 조각이 빠진 자리로 홈만 남고, 오지 않은 날은 숫자만 둔다
-                        !upcoming -> {
-                            drawEngraved()
-                            if (isToday) drawTodayMark()
-                        }
-                    }
-                    drawContent()
-                    // 못은 담은 날에만 박힌다
-                    if (done) drawPeg()
-                },
+                .dayCellSemantics(dayDescription(day, beads), selected, done),
         ) {
+            // 구슬(또는 구슬이 빠진 홈)은 위에, 날짜는 그 아래에 둔다
+            Box(
+                modifier = Modifier
+                    .padding(top = TOKEN_TOP)
+                    .size(TOKEN_SIZE)
+                    .drawBehind {
+                        when {
+                            done -> drawBeadInHole(day.dayOfMonth, selected)
+                            // 지났는데 담지 않은 날은 구슬이 빠진 홈만 남고, 오지 않은 날은 아무것도 그리지 않는다
+                            !upcoming -> drawEngraved()
+                        }
+                        if (isToday) drawTodayMark()
+                    },
+            )
             Text(
                 text = day.dayOfMonth.toString(),
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = NUMBER_SIZE),
-                fontWeight = if (isToday || done) FontWeight.Normal else FontWeight.Light,
-                color = when {
-                    done -> TokenInk
-                    upcoming -> BoardInk.copy(alpha = UPCOMING_ALPHA)
-                    else -> BoardInk.copy(alpha = MISSED_ALPHA)
-                },
+                fontWeight = if (isToday || done) FontWeight.Medium else FontWeight.Normal,
+                color = BoardInk.copy(alpha = if (upcoming) UPCOMING_ALPHA else if (done) 1f else MISSED_ALPHA),
                 modifier = Modifier.padding(top = NUMBER_DROP),
             )
         }
@@ -202,10 +203,11 @@ private const val MISSED_ALPHA = 0.55f
 private const val UPCOMING_ALPHA = 0.3f
 private val NUMBER_SIZE = 17.sp
 private val HEADER_GAP = 8.dp
-private val CELL_HEIGHT = 58.dp
+private val CELL_HEIGHT = 76.dp
 private val TOKEN_TOP = 8.dp
-private val TOKEN_SIZE = 42.dp
+private val TOKEN_SIZE = 40.dp
 private val NUMBER_DROP = 4.dp
+private val BoardWash = Color(0xFFFFF3DC).copy(alpha = 0.22f)
 private val BOARD_CORNER = BOARD_CORNER_PX.dp
 private val BOARD_ELEVATION = 3.dp
 private val BOARD_PADDING = 8.dp
