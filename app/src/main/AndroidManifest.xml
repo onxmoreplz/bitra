@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- 3D 병(Filament)은 OpenGL ES 3.0 이상이 필요하다. 못 쓰는 기기에는 스토어가 앱을 보여주지 않는다 -->
+    <uses-feature
+        android:glEsVersion="0x00030000"
+        android:required="true" />
+
     <application
         android:name=".HabitTrackerApplication"
         android:allowBackup="false"
