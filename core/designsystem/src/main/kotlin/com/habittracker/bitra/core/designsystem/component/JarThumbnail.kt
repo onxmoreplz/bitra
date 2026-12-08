@@ -30,7 +30,8 @@ private const val VIEW_H = JarArt.VIEW_H
 private const val INSIDE_TOP = 12f
 private const val INSIDE_BOTTOM = 71f
 
-private val GlassFill = Color(0xCCFFFFFF)
+// 시안의 유리는 거의 투명하다: 뒤의 선반과 벽이 비쳐 보이게 옅게 칠한다
+private val GlassFill = Color(0x38FFFFFF)
 // 시안: 진한 잉크색을 옅게 (#2b2926, 42%)
 private val GlassLine = Color(0x8C6F7A82)
 /** 목록·선반·빈 병 애니메이션이 함께 쓰는 병 그림의 좌표계와 구슬 색. */

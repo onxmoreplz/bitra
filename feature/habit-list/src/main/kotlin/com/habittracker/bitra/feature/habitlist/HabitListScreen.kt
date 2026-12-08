@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -134,6 +135,12 @@ internal fun HabitListScreen(
                     )
                 } else {
                     Bookcase(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
+                // 코드로 참여하기는 목록 끝이 아니라 화면 아래에 붙여 둔다
+                BitraSecondaryButton(
+                    text = stringResource(R.string.habit_list_join_with_code),
+                    onClick = { onIntent(HabitListIntent.JoinWithCode) },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+                )
                 }
             }
             SunBeams(modifier = Modifier.matchParentSize())
@@ -142,13 +149,17 @@ internal fun HabitListScreen(
 }
 
 /**
- * 책장: 윗면과 화분, 선반 줄(한 줄에 병 [SLOTS_PER_ROW]개, 칸막이 없음), 다리, 코드로 참여하기.
+ * 책장: 윗면과 화분, 선반 줄(한 줄에 병 [SLOTS_PER_ROW]개, 칸막이 없음, 최소 [MIN_ROWS] 줄), 다리.
  * 마지막 병 바로 뒤의 점선 빈 병이 새 병을 만드는 자리다. 병이 많으면 세로로 스크롤한다.
  */
 @Composable
 private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit, modifier: Modifier = Modifier) {
-    val rows = remember(state.habits) { (state.habits + null).chunked(SLOTS_PER_ROW) }
-    LazyColumn(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = 32.dp)) {
+    // 처음 쓰는 사람에게 책장이 비어 보이지 않도록 선반은 최소 [MIN_ROWS] 줄을 둔다
+    val rows = remember(state.habits) {
+        val filled = (state.habits + null).chunked(SLOTS_PER_ROW)
+        filled + List((MIN_ROWS - filled.size).coerceAtLeast(0)) { emptyList() }
+    }
+    LazyColumn(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = 16.dp)) {
         if (state.habits.isEmpty()) {
             item(key = "empty") {
                 Text(
@@ -161,8 +172,9 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
             }
         }
         item(key = "top") { BookcaseTop(growth = OliveGrowth.scale(state.appEntries)) }
-        itemsIndexed(rows, key = { _, row -> row.first()?.id ?: "new" }) { rowIndex, row ->
+        itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "new-$index" }) { rowIndex, row ->
             ShelfRow {
+                if (row.isEmpty()) Spacer(modifier = Modifier.height(EMPTY_ROW_HEIGHT))
                 row.forEachIndexed { column, habit ->
                     val slot = Modifier.weight(1f)
                     if (habit == null) {
@@ -181,13 +193,6 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
             }
         }
         item(key = "legs") { BookcaseLegs() }
-        item(key = "join") {
-            BitraSecondaryButton(
-                text = stringResource(R.string.habit_list_join_with_code),
-                onClick = { onIntent(HabitListIntent.JoinWithCode) },
-                modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 28.dp),
-            )
-        }
     }
 }
 
@@ -311,6 +316,10 @@ private fun Modifier.jarOnShelf(lit: Boolean): Modifier = this
 private val WallTop = Color(0xFFFCF8F1)
 private val WallBottom = Color(0xFFF2E8D8)
 private const val SLOTS_PER_ROW = 3
+private const val MIN_ROWS = 2
+
+/** 병이 없는 빈 선반 줄의 높이: 병이 선 줄과 비슷하게 맞춘다. */
+private val EMPTY_ROW_HEIGHT = 155.dp
 private val JAR_WIDTH = 72.dp
 private const val EMPTY_JAR_RATIO = 194f / 136f
 private const val GHOST_ALPHA = 0.55f
