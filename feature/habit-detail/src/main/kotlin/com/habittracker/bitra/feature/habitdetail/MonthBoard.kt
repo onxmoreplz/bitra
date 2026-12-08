@@ -1,7 +1,6 @@
 package com.habittracker.bitra.feature.habitdetail
 
 import android.text.format.DateFormat
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,10 +20,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.res.painterResource
+import com.habittracker.bitra.core.designsystem.component.OakWood
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -76,12 +74,7 @@ internal fun MonthBoard(
                 drawBoardEdge()
             },
     ) {
-        Image(
-            painter = painterResource(R.drawable.month_board_wood),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.matchParentSize(),
-        )
+        OakWood(modifier = Modifier.matchParentSize())
         Column(modifier = Modifier.padding(horizontal = BOARD_PADDING, vertical = BOARD_PADDING_VERTICAL)) {
             WeekdayHeader(firstDayOfWeek = firstDayOfWeek, locale = locale)
             weeks.forEach { week ->
