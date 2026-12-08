@@ -34,3 +34,26 @@ internal fun MonthBoardPagePreview() {
         YearBoardPage(state = state, beadDays = BeadDays(state.beadsByDay.keys), onIntent = {})
     }
 }
+
+/** 월 단위 보기의 이번 달(12월): 2일에 시작해 8일(오늘)까지. 시작 전과 앞으로 올 날은 조각 없이 흐리게 보인다. */
+@Preview(widthDp = 390, heightDp = 900)
+@Composable
+internal fun MonthBoardCurrentPreview() {
+    val today = LocalDate.of(2026, 12, 8)
+    val zone = ZoneId.of("Asia/Seoul")
+    val days = listOf(1, 2, 3, 5, 6, 8).map { LocalDate.of(2026, 12, it) }
+    val state = HabitDetailState(
+        isLoading = false,
+        today = today,
+        zone = zone,
+        startDate = LocalDate.of(2026, 12, 2),
+        boardYear = 2026,
+        boardMonth = 12,
+        selectedBoardDay = today,
+        beadsByDay = days.associateWith { 1 },
+        drops = days.mapIndexed { i, day -> BeadDrop("c$i", "h", day.atTime(7, 12).atZone(zone).toInstant()) },
+    )
+    HabitTrackerTheme {
+        YearBoardPage(state = state, beadDays = BeadDays(state.beadsByDay.keys), onIntent = {})
+    }
+}
