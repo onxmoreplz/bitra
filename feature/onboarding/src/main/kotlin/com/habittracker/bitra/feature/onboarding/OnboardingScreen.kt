@@ -54,17 +54,14 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 
 @Composable
 internal fun OnboardingRoute(
-    onOpenHabit: (String) -> Unit,
     onOpenHabitList: () -> Unit,
     viewModel: OnboardingViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
     val currentOnOpenHabitList by rememberUpdatedState(onOpenHabitList)
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                is OnboardingSideEffect.OpenHabit -> currentOnOpenHabit(effect.habitId)
                 OnboardingSideEffect.OpenHabitList -> currentOnOpenHabitList()
             }
         }

@@ -81,12 +81,8 @@ fun HabitTrackerNavHost(
         popEnterTransition = PopEnter,
         popExitTransition = PopExit,
     ) {
-        // 온보딩을 마치면 뒤로 가기로 돌아오지 않게 지우고, 목록 위에 첫 병을 연다
+        // 온보딩을 마치면 뒤로 가기로 돌아오지 않게 지우고 목록으로 간다 (첫 병은 목록의 선반에 있다)
         onboardingScreen(
-            onOpenHabit = { habitId ->
-                navController.navigate(HABIT_LIST_ROUTE) { popUpTo(ONBOARDING_ROUTE) { inclusive = true } }
-                navController.navigateToHabitDetail(habitId)
-            },
             onOpenHabitList = {
                 navController.navigate(HABIT_LIST_ROUTE) { popUpTo(ONBOARDING_ROUTE) { inclusive = true } }
             },

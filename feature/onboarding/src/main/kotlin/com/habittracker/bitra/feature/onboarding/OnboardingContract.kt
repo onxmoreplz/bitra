@@ -30,8 +30,6 @@ sealed interface OnboardingIntent {
 
 sealed interface OnboardingSideEffect {
     /** 첫 습관을 만들었다. 그 병을 연다. */
-    data class OpenHabit(val habitId: String) : OnboardingSideEffect
-
     /** 습관을 만들 수 없었다 (이미 습관이 있는 비로그인 기기 등). 목록으로 간다. */
     data object OpenHabitList : OnboardingSideEffect
 }

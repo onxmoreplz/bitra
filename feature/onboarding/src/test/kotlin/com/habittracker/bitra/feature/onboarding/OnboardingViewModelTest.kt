@@ -35,12 +35,12 @@ class OnboardingViewModelTest {
     }
 
     @Test
-    fun startJarCreatesTheFirstHabitAndOpensIt() = runTest {
+    fun startJarCreatesTheFirstHabitAndOpensTheList() = runTest {
         viewModel.onIntent(OnboardingIntent.Next)
         viewModel.onIntent(OnboardingIntent.Next)
         viewModel.onIntent(OnboardingIntent.EditHabitName("  Read  "))
         viewModel.onIntent(OnboardingIntent.StartJar)
-        assertEquals(OnboardingSideEffect.OpenHabit("habit-1"), viewModel.sideEffect.first())
+        assertEquals(OnboardingSideEffect.OpenHabitList, viewModel.sideEffect.first())
         val draft = habits.createdDrafts.single()
         assertEquals("Read", draft.title)
         assertEquals(LocalDate.of(2026, 12, 3), draft.startDate)

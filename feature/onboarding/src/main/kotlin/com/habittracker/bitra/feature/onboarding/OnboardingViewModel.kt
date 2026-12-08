@@ -2,7 +2,6 @@ package com.habittracker.bitra.feature.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.habittracker.bitra.core.data.repository.CreateHabitResult
 import com.habittracker.bitra.core.data.repository.HabitDraft
 import com.habittracker.bitra.core.data.repository.HabitRepository
 import com.habittracker.bitra.core.data.repository.OnboardingRepository
@@ -51,12 +50,10 @@ class OnboardingViewModel @Inject constructor(
             startDate = timeSource.today(),
             beadStyle = BeadStyle.ALTERNATING,
         )
-        val effect = when (val result = habitRepository.createHabit(draft)) {
-            is CreateHabitResult.Created -> OnboardingSideEffect.OpenHabit(result.habit.id)
-            is CreateHabitResult.Blocked -> OnboardingSideEffect.OpenHabitList
-        }
+        // 만들었든 (로그인 제한 등으로) 못 만들었든 목록으로 간다: 첫 병은 목록의 선반에서 만난다
+        habitRepository.createHabit(draft)
         onboardingRepository.markCompleted()
         mutableState.update(OnboardingReducer::saveFinished)
-        sideEffects.send(effect)
+        sideEffects.send(OnboardingSideEffect.OpenHabitList)
     }
 }
