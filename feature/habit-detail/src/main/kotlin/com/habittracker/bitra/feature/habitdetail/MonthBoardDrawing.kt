@@ -95,7 +95,7 @@ internal fun DrawScope.drawToken(wood: ImageBitmap, grainSeed: Int, selected: Bo
     }
 }
 
-/** 아직 오지 않은 날: 판을 살짝 판 홈. 위쪽 안쪽에 그늘, 아래쪽에 옅은 빛만 있어 조각이 놓일 자리처럼 보인다. */
+/** 지났는데 담지 않은 날: 조각이 빠진 자리로 판을 살짝 판 홈. 위쪽 안쪽에 그늘, 아래쪽에 옅은 빛만 있다. */
 internal fun DrawScope.drawEngraved() {
     val r = size.minDimension / 2
     val rim = ENGRAVE_RIM.toPx()
@@ -107,7 +107,7 @@ internal fun DrawScope.drawEngraved() {
     )
 }
 
-/** 오늘 표시: 아직 담지 않은 오늘만 진한 테를 두른다. 담지 않은 지난 날은 아무것도 그리지 않아 맨 판으로 남는다. */
+/** 오늘 표시: 아직 담지 않은 오늘만 홈 위에 진한 테를 두른다. */
 internal fun DrawScope.drawTodayMark() {
     val r = size.minDimension / 2
     drawCircle(

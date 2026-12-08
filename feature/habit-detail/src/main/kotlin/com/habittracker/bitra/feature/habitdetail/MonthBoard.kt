@@ -148,8 +148,11 @@ private fun DayCell(
                 .drawWithContent {
                     when {
                         done -> drawToken(wood, day.dayOfMonth, selected)
-                        upcoming -> drawEngraved()
-                        isToday -> drawTodayMark()
+                        // 지났는데 담지 않은 날(오늘 포함)은 조각이 빠진 자리로 홈만 남고, 오지 않은 날은 숫자만 둔다
+                        !upcoming -> {
+                            drawEngraved()
+                            if (isToday) drawTodayMark()
+                        }
                     }
                     drawContent()
                     // 못은 담은 날에만 박힌다
