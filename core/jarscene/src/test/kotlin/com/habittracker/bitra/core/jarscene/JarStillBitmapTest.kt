@@ -44,7 +44,7 @@ class JarStillBitmapTest {
     fun bitmapHasTheWidgetAspectAndDrawsSomething() {
         val bitmap = jarStillBitmap(context, 30, BeadStyle.ALTERNATING.colorsFor(30), 100, WIDTH_PX)
         assertEquals(WIDTH_PX, bitmap.width)
-        assertEquals((WIDTH_PX / JAR_BITMAP_ASPECT).toInt(), bitmap.height, 1)
+        assertEquals(WIDTH_PX / JAR_BITMAP_ASPECT, bitmap.height.toFloat(), 1f)
         // 가운데 아래(구슬이 쌓이는 곳)가 비어 있지 않다
         assertTrue(android.graphics.Color.alpha(bitmap.getPixel(bitmap.width / 2, bitmap.height * 4 / 5)) > 0)
     }

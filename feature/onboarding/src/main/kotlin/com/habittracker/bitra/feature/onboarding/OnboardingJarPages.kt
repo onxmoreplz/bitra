@@ -44,6 +44,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.zIndex
 import com.habittracker.bitra.core.designsystem.component.Overhang
 import com.habittracker.bitra.core.designsystem.component.Plank
 import com.habittracker.bitra.core.designsystem.component.PlankHeight
@@ -176,7 +177,8 @@ private fun BigJar(demo: ShelfDemo, pile: SettledPile?, visibleHeight: Dp) {
         animationSpec = if (demo.gone) snap() else tween(FADE_IN_MILLIS),
         label = "bigJarAlpha",
     )
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    // zIndex: 날아가는 병이 아래 선반보다 앞에 그려져야 선반 뒤로 가려지지 않는다
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.zIndex(1f)) {
         Box(modifier = Modifier.fillMaxWidth().height(visibleHeight)) {
             if (pile != null) {
                 key(demo.cycle) {
@@ -193,7 +195,11 @@ private fun BigJar(demo: ShelfDemo, pile: SettledPile?, visibleHeight: Dp) {
                 }
             }
         }
-        JarCount(count = demo.count, modifier = Modifier.graphicsLayer { alpha = shownAlpha })
+        // 병이 날아가기 시작하는 순간부터 숫자가 옅어진다
+        JarCount(
+            count = demo.count,
+            modifier = Modifier.graphicsLayer { alpha = shownAlpha * (1f - demo.flight.value) },
+        )
     }
 }
 

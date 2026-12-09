@@ -13,14 +13,10 @@
     <string name="onboarding_suggestion_walk">5,000보 걷기</string>
     <string name="onboarding_suggestion_water">물 마시기</string>
     <string name="onboarding_suggestion_stretch">스트레칭</string>
-    <string name="onboarding_together_title">친구와 한 병을 함께 채워요</string>
-    <string name="onboarding_together_body">초대하거나 코드로 참여하면, 둘이 같은 병에 구슬을 담아요.</string>
     <string name="onboarding_next">다음</string>
     <string name="onboarding_back">뒤로</string>
     <string name="onboarding_start">내 병 시작하기</string>
-    <string name="onboarding_local_note">계정 없이 시작해요. 구슬은 이 폰에 저장돼요.</string>
     <string name="onboarding_page_indicator">%2$d쪽 중 %1$d쪽</string>
     <string name="onboarding_first_jar_placeholder">첫 병</string>
-    <string name="onboarding_first_jar_body">할 때마다 구슬 한 알. 100알이면 병이 가득 차요.</string>
     <string name="onboarding_loading">불러오는 중</string>
 </resources>

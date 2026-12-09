@@ -86,7 +86,7 @@
 - **WF-03 (2026-12-09)**: Play Billing 7은 2026-08-31 이후 새 앱·업데이트에 쓸 수 없고 8 이상이 필요하다 (8은 2027-08-31까지, 9는 2026-05 출시). `billing-ktx` 8.3.0 은 Kotlin 2.2 메타데이터(stdlib 2.2.10 을 끌어옴)라 Kotlin 2.0.21 에서 컴파일되지 않는 것을 CI 로 확인했다. Java 본체 `billing` 8.3.0 은 Kotlin 메타데이터가 없어 쓰고, 콜백→코루틴 래퍼는 직접 둔다. 9도 ktx 는 같은 문제가 예상되어 쓰지 않는다. 툴체인(Kotlin·detekt·KSP·Hilt) 업그레이드는 하지 않았다.
 
 - **글꼴 (2026-12-09, 시안 "Font Pairing & Typography Spec")**: 제목·습관 이름은 마루부리 SemiBold(세리프), 화면 글·숫자·짧은 안내는 Pretendard(`tnum` 숫자 폭 고정). 둘 다 `scripts/fonts/subset_fonts.py` 로 영문+KS X 1001 한글만 남긴 파일이 `core/designsystem/res/font/` 에 있다. 영문 제목용 Newreader 는 이 환경에서 원본을 받지 못해 담지 못했다 (큰 숫자는 기존 Fraunces 유지). Hahmlet 은 뺐다. 색 시안: #F7F4EE · #EFECE6 · #CBB193 · #C07E5C · #2D2926.
-- **상세 화면 (2026-12-09)**: 선반은 글줄 없이 오크 사진 판자(`Plank`)만 둔다. 하단 시트 배경은 흰색. 우측 위 메뉴(`BitraMenu`)는 아이보리 종이색 카드 + 윗단 오크 띠.
+- **상세 화면 (2026-12-09)**: 선반은 글줄 없이 오크 사진 판자(`Plank`)만 둔다. 판자·기둥 나무결 그림은 `scripts/shelf/make_shelf_textures.py` 가 만든다 (2026-12-10, 277px 원본을 늘려 뭉개지던 것을 1400px 로 교체, 윗판 그림자·앞 모서리 선 추가). 하단 시트 배경은 흰색. 우측 위 메뉴(`BitraMenu`)는 아이보리 종이색 카드 + 윗단 오크 띠.
 
 ## 2. 기술 스택과 확정된 결정
 
@@ -108,7 +108,7 @@
 | `feature:habit-list` | `habittracker.android.library(.compose)`, `habittracker.hilt` | 습관 목록 화면 (MVI) |
 | `feature:habit-create` | 같음 | 습관 만들기 화면 (MVI). 시작 날짜는 오늘 고정 |
 | `feature:habit-detail` | 같음 | 상세 화면 (MVI): 담기·되돌리기·봉인·선반, 한 해 보기(세로 나무 기록판, 막대는 `PegSprite` 로 미리 그려 돌려 씀) |
-| `feature:onboarding` | 같음 | 첫 실행 안내 3장 (MVI). 1·2장은 상세 화면과 같은 2D 병 장면(`JarScene`)에 구슬이 담기는 연출(2026-12-09, Lottie 제거). 2장은 100알이 차면 뚜껑을 닫은 병이 메인 책장과 같은 나무 선반(`core:designsystem` 의 `ShelfRow`)의 셋째 자리로 날아가 놓인다. 가득 찬 병의 구슬 위치는 앱을 켜자마자 `settledPositions` 로 미리 계산해 두어(`rememberJarPile`), 2장에서 병들이 비어 있다 한꺼번에 나타나지 않게 한다. 3장은 이름만 받아 첫 습관을 만들고, 함께 채우는 병 소개 글줄을 둔다. 완료 여부는 `OnboardingRepository`(SharedPreferences) |
+| `feature:onboarding` | 같음 | 첫 실행 안내 3장 (MVI). 1·2장은 상세 화면과 같은 2D 병 장면(`JarScene`)에 구슬이 담기는 연출(2026-12-09, Lottie 제거). 2장은 100알이 차면 뚜껑을 닫은 병이 메인 책장과 같은 나무 선반(`core:designsystem` 의 `ShelfRow`)의 셋째 자리로 날아가 놓인다. 가득 찬 병의 구슬 위치는 앱을 켜자마자 `settledPositions` 로 미리 계산해 두어(`rememberJarPile`), 2장에서 병들이 비어 있다 한꺼번에 나타나지 않게 한다. 3장은 이름만 받아 첫 습관을 만들고, 남는 자리 가운데에 빈 병(`JarStill`)을 크게 놓아 적은 이름이 유리 위 종이 이름표로 붙는다 (2026-12-10, "함께 채우는 병" 소개 글줄은 토글처럼 보여 뺐다). 2장의 날아가는 병은 선반보다 앞에 그려지고(`zIndex`) 숫자는 날아가기 시작할 때부터 옅어진다. 완료 여부는 `OnboardingRepository`(SharedPreferences) |
 | `feature:settings` | 같음 | 설정: 계정(로그인·로그아웃·계정 삭제로 이동), 소리·진동 켜고 끄기, 앱 버전. 값은 `SettingsRepository`(SharedPreferences), 상세 화면이 `JarSceneState` 로 장면에 넘긴다 |
 | `feature:paywall` | 같음 | 결제 시트 (MVI): 요금제 고르기·구독·구매 복원·구독 관리 링크. 가격 글자는 Play 가 준 것. 비회원이면 로그인 시트로 보낸다 |
 | `feature:widget` | 같음 | 홈 화면 병 위젯 (Glance): 습관 하나를 골라 2D 병 그림·숫자·"구슬 담기" 버튼. 담기·되돌리기는 위젯에서 바로 한다 (2026-12-06 A안). 저장소는 Hilt 진입점(`WidgetEntryPoint`)으로 꺼내고, 앱에서 기록이 바뀌면 `WidgetRefresher` 가 다시 그린다 |

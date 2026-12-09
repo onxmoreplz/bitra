@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,15 +19,12 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.BoxWithConstraints
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
 import com.habittracker.bitra.core.jarscene.JarStill
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,9 +34,6 @@ import com.habittracker.bitra.core.designsystem.component.BitraChip
 import com.habittracker.bitra.core.designsystem.component.BitraTextField
 
 private val HEADER_COMPACT = 44.dp
-private val BeadWood = Color(0xFFD9B58C)
-private val BeadWhite = Color(0xFFF1EEE8)
-private val BeadEdge = Color(0x33000000)
 
 private val Suggestions = listOf(
     R.string.onboarding_suggestion_walk,
@@ -103,32 +96,26 @@ internal fun FirstHabitPage(
                     )
                 }
             }
+            // 남는 자리 가운데에 빈 병을 놓고, 적은 이름이 유리 위에 붙는다. 키보드가 올라오면 병은 접는다
             if (!keyboardUp) {
-                TogetherNote()
-                FirstJarCard(name = state.habitName)
+                FirstJar(name = state.habitName, modifier = Modifier.weight(1f).fillMaxWidth())
             }
         }
     }
 }
 
 /**
- * "여기에 구슬이 쌓인다"를 보여 주는 첫 병 카드. 빈 병 그림 대신, 이름을 치면 그 이름이 붙은 작은 병과
- * 병이 차는 규칙(한 번에 한 알, 100알)을 함께 보여 의미를 갖게 했다 (2026-12-09).
+ * 첫 병: 남는 자리 한가운데에 빈 유리병을 크게 놓고, 위에서 적은 습관 이름을 병 유리 위 종이 이름표로 붙인다 (2026-12-10).
+ * "이 병을 이제 당신이 채운다"는 느낌을 주려는 것이다. 이름이 비어 있으면 안내 글줄을 흐리게 둔다.
  */
 @Composable
-private fun FirstJarCard(name: String, modifier: Modifier = Modifier) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 12.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-    ) {
-        Box(modifier = Modifier.size(width = CARD_JAR_WIDTH, height = CARD_JAR_HEIGHT)) {
+private fun FirstJar(name: String, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier = modifier.padding(top = 8.dp), contentAlignment = Alignment.Center) {
+        // 병 그림 상자의 비율(220:300)을 남는 높이에 맞춘다. 너비가 모자라면 너비에 맞춘다
+        val jarWidth = minOf(maxWidth * JAR_WIDTH_SHARE, maxHeight * JAR_BOX_ASPECT)
+        Box(contentAlignment = Alignment.TopCenter) {
             JarStill(
-                beadCount = CARD_BEADS,
+                beadCount = 0,
                 beadStyle = BeadStyle.ALTERNATING,
                 loading = {
                     BitraLoadingIndicator(
@@ -136,80 +123,50 @@ private fun FirstJarCard(name: String, modifier: Modifier = Modifier) {
                         size = 32.dp,
                     )
                 },
-                modifier = Modifier
-                    .wrapContentSize(Alignment.TopCenter, unbounded = true)
-                    .width(CARD_JAR_WIDTH)
-                    .offset(y = -CARD_JAR_RISE),
+                modifier = Modifier.width(jarWidth),
             )
-        }
-        Column(modifier = Modifier.padding(start = 16.dp)) {
-            Text(
+            JarLabel(
                 text = name.ifBlank { stringResource(R.string.onboarding_first_jar_placeholder) },
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = stringResource(R.string.onboarding_first_jar_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-            Text(
-                text = stringResource(R.string.onboarding_local_note),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 6.dp),
+                filled = name.isNotBlank(),
+                modifier = Modifier
+                    .padding(top = jarWidth / JAR_BOX_ASPECT * LABEL_CENTER_FRACTION)
+                    .width(jarWidth * LABEL_WIDTH_SHARE),
             )
         }
     }
 }
 
-private val CARD_JAR_WIDTH = 96.dp
-private val CARD_JAR_HEIGHT = 84.dp
-private val CARD_JAR_RISE = 24.dp
-private const val CARD_BEADS = 14
-
-/**
- * 함께 채우는 병 소개: 두 사람이 한 병에 서로 다른 색 구슬을 담는다는 것을 겹친 구슬 둘과 두 줄로 알린다.
- * 지금 습관 하나를 만드는 장이라, 눌러 가는 버튼 없이 안내 글줄만 둔다.
- */
+/** 병 유리에 붙인 종이 이름표. 글자는 마루부리(제목 글꼴)이고 길면 두 줄까지 보인다. */
 @Composable
-private fun TogetherNote(modifier: Modifier = Modifier) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 20.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .padding(16.dp),
-    ) {
-        Box(modifier = Modifier.size(width = 44.dp, height = 28.dp)) {
-            TogetherBead(color = BeadWood)
-            TogetherBead(color = BeadWhite, modifier = Modifier.offset(x = 16.dp))
-        }
-        Column(modifier = Modifier.padding(start = 16.dp)) {
-            Text(
-                text = stringResource(R.string.onboarding_together_title),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-                text = stringResource(R.string.onboarding_together_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun TogetherBead(color: Color, modifier: Modifier = Modifier) {
+private fun JarLabel(text: String, filled: Boolean, modifier: Modifier = Modifier) {
     Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
-            .size(28.dp)
-            .background(color, CircleShape)
-            .border(BorderStroke(1.dp, BeadEdge), CircleShape),
-    )
+            .clip(RoundedCornerShape(LABEL_CORNER))
+            .background(LabelPaper.copy(alpha = if (filled) LABEL_ALPHA else LABEL_ALPHA_EMPTY))
+            .border(BorderStroke(1.dp, LabelEdge), RoundedCornerShape(LABEL_CORNER))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            color = if (filled) LabelInk else LabelInk.copy(alpha = 0.45f),
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
+
+private val LabelPaper = Color(0xFFFBF8F1)
+private val LabelEdge = Color(0x26000000)
+private val LabelInk = Color(0xFF2D2926)
+private val LABEL_CORNER = 6.dp
+private const val LABEL_ALPHA = 0.94f
+private const val LABEL_ALPHA_EMPTY = 0.7f
+private const val JAR_BOX_ASPECT = 220f / 300f
+private const val JAR_WIDTH_SHARE = 0.9f
+private const val LABEL_WIDTH_SHARE = 0.5f
+
+/** 병 그림 상자 높이에서 이름표 가운데까지의 비율 (병 몸통 한가운데쯤). */
+private const val LABEL_CENTER_FRACTION = 0.38f

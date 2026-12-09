@@ -30,10 +30,11 @@ val PlankFront = 8.dp
 val PlankHeight = PlankFace + PlankFront
 val Overhang = 6.dp
 private val LegHeight = 34.dp
-private val SideShadowWidth = 14.dp
-private val PanelTop = Color(0xFFEFE5D3)
-private val PanelBottom = Color(0xFFF7F1E6)
-private val ShelfShadowHeight = 16.dp
+private val SideShadowWidth = 18.dp
+private val PanelTop = Color(0xFFEADFCB)
+private val PanelBottom = Color(0xFFF4ECDF)
+private val ShelfShadowHeight = 22.dp
+private val ShadowInset = 4.dp
 private val Highlight = Color(0x33FFFFFF)
 private val Shade = Color(0x40000000)
 
@@ -44,38 +45,73 @@ private val Shade = Color(0x40000000)
 @Composable
 fun Plank(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxWidth().height(PlankHeight)) {
-        // 판자 아래 벽에 드리운 부드러운 그림자 (판자 밖으로 번진다)
+        // 판자 아래 벽에 드리운 부드러운 그림자. 양끝은 안으로 들여 모서리에서 네모로 잘려 보이지 않게 한다
         Box(
             modifier = Modifier
                 .offset(y = PlankHeight)
+                .padding(horizontal = ShadowInset)
                 .fillMaxWidth()
                 .height(ShelfShadowHeight)
-                .background(Brush.verticalGradient(listOf(Shade.copy(alpha = 0.16f), Color.Transparent))),
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Shade.copy(alpha = 0.28f), Shade.copy(alpha = 0.08f), Color.Transparent),
+                    ),
+                ),
         )
-        Image(
-            painter = painterResource(R.drawable.oak_shelf_top),
-            contentDescription = null,
-            contentScale = ContentScale.FillBounds,
-            modifier = Modifier.fillMaxWidth().height(PlankFace),
-        )
-        Image(
-            painter = painterResource(R.drawable.oak_shelf_front),
-            contentDescription = null,
-            contentScale = ContentScale.FillBounds,
-            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(PlankFront),
-        )
+        Box(modifier = Modifier.fillMaxWidth().height(PlankFace)) {
+            Image(
+                painter = painterResource(R.drawable.oak_shelf_top),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier.matchParentSize(),
+            )
+            // 윗면: 뒤(위)가 어둡고 앞으로 올수록 밝다
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(Brush.verticalGradient(listOf(Shade.copy(alpha = 0.22f), Color.Transparent))),
+            )
+        }
+        Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(PlankFront)) {
+            Image(
+                painter = painterResource(R.drawable.oak_shelf_front),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+            )
+            // 앞면: 아래로 갈수록 어둡다
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Shade.copy(alpha = 0.30f)))),
+            )
+            // 앞 모서리의 반짝이는 선(윗단)과 아랫단의 어두운 선
+            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Highlight.copy(alpha = 0.55f)))
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(Shade.copy(alpha = 0.45f)),
+            )
+        }
     }
 }
 
 /** 세로 기둥(옆판·다리). 안쪽 모서리 쪽이 어두워 둥근 모서리처럼 보인다. */
 @Composable
 private fun Frame(innerOnRight: Boolean, modifier: Modifier = Modifier) {
-    val colors = if (innerOnRight) listOf(Highlight, Shade) else listOf(Shade, Highlight)
+    // 바깥 모서리는 빛을 받아 밝고, 안쪽 모서리는 그늘져 어둡다. 가운데는 나무결 그대로 둔다
+    val colors = if (innerOnRight) {
+        listOf(Highlight, Color.Transparent, Color.Transparent, Shade)
+    } else {
+        listOf(Shade, Color.Transparent, Color.Transparent, Highlight)
+    }
     Box(modifier = modifier.width(FrameWidth)) {
         Image(
             painter = painterResource(R.drawable.oak_shelf_post),
             contentDescription = null,
-            contentScale = ContentScale.FillBounds,
+            contentScale = ContentScale.Crop,
             modifier = Modifier.matchParentSize(),
         )
         Box(modifier = Modifier.matchParentSize().background(Brush.horizontalGradient(colors)))
@@ -94,6 +130,18 @@ fun ShelfRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> 
                 .matchParentSize()
                 .padding(horizontal = FrameWidth)
                 .background(Brush.verticalGradient(listOf(PanelTop, PanelBottom), endY = PANEL_FADE_PX)),
+        )
+        // 위 판자가 뒷판에 드리운 그림자
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .padding(horizontal = FrameWidth)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Shade.copy(alpha = 0.20f), Color.Transparent),
+                        endY = TOP_SHADOW_PX,
+                    ),
+                ),
         )
         Plank(modifier = Modifier.align(Alignment.BottomCenter))
         // 줄의 높이는 병 쪽이 정하므로, 기둥과 옆 그림자는 그 높이에 맞춰 깐다 (matchParentSize)
@@ -117,7 +165,7 @@ fun ShelfRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> 
 /** 기둥 바로 옆 뒷판에 드리운 옅은 그림자. */
 @Composable
 private fun SideShadow(innerOnRight: Boolean, modifier: Modifier = Modifier) {
-    val soft = Shade.copy(alpha = 0.16f)
+    val soft = Shade.copy(alpha = 0.22f)
     val colors = if (innerOnRight) listOf(Color.Transparent, soft) else listOf(soft, Color.Transparent)
     Box(
         modifier = modifier
@@ -140,3 +188,4 @@ fun BookcaseLegs(modifier: Modifier = Modifier) {
 }
 
 private const val PANEL_FADE_PX = 260f
+private const val TOP_SHADOW_PX = 90f
