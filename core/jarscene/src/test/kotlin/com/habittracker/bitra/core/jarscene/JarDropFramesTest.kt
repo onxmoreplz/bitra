@@ -1,0 +1,91 @@
+package com.habittracker.bitra.core.jarscene
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.habittracker.bitra.core.model.BeadColor
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/**
+ * 구슬이 떨어져 쌓이는 모습을 프레임 이미지로 뽑는다 (영상 확인용, 평소에는 건너뜀).
+ * 환경 변수 `JAR_DROP_FRAMES` 가 있을 때만 돌고, `build/jar-drop-frames/` 에 JPEG 를 60fps 간격으로 쓴다.
+ * 이어 붙이기는 사람이 ffmpeg 로 한다 (`.github/workflows/jar-drop-video.yml` 이 이미지를 올려 준다).
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = RobolectricDeviceQualifiers.Pixel7)
+class JarDropFramesTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun recordDrops() {
+        assumeTrue(System.getenv("JAR_DROP_FRAMES") != null)
+        val out = File("build/jar-drop-frames").apply { deleteRecursively(); mkdirs() }
+        compose.mainClock.autoAdvance = false
+        lateinit var simulation: JarSimulation
+        compose.setContent {
+            simulation = rememberJarSimulation(initialBeadCount = START_BEADS, capacity = CAPACITY, onImpact = {})
+            val paint = remember {
+                BeadPaint(List(CAPACITY) { if (it % 3 == 0) BeadColor.WOOD else BeadColor.WHITE })
+            }
+            Box(Modifier.width(SCENE_WIDTH).height(SCENE_HEIGHT)) {
+                JarSceneBackdrop(Modifier.fillMaxSize())
+                JarSceneView(simulation, paint, Modifier.fillMaxSize())
+            }
+        }
+        compose.waitUntil(WAIT_MILLIS) { simulation.frame > 0L }
+        var frame = 0
+        fun shoot(frames: Int) = repeat(frames) {
+            compose.mainClock.advanceTimeByFrame()
+            val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+            File(out, "f%04d.jpg".format(frame++)).outputStream().use {
+                bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it)
+            }
+        }
+        shoot(LEAD_FRAMES)
+        var target = START_BEADS
+        repeat(SINGLE_DROPS) {
+            simulation.showBeads(++target)
+            shoot(FRAMES_PER_DROP)
+        }
+        // 한꺼번에 여러 알(되돌리기 후 다시 담기처럼 빠르게 누를 때)
+        repeat(BURST) {
+            simulation.showBeads(++target)
+            shoot(BURST_GAP_FRAMES)
+        }
+        shoot(FRAMES_PER_DROP)
+    }
+
+    private companion object {
+        const val CAPACITY = 100
+        const val START_BEADS = 30
+        const val SINGLE_DROPS = 4
+        const val BURST = 6
+        const val LEAD_FRAMES = 20
+        const val FRAMES_PER_DROP = 100
+        const val BURST_GAP_FRAMES = 12
+        const val JPEG_QUALITY = 88
+        const val WAIT_MILLIS = 30_000L
+        val SCENE_WIDTH = 393.dp
+        val SCENE_HEIGHT = 500.dp
+    }
+}

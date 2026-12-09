@@ -1,0 +1,39 @@
+# 구슬이 떨어져 쌓이는 모습을 프레임 이미지로 뽑아 Artifacts 로 올린다 (영상으로 확인할 때만).
+# 커밋 메시지에 [record video] 를 넣어 푸시하면 돈다. 받은 이미지는 ffmpeg 로 이어 붙인다:
+#   ffmpeg -framerate 60 -i f%04d.jpg -c:v libx264 -pix_fmt yuv420p jar-drop.mp4
+name: Jar drop frames
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+
+jobs:
+  frames:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[record video]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Firebase config (placeholder)
+        run: cp .github/ci/google-services.json app/google-services.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Cache Robolectric runtime
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
+      - name: Render frames
+        env:
+          JAR_DROP_FRAMES: '1'
+        run: ./gradlew :core:jarscene:testDebugUnitTest --tests '*JarDropFramesTest'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jar-drop-frames
+          path: core/jarscene/build/jar-drop-frames
+          retention-days: 3
