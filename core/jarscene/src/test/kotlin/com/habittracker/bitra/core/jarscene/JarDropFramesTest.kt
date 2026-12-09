@@ -1,16 +1,15 @@
 package com.habittracker.bitra.core.jarscene
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onRoot
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.habittracker.bitra.core.model.BeadColor
@@ -22,6 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import kotlin.math.roundToInt
 
 /**
  * 구슬이 떨어져 쌓이는 모습을 프레임 이미지로 뽑는다 (영상 확인용, 평소에는 건너뜀).
@@ -34,7 +34,7 @@ import java.io.File
 class JarDropFramesTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
     fun recordDrops() {
@@ -55,11 +55,20 @@ class JarDropFramesTest {
         compose.waitUntil(WAIT_MILLIS) { simulation.frame > 0L }
         compose.mainClock.autoAdvance = false
         var frame = 0
+        // 구슬이 움직이는 동안은 화면이 "한가하지" 않아 captureToImage 가 기다리다 시간 초과가 난다.
+        // 그래서 창의 뷰를 직접 비트맵에 그린다.
+        val root = compose.activity.window.decorView
+        val density = root.resources.displayMetrics.density
+        val width = (SCENE_WIDTH.value * density).roundToInt()
+        val height = (SCENE_HEIGHT.value * density).roundToInt()
+        val full = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
         fun shoot(frames: Int) = repeat(frames) {
             compose.mainClock.advanceTimeByFrame()
-            val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+            full.eraseColor(0)
+            root.draw(Canvas(full))
+            val crop = Bitmap.createBitmap(full, 0, 0, width, height)
             File(out, "f%04d.jpg".format(frame++)).outputStream().use {
-                bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it)
+                crop.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it)
             }
         }
         shoot(LEAD_FRAMES)
