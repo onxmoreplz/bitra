@@ -26,6 +26,13 @@ import kotlin.random.Random
 private const val NANOS_PER_SECOND = 1_000_000_000f
 private const val NANOS_PER_MILLI = 1_000_000f
 private const val MAX_FRAME_GAP_SECONDS = 0.1f
+
+/**
+ * 물리 시간을 실제 시간보다 느리게 흘린다 (2026-12-09, 차분한 느낌). 1보다 작을수록 구슬이 천천히 떨어진다.
+ * 물리 엔진(고정 타임스텝)은 건드리지 않고 한 프레임에 몇 스텝을 돌릴지만 줄인다 (PHY-02).
+ * 충돌 속력도 이 비율만큼 작아져 소리·진동이 조금 약해진다.
+ */
+private const val TIME_SCALE = 0.6f
 private const val STATS_EVERY_FRAMES = 30
 private const val STEPS_BETWEEN_QUEUED_DROPS = 6
 private const val SPAWN_HEIGHT_ABOVE_RIM = 0.03f
@@ -166,7 +173,7 @@ internal class JarSimulation(
             withFrameNanos { now ->
                 if (lastFrameNanos >= 0) {
                     val elapsedSeconds = (now - lastFrameNanos) / NANOS_PER_SECOND
-                    accumulatedSeconds += elapsedSeconds.coerceAtMost(MAX_FRAME_GAP_SECONDS)
+                    accumulatedSeconds += elapsedSeconds.coerceAtMost(MAX_FRAME_GAP_SECONDS) * TIME_SCALE
                 }
                 lastFrameNanos = now
                 val started = System.nanoTime()
