@@ -44,6 +44,7 @@ class HabitCreateViewModelTest {
     @Test
     fun reminderIsSavedForTheNewHabitOnlyWhenTurnedOn() = runTest {
         viewModel.onIntent(HabitCreateIntent.EditTitle("독서"))
+        viewModel.onIntent(HabitCreateIntent.ChooseDailyLimit(3))
         viewModel.onIntent(HabitCreateIntent.TurnReminder(true))
         viewModel.onIntent(HabitCreateIntent.ChooseReminderTime(LocalTime.of(7, 30)))
         viewModel.onIntent(HabitCreateIntent.Submit)
@@ -56,6 +57,7 @@ class HabitCreateViewModelTest {
     @Test
     fun noReminderIsSavedWhenLeftOff() = runTest {
         viewModel.onIntent(HabitCreateIntent.EditTitle("독서"))
+        viewModel.onIntent(HabitCreateIntent.ChooseDailyLimit(3))
         viewModel.onIntent(HabitCreateIntent.Submit)
         viewModel.sideEffect.first()
         assertEquals(emptyMap<String, Any>(), reminders.all.value)
@@ -64,6 +66,7 @@ class HabitCreateViewModelTest {
     @Test
     fun submitSavesTrimmedDraftAndNavigatesToDetail() = runTest {
         viewModel.onIntent(HabitCreateIntent.EditTitle("독서"))
+        viewModel.onIntent(HabitCreateIntent.ChooseDailyLimit(3))
         viewModel.onIntent(HabitCreateIntent.Submit)
         assertEquals(HabitCreateSideEffect.NavigateToDetail("habit-1"), viewModel.sideEffect.first())
         assertEquals("독서", habits.createdDrafts.single().title)
@@ -74,6 +77,7 @@ class HabitCreateViewModelTest {
     fun submitAsGuestWithAHabitAsksToSignIn() = runTest {
         habits.creation = HabitCreation.NeedsSignIn
         viewModel.onIntent(HabitCreateIntent.EditTitle("독서"))
+        viewModel.onIntent(HabitCreateIntent.ChooseDailyLimit(3))
         viewModel.onIntent(HabitCreateIntent.Submit)
         assertEquals(HabitCreateSideEffect.ShowSignInRequired, viewModel.sideEffect.first())
         assertEquals(0, habits.createdDrafts.size)
@@ -97,6 +101,7 @@ class HabitCreateViewModelTest {
         viewModel.onIntent(HabitCreateIntent.TurnFillTogether(true))
         viewModel.onIntent(HabitCreateIntent.ChooseBeadStyle(BeadStyle.WHITE))
         viewModel.onIntent(HabitCreateIntent.EditTitle("Run together"))
+        viewModel.onIntent(HabitCreateIntent.ChooseDailyLimit(3))
         viewModel.onIntent(HabitCreateIntent.Submit)
 
         assertEquals(HabitCreateSideEffect.NavigateToDetail("jar-1", openInvite = true), viewModel.sideEffect.first())
@@ -110,6 +115,7 @@ class HabitCreateViewModelTest {
         shared.createFails = true
         viewModel.onIntent(HabitCreateIntent.TurnFillTogether(true))
         viewModel.onIntent(HabitCreateIntent.EditTitle("Run together"))
+        viewModel.onIntent(HabitCreateIntent.ChooseDailyLimit(3))
         viewModel.onIntent(HabitCreateIntent.Submit)
         assertEquals(HabitCreateSideEffect.ShowCreateFailed, viewModel.sideEffect.first())
         assertFalse(viewModel.state.value.isSaving)
