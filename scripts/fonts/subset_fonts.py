@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""앱에 넣는 글꼴을 필요한 글자만 남겨 줄인다 (2026-12-09).
+
+원본(모두 SIL OFL 1.1):
+  Pretendard  https://github.com/orioncactus/pretendard  (packages/pretendard/dist/public/static/*.otf)
+  마루부리    https://github.com/fonts-archive/MaruBuri  (MaruBuri-SemiBold.ttf, 네이버 나눔 글꼴)
+남기는 글자: 영문·숫자·기호, 완성형 한글 2,350자(KS X 1001), 호환 자모. 그 밖의 글자(드문 한글 음절 등)는 기기 기본 글꼴로 대신 그려진다.
+Pretendard 는 숫자 폭을 맞추는 tnum 기능을 남긴다 (시간·구슬 수가 흔들리지 않게).
+
+사용: python3 scripts/fonts/subset_fonts.py <원본 글꼴을 둔 폴더>   (저장소 루트에서. fonttools, brotli 필요)
+"""
+import os
+import sys
+
+from fontTools import subset
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT = os.path.join(ROOT, "core/designsystem/src/main/res/font")
+
+
+def wanted():
+    chars = {chr(c) for c in range(0x20, 0x7F)} | {chr(c) for c in range(0xA0, 0x100)}
+    chars |= set("‘’“”–—…•·←→↑↓×÷✓✕○●′″₩€")
+    chars |= {chr(c) for c in range(0x3131, 0x3164)}
+    for lead in range(0xB0, 0xC9):
+        for trail in range(0xA1, 0xFF):
+            try:
+                chars.add(bytes([lead, trail]).decode("euc-kr"))
+            except UnicodeDecodeError:
+                pass
+    return chars
+
+
+def run(src, dst, features):
+    opts = subset.Options()
+    opts.layout_features = features
+    opts.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]
+    opts.notdef_outline = True
+    opts.glyph_names = False
+    font = subset.load_font(src, opts)
+    sub = subset.Subsetter(opts)
+    sub.populate(text="".join(wanted()))
+    sub.subset(font)
+    subset.save_font(font, dst, opts)
+    print(f"{os.path.basename(dst)}: {os.path.getsize(dst) // 1024} KB")
+
+
+def main():
+    folder = sys.argv[1]
+    os.makedirs(OUT, exist_ok=True)
+    for weight in ("Regular", "Medium", "SemiBold"):
+        run(os.path.join(folder, f"Pretendard-{weight}.otf"), os.path.join(OUT, f"pretendard_{weight.lower()}.otf"),
+            ["tnum", "kern", "ccmp", "locl"])
+    run(os.path.join(folder, "MaruBuri-SemiBold.ttf"), os.path.join(OUT, "maruburi_semibold.ttf"), ["kern", "ccmp", "locl"])
+
+
+if __name__ == "__main__":
+    main()

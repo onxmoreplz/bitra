@@ -36,7 +36,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
-import com.habittracker.bitra.core.designsystem.theme.Hahmlet
+import com.habittracker.bitra.core.designsystem.theme.MaruBuri
 import com.habittracker.bitra.core.domain.Account
 
 /** 비로그인이면 "Google로 로그인" 카드, 로그인했으면 계정 줄과 로그아웃·계정 삭제. */
@@ -131,7 +131,7 @@ private fun AccountRow(account: Account.SignedIn, modifier: Modifier = Modifier)
         ) {
             Text(
                 text = name.take(1).uppercase(),
-                fontFamily = Hahmlet,
+                fontFamily = MaruBuri,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.onPrimary,

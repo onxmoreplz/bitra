@@ -8,35 +8,45 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** 제목용 한글 세리프 (시안의 Hahmlet). 본문은 기기 기본 고딕을 그대로 쓴다. */
-val Hahmlet = FontFamily(Font(R.font.hahmlet_semibold, FontWeight.SemiBold))
+/** 제목·습관 이름용 세리프 (마루부리 SemiBold, 필요한 글자만 남긴 것 — scripts/fonts/subset_fonts.py). */
+val MaruBuri = FontFamily(Font(R.font.maruburi_semibold, FontWeight.SemiBold))
+
+/** 화면 글, 숫자, 짧은 안내용 고딕 (Pretendard). 숫자 폭은 `tnum` 으로 맞춘다. */
+val Pretendard = FontFamily(
+    Font(R.font.pretendard_regular, FontWeight.Normal),
+    Font(R.font.pretendard_medium, FontWeight.Medium),
+    Font(R.font.pretendard_semibold, FontWeight.SemiBold),
+)
+
+private const val TABULAR_NUMBERS = "tnum"
 
 /** 숫자용 가는 세리프 (시안의 Fraunces). 담은 수처럼 크게 보여줄 숫자에만 쓴다. */
 val Fraunces = FontFamily(Font(R.font.fraunces_light, FontWeight.Light))
 
 val Typography = Typography(
     headlineMedium = TextStyle(
-        fontFamily = Hahmlet,
+        fontFamily = MaruBuri,
         fontWeight = FontWeight.SemiBold,
         fontSize = 26.sp,
         lineHeight = 32.sp,
         letterSpacing = (-0.4).sp,
     ),
     titleLarge = TextStyle(
-        fontFamily = Hahmlet,
+        fontFamily = MaruBuri,
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
         lineHeight = 30.sp,
         letterSpacing = (-0.4).sp,
     ),
     titleMedium = TextStyle(
-        fontFamily = Hahmlet,
+        fontFamily = MaruBuri,
         fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp,
         lineHeight = 24.sp,
     ),
     titleSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = Pretendard,
+        fontFeatureSettings = TABULAR_NUMBERS,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         lineHeight = 20.sp,
@@ -54,25 +64,29 @@ val Typography = Typography(
         lineHeight = 28.sp,
     ),
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = Pretendard,
+        fontFeatureSettings = TABULAR_NUMBERS,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
     ),
     bodyMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = Pretendard,
+        fontFeatureSettings = TABULAR_NUMBERS,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp,
     ),
     labelLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = Pretendard,
+        fontFeatureSettings = TABULAR_NUMBERS,
         fontWeight = FontWeight.Medium,
         fontSize = 15.sp,
         lineHeight = 20.sp,
     ),
     labelMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = Pretendard,
+        fontFeatureSettings = TABULAR_NUMBERS,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp,
