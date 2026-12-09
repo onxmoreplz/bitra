@@ -4,6 +4,8 @@ import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraTextField
 import com.habittracker.bitra.core.designsystem.component.BitraNotice
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraScreenIvory
+import com.habittracker.bitra.core.designsystem.component.bitraCard
 import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
 import com.habittracker.bitra.core.designsystem.component.ReminderEditor
 import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -49,7 +52,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -125,20 +134,18 @@ internal fun HabitCreateScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(modifier = modifier.fillMaxSize(), color = BitraScreenIvory) {
         // 엣지투엣지: 상태 바·내비게이션 바·키보드만큼 안쪽으로 들인다 (safeDrawing에 IME 포함)
-        Column(
-            modifier = Modifier
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 24.dp),
-        ) {
+        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
+            CreateHeader(onBack = onBack)
             // 키보드가 올라와 남은 높이가 줄면, 항목을 눌러 담지 않고 이 영역을 스크롤한다 (줄이면 칩이 찌그러졌다)
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp)
+                    .padding(top = 20.dp),
             ) {
-                CreateHeader(onBack = onBack)
                 FillTogetherCard(
                     on = state.fillTogether,
                     onToggle = { onIntent(HabitCreateIntent.TurnFillTogether(it)) },
@@ -162,7 +169,10 @@ internal fun HabitCreateScreen(
                     onEnabledChange = { onIntent(HabitCreateIntent.TurnReminder(it)) },
                     onTimeChange = { onIntent(HabitCreateIntent.ChooseReminderTime(it)) },
                     onDayToggle = { onIntent(HabitCreateIntent.ToggleReminderDay(it)) },
-                    modifier = Modifier.padding(bottom = 24.dp),
+                    modifier = Modifier
+                        .padding(bottom = 24.dp)
+                        .bitraCard()
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
                 )
                 HabitFields(state = state, onIntent = onIntent)
             }
@@ -175,27 +185,26 @@ internal fun HabitCreateScreen(
                 loading = state.isSaving,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 12.dp, bottom = 16.dp),
+                    .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 16.dp),
             )
         }
     }
 }
 
+/** 맨 위 줄: 뒤로 아이콘과 제목을 한 줄에 두고, 아래에 화면 폭을 가로지르는 가는 선을 긋는다 (2026-12-10 시안). */
 @Composable
 private fun CreateHeader(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.padding(top = 8.dp, bottom = 32.dp)) {
+    Column(modifier = modifier.fillMaxWidth()) {
         BitraScreenHeader(
             backDescription = stringResource(R.string.habit_create_back_description),
             onBack = onBack,
+            title = stringResource(R.string.habit_create_title),
+            modifier = Modifier.padding(start = 24.dp, top = 8.dp, bottom = 8.dp),
         )
-        Text(
-            text = stringResource(R.string.habit_create_title),
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(top = 8.dp),
-        )
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(HeaderLine))
     }
 }
 
@@ -208,7 +217,7 @@ private fun BeadStyleSelector(
     modifier: Modifier = Modifier,
 ) {
     val options = if (fillTogether) listOf(BeadStyle.WOOD, BeadStyle.WHITE) else BeadStyle.entries
-    Column(modifier = modifier.padding(bottom = 24.dp)) {
+    Column(modifier = modifier.padding(bottom = 28.dp)) {
         Text(
             text = stringResource(
                 if (fillTogether) R.string.habit_create_my_bead_color else R.string.habit_create_bead_color,
@@ -258,7 +267,12 @@ private fun HabitFields(
     LaunchedEffect(focused) {
         if (focused) snapshotFlow { ime.getBottom(density) }.collect { requester.bringIntoView() }
     }
-    Column(modifier = modifier.padding(bottom = 8.dp)) {
+    Column(
+        modifier = modifier
+            .padding(bottom = 16.dp)
+            .bitraCard()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+    ) {
         BitraTextField(
             value = state.title,
             onValueChange = { onIntent(HabitCreateIntent.EditTitle(it)) },
@@ -281,7 +295,7 @@ private fun BeadStyleChip(
     modifier: Modifier = Modifier,
 ) {
     // 칩 상자 대신 구슬 자체를 고른다. 고른 구슬에만 바깥 고리를 두른다
-    val ring = if (selected) MaterialTheme.colorScheme.onBackground else Color.Transparent
+    val ring = if (selected) BeadRing else Color.Transparent
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier.selectable(selected = selected, onClick = onSelect, role = Role.RadioButton),
@@ -289,15 +303,10 @@ private fun BeadStyleChip(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(52.dp)
-                .border(1.5.dp, ring, CircleShape),
+                .size(BEAD_RING_SIZE)
+                .border(2.dp, ring, CircleShape),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                    .background(swatch(style), CircleShape),
-            )
+            Box(modifier = Modifier.size(BEAD_SIZE).drawBead(style))
         }
         Text(
             text = stringResource(style.labelRes()),
@@ -318,16 +327,38 @@ private fun BeadStyle.labelRes(): Int = when (this) {
     BeadStyle.ALTERNATING -> R.string.habit_create_bead_alternating
 }
 
-private fun swatch(style: BeadStyle): Brush = when (style) {
-    BeadStyle.WHITE -> Brush.linearGradient(listOf(BEAD_WHITE, BEAD_WHITE))
-    BeadStyle.WOOD -> Brush.linearGradient(listOf(BEAD_WOOD, BEAD_WOOD))
-    // 왼쪽 절반 원목색, 오른쪽 절반 흰색으로 딱 나눈다
-    BeadStyle.ALTERNATING -> Brush.horizontalGradient(
-        HALF to BEAD_WOOD,
-        HALF to BEAD_WHITE,
-    )
+/** 빛이 왼쪽 위에서 오는 둥근 구슬. 두 가지 색은 왼쪽 절반 원목색, 오른쪽 절반 흰색으로 딱 나눈다. */
+private fun Modifier.drawBead(style: BeadStyle): Modifier = drawBehind {
+    val sphere = { light: Color, dark: Color ->
+        Brush.radialGradient(
+            colors = listOf(light, dark),
+            center = Offset(size.width * HIGHLIGHT_X, size.height * HIGHLIGHT_Y),
+            radius = size.width * SPHERE_RADIUS,
+        )
+    }
+    val wood = sphere(BEAD_WOOD_LIGHT, BEAD_WOOD_DARK)
+    val white = sphere(BEAD_WHITE_LIGHT, BEAD_WHITE_DARK)
+    when (style) {
+        BeadStyle.WHITE -> drawCircle(white)
+        BeadStyle.WOOD -> drawCircle(wood)
+        BeadStyle.ALTERNATING -> {
+            val circle = Path().apply { addOval(Rect(Offset.Zero, size)) }
+            clipPath(circle) {
+                clipRect(right = size.width / 2f) { drawCircle(wood) }
+                clipRect(left = size.width / 2f) { drawCircle(white) }
+            }
+        }
+    }
 }
 
-private const val HALF = 0.5f
-private val BEAD_WHITE = Color(0xFFF2F1EE)
-private val BEAD_WOOD = Color(0xFFF0DDCC)
+private val BEAD_RING_SIZE = 60.dp
+private val BEAD_SIZE = 46.dp
+private const val HIGHLIGHT_X = 0.35f
+private const val HIGHLIGHT_Y = 0.3f
+private const val SPHERE_RADIUS = 0.85f
+private val BeadRing = Color(0xFFC9A27A)
+private val BEAD_WHITE_LIGHT = Color(0xFFFFFFFF)
+private val BEAD_WHITE_DARK = Color(0xFFD9D5CE)
+private val BEAD_WOOD_LIGHT = Color(0xFFF3DFC4)
+private val BEAD_WOOD_DARK = Color(0xFFC49C72)
+private val HeaderLine = Color(0xFFE6DCCB)
