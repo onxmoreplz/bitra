@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
+import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
 import com.habittracker.bitra.core.jarscene.JarStill
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.BeadColor
@@ -52,6 +53,9 @@ internal fun InvitePreviewView(
                 beadCount = shown,
                 beadStyle = if (preview.inviterColor == BeadColor.WOOD) BeadStyle.WOOD else BeadStyle.WHITE,
                 capacity = JAR_CAPACITY,
+                loading = {
+                    BitraLoadingIndicator(contentDescription = stringResource(R.string.join_jar_loading))
+                },
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
                     .width(150.dp),

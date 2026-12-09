@@ -42,4 +42,5 @@
     <string name="join_jar_try_again">다시 해 보기</string>
     <string name="join_jar_limit_title">무료 계정은 함께 채우는 병에 하나만 참여할 수 있어요</string>
     <string name="join_jar_limit_body">지금 참여한 병을 떠나거나, 구독하면 더 참여할 수 있어요.</string>
+    <string name="join_jar_loading">불러오는 중</string>
 </resources>

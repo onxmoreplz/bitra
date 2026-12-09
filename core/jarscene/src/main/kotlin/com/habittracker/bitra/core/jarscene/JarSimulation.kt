@@ -230,6 +230,10 @@ private fun settledWorld(
     fresh.drainImpacts()
 }
 
+/** 구슬 [count]알이 쌓여 멈춘 병 ([settledWorld] 를 기본 설정과 고정 시드로 부른다). 위젯 비트맵이 쓴다. */
+internal fun settledWorldFor(capacity: Int, count: Int, saved: List<Vec3?>): BeadWorld =
+    settledWorld(PhysicsConfig(), capacity, count, saved, Random(RANDOM_SEED))
+
 private fun spawnPointIn(into: BeadWorld, random: Random): Vec3 {
     val jar = into.jar
     val angle = random.nextFloat() * 2f * Math.PI.toFloat()

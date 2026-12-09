@@ -1,8 +1,16 @@
 package com.habittracker.bitra.core.jarscene
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import com.habittracker.bitra.core.model.BeadColor
@@ -13,6 +21,9 @@ import kotlin.math.roundToInt
  * 소리·진동 없이 조용히 쌓아 보여주는 병 한 개 (2026-12-09). 안내·참여 화면처럼 병 그림이 설명의 일부일 때 쓴다.
  * 상세 화면과 같은 2D 유리병·구슬 그림이라 어디서나 병이 같게 보인다. 너비만 주면 높이는 병 비율로 정해진다.
  * 구슬은 처음 그릴 때 물리로 쌓아 둔 뒤 보여준다 — 목록처럼 병이 많은 곳에는 쓰지 않는다.
+ *
+ * 구슬이 쌓이기 전에는 병을 그리지 않는다 (2026-12-10). 빈 병이 먼저 보였다가 구슬이 갑자기 생기면 어색해서,
+ * 준비되는 동안은 [loading] 을 보이고 준비되면 병이 서서히 나타나며 [loading] 은 사라진다.
  */
 @Composable
 fun JarStill(
@@ -22,6 +33,7 @@ fun JarStill(
     capacity: Int = DEFAULT_CAPACITY,
     sealed: Boolean = false,
     pile: SettledPile? = null,
+    loading: (@Composable () -> Unit)? = null,
 ) {
     val state = remember(beadCount, beadStyle, capacity, sealed, pile) {
         JarSceneState(
@@ -34,7 +46,54 @@ fun JarStill(
             hapticsEnabled = false,
         )
     }
-    JarScene(state = state, modifier = modifier.jarStillSize())
+    var ready by remember(capacity) { mutableStateOf(false) }
+    val fade = rememberFade(visible = ready)
+    Stack(modifier = modifier.jarStillSize()) {
+        JarScene(
+            state = state,
+            onFirstFrame = { ready = true },
+            modifier = Modifier.graphicsLayer { alpha = fade.value },
+        )
+        if (loading != null) {
+            Stack(modifier = Modifier.graphicsLayer { alpha = 1f - fade.value }) { loading() }
+        }
+    }
+}
+
+/** 0에서 1(또는 반대)로 [FADE_MILLIS] 동안 부드럽게 바뀌는 값. 그리기 단계에서만 읽는다 (CMP-03). */
+private class Fade {
+    private var current by mutableFloatStateOf(0f)
+    val value: Float get() = current
+
+    suspend fun animateTo(target: Float) {
+        val start = current
+        if (start == target) return
+        var startNanos = -1L
+        while (current != target) {
+            withFrameNanos { now ->
+                if (startNanos < 0) startNanos = now
+                val progress = ((now - startNanos) / (FADE_MILLIS * NANOS_PER_MILLI)).coerceIn(0f, 1f)
+                current = start + (target - start) * progress
+            }
+        }
+    }
+}
+
+@Composable
+private fun rememberFade(visible: Boolean): Fade {
+    val fade = remember { Fade() }
+    LaunchedEffect(visible) { fade.animateTo(if (visible) 1f else 0f) }
+    return fade
+}
+
+/** 같은 크기로 겹쳐 놓는다 (이 모듈은 foundation 의 Box 를 쓰지 않는다). */
+@Composable
+private fun Stack(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content = content, modifier = modifier) { measurables, constraints ->
+        val fixed = Constraints.fixed(constraints.maxWidth, constraints.maxHeight)
+        val placeables = measurables.map { it.measure(fixed) }
+        layout(constraints.maxWidth, constraints.maxHeight) { placeables.forEach { it.place(0, 0) } }
+    }
 }
 
 /** 정해진 너비에 병 그림의 가로세로 비율로 높이를 맞춘다 (foundation 의 aspectRatio 를 쓰지 않으려고 직접 잰다). */
@@ -52,4 +111,6 @@ private fun colorAt(style: BeadStyle, index: Int): BeadColor = when (style) {
 }
 
 private const val DEFAULT_CAPACITY = 100
+private const val FADE_MILLIS = 220
+private const val NANOS_PER_MILLI = 1_000_000f
 private const val JAR_STILL_ASPECT = 220f / 300f

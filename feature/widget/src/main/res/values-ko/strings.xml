@@ -16,4 +16,5 @@
     <string name="widget_pick_title">병 고르기</string>
     <string name="widget_pick_body">이 위젯이 홈 화면에 보여줄 병이에요.</string>
     <string name="widget_pick_empty">아직 병이 없어요. Bitra에서 병을 시작한 뒤 위젯을 다시 놓아 주세요.</string>
+    <string name="widget_back">돌아가기</string>
 </resources>

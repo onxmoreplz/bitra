@@ -43,4 +43,5 @@
     <string name="join_jar_try_again">Try again</string>
     <string name="join_jar_limit_title">Free accounts can join one shared jar</string>
     <string name="join_jar_limit_body">Leave the shared jar you are in, or subscribe to join more.</string>
+    <string name="join_jar_loading">Loading</string>
 </resources>

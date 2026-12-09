@@ -132,10 +132,15 @@ private class JarProjection {
     var beadRadius = 0f
         private set
 
-    fun update(size: Size, world: BeadWorld) {
-        scale = size.height * JAR_HEIGHT_FRACTION / IMG_HEIGHT
+    fun update(
+        size: Size,
+        world: BeadWorld,
+        heightFraction: Float = JAR_HEIGHT_FRACTION,
+        floorFraction: Float = JarSceneLayout.FLOOR_FRACTION,
+    ) {
+        scale = size.height * heightFraction / IMG_HEIGHT
         left = size.width * HALF - IMG_CENTER_X * scale
-        top = size.height * JarSceneLayout.FLOOR_FRACTION - IMG_SILL_Y * scale
+        top = size.height * floorFraction - IMG_SILL_Y * scale
         val widest = world.jar.innerRadiusAt(world.jar.height * WIDEST_FROM_FLOOR)
         metersToImage = IMG_INNER_HALF_WIDTH / widest
         beadRadius = world.beadRadius * metersToImage * scale
@@ -152,7 +157,7 @@ private class JarProjection {
  * 뒤(z-)에 있는 것부터 그려 앞 구슬이 가리게 한다. 멀리 있는 구슬은 조금 어둡다.
  * 유리는 맨 위에 그려 구슬이 병 안에 있는 것처럼 보이게 한다.
  */
-private class JarPainter(private val art: JarArt, capacity: Int) {
+internal class JarPainter(private val art: JarArt, capacity: Int) {
     private val projection = JarProjection()
     private val order = IntArray(capacity)
     private val tints = Array(TINT_LEVELS) { level ->
@@ -170,6 +175,19 @@ private class JarPainter(private val art: JarArt, capacity: Int) {
             drawBeads(world, simulation.positions, paint)
             drawGlass()
             if (simulation.lidShown) drawLid()
+        }
+    }
+
+    /**
+     * 멈춘 병 한 장을 그린다 (위젯 비트맵용, 2026-12-10). 병이 [size] 를 꽉 채우도록 [heightFraction]·[floorFraction] 으로 맞춘다.
+     * 프레임 루프가 없어서 위치 버퍼를 한 번 만들어 쓰고, 뚜껑은 그리지 않는다.
+     */
+    fun drawStill(scope: DrawScope, world: BeadWorld, paint: BeadPaint, heightFraction: Float, floorFraction: Float) {
+        projection.update(scope.size, world, heightFraction, floorFraction)
+        with(scope) {
+            drawSillShadow()
+            drawBeads(world, FloatArray(world.capacity * BeadWorld.AXES), paint)
+            drawGlass()
         }
     }
 

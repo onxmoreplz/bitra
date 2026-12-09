@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.habitdetail
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import androidx.compose.ui.semantics.contentDescription
+import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
 import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
 import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
@@ -151,12 +152,19 @@ internal fun HabitDetailScreen(
             when {
                 // 불러오는 동안은 위쪽 병 자리에 로딩 병을 띄우고 시트는 비워 둔다
                 state.isLoading -> Unit
-                state.isMissing -> Text(
-                    text = stringResource(R.string.habit_detail_missing),
-                    modifier = Modifier.padding(24.dp),
-                )
+                // 병을 찾을 수 없으면 아래 얼럿이 안내하고 돌아가게 한다
+                state.isMissing -> Unit
                 else -> HabitSheet(state = state, onIntent = onIntent, onShelfSlotPlace = { shelfSlot = it })
             }
+        }
+        if (state.isMissing) {
+            // 위젯·알림에서 지워진 병으로 들어온 경우 (2026-12-10): 막다른 화면 대신 안내하고 이전(메인)으로 보낸다
+            BitraAlertDialog(
+                title = stringResource(R.string.habit_detail_missing),
+                message = stringResource(R.string.habit_detail_missing_body),
+                confirmText = stringResource(R.string.habit_detail_missing_back),
+                onConfirm = onBack,
+            )
         }
         state.edit?.let { form -> EditHabitDialog(form = form, onIntent = onIntent) }
         state.noteEditor?.let { form -> BeadNoteSheet(form = form, onIntent = onIntent) }

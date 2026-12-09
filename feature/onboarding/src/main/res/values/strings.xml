@@ -21,4 +21,5 @@
     <string name="onboarding_page_indicator">Page %1$d of %2$d</string>
     <string name="onboarding_first_jar_placeholder">Your first jar</string>
     <string name="onboarding_first_jar_body">One bead each time you do it. 100 beads fill a jar.</string>
+    <string name="onboarding_loading">Loading</string>
 </resources>

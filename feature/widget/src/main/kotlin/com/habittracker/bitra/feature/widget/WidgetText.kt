@@ -8,6 +8,7 @@ import androidx.glance.action.Action
 import androidx.glance.action.actionParametersOf
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.text.FontFamily
 import androidx.glance.text.FontWeight
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
@@ -47,7 +48,12 @@ internal fun string(id: Int, arg: Any): String = LocalContext.current.getString(
 @Composable
 internal fun string(id: Int, first: Any, second: Any): String = LocalContext.current.getString(id, first, second)
 
-internal fun title() = TextStyle(color = ColorProvider(Ink), fontSize = 14.sp, fontWeight = FontWeight.Medium)
+internal fun title() = TextStyle(
+    color = ColorProvider(Ink),
+    fontSize = 15.sp,
+    fontWeight = FontWeight.Medium,
+    fontFamily = FontFamily.Serif,
+)
 
 internal fun body(color: Color) = TextStyle(color = ColorProvider(color), fontSize = 14.sp)
 

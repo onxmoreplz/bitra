@@ -38,9 +38,11 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextDecoration
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import com.habittracker.bitra.core.designsystem.component.jarThumbnailBitmap
 import com.habittracker.bitra.core.domain.DropBlock
-import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.jarscene.JAR_BITMAP_ASPECT
+import com.habittracker.bitra.core.jarscene.jarStillBitmap
+import com.habittracker.bitra.core.model.BeadColor
+import kotlin.math.floor
 
 /** 위젯 화면. 작은 크기(2×2)는 병·이름·숫자·둥근 담기 버튼, 중간 크기(4×2)는 시안 15번 그대로. */
 @Composable
@@ -88,7 +90,8 @@ private fun NoHabit() {
 
 @Composable
 private fun EmptyJarImage(modifier: GlanceModifier = GlanceModifier) {
-    val bitmap = remember { jarThumbnailBitmap(0, EMPTY_JAR_CAPACITY, BeadStyle.WHITE, JAR_BITMAP_PX) }
+    val context = LocalContext.current
+    val bitmap = remember { jarStillBitmap(context, 0, emptyList(), EMPTY_JAR_CAPACITY, JAR_BITMAP_PX) }
     Image(
         provider = ImageProvider(bitmap),
         contentDescription = string(R.string.widget_empty_jar_description),
@@ -117,7 +120,7 @@ private fun SmallJar(state: WidgetUiState.Jar, openApp: Intent) {
 @Composable
 private fun MediumJar(state: WidgetUiState.Jar, openApp: Intent) {
     val size = LocalSize.current
-    // 병 그림 비율(60:78) 그대로 높이를 꽉 채운다
+    // 병 그림 비율 그대로 높이를 꽉 채운다
     val jarWidth = (size.height - CONTENT_PADDING * 2) * JAR_ASPECT
     val titleWidth = size.width - CONTENT_PADDING * 2 - jarWidth - JAR_GAP
     Row(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
@@ -186,7 +189,11 @@ private fun PillDropButton(state: WidgetUiState.Jar, openApp: Intent) {
             Image(provider = ImageProvider(R.drawable.ic_widget_plus), contentDescription = null)
             Spacer(modifier = GlanceModifier.width(6.dp))
         }
-        Text(text = label, style = body(Brown).copy(fontWeight = FontWeight.Medium), maxLines = 1)
+        Text(
+            text = label,
+            style = body(if (state.block == null) OnPrimary else Sub).copy(fontWeight = FontWeight.Medium),
+            maxLines = 1,
+        )
     }
 }
 
@@ -209,14 +216,9 @@ private fun RoundDropButton(state: WidgetUiState.Jar, openApp: Intent) {
 /** 병 그림은 넉넉한 해상도로 한 번 그리고, 놓인 칸에 맞춰 비율대로 줄인다 (위젯 크기를 사용자가 바꿀 수 있다). */
 @Composable
 private fun JarImage(state: WidgetUiState.Jar, modifier: GlanceModifier = GlanceModifier) {
+    val context = LocalContext.current
     val bitmap = remember(state.beadsInJar, state.capacity, state.beadStyle, state.woodShare) {
-        jarThumbnailBitmap(
-            state.beadsInJar,
-            state.capacity,
-            state.beadStyle,
-            JAR_BITMAP_PX,
-            woodShare = state.woodShare,
-        )
+        jarStillBitmap(context, state.beadsInJar, beadColors(state), state.capacity, JAR_BITMAP_PX)
     }
     Image(
         provider = ImageProvider(bitmap),
@@ -226,18 +228,30 @@ private fun JarImage(state: WidgetUiState.Jar, modifier: GlanceModifier = Glance
     )
 }
 
-internal val Surface = Color(0xFFFFFFFF)
-internal val Ink = Color(0xFF2B2926)
+/**
+ * 병 속 구슬 색 (담은 순서). 개인 병은 색 구성대로, 함께 채우는 병은 원목색 비율만큼을 골고루 섞는다
+ * (위젯은 구슬 주인을 모르고 비율만 안다).
+ */
+private fun beadColors(state: WidgetUiState.Jar): List<BeadColor> {
+    val share = state.woodShare ?: return state.beadStyle.colorsFor(state.beadsInJar)
+    return List(state.beadsInJar) { i ->
+        if (floor((i + 1) * share) > floor(i * share)) BeadColor.WOOD else BeadColor.WHITE
+    }
+}
+
+// 시안의 색 (2026-12-10): 아이보리 바탕, 먹색 버튼, 연한 회갈색 보조
+internal val Surface = Color(0xFFF7F4EE)
+internal val Ink = Color(0xFF2D2926)
 internal val Sub = Color(0xFF6F6D6A)
-internal val Primary = Color(0xFFF0DDCC)
-internal val Muted = Color(0xFFF3EFEA)
-internal val Brown = Color(0xFF6E503D)
+internal val Primary = Color(0xFF2D2926)
+internal val OnPrimary = Color(0xFFF7F4EE)
+internal val Muted = Color(0xFFEFECE6)
 internal val Added = Color(0xFF3D6B47)
 
 /** 병 그림의 비트맵 너비(px). 위젯 그림은 프로세스 밖으로 보내므로 가장 큰 위젯에 필요한 만큼만. */
-private const val JAR_BITMAP_PX = 360
-private const val EMPTY_JAR_CAPACITY = 100
-private const val JAR_ASPECT = 60f / 78f
+private const val JAR_BITMAP_PX = 320
+private const val EMPTY_JAR_CAPACITY = BitraWidget.EMPTY_JAR_CAPACITY
+private const val JAR_ASPECT = JAR_BITMAP_ASPECT
 private const val TITLE_SIZE = 14f
 private val CONTENT_PADDING = 12.dp
 private val ROUND_BUTTON = 44.dp

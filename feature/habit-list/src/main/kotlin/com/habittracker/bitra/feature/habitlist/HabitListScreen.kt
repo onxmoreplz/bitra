@@ -250,22 +250,41 @@ private fun ShelfJar(
     ) {
         JarCaption(habit = habit, done = done)
         // 오늘 담은 병은 뚜껑을 닫아 둔다 (2026-12-09). 구슬은 병 그림 위에 실제 구슬 그림으로 쌓는다
-        Box(modifier = Modifier.width(SHELF_JAR_WIDTH).height(SHELF_JAR_VISIBLE).jarOnShelf(lit = done)) {
-            JarStill(
-                beadCount = habit.beadsInCurrentJar,
-                beadStyle = habit.beadStyle,
-                capacity = habit.jarCapacity,
-                sealed = done,
-                pile = pile.takeIf { habit.jarCapacity == SETTLED_CAPACITY },
-                modifier = Modifier
-                    .wrapContentSize(Alignment.TopCenter, unbounded = true)
-                    .width(SHELF_JAR_WIDTH)
-                    .offset(y = -SHELF_JAR_RISE),
-            )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.width(SHELF_JAR_WIDTH).height(SHELF_JAR_VISIBLE).jarOnShelf(lit = done),
+        ) {
+            // 100알 병은 미리 쌓아 둔 더미가 준비된 뒤에 그린다. 준비 전에 그리면 구슬이 하나씩 떨어지며 생긴다 (2026-12-10)
+            if (habit.jarCapacity != SETTLED_CAPACITY || pile != null) {
+                JarStill(
+                    beadCount = habit.beadsInCurrentJar,
+                    beadStyle = habit.beadStyle,
+                    capacity = habit.jarCapacity,
+                    sealed = done,
+                    pile = pile.takeIf { habit.jarCapacity == SETTLED_CAPACITY },
+                    loading = { ShelfJarLoading() },
+                    modifier = Modifier
+                        .wrapContentSize(Alignment.TopCenter, unbounded = true)
+                        .width(SHELF_JAR_WIDTH)
+                        .offset(y = -SHELF_JAR_RISE),
+                )
+            } else {
+                ShelfJarLoading()
+            }
         }
     }
 }
 
+
+/** 병 그림과 구슬이 준비되는 동안 그 자리에 보이는 로딩 병. */
+@Composable
+private fun ShelfJarLoading(modifier: Modifier = Modifier) {
+    BitraLoadingIndicator(
+        contentDescription = stringResource(R.string.habit_list_loading),
+        size = SHELF_LOADING_SIZE,
+        modifier = modifier,
+    )
+}
 
 /** 책장의 빈 자리: 점선 빈 병. 누르면 새 병을 만든다. */
 @Composable
@@ -309,6 +328,7 @@ private fun Modifier.jarOnShelf(lit: Boolean): Modifier = this
 
 
 private const val SETTLED_CAPACITY = 100
+private val SHELF_LOADING_SIZE = 40.dp
 private val SHELF_JAR_WIDTH = 104.dp
 private const val SHELF_JAR_ASPECT = 300f / 220f
 private val SHELF_JAR_RISE =

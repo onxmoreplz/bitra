@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.lifecycle.lifecycleScope
+import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
 import com.habittracker.bitra.core.designsystem.component.JarThumbnail
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.Habit
@@ -57,7 +58,32 @@ class WidgetConfigActivity : ComponentActivity() {
         enableEdgeToEdge()
         lifecycleScope.launch {
             val habits = widgetEntryPoint().habitRepository().observeHabits().first()
-            if (habits.size == 1) choose(habits.single().id) else showPicker(habits)
+            when {
+                habits.isEmpty() -> showNoJarAlert()
+                habits.size == 1 -> choose(habits.single().id)
+                else -> showPicker(habits)
+            }
+        }
+    }
+
+    /**
+     * 보여줄 병이 하나도 없다 (2026-12-10). 빈 선택 화면 대신 안내하고, [돌아가기] 를 누르면 앱 메인으로 보낸다.
+     * 위젯은 놓지 않는다 (RESULT_CANCELED 그대로). 바깥을 누르거나 뒤로 가면 그냥 닫는다.
+     */
+    private fun showNoJarAlert() = setContent {
+        HabitTrackerTheme {
+            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                BitraAlertDialog(
+                    title = stringResource(R.string.widget_empty_title),
+                    message = stringResource(R.string.widget_pick_empty),
+                    confirmText = stringResource(R.string.widget_back),
+                    onConfirm = {
+                        startActivity(openAppIntent(this@WidgetConfigActivity, habitId = null))
+                        finish()
+                    },
+                    onDismiss = { finish() },
+                )
+            }
         }
     }
 

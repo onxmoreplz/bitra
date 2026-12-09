@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
 import com.habittracker.bitra.core.jarscene.JarStill
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.width
@@ -129,6 +130,12 @@ private fun FirstJarCard(name: String, modifier: Modifier = Modifier) {
             JarStill(
                 beadCount = CARD_BEADS,
                 beadStyle = BeadStyle.ALTERNATING,
+                loading = {
+                    BitraLoadingIndicator(
+                        contentDescription = stringResource(R.string.onboarding_loading),
+                        size = 32.dp,
+                    )
+                },
                 modifier = Modifier
                     .wrapContentSize(Alignment.TopCenter, unbounded = true)
                     .width(CARD_JAR_WIDTH)

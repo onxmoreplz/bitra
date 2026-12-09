@@ -22,4 +22,5 @@
     <string name="onboarding_page_indicator">%2$d쪽 중 %1$d쪽</string>
     <string name="onboarding_first_jar_placeholder">첫 병</string>
     <string name="onboarding_first_jar_body">할 때마다 구슬 한 알. 100알이면 병이 가득 차요.</string>
+    <string name="onboarding_loading">불러오는 중</string>
 </resources>

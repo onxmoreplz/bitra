@@ -18,6 +18,7 @@ import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.currentState
 import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.state.PreferencesGlanceStateDefinition
+import com.habittracker.bitra.core.jarscene.preparePile
 import com.habittracker.bitra.core.model.AppIntents
 import kotlinx.coroutines.flow.first
 
@@ -39,17 +40,23 @@ class BitraWidget : GlanceAppWidget() {
         val saved = getAppWidgetState<Preferences>(context, id)
         // 첫 화면이 "불러오는 중" 으로 비지 않게 지금 값을 먼저 읽어 둔다
         val initial = entryPoint.observeWidget(saved[HABIT_ID], saved[LAST_DROP_ID]).first()
+        // 병 그림의 구슬 더미를 미리 쌓아 둔다 (처음 한 번만 오래 걸리고, 그림은 그 뒤 바로 그려진다)
+        preparePile((initial as? WidgetUiState.Jar)?.capacity ?: EMPTY_JAR_CAPACITY)
         provideContent {
             val prefs = currentState<Preferences>()
             val habitId = prefs[HABIT_ID]
             val lastDropId = prefs[LAST_DROP_ID]
             val flow = remember(habitId, lastDropId) { entryPoint.observeWidget(habitId, lastDropId) }
             val state by flow.collectAsState(initial = initial)
-            WidgetContent(state = state, openApp = openAppIntent(context, habitId))
+            // 고른 병이 지워졌으면(빈 위젯) 없는 병이 아니라 메인으로 연다
+            WidgetContent(state = state, openApp = openAppIntent(context, (state as? WidgetUiState.Jar)?.habitId))
         }
     }
 
     companion object {
+        /** 병이 없는 위젯이 보여주는 빈 병의 크기 (기본 병). */
+        internal const val EMPTY_JAR_CAPACITY = 100
+
         internal val SMALL = DpSize(110.dp, 110.dp)
         internal val MEDIUM = DpSize(250.dp, 110.dp)
 

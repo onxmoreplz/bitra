@@ -17,4 +17,5 @@
     <string name="widget_pick_title">Choose a jar</string>
     <string name="widget_pick_body">This widget will show it on your home screen.</string>
     <string name="widget_pick_empty">You don’t have a jar yet. Start one in Bitra, then add the widget again.</string>
+    <string name="widget_back">Go back</string>
 </resources>
