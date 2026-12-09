@@ -57,6 +57,7 @@ dependencies {
     implementation(projects.feature.habitCreate)
     implementation(projects.feature.habitDetail)
     implementation(projects.feature.joinJar)
+    implementation(projects.feature.paywall)
     implementation(projects.feature.widget)
     implementation(projects.feature.reminder)
     implementation(libs.androidx.navigation.compose)

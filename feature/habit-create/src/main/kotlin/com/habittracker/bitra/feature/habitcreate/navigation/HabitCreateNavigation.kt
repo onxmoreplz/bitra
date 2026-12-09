@@ -13,8 +13,14 @@ fun NavGraphBuilder.habitCreateScreen(
     onBack: () -> Unit,
     onOpenCreatedHabit: (habitId: String, openInvite: Boolean) -> Unit,
     onRequireSignIn: () -> Unit,
+    onRequireUpgrade: () -> Unit,
 ) {
     composable(route = HABIT_CREATE_ROUTE) {
-        HabitCreateRoute(onBack = onBack, onOpenCreatedHabit = onOpenCreatedHabit, onRequireSignIn = onRequireSignIn)
+        HabitCreateRoute(
+            onBack = onBack,
+            onOpenCreatedHabit = onOpenCreatedHabit,
+            onRequireSignIn = onRequireSignIn,
+            onRequireUpgrade = onRequireUpgrade,
+        )
     }
 }

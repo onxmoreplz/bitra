@@ -72,7 +72,11 @@
 - **구독자**: 습관 무제한, 함께 채우는 병 만들기·참여 확대, 테마·오브제 컬렉션 (범위는 좁게 시작할지 미정).
 - **함께 채우는 병**: 참여는 무료. **병당 인원 상한은 2명으로 유지한다** (`JarMember.MAX_MEMBERS`, 구슬 색이 두 가지뿐이라 3명을 구분할 수 없다. 2026-12-09, 3명 논의를 되돌림).
 - **함께 채우는 병에는 소유자가 있다** (2026-12-09, "소유자 없음"을 바꿈): 만든 사람의 uid 를 서버 병 문서(`ownerUid`)와 이 기기 습관(`Habit.sharedOwnerUid`, DB 6)에 남기고, 만들 때 한 번만 쓴다(보안 규칙이 바꾸기를 막는다). 소유자는 한도를 세는 기준일 뿐, 병 안에서는 둘 다 같은 멤버다. 소유자 필드가 없는 옛 병은 가장 먼저 참여한 멤버를 소유자로 본다.
-- **한도 구현** (`HabitLimitPolicy`): 무료 회원은 직접 만든 습관 1개(개인 병 + 내가 만든 함께 채우는 병) + 다른 사람 병 참여 1개. 두 수는 따로 센다. 구독자는 제한 없음(구독자의 참여 한도는 미정이라 제한을 두지 않았다). **결제 화면이 없어서 한도를 넘으면 "업그레이드 필요" 안내만 나오고 살 방법이 없다** — 출시 전에 결제 화면을 붙여야 한다.
+- **한도 구현** (`HabitLimitPolicy`): 무료 회원은 직접 만든 습관 1개(개인 병 + 내가 만든 함께 채우는 병) + 다른 사람 병 참여 1개. 두 수는 따로 센다. 구독자는 제한 없음(구독자의 참여 한도는 미정이라 제한을 두지 않았다). 한도를 넘으면 결제 시트(`feature:paywall`)가 열린다.
+- **결제 구현 (2026-12-09)**: `SubscriptionStore`(core:data, `PlaySubscriptionStore`)가 Play Billing 8 로 상품 조회·구매·복원·구매 확인(acknowledge)을 맡고, `PlayEntitlementRepository` 가 "로그인 + 유효한 구독"일 때만 `UNLIMITED_HABITS` 를 준다. 결제 시트는 `feature:paywall`(MVI, 대화상자 목적지)이고 습관 만들기·목록에서 한도에 닿으면 열린다.
+  - **Play Console 에서 만들어야 하는 것**: 구독 상품 ID `bitra_plus`(`PlaySubscriptionStore.PRODUCT_ID`) 하나, 그 안의 **기본 요금제**(월·연 등)와 가격. 요금제 구성·가격은 코드에 없고 Play 가 준 목록을 그대로 보여 주므로 정해지는 대로 콘솔에서 바꾼다. 프로모션(offerId 있는 것)은 보여 주지 않는다.
+  - 한계: 구독 여부를 기기에서만 판정한다(서버 검증 없음). 구독 상태는 마지막 확인 값을 SharedPreferences 에 두고 앱을 켤 때·로그인할 때 다시 확인한다. Play 서비스가 없는 기기에서는 시트가 "불러올 수 없음"을 보인다.
+  - 아직 없는 것: 설정 화면의 구독 진입점, 함께 채우는 병 참여 화면의 "업그레이드" 버튼(지금은 안내 문구만).
 - **구독을 끊어도** 이미 만든 습관·함께 채우는 병은 계속 쓴다. 새로 만들기만 막는다 (같이 쓰는 사람이 피해를 보지 않게).
 - **구독은 로그인 뒤에만** 살 수 있다 (구독을 계정에 묶어 기기를 바꿔도 잇는다).
 - **구현 순서**: 권한은 처음엔 Play 구매 내역을 앱에서 직접 조회해 판정하고, 서버 검증은 매출이 생긴 뒤에 붙인다.
@@ -100,6 +104,7 @@
 | `feature:habit-detail` | 같음 | 상세 화면 (MVI): 담기·되돌리기·봉인·선반, 한 해 보기(세로 나무 기록판, 막대는 `PegSprite` 로 미리 그려 돌려 씀) |
 | `feature:onboarding` | 같음 | 첫 실행 안내 3장 (MVI). 1·2장은 상세 화면과 같은 2D 병 장면(`JarScene`)에 구슬이 담기고 선반에 놓이는 연출(2026-12-09, Lottie 제거), 3장에서 이름만 받아 첫 습관을 만든다. 완료 여부는 `OnboardingRepository`(SharedPreferences) |
 | `feature:settings` | 같음 | 설정: 계정(로그인·로그아웃·계정 삭제로 이동), 소리·진동 켜고 끄기, 앱 버전. 값은 `SettingsRepository`(SharedPreferences), 상세 화면이 `JarSceneState` 로 장면에 넘긴다 |
+| `feature:paywall` | 같음 | 결제 시트 (MVI): 요금제 고르기·구독·구매 복원·구독 관리 링크. 가격 글자는 Play 가 준 것. 비회원이면 로그인 시트로 보낸다 |
 | `feature:widget` | 같음 | 홈 화면 병 위젯 (Glance): 습관 하나를 골라 2D 병 그림·숫자·"구슬 담기" 버튼. 담기·되돌리기는 위젯에서 바로 한다 (2026-12-06 A안). 저장소는 Hilt 진입점(`WidgetEntryPoint`)으로 꺼내고, 앱에서 기록이 바뀌면 `WidgetRefresher` 가 다시 그린다 |
 | `feature:reminder` | `habittracker.android.library`, `habittracker.hilt` | 습관 알림: `ReminderCoordinator` 가 설정·습관 변경을 지켜보며 AlarmManager 로 예약(`setAndAllowWhileIdle`, 정확한 시각 아님), 시각이 되면 `ReminderReceiver` 가 보낼지 판단해 알림을 띄우고 다음 알림을 예약. 재부팅·시각 변경 때 다시 예약. 화면 쪽 설정 UI 는 `core:designsystem` 의 `ReminderEditor` |
 | `feature:join-jar` | `habittracker.android.library(.compose)`, `habittracker.hilt` | 함께 채우는 병 참여 (MVI, 시안 27~29): 코드 입력, 초대 확인(만료·이미 씀·자리 없음·내 병·오프라인), 참여. 링크(`join?code=`)로 열리면 바로 확인한다. 목록의 "Join with a code" 로도 연다 |

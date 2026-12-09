@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -22,8 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +38,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -55,7 +51,6 @@ import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
-import com.habittracker.bitra.core.designsystem.component.BitraNotice
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.component.JarThumbnail
 import com.habittracker.bitra.core.designsystem.motion.entrance
@@ -75,17 +70,17 @@ internal fun HabitListRoute(
     onOpenSettings: () -> Unit,
     onJoinWithCode: () -> Unit,
     onRequireSignIn: () -> Unit,
+    onRequireUpgrade: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HabitListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
     val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
     val currentOnCreateHabit by rememberUpdatedState(onCreateHabit)
     val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
     val currentOnJoinWithCode by rememberUpdatedState(onJoinWithCode)
     val currentOnRequireSignIn by rememberUpdatedState(onRequireSignIn)
+    val currentOnRequireUpgrade by rememberUpdatedState(onRequireUpgrade)
 
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
@@ -96,23 +91,13 @@ internal fun HabitListRoute(
                 HabitListSideEffect.NavigateToJoin -> currentOnJoinWithCode()
                 // 두 번째 병은 로그인이 필요하다: 로그인 시트를 연다
                 HabitListSideEffect.ShowSignInRequired -> currentOnRequireSignIn()
-                HabitListSideEffect.ShowUpgradeRequired ->
-                    snackbarHostState.showSnackbar(context.getString(R.string.habit_list_upgrade_required))
+                // 한도에 닿았다: 결제 시트를 연다
+                HabitListSideEffect.ShowUpgradeRequired -> currentOnRequireUpgrade()
             }
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
-        HabitListScreen(state = state, onIntent = viewModel::onIntent)
-        SnackbarHost(
-            hostState = snackbarHostState,
-            snackbar = { BitraNotice(message = it.visuals.message) },
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = 80.dp),
-        )
-    }
+    HabitListScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
 }
 
 @Composable

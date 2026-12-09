@@ -3,7 +3,6 @@
     <string name="habit_list_empty">Every habit starts with a single bead</string>
     <string name="habit_list_create_first">Start your first jar</string>
     <string name="habit_list_create">New jar</string>
-    <string name="habit_list_upgrade_required">Upgrade to Pro to add more jars.</string>
     <string name="habit_list_of_jar" translatable="false">/%1$d</string>
     <string name="habit_list_today_beads">+%1$d today</string>
     <string name="habit_list_today_none">Not yet today</string>

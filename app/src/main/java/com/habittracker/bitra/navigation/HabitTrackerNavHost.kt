@@ -29,12 +29,15 @@ import com.habittracker.bitra.feature.habitdetail.navigation.HABIT_DETAIL_ROUTE
 import com.habittracker.bitra.feature.habitdetail.navigation.habitDetailScreen
 import com.habittracker.bitra.feature.habitdetail.navigation.navigateToHabitDetail
 import com.habittracker.bitra.feature.habitlist.navigation.HABIT_LIST_ROUTE
+import com.habittracker.bitra.feature.habitlist.navigation.HabitLimitDestinations
 import com.habittracker.bitra.feature.habitlist.navigation.habitListScreen
 import com.habittracker.bitra.feature.joinjar.navigation.JOIN_JAR_ROUTE
 import com.habittracker.bitra.feature.joinjar.navigation.joinJarScreen
 import com.habittracker.bitra.feature.joinjar.navigation.navigateToJoinJar
 import com.habittracker.bitra.feature.onboarding.navigation.ONBOARDING_ROUTE
 import com.habittracker.bitra.feature.onboarding.navigation.onboardingScreen
+import com.habittracker.bitra.feature.paywall.navigation.navigateToPaywall
+import com.habittracker.bitra.feature.paywall.navigation.paywallSheet
 import com.habittracker.bitra.feature.settings.navigation.licensesScreen
 import com.habittracker.bitra.feature.settings.navigation.navigateToLicenses
 import com.habittracker.bitra.feature.settings.navigation.navigateToSettings
@@ -87,13 +90,7 @@ fun HabitTrackerNavHost(
                 navController.navigate(HABIT_LIST_ROUTE) { popUpTo(ONBOARDING_ROUTE) { inclusive = true } }
             },
         )
-        habitListScreen(
-            onOpenHabit = { habitId -> navController.navigateToHabitDetail(habitId) },
-            onCreateHabit = { navController.navigateToHabitCreate() },
-            onOpenSettings = { navController.navigateToSettings() },
-            onJoinWithCode = { navController.navigateToJoinJar() },
-            onRequireSignIn = { navController.navigateToSignIn() },
-        )
+        habitListDestination(navController)
         joinJarDestination(navController)
         settingsScreen(
             onBack = { navController.popBackStack() },
@@ -103,6 +100,10 @@ fun HabitTrackerNavHost(
         )
         licensesScreen(onBack = { navController.popBackStack() })
         signInSheet(onClose = { navController.popBackStack() })
+        paywallSheet(
+            onClose = { navController.popBackStack() },
+            onRequireSignIn = { navController.navigateToSignIn() },
+        )
         deleteAccountScreen(
             onClose = { navController.popBackStack() },
             // 계정을 지우면 쌓인 화면을 모두 비우고 빈 목록 위에 새 병 만들기를 연다
@@ -120,6 +121,7 @@ fun HabitTrackerNavHost(
                 }
             },
             onRequireSignIn = { navController.navigateToSignIn() },
+            onRequireUpgrade = { navController.navigateToPaywall() },
         )
         habitDetailDestination(navController)
     }
@@ -141,6 +143,20 @@ private fun OpenPendingDestination(
         }
         currentOnPendingConsume()
     }
+}
+
+/** 습관 목록. 한도에 닿으면 비회원은 로그인, 로그인한 사람은 결제 시트로 보낸다. */
+private fun NavGraphBuilder.habitListDestination(navController: NavController) {
+    habitListScreen(
+        onOpenHabit = { habitId -> navController.navigateToHabitDetail(habitId) },
+        onCreateHabit = { navController.navigateToHabitCreate() },
+        onOpenSettings = { navController.navigateToSettings() },
+        onJoinWithCode = { navController.navigateToJoinJar() },
+        limits = HabitLimitDestinations(
+            onRequireSignIn = { navController.navigateToSignIn() },
+            onRequireUpgrade = { navController.navigateToPaywall() },
+        ),
+    )
 }
 
 /** 습관 상세. 함께 채우던 병을 떠나면 그 화면을 걷고 새 개인 병을 연다 (뒤로 가면 목록). */

@@ -64,6 +64,7 @@ internal fun HabitCreateRoute(
     onBack: () -> Unit,
     onOpenCreatedHabit: (habitId: String, openInvite: Boolean) -> Unit,
     onRequireSignIn: () -> Unit,
+    onRequireUpgrade: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HabitCreateViewModel = hiltViewModel(),
 ) {
@@ -72,6 +73,7 @@ internal fun HabitCreateRoute(
     val context = LocalContext.current
     val currentOnOpenCreatedHabit by rememberUpdatedState(onOpenCreatedHabit)
     val currentOnRequireSignIn by rememberUpdatedState(onRequireSignIn)
+    val currentOnRequireUpgrade by rememberUpdatedState(onRequireUpgrade)
 
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
@@ -80,8 +82,8 @@ internal fun HabitCreateRoute(
                     currentOnOpenCreatedHabit(effect.habitId, effect.openInvite)
                 // 두 번째 병은 로그인이 필요하다: 로그인 시트를 연다
                 HabitCreateSideEffect.ShowSignInRequired -> currentOnRequireSignIn()
-                HabitCreateSideEffect.ShowUpgradeRequired ->
-                    snackbarHostState.showSnackbar(context.getString(R.string.habit_create_upgrade_required))
+                // 한도에 닿았다: 결제 시트를 연다
+                HabitCreateSideEffect.ShowUpgradeRequired -> currentOnRequireUpgrade()
                 HabitCreateSideEffect.ShowCreateFailed ->
                     snackbarHostState.showSnackbar(context.getString(R.string.habit_create_shared_failed))
             }

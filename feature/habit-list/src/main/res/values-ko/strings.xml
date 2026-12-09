@@ -4,7 +4,6 @@
     <string name="habit_list_empty">모든 습관은 구슬 한 알에서 시작해요</string>
     <string name="habit_list_create_first">첫 병 시작하기</string>
     <string name="habit_list_create">새 병</string>
-    <string name="habit_list_upgrade_required">병을 더 두려면 Pro로 업그레이드하세요.</string>
     <string name="habit_list_today_beads">오늘 +%1$d</string>
     <string name="habit_list_today_none">오늘은 아직</string>
     <string name="habit_list_settings">설정</string>
