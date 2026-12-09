@@ -56,7 +56,7 @@ internal object JoinJarReducer {
             JoinProblem.NOT_FOUND, JoinProblem.EXPIRED, JoinProblem.USED -> JoinJarState()
             JoinProblem.OFFLINE -> state.copy(step = JoinStep.Checking)
             // 병 열기·닫기는 화면 밖의 일이라 ViewModel 이 알린다
-            JoinProblem.FULL, JoinProblem.ALREADY_MINE -> state
+            JoinProblem.FULL, JoinProblem.LIMIT, JoinProblem.ALREADY_MINE -> state
         }
     }
 }
