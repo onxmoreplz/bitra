@@ -30,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -159,11 +158,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
             }
         }
         item(key = "top") {
-            // 햇살은 책장 윗부분과 함께 스크롤된다 (화면에 고정하면 날짜 글줄 밑에서 잘려 보임)
-            Box(modifier = Modifier.clipToBounds()) {
-                SunBeams(modifier = Modifier.matchParentSize())
-                BookcaseTop(growth = OliveGrowth.scale(state.activeHours))
-            }
+            BookcaseTop(growth = OliveGrowth.scale(state.activeHours))
         }
         itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "new-$index" }) { rowIndex, row ->
             ShelfRow {

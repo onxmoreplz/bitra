@@ -44,7 +44,7 @@ internal fun InviteSheetView(
     ModalBottomSheet(
         onDismissRequest = { onIntent(HabitDetailSharedIntent.CloseInvite) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.White,
         modifier = modifier,
     ) {
         Column(modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 28.dp)) {

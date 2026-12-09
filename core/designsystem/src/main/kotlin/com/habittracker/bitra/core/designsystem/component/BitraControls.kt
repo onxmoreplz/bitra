@@ -1,13 +1,12 @@
 package com.habittracker.bitra.core.designsystem.component
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import com.habittracker.bitra.core.designsystem.motion.pressFeedback
-import com.habittracker.bitra.core.designsystem.motion.rememberPressFeedback
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -29,16 +28,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import com.habittracker.bitra.core.designsystem.R
+import com.habittracker.bitra.core.designsystem.motion.pressFeedback
+import com.habittracker.bitra.core.designsystem.motion.rememberPressFeedback
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 
 // Material 기본 부품(보라색 선택 칩, 라디오, 드롭다운) 대신 쓰는 앱 전용 선택·메뉴 부품들.
@@ -188,11 +194,20 @@ fun BitraMenu(
         Column(
             modifier = modifier
                 .width(MENU_WIDTH)
-                .shadow(MENU_SHADOW, shape)
-                .background(MaterialTheme.colorScheme.background, shape)
-                .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outline), shape),
-            content = content,
-        )
+                .shadow(MENU_SHADOW, shape, ambientColor = MenuShadow, spotColor = MenuShadow)
+                .clip(shape)
+                .background(MenuPaper)
+                .border(BorderStroke(1.dp, MenuEdge), shape),
+        ) {
+            // 윗단은 선반과 같은 오크 사진 띠 (원목 질감)
+            Image(
+                painter = painterResource(R.drawable.oak_shelf_front),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().height(MENU_WOOD_HEIGHT),
+            )
+            content()
+        }
     }
 }
 
@@ -216,7 +231,7 @@ fun BitraMenuItem(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = MENU_TEXT_SIZE),
             color = if (destructive) DestructiveFill else MaterialTheme.colorScheme.onBackground,
         )
     }
@@ -229,7 +244,8 @@ fun BitraMenuDivider(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .height(1.dp)
-            .background(MaterialTheme.colorScheme.outline),
+            .padding(horizontal = 20.dp)
+            .background(MenuEdge),
     )
 }
 
@@ -238,10 +254,15 @@ private val CHIP_HEIGHT = 40.dp
 private val CHIP_CORNER = 20.dp
 private val RADIO_SIZE = 22.dp
 private val RADIO_DOT = 12.dp
-private val MENU_WIDTH = 176.dp
+private val MenuPaper = Color(0xFFF7F4EE)
+private val MenuEdge = Color(0xFFE3DACB)
+private val MenuShadow = Color(0x33000000)
+private val MENU_WOOD_HEIGHT = 7.dp
+private val MENU_WIDTH = 200.dp
 private val MENU_CORNER = 16.dp
 private val MENU_SHADOW = 8.dp
-private val MENU_ITEM_HEIGHT = 52.dp
+private val MENU_ITEM_HEIGHT = 50.dp
+private val MENU_TEXT_SIZE = 16.sp
 
 @Preview(showBackground = true)
 @Composable

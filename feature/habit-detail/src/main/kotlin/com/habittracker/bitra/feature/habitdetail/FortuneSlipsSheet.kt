@@ -47,7 +47,7 @@ internal fun FortuneSlipsSheet(
     ModalBottomSheet(
         onDismissRequest = { onIntent(HabitDetailShelfIntent.CloseShelfJar) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.White,
         modifier = modifier,
     ) {
         FortuneSlipsContent(state = state, jarIndex = jarIndex)

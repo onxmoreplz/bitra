@@ -1,7 +1,6 @@
 package com.habittracker.bitra.feature.habitdetail
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
@@ -9,18 +8,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -29,16 +26,17 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.JarThumbnail
+import com.habittracker.bitra.core.designsystem.component.Plank
+import com.habittracker.bitra.core.designsystem.component.PlankFace
 import com.habittracker.bitra.core.model.BeadStyle
 
 private val JarWidth = 34.dp
 private val JarGap = 14.dp
 private val SlotHeight = 50.dp
-private val PlankHeight = 8.dp
-private val ShelfWood = Color(0xFFD9B88F)
-private val ShelfWoodLight = Color(0xFFEBD3B0)
 private val SlotLine = Color(0xFFDCBFA3)
 private const val EMPTY_SLOTS = 3
 private const val DASH = 8f
@@ -56,28 +54,18 @@ internal fun ShelfRow(
     onOpenJar: (Int) -> Unit = {},
 ) {
     val density = LocalDensity.current
-    Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = if (jars == 0) {
-                stringResource(R.string.habit_detail_shelf_empty_label)
-            } else {
-                pluralStringResource(R.plurals.habit_detail_shelf_label, jars, jars)
-            }.uppercase(),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp),
-        )
+    val label = if (jars == 0) {
+        stringResource(R.string.habit_detail_shelf_empty_label)
+    } else {
+        pluralStringResource(R.plurals.habit_detail_shelf_label, jars, jars)
+    }
+    Column(modifier = modifier.fillMaxWidth().semantics { contentDescription = label }) {
         if (jars == 0) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(JarGap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 repeat(EMPTY_SLOTS) { EmptySlot() }
-                Text(
-                    text = stringResource(R.string.habit_detail_shelf_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         } else {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(JarGap)) {
@@ -94,23 +82,19 @@ internal fun ShelfRow(
                 }
             }
         }
-        Row(
+        // 설명 글줄 없이 오크 사진 판자만 둔다 (2026-12-09). 판자 윗면이 병 바닥을 살짝 덮어 병이 판자 위에 서 보인다
+        Plank(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(PlankHeight)
-                .background(
-                    Brush.verticalGradient(listOf(ShelfWoodLight, ShelfWood)),
-                    MaterialTheme.shapes.extraSmall,
-                )
+                .offset(y = -PlankFace / 2)
                 // 다음 병이 놓일 자리(판 위, 지금 병들 바로 오른쪽)를 화면 좌표로 알린다. 봉인 연출의 도착점이다
                 .onGloballyPositioned { plank ->
                     with(density) {
                         val step = (JarWidth + JarGap).toPx()
                         val left = (jars * step).coerceAtMost(plank.size.width - JarWidth.toPx())
-                        onNextSlotPlace(plank.positionInRoot() + Offset(left + JarWidth.toPx() / 2, 0f))
+                        onNextSlotPlace(plank.positionInRoot() + Offset(left + JarWidth.toPx() / 2, PlankFace.toPx() / 2))
                     }
                 },
-        ) {}
+        )
     }
 }
 

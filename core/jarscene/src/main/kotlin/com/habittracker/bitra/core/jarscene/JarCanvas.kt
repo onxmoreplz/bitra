@@ -40,9 +40,9 @@ private const val IMG_FLOOR_Y = 935f
 
 /**
  * 구슬을 그림 위로 올리는 양 (그림 픽셀). 앞쪽 구슬이 비스듬한 시점 때문에 병 바닥 타원의 앞 가장자리 아래로
- * 내려가 유리 바닥을 뚫은 것처럼 보였다 (2026-12-09, 실기기).
+ * 내려가 유리 바닥을 뚫은 것처럼 보였다 (2026-12-09, 실기기. 20 으로 올렸다가 상세 화면에서 아직 뚫려 보여 34).
  */
-private const val BEAD_LIFT = 20f
+private const val BEAD_LIFT = 34f
 
 /** 병 밑면이 창턱에 닿는 높이. 장면의 바닥선([JarSceneLayout.FLOOR_FRACTION])에 놓는다. */
 private const val IMG_SILL_Y = 980f

@@ -18,7 +18,6 @@
         <item quantity="other">구슬 %2$d알 중 메모 %1$d개</item>
     </plurals>
     <string name="habit_detail_shelf_jar_no_notes">이 병에는 남긴 메모가 없어요.</string>
-    <string name="habit_detail_shelf_empty">가득 찬 병은 여기 놓여요.</string>
     <plurals name="habit_detail_daily_limit_reached">
         <item quantity="other">오늘 %1$d알을 다 담았어요. 내일 또 만나요.</item>
     </plurals>
