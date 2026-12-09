@@ -362,7 +362,7 @@ private val COASTER_HEIGHT = 9.dp
 private const val COASTER_WIDTH = 0.98f
 private val Cork = Color(0xFFE2C79C)
 private val CorkEdge = Color(0xFFC49F6E)
-private val FrostFill = Color(0xB3FFFFFF)
+private val FrostFill = Color(0x80FFFFFF)
 private val HeaderIvory = Color(0xF2F8F5EF)
 private val HeaderLine = Color(0x1F6E503D)
 private const val SETTLED_CAPACITY = 100
@@ -377,9 +377,9 @@ private const val MIN_ROWS = 2
 
 /** 병이 없는 빈 선반 줄의 높이: 병이 선 줄과 비슷하게 맞춘다. */
 private val EMPTY_ROW_HEIGHT = 155.dp
-private val JAR_WIDTH = 72.dp
+private val JAR_WIDTH = 58.dp
 private const val EMPTY_JAR_RATIO = 194f / 136f
-private const val GHOST_ALPHA = 0.9f
+private const val GHOST_ALPHA = 0.85f
 private const val DIM_ALPHA = 0.78f
 private const val SHADOW_INSET = 0.12f
 private val ContactShadow = Color(0x47000000)

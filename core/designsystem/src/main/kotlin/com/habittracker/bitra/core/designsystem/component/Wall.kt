@@ -17,14 +17,14 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
 
 /** 벽에 단 선반 판자가 양옆 화면 가장자리에서 떨어진 거리. */
-private val WallShelfInset = 36.dp
+private val WallShelfInset = 24.dp
 private val CastDrop = 46.dp
 private val CastShift = 44.dp
-private const val CastFade = 0.20f
+private const val CastFade = 0.13f
 private val WallTop = Color(0xFFF3EEE4)
 private val WallBottom = Color(0xFFF7F3EB)
-private val LightBand = Color(0x4DFFFFFF)
-private val ShadeBand = Color(0x0F6E503D)
+private val LightBand = Color(0x2EFFFFFF)
+private val ShadeBand = Color(0x086E503D)
 private val CastShadow = Color(0xFF6E503D)
 
 /**
@@ -58,11 +58,10 @@ private fun DrawScope.drawLightBands() {
 
 /** (시작 위치 비율, 폭 비율, 밝은 줄이면 true). */
 private val BANDS = listOf(
-    Triple(-0.15f, 0.22f, true),
-    Triple(0.12f, 0.10f, false),
-    Triple(0.30f, 0.28f, true),
-    Triple(0.62f, 0.14f, false),
-    Triple(0.78f, 0.24f, true),
+    Triple(-0.20f, 0.34f, true),
+    Triple(0.18f, 0.16f, false),
+    Triple(0.42f, 0.34f, true),
+    Triple(0.80f, 0.30f, true),
 )
 private const val BAND_SLOPE = 0.35f
 
@@ -82,7 +81,7 @@ fun WallShelf(modifier: Modifier = Modifier, content: @Composable RowScope.() ->
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = PlankFace - 2.dp),
+                .padding(start = 2.dp, end = 2.dp, top = 12.dp, bottom = PlankFace - 2.dp),
             verticalAlignment = Alignment.Bottom,
             content = content,
         )

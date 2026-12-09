@@ -22,8 +22,8 @@ import com.habittracker.bitra.core.designsystem.component.BeadDot
 
 internal val BookInk = Color(0xFF3A2E24)
 internal val BookInkSoft = Color(0xFF7A6652)
-private val NAME_SIZE = 14.sp
-private val COUNT_SIZE = 13.sp
+private val NAME_SIZE = 13.sp
+private val COUNT_SIZE = 12.sp
 private val NAME_LINE = 20.sp
 private val CAPTION_GAP = 6.dp
 private const val SEPARATOR = " · "
