@@ -73,6 +73,7 @@ private const val SECOND_PAGE_HOLD_MILLIS = 2_600L
 private const val FLIGHT_MILLIS = 800
 private const val FADE_IN_MILLIS = 300
 private const val SHELF_JARS = 2
+private const val CENTER_X = 0.5f
 
 /** 선반 병 그림 상자의 높이/너비 (`JarStill` 의 가로세로 비율). 병 그림은 이 상자 안 가운데 아래쪽에 선다. */
 private const val STILL_ASPECT = 300f / 220f
@@ -200,7 +201,7 @@ private fun GraphicsLayerScope.applyFlight(demo: ShelfDemo, shownAlpha: Float) {
     val from = demo.scene
     val to = demo.slot
     if (progress == 0f || from.height <= 0f || to.height <= 0f) return
-    transformOrigin = TransformOrigin(0.5f, JarSceneLayout.FLOOR_FRACTION)
+    transformOrigin = TransformOrigin(CENTER_X, JarSceneLayout.FLOOR_FRACTION)
     val scale = 1f + (to.height / from.height - 1f) * progress
     scaleX = scale
     scaleY = scale
