@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +62,13 @@ internal fun ShelfRow(
         pluralStringResource(R.plurals.habit_detail_shelf_label, jars, jars)
     }
     Column(modifier = modifier.fillMaxWidth().semantics { contentDescription = label }) {
+        // 시안: 선반 줄 위에 "선반 · 2병" 글줄
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 12.dp),
+        )
         if (jars == 0) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(JarGap),

@@ -1,6 +1,12 @@
 package com.habittracker.bitra.feature.habitdetail
 
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import android.text.format.DateFormat
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,7 +16,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.habittracker.bitra.core.designsystem.component.BitraRollingNumber
-import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.component.BitraTextSwap
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +59,7 @@ internal fun HabitSheet(
                 .weight(1f)
                 .verticalScroll(rememberScrollState()),
         ) {
-            SheetHeader(state = state)
+            SheetHeader(state = state, onIntent = onIntent)
             SharedCounts(state = state, onIntent = onIntent, modifier = Modifier.padding(top = 14.dp))
             ShelfRow(
                 jars = state.shelfJars,
@@ -76,6 +81,7 @@ internal fun HabitSheet(
 @Composable
 private fun SheetHeader(
     state: HabitDetailState,
+    onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -112,16 +118,28 @@ private fun SheetHeader(
                 Text(text = total, style = MaterialTheme.typography.displaySmall, color = quiet)
             }
         }
-        BitraTextSwap(
-            text = stringResource(
-                R.string.habit_detail_meta,
-                sinceLabel(state.startDate, state.today),
-                state.todayBeads,
-            ),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 10.dp),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+            BitraTextSwap(
+                text = stringResource(
+                    R.string.habit_detail_meta,
+                    sinceLabel(state.startDate, state.today),
+                    state.todayBeads,
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            // 시안: "기록 보기 ›" 는 정보 줄 오른쪽 글자 링크 (예전에는 담기 버튼 옆 보조 버튼이었다)
+            Text(
+                text = stringResource(R.string.habit_detail_open_board),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .clickable(role = Role.Button) { onIntent(HabitDetailIntent.OpenYearBoard) }
+                    .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
+            )
+        }
+        Box(modifier = Modifier.padding(top = 10.dp).fillMaxWidth().height(1.dp).background(RuleColor))
         if (state.isJarFullPending) {
             Text(
                 text = stringResource(R.string.habit_detail_jar_full),
@@ -160,25 +178,15 @@ private fun SheetActions(
                 modifier = Modifier.padding(bottom = 12.dp),
             )
         }
-        // 시안처럼 "한 해 보기" 와 "구슬 담기" 를 한 줄에 나란히 둔다. 봉인 차례에는 봉인 버튼 하나만 넓게
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-            if (!state.isJarFullPending) {
-                BitraSecondaryButton(
-                    text = stringResource(R.string.habit_detail_open_board),
-                    onClick = { onIntent(HabitDetailIntent.OpenYearBoard) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            val label = if (state.isJarFullPending) R.string.habit_detail_seal else R.string.habit_detail_drop
-            BitraButton(
-                text = stringResource(label),
-                onClick = {
-                    onIntent(if (state.isJarFullPending) HabitDetailIntent.SealJar else HabitDetailIntent.DropBead)
-                },
-                enabled = state.canDropBead || (state.isJarFullPending && !state.isSealing),
-                modifier = Modifier.weight(1f),
-            )
-        }
+        val label = if (state.isJarFullPending) R.string.habit_detail_seal else R.string.habit_detail_drop
+        BitraButton(
+            text = stringResource(label),
+            onClick = {
+                onIntent(if (state.isJarFullPending) HabitDetailIntent.SealJar else HabitDetailIntent.DropBead)
+            },
+            enabled = state.canDropBead || (state.isJarFullPending && !state.isSealing),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -214,4 +222,5 @@ internal fun HabitSheetPreview() {
     }
 }
 
+private val RuleColor = Color(0xFFE6DCCB)
 private const val MONTH_DAY_SKELETON = "MMMd"

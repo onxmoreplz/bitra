@@ -23,7 +23,7 @@
     </plurals>
     <string name="habit_detail_drop">구슬 담기</string>
     <string name="habit_detail_seal">뚜껑 닫기</string>
-    <string name="habit_detail_open_board">한 해 보기</string>
+    <string name="habit_detail_open_board">기록 보기 ›</string>
     <string name="habit_detail_menu_description">더보기</string>
     <string name="habit_detail_menu_edit">습관 수정</string>
     <string name="habit_detail_menu_delete">유리병 삭제</string>

@@ -25,7 +25,7 @@
     </plurals>
     <string name="habit_detail_drop">Add a bead</string>
     <string name="habit_detail_seal">Seal the jar</string>
-    <string name="habit_detail_open_board">View the year</string>
+    <string name="habit_detail_open_board">View history ›</string>
     <string name="habit_detail_menu_symbol" translatable="false">···</string>
     <string name="habit_detail_menu_description">More options</string>
     <string name="habit_detail_menu_edit">Edit habit</string>
