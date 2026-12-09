@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.physics.BeadWorld
 import com.habittracker.bitra.core.physics.ImpactEvent
 import com.habittracker.bitra.core.physics.PhysicsConfig
@@ -130,20 +131,7 @@ internal class JarSimulation(
         val count = target
         if (count == 0) return
         val filled = withContext(Dispatchers.Default) {
-            BeadWorld.tumbler(config, capacity).also { fresh ->
-                repeat(count) { index ->
-                    val saved = initialPositions.getOrNull(index)
-                    if (saved != null) {
-                        fresh.addBead(saved)
-                    } else {
-                        fresh.addBead(spawnPoint(fresh), Vec3(0f, DROP_SPEED, 0f))
-                        repeat(STEPS_BETWEEN_QUEUED_DROPS) { fresh.step() }
-                    }
-                }
-                // 엔진이 일정 스텝 뒤 강제로 재우므로(PHY-04) 이 반복은 반드시 끝난다
-                while (!fresh.isSettled()) fresh.step()
-                fresh.drainImpacts()
-            }
+            settledWorld(config, capacity, count, initialPositions, random)
         }
         world = filled
         refreshCounters()
@@ -209,18 +197,57 @@ internal class JarSimulation(
         stepsUntilNextDrop = STEPS_BETWEEN_QUEUED_DROPS
     }
 
-    private fun spawnPoint(into: BeadWorld): Vec3 {
-        val jar = into.jar
-        val angle = random.nextFloat() * 2f * Math.PI.toFloat()
-        val radius = random.nextFloat() * jar.innerRadiusAt(jar.height) * SPAWN_SPREAD
-        return Vec3(radius * cos(angle), jar.height + SPAWN_HEIGHT_ABOVE_RIM, radius * sin(angle))
-    }
+    private fun spawnPoint(into: BeadWorld): Vec3 = spawnPointIn(into, random)
 
     private fun refreshCounters() {
         beadCount = world.beadCount
         settled = world.isSettled() && pendingDrops == 0
     }
 }
+
+/**
+ * 구슬 [count]알이 쌓여 멈춘 병을 만든다 (화면 밖 스레드용). 저장된 위치가 있는 구슬은 그 자리에 놓고,
+ * 없는 구슬만 위에서 떨어뜨린다 (ARCH-05). 안내 화면은 [settledPositions] 로 미리 계산해 둔 위치를 쓴다.
+ */
+private fun settledWorld(
+    config: PhysicsConfig,
+    capacity: Int,
+    count: Int,
+    saved: List<Vec3?>,
+    random: Random,
+): BeadWorld = BeadWorld.tumbler(config, capacity).also { fresh ->
+    repeat(count) { index ->
+        val position = saved.getOrNull(index)
+        if (position != null) {
+            fresh.addBead(position)
+        } else {
+            fresh.addBead(spawnPointIn(fresh, random), Vec3(0f, DROP_SPEED, 0f))
+            repeat(STEPS_BETWEEN_QUEUED_DROPS) { fresh.step() }
+        }
+    }
+    // 엔진이 일정 스텝 뒤 강제로 재우므로(PHY-04) 이 반복은 반드시 끝난다
+    while (!fresh.isSettled()) fresh.step()
+    fresh.drainImpacts()
+}
+
+private fun spawnPointIn(into: BeadWorld, random: Random): Vec3 {
+    val jar = into.jar
+    val angle = random.nextFloat() * 2f * Math.PI.toFloat()
+    val radius = random.nextFloat() * jar.innerRadiusAt(jar.height) * SPAWN_SPREAD
+    return Vec3(radius * cos(angle), jar.height + SPAWN_HEIGHT_ABOVE_RIM, radius * sin(angle))
+}
+
+/**
+ * 구슬 [beadCount]알이 쌓여 멈춘 위치를 담은 순서대로 미리 계산한다 (백그라운드 스레드에서 돌고 끝나면 돌아온다).
+ * 같은 더미를 여러 번 보여 주는 안내 화면이 [JarSceneState.restingPositions] 로 넘겨, 병마다 쌓는 시간을 없앤다.
+ * 앞쪽 N알은 아래에 깔린 구슬이라 N알짜리 병에도 그대로 쓸 수 있다.
+ */
+suspend fun settledPositions(beadCount: Int, capacity: Int = BeadWorld.TUMBLER_CAPACITY): List<BeadPosition> =
+    withContext(Dispatchers.Default) {
+        settledWorld(PhysicsConfig(), capacity, beadCount, emptyList(), Random(RANDOM_SEED))
+            .positions()
+            .map { BeadPosition(it.x, it.y, it.z) }
+    }
 
 @Composable
 internal fun rememberJarSimulation(

@@ -38,6 +38,12 @@ private const val IMG_CENTER_X = 288.5f
 /** 병 안쪽 바닥 타원의 가운데 높이. 구슬이 쌓이는 바닥이다. */
 private const val IMG_FLOOR_Y = 935f
 
+/**
+ * 구슬을 그림 위로 올리는 양 (그림 픽셀). 앞쪽 구슬이 비스듬한 시점 때문에 병 바닥 타원의 앞 가장자리 아래로
+ * 내려가 유리 바닥을 뚫은 것처럼 보였다 (2026-12-09, 실기기).
+ */
+private const val BEAD_LIFT = 20f
+
 /** 병 밑면이 창턱에 닿는 높이. 장면의 바닥선([JarSceneLayout.FLOOR_FRACTION])에 놓는다. */
 private const val IMG_SILL_Y = 980f
 
@@ -51,7 +57,7 @@ private const val WIDEST_FROM_FLOOR = 0.3f
 private const val TILT = 0.12f
 
 /** 장면 높이 중 병 그림이 차지하는 비율. */
-private const val JAR_HEIGHT_FRACTION = 0.56f
+private const val JAR_HEIGHT_FRACTION = JarSceneLayout.JAR_HEIGHT_FRACTION
 private const val SPRITE_SCALE = 1.04f
 private const val TINT_LEVELS = 8
 private const val FAR_BRIGHTNESS = 0.86f
@@ -138,7 +144,7 @@ private class JarProjection {
     fun imageX(px: Float) = left + px * scale
     fun imageY(py: Float) = top + py * scale
     fun screenX(x: Float) = imageX(IMG_CENTER_X + x * metersToImage)
-    fun screenY(y: Float, z: Float) = imageY(IMG_FLOOR_Y + (z * TILT - y) * metersToImage)
+    fun screenY(y: Float, z: Float) = imageY(IMG_FLOOR_Y - BEAD_LIFT + (z * TILT - y) * metersToImage)
 }
 
 /**

@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import com.habittracker.bitra.core.model.BeadColor
+import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
 import kotlin.math.roundToInt
 
@@ -21,13 +22,15 @@ fun JarStill(
     modifier: Modifier = Modifier,
     capacity: Int = DEFAULT_CAPACITY,
     sealed: Boolean = false,
+    restingPositions: List<BeadPosition?> = emptyList(),
 ) {
-    val state = remember(beadCount, beadStyle, capacity, sealed) {
+    val state = remember(beadCount, beadStyle, capacity, sealed, restingPositions) {
         JarSceneState(
             beadCount = beadCount,
             beadColors = List(beadCount) { colorAt(beadStyle, it) },
             beadCapacity = capacity,
             sealed = sealed,
+            restingPositions = restingPositions,
             soundsEnabled = false,
             hapticsEnabled = false,
         )
