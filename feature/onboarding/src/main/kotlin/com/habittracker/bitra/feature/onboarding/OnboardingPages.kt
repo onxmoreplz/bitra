@@ -3,16 +3,11 @@ package com.habittracker.bitra.feature.onboarding
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
-import com.habittracker.bitra.core.jarscene.JarScene
-import com.habittracker.bitra.core.jarscene.JarSceneState
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -28,9 +23,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
+import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.jarscene.JarStill
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraChip
 import com.habittracker.bitra.core.designsystem.component.BitraTextField
@@ -44,7 +45,6 @@ private val Suggestions = listOf(
     R.string.onboarding_suggestion_walk,
     R.string.onboarding_suggestion_water,
     R.string.onboarding_suggestion_stretch,
-    R.string.onboarding_suggestion_journal,
 )
 
 /** 온보딩 마지막 장: 이름 하나로 첫 병을 만든다. */
@@ -62,8 +62,9 @@ internal fun FirstHabitPage(
             onBack = { onIntent(OnboardingIntent.GoBack) },
             modifier = Modifier.height(HEADER_COMPACT),
         )
-        // 키보드가 올라오거나 글씨가 크면 이름 칸과 추천 목록이 스크롤된다 (머리 줄과 아래 버튼은 그대로)
-        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        // 스크롤 없이 한 화면에 담는다. 키보드가 올라오면 아래 안내 카드 둘을 접어 이름 칸과 추천이 가려지지 않게 한다
+        val keyboardUp = WindowInsets.isImeVisible
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.onboarding_first_title),
                 style = MaterialTheme.typography.headlineMedium,
@@ -101,30 +102,66 @@ internal fun FirstHabitPage(
                     )
                 }
             }
-            TogetherNote()
-            JarHint()
+            if (!keyboardUp) {
+                TogetherNote()
+                FirstJarCard(name = state.habitName)
+            }
         }
     }
 }
 
-/** 이름을 치기 전에도 "여기에 구슬이 쌓인다"가 보이도록 빈 병과 안내 글줄을 둔다. */
+/**
+ * "여기에 구슬이 쌓인다"를 보여 주는 첫 병 카드. 빈 병 그림 대신, 이름을 치면 그 이름이 붙은 작은 병과
+ * 병이 차는 규칙(한 번에 한 알, 100알)을 함께 보여 의미를 갖게 했다 (2026-12-09).
+ */
 @Composable
-private fun ColumnScope.JarHint() {
-    JarScene(
-        state = JarSceneState(beadCount = 0, beadColors = emptyList(), soundsEnabled = false, hapticsEnabled = false),
-        modifier = Modifier
-            .align(Alignment.CenterHorizontally)
-            .padding(top = 16.dp)
-            .size(width = 220.dp, height = 300.dp),
-    )
-    Text(
-        text = stringResource(R.string.onboarding_local_note),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp),
-    )
+private fun FirstJarCard(name: String, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Box(modifier = Modifier.size(width = CARD_JAR_WIDTH, height = CARD_JAR_HEIGHT)) {
+            JarStill(
+                beadCount = CARD_BEADS,
+                beadStyle = BeadStyle.ALTERNATING,
+                modifier = Modifier
+                    .wrapContentSize(Alignment.TopCenter, unbounded = true)
+                    .width(CARD_JAR_WIDTH)
+                    .offset(y = -CARD_JAR_RISE),
+            )
+        }
+        Column(modifier = Modifier.padding(start = 16.dp)) {
+            Text(
+                text = name.ifBlank { stringResource(R.string.onboarding_first_jar_placeholder) },
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = stringResource(R.string.onboarding_first_jar_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+            Text(
+                text = stringResource(R.string.onboarding_local_note),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+    }
 }
+
+private val CARD_JAR_WIDTH = 96.dp
+private val CARD_JAR_HEIGHT = 84.dp
+private val CARD_JAR_RISE = 24.dp
+private const val CARD_BEADS = 14
 
 /**
  * 함께 채우는 병 소개: 두 사람이 한 병에 서로 다른 색 구슬을 담는다는 것을 겹친 구슬 둘과 두 줄로 알린다.
@@ -136,7 +173,7 @@ private fun TogetherNote(modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 28.dp)
+            .padding(top = 20.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
             .padding(16.dp),

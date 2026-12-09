@@ -44,6 +44,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import com.habittracker.bitra.core.designsystem.component.Overhang
+import com.habittracker.bitra.core.designsystem.component.Plank
+import com.habittracker.bitra.core.designsystem.component.PlankHeight
 import com.habittracker.bitra.core.designsystem.component.ShelfRow
 import com.habittracker.bitra.core.designsystem.theme.Fraunces
 import com.habittracker.bitra.core.jarscene.JarScene
@@ -83,7 +86,7 @@ private val ShelfJarHeight = ShelfJarWidth * STILL_ASPECT
 /** 상자 위쪽의 빈 부분. 병이 선반 칸 맨 위에서 시작하도록 이만큼 올린다. */
 private val ShelfJarTopGap = ShelfJarHeight * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION)
 private val SlotHeight = ShelfJarHeight * JarSceneLayout.JAR_HEIGHT_FRACTION + 4.dp
-private val ShelfBlockHeight = SlotHeight + 44.dp
+private val ShelfBlockHeight = SlotHeight + 44.dp + PlankHeight
 private val CountBlockHeight = 44.dp
 private val SceneShadowMargin = 12.dp
 private val SceneVisibleMin = 190.dp
@@ -228,16 +231,20 @@ private fun JarCount(count: Int, modifier: Modifier = Modifier) {
 /** 선반: 이미 가득 채운 병 둘이 놓여 있고, 방금 닫은 병이 셋째 자리에 놓인다. 메인 책장과 같은 나무 선반이다. */
 @Composable
 private fun ShelfOfJars(demo: ShelfDemo, pile: SettledPile?, modifier: Modifier = Modifier) {
-    ShelfRow(modifier = modifier) {
-        repeat(SHELF_JARS + 1) { index ->
-            val last = index == SHELF_JARS
-            Box(modifier = Modifier.weight(1f).height(SlotHeight)) {
-                if (pile != null) {
-                    ShelvedJar(
-                        pile = pile,
-                        visible = !last || demo.onShelf,
-                        onPlaced = { if (last) demo.slot = it },
-                    )
+    // 윗판까지 그려 선반이 위가 잘린 채 열려 보이지 않게 한다 (메인 책장 윗면과 같은 판자)
+    Column(modifier = modifier) {
+        Plank(modifier = Modifier.padding(horizontal = Overhang))
+        ShelfRow {
+            repeat(SHELF_JARS + 1) { index ->
+                val last = index == SHELF_JARS
+                Box(modifier = Modifier.weight(1f).height(SlotHeight)) {
+                    if (pile != null) {
+                        ShelvedJar(
+                            pile = pile,
+                            visible = !last || demo.onShelf,
+                            onPlaced = { if (last) demo.slot = it },
+                        )
+                    }
                 }
             }
         }

@@ -12,7 +12,6 @@
     <string name="onboarding_suggestion_walk">Walk 5,000 steps</string>
     <string name="onboarding_suggestion_water">Drink water</string>
     <string name="onboarding_suggestion_stretch">Stretch</string>
-    <string name="onboarding_suggestion_journal">Journal</string>
     <string name="onboarding_together_title">Fill a jar with a friend</string>
     <string name="onboarding_together_body">Invite them or join theirs with a code. You each add beads to the same jar.</string>
     <string name="onboarding_next">Next</string>
@@ -20,4 +19,6 @@
     <string name="onboarding_start">Start my jar</string>
     <string name="onboarding_local_note">No account needed. Your beads stay on this phone.</string>
     <string name="onboarding_page_indicator">Page %1$d of %2$d</string>
+    <string name="onboarding_first_jar_placeholder">Your first jar</string>
+    <string name="onboarding_first_jar_body">One bead each time you do it. 100 beads fill a jar.</string>
 </resources>
