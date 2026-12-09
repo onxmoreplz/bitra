@@ -152,7 +152,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
         filled + List((MIN_ROWS - filled.size).coerceAtLeast(0)) { emptyList() }
     }
     // 병마다 구슬을 따로 쌓지 않도록 100알 병의 쌓인 모양을 한 번만 계산해 나눠 쓴다
-    val pile by produceState<SettledPile?>(initialValue = null) { value = settledPile(SettledCapacity) }
+    val pile by produceState<SettledPile?>(initialValue = null) { value = settledPile(SETTLED_CAPACITY) }
     LazyColumn(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = 16.dp)) {
         if (state.habits.isEmpty()) {
             item(key = "empty") {
@@ -256,7 +256,7 @@ private fun ShelfJar(
                 beadStyle = habit.beadStyle,
                 capacity = habit.jarCapacity,
                 sealed = done,
-                pile = pile.takeIf { habit.jarCapacity == SettledCapacity },
+                pile = pile.takeIf { habit.jarCapacity == SETTLED_CAPACITY },
                 modifier = Modifier
                     .wrapContentSize(Alignment.TopCenter, unbounded = true)
                     .width(SHELF_JAR_WIDTH)
@@ -308,10 +308,11 @@ private fun Modifier.jarOnShelf(lit: Boolean): Modifier = this
     .alpha(if (lit) 1f else DIM_ALPHA)
 
 
-private const val SettledCapacity = 100
+private const val SETTLED_CAPACITY = 100
 private val SHELF_JAR_WIDTH = 104.dp
-private val SHELF_JAR_ASPECT = 300f / 220f
-private val SHELF_JAR_RISE = SHELF_JAR_WIDTH * SHELF_JAR_ASPECT * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION)
+private const val SHELF_JAR_ASPECT = 300f / 220f
+private val SHELF_JAR_RISE =
+    SHELF_JAR_WIDTH * SHELF_JAR_ASPECT * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION)
 private val SHELF_JAR_VISIBLE = SHELF_JAR_WIDTH * SHELF_JAR_ASPECT * JarSceneLayout.JAR_HEIGHT_FRACTION + 4.dp
 private const val SLOTS_PER_ROW = 3
 private const val MIN_ROWS = 2
