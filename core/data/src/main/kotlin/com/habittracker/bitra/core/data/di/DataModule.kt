@@ -5,7 +5,7 @@ import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.data.repository.CredentialManagerGoogleRequester
 import com.habittracker.bitra.core.data.repository.EntitlementRepository
 import com.habittracker.bitra.core.data.repository.FirebaseAccountRepository
-import com.habittracker.bitra.core.data.repository.FreeEntitlementRepository
+import com.habittracker.bitra.core.data.repository.PlayEntitlementRepository
 import com.habittracker.bitra.core.data.repository.GoogleCredentialRequester
 import com.habittracker.bitra.core.data.repository.FirestoreSharedJarRepository
 import com.habittracker.bitra.core.data.repository.HabitRepository
@@ -65,9 +65,9 @@ internal abstract class DataModule {
     @Binds
     abstract fun bindReminderRepository(impl: PreferencesReminderRepository): ReminderRepository
 
-    // TODO(billing): Play Billing 연결 시 교체
     @Binds
-    abstract fun bindEntitlementRepository(impl: FreeEntitlementRepository): EntitlementRepository
+    abstract fun bindEntitlementRepository(impl: PlayEntitlementRepository): EntitlementRepository
+
 
     companion object {
         @Provides

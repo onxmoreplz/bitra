@@ -16,6 +16,9 @@ object AppLinks {
     const val ACCOUNT_DELETION = "$SITE/delete"
     const val ACCOUNT_DELETION_LABEL = "bitra-e7025.web.app/delete"
 
+    /** Google Play 의 구독 관리 화면. 해지·결제 수단 변경은 여기서 한다. */
+    const val MANAGE_SUBSCRIPTIONS = "https://play.google.com/store/account/subscriptions"
+
     // 앱 전용 문의 메일. 바꿀 때는 site/public 의 주소도 함께 바꾼다 (docs/release.md)
     const val CONTACT_EMAIL = "bitra.help@gmail.com"
 
