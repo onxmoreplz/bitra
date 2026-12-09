@@ -19,10 +19,10 @@ import com.habittracker.bitra.core.physics.JarShape
 
 /**
  * 비어 있는 큰 유리병 그림 (계정 삭제 완료 등). 윤곽은 3D 병과 같은 물방울 프로필이다.
- * 좌표는 시안의 136×194 그림 그대로.
+ * 좌표는 시안의 136×194 그림 그대로. [fill] 을 주면 윤곽 안을 그 색으로 채운다.
  */
 @Composable
-fun BitraEmptyJar(modifier: Modifier = Modifier) {
+fun BitraEmptyJar(modifier: Modifier = Modifier, fill: Color = Color.Transparent) {
     val outline = remember { jarOutline() }
     Canvas(modifier = modifier.size(width = 136.dp, height = 194.dp)) {
         val unit = size.width / VIEW_W
@@ -46,6 +46,8 @@ fun BitraEmptyJar(modifier: Modifier = Modifier) {
                 if (i == 0) moveTo(point.x * unit, point.y * unit) else lineTo(point.x * unit, point.y * unit)
             }
         }
+        // 속을 채우면 간유리처럼 보인다 (새 병 자리)
+        if (fill != Color.Transparent) drawPath(path, fill)
         drawPath(path, GlassLine, style = Stroke(LINE * unit, join = StrokeJoin.Round))
         // 안쪽 바닥 곡선
         val base = Path().apply {

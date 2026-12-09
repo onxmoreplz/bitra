@@ -13,15 +13,16 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +39,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -49,7 +51,8 @@ import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
-import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
+import com.habittracker.bitra.core.designsystem.component.WallBackdrop
+import com.habittracker.bitra.core.designsystem.component.WallShelf
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarStill
 import com.habittracker.bitra.core.jarscene.SettledPile
@@ -67,8 +70,6 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
-import com.habittracker.bitra.core.designsystem.component.ShelfRow
-import com.habittracker.bitra.core.designsystem.component.BookcaseLegs
 
 @Composable
 internal fun HabitListRoute(
@@ -113,35 +114,29 @@ internal fun HabitListScreen(
     onIntent: (HabitListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = Color.White) {
-        // 엣지투엣지: 상태 바·내비게이션 바만큼 안쪽으로 들인다. 바탕은 흰색 (2026-12-09)
-        Box {
-            Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-                ListHeader(state = state, onIntent = onIntent)
-                if (state.isLoading) {
-                    // 기기 DB라 대개 금방 끝나고, 그때는 병이 나타나기 전에 책장이 뜬다 (BitraLoadingIndicator 가 늦게 나타남)
-                    BitraLoadingIndicator(
-                        contentDescription = stringResource(R.string.habit_list_loading),
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                    )
-                } else {
-                    Bookcase(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
-                // 코드로 참여하기는 목록 끝이 아니라 화면 아래에 붙여 둔다
-                BitraSecondaryButton(
-                    text = stringResource(R.string.habit_list_join_with_code),
-                    onClick = { onIntent(HabitListIntent.JoinWithCode) },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+    Box(modifier = modifier.fillMaxSize()) {
+        // 따뜻한 크림색 벽 (2026-12-10 시안, 흰 바탕을 바꿈). 선반은 이 벽에 단다
+        WallBackdrop(modifier = Modifier.matchParentSize())
+        // 엣지투엣지: 머리줄이 상태 바 뒤까지 깔리고, 내용은 바(내비게이션 포함)만큼 안쪽으로 들인다
+        Column(modifier = Modifier.fillMaxSize()) {
+            ListHeader(state = state, onIntent = onIntent)
+            if (state.isLoading) {
+                // 기기 DB라 대개 금방 끝나고, 그때는 병이 나타나기 전에 책장이 뜬다 (BitraLoadingIndicator 가 늦게 나타남)
+                BitraLoadingIndicator(
+                    contentDescription = stringResource(R.string.habit_list_loading),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
                 )
-                }
+            } else {
+                Bookcase(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
             }
         }
     }
 }
 
 /**
- * 책장: 윗면과 화분, 선반 줄(한 줄에 병 [SLOTS_PER_ROW]개, 칸막이 없음, 최소 [MIN_ROWS] 줄), 다리.
+ * 벽 선반: 맨 위 선반에 화분, 아래로 선반 줄(한 줄에 병 [SLOTS_PER_ROW]개, 최소 [MIN_ROWS] 줄).
  * 마지막 병 바로 뒤의 점선 빈 병이 새 병을 만드는 자리다. 병이 많으면 세로로 스크롤한다.
  */
 @Composable
@@ -153,7 +148,12 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
     }
     // 병마다 구슬을 따로 쌓지 않도록 100알 병의 쌓인 모양을 한 번만 계산해 나눠 쓴다
     val pile by produceState<SettledPile?>(initialValue = null) { value = settledPile(SETTLED_CAPACITY) }
-    LazyColumn(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = 16.dp)) {
+    LazyColumn(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = WindowInsets.navigationBars.asPaddingValues().let {
+            PaddingValues(top = 8.dp, bottom = it.calculateBottomPadding() + 48.dp)
+        },
+    ) {
         if (state.habits.isEmpty()) {
             item(key = "empty") {
                 Text(
@@ -169,7 +169,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
             BookcaseTop(growth = OliveGrowth.scale(state.activeHours))
         }
         itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "new-$index" }) { rowIndex, row ->
-            ShelfRow {
+            WallShelf {
                 if (row.isEmpty()) Spacer(modifier = Modifier.height(EMPTY_ROW_HEIGHT))
                 row.forEachIndexed { column, habit ->
                     val slot = Modifier.weight(1f)
@@ -189,7 +189,6 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
                 repeat(SLOTS_PER_ROW - row.size) { Spacer(modifier = Modifier.weight(1f)) }
             }
         }
-        item(key = "legs") { BookcaseLegs() }
     }
 }
 
@@ -199,9 +198,18 @@ private fun ListHeader(
     onIntent: (HabitListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 아이보리 머리줄: 상태 바 뒤까지 깔리고 아래에 가는 선을 둔다
     Row(
         verticalAlignment = Alignment.Bottom,
-        modifier = modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 12.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .background(HeaderIvory)
+            .drawBehind {
+                val y = size.height
+                drawLine(HeaderLine, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+            }
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(start = 24.dp, end = 12.dp, top = 24.dp, bottom = 12.dp),
     ) {
         // 제목 자리에 "오늘"을 둔다: 화면이 이미 병을 보여주니 "유리병"이라고 다시 쓰지 않는다
         Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.weight(1f)) {
@@ -220,11 +228,17 @@ private fun ListHeader(
                 )
             }
         }
+        // 초대 코드로 참여: 예전의 아래쪽 버튼을 머리줄 아이콘으로 옮겼다
+        BitraIconButton(
+            icon = BitraIcon.Mail,
+            contentDescription = stringResource(R.string.habit_list_join_with_code),
+            onClick = { onIntent(HabitListIntent.JoinWithCode) },
+        )
         BitraIconButton(
             icon = BitraIcon.Settings,
             contentDescription = stringResource(R.string.habit_list_settings),
             onClick = { onIntent(HabitListIntent.OpenSettings) },
-            contentAlignment = Alignment.CenterEnd,
+            contentAlignment = Alignment.Center,
         )
     }
 }
@@ -242,13 +256,20 @@ private fun ShelfJar(
     modifier: Modifier = Modifier,
 ) {
     val done = habit.todayBeads > 0
+    // 오늘 담았는지는 글줄 대신 병 뚜껑·밝기로 보이므로, 화면 읽기에는 말로 알린다
+    val todayState = if (done) {
+        stringResource(R.string.habit_list_today_beads, habit.todayBeads)
+    } else {
+        stringResource(R.string.habit_list_today_none)
+    }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .clickable(onClickLabel = stringResource(R.string.habit_list_open), role = Role.Button, onClick = onClick),
+            .clickable(onClickLabel = stringResource(R.string.habit_list_open), role = Role.Button, onClick = onClick)
+            .semantics { stateDescription = todayState },
     ) {
-        JarCaption(habit = habit, done = done)
+        JarCaption(habit = habit)
         // 오늘 담은 병은 뚜껑을 닫아 둔다 (2026-12-09). 구슬은 병 그림 위에 실제 구슬 그림으로 쌓는다
         Box(
             contentAlignment = Alignment.Center,
@@ -301,8 +322,10 @@ private fun NewJarSlot(onClick: () -> Unit, modifier: Modifier = Modifier) {
             color = BookInkSoft,
             modifier = Modifier.padding(bottom = 6.dp),
         )
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.jarOnShelf(lit = false)) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.coaster()) {
+            // 간유리 병: 속을 옅게 채워 "아직 비어 있는 새 병"으로 보이게 한다
             BitraEmptyJar(
+                fill = FrostFill,
                 modifier = Modifier
                     .size(width = JAR_WIDTH, height = JAR_WIDTH * EMPTY_JAR_RATIO)
                     .alpha(GHOST_ALPHA),
@@ -327,6 +350,21 @@ private fun Modifier.jarOnShelf(lit: Boolean): Modifier = this
     .alpha(if (lit) 1f else DIM_ALPHA)
 
 
+/** 새 병 자리 바닥에 까는 코르크 받침. */
+private fun Modifier.coaster(): Modifier = drawBehind {
+    val width = size.width * COASTER_WIDTH
+    val topLeft = Offset((size.width - width) / 2f, size.height - COASTER_HEIGHT.toPx() * 1.2f)
+    drawOval(CorkEdge, topLeft, Size(width, COASTER_HEIGHT.toPx()))
+    drawOval(Cork, topLeft + Offset(0f, -1.dp.toPx()), Size(width, COASTER_HEIGHT.toPx() - 1.dp.toPx()))
+}
+
+private val COASTER_HEIGHT = 9.dp
+private const val COASTER_WIDTH = 0.98f
+private val Cork = Color(0xFFE2C79C)
+private val CorkEdge = Color(0xFFC49F6E)
+private val FrostFill = Color(0xB3FFFFFF)
+private val HeaderIvory = Color(0xF2F8F5EF)
+private val HeaderLine = Color(0x1F6E503D)
 private const val SETTLED_CAPACITY = 100
 private val SHELF_LOADING_SIZE = 40.dp
 private val SHELF_JAR_WIDTH = 104.dp
@@ -341,7 +379,7 @@ private const val MIN_ROWS = 2
 private val EMPTY_ROW_HEIGHT = 155.dp
 private val JAR_WIDTH = 72.dp
 private const val EMPTY_JAR_RATIO = 194f / 136f
-private const val GHOST_ALPHA = 0.55f
+private const val GHOST_ALPHA = 0.9f
 private const val DIM_ALPHA = 0.78f
 private const val SHADOW_INSET = 0.12f
 private val ContactShadow = Color(0x47000000)

@@ -57,6 +57,9 @@ enum class BitraIcon(internal val viewBox: Float, internal val strokeWidth: Floa
 
     /** 휴지통 (20×20). 지우기. */
     Trash(viewBox = 20f, strokeWidth = 1.5f, defaultSize = 18.dp),
+
+    /** 편지 봉투 (20×20). 초대 코드로 참여. */
+    Mail(viewBox = 20f, strokeWidth = 1.5f, defaultSize = 22.dp),
 }
 
 @Composable
@@ -84,6 +87,7 @@ private fun DrawScope.drawIcon(icon: BitraIcon, unit: Float, tint: Color, stroke
         BitraIcon.Trash -> TrashLines.forEach { drawPolyline(unit, tint, stroke, it) }
         BitraIcon.Plus -> PlusLines.forEach { drawPolyline(unit, tint, stroke, it) }
         BitraIcon.Person -> drawPerson(unit, tint, stroke)
+        BitraIcon.Mail -> MailLines.forEach { drawPolyline(unit, tint, stroke, it) }
     }
 }
 
@@ -149,6 +153,10 @@ private val TrashLines = listOf(
     listOf(Offset(5.5f, 6f), Offset(6.3f, 16f), Offset(13.7f, 16f), Offset(14.5f, 6f)),
     listOf(Offset(8.6f, 9f), Offset(8.8f, 13f)),
     listOf(Offset(11.4f, 9f), Offset(11.2f, 13f)),
+)
+private val MailLines = listOf(
+    listOf(Offset(3f, 5f), Offset(17f, 5f), Offset(17f, 15f), Offset(3f, 15f), Offset(3f, 5f)),
+    listOf(Offset(3.4f, 5.6f), Offset(10f, 10.8f), Offset(16.6f, 5.6f)),
 )
 private const val KNOB_RADIUS = 2.7f
 private val PersonHead = Offset(10f, 7f)

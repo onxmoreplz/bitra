@@ -2,6 +2,8 @@ package com.habittracker.bitra.feature.habitlist
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -10,21 +12,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 
 internal val BookInk = Color(0xFF3A2E24)
 internal val BookInkSoft = Color(0xFF7A6652)
-private val DoneToday = Color(0xFF46563A)
+private val NAME_SIZE = 14.sp
+private val COUNT_SIZE = 13.sp
+private val NAME_LINE = 20.sp
+private val CAPTION_GAP = 6.dp
 private const val SEPARATOR = " · "
 
-/** 병 위의 글줄: 이름 → 담은 수 → 오늘 여부. */
+/** 병 위의 글줄: 이름 → 담은 수. 오늘 담았는지는 병 뚜껑과 밝기, 접근성 설명으로 알린다 (2026-12-10 시안). */
 @Composable
-internal fun JarCaption(habit: HabitCardUi, done: Boolean) {
+internal fun JarCaption(habit: HabitCardUi) {
     val countDescription = pluralStringResource(
         R.plurals.habit_list_count_description,
         habit.beadsInCurrentJar,
@@ -34,7 +39,7 @@ internal fun JarCaption(habit: HabitCardUi, done: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = habit.title,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = NAME_SIZE, lineHeight = NAME_LINE),
             color = BookInk,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -47,27 +52,18 @@ internal fun JarCaption(habit: HabitCardUi, done: Boolean) {
         ) {
             Text(
                 text = habit.beadsInCurrentJar.toString(),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = NAME_SIZE, lineHeight = NAME_LINE),
                 color = BookInk,
             )
             Text(
                 text = stringResource(R.string.habit_list_of_jar, habit.jarCapacity),
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = COUNT_SIZE, lineHeight = NAME_LINE),
                 color = BookInkSoft,
-                modifier = Modifier.padding(start = 2.dp, bottom = 2.dp),
+                modifier = Modifier.padding(start = 3.dp),
             )
         }
         habit.shared?.let { SharedLine(it) }
-        Text(
-            text = if (done) {
-                stringResource(R.string.habit_list_today_beads, habit.todayBeads)
-            } else {
-                stringResource(R.string.habit_list_today_none)
-            },
-            style = MaterialTheme.typography.labelSmall,
-            color = if (done) DoneToday else BookInkSoft,
-            modifier = Modifier.padding(bottom = 6.dp),
-        )
+        Spacer(modifier = Modifier.height(CAPTION_GAP))
     }
 }
 

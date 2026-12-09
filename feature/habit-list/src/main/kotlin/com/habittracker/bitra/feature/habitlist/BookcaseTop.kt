@@ -8,6 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -17,7 +20,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import com.habittracker.bitra.core.designsystem.component.Plank
+import com.habittracker.bitra.core.designsystem.component.WallShelf
 import com.habittracker.bitra.core.designsystem.component.PlankFace
 import com.habittracker.bitra.core.designsystem.component.PlankFront
 
@@ -34,30 +37,36 @@ private val TopHeight = 188.dp
 internal fun BookcaseTop(growth: Float, modifier: Modifier = Modifier) {
     val plant = ImageBitmap.imageResource(R.drawable.olive_plant)
     Box(modifier = modifier.fillMaxWidth().height(TopHeight)) {
-        Plank(modifier = Modifier.align(Alignment.BottomCenter))
+        WallShelf(modifier = Modifier.align(Alignment.BottomCenter)) {}
         // 화분은 판자 뒤에 그리지 않고 위에 그려, 밑동이 판자에 가려지지 않게 한다 (2026-12-09)
         Canvas(modifier = Modifier.fillMaxWidth().height(TopHeight)) {
             val unit = density
             val base = Offset(size.width * POT_X, size.height - (PlankFront.toPx() + PlankFace.toPx() * POT_DEPTH))
-            drawPlant(plant, base, unit, growth)
+            drawPlant(plant, base, unit, growth, shadow = true)
+            drawPlant(plant, base, unit, growth, shadow = false)
         }
     }
 }
 
 /** [base] 는 화분 바닥 가운데. 나무 그림은 바닥을 판자 윗면 가장자리에 맞춰 [growth] 배로 자라 올라간다. */
-private fun DrawScope.drawPlant(plant: ImageBitmap, base: Offset, unit: Float, growth: Float) {
+private fun DrawScope.drawPlant(plant: ImageBitmap, base: Offset, unit: Float, growth: Float, shadow: Boolean) {
     val width = PLANT_WIDTH * unit
     val height = width * plant.height / plant.width
+    // 벽에 비치는 그림자: 같은 그림을 오른쪽으로 옮겨 옅은 갈색 한 가지 색으로 칠한다
+    val shift = if (shadow) SHADOW_SHIFT * unit else 0f
     withTransform({ scale(growth, growth, pivot = base) }) {
         drawImage(
             image = plant,
-            dstOffset = IntOffset((base.x - width / 2f).roundToInt(), (base.y - height).roundToInt()),
+            dstOffset = IntOffset((base.x - width / 2f + shift).roundToInt(), (base.y - height).roundToInt()),
             dstSize = IntSize(width.roundToInt(), height.roundToInt()),
             filterQuality = FilterQuality.High,
+            colorFilter = if (shadow) ColorFilter.tint(PlantShadow, BlendMode.SrcIn) else null,
         )
     }
 }
 
-private const val POT_X = 0.27f
+private const val POT_X = 0.25f
+private const val SHADOW_SHIFT = 34f
+private val PlantShadow = Color(0x226E503D)
 private const val POT_DEPTH = 0.55f
 private const val PLANT_WIDTH = 96f
