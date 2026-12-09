@@ -39,6 +39,8 @@ firebaseBom = "33.7.0"
 googleServices = "4.4.2"
 # Credential Manager(Google 계정 선택 창). 1.5+ 는 compileSdk 35·새 Kotlin 을 요구할 수 있어 확인 후 올린다
 credentials = "1.3.0"
+# WF-03: Play Billing 8 (7은 2026-08-31 이후 새 앱·업데이트에 못 씀). 9는 Kotlin 요구 확인 전까지 쓰지 않는다
+billing = "8.3.0"
 # 설치 후 초대 이어지기: Play 스토어 링크의 referrer 로 초대 코드를 받는다 (2026-12-07)
 installReferrer = "2.2"
 googleId = "1.1.1"
@@ -81,6 +83,7 @@ firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.r
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
 install-referrer = { group = "com.android.installreferrer", name = "installreferrer", version.ref = "installReferrer" }
+billing-ktx = { group = "com.android.billingclient", name = "billing-ktx", version.ref = "billing" }
 androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
 androidx-credentials-play-services = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
 googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleId" }
