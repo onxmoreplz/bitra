@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
 import com.habittracker.bitra.core.jarscene.JarStill
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.isImeVisible
