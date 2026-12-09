@@ -69,36 +69,44 @@ fun BitraIconImage(
     Canvas(modifier = modifier.size(size)) {
         val unit = this.size.width / icon.viewBox
         val stroke = Stroke(width = icon.strokeWidth * unit, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        when (icon) {
-            BitraIcon.Back -> drawPolyline(unit, tint, stroke, BackLine)
-            BitraIcon.Forward -> drawPolyline(unit, tint, stroke, ForwardLine)
-            BitraIcon.Chevron -> drawPolyline(unit, tint, stroke, ChevronLine)
-            BitraIcon.External -> ExternalLines.forEach { drawPolyline(unit, tint, stroke, it) }
-            BitraIcon.Settings -> {
-                SettingsLines.forEach { drawPolyline(unit, tint, stroke, it) }
-                SettingsKnobs.forEach { knob ->
-                    drawCircle(tint, radius = KNOB_RADIUS * unit, center = knob * unit, style = stroke)
-                }
-            }
-            BitraIcon.Edit -> EditLines.forEach { drawPolyline(unit, tint, stroke, it) }
-            BitraIcon.Trash -> TrashLines.forEach { drawPolyline(unit, tint, stroke, it) }
-            BitraIcon.Plus -> PlusLines.forEach { drawPolyline(unit, tint, stroke, it) }
-            BitraIcon.Person -> {
-                drawCircle(tint, radius = PERSON_HEAD * unit, center = PersonHead * unit, style = stroke)
-                val body = Path().apply {
-                    moveTo(PersonBody[0].x * unit, PersonBody[0].y * unit)
-                    for (i in 1 until PersonBody.size step CUBIC_POINTS) {
-                        cubicTo(
-                            PersonBody[i].x * unit, PersonBody[i].y * unit,
-                            PersonBody[i + 1].x * unit, PersonBody[i + 1].y * unit,
-                            PersonBody[i + 2].x * unit, PersonBody[i + 2].y * unit,
-                        )
-                    }
-                }
-                drawPath(body, tint, style = stroke)
-            }
+        drawIcon(icon, unit, tint, stroke)
+    }
+}
+
+private fun DrawScope.drawIcon(icon: BitraIcon, unit: Float, tint: Color, stroke: Stroke) {
+    when (icon) {
+        BitraIcon.Back -> drawPolyline(unit, tint, stroke, BackLine)
+        BitraIcon.Forward -> drawPolyline(unit, tint, stroke, ForwardLine)
+        BitraIcon.Chevron -> drawPolyline(unit, tint, stroke, ChevronLine)
+        BitraIcon.External -> ExternalLines.forEach { drawPolyline(unit, tint, stroke, it) }
+        BitraIcon.Settings -> drawSettings(unit, tint, stroke)
+        BitraIcon.Edit -> EditLines.forEach { drawPolyline(unit, tint, stroke, it) }
+        BitraIcon.Trash -> TrashLines.forEach { drawPolyline(unit, tint, stroke, it) }
+        BitraIcon.Plus -> PlusLines.forEach { drawPolyline(unit, tint, stroke, it) }
+        BitraIcon.Person -> drawPerson(unit, tint, stroke)
+    }
+}
+
+private fun DrawScope.drawSettings(unit: Float, tint: Color, stroke: Stroke) {
+    SettingsLines.forEach { drawPolyline(unit, tint, stroke, it) }
+    SettingsKnobs.forEach { knob ->
+        drawCircle(tint, radius = KNOB_RADIUS * unit, center = knob * unit, style = stroke)
+    }
+}
+
+private fun DrawScope.drawPerson(unit: Float, tint: Color, stroke: Stroke) {
+    drawCircle(tint, radius = PERSON_HEAD * unit, center = PersonHead * unit, style = stroke)
+    val body = Path().apply {
+        moveTo(PersonBody[0].x * unit, PersonBody[0].y * unit)
+        for (i in 1 until PersonBody.size step CUBIC_POINTS) {
+            cubicTo(
+                PersonBody[i].x * unit, PersonBody[i].y * unit,
+                PersonBody[i + 1].x * unit, PersonBody[i + 1].y * unit,
+                PersonBody[i + 2].x * unit, PersonBody[i + 2].y * unit,
+            )
         }
     }
+    drawPath(body, tint, style = stroke)
 }
 
 private fun DrawScope.drawPolyline(unit: Float, color: Color, stroke: Stroke, points: List<Offset>) {
@@ -129,7 +137,10 @@ private val PlusLines = listOf(
     listOf(Offset(4f, 10f), Offset(16f, 10f)),
 )
 private val EditLines = listOf(
-    listOf(Offset(4f, 16f), Offset(4.8f, 12.6f), Offset(13.2f, 4.2f), Offset(15.8f, 6.8f), Offset(7.4f, 15.2f), Offset(4f, 16f)),
+    listOf(
+        Offset(4f, 16f), Offset(4.8f, 12.6f), Offset(13.2f, 4.2f),
+        Offset(15.8f, 6.8f), Offset(7.4f, 15.2f), Offset(4f, 16f),
+    ),
     listOf(Offset(11.6f, 5.8f), Offset(14.2f, 8.4f)),
 )
 private val TrashLines = listOf(
