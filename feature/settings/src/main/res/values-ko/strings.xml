@@ -34,4 +34,16 @@
     <string name="settings_subscription_renews">구독 중 · %1$s 갱신</string>
     <string name="settings_subscription_ends">구독 중 · %1$s 종료</string>
     <string name="settings_subscription_expired">%1$s 만료</string>
+    <string name="membership_badge_active">멤버십 · 이용 중</string>
+    <string name="membership_badge_expired">멤버십 종료</string>
+    <string name="membership_badge_checking">확인 중…</string>
+    <string name="membership_badge_free">무료</string>
+    <string name="membership_description_active">언제든 새로운 유리병을 선반에 두고, 소중한 사람들과 구슬을 함께 채우고 있습니다.</string>
+    <string name="membership_description_expired">만든 병은 그대로 쓸 수 있어요. 새 병은 다시 구독하면 만들 수 있어요.</string>
+    <string name="membership_description_checking">서버에서 멤버십을 확인하고 있어요.</string>
+    <string name="membership_description_free">내 병 1개는 무료예요. 더 많은 병과 함께 채우는 병은 구독하면 쓸 수 있어요.</string>
+    <string name="membership_next_payment">다음 결제일: %1$s</string>
+    <string name="membership_manage">구독 관리 ›</string>
+    <string name="membership_see_plans">요금제 보기 ›</string>
+    <string name="membership_thanks">선반을 함께 가꾸어 주셔서 고맙습니다.</string>
 </resources>

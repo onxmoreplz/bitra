@@ -36,7 +36,6 @@ import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
-import com.habittracker.bitra.core.designsystem.theme.MaruBuri
 import com.habittracker.bitra.core.domain.Account
 
 /** 비로그인이면 "Google로 로그인" 카드, 로그인했으면 계정 줄과 로그아웃·계정 삭제. */
@@ -51,8 +50,6 @@ internal fun AccountSection(
         when (account) {
             Account.Guest -> SignInCard(onClick = { onIntent(SettingsIntent.SignIn) })
             is Account.SignedIn -> {
-                AccountRow(account = account)
-                Divider()
                 if (signingOut) {
                     SigningOutRow()
                 } else {
@@ -107,46 +104,6 @@ private fun SignInCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
             )
         }
         BitraIconImage(icon = BitraIcon.Chevron, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun AccountRow(account: Account.SignedIn, modifier: Modifier = Modifier) {
-    val name = account.displayName ?: account.email.orEmpty()
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(vertical = 8.dp)
-            .semantics(mergeDescendants = true) {},
-    ) {
-        // 이름 첫 글자를 원목색 동그라미에 (프로필 사진은 받지 않는다)
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(40.dp)
-                .background(MaterialTheme.colorScheme.primary, CircleShape),
-        ) {
-            Text(
-                text = name.take(1).uppercase(),
-                fontFamily = MaruBuri,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.onPrimary,
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
-            Text(text = name, style = MaterialTheme.typography.bodyLarge)
-            account.email?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = DetailSize, lineHeight = DetailLine),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
     }
 }
 

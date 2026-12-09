@@ -32,6 +32,9 @@ class SettingsScreenshotTest {
     fun settingsSignedIn() = capture("settings_signed_in") { SettingsSignedInPreview() }
 
     @Test
+    fun settingsMember() = capture("settings_member") { SettingsMemberPreview() }
+
+    @Test
     fun settingsSigningOut() = capture("settings_signing_out") { SettingsSigningOutPreview() }
 
     @Test

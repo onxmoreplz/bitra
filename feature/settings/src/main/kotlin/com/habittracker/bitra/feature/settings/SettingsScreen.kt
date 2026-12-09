@@ -45,6 +45,8 @@ import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraSwitch
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.domain.SubscriptionStatus
+import java.time.Instant
 
 @Composable
 internal fun SettingsRoute(
@@ -102,14 +104,24 @@ internal fun SettingsScreen(
             backDescription = stringResource(R.string.settings_back),
             onBack = onBack,
         )
-        SectionLabel(R.string.settings_section_account, top = 12.dp)
+        if (state.account is Account.SignedIn) {
+            MembershipCard(
+                account = state.account,
+                status = state.subscription,
+                onClick = { onIntent(SettingsIntent.OpenSubscription) },
+                modifier = Modifier.padding(top = 12.dp),
+            )
+        }
+        SectionLabel(R.string.settings_section_account, top = 28.dp)
         AccountSection(account = state.account, signingOut = state.signingOut, onIntent = onIntent)
-        SectionLabel(R.string.settings_section_subscription)
-        SubscriptionRow(
-            account = state.account,
-            status = state.subscription,
-            onClick = { onIntent(SettingsIntent.OpenSubscription) },
-        )
+        if (state.account !is Account.SignedIn) {
+            SectionLabel(R.string.settings_section_subscription)
+            SubscriptionRow(
+                account = state.account,
+                status = state.subscription,
+                onClick = { onIntent(SettingsIntent.OpenSubscription) },
+            )
+        }
         SectionLabel(R.string.settings_section_feel)
         SwitchRow(
             title = R.string.settings_sounds,
@@ -235,6 +247,22 @@ internal fun SettingsSignedInPreview() {
     HabitTrackerTheme {
         SettingsScreen(
             state = SettingsState(account = Account.SignedIn("uid", "Ada Lovelace", "ada@gmail.com")),
+            version = "1.0 (1)",
+            onIntent = {},
+            onBack = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+internal fun SettingsMemberPreview() {
+    HabitTrackerTheme {
+        SettingsScreen(
+            state = SettingsState(
+                account = Account.SignedIn("uid", "Minwoo", "minwoo@example.com"),
+                subscription = SubscriptionStatus.Active(Instant.parse("2026-12-24T00:00:00Z"), autoRenewing = true),
+            ),
             version = "1.0 (1)",
             onIntent = {},
             onBack = {},

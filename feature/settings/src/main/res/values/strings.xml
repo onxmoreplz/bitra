@@ -34,4 +34,16 @@
     <string name="settings_subscription_renews">Subscribed · Renews on %1$s</string>
     <string name="settings_subscription_ends">Subscribed · Ends on %1$s</string>
     <string name="settings_subscription_expired">Expired on %1$s</string>
+    <string name="membership_badge_active">Member · Active</string>
+    <string name="membership_badge_expired">Membership ended</string>
+    <string name="membership_badge_checking">Checking…</string>
+    <string name="membership_badge_free">Free</string>
+    <string name="membership_description_active">Keep adding new jars to your shelf and fill them with the people who matter.</string>
+    <string name="membership_description_expired">Your jars stay as they are. You can\'t add new ones until you subscribe again.</string>
+    <string name="membership_description_checking">Checking your membership with the server.</string>
+    <string name="membership_description_free">One jar of your own is free. Subscribe for more jars and shared jars.</string>
+    <string name="membership_next_payment">Next payment: %1$s</string>
+    <string name="membership_manage">Manage ›</string>
+    <string name="membership_see_plans">See plans ›</string>
+    <string name="membership_thanks">Thank you for tending the shelf with us.</string>
 </resources>
