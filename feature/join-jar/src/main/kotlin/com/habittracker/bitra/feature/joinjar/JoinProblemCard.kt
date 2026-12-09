@@ -101,6 +101,12 @@ internal fun problemCopy(kind: JoinProblem): ProblemCopy = when (kind) {
         R.string.join_jar_full_body,
         R.string.join_jar_ok,
     )
+    JoinProblem.LIMIT -> ProblemCopy(
+        "1",
+        R.string.join_jar_limit_title,
+        R.string.join_jar_limit_body,
+        R.string.join_jar_ok,
+    )
     JoinProblem.ALREADY_MINE -> ProblemCopy(
         "↺",
         R.string.join_jar_mine_title,

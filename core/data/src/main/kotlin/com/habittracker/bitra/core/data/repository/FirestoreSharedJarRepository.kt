@@ -17,6 +17,7 @@ import com.habittracker.bitra.core.data.sync.attempt
 import com.habittracker.bitra.core.data.time.IdGenerator
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.domain.HabitCreation
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.InviteCode
@@ -37,17 +38,25 @@ import javax.inject.Inject
  */
 internal class FirestoreSharedJarRepository @Inject constructor(
     private val firestore: FirebaseFirestore,
-    private val accountRepository: AccountRepository,
     private val local: SharedJarDeviceStore,
     private val timeSource: TimeSource,
     private val idGenerator: IdGenerator,
     private val leaving: SharedJarLeaving,
+    private val creationRules: HabitCreationRules,
 ) : SharedJarRepository {
 
     override fun observeMembers(jarId: String): Flow<List<JarMember>> = local.observeMembers(jarId)
 
     override suspend fun createJar(draft: HabitDraft, color: BeadColor): CreateSharedJarResult {
-        val me = signedIn() ?: return CreateSharedJarResult.NeedsSignIn
+        val me = creationRules.signedIn()
+        return when {
+            me == null -> CreateSharedJarResult.NeedsSignIn
+            creationRules.check() != HabitCreation.Allowed -> CreateSharedJarResult.NeedsUpgrade
+            else -> writeJar(me, draft, color)
+        }
+    }
+
+    private suspend fun writeJar(me: Account.SignedIn, draft: HabitDraft, color: BeadColor): CreateSharedJarResult {
         val now = timeSource.now()
         val jarId = idGenerator.newId()
         // 이 기기에서 함께 채우는 병의 습관 id 는 병 id 와 같다 (구슬이 jars/{habitId}/beads 로 간다)
@@ -62,9 +71,11 @@ internal class FirestoreSharedJarRepository @Inject constructor(
             jarSize = draft.jarSize,
             dailyLimit = draft.dailyLimit,
             sharedJarId = jarId,
+            sharedOwnerUid = me.uid,
         )
         val member = JarMember(jarId, me.uid, me.displayName.orEmpty(), color, now)
         val document = habit.toDocument() + mapOf(
+            JarDocuments.OWNER_UID to me.uid,
             JarDocuments.MEMBER_UIDS to listOf(me.uid),
             JarDocuments.MEMBERS to mapOf(me.uid to member.toMemberMap()),
         )
@@ -81,7 +92,7 @@ internal class FirestoreSharedJarRepository @Inject constructor(
     }
 
     override suspend fun createInvite(jarId: String): CreateInviteResult {
-        val me = signedIn()
+        val me = creationRules.signedIn()
         val habit = local.habit(jarId)
         val members = local.members(jarId)
         return when {
@@ -115,12 +126,13 @@ internal class FirestoreSharedJarRepository @Inject constructor(
     }
 
     override suspend fun lookUpInvite(code: String): InviteLookup {
-        val me = signedIn() ?: return InviteLookup.NeedsSignIn
+        val me = creationRules.signedIn() ?: return InviteLookup.NeedsSignIn
         val snapshot = attempt { invites.document(code).get(Source.SERVER).await() }
             .onFailure { Log.w(TAG, "look up invite failed", it) }
             .getOrNull()
         val preview = snapshot?.toPreview(code)
         val usedBy = snapshot?.getString(USED_BY)
+        val joinCheck = creationRules.checkJoin()
         return when {
             snapshot == null -> InviteLookup.Failed
             preview == null -> InviteLookup.NotFound
@@ -128,12 +140,21 @@ internal class FirestoreSharedJarRepository @Inject constructor(
                 InviteLookup.AlreadyMine(preview.jarId)
             usedBy != null -> InviteLookup.Used
             preview.expiresAt <= timeSource.now() -> InviteLookup.Expired
+            joinCheck != HabitCreation.Allowed -> InviteLookup.NeedsUpgrade
             else -> InviteLookup.Found(preview)
         }
     }
 
     override suspend fun join(preview: InvitePreview): JoinResult {
-        val me = signedIn() ?: return JoinResult.Failed
+        val me = creationRules.signedIn()
+        return when {
+            me == null -> JoinResult.Failed
+            creationRules.checkJoin() != HabitCreation.Allowed -> JoinResult.NeedsUpgrade
+            else -> writeJoin(me, preview)
+        }
+    }
+
+    private suspend fun writeJoin(me: Account.SignedIn, preview: InvitePreview): JoinResult {
         val member = JarMember(preview.jarId, me.uid, me.displayName.orEmpty(), preview.joinerColor, timeSource.now())
         val jar = jars.document(preview.jarId)
         val error = attempt {
@@ -162,11 +183,9 @@ internal class FirestoreSharedJarRepository @Inject constructor(
     }
 
     override suspend fun leave(jarId: String): LeaveResult {
-        val me = signedIn() ?: return LeaveResult.Failed
+        val me = creationRules.signedIn() ?: return LeaveResult.Failed
         return leaving.leave(jarId, me.uid)
     }
-
-    private fun signedIn(): Account.SignedIn? = accountRepository.account.value as? Account.SignedIn
 
     private fun DocumentSnapshot.toPreview(code: String): InvitePreview? = if (!exists()) {
         null

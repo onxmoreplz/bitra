@@ -25,6 +25,7 @@ class OfflineFirstHabitRepositoryTest {
     private val repository = OfflineFirstHabitRepository(
         habitDao = dao,
         creationRules = HabitCreationRules(
+            habitDao = dao,
             accountRepository = account,
             entitlementRepository = TestEntitlementRepository(),
             limitPolicy = HabitLimitPolicy(),

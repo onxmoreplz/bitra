@@ -18,6 +18,22 @@ interface HabitDao {
     @Query("SELECT COUNT(*) FROM habits WHERE deleted_at IS NULL")
     suspend fun countActive(): Int
 
+    /**
+     * 내가 직접 만든 습관 수: 개인 병과 내가 만든 함께 채우는 병 (소유자를 모르는 옛 병 포함). 무료 회원의 만들기 한도 기준.
+     */
+    @Query(
+        "SELECT COUNT(*) FROM habits WHERE deleted_at IS NULL " +
+            "AND (shared_jar_id IS NULL OR shared_owner_uid IS NULL OR shared_owner_uid = :uid)",
+    )
+    suspend fun countOwned(uid: String): Int
+
+    /** 다른 사람이 만든 함께 채우는 병에 참여한 수. 무료 회원의 참여 한도 기준. */
+    @Query(
+        "SELECT COUNT(*) FROM habits WHERE deleted_at IS NULL AND shared_jar_id IS NOT NULL " +
+            "AND shared_owner_uid IS NOT NULL AND shared_owner_uid != :uid",
+    )
+    suspend fun countJoined(uid: String): Int
+
     /** 동기화용: 삭제된 기록까지 전부. */
     @Query("SELECT * FROM habits")
     suspend fun getAll(): List<HabitEntity>

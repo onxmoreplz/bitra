@@ -86,9 +86,10 @@ service cloud.firestore {
     match /jars/{jarId} {
       allow read: if request.auth != null && request.auth.uid in resource.data.memberUids;
 
-      // 만들기: 나 혼자인 병
+      // 만들기: 나 혼자인 병. 만든 사람이 소유자(ownerUid)다
       allow create: if request.auth != null
         && validJarInfo(jarId)
+        && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.memberUids == [request.auth.uid]
         && request.resource.data.members.keys().hasOnly([request.auth.uid]);
 
@@ -103,6 +104,7 @@ service cloud.firestore {
           && validJarInfo(jarId)
           && request.resource.data.memberUids == resource.data.memberUids
           && request.resource.data.members == resource.data.members
+          && request.resource.data.get('ownerUid', null) == resource.data.get('ownerUid', null)
           && request.resource.data.get('joinCode', null) == resource.data.get('joinCode', null);
       }
 

@@ -42,6 +42,9 @@ sealed interface CreateSharedJarResult {
 
     data object NeedsSignIn : CreateSharedJarResult
 
+    /** 무료 회원이 직접 만들 수 있는 수를 다 썼다 (2026-12-09). */
+    data object NeedsUpgrade : CreateSharedJarResult
+
     /** 오프라인 등. 아무것도 만들지 않았다. */
     data object Failed : CreateSharedJarResult
 }
@@ -70,6 +73,9 @@ sealed interface InviteLookup {
 
     data object NeedsSignIn : InviteLookup
 
+    /** 무료 회원이 참여할 수 있는 다른 사람의 병 수를 다 썼다 (2026-12-09). */
+    data object NeedsUpgrade : InviteLookup
+
     /** 서버에 닿지 못했다 (오프라인). */
     data object Failed : InviteLookup
 }
@@ -79,6 +85,9 @@ sealed interface JoinResult {
 
     /** 그 사이 다른 사람이 들어와 자리가 없거나, 초대가 막 쓰였거나 만료됐다. 서버 규칙이 거절한 경우다. */
     data object Refused : JoinResult
+
+    /** 무료 회원이 참여할 수 있는 병 수를 다 썼다. 서버에 쓰기 전에 이 기기에서 막는다. */
+    data object NeedsUpgrade : JoinResult
 
     data object Failed : JoinResult
 }

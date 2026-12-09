@@ -31,6 +31,11 @@ data class Habit(
      * 함께 채우는 병은 새 병으로만 시작하므로 만든 뒤에는 바뀌지 않는다 (떠나면 개인 사본이 새 습관으로 생긴다).
      */
     val sharedJarId: String? = null,
+    /**
+     * 함께 채우는 병을 만든 사람의 uid (소유자, 2026-12-09). 개인 병은 null.
+     * 무료 회원의 "직접 만든 것 1개 / 참여한 병 1개" 한도를 세는 기준이다. 병을 만들 때 정해지고 바뀌지 않는다.
+     */
+    val sharedOwnerUid: String? = null,
 ) : Syncable {
     override val syncId: String get() = id
     override val syncUpdatedAt: Instant get() = updatedAt

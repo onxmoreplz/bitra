@@ -16,9 +16,27 @@ class HabitLimitPolicyTest {
     }
 
     @Test
-    fun signedInUserHasNoLimitUntilBillingExists() {
+    fun freeMemberCanCreateOnlyOneOfTheirOwn() {
         val policy = HabitLimitPolicy()
-        assertEquals(HabitCreation.Allowed, policy.checkCreate(50, signedIn, Entitlements.NONE))
+        assertEquals(HabitCreation.Allowed, policy.checkCreate(0, signedIn, Entitlements.NONE))
+        assertEquals(HabitCreation.NeedsUpgrade, policy.checkCreate(1, signedIn, Entitlements.NONE))
+    }
+
+    @Test
+    fun freeMemberCanJoinOnlyOneJarSeparatelyFromCreating() {
+        val policy = HabitLimitPolicy()
+        assertEquals(HabitCreation.Allowed, policy.checkJoin(0, signedIn, Entitlements.NONE))
+        assertEquals(HabitCreation.NeedsUpgrade, policy.checkJoin(1, signedIn, Entitlements.NONE))
+    }
+
+    @Test
+    fun guestMustSignInToJoin() {
+        assertEquals(HabitCreation.NeedsSignIn, HabitLimitPolicy().checkJoin(0, Account.Guest, Entitlements.NONE))
+    }
+
+    @Test
+    fun subscriberHasNoJoinLimit() {
+        assertEquals(HabitCreation.Allowed, HabitLimitPolicy().checkJoin(5, signedIn, pro))
     }
 
     @Test

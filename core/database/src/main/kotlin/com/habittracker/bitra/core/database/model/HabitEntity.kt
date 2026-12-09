@@ -22,4 +22,5 @@ data class HabitEntity(
     @ColumnInfo(name = "daily_limit") val dailyLimit: Int? = null,
     @ColumnInfo(name = "sealed_at_beads") val sealedAtBeads: Int? = null,
     @ColumnInfo(name = "shared_jar_id") val sharedJarId: String? = null,
+    @ColumnInfo(name = "shared_owner_uid") val sharedOwnerUid: String? = null,
 )

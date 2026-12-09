@@ -46,7 +46,21 @@ internal val MIGRATION_4_5 = object : Migration(4, 5) {
 }
 
 /**
+ * 5 → 6 (2026-12-09): 함께 채우는 병의 소유자. 이미 있는 함께 채우는 병은 가장 먼저 참여한 멤버(만든 사람)를 소유자로 채운다.
+ */
+internal val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE habits ADD COLUMN shared_owner_uid TEXT")
+        db.execSQL(
+            "UPDATE habits SET shared_owner_uid = (SELECT uid FROM jar_members " +
+                "WHERE jar_members.jar_id = habits.shared_jar_id ORDER BY joined_at LIMIT 1) " +
+                "WHERE shared_jar_id IS NOT NULL",
+        )
+    }
+}
+
+/**
  * 모든 마이그레이션. 새 버전을 올리면 여기에 더한다.
  * `MigrationTest` 가 1번부터 현재 버전까지 빠짐없이 이어지는지, 옛 기록이 살아남는지 검사한다.
  */
-internal val ALL_MIGRATIONS = listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+internal val ALL_MIGRATIONS = listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)

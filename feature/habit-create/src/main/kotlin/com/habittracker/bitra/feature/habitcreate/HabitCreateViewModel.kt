@@ -97,6 +97,7 @@ class HabitCreateViewModel @Inject constructor(
                 HabitCreateSideEffect.NavigateToDetail(result.habit.id, openInvite = true)
             }
             CreateSharedJarResult.NeedsSignIn -> HabitCreateSideEffect.ShowSignInRequired
+            CreateSharedJarResult.NeedsUpgrade -> HabitCreateSideEffect.ShowUpgradeRequired
             CreateSharedJarResult.Failed -> HabitCreateSideEffect.ShowCreateFailed
         }
     }

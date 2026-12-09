@@ -25,6 +25,7 @@ fun HabitEntity.asModel(): Habit = Habit(
     dailyLimit = dailyLimit ?: DailyLimits.FALLBACK,
     sealedAtBeads = sealedAtBeads,
     sharedJarId = sharedJarId,
+    sharedOwnerUid = sharedOwnerUid,
 )
 
 fun Habit.asEntity(): HabitEntity = HabitEntity(
@@ -40,6 +41,7 @@ fun Habit.asEntity(): HabitEntity = HabitEntity(
     dailyLimit = dailyLimit,
     sealedAtBeads = sealedAtBeads,
     sharedJarId = sharedJarId,
+    sharedOwnerUid = sharedOwnerUid,
 )
 
 fun BeadDropEntity.asModel(): BeadDrop = BeadDrop(

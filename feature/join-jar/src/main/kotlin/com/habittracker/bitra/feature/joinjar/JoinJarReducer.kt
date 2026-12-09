@@ -37,6 +37,7 @@ internal object JoinJarReducer {
             InviteLookup.Used -> JoinStep.Problem(JoinProblem.USED)
             is InviteLookup.AlreadyMine -> JoinStep.Problem(JoinProblem.ALREADY_MINE, lookup.jarId)
             InviteLookup.NeedsSignIn -> JoinStep.NeedsSignIn
+            InviteLookup.NeedsUpgrade -> JoinStep.Problem(JoinProblem.LIMIT)
             InviteLookup.Failed -> JoinStep.Problem(JoinProblem.OFFLINE)
         },
     )
@@ -45,6 +46,7 @@ internal object JoinJarReducer {
         // 화면은 곧 병으로 넘어간다. 그 사이 다시 누르지 않게 참여 중으로 둔다
         is JoinResult.Joined -> state
         JoinResult.Refused -> state.copy(step = JoinStep.Problem(JoinProblem.FULL))
+        JoinResult.NeedsUpgrade -> state.copy(step = JoinStep.Problem(JoinProblem.LIMIT))
         JoinResult.Failed -> state.copy(step = JoinStep.Problem(JoinProblem.OFFLINE))
     }
 

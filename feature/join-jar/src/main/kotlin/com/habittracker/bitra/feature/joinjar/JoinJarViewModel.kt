@@ -74,7 +74,7 @@ class JoinJarViewModel @Inject constructor(
         when (problem.kind) {
             JoinProblem.OFFLINE -> if (after.step == JoinStep.Checking) check()
             JoinProblem.ALREADY_MINE -> problem.jarId?.let { send(JoinJarSideEffect.OpenJar(it)) }
-            JoinProblem.FULL -> send(JoinJarSideEffect.Close)
+            JoinProblem.FULL, JoinProblem.LIMIT -> send(JoinJarSideEffect.Close)
             JoinProblem.NOT_FOUND, JoinProblem.EXPIRED, JoinProblem.USED -> Unit
         }
     }

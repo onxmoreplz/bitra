@@ -48,6 +48,7 @@ class TestSharedJarRepository(
             jarSize = draft.jarSize,
             dailyLimit = draft.dailyLimit,
             sharedJarId = id,
+            sharedOwnerUid = "me",
         )
         habits?.habits?.let { it.value = it.value + habit }
         members.value = members.value + JarMember(id, "me", "Me", color, Instant.EPOCH)

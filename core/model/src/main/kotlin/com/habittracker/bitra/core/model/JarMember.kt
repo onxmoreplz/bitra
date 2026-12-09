@@ -3,7 +3,9 @@ package com.habittracker.bitra.core.model
 import java.time.Instant
 
 /**
- * 함께 채우는 병의 멤버 한 사람 (2026-12-07). 소유자는 없다: 만든 사람과 참여한 사람은 참여 뒤 동등하다.
+ * 함께 채우는 병의 멤버 한 사람 (2026-12-07).
+ * 소유자는 병을 만든 사람이다 (`Habit.sharedOwnerUid`, 2026-12-09). 소유자와 참여한 사람은 참여 뒤 같은 멤버로
+ * 담고 읽는다 — 소유자는 무료 회원의 한도를 세는 기준일 뿐 병에 대한 권한이 더 있지는 않다.
  *
  * 떠나거나 계정을 지워도 행은 남긴다. 그 사람이 담은 구슬이 병에 남아, 그 구슬을 칠할 색과
  * 한 해 보기에 쓸 이름 자리가 필요하기 때문이다. 계정을 지운 사람은 [displayName] 대신 "Deleted account" 로 보여준다.
@@ -95,6 +97,7 @@ object SharedJar {
             deletedAt = null,
             sealedAtBeads = null,
             sharedJarId = null,
+            sharedOwnerUid = null,
         )
         val beads = drops
             .filter { it.isActive && it.ownerUid == me.uid }

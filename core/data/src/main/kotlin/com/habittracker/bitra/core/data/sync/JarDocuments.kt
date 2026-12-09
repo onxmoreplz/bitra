@@ -20,6 +20,9 @@ internal object JarDocuments {
     const val MEMBER_UIDS = "memberUids"
     const val MEMBERS = "members"
 
+    /** 병을 만든 사람의 uid (소유자, 2026-12-09). 만들 때 한 번 쓰고 바꾸지 않는다 (보안 규칙이 막는다). */
+    const val OWNER_UID = "ownerUid"
+
     const val DISPLAY_NAME = "displayName"
     const val LEFT_AT = "leftAt"
     const val ACCOUNT_DELETED = "accountDeleted"
@@ -36,11 +39,13 @@ internal object JarDocuments {
 
     /** 병 문서를 습관(이 기기에서는 습관 하나 = 병 하나)과 멤버로 바꾼다. 모양이 다르면 건너뛴다(null). */
     fun DocumentSnapshot.toRemoteJar(): RemoteJar? {
-        val habit = toHabit()?.copy(sharedJarId = id, deletedAt = null) ?: return null
+        val baseHabit = toHabit() ?: return null
         val members = (get(MEMBERS) as? Map<*, *>).orEmpty().mapNotNull { (uid, value) ->
             (value as? Map<*, *>)?.let { memberOf(id, uid as? String ?: return@mapNotNull null, it) }
         }
-        return RemoteJar(habit, members)
+        // 소유자 필드가 없는 옛 병은 가장 먼저 참여한 사람(만든 사람)을 소유자로 본다
+        val owner = getString(OWNER_UID) ?: members.minByOrNull { it.joinedAt }?.uid
+        return RemoteJar(baseHabit.copy(sharedJarId = id, sharedOwnerUid = owner, deletedAt = null), members)
     }
 
     private fun memberOf(jarId: String, uid: String, fields: Map<*, *>): JarMember? = runCatching {

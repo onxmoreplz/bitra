@@ -41,7 +41,7 @@ internal class OfflineFirstHabitRepository @Inject constructor(
     override fun observeHabit(id: String): Flow<Habit?> =
         habitDao.observe(id).map { it?.asModel()?.takeIf(Habit::isActive) }
 
-    override suspend fun checkCreate(): HabitCreation = creationRules.check(habitDao.countActive())
+    override suspend fun checkCreate(): HabitCreation = creationRules.check()
 
     override suspend fun createHabit(draft: HabitDraft): CreateHabitResult = createMutex.withLock {
         val check = checkCreate()

@@ -11,7 +11,7 @@ import com.habittracker.bitra.core.database.model.JarMemberEntity
 
 @Database(
     entities = [HabitEntity::class, BeadDropEntity::class, JarMemberEntity::class],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class HabitTrackerDatabase : RoomDatabase() {

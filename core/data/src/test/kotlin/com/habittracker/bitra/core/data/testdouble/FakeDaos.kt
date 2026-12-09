@@ -20,6 +20,14 @@ class FakeHabitDao : HabitDao {
 
     override suspend fun countActive(): Int = rows.value.values.count { it.deletedAt == null }
 
+    override suspend fun countOwned(uid: String): Int = rows.value.values.count {
+        it.deletedAt == null && (it.sharedJarId == null || it.sharedOwnerUid == null || it.sharedOwnerUid == uid)
+    }
+
+    override suspend fun countJoined(uid: String): Int = rows.value.values.count {
+        it.deletedAt == null && it.sharedJarId != null && it.sharedOwnerUid != null && it.sharedOwnerUid != uid
+    }
+
     override suspend fun getAll(): List<HabitEntity> = rows.value.values.toList()
 
     override suspend fun getByIds(ids: List<String>): List<HabitEntity> = ids.mapNotNull { rows.value[it] }

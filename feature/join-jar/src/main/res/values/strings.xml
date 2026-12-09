@@ -41,4 +41,6 @@
     <string name="join_jar_ok">OK</string>
     <string name="join_jar_open_jar">Open the jar</string>
     <string name="join_jar_try_again">Try again</string>
+    <string name="join_jar_limit_title">Free accounts can join one shared jar</string>
+    <string name="join_jar_limit_body">Leave the shared jar you are in, or subscribe to join more.</string>
 </resources>
