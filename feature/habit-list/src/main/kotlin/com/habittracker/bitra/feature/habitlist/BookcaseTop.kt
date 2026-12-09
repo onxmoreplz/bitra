@@ -34,12 +34,13 @@ private val TopHeight = 188.dp
 internal fun BookcaseTop(growth: Float, modifier: Modifier = Modifier) {
     val plant = ImageBitmap.imageResource(R.drawable.olive_plant)
     Box(modifier = modifier.fillMaxWidth().height(TopHeight)) {
+        Plank(modifier = Modifier.align(Alignment.BottomCenter))
+        // 화분은 판자 뒤에 그리지 않고 위에 그려, 밑동이 판자에 가려지지 않게 한다 (2026-12-09)
         Canvas(modifier = Modifier.fillMaxWidth().height(TopHeight)) {
             val unit = density
-            val base = Offset(size.width * POT_X, size.height - (PlankFront.toPx() + PlankFace.toPx()))
+            val base = Offset(size.width * POT_X, size.height - (PlankFront.toPx() + PlankFace.toPx() * POT_DEPTH))
             drawPlant(plant, base, unit, growth)
         }
-        Plank(modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -58,4 +59,5 @@ private fun DrawScope.drawPlant(plant: ImageBitmap, base: Offset, unit: Float, g
 }
 
 private const val POT_X = 0.27f
+private const val POT_DEPTH = 0.55f
 private const val PLANT_WIDTH = 96f

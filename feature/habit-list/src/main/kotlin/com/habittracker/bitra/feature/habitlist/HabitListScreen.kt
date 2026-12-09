@@ -35,7 +35,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -51,7 +50,14 @@ import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
-import com.habittracker.bitra.core.designsystem.component.JarThumbnail
+import com.habittracker.bitra.core.jarscene.JarSceneLayout
+import com.habittracker.bitra.core.jarscene.JarStill
+import com.habittracker.bitra.core.jarscene.SettledPile
+import com.habittracker.bitra.core.jarscene.settledPile
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.getValue
 import com.habittracker.bitra.core.designsystem.motion.entrance
 import com.habittracker.bitra.core.designsystem.motion.rememberEntrance
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
@@ -107,9 +113,9 @@ internal fun HabitListScreen(
     onIntent: (HabitListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        // 엣지투엣지: 상태 바·내비게이션 바만큼 안쪽으로 들인다. 바탕은 따뜻한 벽 색
-        Box(modifier = Modifier.background(Brush.verticalGradient(listOf(WallTop, WallBottom)))) {
+    Surface(modifier = modifier.fillMaxSize(), color = Color.White) {
+        // 엣지투엣지: 상태 바·내비게이션 바만큼 안쪽으로 들인다. 바탕은 흰색 (2026-12-09)
+        Box {
             Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
                 ListHeader(state = state, onIntent = onIntent)
                 if (state.isLoading) {
@@ -145,6 +151,8 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
         val filled = (state.habits + null).chunked(SLOTS_PER_ROW)
         filled + List((MIN_ROWS - filled.size).coerceAtLeast(0)) { emptyList() }
     }
+    // 병마다 구슬을 따로 쌓지 않도록 100알 병의 쌓인 모양을 한 번만 계산해 나눠 쓴다
+    val pile by produceState<SettledPile?>(initialValue = null) { value = settledPile(SettledCapacity) }
     LazyColumn(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = 16.dp)) {
         if (state.habits.isEmpty()) {
             item(key = "empty") {
@@ -172,6 +180,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
                         val entrance = rememberEntrance(key = habit.id, order = rowIndex * SLOTS_PER_ROW + column)
                         ShelfJar(
                             habit = habit,
+                            pile = pile,
                             onClick = { onIntent(HabitListIntent.OpenHabit(habit.id)) },
                             modifier = slot.entrance(entrance),
                         )
@@ -228,6 +237,7 @@ private fun ListHeader(
 @Composable
 private fun ShelfJar(
     habit: HabitCardUi,
+    pile: SettledPile?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -239,15 +249,20 @@ private fun ShelfJar(
             .clickable(onClickLabel = stringResource(R.string.habit_list_open), role = Role.Button, onClick = onClick),
     ) {
         JarCaption(habit = habit, done = done)
-        JarThumbnail(
-            beadsInJar = habit.beadsInCurrentJar,
-            capacity = habit.jarCapacity,
-            beadStyle = habit.beadStyle,
-            woodShare = habit.woodShare,
-            modifier = Modifier
-                .width(JAR_WIDTH)
-                .jarOnShelf(lit = done),
-        )
+        // 오늘 담은 병은 뚜껑을 닫아 둔다 (2026-12-09). 구슬은 병 그림 위에 실제 구슬 그림으로 쌓는다
+        Box(modifier = Modifier.width(SHELF_JAR_WIDTH).height(SHELF_JAR_VISIBLE).jarOnShelf(lit = done)) {
+            JarStill(
+                beadCount = habit.beadsInCurrentJar,
+                beadStyle = habit.beadStyle,
+                capacity = habit.jarCapacity,
+                sealed = done,
+                pile = pile.takeIf { habit.jarCapacity == SettledCapacity },
+                modifier = Modifier
+                    .wrapContentSize(Alignment.TopCenter, unbounded = true)
+                    .width(SHELF_JAR_WIDTH)
+                    .offset(y = -SHELF_JAR_RISE),
+            )
+        }
     }
 }
 
@@ -284,14 +299,6 @@ private fun NewJarSlot(onClick: () -> Unit, modifier: Modifier = Modifier) {
  */
 private fun Modifier.jarOnShelf(lit: Boolean): Modifier = this
     .drawBehind {
-        if (lit) {
-            val radius = size.maxDimension * GLOW_RADIUS
-            drawCircle(
-                brush = Brush.radialGradient(listOf(Glow, Color.Transparent), center = center, radius = radius),
-                radius = radius,
-                center = center,
-            )
-        }
         drawOval(
             color = ContactShadow,
             topLeft = Offset(size.width * SHADOW_INSET, size.height - 4.dp.toPx()),
@@ -301,8 +308,11 @@ private fun Modifier.jarOnShelf(lit: Boolean): Modifier = this
     .alpha(if (lit) 1f else DIM_ALPHA)
 
 
-private val WallTop = Color(0xFFFCF8F1)
-private val WallBottom = Color(0xFFF2E8D8)
+private const val SettledCapacity = 100
+private val SHELF_JAR_WIDTH = 104.dp
+private val SHELF_JAR_ASPECT = 300f / 220f
+private val SHELF_JAR_RISE = SHELF_JAR_WIDTH * SHELF_JAR_ASPECT * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION)
+private val SHELF_JAR_VISIBLE = SHELF_JAR_WIDTH * SHELF_JAR_ASPECT * JarSceneLayout.JAR_HEIGHT_FRACTION + 4.dp
 private const val SLOTS_PER_ROW = 3
 private const val MIN_ROWS = 2
 
@@ -312,9 +322,7 @@ private val JAR_WIDTH = 72.dp
 private const val EMPTY_JAR_RATIO = 194f / 136f
 private const val GHOST_ALPHA = 0.55f
 private const val DIM_ALPHA = 0.78f
-private const val GLOW_RADIUS = 0.55f
 private const val SHADOW_INSET = 0.12f
-private val Glow = Color(0x66FFD98A)
 private val ContactShadow = Color(0x47000000)
 
 @Preview
