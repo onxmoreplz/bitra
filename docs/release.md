@@ -68,11 +68,11 @@ firebase deploy --only hosting  # https://bitra-e7025.web.app 에 올라간다
 ## 함께 채우는 병 초대 링크 (앱 링크, 2026-12-07)
 
 초대 링크 `https://bitra-e7025.web.app/j/{코드}` 를 누르면 앱이 바로 열리려면, Android 가 "이 주소의 주인이 이 앱"임을 확인해야 한다.
-확인 파일은 `site/public/.well-known/assetlinks.json` 이고, 지금은 지문 자리에 `REPLACE_WITH_…` 가 들어 있다 (확인 실패 → 링크가 브라우저의 초대 페이지로 열린다. 페이지의 "Open in bitra" 로는 앱이 열린다).
+확인 파일은 `site/public/.well-known/assetlinks.json` 이다. 지금은 지문 한 개(debug 키로 추정, 2026-12-09 확인)만 들어 있고 **Play 앱 서명 키 지문이 없다**. 스토어에서 받은 앱은 확인에 실패해 링크가 브라우저의 초대 페이지로 열린다 (페이지의 "Open in bitra" 로는 앱이 열린다).
 
 1. debug 키 지문: `./gradlew :app:signingReport` 의 `Variant: debug` → `SHA-256`
 2. 스토어 배포 지문: Play Console → 앱 무결성 → 앱 서명 → "앱 서명 키 인증서"의 SHA-256 (업로드 키가 아니다. 스토어에서 받은 앱은 이 키로 서명된다)
-3. 두 값을 `assetlinks.json` 에 넣고 `firebase deploy --only hosting`
+3. Play 지문을 `sha256_cert_fingerprints` 배열에 추가하고 (debug 지문은 남긴다) `firebase deploy --only hosting`
 4. 확인: `adb shell pm get-app-links com.habittracker.bitra` 에서 `bitra-e7025.web.app: verified`
 
 - 지문 형식은 `AB:CD:…` (대문자, 콜론). 잘못 넣으면 오류 없이 확인만 실패한다.
