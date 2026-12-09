@@ -40,7 +40,6 @@ class JarDropFramesTest {
     fun recordDrops() {
         assumeTrue(System.getenv("JAR_DROP_FRAMES") != null)
         val out = File("build/jar-drop-frames").apply { deleteRecursively(); mkdirs() }
-        compose.mainClock.autoAdvance = false
         lateinit var simulation: JarSimulation
         compose.setContent {
             simulation = rememberJarSimulation(initialBeadCount = START_BEADS, capacity = CAPACITY, onImpact = {})
@@ -52,7 +51,9 @@ class JarDropFramesTest {
                 JarSceneView(simulation, paint, Modifier.fillMaxSize())
             }
         }
+        // 미리 쌓는 동안은 시계가 저절로 흘러야 하고, 쌓은 뒤부터 한 프레임씩 직접 넘긴다
         compose.waitUntil(WAIT_MILLIS) { simulation.frame > 0L }
+        compose.mainClock.autoAdvance = false
         var frame = 0
         fun shoot(frames: Int) = repeat(frames) {
             compose.mainClock.advanceTimeByFrame()
