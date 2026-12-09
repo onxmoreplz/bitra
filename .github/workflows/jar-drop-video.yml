@@ -3,6 +3,9 @@
 #   ffmpeg -framerate 60 -i f%04d.jpg -c:v libx264 -pix_fmt yuv420p jar-drop.mp4
 name: Jar drop frames
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:
@@ -37,3 +40,18 @@ jobs:
           name: jar-drop-frames
           path: core/jarscene/build/jar-drop-frames
           retention-days: 3
+      # 사람이 영상을 바로 받을 수 있게 mp4 로 이어 붙여 임시 브랜치(video-artifacts)에 올린다. 저장소 이력에는 섞지 않는다.
+      - name: Publish video to a scratch branch
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          ffmpeg -loglevel error -framerate 60 -i core/jarscene/build/jar-drop-frames/f%04d.jpg \
+            -c:v libx264 -pix_fmt yuv420p -crf 20 /tmp/jar-drop.mp4
+          cp core/jarscene/build/jar-drop-frames/f0000.jpg /tmp/first.jpg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan video-artifacts
+          git rm -rf -q . || true
+          cp /tmp/jar-drop.mp4 jar-drop.mp4
+          git add jar-drop.mp4
+          git commit -q -m "jar drop video"
+          git push -f origin video-artifacts
