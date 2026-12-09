@@ -126,11 +126,11 @@ def foreground(jar):
     sill_y = top + SILL_Y * scale
     shadow = Image.new("RGBA", (CANVAS, CANVAS), (0, 0, 0, 0))
     sd = ImageDraw.Draw(shadow)
-    for k, (width, alpha) in enumerate([(1.40, 40), (1.15, 62), (0.92, 90)]):
+    for k, (width, alpha) in enumerate([(1.40, 22), (1.15, 34), (0.92, 50)]):
         half = 258 * scale * width
         flat = half * 0.20
         sd.ellipse([CANVAS / 2 - half + 26, sill_y - 8 - flat, CANVAS / 2 + half + 26, sill_y - 8 + flat],
-                   fill=(8, 4, 2, alpha))
+                   fill=(70, 48, 32, alpha))
     shadow = shadow.filter(ImageFilter.GaussianBlur(14))
     canvas.alpha_composite(shadow)
     canvas.alpha_composite(jar, (left, top))
@@ -138,26 +138,8 @@ def foreground(jar):
 
 
 def background():
-    """어두운 호두나무 탁상: 결 무늬, 병 뒤의 따뜻한 빛, 가장자리 비네팅."""
-    rng = np.random.default_rng(5)
-    yy, xx = np.mgrid[0:CANVAS, 0:CANVAS].astype(np.float32)
-    cx, cy = CANVAS * 0.5, CANVAS * 0.46
-    dist = np.sqrt(((xx - cx) / (CANVAS * 0.62)) ** 2 + ((yy - cy) / (CANVAS * 0.66)) ** 2)
-    base = np.array([112, 78, 52], np.float32)
-    edge = np.array([38, 26, 19], np.float32)
-    t = np.clip(dist, 0, 1)[..., None]
-    img = base * (1 - t) + edge * t
-    # 가로 결: 낮은 주파수 줄무늬에 잔 주름
-    grain = rng.normal(0, 1, (CANVAS, 1)).astype(np.float32)
-    grain = np.array(Image.fromarray(((grain * 40) + 128).clip(0, 255).astype(np.uint8)).resize((CANVAS, CANVAS)).filter(ImageFilter.GaussianBlur(2)), np.float32)
-    streak = (np.sin(yy * 0.045 + grain * 0.03) * 0.5 + 0.5) * 0.5 + (grain - 128) / 255
-    img *= (0.93 + 0.12 * streak)[..., None]
-    out = Image.fromarray(img.clip(0, 255).astype(np.uint8)).convert("RGBA")
-    glow = Image.new("RGBA", (CANVAS, CANVAS), (0, 0, 0, 0))
-    ImageDraw.Draw(glow).ellipse([CANVAS * 0.18, CANVAS * 0.16, CANVAS * 0.82, CANVAS * 0.80], fill=(255, 226, 184, 120))
-    glow = glow.filter(ImageFilter.GaussianBlur(120))
-    out.alpha_composite(glow)
-    return out.convert("RGB")
+    """흰 바탕 (2026-12-09, 어두운 호두나무 바탕이 너무 어두워 바꿈). 병 그림자만 바닥 느낌을 낸다."""
+    return Image.new("RGB", (CANVAS, CANVAS), (255, 255, 255))
 
 
 def save_all(fg, bg):
