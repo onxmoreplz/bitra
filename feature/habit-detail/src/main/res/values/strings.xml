@@ -36,6 +36,7 @@
     <string name="habit_detail_edit_name_placeholder">What will you keep doing?</string>
     <string name="habit_detail_edit_size">Jar size</string>
     <string name="habit_detail_edit_size_hint">A jar can only get bigger, not smaller. Beads will settle again in the new jar.</string>
+    <string name="habit_detail_size_tiny">Tiny · %1$d beads</string>
     <string name="habit_detail_size_small">Small · %1$d beads</string>
     <string name="habit_detail_size_large">Large · %1$d beads</string>
     <string name="habit_detail_edit_daily_limit">Max beads per day</string>

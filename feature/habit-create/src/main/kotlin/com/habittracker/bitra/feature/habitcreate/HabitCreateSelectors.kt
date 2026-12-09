@@ -31,7 +31,11 @@ internal fun JarSizeSelector(
             JarSize.entries.forEach { size ->
                 BitraRadioRow(
                     label = stringResource(
-                        if (size == JarSize.SMALL) R.string.habit_create_jar_small else R.string.habit_create_jar_large,
+                        when (size) {
+                            JarSize.TINY -> R.string.habit_create_jar_tiny
+                            JarSize.SMALL -> R.string.habit_create_jar_small
+                            JarSize.LARGE -> R.string.habit_create_jar_large
+                        },
                         size.beads,
                     ),
                     selected = selected == size,

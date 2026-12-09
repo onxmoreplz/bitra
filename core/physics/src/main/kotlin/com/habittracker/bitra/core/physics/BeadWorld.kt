@@ -150,17 +150,30 @@ class BeadWorld(
         const val SMALL_TUMBLER_MAX_RADIUS = 0.021f
         const val SMALL_TUMBLER_CAPACITY = 30
 
-        /** [capacity] 가 [SMALL_TUMBLER_CAPACITY] 이하면 작은 병, 아니면 기본 병 ([TUMBLER_CAPACITY]알). */
+        /**
+         * 구슬 14알용 아주 작은 병 (2026-12-09). 30알 병을 모양 그대로 줄였다(부피 비율 14/30 의 세제곱근).
+         * 구슬 크기는 같아서 가장 넓은 곳에 구슬이 2.5알쯤 들어간다. 가득 찬 높이는 TinyJarTest 가 지킨다.
+         */
+        const val TINY_TUMBLER_HEIGHT = 0.0570f
+        const val TINY_TUMBLER_MAX_RADIUS = 0.0163f
+        const val TINY_TUMBLER_CAPACITY = 14
+
+        /**
+         * [capacity] 가 [TINY_TUMBLER_CAPACITY] 이하면 아주 작은 병, [SMALL_TUMBLER_CAPACITY] 이하면 작은 병,
+         * 아니면 기본 병 ([TUMBLER_CAPACITY]알).
+         */
         fun tumbler(config: PhysicsConfig = PhysicsConfig(), capacity: Int = TUMBLER_CAPACITY): BeadWorld {
-            val small = capacity <= SMALL_TUMBLER_CAPACITY
+            val (height, maxRadius, beads) = when {
+                capacity <= TINY_TUMBLER_CAPACITY ->
+                    Triple(TINY_TUMBLER_HEIGHT, TINY_TUMBLER_MAX_RADIUS, TINY_TUMBLER_CAPACITY)
+                capacity <= SMALL_TUMBLER_CAPACITY ->
+                    Triple(SMALL_TUMBLER_HEIGHT, SMALL_TUMBLER_MAX_RADIUS, SMALL_TUMBLER_CAPACITY)
+                else -> Triple(TUMBLER_HEIGHT, TUMBLER_MAX_RADIUS, TUMBLER_CAPACITY)
+            }
             return BeadWorld(
-                jar = if (small) {
-                    JarShape.teardrop(height = SMALL_TUMBLER_HEIGHT, maxRadius = SMALL_TUMBLER_MAX_RADIUS)
-                } else {
-                    JarShape.teardrop(height = TUMBLER_HEIGHT, maxRadius = TUMBLER_MAX_RADIUS)
-                },
+                jar = JarShape.teardrop(height = height, maxRadius = maxRadius),
                 beadRadius = TUMBLER_BEAD_RADIUS,
-                capacity = if (small) SMALL_TUMBLER_CAPACITY else TUMBLER_CAPACITY,
+                capacity = beads,
                 config = config,
             )
         }

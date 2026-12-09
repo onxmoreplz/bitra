@@ -140,5 +140,8 @@ private fun DailyLimitChoice(
     }
 }
 
-private fun JarSize.labelRes(): Int =
-    if (this == JarSize.SMALL) R.string.habit_detail_size_small else R.string.habit_detail_size_large
+private fun JarSize.labelRes(): Int = when (this) {
+    JarSize.TINY -> R.string.habit_detail_size_tiny
+    JarSize.SMALL -> R.string.habit_detail_size_small
+    JarSize.LARGE -> R.string.habit_detail_size_large
+}

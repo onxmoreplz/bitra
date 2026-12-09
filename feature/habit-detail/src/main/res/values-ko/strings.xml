@@ -33,6 +33,7 @@
     <string name="habit_detail_edit_name_placeholder">무엇을 꾸준히 할까요?</string>
     <string name="habit_detail_edit_size">병 크기</string>
     <string name="habit_detail_edit_size_hint">병은 키울 수만 있고 줄일 수는 없어요. 구슬은 새 병에서 다시 자리를 잡아요.</string>
+    <string name="habit_detail_size_tiny">아주 작은 병 · %1$d알</string>
     <string name="habit_detail_size_small">작은 병 · %1$d알</string>
     <string name="habit_detail_size_large">큰 병 · %1$d알</string>
     <string name="habit_detail_edit_daily_limit">하루 최대 구슬</string>
