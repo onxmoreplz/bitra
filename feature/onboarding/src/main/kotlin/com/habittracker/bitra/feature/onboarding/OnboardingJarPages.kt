@@ -1,12 +1,12 @@
 package com.habittracker.bitra.feature.onboarding
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,6 +46,7 @@ private const val SHELF_JARS = 2
 private val ShelfJarWidth = 40.dp
 private val ShelfHeight = 76.dp
 private val ShelfGap = 24.dp
+private val SecondSceneHeight = 340.dp
 
 /** 병 안 구슬 색: 나무색과 흰색을 번갈아. 상세 화면과 같은 장면을 쓴다. */
 private fun alternating(count: Int): List<BeadColor> =
@@ -104,15 +105,14 @@ internal fun JarToShelfScene(animationsOff: Boolean, modifier: Modifier = Modifi
             }
         }
     }
-    Column(modifier = modifier.fillMaxSize()) {
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            JarScene(
-                state = quietState(count, sealed = sealed),
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+    Column(verticalArrangement = Arrangement.Center, modifier = modifier.fillMaxSize()) {
+        // 병 그림 아래 빈칸이 크지 않게 장면 높이를 정해 두고, 남는 공간은 위아래로 나눈다
+        JarScene(
+            state = quietState(count, sealed = sealed),
+            modifier = Modifier.fillMaxWidth().height(SecondSceneHeight),
+        )
         JarCount(count = count)
-        ShelfRow(onShelf = onShelf)
+        ShelfRow(onShelf = onShelf, modifier = Modifier.padding(top = 12.dp, bottom = 24.dp))
     }
 }
 
