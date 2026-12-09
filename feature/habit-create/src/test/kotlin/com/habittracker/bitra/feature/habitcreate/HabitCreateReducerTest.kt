@@ -12,7 +12,7 @@ import java.time.LocalTime
 
 class HabitCreateReducerTest {
 
-    private val ready = HabitCreateState(title = "독서", startDate = LocalDate.of(2026, 12, 1))
+    private val ready = HabitCreateState(title = "독서", startDate = LocalDate.of(2026, 12, 1), dailyLimit = 3)
 
     @Test
     fun editTitleIsCappedAtMaxLength() {
@@ -51,8 +51,12 @@ class HabitCreateReducerTest {
     fun chooseDailyLimitStoresTheLimit() {
         val state = HabitCreateReducer.reduce(HabitCreateState(), HabitCreateIntent.ChooseDailyLimit(3))
         org.junit.Assert.assertEquals(3, state.dailyLimit)
-        val cleared = HabitCreateReducer.reduce(state, HabitCreateIntent.ChooseDailyLimit(null))
-        org.junit.Assert.assertNull(cleared.dailyLimit)
+    }
+
+    @Test
+    fun savingWaitsUntilADailyLimitIsChosen() {
+        val unchosen = ready.copy(dailyLimit = null)
+        assertFalse(HabitCreateReducer.reduce(unchosen, HabitCreateIntent.Submit).isSaving)
     }
 
     @Test

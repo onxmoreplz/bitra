@@ -8,7 +8,6 @@
     <string name="widget_undo">Undo</string>
     <string name="widget_done_today">Done for today</string>
     <string name="widget_jar_full">Jar full · Open to seal</string>
-    <string name="widget_today">%1$d today</string>
     <string name="widget_today_of_limit">%1$d of %2$d today</string>
     <string name="widget_count_total" translatable="false">/%1$d</string>
     <string name="widget_jar_description">Jar with %1$d of %2$d beads</string>

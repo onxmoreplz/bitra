@@ -30,8 +30,8 @@ class BeadDropRuleTest {
     }
 
     @Test
-    fun noLimitAndRoomInTheJarAllowsDropping() {
-        assertNull(BeadDropRule.blockReason(totalBeads = 37, todayBeads = 9, capacity = 100, dailyLimit = null))
+    fun belowTheLimitAndRoomInTheJarAllowsDropping() {
+        assertNull(BeadDropRule.blockReason(totalBeads = 37, todayBeads = 9, capacity = 100, dailyLimit = 10))
     }
 
     @Test
@@ -47,14 +47,14 @@ class BeadDropRuleTest {
     fun fullJarBlocksUntilItIsSealed() {
         assertEquals(
             DropBlock.JAR_FULL,
-            BeadDropRule.blockReason(totalBeads = 30, todayBeads = 1, capacity = 30, dailyLimit = null),
+            BeadDropRule.blockReason(totalBeads = 30, todayBeads = 1, capacity = 30, dailyLimit = 10),
         )
         assertNull(
             BeadDropRule.blockReason(
                 totalBeads = 30,
                 todayBeads = 1,
                 capacity = 30,
-                dailyLimit = null,
+                dailyLimit = 10,
                 fullAcknowledged = true,
             ),
         )

@@ -150,9 +150,11 @@ private fun SheetActions(
     ) {
         if (state.isDailyLimitReached && !state.isJarFullPending) {
             Text(
-                text = (state.dailyLimit ?: 0).let {
-                    pluralStringResource(R.plurals.habit_detail_daily_limit_reached, it, it)
-                },
+                text = pluralStringResource(
+                    R.plurals.habit_detail_daily_limit_reached,
+                    state.dailyLimit,
+                    state.dailyLimit,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 12.dp),

@@ -4,6 +4,7 @@ import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DailyLimits
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.JarSize
@@ -20,7 +21,8 @@ fun HabitEntity.asModel(): Habit = Habit(
     updatedAt = Instant.ofEpochMilli(updatedAt),
     deletedAt = deletedAt?.let(Instant::ofEpochMilli),
     jarSize = JarSize.fromBeads(jarCapacity),
-    dailyLimit = dailyLimit,
+    // 옛 기록의 null(제한 없음)은 읽을 때 기본값으로 본다 (2026-12-09)
+    dailyLimit = dailyLimit ?: DailyLimits.FALLBACK,
     sealedAtBeads = sealedAtBeads,
     sharedJarId = sharedJarId,
 )

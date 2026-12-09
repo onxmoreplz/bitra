@@ -46,7 +46,7 @@ internal fun JarSizeSelector(
 internal fun DailyLimitSelector(
     selected: Int?,
     perPerson: Boolean,
-    onSelect: (Int?) -> Unit,
+    onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.padding(bottom = 24.dp)) {
@@ -66,7 +66,7 @@ internal fun DailyLimitSelector(
         ) {
             HabitCreateState.DAILY_LIMIT_OPTIONS.forEach { limit ->
                 BitraChip(
-                    text = limit?.toString() ?: stringResource(R.string.habit_create_daily_limit_none),
+                    text = limit.toString(),
                     selected = selected == limit,
                     onClick = { onSelect(limit) },
                 )

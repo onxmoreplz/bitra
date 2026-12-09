@@ -9,7 +9,6 @@
     <string name="habit_create_bead_alternating">두 가지 색</string>
     <string name="habit_create_jar_size">병 크기</string>
     <string name="habit_create_daily_limit">하루 최대 구슬</string>
-    <string name="habit_create_daily_limit_none">제한 없음</string>
     <string name="habit_create_jar_small">작은 병 · %1$d알</string>
     <string name="habit_create_jar_large">큰 병 · %1$d알</string>
     <string name="habit_create_name_label">습관</string>

@@ -49,7 +49,7 @@ class OfflineFirstBeadRepositoryTest {
     }
 
     @Test
-    fun dropsAccumulateWithoutDailyLimit() = runBlocking {
+    fun dropsAccumulate() = runBlocking {
         repeat(10) { repository.drop("h") }
         assertEquals(10, repository.observeDrops("h").first().size)
     }

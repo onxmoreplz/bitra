@@ -5,6 +5,7 @@ import com.habittracker.bitra.core.domain.DropBlock
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
+import com.habittracker.bitra.core.model.DailyLimits
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.FeedbackSettings
 import com.habittracker.bitra.core.model.JarProgress
@@ -26,7 +27,7 @@ data class HabitDetailState(
     val beadStyle: BeadStyle = BeadStyle.ALTERNATING,
     val jarSize: JarSize = JarSize.LARGE,
     /** 하루 최대 구슬 수. null이면 제한 없음. */
-    val dailyLimit: Int? = null,
+    val dailyLimit: Int = DailyLimits.FALLBACK,
     val startDate: LocalDate? = null,
     val today: LocalDate? = null,
     /** 되돌리지 않은 구슬, 담은 순서대로. */
@@ -186,7 +187,7 @@ internal fun bestStreak(days: Set<LocalDate>): Int {
 data class HabitEditForm(
     val title: String,
     val jarSize: JarSize,
-    val dailyLimit: Int?,
+    val dailyLimit: Int,
     val originalJarSize: JarSize,
     val reminder: ReminderSettings = ReminderSettings(),
     /** 메모 입력 창이 열려 있으면 쓰는 중인 메모. null이면 닫혀 있다. */
@@ -254,7 +255,7 @@ sealed interface HabitDetailIntent {
 
     data class ChooseEditJarSize(val size: JarSize) : HabitDetailDialogIntent
 
-    data class ChooseEditDailyLimit(val limit: Int?) : HabitDetailDialogIntent
+    data class ChooseEditDailyLimit(val limit: Int) : HabitDetailDialogIntent
 
     /** 수정 창의 알림 켜기·끄기. 켤 때 필요한 알림 권한은 화면(Route)이 먼저 받는다. */
     data class TurnEditReminder(val on: Boolean) : HabitDetailDialogIntent

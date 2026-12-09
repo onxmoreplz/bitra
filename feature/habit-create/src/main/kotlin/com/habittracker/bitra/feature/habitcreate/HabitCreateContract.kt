@@ -12,7 +12,7 @@ data class HabitCreateState(
     val title: String = "",
     val beadStyle: BeadStyle = BeadStyle.ALTERNATING,
     val jarSize: JarSize = JarSize.LARGE,
-    /** 하루 최대 구슬 수. null이면 제한 없음. */
+    /** 하루 최대 구슬 수. 미리 고르지 않고 사용자가 직접 고른다 (2026-12-09). */
     val dailyLimit: Int? = null,
     /** 알림 (이 기기에만 저장). 기본은 꺼짐. */
     val reminder: ReminderSettings = ReminderSettings(),
@@ -26,13 +26,13 @@ data class HabitCreateState(
     val fillTogether: Boolean = false,
     val signedIn: Boolean = false,
 ) {
-    val canSubmit: Boolean get() = title.isNotBlank() && startDate != null && !isSaving
+    val canSubmit: Boolean get() = title.isNotBlank() && startDate != null && dailyLimit != null && !isSaving
 
     companion object {
         const val TITLE_MAX_LENGTH = 30
 
-        /** 고를 수 있는 하루 한도. null은 제한 없음. */
-        val DAILY_LIMIT_OPTIONS: List<Int?> = DailyLimits.OPTIONS
+        /** 고를 수 있는 하루 한도. */
+        val DAILY_LIMIT_OPTIONS: List<Int> = DailyLimits.OPTIONS
     }
 }
 
@@ -43,7 +43,7 @@ sealed interface HabitCreateIntent {
 
     data class ChooseJarSize(val size: JarSize) : HabitCreateIntent
 
-    data class ChooseDailyLimit(val limit: Int?) : HabitCreateIntent
+    data class ChooseDailyLimit(val limit: Int) : HabitCreateIntent
 
     /** 알림 켜기·끄기. 켤 때 필요한 알림 권한은 화면(Route)이 먼저 받는다. */
     data class TurnReminder(val on: Boolean) : HabitCreateIntent

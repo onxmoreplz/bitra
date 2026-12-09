@@ -2,6 +2,7 @@ package com.habittracker.bitra.core.data.repository
 
 import com.habittracker.bitra.core.domain.HabitCreation
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DailyLimits
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarSize
 import kotlinx.coroutines.flow.Flow
@@ -39,13 +40,13 @@ data class HabitDraft(
     val startDate: LocalDate,
     val beadStyle: BeadStyle,
     val jarSize: JarSize = JarSize.LARGE,
-    val dailyLimit: Int? = null,
+    val dailyLimit: Int = DailyLimits.FALLBACK,
 )
 
 data class HabitEdit(
     val title: String,
     val jarSize: JarSize,
-    val dailyLimit: Int?,
+    val dailyLimit: Int,
 )
 
 sealed interface CreateHabitResult {

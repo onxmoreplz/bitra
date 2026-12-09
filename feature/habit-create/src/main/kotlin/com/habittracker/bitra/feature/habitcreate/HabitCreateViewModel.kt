@@ -69,7 +69,7 @@ class HabitCreateViewModel @Inject constructor(
             startDate = requireNotNull(state.startDate),
             beadStyle = state.beadStyle,
             jarSize = state.jarSize,
-            dailyLimit = state.dailyLimit,
+            dailyLimit = requireNotNull(state.dailyLimit),
         )
         val effect = if (state.fillTogether) createShared(draft, state) else createPersonal(draft, state)
         mutableState.update(HabitCreateReducer::saveFinished)

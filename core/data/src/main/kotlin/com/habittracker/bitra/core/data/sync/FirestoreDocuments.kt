@@ -6,6 +6,7 @@ import com.google.firebase.firestore.FieldValue
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DailyLimits
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarSize
 import java.time.Instant
@@ -85,7 +86,7 @@ internal object FirestoreDocuments {
             updatedAt = instant(UPDATED_AT),
             deletedAt = getLong(DELETED_AT)?.let(Instant::ofEpochMilli),
             jarSize = JarSize.fromBeads(requireNotNull(getLong(JAR_CAPACITY)).toInt()),
-            dailyLimit = getLong(DAILY_LIMIT)?.toInt(),
+            dailyLimit = getLong(DAILY_LIMIT)?.toInt() ?: DailyLimits.FALLBACK,
             // 2026-12-07 이전에 올라간 문서에는 없다: 봉인한 적 없음으로 읽는다
             sealedAtBeads = getLong(SEALED_AT_BEADS)?.toInt(),
         )

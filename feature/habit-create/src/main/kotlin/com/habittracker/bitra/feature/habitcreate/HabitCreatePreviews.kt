@@ -11,7 +11,7 @@ import java.time.LocalDate
 internal fun HabitCreateScreenPreview() {
     HabitTrackerTheme {
         HabitCreateScreen(
-            state = HabitCreateState(title = "Morning stretch", startDate = LocalDate.of(2026, 12, 1)),
+            state = HabitCreateState(title = "Morning stretch", startDate = LocalDate.of(2026, 12, 1), dailyLimit = 3),
             onIntent = {},
             onBack = {},
         )
@@ -27,6 +27,7 @@ internal fun HabitCreateNearLimitSavingPreview() {
             state = HabitCreateState(
                 title = "Stretch every morning at six",
                 startDate = LocalDate.of(2026, 12, 7),
+                dailyLimit = 3,
                 isSaving = true,
             ),
             onIntent = {},
@@ -45,6 +46,7 @@ internal fun HabitCreateFillTogetherPreview() {
                 title = "Run 3 times a week",
                 beadStyle = BeadStyle.WOOD,
                 startDate = LocalDate.of(2026, 12, 7),
+                dailyLimit = 3,
                 fillTogether = true,
                 signedIn = true,
             ),

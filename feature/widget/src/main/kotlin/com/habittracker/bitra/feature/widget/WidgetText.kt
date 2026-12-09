@@ -35,9 +35,8 @@ internal fun countLine(state: WidgetUiState.Jar): String = when {
 }
 
 @Composable
-internal fun todayLine(state: WidgetUiState.Jar): String = state.dailyLimit
-    ?.let { string(R.string.widget_today_of_limit, state.todayBeads, it) }
-    ?: string(R.string.widget_today, state.todayBeads)
+internal fun todayLine(state: WidgetUiState.Jar): String =
+    string(R.string.widget_today_of_limit, state.todayBeads, state.dailyLimit)
 
 @Composable
 internal fun string(id: Int): String = LocalContext.current.getString(id)

@@ -113,7 +113,7 @@ private fun JarSizeChoice(
 
 @Composable
 private fun DailyLimitChoice(
-    selected: Int?,
+    selected: Int,
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -131,7 +131,7 @@ private fun DailyLimitChoice(
         ) {
             DailyLimits.OPTIONS.forEach { limit ->
                 BitraChip(
-                    text = limit?.toString() ?: stringResource(R.string.habit_detail_edit_no_limit),
+                    text = limit.toString(),
                     selected = selected == limit,
                     onClick = { onIntent(HabitDetailIntent.ChooseEditDailyLimit(limit)) },
                 )

@@ -32,11 +32,11 @@ object BeadDropRule {
         totalBeads: Int,
         todayBeads: Int,
         capacity: Int,
-        dailyLimit: Int?,
+        dailyLimit: Int,
         fullAcknowledged: Boolean = false,
     ): DropBlock? = when {
         JarProgress(totalBeads, capacity).isJarJustFilled && !fullAcknowledged -> DropBlock.JAR_FULL
-        dailyLimit != null && todayBeads >= dailyLimit -> DropBlock.DAILY_LIMIT
+        todayBeads >= dailyLimit -> DropBlock.DAILY_LIMIT
         else -> null
     }
 }

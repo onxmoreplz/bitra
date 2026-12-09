@@ -39,7 +39,6 @@
     <string name="habit_detail_size_small">Small · %1$d beads</string>
     <string name="habit_detail_size_large">Large · %1$d beads</string>
     <string name="habit_detail_edit_daily_limit">Max beads per day</string>
-    <string name="habit_detail_edit_no_limit">No limit</string>
     <string name="habit_detail_edit_cancel">Cancel</string>
     <string name="habit_detail_edit_save">Save</string>
     <string name="habit_detail_delete_title">Delete this jar?</string>

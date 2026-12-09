@@ -4,6 +4,7 @@ import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DailyLimits
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
 import org.junit.Assert.assertEquals
@@ -31,6 +32,16 @@ class EntityMappersTest {
             sharedJarId = "jar-1",
         )
         assertEquals(habit, habit.asEntity().asModel())
+    }
+
+    @Test
+    fun anOldHabitWithoutADailyLimitIsReadAsTheFallback() {
+        val habit = Habit(
+            id = "h1", title = "옛 습관", subtitle = null, startDate = LocalDate.of(2026, 10, 20),
+            beadStyle = BeadStyle.WOOD, createdAt = t0, updatedAt = t0,
+        )
+        val old = habit.asEntity().copy(dailyLimit = null)
+        assertEquals(DailyLimits.FALLBACK, old.asModel().dailyLimit)
     }
 
     @Test

@@ -36,7 +36,6 @@
     <string name="habit_detail_size_small">작은 병 · %1$d알</string>
     <string name="habit_detail_size_large">큰 병 · %1$d알</string>
     <string name="habit_detail_edit_daily_limit">하루 최대 구슬</string>
-    <string name="habit_detail_edit_no_limit">제한 없음</string>
     <string name="habit_detail_edit_cancel">취소</string>
     <string name="habit_detail_edit_save">저장</string>
     <string name="habit_detail_delete_title">이 병을 삭제할까요?</string>
