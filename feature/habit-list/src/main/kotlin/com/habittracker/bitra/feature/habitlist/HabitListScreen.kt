@@ -62,6 +62,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import com.habittracker.bitra.core.designsystem.component.ShelfRow
+import com.habittracker.bitra.core.designsystem.component.BookcaseLegs
 
 @Composable
 internal fun HabitListRoute(

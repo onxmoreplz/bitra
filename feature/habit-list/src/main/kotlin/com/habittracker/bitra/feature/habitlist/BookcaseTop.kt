@@ -20,6 +20,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import com.habittracker.bitra.core.designsystem.component.Plank
+import com.habittracker.bitra.core.designsystem.component.PlankFace
+import com.habittracker.bitra.core.designsystem.component.PlankFront
 
 private val TopHeight = 188.dp
 private val SaucerColors = listOf(Color(0xFFD08A62), Color(0xFFB96F49), Color(0xFF9C5A39))

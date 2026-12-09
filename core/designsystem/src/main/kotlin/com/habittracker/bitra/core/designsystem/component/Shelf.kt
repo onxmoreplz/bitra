@@ -1,4 +1,4 @@
-package com.habittracker.bitra.feature.habitlist
+package com.habittracker.bitra.core.designsystem.component
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -21,13 +21,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.R
 
-/** 책장의 치수. 위 책장 윗면과 아래 선반 줄이 같은 값을 쓴다. */
-internal val FrameWidth = 12.dp
-internal val PlankFace = 12.dp
-internal val PlankFront = 8.dp
-internal val PlankHeight = PlankFace + PlankFront
-internal val Overhang = 6.dp
+/** 책장의 치수. 메인 책장과 안내 화면의 선반이 같은 값을 쓴다. */
+val FrameWidth = 12.dp
+val PlankFace = 12.dp
+val PlankFront = 8.dp
+val PlankHeight = PlankFace + PlankFront
+val Overhang = 6.dp
 private val LegHeight = 34.dp
 private val SideShadowWidth = 14.dp
 private val PanelTop = Color(0xFFEFE5D3)
@@ -41,7 +42,7 @@ private val Shade = Color(0x40000000)
  * 위에서 비스듬히 본 원근을 이 세 층의 명암만으로 낸다.
  */
 @Composable
-internal fun Plank(modifier: Modifier = Modifier) {
+fun Plank(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxWidth().height(PlankHeight)) {
         // 판자 아래 벽에 드리운 부드러운 그림자 (판자 밖으로 번진다)
         Box(
@@ -86,7 +87,7 @@ private fun Frame(innerOnRight: Boolean, modifier: Modifier = Modifier) {
  * 줄을 이어 붙이면 칸막이 없이 하나의 책장으로 보인다.
  */
 @Composable
-internal fun ShelfRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+fun ShelfRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Box(modifier = modifier.fillMaxWidth().padding(horizontal = Overhang)) {
         Box(
             modifier = Modifier
@@ -128,7 +129,7 @@ private fun SideShadow(innerOnRight: Boolean, modifier: Modifier = Modifier) {
 
 /** 책장 맨 아래: 다리 둘. */
 @Composable
-internal fun BookcaseLegs(modifier: Modifier = Modifier) {
+fun BookcaseLegs(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier.fillMaxWidth().padding(horizontal = Overhang),
         horizontalArrangement = Arrangement.SpaceBetween,
