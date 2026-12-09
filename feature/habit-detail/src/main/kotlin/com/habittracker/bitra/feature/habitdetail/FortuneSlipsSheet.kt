@@ -2,15 +2,12 @@ package com.habittracker.bitra.feature.habitdetail
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -31,10 +27,10 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.model.BeadDrop
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
  * 선반의 완성 병을 눌렀을 때: 그 병에 남긴 메모를 포춘쿠키 속 종이 조각처럼 한 장씩 꺼내 본다 (2026-12-09).
@@ -66,7 +62,8 @@ private fun FortuneSlipsContent(state: HabitDetailState, jarIndex: Int, modifier
     val dateFormat = remember(locale) {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DATE_SKELETON), locale)
     }
-    val noted = drops.filter { !it.note.isNullOrBlank() }
+    // 병 안에서 몇 번째 구슬인지는 담은 순서(1부터)다. 메모 없는 구슬도 순서에는 센다.
+    val noted = notedDrops(drops)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
@@ -103,43 +100,36 @@ private fun FortuneSlipsContent(state: HabitDetailState, jarIndex: Int, modifier
                 modifier = Modifier.padding(top = 24.dp),
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(SLIP_GAP), modifier = Modifier.padding(top = 20.dp)) {
-            noted.forEachIndexed { index, drop ->
-                PaperSlip(
-                    date = dateFormat.format(drop.droppedAt.atZone(zone)),
-                    note = drop.note.orEmpty(),
-                    tilt = if (index % 2 == 0) -SLIP_TILT else SLIP_TILT,
-                )
-            }
-        }
+        SlipList(state = state, locale = locale, modifier = Modifier.padding(top = 20.dp))
     }
 }
 
-/** 종이 조각 한 장: 아주 옅은 크림색 종이에 날짜는 작게, 메모는 가운데에. 장마다 살짝 기울여 손으로 꺼낸 느낌을 낸다. */
+/** 메모가 있는 구슬만, 병 안의 순서(0부터)와 함께. 메모 없는 구슬도 순서에는 센다. */
+private fun notedDrops(drops: List<BeadDrop>): List<IndexedValue<BeadDrop>> =
+    drops.withIndex().filter { !it.value.note.isNullOrBlank() }
+
+/** 메모 있는 구슬마다 종이 조각 한 장. 날짜와 시각은 기기 언어 형식으로 만든다. */
 @Composable
-private fun PaperSlip(date: String, note: String, tilt: Float, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(SLIP_CORNER)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .rotate(tilt)
-            .fillMaxWidth()
-            .background(PaperColor, shape)
-            .border(1.dp, PaperEdge, shape)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
-    ) {
-        Text(
-            text = note,
-            style = MaterialTheme.typography.titleMedium,
-            color = PaperInk,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = date,
-            style = MaterialTheme.typography.labelSmall,
-            color = PaperInk.copy(alpha = DATE_ALPHA),
-            modifier = Modifier.padding(top = 6.dp),
-        )
+private fun SlipList(state: HabitDetailState, locale: Locale, modifier: Modifier = Modifier) {
+    val zone = state.zone
+    val noted = notedDrops(state.openShelfJarDrops)
+    val dateFormat = remember(locale) {
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SLIP_DATE_SKELETON), locale)
+    }
+    val timeFormat = remember(locale) {
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SLIP_TIME_SKELETON), locale)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(SLIP_GAP), modifier = modifier) {
+        noted.forEachIndexed { slipIndex, (dropIndex, drop) ->
+            val at = drop.droppedAt.atZone(zone)
+            PaperSlip(
+                date = dateFormat.format(at) + SLIP_DATE_TIME_SEPARATOR + timeFormat.format(at),
+                note = drop.note.orEmpty(),
+                ordinal = dropIndex + 1,
+                seed = drop.id.hashCode(),
+                tilt = if (slipIndex % 2 == 0) -SLIP_TILT else SLIP_TILT,
+            )
+        }
     }
 }
 
@@ -175,8 +165,10 @@ private fun DrawScope.drawCookie() {
 }
 
 private const val DATE_SKELETON = "MMMd"
-private const val DATE_ALPHA = 0.6f
-private const val SLIP_TILT = 1.2f
+private const val SLIP_DATE_SKELETON = "yMMdd"
+private const val SLIP_TIME_SKELETON = "jm"
+private const val SLIP_DATE_TIME_SEPARATOR = " · "
+private const val SLIP_TILT = 1.6f
 private const val PAPER_TIP_ANGLE = 14f
 private const val PAPER_X = 0.62f
 private const val PAPER_Y = 0.5f
@@ -190,12 +182,8 @@ private const val FOLD_TOP = 0.3f
 private const val FOLD_WIDTH = 0.54f
 private const val FOLD_HEIGHT = 0.5f
 private val SLIP_GAP = 12.dp
-private val SLIP_CORNER = 4.dp
 private val COOKIE_WIDTH = 72.dp
 private val COOKIE_HEIGHT = 44.dp
-private val PaperColor = Color(0xFFFFFCF4)
-private val PaperEdge = Color(0xFFE9DFCB)
-private val PaperInk = Color(0xFF4A3B2D)
 private val CookieLight = Color(0xFFE9C998)
 private val CookieDark = Color(0xFFCF9F68)
 private val CookieFold = Color(0xFFB98650).copy(alpha = 0.45f)
