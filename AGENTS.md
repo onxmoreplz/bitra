@@ -84,7 +84,7 @@
 | `feature:habit-list` | `habittracker.android.library(.compose)`, `habittracker.hilt` | 습관 목록 화면 (MVI) |
 | `feature:habit-create` | 같음 | 습관 만들기 화면 (MVI). 시작 날짜는 오늘 고정 |
 | `feature:habit-detail` | 같음 | 상세 화면 (MVI): 담기·되돌리기·봉인·선반, 한 해 보기(세로 나무 기록판, 막대는 `PegSprite` 로 미리 그려 돌려 씀) |
-| `feature:onboarding` | 같음 | 첫 실행 안내 3장 (MVI). 1·2장은 Lottie(`res/raw`), 3장에서 이름만 받아 첫 습관을 만든다. 완료 여부는 `OnboardingRepository`(SharedPreferences) |
+| `feature:onboarding` | 같음 | 첫 실행 안내 3장 (MVI). 1·2장은 상세 화면과 같은 2D 병 장면(`JarScene`)에 구슬이 담기고 선반에 놓이는 연출(2026-12-09, Lottie 제거), 3장에서 이름만 받아 첫 습관을 만든다. 완료 여부는 `OnboardingRepository`(SharedPreferences) |
 | `feature:settings` | 같음 | 설정: 계정(로그인·로그아웃·계정 삭제로 이동), 소리·진동 켜고 끄기, 앱 버전. 값은 `SettingsRepository`(SharedPreferences), 상세 화면이 `JarSceneState` 로 장면에 넘긴다 |
 | `feature:widget` | 같음 | 홈 화면 병 위젯 (Glance): 습관 하나를 골라 2D 병 그림·숫자·"구슬 담기" 버튼. 담기·되돌리기는 위젯에서 바로 한다 (2026-12-06 A안). 저장소는 Hilt 진입점(`WidgetEntryPoint`)으로 꺼내고, 앱에서 기록이 바뀌면 `WidgetRefresher` 가 다시 그린다 |
 | `feature:reminder` | `habittracker.android.library`, `habittracker.hilt` | 습관 알림: `ReminderCoordinator` 가 설정·습관 변경을 지켜보며 AlarmManager 로 예약(`setAndAllowWhileIdle`, 정확한 시각 아님), 시각이 되면 `ReminderReceiver` 가 보낼지 판단해 알림을 띄우고 다음 알림을 예약. 재부팅·시각 변경 때 다시 예약. 화면 쪽 설정 UI 는 `core:designsystem` 의 `ReminderEditor` |

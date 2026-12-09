@@ -1,7 +1,6 @@
 package com.habittracker.bitra.feature.onboarding
 
 import androidx.activity.compose.BackHandler
-import androidx.annotation.RawRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -14,8 +13,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,11 +41,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
-import com.airbnb.lottie.compose.animateLottieCompositionAsState
-import com.airbnb.lottie.compose.rememberLottieComposition
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 
@@ -92,20 +84,15 @@ internal fun OnboardingScreen(
         ) { page ->
             when (page) {
                 0 -> IntroPage(
-                    animation = R.raw.onboarding_bead_drop,
                     title = R.string.onboarding_bead_title,
                     body = R.string.onboarding_bead_body,
-                    aspectRatio = BEAD_DROP_ASPECT,
                     modifier = Modifier.fillMaxSize(),
-                )
+                ) { BeadDropScene(animationsOff = rememberAnimationsOff()) }
                 1 -> IntroPage(
-                    animation = R.raw.onboarding_jar_to_shelf,
                     title = R.string.onboarding_jar_title,
                     body = R.string.onboarding_jar_body,
-                    aspectRatio = JAR_TO_SHELF_ASPECT,
                     modifier = Modifier.fillMaxSize(),
-                    overlay = { JarCountOverlay(it) },
-                )
+                ) { JarToShelfScene(animationsOff = rememberAnimationsOff()) }
                 else -> FirstHabitPage(state = state, onIntent = onIntent, modifier = Modifier.fillMaxSize())
             }
         }
@@ -124,9 +111,9 @@ private fun AnimatedContentTransitionScope<Int>.pageTransition() = run {
         (slideOutOfContainer(direction, tween(PAGE_MILLIS)) + fadeOut(tween(PAGE_MILLIS / 2)))
 }
 
-/** 기기에서 애니메이션을 끈 상태인지 (설정 > 개발자 옵션 / 접근성의 '애니메이션 제거'). Lottie 는 이 설정을 모른다. */
+/** 기기에서 애니메이션을 끈 상태인지 (설정 > 개발자 옵션 / 접근성의 '애니메이션 제거'). 구슬 연출은 이 설정을 모른다. */
 @Composable
-private fun rememberAnimationsOff(): Boolean {
+internal fun rememberAnimationsOff(): Boolean {
     val resolver = LocalContext.current.contentResolver
     return remember(resolver) {
         Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
@@ -135,31 +122,13 @@ private fun rememberAnimationsOff(): Boolean {
 
 @Composable
 private fun IntroPage(
-    @RawRes animation: Int,
     @StringRes title: Int,
     @StringRes body: Int,
-    aspectRatio: Float,
     modifier: Modifier = Modifier,
-    overlay: @Composable (progress: () -> Float) -> Unit = {},
+    scene: @Composable () -> Unit,
 ) {
-    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(animation))
-    val animationsOff = rememberAnimationsOff()
-    val playing by animateLottieCompositionAsState(
-        composition,
-        iterations = LottieConstants.IterateForever,
-        isPlaying = !animationsOff,
-    )
-    // 애니메이션을 끈 사람에게는 반복하지 않고 끝난 장면(구슬이 담긴 병)을 한 장으로 보여 준다
-    // 값을 읽는 일은 그릴 때까지 미룬다 (매 프레임 리컴포지션하지 않게, CMP-03)
-    val progress: () -> Float = { if (animationsOff) STILL_PROGRESS else playing }
     Column(modifier = modifier) {
-        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            // 숫자 겹침이 애니메이션 좌표와 맞도록 그림과 같은 비율의 상자 안에 둔다
-            Box(modifier = Modifier.fillMaxHeight().aspectRatio(aspectRatio, matchHeightConstraintsFirst = true)) {
-                LottieAnimation(composition = composition, progress = progress, modifier = Modifier.fillMaxSize())
-                overlay(progress)
-            }
-        }
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) { scene() }
         Text(text = stringResource(title), style = MaterialTheme.typography.headlineMedium)
         Text(
             text = stringResource(body),
@@ -216,16 +185,10 @@ private fun BottomActions(state: OnboardingState, onIntent: (OnboardingIntent) -
 }
 
 private const val PAGE_MILLIS = 320
-// 애니메이션을 끈 사람에게 보일 한 장: 병이 선반에 놓여 세 병이 된 장면 (끝 프레임은 반복 직전에 모두 옅어져 있다)
-private const val STILL_PROGRESS = 170f / 195f
 private val DOT = 6.dp
 private val DOT_ACTIVE = 20.dp
 private val DotActive = Color(0xFFB39276)
 private val DotIdle = Color(0xFFF0DDCC)
-
-// res/raw 의 Lottie 크기 (scripts 없이 시안 캔버스에서 만든 그림: 220×300, 320×400)
-private const val BEAD_DROP_ASPECT = 220f / 300f
-private const val JAR_TO_SHELF_ASPECT = 320f / 400f
 
 @Preview
 @Composable

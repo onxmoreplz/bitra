@@ -2,7 +2,7 @@
 <!-- 한국어 언어팩. 정본은 values/strings.xml (영어) -->
 <resources>
     <string name="onboarding_bead_title">습관을 지킬 때마다\n구슬 한 알</string>
-    <string name="onboarding_bead_body">실천할 때마다 구슬을 담아요.\n하루 몇 번이든 그만큼 담을 수 있어요.</string>
+    <string name="onboarding_bead_body">실천할 때마다 구슬을 담아요.</string>
     <string name="onboarding_jar_title">병을 채울 때마다\n선반이 채워져요</string>
     <string name="onboarding_jar_body">가득 찬 병은 선반에 보관돼요.\n노력의 기록이 하나씩 쌓여요.</string>
     <string name="onboarding_first_title">첫 병을 시작해요</string>

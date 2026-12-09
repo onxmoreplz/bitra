@@ -1,5 +1,6 @@
 package com.habittracker.bitra.feature.onboarding
 
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -10,6 +11,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -39,13 +41,27 @@ class OnboardingScreenshotTest {
     }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
+        // 구슬 연출은 끈 상태(끝 장면 한 장)로 그린다. 그래야 같은 그림이 나온다
+        Settings.Global.putFloat(
+            RuntimeEnvironment.getApplication().contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            0f,
+        )
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
+        // 병 장면은 쌓인 구슬을 백그라운드에서 계산한다. 끝날 때까지 실제 시간으로 기다리며 프레임을 흘린다
+        repeat(WAIT_STEPS) {
+            Thread.sleep(WAIT_STEP_MILLIS)
+            compose.mainClock.advanceTimeBy(FRAME_MILLIS)
+        }
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 
     private companion object {
         const val SETTLE_MILLIS = 700L
+        const val WAIT_STEPS = 60
+        const val WAIT_STEP_MILLIS = 100L
+        const val FRAME_MILLIS = 50L
     }
 }

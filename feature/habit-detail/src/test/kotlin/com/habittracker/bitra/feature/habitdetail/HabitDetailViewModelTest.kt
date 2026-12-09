@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.habitdetail
 
 import androidx.lifecycle.SavedStateHandle
 import com.habittracker.bitra.core.data.repository.HabitDraft
+import com.habittracker.bitra.core.data.repository.HabitEdit
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
@@ -90,6 +91,8 @@ class HabitDetailViewModelTest {
 
     @Test
     fun startNewJarEmptiesTheFullJar() = runTest {
+        // 하루 한도(최대 10)에 걸리지 않게 이 테스트에서만 한도를 크게 둔다
+        habits.updateHabit("habit-1", HabitEdit("독서", JarSize.LARGE, dailyLimit = 1_000))
         repeat(100) { viewModel.onIntent(HabitDetailIntent.DropBead) }
         assertTrue(viewModel.state.value.isJarFullPending)
         viewModel.onIntent(HabitDetailIntent.DropBead)
