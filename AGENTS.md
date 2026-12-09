@@ -9,7 +9,7 @@
 - 앱 이름: **bitra** (ha**bitra**cker에서 따옴). 스토어 패키지명(`applicationId`)은 `com.habittracker.bitra`. 코드의 Kotlin 패키지도 `com.habittracker.bitra.*` 로 맞췄다.
 - 유리병에 습관을 행할 때마다 구슬이 하나씩 떨어져 쌓이는 경험을 주는 습관 트래커.
 - 핵심 가치: 구슬이 떨어지고, 부딪히고, 쌓이는 **물리적인 감성**. 기능은 단순하게 유지한다.
-- **앱 아이콘** (2026-12-09): 앱 안의 병 그림과 구슬 그림으로 그린 실물 사진 같은 병 + 어두운 호두나무 탁상. `scripts/icon/make_launcher_icon.py` 가 `drawable-*dpi/ic_launcher_{foreground,background}.webp`, 구형 `mipmap-*`, 스토어용 `docs/store/icon-512.png` 를 만든다. 테마 아이콘(monochrome)은 이전 벡터 그대로다.
+- **앱 아이콘** (2026-12-09): 앱 안의 병 그림과 구슬 그림으로 그린 실물 사진 같은 병 + 어두운 호두나무 탁상. `scripts/icon/make_launcher_icon.py` 가 `drawable-*dpi/ic_launcher_{foreground,background}.webp`, 구형 `mipmap-*`, 스토어용 `docs/store/icon-512.png` 를 만든다. 테마 아이콘(monochrome)은 이전 벡터 그대로다. **스플래시 아이콘**(2026-12-10)도 같은 스크립트가 같은 병 그림으로 `drawable-nodpi/ic_splash_jar.webp` 를 만든다 (이전 납작한 벡터 병을 바꿈). 브랜딩 워드마크(`ic_splash_branding`)는 그대로다.
 - 목표: Google Play 출시. 포트폴리오로서 설계 결정의 이유를 설명할 수 있어야 한다.
 - **화면 문구는 영어가 기본이다** (2026-12-02, 글로벌 출시 고려). `values/strings.xml` 이 영어 정본이고, 다른 언어는 나중에 `values-ko/` 처럼 언어팩으로 더한다. 화면에 보이는 글자를 코드에 직접 쓰지 않는다. 날짜·월 이름은 기기 언어(`Locale.getDefault()`)로 만든다.
 

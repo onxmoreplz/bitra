@@ -7,7 +7,7 @@
 
 사용: python3 scripts/icon/make_launcher_icon.py   (저장소 루트에서. Pillow, numpy 필요)
 결과: app/src/main/res/drawable-*dpi/ic_launcher_{foreground,background}.webp, mipmap-*dpi/ic_launcher*.webp,
-      docs/store/icon-512.png
+      docs/store/icon-512.png, drawable-nodpi/ic_splash_jar.webp (스플래시 아이콘, 2026-12-10)
 """
 import math
 import os
@@ -165,6 +165,14 @@ def save_all(fg, bg):
     crop.convert("RGB").resize((512, 512), Image.LANCZOS).save(os.path.join(store, "icon-512.png"))
 
 
+def save_splash(fg):
+    """스플래시 아이콘: 앱 아이콘 앞면과 같은 병 그림을 288dp(3배 해상도 864px) 투명 캔버스로 둔다.
+    Android 12 시작 화면은 배경 없는 아이콘을 288dp 안의 지름 192dp 원으로 가리는데, 병은 그 안(안전 영역 61%)에 든다."""
+    folder = os.path.join(RES, "drawable-nodpi")
+    os.makedirs(folder, exist_ok=True)
+    fg.resize((864, 864), Image.LANCZOS).save(os.path.join(folder, "ic_splash_jar.webp"), quality=96, method=6)
+
+
 def main():
     glass = load("jar_glass.webp")
     radius = inner_radius(glass)
@@ -174,9 +182,11 @@ def main():
     if "--preview" in sys.argv:
         flat = bg.convert("RGBA")
         flat.alpha_composite(fg)
+        os.makedirs("/tmp/v", exist_ok=True)
         flat.convert("RGB").save("/tmp/v/icon_preview.png")
         return
     save_all(fg, bg)
+    save_splash(fg)
 
 
 if __name__ == "__main__":
