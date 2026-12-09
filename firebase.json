@@ -24,5 +24,12 @@
         ]
       }
     ]
+  },
+  "functions": {
+    "source": "firebase/functions",
+    "predeploy": [
+      "npm --prefix firebase/functions install",
+      "npm --prefix firebase/functions run build"
+    ]
   }
 }

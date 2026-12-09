@@ -1,6 +1,7 @@
 package com.habittracker.bitra.core.data.repository
 
 import android.app.Activity
+import com.habittracker.bitra.core.domain.SubscriptionStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -9,7 +10,13 @@ import kotlinx.coroutines.flow.StateFlow
  * 구독자인지는 [isSubscribed] 로 알리고, 기능 제한은 [EntitlementRepository] 가 이걸 로그인 여부와 합쳐 판단한다.
  */
 interface SubscriptionStore {
-    /** Play 구매 내역에 유효한 구독이 있는가. 아직 확인하지 못했으면 마지막으로 확인한 값이다. */
+    /**
+     * 서버가 Play 에서 확인한 구독 상태 (2026-12-10). 만료는 서버 시각 기준으로 판단하고 기기 시계는 쓰지 않는다.
+     * 서버에 닿지 못하면 마지막으로 확인한 값을 단조 시계로 이어 판단한다 ([com.habittracker.bitra.core.domain.ServerClock]).
+     */
+    val status: StateFlow<SubscriptionStatus>
+
+    /** 유효한 구독이 있는가: [status] 가 [SubscriptionStatus.Active] 일 때만 true. */
     val isSubscribed: StateFlow<Boolean>
 
     /** 구매 창을 띄운 뒤의 결과(결제 완료·대기·취소·실패). 구매 창은 Play 가 별도 화면으로 띄우므로 결과가 따로 온다. */

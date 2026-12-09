@@ -17,12 +17,18 @@ import com.habittracker.bitra.core.data.repository.PurchaseEvent
 import com.habittracker.bitra.core.data.repository.PurchaseLaunch
 import com.habittracker.bitra.core.data.repository.SubscriptionOffer
 import com.habittracker.bitra.core.data.repository.SubscriptionStore
+import com.habittracker.bitra.core.data.repository.SubscriptionVerifier
+import com.habittracker.bitra.core.data.repository.VerifyResult
 import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.domain.SubscriptionJudge
+import com.habittracker.bitra.core.domain.SubscriptionStatus
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resume
+import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -31,6 +37,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -46,20 +53,25 @@ import javax.inject.Singleton
  * 어떤 요금제를 어떤 가격에 둘지는 미정이라 코드에 박지 않는다 — Play 가 준 목록을 그대로 보여 준다.
  * 이 앱에서 쓰는 것은 프로모션 없는 기본 요금제뿐이다 (`offerId == null`).
  *
- * 권한은 앱에서 구매 내역을 직접 조회해 정한다 (서버 검증은 매출이 생긴 뒤에 붙인다).
- * 한계: 기기에서만 판정하므로 루팅된 기기에서는 속일 수 있다.
+ * 권한은 서버가 정한다 (2026-12-10): Play 구매 내역에서 구매 토큰을 얻어 [SubscriptionVerifier] 로 서버에 확인하고,
+ * 서버가 준 만료 시각을 서버 시각 기준으로 판단한다. 기기 날짜·시각을 바꿔도 결과가 바뀌지 않는다.
+ * 오프라인일 때는 마지막으로 확인한 값을 [SubscriptionCache] 의 단조 시계로 이어 판단한다.
  */
 @Singleton
 internal class PlaySubscriptionStore @Inject constructor(
     @ApplicationContext context: Context,
     private val accountRepository: AccountRepository,
+    private val verifier: SubscriptionVerifier,
 ) : SubscriptionStore {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private val cache = SubscriptionCache(context)
+    private var expiryJob: Job? = null
     private val connectLock = Mutex()
     private var details: ProductDetails? = null
 
-    private val subscribed = MutableStateFlow(prefs.getBoolean(KEY_SUBSCRIBED, false))
+    private val mutableStatus = MutableStateFlow<SubscriptionStatus>(SubscriptionStatus.NotSubscribed)
+    override val status: StateFlow<SubscriptionStatus> = mutableStatus.asStateFlow()
+    private val subscribed = MutableStateFlow(false)
     override val isSubscribed: StateFlow<Boolean> = subscribed.asStateFlow()
 
     private val events = Channel<PurchaseEvent>(Channel.BUFFERED)
@@ -77,7 +89,7 @@ internal class PlaySubscriptionStore @Inject constructor(
             accountRepository.account
                 .map { (it as? Account.SignedIn)?.uid }
                 .distinctUntilChanged()
-                .collect { uid -> if (uid != null) refresh() }
+                .collect { refresh() }
         }
     }
 
@@ -113,15 +125,20 @@ internal class PlaySubscriptionStore @Inject constructor(
     }
 
     override suspend fun refresh(): Boolean {
-        val purchases = runCatchingBilling { connected()?.activeSubscriptions() }
-        if (purchases != null) apply(purchases)
+        val uid = currentUid()
+        if (uid == null) {
+            republish(null)
+        } else {
+            val purchases = runCatchingBilling { connected()?.activeSubscriptions() }
+            if (purchases != null) verifyAndApply(uid, purchases) else republish(uid)
+        }
         return subscribed.value
     }
 
     private suspend fun onPurchasesUpdated(result: BillingResult, purchases: List<Purchase>) {
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
-                apply(purchases)
+                currentUid()?.let { verifyAndApply(it, purchases) }
                 val pending = purchases.any { it.isOurs() && !it.isEntitled() }
                 events.trySend(if (pending) PurchaseEvent.PENDING else PurchaseEvent.PURCHASED)
             }
@@ -131,13 +148,58 @@ internal class PlaySubscriptionStore @Inject constructor(
         }
     }
 
-    /** 받은 구매 내역으로 구독 여부를 정하고, 결제가 끝난 구매는 확인한다. */
-    private suspend fun apply(purchases: List<Purchase>) {
+    /** 결제가 끝난 구매는 확인(acknowledge)하고, 그 구매 토큰을 서버에 보내 구독 상태를 정한다. */
+    private suspend fun verifyAndApply(uid: String, purchases: List<Purchase>) {
         val entitled = purchases.filter { it.isOurs() && it.isEntitled() }
         entitled.filterNot { it.isAcknowledged }.forEach { purchase -> connected()?.acknowledge(purchase) }
-        subscribed.value = entitled.isNotEmpty()
-        prefs.edit().putBoolean(KEY_SUBSCRIBED, entitled.isNotEmpty()).apply()
+        val purchase = entitled.firstOrNull()
+        if (purchase == null) {
+            cache.clear()
+            republish(uid)
+            return
+        }
+        when (val result = verifier.verify(purchase.purchaseToken)) {
+            is VerifyResult.Verified -> {
+                cache.write(uid, result.subscription)
+                republish(uid)
+            }
+            VerifyResult.NotEntitled -> {
+                cache.clear()
+                republish(uid)
+            }
+            // 서버에 닿지 못했다: 같은 계정의 이전 확인값이 있으면 그걸로 잇고, 없으면 확인될 때까지 권한을 주지 않는다
+            VerifyResult.Unreachable ->
+                if (cache.read()?.uid == uid) republish(uid) else publish(SubscriptionStatus.Unverified)
+        }
     }
+
+    /** 캐시된 서버 확인값을 서버 시각 추정으로 판단해 알린다. 만료되는 순간 다시 판단하도록 타이머를 건다. */
+    private fun republish(uid: String?) {
+        val cached = cache.read()?.takeIf { it.uid == uid }
+        val now = cached?.let(cache::serverNow)
+        val status = if (cached == null || now == null) {
+            SubscriptionStatus.NotSubscribed
+        } else {
+            SubscriptionJudge.judge(cached.subscription, now)
+        }
+        publish(status)
+        expiryJob?.cancel()
+        if (status is SubscriptionStatus.Active && now != null) {
+            val remaining = Duration.between(now, status.expiresAt).toMillis() + EXPIRY_MARGIN_MILLIS
+            expiryJob = scope.launch {
+                delay(remaining)
+                republish(uid)
+                refresh()
+            }
+        }
+    }
+
+    private fun publish(status: SubscriptionStatus) {
+        mutableStatus.value = status
+        subscribed.value = status is SubscriptionStatus.Active
+    }
+
+    private fun currentUid(): String? = (accountRepository.account.value as? Account.SignedIn)?.uid
 
     private fun Purchase.isOurs(): Boolean = PRODUCT_ID in products
 
@@ -175,8 +237,7 @@ internal class PlaySubscriptionStore @Inject constructor(
 
     private companion object {
         const val TAG = "PlaySubscriptionStore"
-        const val PREFS = "billing"
-        const val KEY_SUBSCRIBED = "subscribed"
+        const val EXPIRY_MARGIN_MILLIS = 1_000L
     }
 }
 

@@ -81,8 +81,11 @@
 - **한도 구현** (`HabitLimitPolicy`): 무료 회원은 직접 만든 습관 1개(개인 병 + 내가 만든 함께 채우는 병) + 다른 사람 병 참여 1개. 두 수는 따로 센다. 구독자는 제한 없음(구독자의 참여 한도는 미정이라 제한을 두지 않았다). 한도를 넘으면 결제 시트(`feature:paywall`)가 열린다.
 - **결제 구현 (2026-12-09)**: `SubscriptionStore`(core:data, `PlaySubscriptionStore`)가 Play Billing 8 로 상품 조회·구매·복원·구매 확인(acknowledge)을 맡고, `PlayEntitlementRepository` 가 "로그인 + 유효한 구독"일 때만 `UNLIMITED_HABITS` 를 준다. 결제 시트는 `feature:paywall`(MVI, 대화상자 목적지)이고 습관 만들기·목록에서 한도에 닿으면 열린다.
   - **Play Console 에서 만들어야 하는 것**: 구독 상품 ID `bitra_plus`(`PlaySubscriptionStore.PRODUCT_ID`) 하나, 그 안의 **기본 요금제**(월·연 등)와 가격. 요금제 구성·가격은 코드에 없고 Play 가 준 목록을 그대로 보여 주므로 정해지는 대로 콘솔에서 바꾼다. 프로모션(offerId 있는 것)은 보여 주지 않는다.
-  - 한계: 구독 여부를 기기에서만 판정한다(서버 검증 없음). 구독 상태는 마지막 확인 값을 SharedPreferences 에 두고 앱을 켤 때·로그인할 때 다시 확인한다. Play 서비스가 없는 기기에서는 시트가 "불러올 수 없음"을 보인다.
-  - 아직 없는 것: 설정 화면의 구독 진입점, 함께 채우는 병 참여 화면의 "업그레이드" 버튼(지금은 안내 문구만).
+  - **서버 시각 기준 판정 (2026-12-10, "서버 검증은 매출 뒤"를 바꿈)**: 구매 토큰을 Cloud Function `verifySubscription`(`firebase/functions`, 서울)이 Play Developer API 로 확인하고, 만료는 서버가 준 시각으로만 따진다. 기기 날짜를 바꿔도 안 속도록 지난 시간은 부팅 후 경과 시간으로 잰다 (`ServerClock`, `SubscriptionJudge`). 자세한 구조·한계·배포 절차는 `docs/subscription-verification.md`.
+  - 상태는 `SubscriptionStatus`(NotSubscribed / Unverified / Active / Expired). 서버에 못 닿으면 마지막 확인값을 같은 계정(uid)일 때만 이어 쓰고, 확인값이 없으면 `Unverified` 로 권한을 주지 않는다.
+  - **설정 화면에 구독 줄**: 구독 중/갱신일·종료일/만료일/확인 중/구독 안 함. 누르면 구독 중은 Play 구독 관리, 아니면 결제 시트, 비로그인은 로그인.
+  - Play 서비스가 없는 기기에서는 시트가 "불러올 수 없음"을 보인다.
+  - 아직 없는 것: 함께 채우는 병 참여 화면의 "업그레이드" 버튼(지금은 안내 문구만), 구독 변경 실시간 알림(RTDN).
 - **구독을 끊어도** 이미 만든 습관·함께 채우는 병은 계속 쓴다. 새로 만들기만 막는다 (같이 쓰는 사람이 피해를 보지 않게).
 - **구독은 로그인 뒤에만** 살 수 있다 (구독을 계정에 묶어 기기를 바꿔도 잇는다).
 - **구현 순서**: 권한은 처음엔 Play 구매 내역을 앱에서 직접 조회해 판정하고, 서버 검증은 매출이 생긴 뒤에 붙인다.
@@ -113,7 +116,7 @@
 | `feature:habit-create` | 같음 | 습관 만들기 화면 (MVI). 시작 날짜는 오늘 고정 |
 | `feature:habit-detail` | 같음 | 상세 화면 (MVI): 담기·되돌리기·봉인·선반, 한 해 보기(세로 나무 기록판, 막대는 `PegSprite` 로 미리 그려 돌려 씀) |
 | `feature:onboarding` | 같음 | 첫 실행 안내 3장 (MVI). 1·2장은 상세 화면과 같은 2D 병 장면(`JarScene`)에 구슬이 담기는 연출(2026-12-09, Lottie 제거). 2장은 100알이 차면 뚜껑을 닫은 병이 메인 책장과 같은 나무 선반(`core:designsystem` 의 `ShelfRow`)의 셋째 자리로 날아가 놓인다. 가득 찬 병의 구슬 위치는 앱을 켜자마자 `settledPositions` 로 미리 계산해 두어(`rememberJarPile`), 2장에서 병들이 비어 있다 한꺼번에 나타나지 않게 한다. 3장은 이름만 받아 첫 습관을 만들고, 남는 자리 가운데에 빈 병(`JarStill`)을 크게 놓아 적은 이름이 유리 위 종이 이름표로 붙는다 (2026-12-10, "함께 채우는 병" 소개 글줄은 토글처럼 보여 뺐다). 2장의 날아가는 병은 선반보다 앞에 그려지고(`zIndex`) 숫자는 날아가기 시작할 때부터 옅어진다. 완료 여부는 `OnboardingRepository`(SharedPreferences) |
-| `feature:settings` | 같음 | 설정: 계정(로그인·로그아웃·계정 삭제로 이동), 소리·진동 켜고 끄기, 앱 버전. 값은 `SettingsRepository`(SharedPreferences), 상세 화면이 `JarSceneState` 로 장면에 넘긴다 |
+| `feature:settings` | 같음 | 설정: 계정(로그인·로그아웃·계정 삭제로 이동), 구독 상태, 소리·진동 켜고 끄기, 앱 버전. 값은 `SettingsRepository`(SharedPreferences), 상세 화면이 `JarSceneState` 로 장면에 넘긴다 |
 | `feature:paywall` | 같음 | 결제 시트 (MVI): 요금제 고르기·구독·구매 복원·구독 관리 링크. 가격 글자는 Play 가 준 것. 비회원이면 로그인 시트로 보낸다 |
 | `feature:widget` | 같음 | 홈 화면 병 위젯 (Glance): 습관 하나를 골라 2D 병 그림·숫자·"구슬 담기" 버튼. 담기·되돌리기는 위젯에서 바로 한다 (2026-12-06 A안). 저장소는 Hilt 진입점(`WidgetEntryPoint`)으로 꺼내고, 앱에서 기록이 바뀌면 `WidgetRefresher` 가 다시 그린다 |
 | `feature:reminder` | `habittracker.android.library`, `habittracker.hilt` | 습관 알림: `ReminderCoordinator` 가 설정·습관 변경을 지켜보며 AlarmManager 로 예약(`setAndAllowWhileIdle`, 정확한 시각 아님), 시각이 되면 `ReminderReceiver` 가 보낼지 판단해 알림을 띄우고 다음 알림을 예약. 재부팅·시각 변경 때 다시 예약. 화면 쪽 설정 UI 는 `core:designsystem` 의 `ReminderEditor` |

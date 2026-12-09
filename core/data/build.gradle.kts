@@ -14,6 +14,8 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+    // 구독 서버 확인(verifySubscription)을 부른다. billing-ktx 처럼 ktx 가 아닌 Java 본체를 쓴다 (WF-03)
+    implementation(libs.firebase.functions)
     implementation(libs.kotlinx.coroutines.play.services)
     // 함께 채우는 병의 실시간 받기를 앱이 화면에 있을 때만 켠다 (SharedJarWatcher)
     implementation(libs.androidx.lifecycle.process)

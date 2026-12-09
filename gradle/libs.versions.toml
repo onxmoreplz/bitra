@@ -82,6 +82,7 @@ lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", versio
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
+firebase-functions = { group = "com.google.firebase", name = "firebase-functions" }
 install-referrer = { group = "com.android.installreferrer", name = "installreferrer", version.ref = "installReferrer" }
 billing = { group = "com.android.billingclient", name = "billing", version.ref = "billing" }
 androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
