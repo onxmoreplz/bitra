@@ -2,9 +2,12 @@ package com.habittracker.bitra.feature.settings
 
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.domain.SubscriptionStatus
+import java.time.Instant
 import com.habittracker.bitra.core.model.AppLinks
 import com.habittracker.bitra.core.data.repository.SignOutResult
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
+import com.habittracker.bitra.core.testing.repository.TestSubscriptionStore
 import com.habittracker.bitra.core.testing.repository.TestSettingsRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
@@ -26,9 +29,11 @@ class SettingsViewModelTest {
     private val account = TestAccountRepository(Account.SignedIn("uid", "Ada", "ada@example.com"))
     private lateinit var viewModel: SettingsViewModel
 
+    private val subscriptions = TestSubscriptionStore()
+
     @Before
     fun setUp() {
-        viewModel = SettingsViewModel(settings, account)
+        viewModel = SettingsViewModel(settings, account, subscriptions)
     }
 
     @Test
@@ -143,5 +148,32 @@ class SettingsViewModelTest {
         viewModel.onIntent(SettingsIntent.ConfirmSignOut)
         assertEquals(SettingsSideEffect.SignOutBlockedNotBackedUp, viewModel.sideEffect.first())
         assertFalse(viewModel.state.value.signingOut)
+    }
+
+    @Test
+    fun showsTheServerVerifiedSubscription() {
+        val active = SubscriptionStatus.Active(Instant.parse("2027-01-10T00:00:00Z"), autoRenewing = true)
+        subscriptions.status.value = active
+        assertEquals(active, viewModel.state.value.subscription)
+    }
+
+    @Test
+    fun subscriptionRowOpensThePaywallWhenNotSubscribed() = runTest {
+        viewModel.onIntent(SettingsIntent.OpenSubscription)
+        assertEquals(SettingsSideEffect.OpenPaywall, viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun subscriptionRowOpensPlayManagementWhenSubscribed() = runTest {
+        subscriptions.status.value = SubscriptionStatus.Active(Instant.MAX, autoRenewing = true)
+        viewModel.onIntent(SettingsIntent.OpenSubscription)
+        assertEquals(SettingsSideEffect.OpenLink(AppLinks.MANAGE_SUBSCRIPTIONS), viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun subscriptionRowAsksAGuestToSignIn() = runTest {
+        account.account.value = Account.Guest
+        viewModel.onIntent(SettingsIntent.OpenSubscription)
+        assertEquals(SettingsSideEffect.OpenSignIn, viewModel.sideEffect.first())
     }
 }

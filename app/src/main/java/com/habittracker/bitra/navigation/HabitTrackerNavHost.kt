@@ -97,6 +97,7 @@ fun HabitTrackerNavHost(
             onOpenSignIn = { navController.navigateToSignIn() },
             onOpenDeleteAccount = { navController.navigateToDeleteAccount() },
             onOpenLicenses = { navController.navigateToLicenses() },
+            onOpenPaywall = { navController.navigateToPaywall() },
         )
         licensesScreen(onBack = { navController.popBackStack() })
         signInSheet(onClose = { navController.popBackStack() })

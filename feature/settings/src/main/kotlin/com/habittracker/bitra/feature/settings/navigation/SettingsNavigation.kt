@@ -18,6 +18,7 @@ fun NavGraphBuilder.settingsScreen(
     onOpenSignIn: () -> Unit,
     onOpenDeleteAccount: () -> Unit,
     onOpenLicenses: () -> Unit,
+    onOpenPaywall: () -> Unit,
 ) {
     composable(route = SETTINGS_ROUTE) {
         SettingsRoute(
@@ -25,6 +26,7 @@ fun NavGraphBuilder.settingsScreen(
             onOpenSignIn = onOpenSignIn,
             onOpenDeleteAccount = onOpenDeleteAccount,
             onOpenLicenses = onOpenLicenses,
+            onOpenPaywall = onOpenPaywall,
         )
     }
 }

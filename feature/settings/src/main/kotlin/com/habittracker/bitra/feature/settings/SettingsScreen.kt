@@ -52,6 +52,7 @@ internal fun SettingsRoute(
     onOpenSignIn: () -> Unit,
     onOpenDeleteAccount: () -> Unit,
     onOpenLicenses: () -> Unit,
+    onOpenPaywall: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -60,12 +61,14 @@ internal fun SettingsRoute(
     val currentOnOpenSignIn by rememberUpdatedState(onOpenSignIn)
     val currentOnOpenDeleteAccount by rememberUpdatedState(onOpenDeleteAccount)
     val currentOnOpenLicenses by rememberUpdatedState(onOpenLicenses)
+    val currentOnOpenPaywall by rememberUpdatedState(onOpenPaywall)
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 SettingsSideEffect.OpenSignIn -> currentOnOpenSignIn()
                 SettingsSideEffect.OpenDeleteAccount -> currentOnOpenDeleteAccount()
                 SettingsSideEffect.OpenLicenses -> currentOnOpenLicenses()
+                SettingsSideEffect.OpenPaywall -> currentOnOpenPaywall()
                 is SettingsSideEffect.OpenLink -> runCatching { uriHandler.openUri(effect.url) }
                 is SettingsSideEffect.WriteEmail -> context.writeEmail(effect.address)
                 SettingsSideEffect.SignOutBlockedNotBackedUp ->
@@ -101,6 +104,12 @@ internal fun SettingsScreen(
         )
         SectionLabel(R.string.settings_section_account, top = 12.dp)
         AccountSection(account = state.account, signingOut = state.signingOut, onIntent = onIntent)
+        SectionLabel(R.string.settings_section_subscription)
+        SubscriptionRow(
+            account = state.account,
+            status = state.subscription,
+            onClick = { onIntent(SettingsIntent.OpenSubscription) },
+        )
         SectionLabel(R.string.settings_section_feel)
         SwitchRow(
             title = R.string.settings_sounds,

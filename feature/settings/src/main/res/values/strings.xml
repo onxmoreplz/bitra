@@ -26,4 +26,12 @@
     <string name="settings_contact_no_mail_app">No email app found. Write to us at %1$s</string>
     <string name="settings_contact">Contact us</string>
     <string name="settings_version_value" translatable="false">%1$s (%2$d)</string>
+    <string name="settings_section_subscription">Subscription</string>
+    <string name="settings_subscription_name">Bitra Plus</string>
+    <string name="settings_subscription_none">Not subscribed · Tap to see plans</string>
+    <string name="settings_subscription_sign_in">Sign in to subscribe</string>
+    <string name="settings_subscription_checking">Checking your subscription…</string>
+    <string name="settings_subscription_renews">Subscribed · Renews on %1$s</string>
+    <string name="settings_subscription_ends">Subscribed · Ends on %1$s</string>
+    <string name="settings_subscription_expired">Expired on %1$s</string>
 </resources>

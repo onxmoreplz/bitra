@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.data.repository.SettingsRepository
 import com.habittracker.bitra.core.data.repository.SignOutResult
+import com.habittracker.bitra.core.data.repository.SubscriptionStore
+import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.domain.SubscriptionStatus
 import com.habittracker.bitra.core.model.AppLinks
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -23,6 +26,7 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val accountRepository: AccountRepository,
+    private val subscriptionStore: SubscriptionStore,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(SettingsState())
@@ -38,6 +42,11 @@ class SettingsViewModel @Inject constructor(
         accountRepository.account
             .onEach { account -> mutableState.update { SettingsReducer.withAccount(it, account) } }
             .launchIn(viewModelScope)
+        subscriptionStore.status
+            .onEach { status -> mutableState.update { SettingsReducer.withSubscription(it, status) } }
+            .launchIn(viewModelScope)
+        // 설정을 열 때마다 서버에 다시 확인한다 (다른 기기에서 해지·갱신했을 수 있다)
+        viewModelScope.launch { subscriptionStore.refresh() }
     }
 
     fun onIntent(intent: SettingsIntent) {
@@ -50,12 +59,20 @@ class SettingsViewModel @Inject constructor(
             SettingsIntent.SignIn -> effects.trySend(SettingsSideEffect.OpenSignIn)
             SettingsIntent.ConfirmSignOut -> if (!signingOut) signOut()
             SettingsIntent.DeleteAccount -> if (!signingOut) effects.trySend(SettingsSideEffect.OpenDeleteAccount)
+            SettingsIntent.OpenSubscription -> effects.trySend(subscriptionEffect())
             SettingsIntent.OpenPrivacyPolicy -> effects.trySend(SettingsSideEffect.OpenLink(AppLinks.PRIVACY_POLICY))
             SettingsIntent.OpenTerms -> effects.trySend(SettingsSideEffect.OpenLink(AppLinks.TERMS))
             SettingsIntent.OpenLicenses -> effects.trySend(SettingsSideEffect.OpenLicenses)
             SettingsIntent.ContactUs -> effects.trySend(SettingsSideEffect.WriteEmail(AppLinks.CONTACT_EMAIL))
             SettingsIntent.SignOut, SettingsIntent.CancelSignOut -> Unit
         }
+    }
+
+    private fun subscriptionEffect(): SettingsSideEffect = when {
+        mutableState.value.account !is Account.SignedIn -> SettingsSideEffect.OpenSignIn
+        mutableState.value.subscription is SubscriptionStatus.Active ->
+            SettingsSideEffect.OpenLink(AppLinks.MANAGE_SUBSCRIPTIONS)
+        else -> SettingsSideEffect.OpenPaywall
     }
 
     private fun signOut() {

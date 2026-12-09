@@ -26,4 +26,12 @@
     <string name="settings_version_footer">버전 %1$s</string>
     <string name="settings_contact_no_mail_app">메일 앱이 없어요. %1$s 로 보내 주세요</string>
     <string name="settings_contact">문의하기</string>
+    <string name="settings_section_subscription">구독</string>
+    <string name="settings_subscription_name">Bitra Plus</string>
+    <string name="settings_subscription_none">구독 안 함 · 눌러서 요금제 보기</string>
+    <string name="settings_subscription_sign_in">로그인하면 구독할 수 있어요</string>
+    <string name="settings_subscription_checking">구독 상태를 확인하고 있어요…</string>
+    <string name="settings_subscription_renews">구독 중 · %1$s 갱신</string>
+    <string name="settings_subscription_ends">구독 중 · %1$s 종료</string>
+    <string name="settings_subscription_expired">%1$s 만료</string>
 </resources>

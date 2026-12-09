@@ -1,11 +1,14 @@
 package com.habittracker.bitra.feature.settings
 
 import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.domain.SubscriptionStatus
 
 data class SettingsState(
     val soundsEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
     val account: Account = Account.Guest,
+    /** 서버가 확인한 구독 상태 (만료는 서버 시각 기준). */
+    val subscription: SubscriptionStatus = SubscriptionStatus.NotSubscribed,
     /** 로그아웃 확인 대화상자를 띄웠는지. */
     val confirmingSignOut: Boolean = false,
     /** 로그아웃 중인지. 남은 기록을 올리느라 길게는 십수 초가 걸릴 수 있어 그동안 줄을 잠그고 진행을 보인다. */
@@ -27,6 +30,9 @@ sealed interface SettingsIntent {
 
     data object DeleteAccount : SettingsIntent
 
+    /** 구독 줄을 눌렀다: 구독 중이면 Play 의 관리 화면, 아니면 결제 시트, 비로그인이면 로그인. */
+    data object OpenSubscription : SettingsIntent
+
     data object OpenPrivacyPolicy : SettingsIntent
 
     data object OpenTerms : SettingsIntent
@@ -40,6 +46,8 @@ sealed interface SettingsSideEffect {
     data object OpenSignIn : SettingsSideEffect
 
     data object OpenDeleteAccount : SettingsSideEffect
+
+    data object OpenPaywall : SettingsSideEffect
 
     /** 브라우저로 연다. */
     data class OpenLink(val url: String) : SettingsSideEffect

@@ -1,6 +1,7 @@
 package com.habittracker.bitra.feature.settings
 
 import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.domain.SubscriptionStatus
 import com.habittracker.bitra.core.model.FeedbackSettings
 
 /** 상태 전이 (MVI-03). 스위치는 누르는 즉시 바뀌고, 저장·로그아웃은 ViewModel 이 한다. */
@@ -13,6 +14,7 @@ object SettingsReducer {
         SettingsIntent.CancelSignOut -> state.copy(confirmingSignOut = false)
         SettingsIntent.SignIn,
         SettingsIntent.DeleteAccount,
+        SettingsIntent.OpenSubscription,
         SettingsIntent.OpenPrivacyPolicy,
         SettingsIntent.OpenTerms,
         SettingsIntent.OpenLicenses,
@@ -24,6 +26,9 @@ object SettingsReducer {
         state.copy(soundsEnabled = feedback.soundsEnabled, hapticsEnabled = feedback.hapticsEnabled)
 
     fun withAccount(state: SettingsState, account: Account): SettingsState = state.copy(account = account)
+
+    fun withSubscription(state: SettingsState, status: SubscriptionStatus): SettingsState =
+        state.copy(subscription = status)
 
     /** 로그아웃이 끝났다 (성공이든 막혔든). 막혔으면 계정은 그대로이고 줄이 다시 열린다. */
     fun signOutFinished(state: SettingsState): SettingsState = state.copy(signingOut = false)
