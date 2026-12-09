@@ -97,7 +97,7 @@ class OfflineFirstHabitRepositoryTest {
     @Test
     fun updateGrowsASmallJarAndKeepsTitleWhenBlank() = runBlocking {
         val created = (repository.createHabit(draft.copy(jarSize = JarSize.SMALL)) as CreateHabitResult.Created).habit
-        repository.updateHabit(created.id, HabitEdit("  ", JarSize.LARGE, null))
+        repository.updateHabit(created.id, HabitEdit("  ", JarSize.LARGE, 3))
         val updated = repository.observeHabit(created.id).first()!!
         assertEquals(created.title, updated.title)
         assertEquals(JarSize.LARGE, updated.jarSize)

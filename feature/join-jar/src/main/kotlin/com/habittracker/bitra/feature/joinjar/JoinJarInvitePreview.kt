@@ -24,9 +24,9 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
-import com.habittracker.bitra.core.designsystem.component.JarThumbnail
-import com.habittracker.bitra.core.model.BeadColor
+import com.habittracker.bitra.core.jarscene.JarStill
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.InvitePreview
 
 /** 참여 화면 (시안 27). 내 구슬 색은 고르지 않고 알려준다 (초대한 사람과 다른 색). */
@@ -46,10 +46,12 @@ internal fun InvitePreviewView(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Title(preview.jarTitle)
-            JarThumbnail(
-                beadsInJar = preview.beadCount,
-                capacity = JAR_CAPACITY,
+            // 병 그림은 상세 화면과 같은 2D 유리병이다. 초대한 사람의 구슬 색만 담겨 있다
+            val shown = preview.beadCount.coerceIn(0, JAR_CAPACITY)
+            JarStill(
+                beadCount = shown,
                 beadStyle = if (preview.inviterColor == BeadColor.WOOD) BeadStyle.WOOD else BeadStyle.WHITE,
+                capacity = JAR_CAPACITY,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
                     .width(150.dp),

@@ -25,9 +25,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.JarThumbnail
 import com.habittracker.bitra.core.designsystem.theme.Fraunces
 import com.habittracker.bitra.core.jarscene.JarScene
+import com.habittracker.bitra.core.jarscene.JarStill
 import com.habittracker.bitra.core.jarscene.JarSceneState
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
@@ -43,7 +43,7 @@ private const val SECOND_PAGE_DROP_MILLIS = 1_200L
 private const val SECOND_PAGE_SEAL_MILLIS = 1_000L
 private const val SECOND_PAGE_HOLD_MILLIS = 2_600L
 private const val SHELF_JARS = 2
-private val ShelfJarWidth = 40.dp
+private val ShelfJarWidth = 56.dp
 private val ShelfHeight = 76.dp
 private val ShelfGap = 24.dp
 private val SecondSceneHeight = 340.dp
@@ -140,10 +140,10 @@ private fun ShelfRow(onShelf: Boolean, modifier: Modifier = Modifier) {
     ) {
         repeat(SHELF_JARS + 1) { index ->
             val shown = index < SHELF_JARS || onShelf
-            JarThumbnail(
-                beadsInJar = CAPACITY,
-                capacity = CAPACITY,
+            JarStill(
+                beadCount = CAPACITY,
                 beadStyle = BeadStyle.ALTERNATING,
+                capacity = CAPACITY,
                 sealed = true,
                 modifier = Modifier.width(ShelfJarWidth).alpha(if (shown) 1f else 0f),
             )

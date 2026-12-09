@@ -185,13 +185,13 @@ private fun DrawScope.drawSprout() {
     listOf(-1f, 1f).forEach { side ->
         val leaf = Path().apply {
             moveTo(cx, joint)
-            quadraticBezierTo(
+            quadraticTo(
                 cx + side * size.width * LEAF_BELLY,
                 joint + size.height * LEAF_SAG,
                 cx + side * size.width * LEAF_REACH,
                 size.height * LEAF_TIP,
             )
-            quadraticBezierTo(cx + side * size.width * LEAF_BACK, size.height * LEAF_TIP, cx, joint)
+            quadraticTo(cx + side * size.width * LEAF_BACK, size.height * LEAF_TIP, cx, joint)
             close()
         }
         drawPath(leaf, SproutGreen)
