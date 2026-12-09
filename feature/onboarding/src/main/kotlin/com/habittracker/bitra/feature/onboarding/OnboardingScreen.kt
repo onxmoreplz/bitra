@@ -68,6 +68,8 @@ internal fun OnboardingScreen(
     modifier: Modifier = Modifier,
 ) {
     BackHandler(enabled = state.page > 0) { onIntent(OnboardingIntent.GoBack) }
+    // 2장의 가득 찬 병 위치는 1장을 보는 동안 미리 계산해 둔다
+    val pile = rememberJarPile()
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -92,7 +94,7 @@ internal fun OnboardingScreen(
                     title = R.string.onboarding_jar_title,
                     body = R.string.onboarding_jar_body,
                     modifier = Modifier.fillMaxSize(),
-                ) { JarToShelfScene(animationsOff = rememberAnimationsOff()) }
+                ) { JarToShelfScene(animationsOff = rememberAnimationsOff(), pile = pile) }
                 else -> FirstHabitPage(state = state, onIntent = onIntent, modifier = Modifier.fillMaxSize())
             }
         }

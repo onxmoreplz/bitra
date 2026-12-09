@@ -13,6 +13,8 @@
     <string name="onboarding_suggestion_water">Drink water</string>
     <string name="onboarding_suggestion_stretch">Stretch</string>
     <string name="onboarding_suggestion_journal">Journal</string>
+    <string name="onboarding_together_title">Fill a jar with a friend</string>
+    <string name="onboarding_together_body">Invite them or join theirs with a code. You each add beads to the same jar.</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_back">Back</string>
     <string name="onboarding_start">Start my jar</string>

@@ -9,6 +9,7 @@
 - 앱 이름: **bitra** (ha**bitra**cker에서 따옴). 스토어 패키지명(`applicationId`)은 `com.habittracker.bitra`. 코드의 Kotlin 패키지도 `com.habittracker.bitra.*` 로 맞췄다.
 - 유리병에 습관을 행할 때마다 구슬이 하나씩 떨어져 쌓이는 경험을 주는 습관 트래커.
 - 핵심 가치: 구슬이 떨어지고, 부딪히고, 쌓이는 **물리적인 감성**. 기능은 단순하게 유지한다.
+- **앱 아이콘** (2026-12-09): 앱 안의 병 그림과 구슬 그림으로 그린 실물 사진 같은 병 + 어두운 호두나무 탁상. `scripts/icon/make_launcher_icon.py` 가 `drawable-*dpi/ic_launcher_{foreground,background}.webp`, 구형 `mipmap-*`, 스토어용 `docs/store/icon-512.png` 를 만든다. 테마 아이콘(monochrome)은 이전 벡터 그대로다.
 - 목표: Google Play 출시. 포트폴리오로서 설계 결정의 이유를 설명할 수 있어야 한다.
 - **화면 문구는 영어가 기본이다** (2026-12-02, 글로벌 출시 고려). `values/strings.xml` 이 영어 정본이고, 다른 언어는 나중에 `values-ko/` 처럼 언어팩으로 더한다. 화면에 보이는 글자를 코드에 직접 쓰지 않는다. 날짜·월 이름은 기기 언어(`Locale.getDefault()`)로 만든다.
 
@@ -32,6 +33,7 @@
   구슬 색은 **나무색·흰색 두 가지뿐**이다 (`BeadColor`). 구슬 그림은 빛이 왼쪽 위에서 오는 사진이라 돌리거나 뒤집지 않는다.
   물리 병의 크기는 그림의 비율에 맞췄다 (`BeadWorld.TUMBLER_*`, 부피는 이전과 거의 같음). Filament 코드(`FilamentJarSceneView` 등)는 실기기 확인 전까지 되돌릴 수 있게 남겨 두었다.
   물리·데이터는 렌더러와 분리해 유지한다 (ARCH-02, ARCH-03, ARCH-05, PHY-01).
+  구슬 그림은 물리 좌표보다 `BEAD_LIFT`(그림 픽셀 20) 만큼 위에 그린다 (2026-12-09, 앞쪽 구슬이 병 바닥 타원의 앞 가장자리 아래로 내려가 유리 바닥을 뚫어 보였음).
 
 ### 계정·저장 규칙 (2026-12-01)
 
@@ -103,14 +105,14 @@
 | `feature:habit-list` | `habittracker.android.library(.compose)`, `habittracker.hilt` | 습관 목록 화면 (MVI) |
 | `feature:habit-create` | 같음 | 습관 만들기 화면 (MVI). 시작 날짜는 오늘 고정 |
 | `feature:habit-detail` | 같음 | 상세 화면 (MVI): 담기·되돌리기·봉인·선반, 한 해 보기(세로 나무 기록판, 막대는 `PegSprite` 로 미리 그려 돌려 씀) |
-| `feature:onboarding` | 같음 | 첫 실행 안내 3장 (MVI). 1·2장은 상세 화면과 같은 2D 병 장면(`JarScene`)에 구슬이 담기고 선반에 놓이는 연출(2026-12-09, Lottie 제거), 3장에서 이름만 받아 첫 습관을 만든다. 완료 여부는 `OnboardingRepository`(SharedPreferences) |
+| `feature:onboarding` | 같음 | 첫 실행 안내 3장 (MVI). 1·2장은 상세 화면과 같은 2D 병 장면(`JarScene`)에 구슬이 담기는 연출(2026-12-09, Lottie 제거). 2장은 100알이 차면 뚜껑을 닫은 병이 메인 책장과 같은 나무 선반(`core:designsystem` 의 `ShelfRow`)의 셋째 자리로 날아가 놓인다. 가득 찬 병의 구슬 위치는 앱을 켜자마자 `settledPositions` 로 미리 계산해 두어(`rememberJarPile`), 2장에서 병들이 비어 있다 한꺼번에 나타나지 않게 한다. 3장은 이름만 받아 첫 습관을 만들고, 함께 채우는 병 소개 글줄을 둔다. 완료 여부는 `OnboardingRepository`(SharedPreferences) |
 | `feature:settings` | 같음 | 설정: 계정(로그인·로그아웃·계정 삭제로 이동), 소리·진동 켜고 끄기, 앱 버전. 값은 `SettingsRepository`(SharedPreferences), 상세 화면이 `JarSceneState` 로 장면에 넘긴다 |
 | `feature:paywall` | 같음 | 결제 시트 (MVI): 요금제 고르기·구독·구매 복원·구독 관리 링크. 가격 글자는 Play 가 준 것. 비회원이면 로그인 시트로 보낸다 |
 | `feature:widget` | 같음 | 홈 화면 병 위젯 (Glance): 습관 하나를 골라 2D 병 그림·숫자·"구슬 담기" 버튼. 담기·되돌리기는 위젯에서 바로 한다 (2026-12-06 A안). 저장소는 Hilt 진입점(`WidgetEntryPoint`)으로 꺼내고, 앱에서 기록이 바뀌면 `WidgetRefresher` 가 다시 그린다 |
 | `feature:reminder` | `habittracker.android.library`, `habittracker.hilt` | 습관 알림: `ReminderCoordinator` 가 설정·습관 변경을 지켜보며 AlarmManager 로 예약(`setAndAllowWhileIdle`, 정확한 시각 아님), 시각이 되면 `ReminderReceiver` 가 보낼지 판단해 알림을 띄우고 다음 알림을 예약. 재부팅·시각 변경 때 다시 예약. 화면 쪽 설정 UI 는 `core:designsystem` 의 `ReminderEditor` |
 | `feature:join-jar` | `habittracker.android.library(.compose)`, `habittracker.hilt` | 함께 채우는 병 참여 (MVI, 시안 27~29): 코드 입력, 초대 확인(만료·이미 씀·자리 없음·내 병·오프라인), 참여. 링크(`join?code=`)로 열리면 바로 확인한다. 목록의 "Join with a code" 로도 연다 |
 | `feature:account` | 같음 | 로그인 시트(대화상자 목적지), 계정 삭제·삭제 완료 화면 (MVI). Google 계정 선택 창은 Activity가 필요해 Route가 `GoogleCredentialRequester` 로 띄운다 |
-| `core:designsystem` | `habittracker.android.library(.compose)` | 테마, 공용 UI 컴포넌트 |
+| `core:designsystem` | `habittracker.android.library(.compose)` | 테마, 공용 UI 컴포넌트 (메인 책장·안내 화면이 함께 쓰는 나무 선반 `ShelfRow` 포함) |
 | `core:model` | `habittracker.jvm.library` | 습관·구슬 기록 모델, 병 진행도 계산 (ARCH-02) |
 | `core:domain` | `habittracker.jvm.library` | 습관 생성 제한·권한, 동기화 병합, 구슬 담기·되돌리기 규칙 (ARCH-02) |
 | `core:physics` | `habittracker.jvm.library` | 순수 Kotlin 3D 물리 (ARCH-02) |

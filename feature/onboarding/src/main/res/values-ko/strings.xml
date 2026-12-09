@@ -14,6 +14,8 @@
     <string name="onboarding_suggestion_water">물 마시기</string>
     <string name="onboarding_suggestion_stretch">스트레칭</string>
     <string name="onboarding_suggestion_journal">일기 쓰기</string>
+    <string name="onboarding_together_title">친구와 한 병을 함께 채워요</string>
+    <string name="onboarding_together_body">초대하거나 코드로 참여하면, 둘이 같은 병에 구슬을 담아요.</string>
     <string name="onboarding_next">다음</string>
     <string name="onboarding_back">뒤로</string>
     <string name="onboarding_start">내 병 시작하기</string>
