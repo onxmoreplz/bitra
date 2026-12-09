@@ -1,11 +1,13 @@
 package com.habittracker.bitra.core.jarscene
 
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
+import kotlin.math.roundToInt
 
 /**
  * 소리·진동 없이 조용히 쌓아 보여주는 병 한 개 (2026-12-09). 안내·참여 화면처럼 병 그림이 설명의 일부일 때 쓴다.
@@ -30,7 +32,15 @@ fun JarStill(
             hapticsEnabled = false,
         )
     }
-    JarScene(state = state, modifier = modifier.aspectRatio(JAR_STILL_ASPECT))
+    JarScene(state = state, modifier = modifier.jarStillSize())
+}
+
+/** 정해진 너비에 병 그림의 가로세로 비율로 높이를 맞춘다 (foundation 의 aspectRatio 를 쓰지 않으려고 직접 잰다). */
+private fun Modifier.jarStillSize(): Modifier = layout { measurable, constraints ->
+    val width = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
+    val height = (width / JAR_STILL_ASPECT).roundToInt()
+    val placeable = measurable.measure(Constraints.fixed(width, height))
+    layout(width, height) { placeable.place(0, 0) }
 }
 
 private fun colorAt(style: BeadStyle, index: Int): BeadColor = when (style) {
