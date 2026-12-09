@@ -66,6 +66,24 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug
 
+      # 저장소 Secrets 에 출시 키(BITRA_KEYSTORE_BASE64 등 넷)가 있으면 그 키로 서명한다 (docs/release-checklist.md). 없으면 건너뛴다
+      - name: Restore release keystore (if secrets exist)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.BITRA_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.BITRA_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.BITRA_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.BITRA_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/bitra-release.jks"
+            {
+              echo "BITRA_KEYSTORE_FILE=$RUNNER_TEMP/bitra-release.jks"
+              echo "BITRA_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "BITRA_KEY_ALIAS=$KEY_ALIAS"
+              echo "BITRA_KEY_PASSWORD=$KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+          fi
+
       # R8 을 켠 출시 빌드가 깨지지 않는지 확인한다. 출시 키 비밀값이 없으면 debug 키로 서명된다 (스토어 업로드용 아님)
       - name: Build release (R8)
         env:
@@ -93,6 +111,7 @@ jobs:
           name: habittracker-release-${{ github.sha }}
           path: |
             app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
             app/build/outputs/mapping/release/mapping.txt
           retention-days: 14
 

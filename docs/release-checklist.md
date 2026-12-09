@@ -1,0 +1,80 @@
+# 출시 준비 체크리스트 (사람이 직접 · 2026-12-09)
+
+콘솔·계정 작업이라 에이전트가 대신할 수 없는 것만 모았다. 위에서부터 순서대로 하면 막히지 않는다.
+세부 설명은 `docs/release.md`, 코드 쪽 남은 일은 `docs/todo.md`.
+
+## 0. 오늘 바로 시작 (시간이 오래 걸리는 것)
+
+- [ ] **Play Console 개발자 계정 확인.** 개인 계정이면 프로덕션 전에 비공개 테스트를 **테스터 12명 이상, 14일 연속**으로 해야 한다. 가장 오래 걸리니 제일 먼저 시작한다.
+- [ ] 테스터 12명 모으기 (Google 그룹 하나를 만들어 Play Console 비공개 테스트 트랙에 등록하면 관리가 쉽다).
+
+## 1. 출시 키 만들기 (한 번만, 노트북에서)
+
+```bash
+keytool -genkeypair -v -keystore bitra-release.jks -alias bitra -keyalg RSA -keysize 4096 -validity 10000
+```
+
+- [ ] `bitra-release.jks` 와 비밀번호 두 개를 **비밀번호 관리자**에 보관한다 (저장소·클라우드 드라이브 평문 금지). 잃으면 업데이트가 막힌다. Play 앱 서명을 쓰면 업로드 키 재설정을 요청할 수 있다.
+- [ ] CI 가 이 키로 서명하게 하려면 GitHub 저장소 → Settings → Secrets and variables → Actions 에 넷을 등록한다.
+
+| Secret | 값 |
+|---|---|
+| `BITRA_KEYSTORE_BASE64` | `base64 -w0 bitra-release.jks` (macOS 는 `base64 -i bitra-release.jks`) 의 출력 |
+| `BITRA_KEYSTORE_PASSWORD` | 키스토어 비밀번호 |
+| `BITRA_KEY_ALIAS` | `bitra` |
+| `BITRA_KEY_PASSWORD` | 키 비밀번호 |
+
+  Secrets 가 있으면 CI 의 release 빌드가 이 키로 서명되고, `app-release.aab` 가 Artifacts 에 올라간다 (없으면 debug 키로 서명되어 스토어에 올릴 수 없다).
+- [ ] 키 지문을 뽑아 둔다 (아래 2·3 에서 쓴다): `keytool -list -v -keystore bitra-release.jks -alias bitra` → SHA-1, SHA-256
+
+## 2. Firebase 콘솔 (로그인·함께 채우는 병이 동작하려면 필수)
+
+- [ ] **Firestore 규칙 게시**: Firestore Database → 규칙 → `firebase/firestore.rules` 내용을 붙여 넣고 게시. 안 하면 함께 채우는 병이 전부 거부된다.
+- [ ] 규칙 플레이그라운드에서 **남의 uid 경로(`users/다른uid/habits/x`) 읽기가 거부**되는지 확인.
+- [ ] Firestore 위치가 **서울(`asia-northeast3`)** 인지 확인 (만든 뒤 바꿀 수 없다).
+- [ ] **TTL 정책**: Firestore → TTL → 컬렉션 그룹 `invites`, 필드 `expiresAt` (만료된 초대 문서가 쌓이지 않게).
+- [ ] **예산 알림**: Google Cloud 결제 → 예산 및 알림. 무료 한도(하루 읽기 5만·쓰기 2만)를 넘으면 쓰기가 실패한다.
+- [ ] **SHA-1 등록**: 프로젝트 설정 → 내 앱 → Android 앱 → 디지털 지문에
+  1. 업로드 키 SHA-1 (1 단계에서 뽑은 것)
+  2. **앱 서명 키 SHA-1** — Play Console → 앱 무결성 → 앱 서명 에서 확인 (앱을 한 번 올린 뒤에 보인다)
+
+  둘 다 넣고 `google-services.json` 을 다시 받아 둔다. 앱 서명 키가 빠지면 **스토어에서 받은 앱만 Google 로그인이 실패**한다.
+
+## 3. Google Cloud 콘솔
+
+- [ ] OAuth 동의 화면: 앱 이름 `bitra`, 지원 메일 `bitra.help@gmail.com`, 개인정보처리방침 링크 `https://bitra-e7025.web.app/privacy`.
+
+## 4. 법적 고지 페이지 · 앱 링크 (Firebase Hosting)
+
+```bash
+npm install -g firebase-tools   # 한 번만
+firebase login                  # 한 번만
+grep -rn "__" site/public       # 비어 있어야 한다
+firebase deploy --only hosting
+```
+
+- [ ] 시행일(지금 2026-12-20)이 **실제 출시일보다 늦으면** `site/public/privacy.html`, `terms.html` 의 날짜를 출시일로 고치고 다시 deploy.
+- [ ] 폰 브라우저에서 `/privacy`, `/terms`, `/delete` 가 열린다.
+- [ ] `site/public/.well-known/assetlinks.json` 의 `sha256_cert_fingerprints` 에 **앱 서명 키 SHA-256**(Play Console → 앱 무결성) 을 더하고 다시 deploy. (지금 파일에는 지문 하나만 있다.)
+- [ ] 확인: `adb shell pm get-app-links com.habittracker.bitra` 에서 `bitra-e7025.web.app: verified`. 스토어에서 받은 빌드로만 확인된다.
+
+## 5. Play Console
+
+- [ ] 앱 만들기, **구독 상품 `bitra_plus`** 와 그 안의 기본 요금제(월·연)·가격. 코드는 Play 가 준 목록을 그대로 보여 주므로 가격은 콘솔에서만 정한다. (가격 결정은 아직 미정)
+- [ ] 앱 콘텐츠: 개인정보처리방침 `https://bitra-e7025.web.app/privacy`, 데이터 보안 설문(`docs/release.md` "Play Console 에 입력할 것"), 광고 없음, 앱 액세스(로그인 없이 사용 가능), 콘텐츠 등급, 타겟 연령(만 13세 이상).
+- [ ] 스토어 등록정보: 아이콘 512px (`docs/store/icon-512.png`), 그래픽 이미지 1024×500, 휴대전화 스크린샷 2장 이상, 짧은·긴 설명.
+- [ ] CI Artifacts 의 `app-release.aab` 를 내려 받아 비공개 테스트 트랙에 올린다.
+
+## 6. 운영 약속 (처리방침에 적어 둔 것)
+
+- [ ] 운영자 Google 계정에 **2단계 인증**.
+- [ ] 메일(`bitra.help@gmail.com`)로 온 계정 삭제 요청은 **10일 안에** `docs/release.md` 의 순서대로 처리.
+- [ ] 올리브 시안 이미지(`olive_plant.webp`)의 **사용 권한** 확인. 못 받으면 직접 그리거나 라이선스 있는 그림으로 바꾼다.
+
+## 7. 실기기에서 확인 (코드로 못 본 것)
+
+- [ ] release APK(R8)를 폰에 설치해 병·저장·로그인·위젯·알림이 모두 도는지.
+- [ ] 두 기기(또는 삭제 후 재설치)로 로그인해 기록이 합쳐지고, 로그아웃·계정 삭제 뒤 콘솔에 기록이 남지 않는지.
+- [ ] 이번 변경: 구슬이 유리 바닥을 뚫어 보이는지(`BEAD_LIFT` 34), 안내 2장 선반 날아가기, 메인 책장 병(실제 병 그림)과 오늘 담은 병 뚜껑.
+- [ ] 16KB 페이지 정렬은 CI 가 매번 확인한다 (`scripts/check-16kb-alignment.py`).
+- [ ] 출시 직전 `MainActivity` 의 `ALWAYS_SHOW_ONBOARDING_IN_DEBUG` 를 `false` 로 (release 에는 영향 없음).
