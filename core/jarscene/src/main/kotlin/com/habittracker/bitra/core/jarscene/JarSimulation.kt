@@ -207,7 +207,7 @@ internal class JarSimulation(
 
 /**
  * 구슬 [count]알이 쌓여 멈춘 병을 만든다 (화면 밖 스레드용). 저장된 위치가 있는 구슬은 그 자리에 놓고,
- * 없는 구슬만 위에서 떨어뜨린다 (ARCH-05). 안내 화면은 [settledPositions] 로 미리 계산해 둔 위치를 쓴다.
+ * 없는 구슬만 위에서 떨어뜨린다 (ARCH-05). 안내 화면은 [settledPile] 로 미리 계산해 둔 위치를 쓴다.
  */
 private fun settledWorld(
     config: PhysicsConfig,
@@ -242,11 +242,13 @@ private fun spawnPointIn(into: BeadWorld, random: Random): Vec3 {
  * 같은 더미를 여러 번 보여 주는 안내 화면이 [JarSceneState.restingPositions] 로 넘겨, 병마다 쌓는 시간을 없앤다.
  * 앞쪽 N알은 아래에 깔린 구슬이라 N알짜리 병에도 그대로 쓸 수 있다.
  */
-suspend fun settledPositions(beadCount: Int, capacity: Int = BeadWorld.TUMBLER_CAPACITY): List<BeadPosition> =
+suspend fun settledPile(beadCount: Int, capacity: Int = BeadWorld.TUMBLER_CAPACITY): SettledPile =
     withContext(Dispatchers.Default) {
-        settledWorld(PhysicsConfig(), capacity, beadCount, emptyList(), Random(RANDOM_SEED))
-            .positions()
-            .map { BeadPosition(it.x, it.y, it.z) }
+        SettledPile(
+            settledWorld(PhysicsConfig(), capacity, beadCount, emptyList(), Random(RANDOM_SEED))
+                .positions()
+                .map { BeadPosition(it.x, it.y, it.z) },
+        )
     }
 
 @Composable

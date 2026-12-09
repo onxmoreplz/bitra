@@ -5,11 +5,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class SettledPositionsTest {
+class SettledPileTest {
 
     @Test
     fun givesOnePositionPerBeadAboveTheJarFloor() = runBlocking {
-        val positions = settledPositions(beadCount = 30, capacity = 30)
+        val positions = settledPile(beadCount = 30, capacity = 30).positions
 
         assertEquals(30, positions.size)
         assertTrue(positions.all { it.y > 0f })
@@ -17,6 +17,6 @@ class SettledPositionsTest {
 
     @Test
     fun theSamePileComesOutEveryTime() = runBlocking {
-        assertEquals(settledPositions(beadCount = 20), settledPositions(beadCount = 20))
+        assertEquals(settledPile(beadCount = 20).positions, settledPile(beadCount = 20).positions)
     }
 }

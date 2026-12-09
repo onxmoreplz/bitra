@@ -50,7 +50,8 @@ import com.habittracker.bitra.core.jarscene.JarScene
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarSceneState
 import com.habittracker.bitra.core.jarscene.JarStill
-import com.habittracker.bitra.core.jarscene.settledPositions
+import com.habittracker.bitra.core.jarscene.SettledPile
+import com.habittracker.bitra.core.jarscene.settledPile
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
@@ -99,8 +100,8 @@ private fun alternating(count: Int): List<BeadColor> =
  * 계산이 끝나기 전에는 null 이다.
  */
 @Composable
-internal fun rememberJarPile(): List<BeadPosition>? {
-    val pile by produceState<List<BeadPosition>?>(initialValue = null) { value = settledPositions(CAPACITY) }
+internal fun rememberJarPile(): SettledPile? {
+    val pile by produceState<SettledPile?>(initialValue = null) { value = settledPile(CAPACITY) }
     return pile
 }
 
@@ -141,7 +142,7 @@ internal fun BeadDropScene(animationsOff: Boolean, modifier: Modifier = Modifier
  * [pile] 은 미리 계산한 구슬 위치다. 오기 전에는 병을 그리지 않는다 (비어 있다 한꺼번에 생기는 것보다 낫다).
  */
 @Composable
-internal fun JarToShelfScene(animationsOff: Boolean, pile: List<BeadPosition>?, modifier: Modifier = Modifier) {
+internal fun JarToShelfScene(animationsOff: Boolean, pile: SettledPile?, modifier: Modifier = Modifier) {
     val demo = remember { ShelfDemo(animationsOff) }
     if (!animationsOff) {
         // 병 위치가 준비된 뒤에 시작해야 선반 자리가 잡혀 있어 날아갈 곳을 안다
@@ -163,7 +164,7 @@ internal fun JarToShelfScene(animationsOff: Boolean, pile: List<BeadPosition>?, 
 
 /** 지금 채우는 큰 병과 그 밑의 "97/100". 병 그림 아래의 빈 장면은 잘라 숫자를 병 가까이 붙인다. */
 @Composable
-private fun BigJar(demo: ShelfDemo, pile: List<BeadPosition>?, visibleHeight: Dp) {
+private fun BigJar(demo: ShelfDemo, pile: SettledPile?, visibleHeight: Dp) {
     val sceneHeight = (visibleHeight - SceneShadowMargin) / JarSceneLayout.FLOOR_FRACTION
     val visible = demo.shown && !demo.gone
     val shownAlpha by animateFloatAsState(
@@ -176,7 +177,7 @@ private fun BigJar(demo: ShelfDemo, pile: List<BeadPosition>?, visibleHeight: Dp
             if (pile != null) {
                 key(demo.cycle) {
                     JarScene(
-                        state = quietState(demo.count, sealed = demo.sealed, resting = pile),
+                        state = quietState(demo.count, sealed = demo.sealed, resting = pile.positions),
                         onFirstFrame = { demo.shown = true },
                         modifier = Modifier
                             .wrapContentHeight(Alignment.Top, unbounded = true)
@@ -225,7 +226,7 @@ private fun JarCount(count: Int, modifier: Modifier = Modifier) {
 
 /** 선반: 이미 가득 채운 병 둘이 놓여 있고, 방금 닫은 병이 셋째 자리에 놓인다. 메인 책장과 같은 나무 선반이다. */
 @Composable
-private fun ShelfOfJars(demo: ShelfDemo, pile: List<BeadPosition>?, modifier: Modifier = Modifier) {
+private fun ShelfOfJars(demo: ShelfDemo, pile: SettledPile?, modifier: Modifier = Modifier) {
     ShelfRow(modifier = modifier) {
         repeat(SHELF_JARS + 1) { index ->
             val last = index == SHELF_JARS
@@ -245,7 +246,7 @@ private fun ShelfOfJars(demo: ShelfDemo, pile: List<BeadPosition>?, modifier: Mo
 /** 선반 칸 하나의 병. 병 그림 상자는 칸보다 크므로 칸 위에 걸쳐 두고, 병이 칸 맨 위에서 시작하게 올린다. */
 @Composable
 private fun ShelvedJar(
-    pile: List<BeadPosition>,
+    pile: SettledPile,
     visible: Boolean,
     onPlaced: (Rect) -> Unit,
     modifier: Modifier = Modifier,
@@ -255,7 +256,7 @@ private fun ShelvedJar(
         beadStyle = BeadStyle.ALTERNATING,
         capacity = CAPACITY,
         sealed = true,
-        restingPositions = pile,
+        pile = pile,
         modifier = modifier
             .wrapContentSize(Alignment.TopCenter, unbounded = true)
             .width(ShelfJarWidth)
