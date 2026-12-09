@@ -67,6 +67,16 @@ internal class JarSimulation(
     /** 렌더러가 매 프레임 재사용하는 위치 버퍼 (x, y, z 반복). */
     val positions = FloatArray(world.capacity * BeadWorld.AXES)
 
+    /**
+     * 마지막 물리 스텝 직전의 위치. 화면은 이 위치와 현재 위치 사이를 [renderAlpha] 로 섞어 그린다 (2026-12-10).
+     * 물리는 고정 타임스텝이고 느리게 흘리므로(TIME_SCALE) 프레임마다 스텝 수가 0·1로 들쭉날쭉해 구슬이 뚝뚝 끊겨 보였다.
+     */
+    val previousPositions = FloatArray(world.capacity * BeadWorld.AXES)
+
+    /** 0~1. 1이면 현재 위치 그대로. 렌더러가 그리기 단계에서 읽는다 (CMP-03). */
+    var renderAlpha: Float = 1f
+        private set
+
     var frame by mutableLongStateOf(0L)
         private set
     var beadCount by mutableIntStateOf(0)
@@ -155,6 +165,7 @@ internal class JarSimulation(
     private suspend fun runUntilAsleep(onImpact: (ImpactEvent) -> Unit) {
         var lastFrameNanos = -1L
         var accumulatedSeconds = 0f
+        world.copyPositionsInto(previousPositions)
         var statsNanos = 0L
         var statsFrames = 0
         while ((!world.isSettled() || pendingDrops > 0) && world.beadCount <= target) {
@@ -167,6 +178,7 @@ internal class JarSimulation(
                 val started = System.nanoTime()
                 while (accumulatedSeconds >= config.timeStep) {
                     dropQueuedBead()
+                    world.copyPositionsInto(previousPositions)
                     world.step()
                     feedback.onStep()
                     accumulatedSeconds -= config.timeStep
@@ -180,10 +192,14 @@ internal class JarSimulation(
                     statsNanos = 0L
                     statsFrames = 0
                 }
+                renderAlpha = (accumulatedSeconds / config.timeStep).coerceIn(0f, 1f)
                 refreshCounters()
                 frame++
             }
         }
+        // 멈췄으면 보간 없이 마지막 위치 그대로 그린다
+        renderAlpha = 1f
+        frame++
     }
 
     private fun dropQueuedBead() {
