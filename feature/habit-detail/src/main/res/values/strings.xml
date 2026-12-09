@@ -28,8 +28,8 @@
     <string name="habit_detail_open_board">View the year</string>
     <string name="habit_detail_menu_symbol" translatable="false">···</string>
     <string name="habit_detail_menu_description">More options</string>
-    <string name="habit_detail_menu_edit">Edit</string>
-    <string name="habit_detail_menu_delete">Delete</string>
+    <string name="habit_detail_menu_edit">Edit habit</string>
+    <string name="habit_detail_menu_delete">Delete jar</string>
     <string name="habit_detail_edit_title">Edit jar</string>
     <string name="habit_detail_edit_name">Name</string>
     <string name="habit_detail_edit_name_placeholder">What will you keep doing?</string>

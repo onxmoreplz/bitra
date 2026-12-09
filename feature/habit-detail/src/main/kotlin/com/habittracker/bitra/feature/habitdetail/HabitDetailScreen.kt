@@ -29,6 +29,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import android.text.format.DateFormat
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
@@ -49,6 +51,7 @@ import com.habittracker.bitra.core.jarscene.JarSceneBackdrop
 import com.habittracker.bitra.core.jarscene.JarSceneState
 import kotlinx.coroutines.delay
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun HabitDetailRoute(
@@ -255,6 +258,25 @@ private fun JarSceneArea(
     }
 }
 
+/** 오늘 날짜 (영어 "December 9 Wednesday", 한국어 "12월 9일 수요일"). */
+@Composable
+private fun TopBarDate(visible: Boolean, today: LocalDate?, modifier: Modifier = Modifier) {
+    val locale = LocalConfiguration.current.locales[0]
+    val format = remember(locale) {
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DATE_SKELETON), locale)
+    }
+    if (visible && today != null) {
+        Text(
+            text = today.format(format),
+            style = MaterialTheme.typography.labelLarge,
+            color = DateInk.copy(alpha = DATE_ALPHA),
+            modifier = modifier,
+        )
+    }
+}
+
+private const val DATE_SKELETON = "MMMMdEEEE"
+
 /** 장면 위쪽 줄: 뒤로, 담기 알림, ⋯ 메뉴. 상태 바 뒤로는 창가 사진이 보인다. */
 @Composable
 private fun SceneTopBar(
@@ -273,6 +295,12 @@ private fun SceneTopBar(
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
                 .padding(top = 12.dp),
+        )
+        // 가운데에는 오늘 날짜만 차분하게 둔다. 담기·도착 안내가 뜨는 동안은 숨긴다
+        TopBarDate(
+            visible = !state.showUndo && state.arrival == null,
+            today = state.today,
+            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = DATE_TOP_PADDING),
         )
         // 내 담기 안내가 떠 있지 않을 때만 상대 도착 안내를 같은 자리에 띄운다
         PartnerArrivalToast(
@@ -315,6 +343,9 @@ private fun BackButton(
 
 
 
+private val DATE_TOP_PADDING = 20.dp
+private val DateInk = Color(0xFF2D2926)
+private const val DATE_ALPHA = 0.72f
 private const val UNDO_VISIBLE_MILLIS = 4_000L
 // 선반을 시트에 넣으려고 560 → 500 (2026-12-03)
 private val SCENE_HEIGHT = 500.dp

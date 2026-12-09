@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraMenu
 import com.habittracker.bitra.core.designsystem.component.BitraMenuDivider
 import com.habittracker.bitra.core.designsystem.component.BitraMenuItem
@@ -43,6 +44,7 @@ internal fun HabitMenu(
             }
             BitraMenuItem(
                 text = stringResource(R.string.habit_detail_menu_edit),
+                icon = BitraIcon.Edit,
                 onClick = {
                     expanded = false
                     onIntent(HabitDetailIntent.StartEditHabit)
@@ -62,6 +64,7 @@ internal fun HabitMenu(
                 BitraMenuDivider()
                 BitraMenuItem(
                     text = stringResource(R.string.habit_detail_menu_delete),
+                    icon = BitraIcon.Trash,
                     destructive = true,
                     onClick = {
                         expanded = false

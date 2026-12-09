@@ -51,6 +51,12 @@ enum class BitraIcon(internal val viewBox: Float, internal val strokeWidth: Floa
 
     /** 더하기 (20×20). */
     Plus(viewBox = 20f, strokeWidth = 1.6f, defaultSize = 20.dp),
+
+    /** 연필 (20×20). 고치기. */
+    Edit(viewBox = 20f, strokeWidth = 1.5f, defaultSize = 18.dp),
+
+    /** 휴지통 (20×20). 지우기. */
+    Trash(viewBox = 20f, strokeWidth = 1.5f, defaultSize = 18.dp),
 }
 
 @Composable
@@ -74,6 +80,8 @@ fun BitraIconImage(
                     drawCircle(tint, radius = KNOB_RADIUS * unit, center = knob * unit, style = stroke)
                 }
             }
+            BitraIcon.Edit -> EditLines.forEach { drawPolyline(unit, tint, stroke, it) }
+            BitraIcon.Trash -> TrashLines.forEach { drawPolyline(unit, tint, stroke, it) }
             BitraIcon.Plus -> PlusLines.forEach { drawPolyline(unit, tint, stroke, it) }
             BitraIcon.Person -> {
                 drawCircle(tint, radius = PERSON_HEAD * unit, center = PersonHead * unit, style = stroke)
@@ -119,6 +127,17 @@ private val SettingsKnobs = listOf(Offset(12.5f, 6f), Offset(7.5f, 14f))
 private val PlusLines = listOf(
     listOf(Offset(10f, 4f), Offset(10f, 16f)),
     listOf(Offset(4f, 10f), Offset(16f, 10f)),
+)
+private val EditLines = listOf(
+    listOf(Offset(4f, 16f), Offset(4.8f, 12.6f), Offset(13.2f, 4.2f), Offset(15.8f, 6.8f), Offset(7.4f, 15.2f), Offset(4f, 16f)),
+    listOf(Offset(11.6f, 5.8f), Offset(14.2f, 8.4f)),
+)
+private val TrashLines = listOf(
+    listOf(Offset(4f, 6f), Offset(16f, 6f)),
+    listOf(Offset(8f, 6f), Offset(8f, 4f), Offset(12f, 4f), Offset(12f, 6f)),
+    listOf(Offset(5.5f, 6f), Offset(6.3f, 16f), Offset(13.7f, 16f), Offset(14.5f, 6f)),
+    listOf(Offset(8.6f, 9f), Offset(8.8f, 13f)),
+    listOf(Offset(11.4f, 9f), Offset(11.2f, 13f)),
 )
 private const val KNOB_RADIUS = 2.7f
 private val PersonHead = Offset(10f, 7f)

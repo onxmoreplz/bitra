@@ -91,7 +91,8 @@ internal fun ShelfRow(
                     with(density) {
                         val step = (JarWidth + JarGap).toPx()
                         val left = (jars * step).coerceAtMost(plank.size.width - JarWidth.toPx())
-                        onNextSlotPlace(plank.positionInRoot() + Offset(left + JarWidth.toPx() / 2, PlankFace.toPx() / 2))
+                        val slotCenter = left + JarWidth.toPx() / 2
+                        onNextSlotPlace(plank.positionInRoot() + Offset(slotCenter, PlankFace.toPx() / 2))
                     }
                 },
         )
