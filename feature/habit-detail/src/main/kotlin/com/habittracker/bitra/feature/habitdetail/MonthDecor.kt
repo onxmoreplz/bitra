@@ -115,6 +115,7 @@ private fun DrawScope.drawBrassDisc(space: MockSpace) {
 }
 
 private const val MOCK_WIDTH = 916f
+private const val MOCK_STAND_Y = 1135f
 private const val STAND_SHARE = 0.8f
 private const val DEGREES_PER_RADIAN = 180.0 / PI
 private const val PENCIL_THICKNESS = 15f

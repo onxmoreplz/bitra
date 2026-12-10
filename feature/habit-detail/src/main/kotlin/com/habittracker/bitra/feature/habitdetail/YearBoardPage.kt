@@ -80,13 +80,23 @@ internal fun YearBoardPage(
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val year = state.boardYear ?: return
-    val today = state.today ?: return
     if (state.boardMonth != null) {
         // 월 보기는 시안에 맞춘 별도 페이지다
         MonthBoardPage(state = state, onIntent = onIntent, modifier = modifier)
-        return
+    } else {
+        YearListPage(state = state, beadDays = beadDays, onIntent = onIntent, modifier = modifier)
     }
+}
+
+@Composable
+private fun YearListPage(
+    state: HabitDetailState,
+    beadDays: BeadDays,
+    onIntent: (HabitDetailIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val year = state.boardYear ?: return
+    val today = state.today ?: return
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier

@@ -9,23 +9,27 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 private val SeoulZone = ZoneId.of("Asia/Seoul")
+private const val PREVIEW_YEAR = 2026
+private const val PREVIEW_MONTH = 12
+private const val FIRST_BEAD_HOUR = 21
+private const val BEAD_MINUTE = 34
 
 private fun decemberState(today: Int, picked: Int?, beadDays: Map<Int, Int>, startDay: Int = 1): HabitDetailState {
     val drops = beadDays.flatMap { (day, count) ->
         (0 until count).map { i ->
-            val at = LocalDate.of(2026, 12, day).atTime(21 + i, 34).atZone(SeoulZone).toInstant()
+            val at = LocalDate.of(PREVIEW_YEAR, PREVIEW_MONTH, day).atTime(FIRST_BEAD_HOUR + i, BEAD_MINUTE).atZone(SeoulZone).toInstant()
             BeadDrop("d$day-$i", "h", at, note = "Push-ups, 20 reps".takeIf { day == picked && i == 0 })
         }
     }
     return HabitDetailState(
         isLoading = false,
-        today = LocalDate.of(2026, 12, today),
+        today = LocalDate.of(PREVIEW_YEAR, PREVIEW_MONTH, today),
         zone = SeoulZone,
-        startDate = LocalDate.of(2026, 12, startDay),
-        boardYear = 2026,
-        boardMonth = 12,
-        selectedBoardDay = picked?.let { LocalDate.of(2026, 12, it) },
-        beadsByDay = beadDays.mapKeys { LocalDate.of(2026, 12, it.key) },
+        startDate = LocalDate.of(PREVIEW_YEAR, PREVIEW_MONTH, startDay),
+        boardYear = PREVIEW_YEAR,
+        boardMonth = PREVIEW_MONTH,
+        selectedBoardDay = picked?.let { LocalDate.of(PREVIEW_YEAR, PREVIEW_MONTH, it) },
+        beadsByDay = beadDays.mapKeys { LocalDate.of(PREVIEW_YEAR, PREVIEW_MONTH, it.key) },
         drops = drops,
     )
 }

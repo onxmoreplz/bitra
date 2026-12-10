@@ -47,9 +47,10 @@ internal fun MonthBoardPage(
     modifier: Modifier = Modifier,
     initiallyExpanded: Boolean = false,
 ) {
-    val year = state.boardYear ?: return
-    val month = state.boardMonth ?: return
-    val today = state.today ?: return
+    val year = state.boardYear
+    val month = state.boardMonth
+    val today = state.today
+    if (year == null || month == null || today == null) return
     var expanded by rememberSaveable(state.selectedBoardDay) { mutableStateOf(initiallyExpanded) }
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.safeDrawingPadding()) {

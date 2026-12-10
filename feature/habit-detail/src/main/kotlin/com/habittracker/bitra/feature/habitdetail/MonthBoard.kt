@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,7 +62,7 @@ internal fun MonthBoard(
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val firstDayOfWeek = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
-    val weeks = remember(month, firstDayOfWeek) { monthWeeks(month, firstDayOfWeek) }
+    val weeks = remember(month, firstDayOfWeek) { monthWeeks(month, firstDayOfWeek).map(::MonthWeek) }
     val wood = ImageBitmap.imageResource(R.drawable.month_oak_chip)
     Box(modifier = modifier.fillMaxWidth()) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
@@ -106,7 +107,7 @@ internal fun MonthBoard(
 
 @Composable
 private fun WeekRow(
-    week: List<LocalDate?>,
+    week: MonthWeek,
     beadCounts: BeadCounts,
     today: LocalDate,
     startDate: LocalDate?,
@@ -116,7 +117,7 @@ private fun WeekRow(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier.fillMaxWidth()) {
-        week.forEach { day ->
+        week.days.forEach { day ->
             val cell = Modifier.weight(1f).aspectRatio(CELL_ASPECT)
             if (day == null) {
                 Spacer(modifier = cell)
@@ -180,6 +181,10 @@ private fun MonthLedge(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** 한 주(첫 요일부터 7칸). 달 밖의 칸은 null. Compose 가 안정적으로 다루도록 목록을 감싼다. */
+@Immutable
+internal class MonthWeek(val days: List<LocalDate?>)
 
 /** [month] 를 한 주씩(첫 요일부터 7칸) 나눈다. 달 밖의 칸은 null. */
 internal fun monthWeeks(month: YearMonth, firstDayOfWeek: DayOfWeek): List<List<LocalDate?>> {
