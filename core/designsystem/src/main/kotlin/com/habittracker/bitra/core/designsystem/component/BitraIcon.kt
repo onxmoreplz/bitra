@@ -78,17 +78,23 @@ fun BitraIconImage(
 
 private fun DrawScope.drawIcon(icon: BitraIcon, unit: Float, tint: Color, stroke: Stroke) {
     when (icon) {
-        BitraIcon.Back -> drawPolyline(unit, tint, stroke, BackLine)
-        BitraIcon.Forward -> drawPolyline(unit, tint, stroke, ForwardLine)
-        BitraIcon.Chevron -> drawPolyline(unit, tint, stroke, ChevronLine)
-        BitraIcon.External -> ExternalLines.forEach { drawPolyline(unit, tint, stroke, it) }
         BitraIcon.Settings -> drawSettings(unit, tint, stroke)
-        BitraIcon.Edit -> EditLines.forEach { drawPolyline(unit, tint, stroke, it) }
-        BitraIcon.Trash -> TrashLines.forEach { drawPolyline(unit, tint, stroke, it) }
-        BitraIcon.Plus -> PlusLines.forEach { drawPolyline(unit, tint, stroke, it) }
         BitraIcon.Person -> drawPerson(unit, tint, stroke)
-        BitraIcon.Mail -> MailLines.forEach { drawPolyline(unit, tint, stroke, it) }
+        else -> iconLines(icon).forEach { drawPolyline(unit, tint, stroke, it) }
     }
+}
+
+/** 꺾은선만으로 그리는 아이콘의 선들. 원이 섞인 아이콘(설정·사람)은 따로 그린다. */
+private fun iconLines(icon: BitraIcon): List<List<Offset>> = when (icon) {
+    BitraIcon.Back -> listOf(BackLine)
+    BitraIcon.Forward -> listOf(ForwardLine)
+    BitraIcon.Chevron -> listOf(ChevronLine)
+    BitraIcon.External -> ExternalLines
+    BitraIcon.Edit -> EditLines
+    BitraIcon.Trash -> TrashLines
+    BitraIcon.Plus -> PlusLines
+    BitraIcon.Mail -> MailLines
+    BitraIcon.Settings, BitraIcon.Person -> emptyList()
 }
 
 private fun DrawScope.drawSettings(unit: Float, tint: Color, stroke: Stroke) {

@@ -62,28 +62,13 @@ internal fun MembershipCard(
     modifier: Modifier = Modifier,
 ) {
     val texts = membershipTexts(status)
-    val name = account.displayName ?: account.email.orEmpty()
     Column(
         modifier = modifier
             .fillMaxWidth()
             .bitraCard()
             .padding(horizontal = 20.dp, vertical = 18.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Avatar(letter = name.take(1).uppercase())
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                account.email?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = DetailSize, lineHeight = DetailLine),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                    )
-                }
-            }
-            Badge(text = texts.badge)
-        }
+        MembershipHeader(account = account, badge = texts.badge)
         Rule()
         Text(
             text = texts.description,
@@ -91,29 +76,7 @@ internal fun MembershipCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (texts.dateLine != null || texts.action != null) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
-            ) {
-                Text(
-                    text = texts.dateLine.orEmpty(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                )
-                texts.action?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.Medium,
-                            textDecoration = TextDecoration.Underline,
-                        ),
-                        modifier = Modifier
-                            .clickable(role = Role.Button, onClick = onClick)
-                            .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
-                    )
-                }
-            }
+            MembershipDateRow(dateLine = texts.dateLine, action = texts.action, onClick = onClick)
         }
         texts.thanks?.let {
             Rule()
@@ -127,9 +90,69 @@ internal fun MembershipCard(
 }
 
 @Composable
+private fun MembershipHeader(account: Account.SignedIn, badge: String, modifier: Modifier = Modifier) {
+    val name = account.displayName ?: account.email.orEmpty()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = modifier,
+    ) {
+        Avatar(letter = name.take(1).uppercase())
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            account.email?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = DetailSize, lineHeight = DetailLine),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        }
+        Badge(text = badge)
+    }
+}
+
+@Composable
+private fun MembershipDateRow(dateLine: String?, action: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxWidth().padding(top = 14.dp),
+    ) {
+        Text(
+            text = dateLine.orEmpty(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        action?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontWeight = FontWeight.Medium,
+                    textDecoration = TextDecoration.Underline,
+                ),
+                modifier = Modifier
+                    .clickable(role = Role.Button, onClick = onClick)
+                    .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
+            )
+        }
+    }
+}
+
+@Composable
 private fun Avatar(letter: String, modifier: Modifier = Modifier) {
-    Box(contentAlignment = Alignment.Center, modifier = modifier.size(52.dp).background(AvatarFill, CircleShape)) {
-        Text(text = letter, fontFamily = MaruBuri, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = AvatarText)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.size(52.dp).background(AvatarFill, CircleShape),
+    ) {
+        Text(
+            text = letter,
+            fontFamily = MaruBuri,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 20.sp,
+            color = AvatarText,
+        )
     }
 }
 
@@ -148,7 +171,13 @@ private fun Badge(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun Rule() {
-    Box(modifier = Modifier.padding(vertical = 14.dp).fillMaxWidth().height(1.dp).background(RuleColor))
+    Box(
+        modifier = Modifier
+            .padding(vertical = 14.dp)
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(RuleColor),
+    )
 }
 
 @Composable

@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 private val WallShelfInset = 24.dp
 private val CastDrop = 46.dp
 private val CastShift = 44.dp
-private const val CastFade = 0.13f
+private const val CAST_FADE = 0.13f
 private val WallTop = Color(0xFFF3EEE4)
 private val WallBottom = Color(0xFFF7F3EB)
 private val LightBand = Color(0x2EFFFFFF)
@@ -104,7 +104,7 @@ private fun DrawScope.drawCastShadow() {
     drawPath(
         path = path,
         brush = Brush.verticalGradient(
-            colors = listOf(CastShadow.copy(alpha = CastFade), Color.Transparent),
+            colors = listOf(CastShadow.copy(alpha = CAST_FADE), Color.Transparent),
             startY = top,
             endY = top + drop,
         ),

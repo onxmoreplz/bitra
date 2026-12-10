@@ -201,42 +201,13 @@ internal class PlaySubscriptionStore @Inject constructor(
 
     private fun currentUid(): String? = (accountRepository.account.value as? Account.SignedIn)?.uid
 
-    private fun Purchase.isOurs(): Boolean = PRODUCT_ID in products
-
     /** 연결된 클라이언트. 연결하지 못하면 null (오프라인, Play 스토어 없음). */
     private suspend fun connected(): BillingClient? = connectLock.withLock {
         val billing = client
-        if (billing.isReady || connect(billing)) billing else null
-    }
-
-    private suspend fun connect(billing: BillingClient): Boolean = suspendCancellableCoroutine { continuation ->
-        billing.startConnection(
-            object : BillingClientStateListener {
-                override fun onBillingSetupFinished(result: BillingResult) {
-                    val ok = result.responseCode == BillingClient.BillingResponseCode.OK
-                    if (continuation.isActive) continuation.resume(ok)
-                }
-
-                override fun onBillingServiceDisconnected() {
-                    if (continuation.isActive) continuation.resume(false)
-                }
-            },
-        )
-    }
-
-    /** Play 가 실패를 돌려주거나 연결이 끊겨도 앱이 멈추지 않게 null 로 바꾼다. 취소는 그대로 던진다. */
-    @Suppress("TooGenericExceptionCaught") // reason: Play 서비스 오류 종류가 많아 모두 "확인 못 함"으로 본다
-    private suspend fun <T> runCatchingBilling(block: suspend () -> T?): T? = try {
-        block()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        Log.w(TAG, "billing call failed", e)
-        null
+        if (billing.isReady || billing.awaitConnection()) billing else null
     }
 
     private companion object {
-        const val TAG = "PlaySubscriptionStore"
         const val EXPIRY_MARGIN_MILLIS = 1_000L
     }
 }
@@ -261,3 +232,33 @@ internal fun periodOf(iso: String): BillingPeriod = when (iso) {
     "P1Y", "P12M" -> BillingPeriod.YEAR
     else -> BillingPeriod.OTHER
 }
+
+private suspend fun BillingClient.awaitConnection(): Boolean = suspendCancellableCoroutine { continuation ->
+    startConnection(
+        object : BillingClientStateListener {
+            override fun onBillingSetupFinished(result: BillingResult) {
+                val ok = result.responseCode == BillingClient.BillingResponseCode.OK
+                if (continuation.isActive) continuation.resume(ok)
+            }
+
+            override fun onBillingServiceDisconnected() {
+                if (continuation.isActive) continuation.resume(false)
+            }
+        },
+    )
+}
+
+/** Play 가 실패를 돌려주거나 연결이 끊겨도 앱이 멈추지 않게 null 로 바꾼다. 취소는 그대로 던진다. */
+@Suppress("TooGenericExceptionCaught") // reason: Play 서비스 오류 종류가 많아 모두 "확인 못 함"으로 본다
+private suspend fun <T> runCatchingBilling(block: suspend () -> T?): T? = try {
+    block()
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Log.w(TAG, "billing call failed", e)
+    null
+}
+
+private fun Purchase.isOurs(): Boolean = PRODUCT_ID in products
+
+private const val TAG = "PlaySubscriptionStore"

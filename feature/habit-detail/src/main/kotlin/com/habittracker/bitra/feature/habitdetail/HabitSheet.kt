@@ -118,27 +118,7 @@ private fun SheetHeader(
                 Text(text = total, style = MaterialTheme.typography.displaySmall, color = quiet)
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-            BitraTextSwap(
-                text = stringResource(
-                    R.string.habit_detail_meta,
-                    sinceLabel(state.startDate, state.today),
-                    state.todayBeads,
-                ),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            // 시안: "기록 보기 ›" 는 정보 줄 오른쪽 글자 링크 (예전에는 담기 버튼 옆 보조 버튼이었다)
-            Text(
-                text = stringResource(R.string.habit_detail_open_board),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .clickable(role = Role.Button) { onIntent(HabitDetailIntent.OpenYearBoard) }
-                    .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
-            )
-        }
+        MetaRow(state = state, onIntent = onIntent, modifier = Modifier.padding(top = 6.dp))
         Box(modifier = Modifier.padding(top = 10.dp).fillMaxWidth().height(1.dp).background(RuleColor))
         if (state.isJarFullPending) {
             Text(
@@ -152,6 +132,35 @@ private fun SheetHeader(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+@Composable
+private fun MetaRow(
+    state: HabitDetailState,
+    onIntent: (HabitDetailIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
+        BitraTextSwap(
+            text = stringResource(
+                R.string.habit_detail_meta,
+                sinceLabel(state.startDate, state.today),
+                state.todayBeads,
+            ),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        // 시안: "기록 보기 ›" 는 정보 줄 오른쪽 글자 링크 (예전에는 담기 버튼 옆 보조 버튼이었다)
+        Text(
+            text = stringResource(R.string.habit_detail_open_board),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .clickable(role = Role.Button) { onIntent(HabitDetailIntent.OpenYearBoard) }
+                .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
+        )
     }
 }
 

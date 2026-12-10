@@ -42,7 +42,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,10 +62,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import com.habittracker.bitra.core.designsystem.motion.entrance
 import com.habittracker.bitra.core.designsystem.motion.rememberEntrance
-import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
-import com.habittracker.bitra.core.model.BeadColor
-import com.habittracker.bitra.core.model.BeadStyle
-import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
@@ -353,7 +348,7 @@ private fun Modifier.jarOnShelf(lit: Boolean): Modifier = this
 /** 새 병 자리 바닥에 까는 코르크 받침. */
 private fun Modifier.coaster(): Modifier = drawBehind {
     val width = size.width * COASTER_WIDTH
-    val topLeft = Offset((size.width - width) / 2f, size.height - COASTER_HEIGHT.toPx() * 1.2f)
+    val topLeft = Offset((size.width - width) / 2f, size.height - COASTER_HEIGHT.toPx() * COASTER_LIFT)
     drawOval(CorkEdge, topLeft, Size(width, COASTER_HEIGHT.toPx()))
     drawOval(Cork, topLeft + Offset(0f, -1.dp.toPx()), Size(width, COASTER_HEIGHT.toPx() - 1.dp.toPx()))
 }
@@ -382,51 +377,5 @@ private const val EMPTY_JAR_RATIO = 194f / 136f
 private const val GHOST_ALPHA = 0.85f
 private const val DIM_ALPHA = 0.78f
 private const val SHADOW_INSET = 0.12f
+private const val COASTER_LIFT = 1.2f
 private val ContactShadow = Color(0x47000000)
-
-@Preview
-@Composable
-internal fun HabitListScreenPreview() {
-    HabitTrackerTheme {
-        HabitListScreen(
-            state = HabitListState(
-                isLoading = false,
-                today = LocalDate.of(2026, 12, 2),
-                habits = listOf(
-                    HabitCardUi(
-                        "1",
-                        "Morning stretch",
-                        "Ten minutes to wake up",
-                        BeadStyle.ALTERNATING,
-                        34,
-                        1,
-                        todayBeads = 1,
-                    ),
-                    HabitCardUi("2", "Reading", null, BeadStyle.WHITE, 7, 0),
-                    HabitCardUi(
-                        "3",
-                        "Walk together",
-                        null,
-                        BeadStyle.WOOD,
-                        76,
-                        0,
-                        shared = SharedCardUi(
-                            woodShare = 41f / 76,
-                            counts = listOf(MemberBeads(BeadColor.WOOD, 41), MemberBeads(BeadColor.WHITE, 35)),
-                            partnerName = "Mina",
-                        ),
-                    ),
-                ),
-            ),
-            onIntent = {},
-        )
-    }
-}
-
-@Preview
-@Composable
-internal fun HabitListScreenEmptyPreview() {
-    HabitTrackerTheme {
-        HabitListScreen(state = HabitListState(isLoading = false), onIntent = {})
-    }
-}
