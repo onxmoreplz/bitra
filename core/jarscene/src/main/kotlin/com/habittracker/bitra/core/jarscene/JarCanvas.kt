@@ -52,11 +52,9 @@ private const val IMG_SILL_Y = 980f
 private const val IMG_INNER_HALF_WIDTH = 258f
 private const val IMG_RIM_Y = 38f
 
-/** 바닥 유리를 옅게 그리는 띠의 윗선(그림 픽셀), 벽에서 안으로 남기는 폭, 구슬 몇 알부터 완전히 옅게 하는지, 옅어지는 양. */
+/** 바닥 유리 띠의 윗선(그림 픽셀)과, 띠의 가운데를 구슬 뒤로 보낼 때 벽에서 안으로 남기는 폭. */
 private const val BASE_BAND_TOP = 880f
 private const val BASE_WALL_KEEP = 24f
-private const val BASE_FADE_BEADS = 4f
-private const val BASE_FADE_AMOUNT = 0.7f
 private const val IMG_RIM_HALF_WIDTH = 140f
 private const val WIDEST_FROM_FLOOR = 0.3f
 
@@ -179,6 +177,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
         projection.update(scope.size, world)
         with(scope) {
             drawSillShadow()
+            drawGlassFloor(world.beadCount)
             drawBeads(world, simulation.positions, paint, simulation.previousPositions, simulation.renderAlpha)
             drawGlass(world.beadCount)
             if (simulation.lidShown) drawLid()
@@ -193,6 +192,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
         projection.update(scope.size, world, heightFraction, floorFraction)
         with(scope) {
             drawSillShadow()
+            drawGlassFloor(world.beadCount)
             drawBeads(world, FloatArray(world.capacity * BeadWorld.AXES), paint, null, 1f)
             drawGlass(world.beadCount)
         }
@@ -276,39 +276,36 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
     }
 
     /**
-     * 병 유리 그림. 구슬이 있으면 바닥의 두꺼운 유리(앞쪽 가운데)를 옅게 그려 구슬이 유리에 가려 뿌예지지 않게 한다 (2026-12-10).
-     * 구슬이 없을 때는 원래 그림 그대로다. 양옆 벽과 위쪽은 언제나 그대로 그린다.
+     * 병 그림 중 바닥 띠의 가운데(구슬이 앉는 유리 바닥)는 구슬 뒤에 먼저 그린다 (2026-12-10).
+     * 전에는 이 부분을 구슬 위에 옅게 덮어 그려서, 맨 아래 줄 구슬이 유리 바닥에 가려 뿌옇게 보였다.
+     * 양옆 벽과 위쪽은 그대로 구슬 앞에 그린다 ([drawGlass]). 구슬이 없을 때는 병 전체를 [drawGlass] 가 그린다.
      */
+    private fun DrawScope.drawGlassFloor(beadCount: Int) {
+        if (beadCount <= 0) return
+        val s = projection.scale
+        val offset = IntOffset(projection.imageX(0f).roundToInt(), projection.imageY(0f).roundToInt())
+        val dst = IntSize((art.glass.width * s).roundToInt(), (art.glass.height * s).roundToInt())
+        val bandTop = projection.imageY(BASE_BAND_TOP)
+        val left = projection.imageX(IMG_CENTER_X - IMG_INNER_HALF_WIDTH + BASE_WALL_KEEP)
+        val right = projection.imageX(IMG_CENTER_X + IMG_INNER_HALF_WIDTH - BASE_WALL_KEEP)
+        clipRect(left, bandTop, right, size.height) { drawGlassImage(art, offset, dst) }
+    }
+
+    /** 구슬 앞에 그리는 유리: 위쪽과 바닥 띠 양옆 벽. 바닥 띠의 가운데는 [drawGlassFloor] 가 구슬 뒤에 그렸다. */
     private fun DrawScope.drawGlass(beadCount: Int) {
         val s = projection.scale
         val offset = IntOffset(projection.imageX(0f).roundToInt(), projection.imageY(0f).roundToInt())
         val dst = IntSize((art.glass.width * s).roundToInt(), (art.glass.height * s).roundToInt())
-        val fade = (beadCount / BASE_FADE_BEADS).coerceAtMost(1f)
-        if (fade <= 0f) {
-            drawImage(image = art.glass, dstOffset = offset, dstSize = dst, filterQuality = FilterQuality.Medium)
+        if (beadCount <= 0) {
+            drawGlassImage(art, offset, dst)
             return
         }
         val bandTop = projection.imageY(BASE_BAND_TOP)
         val left = projection.imageX(IMG_CENTER_X - IMG_INNER_HALF_WIDTH + BASE_WALL_KEEP)
         val right = projection.imageX(IMG_CENTER_X + IMG_INNER_HALF_WIDTH - BASE_WALL_KEEP)
-        val w = size.width
-        val h = size.height
-        // 위쪽 + 바닥 띠의 양옆: 그대로
-        clipRect(0f, 0f, w, bandTop) { drawGlassImage(offset, dst, 1f) }
-        clipRect(0f, bandTop, left, h) { drawGlassImage(offset, dst, 1f) }
-        clipRect(right, bandTop, w, h) { drawGlassImage(offset, dst, 1f) }
-        // 바닥 띠의 가운데: 구슬이 있을수록 옅게
-        clipRect(left, bandTop, right, h) { drawGlassImage(offset, dst, 1f - BASE_FADE_AMOUNT * fade) }
-    }
-
-    private fun DrawScope.drawGlassImage(offset: IntOffset, dst: IntSize, alpha: Float) {
-        drawImage(
-            image = art.glass,
-            dstOffset = offset,
-            dstSize = dst,
-            alpha = alpha,
-            filterQuality = FilterQuality.Medium,
-        )
+        clipRect(0f, 0f, size.width, bandTop) { drawGlassImage(art, offset, dst) }
+        clipRect(0f, bandTop, left, size.height) { drawGlassImage(art, offset, dst) }
+        clipRect(right, bandTop, size.width, size.height) { drawGlassImage(art, offset, dst) }
     }
 
     /** 다 찬 병에 얹는 원목 뚜껑: 입구 테두리에 얹힌 두께 있는 원판. 윗면에 나뭇결 줄을 긋는다. */
@@ -369,4 +366,8 @@ internal fun JarSceneView(
     Layout(modifier = modifier.drawBehind { painter.draw(this, simulation, paint) }) { _, constraints ->
         layout(constraints.maxWidth, constraints.maxHeight) {}
     }
+}
+
+private fun DrawScope.drawGlassImage(art: JarArt, offset: IntOffset, dst: IntSize) {
+    drawImage(image = art.glass, dstOffset = offset, dstSize = dst, filterQuality = FilterQuality.Medium)
 }
