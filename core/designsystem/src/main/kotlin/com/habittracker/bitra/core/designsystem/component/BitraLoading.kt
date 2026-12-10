@@ -75,7 +75,7 @@ fun BitraLoadingIndicator(
                 .aspectRatio(ASPECT)
                 .graphicsLayer { this.alpha = alpha },
         ) {
-            BeadFills.forEachIndexed { index, fill -> drawLoadingBead(index, time, fill) }
+            LoadingFills.forEachIndexed { index, fill -> drawLoadingBead(index, time, fill) }
         }
     }
 }
@@ -106,17 +106,17 @@ private fun DrawScope.drawShadow(centerX: Float, radius: Float, lift: Float) {
     val shadowWidth = radius * 2f * (1f - SHADOW_SHRINK * lift)
     val shadowHeight = shadowWidth * SHADOW_FLAT
     drawOval(
-        color = ShadowColor.copy(alpha = SHADOW_ALPHA * (1f - SHADOW_FADE * lift)),
+        color = LoadingShadow.copy(alpha = SHADOW_ALPHA * (1f - SHADOW_FADE * lift)),
         topLeft = Offset(centerX - shadowWidth / 2f, size.height - shadowHeight * SHADOW_BASE),
         size = Size(shadowWidth, shadowHeight),
     )
 }
 
 // 구슬 색: 빛 받는 쪽(왼쪽 위) → 그늘 쪽
-private val WoodFill = listOf(Color(0xFFE2C29C), Color(0xFFC59A6B), Color(0xFFA77C52))
-private val WhiteFill = listOf(Color(0xFFFFFFFF), Color(0xFFEEE9E0), Color(0xFFD3CBBE))
-private val BeadFills = listOf(WoodFill, WhiteFill, WoodFill)
-private val ShadowColor = Color(0xFF6E503D)
+private val LoadingWood = listOf(Color(0xFFE2C29C), Color(0xFFC59A6B), Color(0xFFA77C52))
+private val LoadingWhite = listOf(Color(0xFFFFFFFF), Color(0xFFEEE9E0), Color(0xFFD3CBBE))
+private val LoadingFills = listOf(LoadingWood, LoadingWhite, LoadingWood)
+private val LoadingShadow = Color(0xFF6E503D)
 private val DefaultSize = 64.dp
 
 private const val ASPECT = 2f
