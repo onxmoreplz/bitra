@@ -118,6 +118,9 @@ internal fun HabitDetailRoute(
 /** 상세 화면 바탕: 따뜻한 아이보리. */
 private val Ivory = Color(0xFFF7F4EE)
 
+/** 하단 시트 바탕: 흰색에 가까운 따뜻한 크림 (2026-12-10 시안). */
+private val SheetColor = Color(0xFFF9F7F2)
+
 @Composable
 internal fun HabitDetailScreen(
     state: HabitDetailState,
@@ -141,7 +144,7 @@ internal fun HabitDetailScreen(
         SceneTopBar(state = state, onIntent = onIntent, onBack = onBack)
         Surface(
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            color = Color.White,
+            color = SheetColor,
             shadowElevation = 8.dp,
             // 시트가 장면 아래쪽을 살짝 덮고 화면 끝까지 차도록 위쪽 여백으로 위치를 잡는다
             modifier = Modifier

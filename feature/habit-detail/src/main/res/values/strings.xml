@@ -2,7 +2,6 @@
 <resources>
     <string name="habit_detail_back_description">Back</string>
     <string name="habit_detail_missing">This jar couldn’t be found.</string>
-    <string name="habit_detail_meta">Since %1$s · %2$d today</string>
     <string name="habit_detail_dropped">Bead added</string>
     <string name="habit_detail_undo">Undo</string>
     <string name="habit_detail_jar_full">This jar is full</string>
@@ -11,6 +10,7 @@
         <item quantity="one">Shelf · %1$d jar</item>
         <item quantity="other">Shelf · %1$d jars</item>
     </plurals>
+    <string name="habit_detail_shelf_empty_hint">Collect %1$d beads and your jar will be kept here.</string>
     <string name="habit_detail_shelf_empty_label">Shelf</string>
     <string name="habit_detail_shelf_jar_title">Jar %1$d</string>
     <string name="habit_detail_shelf_jar_range">%1$s – %2$s</string>
@@ -69,7 +69,6 @@
     <string name="habit_detail_board_hint">Tap a peg to see when you added that day’s beads.</string>
     <string name="habit_detail_loading">Loading</string>
     <string name="habit_detail_count_total" translatable="false">/%1$d</string>
-    <string name="habit_detail_since_today">today</string>
     <string name="habit_detail_day_bead_number">Bead %1$d</string>
     <string name="habit_detail_add_note">Add a note</string>
     <string name="habit_detail_note_title">Add a note</string>

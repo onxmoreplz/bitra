@@ -88,6 +88,10 @@ fun BitraButton(
     leading: (@Composable () -> Unit)? = null,
     /** 처리 중이면 글자 앞에 작은 스피너를 보인다. 누를 수 없게 하는 것(enabled)은 부르는 쪽이 정한다. */
     loading: Boolean = false,
+    /** 버튼 바탕색. 기본은 앱의 주색(WoodFill). */
+    containerColor: Color = WoodFill,
+    /** 글자(와 스피너) 색. 바탕이 짙어지면 함께 짙게 한다. */
+    contentColor: Color = OnWood,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val feedback = rememberPressFeedback(interaction.collectIsPressedAsState(), enabled = enabled)
@@ -96,7 +100,7 @@ fun BitraButton(
         modifier = modifier
             .height(56.dp)
             .pressFeedback(feedback)
-            .background(WoodFill, RoundedCornerShape(PRIMARY_CORNER))
+            .background(containerColor, RoundedCornerShape(PRIMARY_CORNER))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -119,7 +123,7 @@ fun BitraButton(
                     CircularProgressIndicator(
                         modifier = Modifier.size(SPINNER_SIZE),
                         strokeWidth = SPINNER_STROKE,
-                        color = OnWood,
+                        color = contentColor,
                     )
                     Spacer(Modifier.width(LEADING_GAP))
                 }
@@ -128,7 +132,7 @@ fun BitraButton(
                 it()
                 Spacer(Modifier.width(LEADING_GAP))
             }
-            Text(text = text, style = MaterialTheme.typography.labelLarge, color = OnWood)
+            Text(text = text, style = MaterialTheme.typography.labelLarge, color = contentColor)
         }
     }
 }

@@ -1,22 +1,15 @@
 package com.habittracker.bitra.feature.habitdetail
 
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.background
-import android.text.format.DateFormat
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import com.habittracker.bitra.core.designsystem.component.BitraRollingNumber
-import com.habittracker.bitra.core.designsystem.component.BitraTextSwap
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -40,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun HabitSheet(
@@ -86,8 +77,8 @@ private fun SheetHeader(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Column(modifier = Modifier.weight(1f)) {
+        Row(verticalAlignment = Alignment.Top) {
+            Column(modifier = Modifier.weight(1f).padding(top = TitleTopPadding)) {
                 Text(text = state.title, style = MaterialTheme.typography.titleLarge)
                 state.subtitle?.let {
                     Text(
@@ -97,34 +88,19 @@ private fun SheetHeader(
                     )
                 }
             }
-            val countDescription = pluralStringResource(
-                R.plurals.habit_detail_count_description,
-                state.beadsInJar,
-                state.beadsInJar,
-                state.jarSize.beads,
-            )
-            // "86" 은 진하게, "/100" 은 옅게 (시안)
-            val total = stringResource(R.string.habit_detail_count_total, state.jarSize.beads)
-            val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-            // 구슬을 담을 때마다 "86" 이 위로 밀려 오르고 새 숫자가 올라온다 (되돌리면 반대로)
-            Row(
-                verticalAlignment = Alignment.Bottom,
-                // "86/100" 대신 문장으로 읽고, 구슬을 담을 때마다 바뀐 수를 알린다
-                modifier = Modifier.clearAndSetSemantics {
-                    contentDescription = countDescription
-                    liveRegion = LiveRegionMode.Polite
-                },
-            ) {
-                BitraRollingNumber(value = state.beadsInJar, style = MaterialTheme.typography.displaySmall)
+            Column(horizontalAlignment = Alignment.End) {
+                BeadCount(state = state)
+                // 시안: "기록 보기 ›" 는 담은 수 바로 아래 오른쪽 글자 링크
                 Text(
-                    text = total,
-                    style = MaterialTheme.typography.displaySmall.copy(fontSize = TotalSize),
-                    color = quiet,
+                    text = stringResource(R.string.habit_detail_open_board),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .clickable(role = Role.Button) { onIntent(HabitDetailIntent.OpenYearBoard) }
+                        .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
                 )
             }
         }
-        MetaRow(state = state, onIntent = onIntent, modifier = Modifier.padding(top = 6.dp))
-        Box(modifier = Modifier.padding(top = 10.dp).fillMaxWidth().height(1.dp).background(RuleColor))
         if (state.isJarFullPending) {
             Text(
                 text = stringResource(R.string.habit_detail_jar_full),
@@ -140,31 +116,29 @@ private fun SheetHeader(
     }
 }
 
+/** "86" 은 진하게, "/100" 은 옅게 (시안). 구슬을 담을 때마다 "86" 이 위로 밀려 오르고 새 숫자가 올라온다 (되돌리면 반대로). */
 @Composable
-private fun MetaRow(
-    state: HabitDetailState,
-    onIntent: (HabitDetailIntent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
-        BitraTextSwap(
-            text = stringResource(
-                R.string.habit_detail_meta,
-                sinceLabel(state.startDate, state.today),
-                state.todayBeads,
-            ),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
-        // 시안: "기록 보기 ›" 는 정보 줄 오른쪽 글자 링크 (예전에는 담기 버튼 옆 보조 버튼이었다)
+private fun BeadCount(state: HabitDetailState) {
+    val countDescription = pluralStringResource(
+        R.plurals.habit_detail_count_description,
+        state.beadsInJar,
+        state.beadsInJar,
+        state.jarSize.beads,
+    )
+    val total = stringResource(R.string.habit_detail_count_total, state.jarSize.beads)
+    Row(
+        verticalAlignment = Alignment.Bottom,
+        // "86/100" 대신 문장으로 읽고, 구슬을 담을 때마다 바뀐 수를 알린다
+        modifier = Modifier.clearAndSetSemantics {
+            contentDescription = countDescription
+            liveRegion = LiveRegionMode.Polite
+        },
+    ) {
+        BitraRollingNumber(value = state.beadsInJar, style = MaterialTheme.typography.displaySmall)
         Text(
-            text = stringResource(R.string.habit_detail_open_board),
-            style = MaterialTheme.typography.labelMedium,
+            text = total,
+            style = MaterialTheme.typography.displaySmall.copy(fontSize = TotalSize),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .clickable(role = Role.Button) { onIntent(HabitDetailIntent.OpenYearBoard) }
-                .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
         )
     }
 }
@@ -199,22 +173,10 @@ private fun SheetActions(
                 onIntent(if (state.isJarFullPending) HabitDetailIntent.SealJar else HabitDetailIntent.DropBead)
             },
             enabled = state.canDropBead || (state.isJarFullPending && !state.isSealing),
+            containerColor = BeadWoodLight,
+            contentColor = OnBeadWoodLight,
             modifier = Modifier.fillMaxWidth(),
         )
-    }
-}
-
-/** 시작한 날: 오늘이면 "today", 아니면 기기 언어의 짧은 월·일 (영어 "Dec 2", 한국어 "12월 2일"). */
-@Composable
-private fun sinceLabel(startDate: LocalDate?, today: LocalDate?): String {
-    val locale = LocalConfiguration.current.locales[0]
-    val format = remember(locale) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, MONTH_DAY_SKELETON), locale)
-    }
-    return when (startDate) {
-        null -> ""
-        today -> stringResource(R.string.habit_detail_since_today)
-        else -> startDate.format(format)
     }
 }
 
@@ -236,8 +198,12 @@ internal fun HabitSheetPreview() {
     }
 }
 
-private val RuleColor = Color(0xFFE6DCCB)
+/** 하단 버튼 바탕: 원목 구슬 중 가장 밝은 구슬(bead_wood_2)의 한가운데 평균색 (2026-12-10 시안). */
+private val BeadWoodLight = Color(0xFFC5AD8E)
+private val OnBeadWoodLight = Color(0xFF4A3828)
+
+/** 이름 줄이 큰 숫자 가운데쯤에 오도록 내리는 양. */
+private val TitleTopPadding = 14.dp
 
 /** "/100" 은 앞의 담은 수(44sp)보다 작게 (2026-12-10). */
 private val TotalSize = 28.sp
-private const val MONTH_DAY_SKELETON = "MMMd"

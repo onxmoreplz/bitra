@@ -16,15 +16,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.OakWood
+import com.habittracker.bitra.core.designsystem.component.OakShelfFrontImage
+import com.habittracker.bitra.core.designsystem.component.OakShelfTopImage
 import com.habittracker.bitra.core.designsystem.component.WallBackdrop
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 
 private val ShadowTint = Color(0x40000000)
-private val BackShade = Color(0x33000000)
-private val FrontShade = Color(0x59000000)
+private val BackShade = Color(0x14000000)
+private val FrontShade = Color(0x1F000000)
+private val EdgeLight = Color(0x66FFFFFF)
 private val HalfDepth = 20.dp
-private val FrontHeight = 10.dp
+private val FrontHeight = 14.dp
 private val ShadowHeight = 26.dp
 private const val SHELF_LEFT = 0.06f
 private const val SHELF_WIDTH = 0.88f
@@ -43,7 +45,7 @@ private val TopFaceShape = GenericShape { size, _ ->
 /**
  * 상세 화면 바탕 (2026-12-10 시안): 크림색 벽과 빛줄기, 그 위에 벽에 걸린 오크 선반 하나.
  * 병 바닥(`JarSceneLayout.FLOOR_FRACTION`)이 선반 윗면 한가운데에 오도록 놓는다. 봉인 연출은 장면만 움직인다.
- * 선반은 앱의 다른 나무(`OakWood`)와 같은 나뭇결 사진을 쓰고, 윗면은 뒤쪽이, 앞면은 전체가 더 어둡다.
+ * 선반은 밝고 가는 가로 결의 오크 그림(2026-12-10 시안)이고, 윗면은 뒤쪽이 아주 조금, 앞면은 조금 더 짙다.
  */
 @Composable
 internal fun DetailWall(modifier: Modifier = Modifier) {
@@ -74,7 +76,7 @@ private fun ShelfShadow(left: Dp, width: Dp, top: Dp) {
 @Composable
 private fun ShelfTop(left: Dp, width: Dp, top: Dp) {
     Box(Modifier.offset(left, top).size(width, HalfDepth * 2).clip(TopFaceShape)) {
-        OakWood(Modifier.size(width, HalfDepth * 2))
+        OakShelfTopImage(Modifier.size(width, HalfDepth * 2))
         Box(
             Modifier
                 .size(width, HalfDepth * 2)
@@ -86,7 +88,9 @@ private fun ShelfTop(left: Dp, width: Dp, top: Dp) {
 @Composable
 private fun ShelfFront(left: Dp, width: Dp, top: Dp) {
     Box(Modifier.offset(left, top).size(width, FrontHeight)) {
-        OakWood(Modifier.size(width, FrontHeight))
+        OakShelfFrontImage(Modifier.size(width, FrontHeight))
         Box(Modifier.size(width, FrontHeight).background(FrontShade))
+        // 앞 모서리 윗단의 가는 빛 (모서리가 살짝 깎인 느낌)
+        Box(Modifier.size(width, 1.dp).background(EdgeLight))
     }
 }

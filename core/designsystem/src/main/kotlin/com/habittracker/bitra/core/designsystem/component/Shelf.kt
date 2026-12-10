@@ -72,7 +72,7 @@ fun Plank(modifier: Modifier = Modifier) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .background(Brush.verticalGradient(listOf(Shade.copy(alpha = 0.22f), Color.Transparent))),
+                    .background(Brush.verticalGradient(listOf(Shade.copy(alpha = 0.10f), Color.Transparent))),
             )
         }
         Box(
@@ -92,7 +92,7 @@ fun Plank(modifier: Modifier = Modifier) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Shade.copy(alpha = 0.30f)))),
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Shade.copy(alpha = 0.14f)))),
             )
             // 앞 모서리의 반짝이는 선(윗단)과 아랫단의 어두운 선
             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Highlight.copy(alpha = 0.55f)))
@@ -105,6 +105,28 @@ fun Plank(modifier: Modifier = Modifier) {
             )
         }
     }
+}
+
+/** 선반 판자 윗면의 오크 나뭇결 그림 (밝고 가는 가로 결). 위에 덮는 명암은 부르는 쪽이 정한다. */
+@Composable
+fun OakShelfTopImage(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(R.drawable.oak_shelf_top),
+        contentDescription = null,
+        contentScale = ContentScale.FillBounds,
+        modifier = modifier,
+    )
+}
+
+/** 선반 판자 앞면의 오크 나뭇결 그림 (윗면보다 조금 짙다). */
+@Composable
+fun OakShelfFrontImage(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(R.drawable.oak_shelf_front),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = modifier,
+    )
 }
 
 /** 세로 기둥(옆판·다리). 안쪽 모서리 쪽이 어두워 둥근 모서리처럼 보인다. */
@@ -197,7 +219,7 @@ fun BookcaseLegs(modifier: Modifier = Modifier) {
 }
 
 /** 판자 바깥 모서리의 둥글기 (2026-12-10). 윗면은 위쪽 모서리, 앞면은 아래쪽 모서리를 둥글게 해 한 덩어리 판자로 보이게 한다. */
-private val PlankRadius = 6.dp
+private val PlankRadius = 2.dp
 private val PlankTopShape = RoundedCornerShape(topStart = PlankRadius, topEnd = PlankRadius)
 private val PlankFrontShape = RoundedCornerShape(bottomStart = PlankRadius, bottomEnd = PlankRadius)
 private val LegShape = RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp)
