@@ -120,9 +120,9 @@ private val LoadingShadow = Color(0xFF6E503D)
 private val DefaultSize = 64.dp
 
 private const val ASPECT = 2f
-private const val RADIUS = 0.15f
-private const val PITCH = 2.5f
-private const val HOP = 0.2f
+private const val RADIUS = 0.13f
+private const val PITCH = 2.6f
+private const val HOP = 0.17f
 private const val FLOOR_GAP = 0.05f
 private const val LIGHT_SHIFT = 0.35f
 private const val LIGHT_REACH = 1.6f
