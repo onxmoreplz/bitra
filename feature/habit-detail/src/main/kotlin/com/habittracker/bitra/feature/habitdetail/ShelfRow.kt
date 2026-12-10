@@ -4,11 +4,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -16,6 +18,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -31,14 +35,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.JarThumbnail
 import com.habittracker.bitra.core.designsystem.component.Plank
 import com.habittracker.bitra.core.designsystem.component.PlankFace
+import com.habittracker.bitra.core.jarscene.JarSceneLayout
+import com.habittracker.bitra.core.jarscene.JarStill
+import com.habittracker.bitra.core.jarscene.SettledPile
+import com.habittracker.bitra.core.jarscene.settledPile
 import com.habittracker.bitra.core.model.BeadStyle
 
-private val JarWidth = 34.dp
-private val JarGap = 14.dp
-private val SlotHeight = 50.dp
+private val JarWidth = 64.dp
+private val JarGap = 6.dp
+private const val STILL_ASPECT = 300f / 220f
+private val JarHeight = JarWidth * STILL_ASPECT
+
+// 병 그림 상자는 병보다 아래로 길다. 병 몸통이 차지하는 높이만 칸으로 잡고, 병 바닥이 칸 맨 아래에 오게 올린다
+private val JarTopGap = JarHeight * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION)
+private val SlotHeight = JarHeight * JarSceneLayout.JAR_HEIGHT_FRACTION + 4.dp
 private val SlotLine = Color(0xFFDCBFA3)
 private const val EMPTY_SLOTS = 3
 private const val DASH = 8f
@@ -77,17 +89,32 @@ internal fun ShelfRow(
                 repeat(EMPTY_SLOTS) { EmptySlot() }
             }
         } else {
+            // 메인 책장·안내 화면과 같은 사진 병으로 그린다. 병마다 물리를 돌리지 않도록 미리 쌓아 둔 더미를 함께 쓴다
+            val pile by produceState<SettledPile?>(initialValue = null, capacity) {
+                value = settledPile(capacity, capacity)
+            }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(JarGap)) {
                 items(jars) { index ->
-                    JarThumbnail(
-                        beadsInJar = capacity,
-                        capacity = capacity,
-                        beadStyle = beadStyle,
-                        sealed = true,
+                    Box(
                         modifier = Modifier
                             .width(JarWidth)
+                            .height(SlotHeight)
                             .clickable(role = Role.Button) { onOpenJar(index) },
-                    )
+                    ) {
+                        pile?.let {
+                            JarStill(
+                                beadCount = capacity,
+                                beadStyle = beadStyle,
+                                capacity = capacity,
+                                sealed = true,
+                                pile = it,
+                                modifier = Modifier
+                                    .wrapContentSize(Alignment.TopCenter, unbounded = true)
+                                    .width(JarWidth)
+                                    .offset(y = -JarTopGap),
+                            )
+                        }
+                    }
                 }
             }
         }
