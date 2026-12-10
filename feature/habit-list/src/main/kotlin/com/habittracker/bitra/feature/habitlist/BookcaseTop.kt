@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -46,6 +47,9 @@ internal fun BookcaseTop(growth: Float, modifier: Modifier = Modifier) {
             val base = Offset(size.width * POT_X, size.height - (PlankFront.toPx() + PlankFace.toPx() * POT_DEPTH))
             // 벽에 비친 그림자는 판자 뒤쪽 모서리 위까지만 그린다 (판자 윗면에 네모로 걸치지 않게)
             clipRect(bottom = size.height - PlankHeight.toPx()) { drawPlant(plant, base, unit, growth, shadow = true) }
+            // 화분 바닥이 판자에 놓인 느낌: 밑동에 작은 접촉 그림자 (바닥이 잘려 보이지 않게, 2026-12-10)
+            val contact = Size(PLANT_WIDTH * unit * CONTACT_WIDTH * growth, CONTACT_HEIGHT * unit)
+            drawOval(ContactShadow, Offset(base.x - contact.width / 2f, base.y - contact.height / 2f), contact)
             drawPlant(plant, base, unit, growth, shadow = false)
         }
     }
@@ -75,5 +79,8 @@ private const val POT_X = 0.25f
 private const val SAUCER_CROP = 0.04f
 private const val SHADOW_SHIFT = 34f
 private val PlantShadow = Color(0x226E503D)
-private const val POT_DEPTH = 0.55f
+private const val POT_DEPTH = 0.7f
+private const val CONTACT_WIDTH = 0.42f
+private const val CONTACT_HEIGHT = 5f
+private val ContactShadow = Color(0x40000000)
 private const val PLANT_WIDTH = 96f
