@@ -106,6 +106,9 @@
     <string name="habit_detail_board_previous_month">이전 달</string>
     <string name="habit_detail_board_next_month">다음 달</string>
     <string name="habit_detail_month_hint">구슬을 담은 날을 누르면 그날 담은 시각이 나와요.</string>
+    <string name="habit_detail_menu_year_view">연 보기</string>
+    <string name="habit_detail_sheet_tap_hint">터치하여 상세 보기</string>
+    <string name="habit_detail_sheet_others">외 %1$d건</string>
     <string name="habit_detail_slip_footer">bitra · %1$d번째 구슬</string>
     <string name="habit_detail_missing_body">지워졌거나 아직 이 기기에 없는 병이에요.</string>
     <string name="habit_detail_missing_back">돌아가기</string>

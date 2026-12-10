@@ -8,52 +8,73 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** 한 해 보기의 월 단위 보기: 11월, 3일을 고른 모습. */
-@Preview(widthDp = 390, heightDp = 900)
-@Composable
-internal fun MonthBoardPagePreview() {
-    val today = LocalDate.of(2026, 12, 3)
-    val zone = ZoneId.of("Asia/Seoul")
-    val picked = LocalDate.of(2026, 11, 3)
-    val days = (0 until 337 step 3).map { LocalDate.of(2026, 1, 1).plusDays(it.toLong()) }
-    val drops = days.map { it.atTime(7, 12).atZone(zone).toInstant() } + Instant.parse("2026-11-03T12:40:00Z")
-    val state = HabitDetailState(
+private val SeoulZone = ZoneId.of("Asia/Seoul")
+
+private fun decemberState(today: Int, picked: Int?, beadDays: Map<Int, Int>, startDay: Int = 1): HabitDetailState {
+    val drops = beadDays.flatMap { (day, count) ->
+        (0 until count).map { i ->
+            val at = LocalDate.of(2026, 12, day).atTime(21 + i, 34).atZone(SeoulZone).toInstant()
+            BeadDrop("d$day-$i", "h", at, note = "Push-ups, 20 reps".takeIf { day == picked && i == 0 })
+        }
+    }
+    return HabitDetailState(
         isLoading = false,
-        today = today,
-        zone = zone,
-        startDate = LocalDate.of(2026, 1, 1),
+        today = LocalDate.of(2026, 12, today),
+        zone = SeoulZone,
+        startDate = LocalDate.of(2026, 12, startDay),
         boardYear = 2026,
-        boardMonth = 11,
-        selectedBoardDay = picked,
-        beadsByDay = days.associateWith { 1 } + (picked to 2),
-        drops = drops.mapIndexed { i, at ->
-            BeadDrop("b$i", "h", at, note = if (i == drops.lastIndex) "Read on the subway, 20 pages" else null)
-        },
+        boardMonth = 12,
+        selectedBoardDay = picked?.let { LocalDate.of(2026, 12, it) },
+        beadsByDay = beadDays.mapKeys { LocalDate.of(2026, 12, it.key) },
+        drops = drops,
     )
+}
+
+@Composable
+private fun MonthPreviewFrame(state: HabitDetailState, expanded: Boolean = false) {
     HabitTrackerTheme {
-        YearBoardPage(state = state, beadDays = BeadDays(state.beadsByDay.keys), onIntent = {})
+        MonthBoardPage(state = state, onIntent = {}, initiallyExpanded = expanded)
     }
 }
 
-/** 월 단위 보기의 이번 달(12월): 2일에 시작해 8일(오늘)까지. 시작 전과 앞으로 올 날은 조각 없이 흐리게 보인다. */
-@Preview(widthDp = 390, heightDp = 900)
+/** 월 보기 (시안): 12월 10일(오늘), 6일과 9일에 구슬. 9일(2알)을 골라 시트에 요약이 보인다. */
+@Preview(widthDp = 390, heightDp = 780)
+@Composable
+internal fun MonthBoardPagePreview() {
+    MonthPreviewFrame(decemberState(today = 10, picked = 9, beadDays = mapOf(6 to 1, 9 to 2)))
+}
+
+/** 월 보기: 시작한 날(2일) 전은 흐리게, 하루에 한 알만 담은 날을 골랐을 때(메모 없음). */
+@Preview(widthDp = 390, heightDp = 780)
 @Composable
 internal fun MonthBoardCurrentPreview() {
-    val today = LocalDate.of(2026, 12, 8)
-    val zone = ZoneId.of("Asia/Seoul")
-    val days = listOf(1, 2, 3, 5, 6, 8).map { LocalDate.of(2026, 12, it) }
+    MonthPreviewFrame(
+        decemberState(today = 8, picked = 8, beadDays = mapOf(2 to 1, 3 to 1, 5 to 1, 6 to 1, 8 to 1), startDay = 2),
+    )
+}
+
+/** 월 보기: 시트를 눌러 구슬마다 줄이 펼쳐진 모습. */
+@Preview(widthDp = 390, heightDp = 780)
+@Composable
+internal fun MonthBoardSheetOpenPreview() {
+    MonthPreviewFrame(decemberState(today = 10, picked = 9, beadDays = mapOf(6 to 1, 9 to 2)), expanded = true)
+}
+
+/** 월 보기: 한 달이 6주에 걸치는 달(2026년 8월)과 고른 날이 없는 시트. 화분이 마지막 주를 가리지 않는지 본다. */
+@Preview(widthDp = 390, heightDp = 780)
+@Composable
+internal fun MonthBoardSixWeeksPreview() {
     val state = HabitDetailState(
         isLoading = false,
-        today = today,
-        zone = zone,
-        startDate = LocalDate.of(2026, 12, 2),
+        today = LocalDate.of(2026, 8, 29),
+        zone = SeoulZone,
+        startDate = LocalDate.of(2026, 8, 1),
         boardYear = 2026,
-        boardMonth = 12,
-        selectedBoardDay = today,
-        beadsByDay = days.associateWith { 1 },
-        drops = days.mapIndexed { i, day -> BeadDrop("c$i", "h", day.atTime(7, 12).atZone(zone).toInstant()) },
+        boardMonth = 8,
+        beadsByDay = listOf(3, 4, 10, 17, 24, 28).associate { LocalDate.of(2026, 8, it) to 1 },
+        drops = listOf(3, 4, 10, 17, 24, 28).map {
+            BeadDrop("a$it", "h", Instant.parse("2026-08-%02dT03:00:00Z".format(it)))
+        },
     )
-    HabitTrackerTheme {
-        YearBoardPage(state = state, beadDays = BeadDays(state.beadsByDay.keys), onIntent = {})
-    }
+    MonthPreviewFrame(state)
 }

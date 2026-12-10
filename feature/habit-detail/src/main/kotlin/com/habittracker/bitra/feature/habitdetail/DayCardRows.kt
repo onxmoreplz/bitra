@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,8 +29,42 @@ import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.model.JarMember
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
-// 한 해 보기 아래 날짜 카드의 구슬 목록 줄.
+// 한 해 보기 아래 날짜 카드(월 보기에서는 시트)의 구슬 목록 줄.
+
+/**
+ * 고른 날에 담은 구슬을 담은 순서대로 한 줄씩. 함께 채우는 병이면 누가 담았는지 붙이고, 상대 구슬의 메모는 볼 수만 있다.
+ * 줄이 많아도 이어서 그리므로 스크롤은 부르는 쪽이 맡는다.
+ */
+@Composable
+internal fun DayBeadList(
+    state: HabitDetailState,
+    onIntent: (HabitDetailIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val timeFormat = remember(state.zone) {
+        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withZone(state.zone)
+    }
+    Column(modifier = modifier) {
+        state.selectedDayBeads.forEachIndexed { index, bead ->
+            if (index > 0) RowDivider()
+            val editable = state.shared?.isMine(bead) ?: true
+            BeadRow(
+                number = index + 1,
+                time = timeFormat.format(bead.droppedAt),
+                note = bead.note,
+                owner = state.shared?.owner(bead),
+                onClick = if (editable) {
+                    { onIntent(HabitDetailNoteIntent.EditBeadNote(bead.id)) }
+                } else {
+                    null
+                },
+            )
+        }
+    }
+}
 
 @Composable
 internal fun RowDivider(modifier: Modifier = Modifier) {

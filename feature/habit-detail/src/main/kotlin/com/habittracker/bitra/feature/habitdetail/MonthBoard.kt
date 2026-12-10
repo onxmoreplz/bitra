@@ -1,14 +1,15 @@
 package com.habittracker.bitra.feature.habitdetail
 
-import android.text.format.DateFormat
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,42 +18,36 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.foundation.Image
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.foundation.background
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.component.OakShelfFrontImage
+import com.habittracker.bitra.core.designsystem.component.OakShelfTopImage
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
- * 달 단위 달력: 연한 무광 오크 판(Poly Haven 나뭇결, CC0, 밝게 보정한 사본)에 날마다 나무 날짜 조각이 걸려 있다.
- * - 구슬을 담은 날: 홈에 구슬이 얹혀 있다(누르면 그날 카드).
- * - 담지 않은 지난 날: 구슬이 빠진 홈.
- * - 오늘 이후·시작한 날 이전: 숫자만 흐리게. 오늘은 진한 테.
- * 한 주의 첫 요일은 기기 지역 설정을 따른다.
+ * 달 단위 달력 (2026-12-11 시안 "월별 조회"): 화면 너비의 3/4쯤 되는 세로 결 오크 판에 요일 머리줄과 날짜 칩이 걸려 있고,
+ * 판 아래에 더 넓은 오크 선반이 받친다 (선반 위에는 화분·연필·황동 판, [MonthDecor]).
+ * - 구슬을 담은 날: 따뜻한 나무 칩 (누르면 아래 시트가 그날로 바뀐다).
+ * - 담지 않은 날: 상아색 칩. 시작 전·앞으로 올 날은 숫자만 흐리게. 오늘은 바깥에 진한 테.
+ * 한 주의 첫 요일은 기기 지역 설정을 따른다. 판의 아랫부분은 화분이 설 자리로 비워 둔다.
  */
 @Composable
 internal fun MonthBoard(
@@ -67,56 +62,92 @@ internal fun MonthBoard(
     val locale = LocalConfiguration.current.locales[0]
     val firstDayOfWeek = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val weeks = remember(month, firstDayOfWeek) { monthWeeks(month, firstDayOfWeek) }
-    val woodBitmap = ImageBitmap.imageResource(R.drawable.month_token_wood)
-    val shape = RoundedCornerShape(BOARD_CORNER)
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .shadow(BOARD_ELEVATION, shape, ambientColor = ShadowInk, spotColor = ShadowInk)
-            .clip(shape)
-            .drawWithContent {
-                drawContent()
-                drawBoardEdge()
-            },
-    ) {
-        Image(
-            painter = painterResource(R.drawable.month_token_wood),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.matchParentSize(),
-        )
-        Box(modifier = Modifier.matchParentSize().background(BoardWash))
-        Column(modifier = Modifier.padding(horizontal = BOARD_PADDING, vertical = BOARD_PADDING_VERTICAL)) {
-            WeekdayHeader(firstDayOfWeek = firstDayOfWeek, locale = locale)
-            weeks.forEach { week ->
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    week.forEach { day ->
-                        DayCell(
-                            day = day,
-                            beads = day?.let { beadCounts[it] } ?: 0,
+    val wood = ImageBitmap.imageResource(R.drawable.month_oak_chip)
+    Box(modifier = modifier.fillMaxWidth()) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(BOARD_SHARE)
+                    .shadow(BOARD_ELEVATION, BoardShape, ambientColor = ShadowInk, spotColor = ShadowInk)
+                    .clip(BoardShape)
+                    .drawWithContent {
+                        drawContent()
+                        drawBoardShade()
+                    },
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.month_oak_board),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize(),
+                )
+                Column(modifier = Modifier.padding(start = BOARD_SIDE, top = BOARD_TOP, end = BOARD_SIDE)) {
+                    WeekdayHeader(firstDayOfWeek = firstDayOfWeek, locale = locale)
+                    weeks.forEach { week ->
+                        WeekRow(
+                            week = week,
+                            beadCounts = beadCounts,
                             today = today,
                             startDate = startDate,
-                            selected = day != null && day == selectedDay,
-                            onSelect = onSelectDay,
-                            wood = woodBitmap,
-                            modifier = Modifier.weight(1f),
+                            selectedDay = selectedDay,
+                            wood = wood,
+                            onSelectDay = onSelectDay,
                         )
                     }
+                    // 화분이 서는 자리
+                    Spacer(modifier = Modifier.fillMaxWidth().aspectRatio(FREE_ASPECT))
                 }
+            }
+            MonthLedge()
+        }
+        MonthDecor(modifier = Modifier.matchParentSize())
+    }
+}
+
+@Composable
+private fun WeekRow(
+    week: List<LocalDate?>,
+    beadCounts: BeadCounts,
+    today: LocalDate,
+    startDate: LocalDate?,
+    selectedDay: LocalDate?,
+    wood: ImageBitmap,
+    onSelectDay: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier.fillMaxWidth()) {
+        week.forEach { day ->
+            val cell = Modifier.weight(1f).aspectRatio(CELL_ASPECT)
+            if (day == null) {
+                Spacer(modifier = cell)
+            } else {
+                DayChip(
+                    day = day,
+                    beads = beadCounts[day],
+                    isToday = day == today,
+                    upcoming = day.isAfter(today) || (startDate != null && day.isBefore(startDate)),
+                    selected = day == selectedDay,
+                    wood = wood,
+                    onSelect = onSelectDay,
+                    modifier = cell,
+                )
             }
         }
     }
 }
 
+/** 요일 머리줄: 판에 새긴 듯 짙은 갈색 글자에 아래로 옅은 빛만 둔다. */
 @Composable
 private fun WeekdayHeader(firstDayOfWeek: DayOfWeek, locale: Locale, modifier: Modifier = Modifier) {
     Row(modifier = modifier.fillMaxWidth().padding(bottom = HEADER_GAP)) {
         for (offset in 0 until DAYS_IN_WEEK) {
             Text(
                 text = firstDayOfWeek.plus(offset.toLong()).getDisplayName(TextStyle.SHORT, locale),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    shadow = Shadow(color = EngraveLight, offset = Offset(0f, 1f), blurRadius = 0f),
+                ),
                 fontWeight = FontWeight.Medium,
-                color = BoardInk.copy(alpha = HEADER_ALPHA),
+                color = EngraveInk,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .weight(1f)
@@ -126,73 +157,29 @@ private fun WeekdayHeader(firstDayOfWeek: DayOfWeek, locale: Locale, modifier: M
     }
 }
 
+/** 판 아래 선반: 윗면(안쪽)과 앞면 두 장의 오크. 판보다 조금 넓다. */
 @Composable
-private fun DayCell(
-    day: LocalDate?,
-    beads: Int,
-    today: LocalDate,
-    startDate: LocalDate?,
-    selected: Boolean,
-    onSelect: (LocalDate) -> Unit,
-    wood: ImageBitmap,
-    modifier: Modifier = Modifier,
-) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.height(CELL_HEIGHT)) {
-        if (day == null) return@Column
-        val done = beads > 0
-        val upcoming = day.isAfter(today) || (startDate != null && day.isBefore(startDate))
-        val isToday = day == today
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .then(if (done) Modifier.clickable(role = Role.Button) { onSelect(day) } else Modifier)
-                .dayCellSemantics(dayDescription(day, beads), selected, done),
-        ) {
-            // 구슬(또는 구슬이 빠진 홈)은 위에, 날짜는 그 아래에 둔다
+private fun MonthLedge(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth(LEDGE_SHARE)
+            .shadow(LEDGE_ELEVATION, LedgeShape, ambientColor = ShadowInk, spotColor = ShadowInk)
+            .clip(LedgeShape),
+    ) {
+        Box(modifier = Modifier.fillMaxWidth().height(LEDGE_TOP_HEIGHT)) {
+            OakShelfTopImage(modifier = Modifier.matchParentSize())
             Box(
                 modifier = Modifier
-                    .padding(top = TOKEN_TOP)
-                    .size(TOKEN_SIZE)
-                    .drawBehind {
-                        when {
-                            done -> drawBeadInHole(wood, day.dayOfMonth, selected)
-                            // 지났는데 담지 않은 날은 구슬이 빠진 홈만 남고, 오지 않은 날은 아무것도 그리지 않는다
-                            !upcoming -> drawEngraved()
-                        }
-                        if (isToday) drawTodayMark()
-                    },
+                    .matchParentSize()
+                    .background(Brush.verticalGradient(listOf(LedgeBackShade, Color.Transparent))),
             )
-            Text(
-                text = day.dayOfMonth.toString(),
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = NUMBER_SIZE),
-                fontWeight = if (isToday || done) FontWeight.Medium else FontWeight.Normal,
-                color = BoardInk.copy(alpha = if (upcoming) UPCOMING_ALPHA else if (done) 1f else MISSED_ALPHA),
-                modifier = Modifier.padding(top = NUMBER_DROP),
-            )
+        }
+        Box(modifier = Modifier.fillMaxWidth().height(LEDGE_FRONT_HEIGHT)) {
+            OakShelfFrontImage(modifier = Modifier.matchParentSize())
+            Box(modifier = Modifier.matchParentSize().background(LedgeFrontShade))
         }
     }
 }
-
-@Composable
-private fun dayDescription(day: LocalDate, beads: Int): String {
-    val locale = LocalConfiguration.current.locales[0]
-    val formatter = remember(locale) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DAY_PATTERN_SKELETON), locale)
-    }
-    val count = if (beads == 0) {
-        stringResource(R.string.habit_detail_day_empty)
-    } else {
-        pluralStringResource(R.plurals.habit_detail_day_beads, beads, beads)
-    }
-    return "${formatter.format(day)}, $count"
-}
-
-private fun Modifier.dayCellSemantics(label: String, selected: Boolean, done: Boolean): Modifier =
-    clearAndSetSemantics {
-        contentDescription = label
-        this.selected = selected
-        if (done) role = Role.Button
-    }
 
 /** [month] 를 한 주씩(첫 요일부터 7칸) 나눈다. 달 밖의 칸은 null. */
 internal fun monthWeeks(month: YearMonth, firstDayOfWeek: DayOfWeek): List<List<LocalDate?>> {
@@ -201,19 +188,21 @@ internal fun monthWeeks(month: YearMonth, firstDayOfWeek: DayOfWeek): List<List<
     return cells.chunked(DAYS_IN_WEEK).map { week -> week + List(DAYS_IN_WEEK - week.size) { null } }
 }
 
+internal val LEDGE_TOP_HEIGHT = 10.dp
+internal val LEDGE_FRONT_HEIGHT = 15.dp
 private const val DAYS_IN_WEEK = 7
-private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
-private const val HEADER_ALPHA = 0.8f
-private const val MISSED_ALPHA = 0.55f
-private const val UPCOMING_ALPHA = 0.3f
-private val NUMBER_SIZE = 17.sp
+private const val BOARD_SHARE = 0.74f
+private const val LEDGE_SHARE = 0.79f
+private const val CELL_ASPECT = 0.846f
+private const val FREE_ASPECT = 3.0f
+private val BoardShape = RoundedCornerShape(2.dp)
+private val LedgeShape = RoundedCornerShape(2.dp)
+private val BOARD_ELEVATION = 6.dp
+private val LEDGE_ELEVATION = 4.dp
+private val BOARD_SIDE = 12.dp
+private val BOARD_TOP = 12.dp
 private val HEADER_GAP = 8.dp
-private val CELL_HEIGHT = 76.dp
-private val TOKEN_TOP = 8.dp
-private val TOKEN_SIZE = 40.dp
-private val NUMBER_DROP = 4.dp
-private val BoardWash = Color(0xFFFFF3DC).copy(alpha = 0.22f)
-private val BOARD_CORNER = BOARD_CORNER_PX.dp
-private val BOARD_ELEVATION = 3.dp
-private val BOARD_PADDING = 8.dp
-private val BOARD_PADDING_VERTICAL = 14.dp
+private val EngraveInk = Color(0xFF3A2A1C)
+private val EngraveLight = Color.White.copy(alpha = 0.25f)
+private val LedgeBackShade = Color(0xFF2A1C10).copy(alpha = 0.16f)
+private val LedgeFrontShade = Color(0xFF2A1C10).copy(alpha = 0.06f)

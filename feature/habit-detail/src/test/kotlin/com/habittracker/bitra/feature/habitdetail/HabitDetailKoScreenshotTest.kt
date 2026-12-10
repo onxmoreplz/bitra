@@ -38,6 +38,12 @@ class HabitDetailKoScreenshotTest {
     fun monthBoardCurrent() = capture("month_board_current") { MonthBoardCurrentPreview() }
 
     @Test
+    fun monthBoardSheetOpen() = capture("month_board_sheet_open") { MonthBoardSheetOpenPreview() }
+
+    @Test
+    fun monthBoardSixWeeks() = capture("month_board_six_weeks") { MonthBoardSixWeeksPreview() }
+
+    @Test
     fun habitDetail() = capture("habit_detail") { HabitDetailScreenPreview() }
 
     @Test

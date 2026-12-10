@@ -42,10 +42,8 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadDrop
 import java.time.Instant
 import java.time.LocalDate
-import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /**
  * 한 해 보기: 화면 전체를 덮는 페이지.
@@ -84,6 +82,11 @@ internal fun YearBoardPage(
 ) {
     val year = state.boardYear ?: return
     val today = state.today ?: return
+    if (state.boardMonth != null) {
+        // 월 보기는 시안에 맞춘 별도 페이지다
+        MonthBoardPage(state = state, onIntent = onIntent, modifier = modifier)
+        return
+    }
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -93,27 +96,14 @@ internal fun YearBoardPage(
         ) {
             YearTopBar(state = state, year = year, onIntent = onIntent)
             YearStatsRow(stats = state.boardStats, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
-            val month = state.boardMonth
-            if (month == null) {
-                YearBoard(
-                    year = year,
-                    beadDays = beadDays,
-                    today = today,
-                    selectedDay = state.selectedBoardDay,
-                    onSelectDay = { onIntent(HabitDetailIntent.SelectBoardDay(it)) },
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            } else {
-                MonthBoard(
-                    month = YearMonth.of(year, month),
-                    beadCounts = remember(state.beadsByDay) { BeadCounts(state.beadsByDay) },
-                    today = today,
-                    startDate = state.startDate,
-                    selectedDay = state.selectedBoardDay,
-                    onSelectDay = { onIntent(HabitDetailIntent.SelectBoardDay(it)) },
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            }
+            YearBoard(
+                year = year,
+                beadDays = beadDays,
+                today = today,
+                selectedDay = state.selectedBoardDay,
+                onSelectDay = { onIntent(HabitDetailIntent.SelectBoardDay(it)) },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
             DayCard(
                 state = state,
                 onIntent = onIntent,
@@ -143,15 +133,10 @@ private fun YearTopBar(
             onClick = { onIntent(HabitDetailIntent.CloseYearBoard) },
         )
         Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f)) {
-            val month = state.boardMonth
-            if (month != null) {
-                MonthSwitcher(state = state, year = year, month = month, onIntent = onIntent)
-            } else {
-                YearSwitcher(state = state, year = year, onIntent = onIntent)
-            }
+            YearSwitcher(state = state, year = year, onIntent = onIntent)
         }
         BoardViewToggle(
-            monthly = state.boardMonth != null,
+            monthly = false,
             onChoose = { onIntent(HabitDetailIntent.ChooseBoardView(it)) },
             modifier = Modifier.padding(end = 12.dp),
         )
@@ -212,40 +197,14 @@ private fun DayCard(
         if (day != null) {
             DayCardHeader(day = day, isToday = day == state.today, beads = beads.size)
             if (beads.isNotEmpty()) {
-                val timeFormat = remember(state.zone) {
-                    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withZone(state.zone)
-                }
                 // 담은 순서대로 한 줄씩. 페이지 전체가 스크롤되므로 줄이 많아도 그대로 이어진다
-                Column(modifier = Modifier.padding(top = 12.dp)) {
-                    beads.forEachIndexed { index, bead ->
-                        if (index > 0) RowDivider()
-                        // 함께 채우는 병: 누가 담았는지 붙이고, 상대 구슬의 메모는 볼 수만 있다
-                        val editable = state.shared?.isMine(bead) ?: true
-                        BeadRow(
-                            number = index + 1,
-                            time = timeFormat.format(bead.droppedAt),
-                            note = bead.note,
-                            owner = state.shared?.owner(bead),
-                            onClick = if (editable) {
-                                { onIntent(HabitDetailNoteIntent.EditBeadNote(bead.id)) }
-                            } else {
-                                null
-                            },
-                        )
-                    }
-                }
+                DayBeadList(state = state, onIntent = onIntent, modifier = Modifier.padding(top = 12.dp))
             }
         }
         // 구슬이 있으면 줄마다 "메모 남기기"·꺾쇠가 보이므로 따로 안내하지 않는다
         if (beads.isEmpty()) {
             Text(
-                text = stringResource(
-                    if (state.boardMonth != null) {
-                        R.string.habit_detail_month_hint
-                    } else {
-                        R.string.habit_detail_board_hint
-                    },
-                ),
+                text = stringResource(R.string.habit_detail_board_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = if (day != null) 8.dp else 0.dp),

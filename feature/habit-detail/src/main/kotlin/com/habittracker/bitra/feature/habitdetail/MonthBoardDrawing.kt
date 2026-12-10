@@ -1,53 +1,53 @@
 package com.habittracker.bitra.feature.habitdetail
 
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 
-// 월 달력의 판과 구슬을 그린다. 판은 무광, 구슬은 둥글게: 짧고 옅은 그림자만 쓴다.
+// 월 달력의 판과 칩을 그린다 (2026-12-11 시안 "월별 조회").
+// 칩은 상아색 납작한 조각이고, 담은 날은 따뜻한 나무 구슬 모양 조각이다. 둘 다 위에 황동 핀이 박혀 있다.
 
-/** 판 가장자리: 위에서 비추는 빛(위는 밝고 아래는 어둡게)과 윗변의 밝은 선, 바깥에 가는 어두운 선. */
-internal fun DrawScope.drawBoardEdge() {
+/** 판 위쪽은 빛을 받아 밝고 아래쪽은 그늘진다. */
+internal fun DrawScope.drawBoardShade() {
     drawRect(brush = Brush.verticalGradient(listOf(BoardLightTop, Color.Transparent, BoardShadeBottom)))
-    drawLine(
-        color = BoardHighlight,
-        start = Offset(BOARD_CORNER_PX.dp.toPx(), 1.dp.toPx()),
-        end = Offset(size.width - BOARD_CORNER_PX.dp.toPx(), 1.dp.toPx()),
-        strokeWidth = 1.dp.toPx(),
+}
+
+/** 상아색 칩. 아직 오지 않은 날([faded])은 조금 흐리게 가라앉는다. */
+internal fun DrawScope.drawIvoryChip(faded: Boolean) {
+    val r = size.minDimension / 2
+    drawChipShadow(r)
+    drawCircle(color = IvorySide, radius = r, center = center + Offset(0f, THICKNESS.toPx()))
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(IvoryLight, IvoryBase, IvoryShade),
+            center = center - Offset(r * LIGHT_SHIFT_X, r * LIGHT_SHIFT_Y),
+            radius = r * LIGHT_REACH,
+        ),
+        radius = r,
     )
-    val stroke = 1.dp.toPx()
-    drawRoundRect(
-        color = EdgeLine,
-        topLeft = Offset(stroke / 2, stroke / 2),
-        size = size.copy(width = size.width - stroke, height = size.height - stroke),
-        cornerRadius = CornerRadius(BOARD_CORNER_PX.dp.toPx()),
-        style = Stroke(width = stroke),
-    )
+    if (faded) drawCircle(color = FadedVeil, radius = r)
+    drawPin(Offset(center.x, center.y - r * PIN_OFFSET), r * PIN_RADIUS)
 }
 
 /**
- * 담은 날: 판에 판 홈 위에 구슬이 얹혀 있다. 구슬은 모두 같은 나무(나뭇결 사진을 구슬 모양으로 오려 쓴다)이고,
- * 날짜마다 사진의 다른 자리를 써서 결이 조금씩 다르다. 왼쪽 위는 밝고 가장자리는 어둡게 눌러 둥글어 보이게 한다.
- * 오른쪽 아래로 짧은 그림자. 고른 날은 진한 테.
+ * 담은 날: 나뭇결 조각을 동그랗게 오려 쓴 따뜻한 나무 칩. 날짜마다 조각의 다른 자리를 써서 결이 조금씩 다르다.
+ * 왼쪽 위는 밝고 가장자리는 어둡게 눌러 둥글어 보이게 하고, 위에 핀, 아래에 작은 황동 점이 있다.
  */
-internal fun DrawScope.drawBeadInHole(wood: ImageBitmap, grainSeed: Int, selected: Boolean) {
-    drawEngraved()
-    val bead = size.minDimension / 2 * BEAD_SHARE
-    val c = center - Offset(0f, BEAD_LIFT.toPx())
-    val shadowAt = c + Offset(SHADOW_X.toPx(), SHADOW_Y.toPx())
-    drawCircle(color = ShadowInk.copy(alpha = SHADOW_ALPHA), radius = bead, center = shadowAt)
-    val face = Path().apply { addOval(Rect(c, bead)) }
-    val src = (bead * 2 * GRAIN_SCALE).toInt().coerceAtMost(wood.width)
+internal fun DrawScope.drawWoodChip(wood: ImageBitmap, grainSeed: Int) {
+    val r = size.minDimension / 2
+    drawChipShadow(r)
+    val face = Path().apply { addOval(Rect(center, r)) }
+    val side = (r * 2).toInt()
+    val src = (side * GRAIN_SCALE).toInt().coerceIn(1, wood.width)
     val ox = (grainSeed * GRAIN_STEP_X) % (wood.width - src).coerceAtLeast(1)
     val oy = (grainSeed * GRAIN_STEP_Y) % (wood.height - src).coerceAtLeast(1)
     clipPath(face) {
@@ -55,74 +55,90 @@ internal fun DrawScope.drawBeadInHole(wood: ImageBitmap, grainSeed: Int, selecte
             image = wood,
             srcOffset = IntOffset(ox, oy),
             srcSize = IntSize(src, src),
-            dstOffset = IntOffset((c.x - bead).toInt(), (c.y - bead).toInt()),
-            dstSize = IntSize((bead * 2).toInt(), (bead * 2).toInt()),
+            dstOffset = IntOffset((center.x - r).toInt(), (center.y - r).toInt()),
+            dstSize = IntSize(side, side),
         )
-        drawRect(color = BeadCream)
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color.White.copy(alpha = HIGHLIGHT_ALPHA), Color.Transparent, BeadRim),
-                center = c - Offset(bead * LIGHT_SHIFT_X, bead * LIGHT_SHIFT_Y),
-                radius = bead * LIGHT_REACH,
+                colors = listOf(Color.White.copy(alpha = HIGHLIGHT_ALPHA), Color.Transparent, WoodRim),
+                center = center - Offset(r * LIGHT_SHIFT_X, r * LIGHT_SHIFT_Y),
+                radius = r * LIGHT_REACH,
             ),
-            radius = bead,
-            center = c,
+            radius = r,
         )
     }
-    if (selected) {
-        val ring = size.minDimension / 2 - 1.dp.toPx()
-        drawCircle(color = SelectedLine, radius = ring, style = Stroke(width = SELECT_BORDER.toPx()))
+    drawPin(Offset(center.x, center.y - r * PIN_OFFSET), r * PIN_RADIUS)
+    drawPin(Offset(center.x, center.y + r * PIN_OFFSET), r * DOT_RADIUS)
+}
+
+/** 오늘 표시: 칩보다 한 칸 바깥에 진한 테를 두른다 (칩은 그대로 보인다). */
+internal fun DrawScope.drawTodayRing() {
+    val r = size.minDimension / 2 + RING_GAP.toPx()
+    drawCircle(color = TodayInk, radius = r, style = Stroke(width = RING_WIDTH.toPx()))
+}
+
+/** 칩 아래로 번지는 옅은 그림자: 키운 반투명 원을 겹쳐 가장자리를 부드럽게 한다. */
+private fun DrawScope.drawChipShadow(radius: Float) {
+    val drop = Offset(SHADOW_X.toPx(), SHADOW_Y.toPx())
+    for (layer in 1..SHADOW_LAYERS) {
+        drawCircle(
+            color = ShadowInk.copy(alpha = SHADOW_ALPHA / SHADOW_LAYERS),
+            radius = radius + SHADOW_SPREAD.toPx() * layer / SHADOW_LAYERS,
+            center = center + drop,
+        )
     }
 }
 
-/** 지났는데 담지 않은 날: 조각이 빠진 자리로 판을 살짝 판 홈. 위쪽 안쪽에 그늘, 아래쪽에 옅은 빛만 있다. */
-internal fun DrawScope.drawEngraved() {
-    val r = size.minDimension / 2
-    val rim = ENGRAVE_RIM.toPx()
-    drawCircle(color = EngraveFill, radius = r)
+/** 황동 핀(또는 점): 아래에 짧은 그림자, 왼쪽 위에서 빛을 받는다. */
+private fun DrawScope.drawPin(at: Offset, radius: Float) {
     drawCircle(
-        brush = Brush.verticalGradient(listOf(EngraveShade, Color.Transparent, EngraveLight)),
-        radius = r - rim / 2,
-        style = Stroke(width = rim),
+        color = ShadowInk.copy(alpha = PIN_SHADOW_ALPHA),
+        radius = radius,
+        center = at + Offset(0f, radius * PIN_SHADOW_DROP),
+    )
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(BrassLight, BrassMid, BrassDark),
+            center = at - Offset(radius * PIN_LIGHT, radius * PIN_LIGHT),
+            radius = radius * PIN_REACH,
+        ),
+        radius = radius,
+        center = at,
     )
 }
 
-/** 오늘 표시: 아직 담지 않은 오늘만 홈 위에 진한 테를 두른다. */
-internal fun DrawScope.drawTodayMark() {
-    val r = size.minDimension / 2
-    drawCircle(
-        color = BoardInk.copy(alpha = TODAY_ALPHA),
-        radius = r - 1.dp.toPx(),
-        style = Stroke(width = TODAY_RING.toPx()),
-    )
-}
-
-internal const val BOARD_CORNER_PX = 6
-private const val SHADOW_ALPHA = 0.26f
-private const val BEAD_SHARE = 0.86f
+private const val SHADOW_LAYERS = 4
+private const val SHADOW_ALPHA = 0.3f
 private const val GRAIN_SCALE = 1.1f
 private const val GRAIN_STEP_X = 53
 private const val GRAIN_STEP_Y = 97
-private const val HIGHLIGHT_ALPHA = 0.35f
-private const val LIGHT_SHIFT_X = 0.35f
-private const val LIGHT_SHIFT_Y = 0.4f
-private const val LIGHT_REACH = 1.7f
-private val BEAD_LIFT = 1.dp
-private val SHADOW_X = 1.5f.dp
-private val SHADOW_Y = 2.5f.dp
-private const val TODAY_ALPHA = 0.75f
-private val ENGRAVE_RIM = 2.dp
-private val EngraveFill = Color(0xFF2A1C10).copy(alpha = 0.05f)
-private val EngraveShade = Color(0xFF2A1C10).copy(alpha = 0.16f)
-private val EngraveLight = Color.White.copy(alpha = 0.28f)
-private val SELECT_BORDER = 2.dp
-private val TODAY_RING = 1.5f.dp
-internal val BoardInk = Color(0xFF3E2C1E)
+private const val HIGHLIGHT_ALPHA = 0.32f
+private const val LIGHT_SHIFT_X = 0.3f
+private const val LIGHT_SHIFT_Y = 0.35f
+private const val LIGHT_REACH = 1.6f
+private const val PIN_OFFSET = 0.68f
+private const val PIN_RADIUS = 0.2f
+private const val DOT_RADIUS = 0.15f
+private const val PIN_SHADOW_ALPHA = 0.35f
+private const val PIN_SHADOW_DROP = 0.5f
+private const val PIN_LIGHT = 0.3f
+private const val PIN_REACH = 1.7f
+private val SHADOW_X = 1.dp
+private val SHADOW_Y = 2.dp
+private val SHADOW_SPREAD = 2.5f.dp
+private val THICKNESS = 1.dp
+private val RING_GAP = 2.8f.dp
+private val RING_WIDTH = 1.8f.dp
 internal val ShadowInk = Color(0xFF2A1C10)
-private val EdgeLine = Color(0xFF2A1C10).copy(alpha = 0.18f)
-private val BoardLightTop = Color.White.copy(alpha = 0.1f)
-private val BoardShadeBottom = Color(0xFF2A1C10).copy(alpha = 0.09f)
-private val BoardHighlight = Color.White.copy(alpha = 0.3f)
-private val BeadCream = Color(0xFFFFF1D6).copy(alpha = 0.3f)
-private val BeadRim = Color(0xFF6B4524).copy(alpha = 0.34f)
-private val SelectedLine = Color(0xFF5B4330)
+private val TodayInk = Color(0xFF26231F)
+private val IvoryLight = Color(0xFFFCF9F2)
+private val IvoryBase = Color(0xFFF0EADC)
+private val IvoryShade = Color(0xFFDDD5C4)
+private val IvorySide = Color(0xFFC9BFAA)
+private val FadedVeil = Color(0xFFB8AFA2).copy(alpha = 0.2f)
+private val WoodRim = Color(0xFF6B4524).copy(alpha = 0.45f)
+private val BrassLight = Color(0xFFEBCF8A)
+private val BrassMid = Color(0xFFBE9448)
+private val BrassDark = Color(0xFF7A5524)
+private val BoardLightTop = Color.White.copy(alpha = 0.08f)
+private val BoardShadeBottom = Color(0xFF2A1C10).copy(alpha = 0.1f)
