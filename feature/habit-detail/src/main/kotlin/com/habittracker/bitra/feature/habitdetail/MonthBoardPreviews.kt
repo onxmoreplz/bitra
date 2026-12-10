@@ -17,7 +17,10 @@ private const val BEAD_MINUTE = 34
 private fun decemberState(today: Int, picked: Int?, beadDays: Map<Int, Int>, startDay: Int = 1): HabitDetailState {
     val drops = beadDays.flatMap { (day, count) ->
         (0 until count).map { i ->
-            val at = LocalDate.of(PREVIEW_YEAR, PREVIEW_MONTH, day).atTime(FIRST_BEAD_HOUR + i, BEAD_MINUTE).atZone(SeoulZone).toInstant()
+            val at = LocalDate.of(PREVIEW_YEAR, PREVIEW_MONTH, day)
+                .atTime(FIRST_BEAD_HOUR + i, BEAD_MINUTE)
+                .atZone(SeoulZone)
+                .toInstant()
             BeadDrop("d$day-$i", "h", at, note = "Push-ups, 20 reps".takeIf { day == picked && i == 0 })
         }
     }
