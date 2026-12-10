@@ -116,7 +116,11 @@ private fun SheetHeader(
                 },
             ) {
                 BitraRollingNumber(value = state.beadsInJar, style = MaterialTheme.typography.displaySmall)
-                Text(text = total, style = MaterialTheme.typography.displaySmall.copy(fontSize = TotalSize), color = quiet)
+                Text(
+                    text = total,
+                    style = MaterialTheme.typography.displaySmall.copy(fontSize = TotalSize),
+                    color = quiet,
+                )
             }
         }
         MetaRow(state = state, onIntent = onIntent, modifier = Modifier.padding(top = 6.dp))
