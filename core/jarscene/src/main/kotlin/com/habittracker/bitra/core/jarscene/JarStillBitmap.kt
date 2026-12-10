@@ -67,6 +67,7 @@ private fun loadArt(context: Context): JarArt {
     fun image(id: Int): ImageBitmap = BitmapFactory.decodeResource(context.resources, id).asImageBitmap()
     return JarArt(
         glass = image(R.drawable.jar_glass),
+        cork = image(R.drawable.jar_cork),
         wood = arrayOf(
             image(R.drawable.bead_wood_1),
             image(R.drawable.bead_wood_2),

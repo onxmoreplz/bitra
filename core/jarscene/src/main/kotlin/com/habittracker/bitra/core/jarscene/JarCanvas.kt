@@ -10,19 +10,14 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.IntOffset
@@ -73,18 +68,13 @@ private const val SHADOW_DY = 0.16f
 private const val VARIANT_STEP = 7
 private const val HALF = 0.5f
 
-private const val LID_OVERHANG = 1.06f
-private const val LID_THICKNESS = 26f
-private const val LID_SINK = 4f
-private const val LID_FLATTEN = 0.18f
-private const val GRAIN_LINES = 7
-private const val GRAIN_ALPHA = 0.16f
-private const val GRAIN_BOW = 0.12f
-private const val GRAIN_WIDTH = 2.5f
-private val LidTop = Color(0xFFE2C39C)
-private val LidSide = Color(0xFFC49A6E)
-private val LidEdge = Color(0xFF8E6A48)
-private val LidGrain = Color(0xFF7A5634)
+/**
+ * 코르크 마개 그림(`jar_cork.webp`, `scripts/cork/make_cork.py`)은 병 그림 픽셀의 2배로 그려져 있다.
+ * 윗판 아래 타원의 가운데(그림에서 108px)가 병 입구 테두리 타원의 가운데에 오게 놓는다.
+ */
+private const val CORK_SCALE = 0.5f
+private const val CORK_CAP_BOTTOM_Y = 108f
+private const val CORK_SINK = 4f
 private val SillShadowColor = Color(0xFF5A4630)
 private const val SHADOW_LAYERS = 4
 private const val SHADOW_LAYER_ALPHA = 0.07f
@@ -99,6 +89,7 @@ private const val SILL_SHADOW_RISE = 8f
 /** 병 그림과 구슬 그림(나무 6장, 흰색 3장). 구슬은 빛이 왼쪽 위에서 오는 그림이라 돌리거나 뒤집지 않는다. */
 internal class JarArt(
     val glass: ImageBitmap,
+    val cork: ImageBitmap,
     private val wood: Array<ImageBitmap>,
     private val white: Array<ImageBitmap>,
 ) {
@@ -111,6 +102,7 @@ internal class JarArt(
 @Composable
 private fun rememberJarArt(): JarArt {
     val glass = ImageBitmap.imageResource(R.drawable.jar_glass)
+    val cork = ImageBitmap.imageResource(R.drawable.jar_cork)
     val wood = arrayOf(
         ImageBitmap.imageResource(R.drawable.bead_wood_1),
         ImageBitmap.imageResource(R.drawable.bead_wood_2),
@@ -124,7 +116,7 @@ private fun rememberJarArt(): JarArt {
         ImageBitmap.imageResource(R.drawable.bead_white_2),
         ImageBitmap.imageResource(R.drawable.bead_white_3),
     )
-    return remember(glass) { JarArt(glass, wood, white) }
+    return remember(glass) { JarArt(glass, cork, wood, white) }
 }
 
 /** 물리 좌표(m) → 화면 좌표. 병 그림을 장면 가운데 아래쪽에 놓고 그 그림에 맞춘다. */
@@ -308,38 +300,18 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
         clipRect(right, bandTop, size.width, size.height) { drawGlassImage(art, offset, dst) }
     }
 
-    /** 다 찬 병에 얹는 원목 뚜껑: 입구 테두리에 얹힌 두께 있는 원판. 윗면에 나뭇결 줄을 긋는다. */
+    /** 다 찬 병을 막는 코르크 마개: 입구 테두리에 얹힌 윗판과, 입구 안으로 들어간 몸통. */
     private fun DrawScope.drawLid() {
-        val s = projection.scale
-        val half = IMG_RIM_HALF_WIDTH * LID_OVERHANG * s
-        val cx = projection.imageX(IMG_CENTER_X)
-        val thickness = LID_THICKNESS * s
-        val topY = projection.imageY(IMG_RIM_Y + LID_SINK) - thickness
-        val flat = half * 2f * LID_FLATTEN
-        val side = Brush.horizontalGradient(
-            listOf(LidEdge, LidSide, LidSide, LidEdge),
-            startX = cx - half,
-            endX = cx + half,
+        val s = projection.scale * CORK_SCALE
+        val dstSize = IntSize((art.cork.width * s).roundToInt(), (art.cork.height * s).roundToInt())
+        val x = projection.imageX(IMG_CENTER_X) - dstSize.width / 2f
+        val y = projection.imageY(IMG_RIM_Y + CORK_SINK) - CORK_CAP_BOTTOM_Y * s
+        drawImage(
+            image = art.cork,
+            dstOffset = IntOffset(x.roundToInt(), y.roundToInt()),
+            dstSize = dstSize,
+            filterQuality = FilterQuality.High,
         )
-        drawOval(LidEdge, Offset(cx - half, topY + thickness - flat * HALF), Size(half * 2f, flat))
-        drawRect(side, Offset(cx - half, topY), Size(half * 2f, thickness))
-        drawOval(LidSide, Offset(cx - half, topY + thickness - flat * HALF), Size(half * 2f, flat))
-        val top = Rect(Offset(cx - half, topY - flat * HALF), Size(half * 2f, flat))
-        drawOval(LidTop, top.topLeft, top.size)
-        clipPath(Path().apply { addOval(top) }) { drawGrain(top) }
-    }
-
-    private fun DrawScope.drawGrain(area: Rect) {
-        for (n in 1..GRAIN_LINES) {
-            val y = area.top + area.height * n / (GRAIN_LINES + 1)
-            // 가운데에서 살짝 휘는 결: 양 끝보다 가운데가 위로 간다
-            val bow = area.height * GRAIN_BOW * (if (n % 2 == 0) 1f else -1f)
-            val path = Path().apply {
-                moveTo(area.left, y)
-                quadraticTo(area.center.x, y + bow, area.right, y)
-            }
-            drawPath(path, LidGrain.copy(alpha = GRAIN_ALPHA), style = Stroke(width = GRAIN_WIDTH * projection.scale))
-        }
     }
 }
 
