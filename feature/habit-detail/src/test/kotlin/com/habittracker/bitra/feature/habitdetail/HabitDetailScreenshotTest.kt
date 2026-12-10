@@ -37,7 +37,7 @@ class HabitDetailScreenshotTest {
     fun monthBoardCurrent() = capture("month_board_current") { MonthBoardCurrentPreview() }
 
     @Test
-    fun monthBoardSheetOpen() = capture("month_board_sheet_open") { MonthBoardSheetOpenPreview() }
+    fun monthBoardManyBeads() = capture("month_board_many_beads") { MonthBoardManyBeadsPreview() }
 
     @Test
     fun monthBoardSixWeeks() = capture("month_board_six_weeks") { MonthBoardSixWeeksPreview() }

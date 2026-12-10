@@ -38,9 +38,9 @@ private fun decemberState(today: Int, picked: Int?, beadDays: Map<Int, Int>, sta
 }
 
 @Composable
-private fun MonthPreviewFrame(state: HabitDetailState, expanded: Boolean = false) {
+private fun MonthPreviewFrame(state: HabitDetailState) {
     HabitTrackerTheme {
-        MonthBoardPage(state = state, onIntent = {}, initiallyExpanded = expanded)
+        MonthBoardPage(state = state, onIntent = {})
     }
 }
 
@@ -60,14 +60,14 @@ internal fun MonthBoardCurrentPreview() {
     )
 }
 
-/** 월 보기: 시트를 눌러 구슬마다 줄이 펼쳐진 모습. */
+/** 월 보기: 하루에 구슬이 여럿(5알)이라 시트 목록이 한도 높이에서 스크롤되는 모습. */
 @Preview(widthDp = 390, heightDp = 780)
 @Composable
-internal fun MonthBoardSheetOpenPreview() {
-    MonthPreviewFrame(decemberState(today = 10, picked = 9, beadDays = mapOf(6 to 1, 9 to 2)), expanded = true)
+internal fun MonthBoardManyBeadsPreview() {
+    MonthPreviewFrame(decemberState(today = 10, picked = 9, beadDays = mapOf(6 to 1, 9 to 5)))
 }
 
-/** 월 보기: 한 달이 6주에 걸치는 달(2026년 8월)과 고른 날이 없는 시트. 화분이 마지막 주를 가리지 않는지 본다. */
+/** 월 보기: 한 달이 6주에 걸치는 달(2026년 8월)과 고른 날이 없는 시트. 마지막 주가 시트에 잘리지 않는지 본다. */
 @Preview(widthDp = 390, heightDp = 780)
 @Composable
 internal fun MonthBoardSixWeeksPreview() {

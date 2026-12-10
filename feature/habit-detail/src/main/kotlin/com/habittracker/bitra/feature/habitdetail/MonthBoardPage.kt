@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,21 +36,18 @@ import java.time.format.DateTimeFormatter
 /**
  * 월 보기 페이지 (2026-12-11 시안 "월별 조회"): 위에 뒤로 가기와 ⋯ 메뉴, 그 아래 "‹ 2026년 12월 ›",
  * 오크 판과 선반, 맨 아래에 고른 날의 시트. 한 해 보기의 요약 네 칸은 두지 않는다.
- * 연 보기로 돌아가는 길은 ⋯ 메뉴에 있다. 시트를 펼쳤는지는 화면 안에서만 쓰는 값이라 State 에 두지 않고,
- * 다른 날을 고르면 접힌다.
+ * 연 보기로 돌아가는 길은 ⋯ 메뉴에 있다.
  */
 @Composable
 internal fun MonthBoardPage(
     state: HabitDetailState,
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
-    initiallyExpanded: Boolean = false,
 ) {
     val year = state.boardYear
     val month = state.boardMonth
     val today = state.today
     if (year == null || month == null || today == null) return
-    var expanded by rememberSaveable(state.selectedBoardDay) { mutableStateOf(initiallyExpanded) }
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.safeDrawingPadding()) {
             MonthTopBar(onIntent = onIntent)
@@ -67,7 +63,7 @@ internal fun MonthBoardPage(
                     modifier = Modifier.padding(top = TITLE_GAP, bottom = BOARD_BOTTOM_GAP),
                 )
             }
-            MonthDaySheet(state = state, expanded = expanded, onToggle = { expanded = !expanded }, onIntent = onIntent)
+            MonthDaySheet(state = state, onIntent = onIntent)
         }
     }
 }
