@@ -15,7 +15,7 @@ keytool -genkeypair -v -keystore bitra-release.jks -alias bitra -keyalg RSA -key
 ```
 
 - [ ] `bitra-release.jks` 와 비밀번호 두 개를 **비밀번호 관리자**에 보관한다 (저장소·클라우드 드라이브 평문 금지). 잃으면 업데이트가 막힌다. Play 앱 서명을 쓰면 업로드 키 재설정을 요청할 수 있다.
-- [ ] CI 가 이 키로 서명하게 하려면 GitHub 저장소 → Settings → Secrets and variables → Actions 에 넷을 등록한다.
+- [ ] CI 가 이 키로 서명하게 하려면 GitHub 저장소 → Settings → Secrets and variables → Actions 에 다섯을 등록한다.
 
 | Secret | 값 |
 |---|---|
@@ -23,6 +23,7 @@ keytool -genkeypair -v -keystore bitra-release.jks -alias bitra -keyalg RSA -key
 | `BITRA_KEYSTORE_PASSWORD` | 키스토어 비밀번호 |
 | `BITRA_KEY_ALIAS` | `bitra` |
 | `BITRA_KEY_PASSWORD` | 키 비밀번호 |
+| `GOOGLE_SERVICES_JSON_BASE64` | `base64 -w0 google-services.json`. 없으면 CI 가 가짜 설정으로 빌드해 **로그인·동기화가 안 되는 aab** 가 나온다 |
 
   Secrets 가 있으면 CI 의 release 빌드가 이 키로 서명되고, `app-release.aab` 가 Artifacts 에 올라간다 (없으면 debug 키로 서명되어 스토어에 올릴 수 없다).
 - [ ] 키 지문을 뽑아 둔다 (아래 2·3 에서 쓴다): `keytool -list -v -keystore bitra-release.jks -alias bitra` → SHA-1, SHA-256
@@ -33,6 +34,7 @@ keytool -genkeypair -v -keystore bitra-release.jks -alias bitra -keyalg RSA -key
 - [ ] 규칙 플레이그라운드에서 **남의 uid 경로(`users/다른uid/habits/x`) 읽기가 거부**되는지 확인.
 - [ ] Firestore 위치가 **서울(`asia-northeast3`)** 인지 확인 (만든 뒤 바꿀 수 없다).
 - [ ] **TTL 정책**: Firestore → TTL → 컬렉션 그룹 `invites`, 필드 `expiresAt` (만료된 초대 문서가 쌓이지 않게).
+- [ ] **Authentication → Sign-in method 에서 Google 을 사용 설정**한다 (안 켜면 로그인이 전부 실패하고 `default_web_client_id` 도 안 생긴다).
 - [ ] **예산 알림**: Google Cloud 결제 → 예산 및 알림. 무료 한도(하루 읽기 5만·쓰기 2만)를 넘으면 쓰기가 실패한다.
 - [ ] **SHA-1 등록**: 프로젝트 설정 → 내 앱 → Android 앱 → 디지털 지문에
   1. 업로드 키 SHA-1 (1 단계에서 뽑은 것)
