@@ -25,6 +25,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * 시안의 선 아이콘들. 글자 기호(‹ › ↗) 대신 같은 굵기의 선으로 그린다.
@@ -97,11 +100,10 @@ private fun iconLines(icon: BitraIcon): List<List<Offset>> = when (icon) {
     BitraIcon.Settings, BitraIcon.Person -> emptyList()
 }
 
+/** 설정: 톱니바퀴 (2026-12-10 시안, 슬라이더 모양을 바꿈). */
 private fun DrawScope.drawSettings(unit: Float, tint: Color, stroke: Stroke) {
-    SettingsLines.forEach { drawPolyline(unit, tint, stroke, it) }
-    SettingsKnobs.forEach { knob ->
-        drawCircle(tint, radius = KNOB_RADIUS * unit, center = knob * unit, style = stroke)
-    }
+    drawPolyline(unit, tint, stroke, GearOutline)
+    drawCircle(tint, radius = GEAR_HUB * unit, center = Offset(GEAR_CENTER, GEAR_CENTER) * unit, style = stroke)
 }
 
 private fun DrawScope.drawPerson(unit: Float, tint: Color, stroke: Stroke) {
@@ -135,13 +137,30 @@ private val ExternalLines = listOf(
     listOf(Offset(6f, 3.5f), Offset(12.5f, 3.5f), Offset(12.5f, 10f)),
     listOf(Offset(12.5f, 3.5f), Offset(4f, 12f)),
 )
-private val SettingsLines = listOf(
-    listOf(Offset(3f, 6f), Offset(9.8f, 6f)),
-    listOf(Offset(15.2f, 6f), Offset(17f, 6f)),
-    listOf(Offset(3f, 14f), Offset(4.8f, 14f)),
-    listOf(Offset(10.2f, 14f), Offset(17f, 14f)),
-)
-private val SettingsKnobs = listOf(Offset(12.5f, 6f), Offset(7.5f, 14f))
+private const val GEAR_TEETH = 8
+private const val GEAR_CENTER = 10f
+private const val GEAR_ROOT = 6.4f
+private const val GEAR_TIP = 8.6f
+private const val GEAR_ROOT_SPAN = 0.30f
+private const val GEAR_TIP_SPAN = 0.18f
+private const val GEAR_HUB = 2.7f
+
+/** 톱니 여덟 개의 바깥선: 이 뿌리 → 이 끝 → 다음 끝 → 다음 뿌리를 돌며 이어, 처음 점으로 닫는다. */
+private val GearOutline: List<Offset> = run {
+    val step = (2 * PI / GEAR_TEETH).toFloat()
+    val points = List(GEAR_TEETH) { tooth ->
+        listOf(
+            -GEAR_ROOT_SPAN to GEAR_ROOT,
+            -GEAR_TIP_SPAN to GEAR_TIP,
+            GEAR_TIP_SPAN to GEAR_TIP,
+            GEAR_ROOT_SPAN to GEAR_ROOT,
+        ).map { (span, radius) ->
+            val angle = (tooth + span) * step
+            Offset(GEAR_CENTER + radius * cos(angle), GEAR_CENTER + radius * sin(angle))
+        }
+    }.flatten()
+    points + points.first()
+}
 private val PlusLines = listOf(
     listOf(Offset(10f, 4f), Offset(10f, 16f)),
     listOf(Offset(4f, 10f), Offset(16f, 10f)),
@@ -164,7 +183,6 @@ private val MailLines = listOf(
     listOf(Offset(3f, 5f), Offset(17f, 5f), Offset(17f, 15f), Offset(3f, 15f), Offset(3f, 5f)),
     listOf(Offset(3.4f, 5.6f), Offset(10f, 10.8f), Offset(16.6f, 5.6f)),
 )
-private const val KNOB_RADIUS = 2.7f
 private val PersonHead = Offset(10f, 7f)
 
 /** 시작점 하나 + 3차 곡선 두 개 (제어점 2 + 끝점 1씩). */

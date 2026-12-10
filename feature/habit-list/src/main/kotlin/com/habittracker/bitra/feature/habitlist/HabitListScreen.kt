@@ -2,7 +2,6 @@ package com.habittracker.bitra.feature.habitlist
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -111,7 +111,7 @@ internal fun HabitListScreen(
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         // 따뜻한 크림색 벽 (2026-12-10 시안, 흰 바탕을 바꿈). 선반은 이 벽에 단다
-        WallBackdrop(modifier = Modifier.matchParentSize())
+        WallBackdrop(modifier = Modifier.matchParentSize(), bright = true)
         // 엣지투엣지: 머리줄이 상태 바 뒤까지 깔리고, 내용은 바(내비게이션 포함)만큼 안쪽으로 들인다
         Column(modifier = Modifier.fillMaxSize()) {
             ListHeader(state = state, onIntent = onIntent)
@@ -193,16 +193,11 @@ private fun ListHeader(
     onIntent: (HabitListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // 아이보리 머리줄: 상태 바 뒤까지 깔리고 아래에 가는 선을 둔다
+    // 머리줄은 벽 위에 그대로 얹는다: 바탕·구분선 없음 (2026-12-10 시안, 아이보리 띠를 뺌)
     Row(
         verticalAlignment = Alignment.Bottom,
         modifier = modifier
             .fillMaxWidth()
-            .background(HeaderIvory)
-            .drawBehind {
-                val y = size.height
-                drawLine(HeaderLine, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
-            }
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(start = 24.dp, end = 12.dp, top = 24.dp, bottom = 12.dp),
     ) {
@@ -251,7 +246,7 @@ private fun ShelfJar(
     modifier: Modifier = Modifier,
 ) {
     val done = habit.todayBeads > 0
-    // 오늘 담았는지는 글줄 대신 병 뚜껑·밝기로 보이므로, 화면 읽기에는 말로 알린다
+    // 오늘 담았는지는 글줄 대신 병의 빛·밝기로 보이므로, 화면 읽기에는 말로 알린다
     val todayState = if (done) {
         stringResource(R.string.habit_list_today_beads, habit.todayBeads)
     } else {
@@ -265,7 +260,7 @@ private fun ShelfJar(
             .semantics { stateDescription = todayState },
     ) {
         JarCaption(habit = habit)
-        // 오늘 담은 병은 뚜껑을 닫아 둔다 (2026-12-09). 구슬은 병 그림 위에 실제 구슬 그림으로 쌓는다
+        // 오늘 담은 병은 뚜껑 대신 따뜻한 빛을 두른다 (2026-12-10 시안). 구슬은 병 그림 위에 실제 구슬 그림으로 쌓는다
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.width(SHELF_JAR_WIDTH).height(SHELF_JAR_VISIBLE).jarOnShelf(lit = done),
@@ -276,7 +271,7 @@ private fun ShelfJar(
                     beadCount = habit.beadsInCurrentJar,
                     beadStyle = habit.beadStyle,
                     capacity = habit.jarCapacity,
-                    sealed = done,
+                    sealed = false,
                     pile = pile.takeIf { habit.jarCapacity == SETTLED_CAPACITY },
                     loading = { ShelfJarLoading() },
                     modifier = Modifier
@@ -331,11 +326,16 @@ private fun NewJarSlot(onClick: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 /**
- * 병이 판자 위에 서 있는 느낌: 바닥에 접촉 그림자, 오늘 담은 병 뒤에는 따뜻한 빛.
+ * 병이 판자 위에 서 있는 느낌: 바닥에 접촉 그림자, 오늘 담은 병 뒤에는 따뜻한 빛 (2026-12-10 시안, 뚜껑 대신).
  * 안 담은 병은 조금 어둡게 눌러 둔다.
  */
 private fun Modifier.jarOnShelf(lit: Boolean): Modifier = this
     .drawBehind {
+        if (lit) {
+            val radius = size.width * GLOW_RADIUS
+            val center = Offset(size.width * GLOW_X, size.height * GLOW_Y)
+            drawCircle(Brush.radialGradient(listOf(LampGlow, Color.Transparent), center, radius), radius, center)
+        }
         drawOval(
             color = ContactShadow,
             topLeft = Offset(size.width * SHADOW_INSET, size.height - 4.dp.toPx()),
@@ -357,9 +357,8 @@ private val COASTER_HEIGHT = 9.dp
 private const val COASTER_WIDTH = 0.98f
 private val Cork = Color(0xFFE2C79C)
 private val CorkEdge = Color(0xFFC49F6E)
-private val FrostFill = Color(0x80FFFFFF)
-private val HeaderIvory = Color(0xF2F8F5EF)
-private val HeaderLine = Color(0x1F6E503D)
+private val FrostFill = Color(0xB3FFFFFF)
+private val LampGlow = Color(0x59F2B866)
 private const val SETTLED_CAPACITY = 100
 private val SHELF_LOADING_SIZE = 56.dp
 private val SHELF_JAR_WIDTH = 104.dp
@@ -377,5 +376,8 @@ private const val EMPTY_JAR_RATIO = 194f / 136f
 private const val GHOST_ALPHA = 0.85f
 private const val DIM_ALPHA = 0.78f
 private const val SHADOW_INSET = 0.12f
+private const val GLOW_RADIUS = 0.52f
+private const val GLOW_X = 0.5f
+private const val GLOW_Y = 0.5f
 private const val COASTER_LIFT = 1.2f
 private val ContactShadow = Color(0x47000000)
