@@ -50,7 +50,6 @@ private const val IMG_RIM_Y = 38f
 /** 바닥 유리 띠의 윗선(그림 픽셀)과, 띠의 가운데를 구슬 뒤로 보낼 때 벽에서 안으로 남기는 폭. */
 private const val BASE_BAND_TOP = 880f
 private const val BASE_WALL_KEEP = 24f
-private const val IMG_RIM_HALF_WIDTH = 140f
 private const val WIDEST_FROM_FLOOR = 0.3f
 
 /** 위에서 비스듬히 내려다보는 각도의 sin 값. 가까운(z+) 구슬이 조금 아래로 보인다. */
