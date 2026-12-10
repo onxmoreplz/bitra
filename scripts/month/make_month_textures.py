@@ -13,10 +13,10 @@ OUT = os.path.join(
     os.path.dirname(__file__), "..", "..", "feature", "habit-detail", "src", "main", "res", "drawable-nodpi"
 )
 # 시안 판 색: 밝은 곳 (211,179,142) ~ 어두운 곳 (135,97,59), 평균 (180,146,106)
-BOARD_BASE = np.array([206.0, 172.0, 126.0])
-BOARD_DARK = np.array([160.0, 120.0, 76.0])
-CHIP_BASE = np.array([224.0, 190.0, 144.0])
-CHIP_DARK = np.array([186.0, 144.0, 98.0])
+BOARD_BASE = np.array([222.0, 192.0, 148.0])
+BOARD_DARK = np.array([164.0, 124.0, 80.0])
+CHIP_BASE = np.array([196.0, 134.0, 78.0])
+CHIP_DARK = np.array([132.0, 80.0, 38.0])
 
 
 def smooth_noise(shape, sigma_long, sigma_cross, rng):
@@ -40,11 +40,13 @@ def oak(width, height, seed, rings, base, dark, contrast):
     fiber = smooth_noise(shape, sigma_long=width / 3, sigma_cross=0.9, rng=rng)
     pore = smooth_noise(shape, sigma_long=18, sigma_cross=0.55, rng=rng)
     fleck = smooth_noise(shape, sigma_long=60, sigma_cross=1.4, rng=rng)  # 화이트 오크의 짧은 줄무늬
+    streak = smooth_noise(shape, sigma_long=width / 2, sigma_cross=height / 40, rng=rng)  # 판을 가로지르는 긴 줄무늬
     tone = (
-        0.34 * ring
-        + 0.26 * np.clip(fiber * 0.5 + 0.5, 0, 1)
-        + 0.24 * np.clip(pore * 0.5 + 0.5, 0, 1)
-        + 0.16 * np.clip(fleck * 0.5 + 0.5, 0, 1)
+        0.26 * ring
+        + 0.22 * np.clip(fiber * 0.5 + 0.5, 0, 1)
+        + 0.20 * np.clip(pore * 0.5 + 0.5, 0, 1)
+        + 0.12 * np.clip(fleck * 0.5 + 0.5, 0, 1)
+        + 0.20 * np.clip(streak * 0.5 + 0.5, 0, 1)
     )
     tone = np.clip(tone, 0, 1)[..., None]
     img = base * (1 - tone * contrast) + dark * (tone * contrast)
@@ -60,7 +62,7 @@ def save(array, name, rotate=False):
 
 def main():
     # 판: 세로 결. 돌리기 전 크기가 (결 방향 길이 x 폭) 이므로 960 x 720 을 돌려 720 x 960 으로 쓴다
-    save(oak(960, 720, seed=71, rings=9.0, base=BOARD_BASE, dark=BOARD_DARK, contrast=0.95), "month_oak_board.webp", rotate=True)
+    save(oak(960, 720, seed=71, rings=9.0, base=BOARD_BASE, dark=BOARD_DARK, contrast=1.0), "month_oak_board.webp", rotate=True)
     # 칩: 둥글게 오려 쓰는 작은 조각 (결은 가로로 둬서 판과 어긋나 보이게 한다)
     save(oak(256, 256, seed=19, rings=4.0, base=CHIP_BASE, dark=CHIP_DARK, contrast=0.8), "month_oak_chip.webp")
 

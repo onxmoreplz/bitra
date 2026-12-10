@@ -45,10 +45,10 @@ import java.util.Locale
 
 /**
  * 달 단위 달력 (2026-12-11 시안 "월별 조회"): 화면 너비의 3/4쯤 되는 세로 결 오크 판에 요일 머리줄과 날짜 칩이 걸려 있고,
- * 판 아래에 더 넓은 오크 선반이 받친다 (선반 위에는 화분·연필·황동 판, [MonthDecor]).
+ * 판 아래에 더 넓고 얇은 오크 선반이 받친다 (화분 같은 소품은 두지 않는다).
  * - 구슬을 담은 날: 따뜻한 나무 칩 (누르면 아래 시트가 그날로 바뀐다).
  * - 담지 않은 날: 상아색 칩. 시작 전·앞으로 올 날은 숫자만 흐리게. 오늘은 바깥에 진한 테.
- * 한 주의 첫 요일은 기기 지역 설정을 따른다. 판의 아랫부분은 화분이 설 자리로 비워 둔다.
+ * 한 주의 첫 요일은 기기 지역 설정을 따른다.
  */
 @Composable
 internal fun MonthBoard(
@@ -64,44 +64,39 @@ internal fun MonthBoard(
     val firstDayOfWeek = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val weeks = remember(month, firstDayOfWeek) { monthWeeks(month, firstDayOfWeek).map(::MonthWeek) }
     val wood = ImageBitmap.imageResource(R.drawable.month_oak_chip)
-    Box(modifier = modifier.fillMaxWidth()) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(BOARD_SHARE)
-                    .shadow(BOARD_ELEVATION, BoardShape, ambientColor = ShadowInk, spotColor = ShadowInk)
-                    .clip(BoardShape)
-                    .drawWithContent {
-                        drawContent()
-                        drawBoardShade()
-                    },
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.month_oak_board),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.matchParentSize(),
-                )
-                Column(modifier = Modifier.padding(start = BOARD_SIDE, top = BOARD_TOP, end = BOARD_SIDE)) {
-                    WeekdayHeader(firstDayOfWeek = firstDayOfWeek, locale = locale)
-                    weeks.forEach { week ->
-                        WeekRow(
-                            week = week,
-                            beadCounts = beadCounts,
-                            today = today,
-                            startDate = startDate,
-                            selectedDay = selectedDay,
-                            wood = wood,
-                            onSelectDay = onSelectDay,
-                        )
-                    }
-                    // 화분이 서는 자리
-                    Spacer(modifier = Modifier.fillMaxWidth().aspectRatio(FREE_ASPECT))
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(BOARD_SHARE)
+                .shadow(BOARD_ELEVATION, BoardShape, ambientColor = ShadowInk, spotColor = ShadowInk)
+                .clip(BoardShape)
+                .drawWithContent {
+                    drawContent()
+                    drawBoardShade()
+                },
+        ) {
+            Image(
+                painter = painterResource(R.drawable.month_oak_board),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+            )
+            Column(modifier = Modifier.padding(BOARD_SIDE, BOARD_TOP, BOARD_SIDE, BOARD_BOTTOM)) {
+                WeekdayHeader(firstDayOfWeek = firstDayOfWeek, locale = locale)
+                weeks.forEach { week ->
+                    WeekRow(
+                        week = week,
+                        beadCounts = beadCounts,
+                        today = today,
+                        startDate = startDate,
+                        selectedDay = selectedDay,
+                        wood = wood,
+                        onSelectDay = onSelectDay,
+                    )
                 }
             }
-            MonthLedge()
         }
-        MonthDecor(modifier = Modifier.matchParentSize())
+        MonthLedge()
     }
 }
 
@@ -193,19 +188,19 @@ internal fun monthWeeks(month: YearMonth, firstDayOfWeek: DayOfWeek): List<List<
     return cells.chunked(DAYS_IN_WEEK).map { week -> week + List(DAYS_IN_WEEK - week.size) { null } }
 }
 
-internal val LEDGE_TOP_HEIGHT = 10.dp
-internal val LEDGE_FRONT_HEIGHT = 15.dp
+private val LEDGE_TOP_HEIGHT = 6.dp
+private val LEDGE_FRONT_HEIGHT = 10.dp
 private const val DAYS_IN_WEEK = 7
 private const val BOARD_SHARE = 0.74f
 private const val LEDGE_SHARE = 0.79f
 private const val CELL_ASPECT = 0.846f
-private const val FREE_ASPECT = 3.0f
 private val BoardShape = RoundedCornerShape(2.dp)
 private val LedgeShape = RoundedCornerShape(2.dp)
 private val BOARD_ELEVATION = 6.dp
 private val LEDGE_ELEVATION = 4.dp
 private val BOARD_SIDE = 12.dp
 private val BOARD_TOP = 12.dp
+private val BOARD_BOTTOM = 14.dp
 private val HEADER_GAP = 8.dp
 private val EngraveInk = Color(0xFF3A2A1C)
 private val EngraveLight = Color.White.copy(alpha = 0.25f)
