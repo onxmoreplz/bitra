@@ -57,6 +57,38 @@ private const val DASH = 8f
 private const val GAP = 6f
 private const val SLOT_CORNER = 18f
 
+/** 봉인한 병들을 가로로 놓는다. 메인 책장·안내 화면과 같은 사진 병이고, 병마다 물리를 돌리지 않도록 미리 쌓아 둔 더미를 함께 쓴다. */
+@Composable
+private fun ShelvedJars(jars: Int, capacity: Int, beadStyle: BeadStyle, onOpenJar: (Int) -> Unit) {
+    val pile by produceState<SettledPile?>(initialValue = null, capacity) {
+        value = settledPile(capacity, capacity)
+    }
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(JarGap)) {
+        items(jars) { index ->
+            Box(
+                modifier = Modifier
+                    .width(JarWidth)
+                    .height(SlotHeight)
+                    .clickable(role = Role.Button) { onOpenJar(index) },
+            ) {
+                pile?.let {
+                    JarStill(
+                        beadCount = capacity,
+                        beadStyle = beadStyle,
+                        capacity = capacity,
+                        sealed = true,
+                        pile = it,
+                        modifier = Modifier
+                            .wrapContentSize(Alignment.TopCenter, unbounded = true)
+                            .width(JarWidth)
+                            .offset(y = -JarTopGap),
+                    )
+                }
+            }
+        }
+    }
+}
+
 /** 다 채워 봉인한 병이 놓이는 선반 (2026-12-03 A안). 개수 제한 없이 가로로 넘긴다. */
 @Composable
 internal fun ShelfRow(
@@ -89,34 +121,7 @@ internal fun ShelfRow(
                 repeat(EMPTY_SLOTS) { EmptySlot() }
             }
         } else {
-            // 메인 책장·안내 화면과 같은 사진 병으로 그린다. 병마다 물리를 돌리지 않도록 미리 쌓아 둔 더미를 함께 쓴다
-            val pile by produceState<SettledPile?>(initialValue = null, capacity) {
-                value = settledPile(capacity, capacity)
-            }
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(JarGap)) {
-                items(jars) { index ->
-                    Box(
-                        modifier = Modifier
-                            .width(JarWidth)
-                            .height(SlotHeight)
-                            .clickable(role = Role.Button) { onOpenJar(index) },
-                    ) {
-                        pile?.let {
-                            JarStill(
-                                beadCount = capacity,
-                                beadStyle = beadStyle,
-                                capacity = capacity,
-                                sealed = true,
-                                pile = it,
-                                modifier = Modifier
-                                    .wrapContentSize(Alignment.TopCenter, unbounded = true)
-                                    .width(JarWidth)
-                                    .offset(y = -JarTopGap),
-                            )
-                        }
-                    }
-                }
-            }
+            ShelvedJars(jars = jars, capacity = capacity, beadStyle = beadStyle, onOpenJar = onOpenJar)
         }
         // 설명 글줄 없이 오크 사진 판자만 둔다 (2026-12-09). 판자 윗면이 병 바닥을 살짝 덮어 병이 판자 위에 서 보인다
         Plank(
