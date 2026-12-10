@@ -121,7 +121,7 @@ private fun FirstJar(name: String, modifier: Modifier = Modifier) {
                 loading = {
                     BitraLoadingIndicator(
                         contentDescription = stringResource(R.string.onboarding_loading),
-                        size = 32.dp,
+                        size = 72.dp,
                     )
                 },
                 modifier = Modifier.width(jarWidth),
