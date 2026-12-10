@@ -13,12 +13,14 @@ private const val PREVIEW_YEAR = 2026
 private const val PREVIEW_MONTH = 12
 private const val FIRST_BEAD_HOUR = 21
 private const val BEAD_MINUTE = 34
+private const val LAST_HOUR_STEP = 2
 
 private fun decemberState(today: Int, picked: Int?, beadDays: Map<Int, Int>, startDay: Int = 1): HabitDetailState {
     val drops = beadDays.flatMap { (day, count) ->
         (0 until count).map { i ->
+            val hourStep = i.coerceAtMost(LAST_HOUR_STEP) // 밤 12시를 넘기지 않게, 그 뒤 구슬은 분만 늦춘다
             val at = LocalDate.of(PREVIEW_YEAR, PREVIEW_MONTH, day)
-                .atTime(FIRST_BEAD_HOUR + i, BEAD_MINUTE)
+                .atTime(FIRST_BEAD_HOUR + hourStep, BEAD_MINUTE + i - hourStep)
                 .atZone(SeoulZone)
                 .toInstant()
             BeadDrop("d$day-$i", "h", at, note = "Push-ups, 20 reps".takeIf { day == picked && i == 0 })
