@@ -48,22 +48,32 @@ internal fun MonthBoardPage(
     val month = state.boardMonth
     val today = state.today
     if (year == null || month == null || today == null) return
+    // 화면이 낮으면 시트까지 한 장으로 스크롤하고, 아니면 시트가 판 아래부터 화면 끝까지 채운다 (시안)
+    val compact = LocalConfiguration.current.screenHeightDp < COMPACT_HEIGHT_DP
+    val content: @Composable () -> Unit = {
+        MonthTitle(state = state, current = YearMonth.of(year, month), onIntent = onIntent)
+        MonthBoard(
+            month = YearMonth.of(year, month),
+            beadCounts = remember(state.beadsByDay) { BeadCounts(state.beadsByDay) },
+            today = today,
+            startDate = state.startDate,
+            selectedDay = state.selectedBoardDay,
+            onSelectDay = { onIntent(HabitDetailIntent.SelectBoardDay(it)) },
+            modifier = Modifier.padding(top = TITLE_GAP, bottom = BOARD_BOTTOM_GAP),
+        )
+    }
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.safeDrawingPadding()) {
             MonthTopBar(onIntent = onIntent)
-            Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                MonthTitle(state = state, current = YearMonth.of(year, month), onIntent = onIntent)
-                MonthBoard(
-                    month = YearMonth.of(year, month),
-                    beadCounts = remember(state.beadsByDay) { BeadCounts(state.beadsByDay) },
-                    today = today,
-                    startDate = state.startDate,
-                    selectedDay = state.selectedBoardDay,
-                    onSelectDay = { onIntent(HabitDetailIntent.SelectBoardDay(it)) },
-                    modifier = Modifier.padding(top = TITLE_GAP, bottom = BOARD_BOTTOM_GAP),
-                )
+            if (compact) {
+                Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    content()
+                    MonthDaySheet(state = state, onIntent = onIntent)
+                }
+            } else {
+                content()
+                MonthDaySheet(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
             }
-            MonthDaySheet(state = state, onIntent = onIntent)
         }
     }
 }
@@ -146,6 +156,7 @@ private fun MonthTitle(
 }
 
 private const val TITLE_PATTERN_SKELETON = "yMMMM"
+private const val COMPACT_HEIGHT_DP = 640
 private val TOP_BAR_HEIGHT = 56.dp
 private val TITLE_HEIGHT = 40.dp
 private val TITLE_SIDE = 4.dp

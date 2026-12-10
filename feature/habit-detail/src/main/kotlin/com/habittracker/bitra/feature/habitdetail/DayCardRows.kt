@@ -122,7 +122,7 @@ internal fun BeadRow(
                         modifier = Modifier.padding(start = 6.dp, end = 8.dp),
                     )
                 }
-                Text(text = time, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(text = time, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             }
             (note ?: placeholder.takeIf { onClick != null })?.let {
                 Text(
