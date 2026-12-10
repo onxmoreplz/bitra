@@ -101,7 +101,7 @@ fun Plank(modifier: Modifier = Modifier) {
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .height(1.dp)
-                    .background(Shade.copy(alpha = 0.45f)),
+                    .background(Shade.copy(alpha = 0.18f)),
             )
         }
     }

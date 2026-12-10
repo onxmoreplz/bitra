@@ -182,6 +182,25 @@ private fun SheetActions(
 
 @Preview(heightDp = 400)
 @Composable
+internal fun HabitSheetEmptyShelfPreview() {
+    HabitTrackerTheme {
+        HabitSheet(
+            state = HabitDetailState(
+                isLoading = false,
+                title = "Morning stretch",
+                subtitle = "Ten minutes to wake up",
+                startDate = LocalDate.of(2026, 12, 2),
+                today = LocalDate.of(2026, 12, 10),
+                totalBeads = 53,
+                todayBeads = 2,
+            ),
+            onIntent = {},
+        )
+    }
+}
+
+@Preview(heightDp = 400)
+@Composable
 internal fun HabitSheetPreview() {
     HabitTrackerTheme {
         HabitSheet(

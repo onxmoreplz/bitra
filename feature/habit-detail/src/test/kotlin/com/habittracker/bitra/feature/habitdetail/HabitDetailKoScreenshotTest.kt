@@ -44,6 +44,9 @@ class HabitDetailKoScreenshotTest {
     fun habitSheet() = capture("habit_sheet") { HabitSheetPreview() }
 
     @Test
+    fun habitSheetEmptyShelf() = capture("habit_sheet_empty_shelf") { HabitSheetEmptyShelfPreview() }
+
+    @Test
     fun sharedHabitSheet() = capture("shared_habit_sheet") { SharedHabitSheetPreview() }
 
     @Test
