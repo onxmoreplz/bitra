@@ -141,7 +141,7 @@ internal fun HabitDetailScreen(
         SceneTopBar(state = state, onIntent = onIntent, onBack = onBack)
         Surface(
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            color = Ivory,
+            color = Color.White,
             shadowElevation = 8.dp,
             // 시트가 장면 아래쪽을 살짝 덮고 화면 끝까지 차도록 위쪽 여백으로 위치를 잡는다
             modifier = Modifier

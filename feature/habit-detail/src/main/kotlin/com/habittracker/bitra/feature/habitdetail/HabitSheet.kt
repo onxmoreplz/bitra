@@ -37,6 +37,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -115,7 +116,7 @@ private fun SheetHeader(
                 },
             ) {
                 BitraRollingNumber(value = state.beadsInJar, style = MaterialTheme.typography.displaySmall)
-                Text(text = total, style = MaterialTheme.typography.displaySmall, color = quiet)
+                Text(text = total, style = MaterialTheme.typography.displaySmall.copy(fontSize = TotalSize), color = quiet)
             }
         }
         MetaRow(state = state, onIntent = onIntent, modifier = Modifier.padding(top = 6.dp))
@@ -232,4 +233,7 @@ internal fun HabitSheetPreview() {
 }
 
 private val RuleColor = Color(0xFFE6DCCB)
+
+/** "/100" 은 앞의 담은 수(44sp)보다 작게 (2026-12-10). */
+private val TotalSize = 28.sp
 private const val MONTH_DAY_SKELETON = "MMMd"
