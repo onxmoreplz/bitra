@@ -32,17 +32,19 @@ const val OLIVE_POT_DEPTH = 0.45f
 
 /** 그림에서 화분 몸통 가운데는 그림 가운데보다 왼쪽(폭의 5%)에 있다. */
 private const val POT_OFF_CENTER = 0.05f
-private const val CONTACT_WIDTH = 0.5f
-private const val CONTACT_HEIGHT = 5f
-private const val CONTACT_LIFT = 0.6f
+// 화분 바닥 호(그림에서 폭 203px, 깊이 32px)와 같은 모양을 앞쪽으로 1dp 정도만 더 내민 타원이다.
+// 호 아래로 따로 떨어진 접시처럼 보이면 화분이 떠 보여서, 타원 가운데를 바닥 호의 가운데에 맞춘다 (2026-12-10)
+private const val CONTACT_WIDTH = 0.49f
+private const val CONTACT_HEIGHT = 14f
+private const val CONTACT_LIFT = 0.92f
 private const val SHADOW_SHIFT = 34f
 private val PlantShadow = Color(0x226E503D)
-private val ContactShadow = Color(0x40000000)
+private val ContactShadow = Color(0x33000000)
 
 /** 화분 바닥이 판자에 놓인 느낌을 주는 작은 접촉 그림자. [base] 는 화분 바닥 가운데. */
 fun DrawScope.drawOliveContactShadow(base: Offset, growth: Float) {
     val unit = density
-    val size = Size(OLIVE_WIDTH_DP * unit * CONTACT_WIDTH * growth, CONTACT_HEIGHT * unit)
+    val size = Size(OLIVE_WIDTH_DP * unit * CONTACT_WIDTH * growth, CONTACT_HEIGHT * unit * growth)
     val potX = base.x - OLIVE_WIDTH_DP * unit * growth * POT_OFF_CENTER
     drawOval(ContactShadow, Offset(potX - size.width / 2f, base.y - size.height * CONTACT_LIFT), size)
 }
