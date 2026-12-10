@@ -19,7 +19,7 @@ import com.habittracker.bitra.core.designsystem.component.drawOliveContactShadow
 import com.habittracker.bitra.core.designsystem.component.drawOlivePlant
 import com.habittracker.bitra.core.designsystem.component.rememberOlivePlant
 
-private val TopHeight = 188.dp
+private val TopHeight = 222.dp
 
 /**
  * 책장 윗면(책이 들어가지 않는 곳)과 그 위의 작은 올리브나무 화분.
