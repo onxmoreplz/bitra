@@ -28,7 +28,7 @@ fun rememberOlivePlant(): ImageBitmap = ImageBitmap.imageResource(R.drawable.oli
 const val OLIVE_WIDTH_DP = 96f
 
 /** 판자 윗면(높이 [PlankFace])에서 화분 바닥이 놓이는 깊이. 0이면 앞 모서리, 1이면 뒤 모서리. */
-const val OLIVE_POT_DEPTH = 0.45f
+const val OLIVE_POT_DEPTH = 0.3f
 
 /** 그림에서 화분 몸통 가운데는 그림 가운데보다 왼쪽(폭의 5%)에 있다. */
 private const val POT_OFF_CENTER = 0.05f
