@@ -76,6 +76,7 @@
     <string name="habit_detail_note_edit_title">Edit note</string>
     <string name="habit_detail_note_placeholder">What happened today?</string>
     <string name="habit_detail_note_hint">Leave it empty to remove the note.</string>
+    <string name="habit_detail_note_close">Close</string>
     <string name="habit_detail_note_save">Save</string>
     <string name="habit_detail_menu_invite">Invite someone</string>
     <string name="habit_detail_shared_you">You</string>

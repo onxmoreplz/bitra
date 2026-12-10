@@ -63,6 +63,9 @@ enum class BitraIcon(internal val viewBox: Float, internal val strokeWidth: Floa
 
     /** 편지 봉투 (20×20). 초대 코드로 참여. */
     Mail(viewBox = 20f, strokeWidth = 1.5f, defaultSize = 22.dp),
+
+    /** 닫기 X (20×20). 창 오른쪽 위. */
+    Close(viewBox = 20f, strokeWidth = 1.6f, defaultSize = 18.dp),
 }
 
 @Composable
@@ -97,6 +100,7 @@ private fun iconLines(icon: BitraIcon): List<List<Offset>> = when (icon) {
     BitraIcon.Trash -> TrashLines
     BitraIcon.Plus -> PlusLines
     BitraIcon.Mail -> MailLines
+    BitraIcon.Close -> CloseLines
     BitraIcon.Settings, BitraIcon.Person -> emptyList()
 }
 
@@ -192,6 +196,11 @@ private val PersonBody = listOf(
     Offset(12.6f, 12.2f), Offset(14.8f, 13.5f), Offset(16f, 16.5f),
 )
 private const val CUBIC_POINTS = 3
+
+private val CloseLines = listOf(
+    listOf(Offset(5f, 5f), Offset(15f, 15f)),
+    listOf(Offset(15f, 5f), Offset(5f, 15f)),
+)
 
 /** 44dp 누름 자리에 선 아이콘 하나 (뒤로, 해 넘기기). [contentAlignment] 로 화면 가장자리에 붙인다. */
 @Composable

@@ -38,7 +38,7 @@ import kotlin.random.Random
 internal val PaperColor = Color(0xFFFBF6E9)
 private val PaperShade = Color(0xFFF1E9D6)
 private val PaperRim = Color(0xFFFFFDF6)
-private val PaperInk = Color(0xFF2E2A25)
+internal val PaperInk = Color(0xFF2E2A25)
 private val SproutGreen = Color(0xFF6F9A5C)
 
 /**
@@ -94,7 +94,7 @@ internal fun PaperSlip(
     }
 }
 
-private fun DrawScope.drawPaper(seed: Int) {
+internal fun DrawScope.drawPaper(seed: Int) {
     val path = tornPath(size, seed, step = TORN_STEP.toPx(), amplitude = TORN_DEPTH.toPx())
     // 옅은 그림자: 같은 모양을 조금씩 아래로 밀어 겹친다 (안드로이드 그림자는 오목한 모양에서 기기마다 다르게 그려진다).
     SHADOW_LAYERS.forEach { (dx, dy, alpha) ->
