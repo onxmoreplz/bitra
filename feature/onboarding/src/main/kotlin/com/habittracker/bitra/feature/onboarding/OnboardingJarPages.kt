@@ -5,6 +5,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.TransformOrigin
@@ -45,10 +47,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.zIndex
-import com.habittracker.bitra.core.designsystem.component.Overhang
-import com.habittracker.bitra.core.designsystem.component.Plank
+import com.habittracker.bitra.core.designsystem.component.OLIVE_POT_DEPTH
+import com.habittracker.bitra.core.designsystem.component.PlankFace
 import com.habittracker.bitra.core.designsystem.component.PlankHeight
-import com.habittracker.bitra.core.designsystem.component.ShelfRow
+import com.habittracker.bitra.core.designsystem.component.WallShelf
+import com.habittracker.bitra.core.designsystem.component.drawOliveContactShadow
+import com.habittracker.bitra.core.designsystem.component.drawOlivePlant
+import com.habittracker.bitra.core.designsystem.component.rememberOlivePlant
 import com.habittracker.bitra.core.designsystem.theme.Fraunces
 import com.habittracker.bitra.core.jarscene.JarScene
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
@@ -76,7 +81,8 @@ private const val SECOND_PAGE_SEAL_MILLIS = 1_000L
 private const val SECOND_PAGE_HOLD_MILLIS = 2_600L
 private const val FLIGHT_MILLIS = 800
 private const val FADE_IN_MILLIS = 300
-private const val SHELF_JARS = 2
+private const val SHELF_JARS = 1
+private const val PLANT_SCALE = 0.85f
 private const val CENTER_X = 0.5f
 
 /** 선반 병 그림 상자의 높이/너비 (`JarStill` 의 가로세로 비율). 병 그림은 이 상자 안 가운데 아래쪽에 선다. */
@@ -94,6 +100,8 @@ private val SceneVisibleMin = 190.dp
 private val SceneVisibleMax = 262.dp
 private val SectionGap = 20.dp
 private val FlightLift = 28.dp
+/** 칸 바닥은 판자 윗면 앞쪽 가까이 있어, 화분 바닥(윗면 가운데쯤)과의 차이를 이만큼 보정한다. */
+private val PlantSink = 2.dp
 
 /** 병 안 구슬 색: 나무색과 흰색을 번갈아. 상세 화면과 같은 장면을 쓴다. */
 private fun alternating(count: Int): List<BeadColor> =
@@ -234,26 +242,37 @@ private fun JarCount(count: Int, modifier: Modifier = Modifier) {
     )
 }
 
-/** 선반: 이미 가득 채운 병 둘이 놓여 있고, 방금 닫은 병이 셋째 자리에 놓인다. 메인 책장과 같은 나무 선반이다. */
+/**
+ * 선반: 이미 가득 채운 병 하나와 화분이 놓여 있고, 방금 닫은 병이 그 옆 자리에 놓인다.
+ * 메인 화면과 같은 벽 선반이라 옆·위를 막지 않고 판자만 떠 있다 (2026-12-10).
+ */
 @Composable
 private fun ShelfOfJars(demo: ShelfDemo, pile: SettledPile?, modifier: Modifier = Modifier) {
-    // 윗판까지 그려 선반이 위가 잘린 채 열려 보이지 않게 한다 (메인 책장 윗면과 같은 판자)
-    Column(modifier = modifier) {
-        Plank(modifier = Modifier.padding(horizontal = Overhang))
-        ShelfRow {
-            repeat(SHELF_JARS + 1) { index ->
-                val last = index == SHELF_JARS
-                Box(modifier = Modifier.weight(1f).height(SlotHeight)) {
-                    if (pile != null) {
-                        ShelvedJar(
-                            pile = pile,
-                            visible = !last || demo.onShelf,
-                            onPlaced = { if (last) demo.slot = it },
-                        )
-                    }
+    WallShelf(modifier = modifier) {
+        repeat(SHELF_JARS + 1) { index ->
+            val last = index == SHELF_JARS
+            Box(modifier = Modifier.weight(1f).height(SlotHeight)) {
+                if (pile != null) {
+                    ShelvedJar(
+                        pile = pile,
+                        visible = !last || demo.onShelf,
+                        onPlaced = { if (last) demo.slot = it },
+                    )
                 }
             }
         }
+        ShelfPlant(modifier = Modifier.weight(1f).height(SlotHeight))
+    }
+}
+
+/** 선반 오른쪽 끝의 올리브 화분. 바닥이 판자 윗면 위에 오도록 칸 바닥에서 살짝 띄운다. */
+@Composable
+private fun ShelfPlant(modifier: Modifier = Modifier) {
+    val plant = rememberOlivePlant()
+    Canvas(modifier = modifier) {
+        val lift = PlankFace.toPx() * OLIVE_POT_DEPTH - PlantSink.toPx()
+        drawOliveContactShadow(Offset(size.width / 2f, size.height - lift), PLANT_SCALE)
+        drawOlivePlant(plant, Offset(size.width / 2f, size.height - lift), PLANT_SCALE, shadow = false)
     }
 }
 
