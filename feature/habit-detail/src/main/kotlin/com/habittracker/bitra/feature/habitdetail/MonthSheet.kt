@@ -97,6 +97,7 @@ private fun DaySummary(
         DayBeadList(
             state = state,
             onIntent = onIntent,
+            showNotePlaceholder = false,
             modifier = Modifier
                 .heightIn(max = LIST_MAX_HEIGHT)
                 .verticalScroll(rememberScrollState())
