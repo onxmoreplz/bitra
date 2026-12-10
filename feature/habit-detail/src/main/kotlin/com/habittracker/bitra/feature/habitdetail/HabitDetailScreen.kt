@@ -363,7 +363,7 @@ private const val SCENE_FADE_MILLIS = 300
 
 @Preview
 @Composable
-private fun HabitDetailScreenPreview() {
+internal fun HabitDetailScreenPreview() {
     HabitTrackerTheme {
         HabitDetailScreen(
             state = HabitDetailState(
@@ -374,7 +374,7 @@ private fun HabitDetailScreenPreview() {
                 today = LocalDate.of(2026, 12, 1),
                 totalBeads = 135,
                 todayBeads = 3,
-                showUndo = true,
+                showUndo = false,
             ),
             onIntent = {},
             onBack = {},
