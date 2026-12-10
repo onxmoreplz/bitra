@@ -1,0 +1,65 @@
+package com.habittracker.bitra.core.designsystem.component
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import com.habittracker.bitra.core.designsystem.R
+import kotlin.math.roundToInt
+
+/**
+ * 메인 책장과 안내 2장이 함께 쓰는 올리브나무 화분 그림 (2026-12-10).
+ * 그림(`olive_plant.webp`)은 시안 이미지에서 나무와 화분만 오려 낸 것이다. 화분 밑동은 위 테두리와 같은 원근의 호로 다듬었다
+ * (얕은 호는 평평하게 잘라 낸 것처럼 보였다). 스토어 출시 전에 이미지 사용 권한을 확인한다.
+ */
+@Composable
+fun rememberOlivePlant(): ImageBitmap = ImageBitmap.imageResource(R.drawable.olive_plant)
+
+/** 화분 폭(dp). 그림의 비율은 [plant] 가 정한다. */
+const val OLIVE_WIDTH_DP = 96f
+
+/** 판자 윗면(높이 [PlankFace])에서 화분 바닥이 놓이는 깊이. 0이면 앞 모서리, 1이면 뒤 모서리. */
+const val OLIVE_POT_DEPTH = 0.45f
+
+/** 그림에서 화분 몸통 가운데는 그림 가운데보다 왼쪽(폭의 5%)에 있다. */
+private const val POT_OFF_CENTER = 0.05f
+private const val CONTACT_WIDTH = 0.5f
+private const val CONTACT_HEIGHT = 5f
+private const val CONTACT_LIFT = 0.6f
+private const val SHADOW_SHIFT = 34f
+private val PlantShadow = Color(0x226E503D)
+private val ContactShadow = Color(0x40000000)
+
+/** 화분 바닥이 판자에 놓인 느낌을 주는 작은 접촉 그림자. [base] 는 화분 바닥 가운데. */
+fun DrawScope.drawOliveContactShadow(base: Offset, growth: Float) {
+    val unit = density
+    val size = Size(OLIVE_WIDTH_DP * unit * CONTACT_WIDTH * growth, CONTACT_HEIGHT * unit)
+    val potX = base.x - OLIVE_WIDTH_DP * unit * growth * POT_OFF_CENTER
+    drawOval(ContactShadow, Offset(potX - size.width / 2f, base.y - size.height * CONTACT_LIFT), size)
+}
+
+/** [base] 는 화분 바닥 가운데. 그림 바닥을 [base] 에 맞춰 [growth] 배로 키워 그린다. [shadow] 면 벽에 비친 옅은 그림자다. */
+fun DrawScope.drawOlivePlant(plant: ImageBitmap, base: Offset, growth: Float, shadow: Boolean) {
+    val unit = density
+    val width = OLIVE_WIDTH_DP * unit
+    val height = width * plant.height / plant.width
+    val shift = if (shadow) SHADOW_SHIFT * unit else 0f
+    withTransform({ scale(growth, growth, pivot = base) }) {
+        drawImage(
+            image = plant,
+            dstOffset = IntOffset((base.x - width / 2f + shift).roundToInt(), (base.y - height).roundToInt()),
+            dstSize = IntSize(width.roundToInt(), height.roundToInt()),
+            filterQuality = FilterQuality.High,
+            colorFilter = if (shadow) ColorFilter.tint(PlantShadow, BlendMode.SrcIn) else null,
+        )
+    }
+}
