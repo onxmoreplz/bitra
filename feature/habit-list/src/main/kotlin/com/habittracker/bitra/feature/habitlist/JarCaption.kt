@@ -28,7 +28,7 @@ private val NAME_LINE = 20.sp
 private val CAPTION_GAP = 6.dp
 private const val SEPARATOR = " · "
 
-/** 병 위의 글줄: 이름 → 담은 수. 오늘 담았는지는 병의 빛과 밝기, 접근성 설명으로 알린다 (2026-12-10 시안). */
+/** 병 위의 글줄: 이름 → 담은 수. 오늘 담았는지는 병의 이름표와 밝기, 접근성 설명으로 알린다 (2026-12-10 시안). */
 @Composable
 internal fun JarCaption(habit: HabitCardUi) {
     val countDescription = pluralStringResource(

@@ -33,9 +33,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -246,7 +246,7 @@ private fun ShelfJar(
     modifier: Modifier = Modifier,
 ) {
     val done = habit.todayBeads > 0
-    // 오늘 담았는지는 글줄 대신 병의 빛·밝기로 보이므로, 화면 읽기에는 말로 알린다
+    // 오늘 담았는지는 글줄 대신 병의 이름표·밝기로 보이므로, 화면 읽기에는 말로 알린다
     val todayState = if (done) {
         stringResource(R.string.habit_list_today_beads, habit.todayBeads)
     } else {
@@ -260,7 +260,7 @@ private fun ShelfJar(
             .semantics { stateDescription = todayState },
     ) {
         JarCaption(habit = habit)
-        // 오늘 담은 병은 뚜껑 대신 따뜻한 빛을 두른다 (2026-12-10 시안). 구슬은 병 그림 위에 실제 구슬 그림으로 쌓는다
+        // 오늘 담은 병은 끈과 종이 이름표를 건다 (2026-12-10 시안). 구슬은 병 그림 위에 실제 구슬 그림으로 쌓는다
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.width(SHELF_JAR_WIDTH).height(SHELF_JAR_VISIBLE).jarOnShelf(lit = done),
@@ -326,16 +326,11 @@ private fun NewJarSlot(onClick: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 /**
- * 병이 판자 위에 서 있는 느낌: 바닥에 접촉 그림자, 오늘 담은 병 뒤에는 따뜻한 빛 (2026-12-10 시안, 뚜껑 대신).
+ * 병이 판자 위에 서 있는 느낌: 바닥에 접촉 그림자, 오늘 담은 병은 끈과 종이 이름표를 건다 (2026-12-10 시안, 뚜껑·빛 대신).
  * 안 담은 병은 조금 어둡게 눌러 둔다.
  */
 private fun Modifier.jarOnShelf(lit: Boolean): Modifier = this
     .drawBehind {
-        if (lit) {
-            val radius = size.width * GLOW_RADIUS
-            val center = Offset(size.width * GLOW_X, size.height * GLOW_Y)
-            drawCircle(Brush.radialGradient(listOf(LampGlow, Color.Transparent), center, radius), radius, center)
-        }
         drawOval(
             color = ContactShadow,
             topLeft = Offset(size.width * SHADOW_INSET, size.height - 4.dp.toPx()),
@@ -343,6 +338,10 @@ private fun Modifier.jarOnShelf(lit: Boolean): Modifier = this
         )
     }
     .alpha(if (lit) 1f else DIM_ALPHA)
+    .drawWithContent {
+        drawContent()
+        if (lit) drawJarTag()
+    }
 
 
 /** 새 병 자리 바닥에 까는 코르크 받침. */
@@ -358,7 +357,6 @@ private const val COASTER_WIDTH = 0.98f
 private val Cork = Color(0xFFE2C79C)
 private val CorkEdge = Color(0xFFC49F6E)
 private val FrostFill = Color(0xB3FFFFFF)
-private val LampGlow = Color(0x59F2B866)
 private const val SETTLED_CAPACITY = 100
 private val SHELF_LOADING_SIZE = 56.dp
 private val SHELF_JAR_WIDTH = 104.dp
@@ -376,8 +374,5 @@ private const val EMPTY_JAR_RATIO = 194f / 136f
 private const val GHOST_ALPHA = 0.85f
 private const val DIM_ALPHA = 0.78f
 private const val SHADOW_INSET = 0.12f
-private const val GLOW_RADIUS = 0.52f
-private const val GLOW_X = 0.5f
-private const val GLOW_Y = 0.5f
 private const val COASTER_LIFT = 1.2f
 private val ContactShadow = Color(0x47000000)

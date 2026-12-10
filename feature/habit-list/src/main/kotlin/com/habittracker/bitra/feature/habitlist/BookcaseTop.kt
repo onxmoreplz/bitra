@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.IntOffset
@@ -23,6 +24,7 @@ import kotlin.math.roundToInt
 import com.habittracker.bitra.core.designsystem.component.WallShelf
 import com.habittracker.bitra.core.designsystem.component.PlankFace
 import com.habittracker.bitra.core.designsystem.component.PlankFront
+import com.habittracker.bitra.core.designsystem.component.PlankHeight
 
 private val TopHeight = 188.dp
 
@@ -42,7 +44,8 @@ internal fun BookcaseTop(growth: Float, modifier: Modifier = Modifier) {
         Canvas(modifier = Modifier.fillMaxWidth().height(TopHeight)) {
             val unit = density
             val base = Offset(size.width * POT_X, size.height - (PlankFront.toPx() + PlankFace.toPx() * POT_DEPTH))
-            drawPlant(plant, base, unit, growth, shadow = true)
+            // 벽에 비친 그림자는 판자 뒤쪽 모서리 위까지만 그린다 (판자 윗면에 네모로 걸치지 않게)
+            clipRect(bottom = size.height - PlankHeight.toPx()) { drawPlant(plant, base, unit, growth, shadow = true) }
             drawPlant(plant, base, unit, growth, shadow = false)
         }
     }
@@ -51,12 +54,15 @@ internal fun BookcaseTop(growth: Float, modifier: Modifier = Modifier) {
 /** [base] 는 화분 바닥 가운데. 나무 그림은 바닥을 판자 윗면 가장자리에 맞춰 [growth] 배로 자라 올라간다. */
 private fun DrawScope.drawPlant(plant: ImageBitmap, base: Offset, unit: Float, growth: Float, shadow: Boolean) {
     val width = PLANT_WIDTH * unit
-    val height = width * plant.height / plant.width
+    // 그림 맨 아래의 받침 테두리는 잘라 낸다: 판자에 박혀 어정쩡하게 잘려 보였다 (2026-12-10)
+    val keep = 1f - SAUCER_CROP
+    val height = width * plant.height / plant.width * keep
     // 벽에 비치는 그림자: 같은 그림을 오른쪽으로 옮겨 옅은 갈색 한 가지 색으로 칠한다
     val shift = if (shadow) SHADOW_SHIFT * unit else 0f
     withTransform({ scale(growth, growth, pivot = base) }) {
         drawImage(
             image = plant,
+            srcSize = IntSize(plant.width, (plant.height * keep).roundToInt()),
             dstOffset = IntOffset((base.x - width / 2f + shift).roundToInt(), (base.y - height).roundToInt()),
             dstSize = IntSize(width.roundToInt(), height.roundToInt()),
             filterQuality = FilterQuality.High,
@@ -66,6 +72,7 @@ private fun DrawScope.drawPlant(plant: ImageBitmap, base: Offset, unit: Float, g
 }
 
 private const val POT_X = 0.25f
+private const val SAUCER_CROP = 0.04f
 private const val SHADOW_SHIFT = 34f
 private val PlantShadow = Color(0x226E503D)
 private const val POT_DEPTH = 0.55f
