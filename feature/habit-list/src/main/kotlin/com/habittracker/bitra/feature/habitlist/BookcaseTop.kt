@@ -78,7 +78,7 @@ private fun DrawScope.drawPlant(plant: ImageBitmap, base: Offset, unit: Float, g
 private const val POT_X = 0.25f
 private const val SHADOW_SHIFT = 34f
 private val PlantShadow = Color(0x226E503D)
-private const val POT_DEPTH = 0.7f
+private const val POT_DEPTH = 0.45f
 private const val CONTACT_WIDTH = 0.42f
 /** 그림에서 화분 몸통 가운데는 그림 가운데보다 왼쪽(폭의 5%)에 있다. */
 private const val POT_OFF_CENTER = 0.05f
