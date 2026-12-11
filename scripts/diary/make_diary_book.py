@@ -142,18 +142,23 @@ def draw():
     c.move_to(ax1 - 22, ay + 7); c.line_to(ax1 - 14, ay)
     c.stroke()
 
-    # 책갈피 끈: 쪽 단면 아래쪽에서 나와 책등 모서리 앞으로 늘어진다 (맨 마지막에 그려 끊겨 보이지 않게)
-    rx = x1 - 4
+    # 책갈피 끈: 쪽 단면의 아래 모서리(비스듬한 선)에서 나와 곧게 늘어진다. 윗끝이 그 선을 따라가 잘려 보이지 않는다.
+    rx, rw, t0 = x1 + 12, 11.0, 12.0
+    top_l = yb + dy * (rx - x1) / dx
+    top_r = yb + dy * (rx + rw - x1) / dx
+    end_y = yb + 30
     c.new_path()
-    c.move_to(rx, yb - 24); c.line_to(rx + 12, yb - 24 + dy * 0.0)
-    c.line_to(rx + 12, yb + 30); c.line_to(rx + 6, yb + 22); c.line_to(rx, yb + 30)
+    c.move_to(rx, top_l - 3); c.line_to(rx + rw, top_r - 3)
+    c.line_to(rx + rw, end_y); c.line_to(rx + rw / 2, end_y - 8); c.line_to(rx, end_y)
     c.close_path()
-    c.set_source_rgb(0.88, 0.80, 0.64)
+    g = cairo.LinearGradient(rx, 0, rx + rw, 0)
+    g.add_color_stop_rgb(0, 0.84, 0.75, 0.58)
+    g.add_color_stop_rgb(1, 0.92, 0.85, 0.70)
+    c.set_source(g)
     c.fill()
-    c.set_line_width(0.8)
-    c.set_source_rgba(0.45, 0.33, 0.20, 0.35)
-    c.move_to(rx, yb - 24); c.line_to(rx, yb + 30); c.stroke()
-    c.move_to(rx + 12, yb - 24); c.line_to(rx + 12, yb + 30); c.stroke()
+    c.set_line_width(0.7)
+    c.set_source_rgba(0.45, 0.33, 0.20, 0.3)
+    c.move_to(rx, top_l - 3); c.line_to(rx, end_y); c.stroke()
 
     img = to_np(surf)
     mask = to_np(mask_s)[..., 3:4] / 255.0
