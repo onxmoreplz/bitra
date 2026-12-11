@@ -63,5 +63,5 @@ private const val POT_X = 0.25f
 
 /** 다이어리 그림 가장자리 → 선반 오른쪽 끝, 그림 아래의 그림자 여백만큼 내려 판자에 닿게 한다. */
 private val BOOK_END = 22.dp
-private val BOOK_WIDTH = 150.dp
-private val BOOK_SINK = 11.dp
+private val BOOK_WIDTH = 160.dp
+private val BOOK_SINK = 5.dp
