@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
@@ -147,9 +148,23 @@ private fun DrawScope.drawHole(center: Offset, unit: Float) {
     )
     val hole = Path().apply { addOval(Rect(center, radius)) }
     clipPath(hole) {
-        drawCircle(HoleShade, radius, center)
-        // 바닥: 그늘을 왼쪽 위에 초승달로 남기도록 오른쪽 아래로 밀어 덮는다
-        drawCircle(HoleWall, radius * FLOOR_SCALE, center + Offset(FLOOR_SHIFT_X, FLOOR_SHIFT_Y) * unit)
+        // 오른쪽 아래로 갈수록 밝아지는 그라데이션: 왼쪽 위 벽은 깊게 그늘지고 바닥은 빛을 받는다
+        drawCircle(
+            Brush.linearGradient(
+                colors = listOf(HoleShade, HoleWall, HoleFloor),
+                start = center - Offset(radius, radius) * DEPTH_REACH,
+                end = center + Offset(radius, radius) * DEPTH_REACH,
+            ),
+            radius,
+            center,
+        )
+        // 안쪽 왼쪽 위 가장자리에 가는 어두운 줄을 더해 벽의 높이를 보여준다
+        drawCircle(
+            HoleRim,
+            radius * RIM_SCALE,
+            center + Offset(RIM_SHIFT, RIM_SHIFT) * unit,
+            style = Stroke(width = radius * RIM_WIDTH),
+        )
         drawCircle(
             HoleGlint,
             radius,
@@ -180,7 +195,7 @@ private const val BRAND_ALPHA = 0.7f
 private const val ENGRAVE_SHIFT_X = 0.3f
 private const val ENGRAVE_SHIFT_Y = 0.4f
 private const val LINE_WIDTH = 0.5f
-private const val HOLE_RADIUS = 3.5f
+private const val HOLE_RADIUS = 3.6f
 private const val FUTURE_DOT = 0.75f
 private const val RING_GAP = 1.5f
 private const val RING_WIDTH = 0.9f
@@ -188,9 +203,10 @@ private const val LIP_LEFT = 0.2f
 private const val LIP_RIGHT = 0.5f
 private const val LIP_TOP = 0.4f
 private const val LIP_BOTTOM = 1.0f
-private const val FLOOR_SCALE = 0.86f
-private const val FLOOR_SHIFT_X = 0.7f
-private const val FLOOR_SHIFT_Y = 0.8f
+private const val DEPTH_REACH = 0.9f
+private const val RIM_SCALE = 0.92f
+private const val RIM_SHIFT = 0.55f
+private const val RIM_WIDTH = 0.34f
 private const val GLINT_SHIFT = 1.1f
 private const val GLINT_WIDTH = 0.28f
 
@@ -199,8 +215,10 @@ private val Engraving = Color(0xFF7D6446)
 private val EngravingLight = Color(0xB3FFFBF2)
 private val GroupLine = Color(0x40604830)
 private val HoleLip = Color(0xE6FFFCF4)
-private val HoleWall = Color(0xFFCDB894)
-private val HoleShade = Color(0xFF9C8058)
-private val HoleGlint = Color(0x55FFFCF4)
+private val HoleWall = Color(0xFFC2AA82)
+private val HoleShade = Color(0xFF7A5F3E)
+private val HoleFloor = Color(0xFFDCCBAA)
+private val HoleRim = Color(0x667A5F3E)
+private val HoleGlint = Color(0x77FFFCF4)
 private val FutureDot = Color(0xFFBBA582)
 private val TodayRing = Color(0xFF4A3524)
