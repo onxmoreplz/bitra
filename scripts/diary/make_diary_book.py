@@ -17,7 +17,7 @@ import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "feature/habit-list/src/main/res/drawable-nodpi/diary_book.webp")
 
-W, H = 500, 170
+W, H = 540, 200
 TL = np.array([96.0, 60.0])
 U = np.array([408.0, -16.0])   # 표지 가로 (책등 → 바깥쪽)
 V = np.array([30.0, 140.0])    # 표지 세로 (뒤 → 앞)
@@ -54,121 +54,148 @@ def to_np(surface):
 
 
 def draw():
-    """눕혀 놓은 책의 책등: 앞면이 책등(가죽, 금박 띠), 위쪽에 표지 윗면이 얇게, 오른쪽 끝에 쪽 단면."""
-    x0, x1 = 60.0, 430.0           # 책등 왼쪽·오른쪽
-    yt, yb = 78.0, 138.0           # 책등 위·아래
-    dx, dy = 36.0, -28.0           # 뒤쪽(윗면·옆면)으로 물러나는 방향
+    """눕혀 놓은 책 (2026-12-12 시안): 둥근 책등, 위로 물러나는 표지, 오른쪽 끝의 종이 단면, 종이 사이에서 나온 가름끈."""
+    x0, x1 = 24.0, 430.0      # 책등 왼쪽·오른쪽
+    yt, yb = 84.0, 150.0      # 책등 위·아래
+    dx, dy = 84.0, -50.0      # 뒤쪽으로 물러나는 방향
+    lip = 6.0                 # 표지가 종이보다 튀어나온 두께
+    board = (0.42, 0.33, 0.28)
     surf, c = new_surface()
-    mask_s, m = new_surface()
 
-    # 그림자
+    def at(x, y_front):
+        """앞 가장자리 (x1, y_front) 에서 뒤로 물러나는 선 위의 점 (x 는 x1~x1+dx)."""
+        return x, y_front + dy * (x - x1) / dx
+
+    # 그림자: 책 아래 넓고 옅게, 닿는 선은 진하게
     sh_s, sh = new_surface()
-    poly(sh, [(x0 - 6, yb + 2), (x1 + 6, yb + 2), (x1 + dx + 6, yb + dy + 6), (x0 + dx, yb + dy + 6)])
-    sh.set_source_rgba(0.12, 0.07, 0.03, 1)
+    poly(sh, [(x0 + 10, yb - 4), (x1 + 6, yb - 4), (x1 + dx + 4, yb + dy + 2), (x0 + dx + 10, yb + dy + 2)])
+    sh.set_source_rgba(0, 0, 0, 1)
     sh.fill()
-    shadow = cv2.GaussianBlur(to_np(sh_s)[..., 3], (0, 0), 7) * 0.5
+    shadow = cv2.GaussianBlur(to_np(sh_s)[..., 3], (0, 0), 7) * 0.32
     tight_s, tight = new_surface()
-    poly(tight, [(x0 - 3, yb + 1), (x1 + 3, yb + 1), (x1 + 3, yb + 5), (x0 - 3, yb + 5)])
-    tight.set_source_rgba(0.1, 0.06, 0.03, 1)
+    tight.rectangle(x0 + 14, yb - 1, x1 - x0 - 10, 4)
+    tight.set_source_rgba(0, 0, 0, 1)
     tight.fill()
-    shadow = np.maximum(shadow, cv2.GaussianBlur(to_np(tight_s)[..., 3], (0, 0), 2.5) * 0.6)
+    shadow = np.maximum(shadow, cv2.GaussianBlur(to_np(tight_s)[..., 3], (0, 0), 2) * 0.45)
 
-    def rounded(x_a, y_a, x_b, y_b, r):
-        c.new_path()
-        c.arc(x_b - r, y_a + r, r, -math.pi / 2, 0)
-        c.arc(x_b - r, y_b - r, r, 0, math.pi / 2)
-        c.arc(x_a + r, y_b - r, r, math.pi / 2, math.pi)
-        c.arc(x_a + r, y_a + r, r, math.pi, 1.5 * math.pi)
-        c.close_path()
-
-    # 오른쪽 끝: 쪽 단면 (위아래 표지 판 + 가운데 종이)
-    board = 7.0
-    for y0, y1, kind in ((yt, yt + board, "b"), (yt + board, yb - board, "p"), (yb - board, yb, "b")):
-        poly(c, [(x1, y0), (x1 + dx, y0 + dy), (x1 + dx, y1 + dy), (x1, y1)])
-        if kind == "b":
-            c.set_source_rgb(0.50, 0.38, 0.31)
-        else:
-            g = cairo.LinearGradient(x1, 0, x1 + dx, 0)
-            g.add_color_stop_rgb(0, 0.88, 0.84, 0.76)
-            g.add_color_stop_rgb(1, 0.95, 0.92, 0.85)
-            c.set_source(g)
-        c.fill()
-    c.set_line_width(0.6)
-    c.set_source_rgba(0.6, 0.54, 0.45, 0.35)
-    for i in range(4):
-        y = yt + board + 5 + i * (yb - yt - 2 * board - 10) / 3
-        c.move_to(x1, y); c.line_to(x1 + dx, y + dy); c.stroke()
-
-    # 윗면 (표지 위판)
-    poly(c, [(x0, yt), (x1, yt), (x1 + dx, yt + dy), (x0 + dx, yt + dy)])
-    g = cairo.LinearGradient(x0, yt, x1 + dx, yt + dy)
-    g.add_color_stop_rgb(0, 0.66, 0.53, 0.45)
-    g.add_color_stop_rgb(1, 0.60, 0.47, 0.40)
+    # 오른쪽 끝: 표지 판(위·아래) 사이의 종이 단면
+    poly(c, [(x1 - 6, yt), (x1 + dx, yt + dy), (x1 + dx, yb + dy), (x1 - 6, yb)])
+    c.set_source_rgb(*board)
+    c.fill()
+    pg = [at(x1 - 2, yt + lip), at(x1 + dx - 6, yt + lip), at(x1 + dx - 6, yb - lip), at(x1 - 2, yb - lip)]
+    pg = [(pg[0][0], pg[0][1]), (pg[1][0], pg[1][1] + 1), (pg[2][0], pg[2][1] - 1), (pg[3][0], pg[3][1])]
+    poly(c, pg)
+    g = cairo.LinearGradient(x1, 0, x1 + dx, 0)
+    g.add_color_stop_rgb(0, 0.88, 0.84, 0.75)
+    g.add_color_stop_rgb(1, 0.96, 0.93, 0.86)
     c.set_source(g)
     c.fill()
-    poly(m, [(x0, yt), (x1, yt), (x1 + dx, yt + dy), (x0 + dx, yt + dy)])
-    m.set_source_rgba(1, 1, 1, 1)
-    m.fill()
+    c.set_line_width(0.5)
+    c.set_source_rgba(0.60, 0.53, 0.43, 0.28)
+    for i in range(1, 12):
+        yf = yt + lip + i * (yb - yt - 2 * lip) / 12
+        c.move_to(*at(x1 - 2, yf)); c.line_to(*at(x1 + dx - 6, yf)); c.stroke()
 
-    # 책등 (앞면): 둥근 모서리의 매트한 면, 위쪽이 살짝 밝다
-    rounded(x0, yt, x1, yb, 6)
+    # 표지 윗면: 모서리가 둥근 평행사변형
+    r = 10.0
+    fl, fr = (x0 + 14, yt), (x1 + 4, yt)
+    br, bl = (x1 + dx, yt + dy), (x0 + 14 + dx, yt + dy)
+    c.new_path()
+    c.move_to(fl[0] + r, fl[1])
+    c.line_to(fr[0] - 2, fr[1])
+    c.line_to(br[0] - 3, br[1] + 3)
+    c.curve_to(br[0], br[1], br[0] - 4, br[1], br[0] - r, br[1])
+    c.line_to(bl[0] + r * 0.5, bl[1])
+    c.curve_to(bl[0] - 4, bl[1], bl[0] - 6, bl[1] + 4, bl[0] - 8, bl[1] + 6)
+    c.line_to(fl[0] + 2, fl[1] - 3)
+    c.curve_to(fl[0], fl[1], fl[0] + 2, fl[1], fl[0] + r, fl[1])
+    c.close_path()
+    g = cairo.LinearGradient(0, yt + dy, 0, yt)
+    g.add_color_stop_rgb(0, 0.54, 0.44, 0.38)
+    g.add_color_stop_rgb(1, 0.58, 0.47, 0.40)
+    c.set_source(g)
+    c.fill()
+
+    # 책등 (앞면): 왼쪽 끝이 크게 둥글고, 위쪽에 넓은 빛이 도는 둥근 등
+    rl = 22.0
+    c.new_path()
+    c.move_to(x0 + rl, yt)
+    c.line_to(x1, yt)
+    c.curve_to(x1 + 5, yt, x1 + 5, yb, x1, yb)
+    c.line_to(x0 + rl, yb)
+    c.curve_to(x0 + 2, yb, x0, yb - 8, x0, (yt + yb) / 2)
+    c.curve_to(x0, yt + 8, x0 + 2, yt, x0 + rl, yt)
+    c.close_path()
     g = cairo.LinearGradient(0, yt, 0, yb)
-    g.add_color_stop_rgb(0, 0.62, 0.48, 0.41)
-    g.add_color_stop_rgb(1, 0.54, 0.41, 0.34)
+    g.add_color_stop_rgb(0.0, 0.52, 0.42, 0.36)
+    g.add_color_stop_rgb(0.3, 0.57, 0.46, 0.40)
+    g.add_color_stop_rgb(0.8, 0.50, 0.40, 0.34)
+    g.add_color_stop_rgb(1.0, 0.43, 0.34, 0.29)
+    c.set_source(g)
+    c.fill_preserve()
+    g = cairo.LinearGradient(x0, 0, x0 + 40, 0)
+    g.add_color_stop_rgba(0, 0, 0, 0, 0.12)
+    g.add_color_stop_rgba(1, 0, 0, 0, 0)
     c.set_source(g)
     c.fill()
-    rounded(x0, yt, x1, yb, 6)
-    m.set_source_rgba(1, 1, 1, 1)
-    m.fill()
-    c.set_line_width(1.0)
-    c.set_source_rgba(1, 0.95, 0.88, 0.22)
-    c.move_to(x0 + 6, yt + 1); c.line_to(x1 - 6, yt + 1); c.stroke()
 
-    # 왼쪽의 작은 "2026" (옅은 금빛 글자)와 오른쪽의 잎 장식
-    c.select_font_face("DejaVu Serif", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-    c.set_font_size(19)
-    ty = (yt + yb) / 2 + 7
-    c.move_to(x0 + 22, ty)
-    c.set_source_rgb(0.93, 0.85, 0.72)
+    # "2026" 과 잎 달린 화살표 (옅은 금빛)
+    ink = (0.88, 0.78, 0.58)
+    mid = (yt + yb) / 2
+    c.select_font_face("DejaVu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    c.set_font_size(27)
+    c.move_to(x0 + 30, mid + 10)
+    c.set_source_rgb(*ink)
     c.show_text("2026")
-    c.set_line_width(1.8)
+    c.set_line_width(2.0)
     c.set_line_cap(cairo.LINE_CAP_ROUND)
     c.set_line_join(cairo.LINE_JOIN_ROUND)
-    c.set_source_rgb(0.93, 0.85, 0.72)
-    ax0, ax1, ay = x1 - 78, x1 - 30, (yt + yb) / 2
-    c.move_to(ax0, ay); c.line_to(ax1, ay)
-    c.move_to(ax1 - 8, ay - 7); c.line_to(ax1, ay); c.line_to(ax1 - 8, ay + 7)
-    c.move_to(ax1 - 22, ay - 7); c.line_to(ax1 - 14, ay)
-    c.move_to(ax1 - 22, ay + 7); c.line_to(ax1 - 14, ay)
+    ax0, ax1 = x1 - 96, x1 - 40
+    c.move_to(ax0, mid); c.line_to(ax1, mid)
+    c.move_to(ax1 - 9, mid - 8); c.line_to(ax1, mid); c.line_to(ax1 - 9, mid + 8)
+    c.move_to(ax0 - 2, mid - 7); c.line_to(ax0 + 6, mid); c.line_to(ax0 - 2, mid + 7)
     c.stroke()
+    for lx in (ax0 + 18, ax0 + 30):
+        for sgn in (-1, 1):
+            c.save()
+            c.translate(lx, mid + sgn * 4.5)
+            c.rotate(sgn * -0.55)
+            c.scale(6.5, 2.4)
+            c.arc(0, 0, 1, 0, 2 * math.pi)
+            c.restore()
+            c.fill()
 
-    # 책갈피 끈: 쪽 단면의 아래 모서리(비스듬한 선)에서 나와 곧게 늘어진다. 윗끝이 그 선을 따라가 잘려 보이지 않는다.
-    rx, rw, t0 = x1 + 12, 11.0, 12.0
-    top_l = yb + dy * (rx - x1) / dx
-    top_r = yb + dy * (rx + rw - x1) / dx
-    end_y = yb + 30
+    # 가름끈: 종이 아래쪽 사이에서 나와 선반 위로 늘어진다. 윗끝은 종이 띠를 다시 덮어 숨긴다.
+    w = 9.0
+    sx = x1 + 22
+    sy = at(sx, yb - lip - 6)[1]
+    ex, ey = x1 + 36, yb + 38
     c.new_path()
-    c.move_to(rx, top_l - 3); c.line_to(rx + rw, top_r - 3)
-    c.line_to(rx + rw, end_y); c.line_to(rx + rw / 2, end_y - 8); c.line_to(rx, end_y)
+    c.move_to(sx, sy)
+    c.line_to(sx + w, at(sx + w, yb - lip - 6)[1])
+    c.curve_to(sx + w + 1, sy + 26, ex + w - 2, ey - 22, ex + w, ey)
+    c.line_to(ex + w / 2, ey - 6)
+    c.line_to(ex, ey)
+    c.curve_to(ex - 3, ey - 22, sx - 1, sy + 26, sx, sy)
     c.close_path()
-    g = cairo.LinearGradient(rx, 0, rx + rw, 0)
-    g.add_color_stop_rgb(0, 0.84, 0.75, 0.58)
-    g.add_color_stop_rgb(1, 0.92, 0.85, 0.70)
+    g = cairo.LinearGradient(ex, 0, ex + w, 0)
+    g.add_color_stop_rgb(0, 0.78, 0.68, 0.50)
+    g.add_color_stop_rgb(0.5, 0.90, 0.82, 0.65)
+    g.add_color_stop_rgb(1, 0.80, 0.70, 0.52)
     c.set_source(g)
     c.fill()
-    c.set_line_width(0.7)
-    c.set_source_rgba(0.45, 0.33, 0.20, 0.3)
-    c.move_to(rx, top_l - 3); c.line_to(rx, end_y); c.stroke()
+    band = [at(sx - 3, yb - lip - 9), at(sx + w + 3, yb - lip - 9), at(sx + w + 3, yb - lip - 4), at(sx - 3, yb - lip - 4)]
+    poly(c, band)
+    c.set_source_rgb(0.93, 0.89, 0.81)
+    c.fill()
 
     img = to_np(surf)
-    mask = to_np(mask_s)[..., 3:4] / 255.0
     fine = cv2.GaussianBlur(RNG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 0.8)
-    blot = cv2.GaussianBlur(RNG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 14)
-    tex = (1 + 0.03 * fine + 0.45 * blot / max(blot.std(), 1e-6) * 0.025)[..., None]
-    rgb = img[..., :3] * np.where(mask > 0.5, tex, 1.0)
+    img[..., :3] = img[..., :3] * (1 + 0.02 * fine)[..., None]
+    rgb = img[..., :3]
     alpha = img[..., 3:4] / 255.0
     shd = np.clip(shadow, 0, 255)[..., None] / 255.0
-    sh_rgb = np.array([20, 30, 40], np.float32)
+    sh_rgb = np.array([24, 34, 44], np.float32)
     out_rgb = rgb + sh_rgb * shd * (1 - alpha)
     out_a = np.clip(alpha + shd * (1 - alpha), 0, 1)
     out = np.concatenate([out_rgb, out_a * 255.0], axis=2)

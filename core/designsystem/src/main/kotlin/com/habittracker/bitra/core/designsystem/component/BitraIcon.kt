@@ -13,7 +13,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -28,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.math.tanh
 
 /**
  * 시안의 선 아이콘들. 글자 기호(‹ › ↗) 대신 같은 굵기의 선으로 그린다.
@@ -86,6 +89,7 @@ private fun DrawScope.drawIcon(icon: BitraIcon, unit: Float, tint: Color, stroke
     when (icon) {
         BitraIcon.Settings -> drawSettings(unit, tint, stroke)
         BitraIcon.Person -> drawPerson(unit, tint, stroke)
+        BitraIcon.Mail -> drawMail(unit, tint, stroke)
         else -> iconLines(icon).forEach { drawPolyline(unit, tint, stroke, it) }
     }
 }
@@ -99,12 +103,11 @@ private fun iconLines(icon: BitraIcon): List<List<Offset>> = when (icon) {
     BitraIcon.Edit -> EditLines
     BitraIcon.Trash -> TrashLines
     BitraIcon.Plus -> PlusLines
-    BitraIcon.Mail -> MailLines
     BitraIcon.Close -> CloseLines
-    BitraIcon.Settings, BitraIcon.Person -> emptyList()
+    BitraIcon.Settings, BitraIcon.Person, BitraIcon.Mail -> emptyList()
 }
 
-/** 설정: 톱니바퀴 (2026-12-10 시안, 슬라이더 모양을 바꿈). */
+/** 설정: 이가 둥근 톱니바퀴 (2026-12-12, 날카로운 이를 부드럽게). */
 private fun DrawScope.drawSettings(unit: Float, tint: Color, stroke: Stroke) {
     drawPolyline(unit, tint, stroke, GearOutline)
     drawCircle(tint, radius = GEAR_HUB * unit, center = Offset(GEAR_CENTER, GEAR_CENTER) * unit, style = stroke)
@@ -141,29 +144,20 @@ private val ExternalLines = listOf(
     listOf(Offset(6f, 3.5f), Offset(12.5f, 3.5f), Offset(12.5f, 10f)),
     listOf(Offset(12.5f, 3.5f), Offset(4f, 12f)),
 )
-private const val GEAR_TEETH = 8
+private const val GEAR_TEETH = 7
 private const val GEAR_CENTER = 10f
-private const val GEAR_ROOT = 6.4f
-private const val GEAR_TIP = 8.6f
-private const val GEAR_ROOT_SPAN = 0.30f
-private const val GEAR_TIP_SPAN = 0.18f
-private const val GEAR_HUB = 2.7f
+private const val GEAR_BODY = 6.9f
+private const val GEAR_TOOTH = 1.35f
+private const val GEAR_SHARPNESS = 2.4f
+private const val GEAR_SAMPLES = 140
+private const val GEAR_HUB = 2.5f
 
-/** 톱니 여덟 개의 바깥선: 이 뿌리 → 이 끝 → 다음 끝 → 다음 뿌리를 돌며 이어, 처음 점으로 닫는다. */
-private val GearOutline: List<Offset> = run {
-    val step = (2 * PI / GEAR_TEETH).toFloat()
-    val points = List(GEAR_TEETH) { tooth ->
-        listOf(
-            -GEAR_ROOT_SPAN to GEAR_ROOT,
-            -GEAR_TIP_SPAN to GEAR_TIP,
-            GEAR_TIP_SPAN to GEAR_TIP,
-            GEAR_ROOT_SPAN to GEAR_ROOT,
-        ).map { (span, radius) ->
-            val angle = (tooth + span) * step
-            Offset(GEAR_CENTER + radius * cos(angle), GEAR_CENTER + radius * sin(angle))
-        }
-    }.flatten()
-    points + points.first()
+/** 둥근 이 일곱 개의 바깥선: 반지름이 cos 를 tanh 로 눌러 만든 부드러운 계단 모양으로 오르내린다. */
+private val GearOutline: List<Offset> = List(GEAR_SAMPLES + 1) { i ->
+    val angle = 2 * PI * i / GEAR_SAMPLES
+    val wave = tanh(GEAR_SHARPNESS * cos(GEAR_TEETH * angle)) / tanh(GEAR_SHARPNESS.toDouble())
+    val radius = GEAR_BODY + GEAR_TOOTH * wave
+    Offset((GEAR_CENTER + radius * cos(angle)).toFloat(), (GEAR_CENTER + radius * sin(angle)).toFloat())
 }
 private val PlusLines = listOf(
     listOf(Offset(10f, 4f), Offset(10f, 16f)),
@@ -183,14 +177,30 @@ private val TrashLines = listOf(
     listOf(Offset(8.6f, 9f), Offset(8.8f, 13f)),
     listOf(Offset(11.4f, 9f), Offset(11.2f, 13f)),
 )
-/** 편지 봉투 (2026-12-12, 손으로 그린 듯한 가는 선): 모서리를 살짝 둥글리고 선 끝이 조금씩 어긋난다. */
-private val MailLines = listOf(
-    listOf(
-        Offset(3.9f, 4.7f), Offset(16.2f, 4.9f), Offset(17.1f, 5.7f), Offset(16.9f, 14.2f), Offset(16.1f, 15.1f),
-        Offset(3.8f, 14.9f), Offset(2.9f, 14.1f), Offset(3.1f, 5.7f), Offset(3.9f, 4.7f),
-    ),
-    listOf(Offset(3.3f, 5.7f), Offset(7.2f, 8.9f), Offset(10f, 10.9f), Offset(12.9f, 8.8f), Offset(16.7f, 5.6f)),
-)
+/** 편지 봉투 (2026-12-12): 둥근 모서리 봉투, 접힌 덮개, 덮개 끝의 테라코타 밀랍 봉인. */
+private fun DrawScope.drawMail(unit: Float, tint: Color, stroke: Stroke) {
+    drawRoundRect(
+        color = tint,
+        topLeft = MailBodyTopLeft * unit,
+        size = Size(MAIL_WIDTH * unit, MAIL_HEIGHT * unit),
+        cornerRadius = CornerRadius(MAIL_CORNER * unit),
+        style = stroke,
+    )
+    drawPolyline(unit, tint, stroke, MailFlap)
+    drawCircle(MailSeal, radius = MAIL_SEAL * unit, center = MailFlap[1] * unit)
+    drawCircle(MailSealShine, radius = MAIL_SEAL_SHINE * unit, center = (MailFlap[1] + MailShineShift) * unit)
+}
+
+private const val MAIL_WIDTH = 14f
+private const val MAIL_HEIGHT = 10.4f
+private const val MAIL_CORNER = 1.8f
+private const val MAIL_SEAL = 2.1f
+private const val MAIL_SEAL_SHINE = 0.6f
+private val MailBodyTopLeft = Offset(3f, 4.8f)
+private val MailFlap = listOf(Offset(3.6f, 5.6f), Offset(10f, 10.6f), Offset(16.4f, 5.6f))
+private val MailShineShift = Offset(-0.7f, -0.7f)
+private val MailSeal = Color(0xFFC07E5C)
+private val MailSealShine = Color(0x66FFFFFF)
 private val PersonHead = Offset(10f, 7f)
 
 /** 시작점 하나 + 3차 곡선 두 개 (제어점 2 + 끝점 1씩). */
@@ -215,6 +225,7 @@ fun BitraIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     contentAlignment: Alignment = Alignment.Center,
+    tint: Color = MaterialTheme.colorScheme.onBackground,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -232,7 +243,7 @@ fun BitraIconButton(
             )
             .semantics { this.contentDescription = contentDescription },
     ) {
-        BitraIconImage(icon = icon)
+        BitraIconImage(icon = icon, tint = tint)
     }
 }
 

@@ -231,12 +231,14 @@ private fun ListHeader(
             icon = BitraIcon.Mail,
             contentDescription = stringResource(R.string.habit_list_join_with_code),
             onClick = { onIntent(HabitListIntent.JoinWithCode) },
+            tint = HeaderIconInk,
         )
         BitraIconButton(
             icon = BitraIcon.Settings,
             contentDescription = stringResource(R.string.habit_list_settings),
             onClick = { onIntent(HabitListIntent.OpenSettings) },
             contentAlignment = Alignment.Center,
+            tint = HeaderIconInk,
         )
     }
 }
@@ -385,3 +387,6 @@ private const val DIM_ALPHA = 0.78f
 private const val SHADOW_INSET = 0.12f
 private const val COASTER_LIFT = 1.2f
 private val ContactShadow = Color(0x47000000)
+
+/** 머리줄 아이콘: 검정 대신 짙은 호두색 잉크 (2026-12-12). */
+private val HeaderIconInk = Color(0xFF5A463A)
