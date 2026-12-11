@@ -62,11 +62,20 @@ interface SyncCursors {
     fun clear()
 }
 
+/** 이 기기의 다이어리 (지운 글 포함). 기본 구현은 비어 있다 (다이어리를 모르는 구현·테스트용 대역이 그대로 컴파일되게). */
+interface LocalDiarySync {
+    suspend fun allDiaries(): List<DiaryEntry> = emptyList()
+
+    suspend fun diaries(ids: Collection<String>): List<DiaryEntry> = emptyList()
+
+    suspend fun saveDiaries(entries: List<DiaryEntry>) = Unit
+}
+
 /**
  * 이 기기의 DB. 서버에서 받은 기록을 쓸 때는 [SyncOutbox] 에 남기지 않는다 (다시 올릴 이유가 없다).
  * [allHabits]·[allBeads] 는 개인 병의 기록만 돌려준다: 첫 동기화에서 함께 채우는 병이 `users/{uid}` 로 올라가지 않게.
  */
-interface LocalSyncStore {
+interface LocalSyncStore : LocalDiarySync {
     suspend fun allHabits(): List<Habit>
 
     /** 함께 채우는 병 (지운 것 포함). */
@@ -84,12 +93,6 @@ interface LocalSyncStore {
 
     suspend fun saveBeads(beads: List<BeadDrop>)
 
-    /** 다이어리 (지운 글 포함). 기본 구현은 비어 있다 (다이어리를 모르는 구현·테스트용 대역이 그대로 컴파일되게). */
-    suspend fun allDiaries(): List<DiaryEntry> = emptyList()
-
-    suspend fun diaries(ids: Collection<String>): List<DiaryEntry> = emptyList()
-
-    suspend fun saveDiaries(entries: List<DiaryEntry>) = Unit
 }
 
 /** 서버(Firestore). 실패하면 예외를 던진다. */

@@ -7,7 +7,6 @@ import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.DailyLimits
-import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarSize
 import java.time.Instant
@@ -23,19 +22,18 @@ internal object FirestoreDocuments {
     const val USERS = "users"
     const val HABITS = "habits"
     const val BEADS = "beads"
-    const val DIARIES = "diaries"
 
     /** 서버가 기록한 시각. "어디까지 받았는지" 의 기준이라 기기 시계와 무관해야 한다. */
     const val SYNCED_AT = "syncedAt"
 
-    private const val ID = "id"
+    const val ID = "id"
     private const val TITLE = "title"
     private const val SUBTITLE = "subtitle"
     private const val START_EPOCH_DAY = "startEpochDay"
     private const val BEAD_STYLE = "beadStyle"
-    private const val CREATED_AT = "createdAt"
+    const val CREATED_AT = "createdAt"
     const val UPDATED_AT = "updatedAt"
-    private const val DELETED_AT = "deletedAt"
+    const val DELETED_AT = "deletedAt"
     private const val JAR_CAPACITY = "jarCapacity"
     private const val DAILY_LIMIT = "dailyLimit"
     private const val HABIT_ID = "habitId"
@@ -46,8 +44,6 @@ internal object FirestoreDocuments {
     private const val SEALED_AT_BEADS = "sealedAtBeads"
     const val NOTE = "note"
     const val OWNER_UID = "ownerUid"
-    private const val EPOCH_DAY = "epochDay"
-    private const val BODY = "body"
 
     fun Habit.toDocument(): Map<String, Any?> = mapOf(
         ID to id,
@@ -75,16 +71,6 @@ internal object FirestoreDocuments {
         DELETED_AT to deletedAt?.toEpochMilli(),
         NOTE to note,
         OWNER_UID to ownerUid,
-        SYNCED_AT to FieldValue.serverTimestamp(),
-    )
-
-    fun DiaryEntry.toDocument(): Map<String, Any?> = mapOf(
-        ID to syncId,
-        EPOCH_DAY to date.toEpochDay(),
-        BODY to body,
-        CREATED_AT to createdAt.toEpochMilli(),
-        UPDATED_AT to updatedAt.toEpochMilli(),
-        DELETED_AT to deletedAt?.toEpochMilli(),
         SYNCED_AT to FieldValue.serverTimestamp(),
     )
 
@@ -117,17 +103,6 @@ internal object FirestoreDocuments {
             note = BeadDrop.normalizeNote(getString(NOTE)),
             ownerUid = getString(OWNER_UID),
         )
-    }.getOrNull()
-
-    fun DocumentSnapshot.toDiaryEntry(): DiaryEntry? = runCatching {
-        val id = requireNotNull(getString(ID))
-        DiaryEntry(
-            date = LocalDate.ofEpochDay(requireNotNull(getLong(EPOCH_DAY))),
-            body = DiaryEntry.clip(requireNotNull(getString(BODY))),
-            createdAt = instant(CREATED_AT),
-            updatedAt = instant(UPDATED_AT),
-            deletedAt = getLong(DELETED_AT)?.let(Instant::ofEpochMilli),
-        ).takeIf { it.syncId == id }
     }.getOrNull()
 
     fun DocumentSnapshot.syncedAt(): Instant? = getTimestamp(SYNCED_AT)?.toInstantValue()

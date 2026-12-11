@@ -30,6 +30,7 @@ import com.habittracker.bitra.feature.habitdetail.navigation.habitDetailScreen
 import com.habittracker.bitra.feature.habitdetail.navigation.navigateToHabitDetail
 import com.habittracker.bitra.feature.habitlist.navigation.HABIT_LIST_ROUTE
 import com.habittracker.bitra.feature.habitlist.navigation.HabitLimitDestinations
+import com.habittracker.bitra.feature.habitlist.navigation.HabitListShortcuts
 import com.habittracker.bitra.feature.habitlist.navigation.habitListScreen
 import com.habittracker.bitra.feature.joinjar.navigation.JOIN_JAR_ROUTE
 import com.habittracker.bitra.feature.joinjar.navigation.joinJarScreen
@@ -158,8 +159,10 @@ private fun NavGraphBuilder.habitListDestination(navController: NavController) {
     habitListScreen(
         onOpenHabit = { habitId -> navController.navigateToHabitDetail(habitId) },
         onCreateHabit = { navController.navigateToHabitCreate() },
-        onOpenSettings = { navController.navigateToSettings() },
-        onOpenDiary = { navController.navigateToDiary() },
+        shortcuts = HabitListShortcuts(
+            onOpenSettings = { navController.navigateToSettings() },
+            onOpenDiary = { navController.navigateToDiary() },
+        ),
         onJoinWithCode = { navController.navigateToJoinJar() },
         limits = HabitLimitDestinations(
             onRequireSignIn = { navController.navigateToSignIn() },

@@ -157,7 +157,7 @@ private fun TodayCard(today: LocalDate, entry: DiaryEntry?, onClick: () -> Unit)
                         )
                     }
                 } else {
-                    EntryPreview(entry.body, lines = TodayPreviewLines)
+                    EntryPreview(entry.body, lines = TODAY_PREVIEW_LINES)
                     Text(
                         text = stringResource(R.string.diary_today_continue),
                         style = MaterialTheme.typography.labelMedium,
@@ -208,7 +208,7 @@ private fun PastEntryRow(entry: DiaryEntry, onClick: () -> Unit) {
             )
             Text(text = weekday, style = MaterialTheme.typography.labelSmall, color = WalnutInk)
         }
-        EntryPreview(entry.body, lines = PastPreviewLines, modifier = Modifier.weight(1f))
+        EntryPreview(entry.body, lines = PAST_PREVIEW_LINES, modifier = Modifier.weight(1f))
     }
 }
 
@@ -248,5 +248,5 @@ private val ChipPadding = 10.dp
 private val RowCorner = 12.dp
 private val RowPadding = 6.dp
 private val DayChipSize = 48.dp
-private const val TodayPreviewLines = 3
-private const val PastPreviewLines = 2
+private const val TODAY_PREVIEW_LINES = 3
+private const val PAST_PREVIEW_LINES = 2

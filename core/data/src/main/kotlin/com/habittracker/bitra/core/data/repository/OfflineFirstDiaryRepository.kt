@@ -27,16 +27,21 @@ internal class OfflineFirstDiaryRepository @Inject constructor(
     override fun today(): LocalDate = timeSource.today()
 
     override suspend fun save(date: LocalDate, text: String): Boolean {
-        if (!DiaryEntry.canEdit(date, timeSource.today())) return false
-        val now = timeSource.now()
-        val existing = diaryDao.get(DiaryEntry.idFor(date))?.asModel()
-        val next = when {
-            existing == null -> DiaryEntry.create(date, text, now).takeIf { it.isActive }
-            existing.body == DiaryEntry.normalize(text) -> null
-            else -> existing.rewritten(text, now)
-        } ?: return false
+        val next = nextVersion(date, text) ?: return false
         diaryDao.upsert(next.asEntity())
         outbox.record(SyncKind.DIARY, next.syncId, next.updatedAt)
         return true
+    }
+
+    /** 저장할 새 버전. 오늘이 아니거나 바뀐 게 없으면 null. */
+    private suspend fun nextVersion(date: LocalDate, text: String): DiaryEntry? {
+        if (!DiaryEntry.canEdit(date, timeSource.today())) return null
+        val now = timeSource.now()
+        val existing = diaryDao.get(DiaryEntry.idFor(date))?.asModel()
+        return when {
+            existing == null -> DiaryEntry.create(date, text, now).takeIf { it.isActive }
+            existing.body == DiaryEntry.normalize(text) -> null
+            else -> existing.rewritten(text, now)
+        }
     }
 }
