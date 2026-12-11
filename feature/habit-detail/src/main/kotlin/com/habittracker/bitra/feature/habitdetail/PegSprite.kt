@@ -64,13 +64,13 @@ internal class PegSprite(val image: ImageBitmap, val anchor: Offset) {
 
         const val VARIANTS = 4
         private const val SEED_BASE = 7
-        private const val SPRITE_MIN = -9f
-        private const val SPRITE_MAX = 12f
+        private const val SPRITE_MIN = -10f
+        private const val SPRITE_MAX = 13f
         private const val SHADOW_COLOR = 0xFF3A2814.toInt()
         private const val BLUR_SIGMA_PER_RADIUS = 0.57735f
         private const val FULL_ALPHA = 255f
-        private val SOFT = ShadowLayer(dx = 1.7f, dy = 2.0f, radius = 3.3f, blur = 2.4f, opacity = 0.32f)
-        private val SHARP = ShadowLayer(dx = 0.8f, dy = 1.0f, radius = 3.1f, blur = 0.7f, opacity = 0.34f)
+        private val SOFT = ShadowLayer(dx = 1.7f, dy = 2.0f, radius = 3.9f, blur = 2.4f, opacity = 0.32f)
+        private val SHARP = ShadowLayer(dx = 0.8f, dy = 1.0f, radius = 3.7f, blur = 0.7f, opacity = 0.34f)
     }
 
     private class ShadowLayer(val dx: Float, val dy: Float, val radius: Float, val blur: Float, val opacity: Float)
@@ -135,10 +135,10 @@ private class BeadBall(random: Random) {
     private class Rgb(val x: Double, val y: Double, val z: Double)
 
     private companion object {
-        val Base = Rgb(243.0, 221.0, 183.0)
-        val Dark = Rgb(214.0, 178.0, 130.0)
+        val Base = Rgb(244.0, 230.0, 204.0)
+        val Dark = Rgb(226.0, 203.0, 166.0)
         val BOUNCE = Rgb(7.0, 3.0, -5.0)
-        const val RADIUS = 3.45
+        const val RADIUS = 4.1
         const val CENTER_X = -0.15
         const val CENTER_Y = -0.45
         const val PHASE_COUNT = 4
@@ -155,12 +155,12 @@ private class BeadBall(random: Random) {
         const val HALF_X = -0.26
         const val HALF_Y = -0.33
         const val HALF_Z = 0.91
-        const val AMBIENT = 0.70
-        const val DIRECT = 0.42
+        const val AMBIENT = 0.74
+        const val DIRECT = 0.36
         const val OCCLUSION = 0.20
         const val OCCLUSION_FROM = 0.1
         const val SHININESS = 24.0
-        const val SPECULAR = 0.16
+        const val SPECULAR = 0.10
         const val WARP_U = 3.1
         const val WARP_V = 5.3
         const val WARP_Z = 0.4
