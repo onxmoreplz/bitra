@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -31,7 +30,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /**
- * 월 보기 아래에 붙은 시트 (2026-12-11 시안): 위쪽 손잡이, 고른 날짜와 담은 수, 그 아래에 구슬마다 한 줄
+ * 월 보기 아래에 붙은 시트 (2026-12-11 시안): 위쪽 손잡이, 고른 날짜, 그 아래에 구슬마다 한 줄
  * (몇 번째·시각·메모·꺾쇠)이 바로 펼쳐져 있어 눌러서 메모를 쓰거나 고친다. 고른 날이 없으면 판을 눌러 보라는 안내만 둔다.
  */
 @Composable
@@ -81,14 +80,9 @@ private fun DaySummary(
     val dateFormat = remember(locale) {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DAY_PATTERN_SKELETON), locale)
     }
-    val count = state.selectedDayBeads.size
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxWidth()) {
         Text(
-            text = stringResource(
-                R.string.habit_detail_joined,
-                dateFormat.format(day),
-                pluralStringResource(R.plurals.habit_detail_day_beads, count, count),
-            ),
+            text = dateFormat.format(day),
             style = MaterialTheme.typography.titleLarge.copy(fontSize = TITLE_SIZE),
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = TITLE_TOP, bottom = TITLE_BOTTOM, start = HINT_SIDE, end = HINT_SIDE),
