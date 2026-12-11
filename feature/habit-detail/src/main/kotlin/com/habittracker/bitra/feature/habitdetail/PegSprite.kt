@@ -18,7 +18,7 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
- * 판의 홈에 놓인 호두나무빛 구슬 한 알을 미리 그린 그림 (2026-12-11 시안 "연 보기": 막대가 아니라 홈에 앉은 나무 구슬).
+ * 판의 홈에 놓인 흰 원목 구슬 한 알을 미리 그린 그림 (2026-12-11 시안 "연 보기": 막대가 아니라 홈에 앉은 나무 구슬).
  * 그림자까지 포함하고, [anchor]가 홈 중심이다.
  *
  * 구슬은 위에서 본 구로 보고 픽셀마다 법선을 구해 칠한다 (왼쪽 위 빛의 면 음영·부드러운 반사·홈 쪽 그늘·나뭇결).
@@ -120,9 +120,12 @@ private class BeadBall(random: Random) {
         val along = u * cos(axisAngle) + v * sin(axisAngle)
         val warp = sin(u * WARP_U + phases[0]) * WARP_AMOUNT +
             sin(v * WARP_V + phases[1]) * WARP_AMOUNT / 2 + z * WARP_Z
-        val stripe = HALF + HALF * sin((along + warp) * GRAIN_FREQUENCY + phases[2])
+        val phase = (along + warp) * GRAIN_FREQUENCY
+        val ring = HALF + HALF * sin(phase + phases[2])
+        val harmonic = HALF + HALF * sin(phase * HARMONIC_RATIO + phases[1])
         val fine = HALF + HALF * sin((along + warp) * FINE_FREQUENCY + phases[3])
-        return GRAIN_BASE + GRAIN_RANGE * stripe * stripe + FINE_RANGE * fine
+        val line = (ring + HARMONIC_WEIGHT * harmonic) / (1 + HARMONIC_WEIGHT)
+        return GRAIN_BASE + GRAIN_RANGE * line * line * line + FINE_RANGE * fine
     }
 
     private fun smooth(from: Double, to: Double, value: Double): Double {
@@ -135,9 +138,9 @@ private class BeadBall(random: Random) {
     private class Rgb(val x: Double, val y: Double, val z: Double)
 
     private companion object {
-        val Base = Rgb(128.0, 90.0, 62.0)
-        val Dark = Rgb(92.0, 62.0, 42.0)
-        val BOUNCE = Rgb(10.0, 5.0, 0.0)
+        val Base = Rgb(244.0, 236.0, 222.0)
+        val Dark = Rgb(196.0, 164.0, 124.0)
+        val BOUNCE = Rgb(10.0, 6.0, 2.0)
         const val RADIUS = 5.0
         const val CENTER_X = -0.15
         const val CENTER_Y = -0.45
@@ -148,27 +151,29 @@ private class BeadBall(random: Random) {
         const val ALPHA_SHIFT = 24
         const val RED_SHIFT = 16
         const val GREEN_SHIFT = 8
-        const val TONE_RANGE = 9.0
+        const val TONE_RANGE = 3.0
         const val LIGHT_X = -0.50
         const val LIGHT_Y = -0.62
         const val LIGHT_Z = 0.60
         const val HALF_X = -0.26
         const val HALF_Y = -0.33
         const val HALF_Z = 0.91
-        const val AMBIENT = 0.58
-        const val DIRECT = 0.70
-        const val OCCLUSION = 0.26
+        const val AMBIENT = 0.60
+        const val DIRECT = 0.62
+        const val OCCLUSION = 0.22
         const val OCCLUSION_FROM = 0.1
-        const val SHININESS = 16.0
-        const val SPECULAR = 0.26
-        const val WARP_U = 3.1
-        const val WARP_V = 5.3
-        const val WARP_Z = 0.4
-        const val WARP_AMOUNT = 0.2
-        const val GRAIN_FREQUENCY = 9.0
+        const val SHININESS = 14.0
+        const val SPECULAR = 0.22
+        const val WARP_U = 2.3
+        const val WARP_V = 4.1
+        const val WARP_Z = 0.25
+        const val WARP_AMOUNT = 0.14
+        const val GRAIN_FREQUENCY = 24.0
         const val FINE_FREQUENCY = 31.0
-        const val GRAIN_BASE = 0.10
-        const val GRAIN_RANGE = 0.55
-        const val FINE_RANGE = 0.15
+        const val HARMONIC_RATIO = 2.7
+        const val HARMONIC_WEIGHT = 0.35
+        const val GRAIN_BASE = 0.03
+        const val GRAIN_RANGE = 0.80
+        const val FINE_RANGE = 0.10
     }
 }
