@@ -52,6 +52,7 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.feature.onboarding)
     implementation(projects.feature.settings)
+    implementation(projects.feature.diary)
     implementation(projects.feature.account)
     implementation(projects.feature.habitList)
     implementation(projects.feature.habitCreate)

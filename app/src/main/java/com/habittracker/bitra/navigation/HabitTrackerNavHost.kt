@@ -38,6 +38,9 @@ import com.habittracker.bitra.feature.onboarding.navigation.ONBOARDING_ROUTE
 import com.habittracker.bitra.feature.onboarding.navigation.onboardingScreen
 import com.habittracker.bitra.feature.paywall.navigation.navigateToPaywall
 import com.habittracker.bitra.feature.paywall.navigation.paywallSheet
+import com.habittracker.bitra.feature.diary.navigation.diaryScreens
+import com.habittracker.bitra.feature.diary.navigation.navigateToDiary
+import com.habittracker.bitra.feature.diary.navigation.navigateToDiaryEntry
 import com.habittracker.bitra.feature.settings.navigation.licensesScreen
 import com.habittracker.bitra.feature.settings.navigation.navigateToLicenses
 import com.habittracker.bitra.feature.settings.navigation.navigateToSettings
@@ -100,6 +103,10 @@ fun HabitTrackerNavHost(
             onOpenPaywall = { navController.navigateToPaywall() },
         )
         licensesScreen(onBack = { navController.popBackStack() })
+        diaryScreens(
+            onBack = { navController.popBackStack() },
+            onOpenEntry = { date -> navController.navigateToDiaryEntry(date) },
+        )
         signInSheet(onClose = { navController.popBackStack() })
         paywallSheet(
             onClose = { navController.popBackStack() },
@@ -152,6 +159,7 @@ private fun NavGraphBuilder.habitListDestination(navController: NavController) {
         onOpenHabit = { habitId -> navController.navigateToHabitDetail(habitId) },
         onCreateHabit = { navController.navigateToHabitCreate() },
         onOpenSettings = { navController.navigateToSettings() },
+        onOpenDiary = { navController.navigateToDiary() },
         onJoinWithCode = { navController.navigateToJoinJar() },
         limits = HabitLimitDestinations(
             onRequireSignIn = { navController.navigateToSignIn() },

@@ -76,6 +76,7 @@ internal val OpenSourceComponents = listOf(
     OpenSourceComponent("Lottie for Android", License.Apache2),
     OpenSourceComponent("Material Components (Material 3)", License.Apache2),
     OpenSourceComponent("Fraunces", License.Ofl11),
+    OpenSourceComponent("Gowun Dodum", License.Ofl11),
     OpenSourceComponent("MaruBuri", License.Ofl11),
     OpenSourceComponent("Pretendard", License.Ofl11),
 )

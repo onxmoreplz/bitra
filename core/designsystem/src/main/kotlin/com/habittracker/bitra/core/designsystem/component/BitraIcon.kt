@@ -50,7 +50,7 @@ enum class BitraIcon(internal val viewBox: Float, internal val strokeWidth: Floa
     Person(viewBox = 20f, strokeWidth = 1.6f, defaultSize = 20.dp),
 
     /** 설정: 가는 두 줄과 손잡이 (20×20). */
-    Settings(viewBox = 20f, strokeWidth = 1.5f, defaultSize = 22.dp),
+    Settings(viewBox = 20f, strokeWidth = 1.3f, defaultSize = 24.dp),
 
     /** 더하기 (20×20). */
     Plus(viewBox = 20f, strokeWidth = 1.6f, defaultSize = 20.dp),
@@ -62,7 +62,7 @@ enum class BitraIcon(internal val viewBox: Float, internal val strokeWidth: Floa
     Trash(viewBox = 20f, strokeWidth = 1.5f, defaultSize = 18.dp),
 
     /** 편지 봉투 (20×20). 초대 코드로 참여. */
-    Mail(viewBox = 20f, strokeWidth = 1.5f, defaultSize = 22.dp),
+    Mail(viewBox = 20f, strokeWidth = 1.3f, defaultSize = 24.dp),
 
     /** 닫기 X (20×20). 창 오른쪽 위. */
     Close(viewBox = 20f, strokeWidth = 1.6f, defaultSize = 18.dp),
@@ -183,9 +183,13 @@ private val TrashLines = listOf(
     listOf(Offset(8.6f, 9f), Offset(8.8f, 13f)),
     listOf(Offset(11.4f, 9f), Offset(11.2f, 13f)),
 )
+/** 편지 봉투 (2026-12-12, 손으로 그린 듯한 가는 선): 모서리를 살짝 둥글리고 선 끝이 조금씩 어긋난다. */
 private val MailLines = listOf(
-    listOf(Offset(3f, 5f), Offset(17f, 5f), Offset(17f, 15f), Offset(3f, 15f), Offset(3f, 5f)),
-    listOf(Offset(3.4f, 5.6f), Offset(10f, 10.8f), Offset(16.6f, 5.6f)),
+    listOf(
+        Offset(3.9f, 4.7f), Offset(16.2f, 4.9f), Offset(17.1f, 5.7f), Offset(16.9f, 14.2f), Offset(16.1f, 15.1f),
+        Offset(3.8f, 14.9f), Offset(2.9f, 14.1f), Offset(3.1f, 5.7f), Offset(3.9f, 4.7f),
+    ),
+    listOf(Offset(3.3f, 5.7f), Offset(7.2f, 8.9f), Offset(10f, 10.9f), Offset(12.9f, 8.8f), Offset(16.7f, 5.6f)),
 )
 private val PersonHead = Offset(10f, 7f)
 

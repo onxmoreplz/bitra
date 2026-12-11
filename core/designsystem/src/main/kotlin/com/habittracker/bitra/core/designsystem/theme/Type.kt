@@ -20,6 +20,9 @@ val Pretendard = FontFamily(
 
 private const val TABULAR_NUMBERS = "tnum"
 
+/** 다이어리 본문 글꼴: 고운돋움 (SIL OFL, 2026-12-12). 완성형 2,350자만 담았고 그 밖의 글자는 기기 글꼴로 대신한다. */
+val GowunDodum = FontFamily(Font(R.font.gowun_dodum_regular, FontWeight.Normal))
+
 /** 숫자용 가는 세리프 (시안의 Fraunces). 담은 수처럼 크게 보여줄 숫자에만 쓴다. */
 val Fraunces = FontFamily(Font(R.font.fraunces_light, FontWeight.Light))
 

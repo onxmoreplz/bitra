@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diary_title">다이어리</string>
+    <string name="diary_back">뒤로</string>
+    <string name="diary_today_label">오늘</string>
+    <string name="diary_today_write">오늘의 글 쓰기</string>
+    <string name="diary_today_continue">오늘의 글 이어 쓰기</string>
+    <string name="diary_past_title">지난 기록</string>
+    <string name="diary_empty">아직 쓴 글이 없어요. 오늘 쓴 글이 여기에 쌓여요.</string>
+    <string name="diary_editor_hint">오늘 하루는 어땠나요?</string>
+    <string name="diary_editor_saved">저장됨</string>
+    <string name="diary_editor_saving">저장 중…</string>
+    <string name="diary_editor_read_only">지난 날의 글은 읽기만 할 수 있어요.</string>
+    <string name="diary_editor_count">%1$d / %2$d</string>
+    <string name="diary_entry_empty_preview">(내용 없음)</string>
+</resources>

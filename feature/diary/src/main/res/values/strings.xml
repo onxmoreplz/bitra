@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diary_title">Diary</string>
+    <string name="diary_back">Back</string>
+    <string name="diary_today_label">Today</string>
+    <string name="diary_today_write">Write today\'s entry</string>
+    <string name="diary_today_continue">Continue today\'s entry</string>
+    <string name="diary_past_title">Past entries</string>
+    <string name="diary_empty">No entries yet. Whatever you write today will be kept here.</string>
+    <string name="diary_editor_hint">How was your day?</string>
+    <string name="diary_editor_saved">Saved</string>
+    <string name="diary_editor_saving">Saving…</string>
+    <string name="diary_editor_read_only">Past entries can only be read.</string>
+    <string name="diary_editor_count">%1$d / %2$d</string>
+    <string name="diary_entry_empty_preview">(empty)</string>
+</resources>
