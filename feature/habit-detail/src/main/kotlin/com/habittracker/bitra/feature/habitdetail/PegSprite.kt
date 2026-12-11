@@ -18,7 +18,7 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
- * 판의 홈에 놓인 너도밤나무 구슬 한 알을 미리 그린 그림 (2026-12-11 시안 "연 보기": 막대가 아니라 홈에 앉은 나무 구슬).
+ * 판의 홈에 놓인 호두나무빛 구슬 한 알을 미리 그린 그림 (2026-12-11 시안 "연 보기": 막대가 아니라 홈에 앉은 나무 구슬).
  * 그림자까지 포함하고, [anchor]가 홈 중심이다.
  *
  * 구슬은 위에서 본 구로 보고 픽셀마다 법선을 구해 칠한다 (왼쪽 위 빛의 면 음영·부드러운 반사·홈 쪽 그늘·나뭇결).
@@ -64,13 +64,13 @@ internal class PegSprite(val image: ImageBitmap, val anchor: Offset) {
 
         const val VARIANTS = 4
         private const val SEED_BASE = 7
-        private const val SPRITE_MIN = -10f
-        private const val SPRITE_MAX = 13f
+        private const val SPRITE_MIN = -12f
+        private const val SPRITE_MAX = 15f
         private const val SHADOW_COLOR = 0xFF3A2814.toInt()
         private const val BLUR_SIGMA_PER_RADIUS = 0.57735f
         private const val FULL_ALPHA = 255f
-        private val SOFT = ShadowLayer(dx = 1.7f, dy = 2.0f, radius = 3.9f, blur = 2.4f, opacity = 0.32f)
-        private val SHARP = ShadowLayer(dx = 0.8f, dy = 1.0f, radius = 3.7f, blur = 0.7f, opacity = 0.34f)
+        private val SOFT = ShadowLayer(dx = 2.0f, dy = 2.4f, radius = 4.8f, blur = 3.0f, opacity = 0.36f)
+        private val SHARP = ShadowLayer(dx = 0.9f, dy = 1.1f, radius = 4.6f, blur = 0.8f, opacity = 0.38f)
     }
 
     private class ShadowLayer(val dx: Float, val dy: Float, val radius: Float, val blur: Float, val opacity: Float)
@@ -135,10 +135,10 @@ private class BeadBall(random: Random) {
     private class Rgb(val x: Double, val y: Double, val z: Double)
 
     private companion object {
-        val Base = Rgb(244.0, 230.0, 204.0)
-        val Dark = Rgb(226.0, 203.0, 166.0)
-        val BOUNCE = Rgb(7.0, 3.0, -5.0)
-        const val RADIUS = 4.1
+        val Base = Rgb(128.0, 90.0, 62.0)
+        val Dark = Rgb(92.0, 62.0, 42.0)
+        val BOUNCE = Rgb(10.0, 5.0, 0.0)
+        const val RADIUS = 5.0
         const val CENTER_X = -0.15
         const val CENTER_Y = -0.45
         const val PHASE_COUNT = 4
@@ -148,19 +148,19 @@ private class BeadBall(random: Random) {
         const val ALPHA_SHIFT = 24
         const val RED_SHIFT = 16
         const val GREEN_SHIFT = 8
-        const val TONE_RANGE = 5.0
+        const val TONE_RANGE = 9.0
         const val LIGHT_X = -0.50
         const val LIGHT_Y = -0.62
         const val LIGHT_Z = 0.60
         const val HALF_X = -0.26
         const val HALF_Y = -0.33
         const val HALF_Z = 0.91
-        const val AMBIENT = 0.74
-        const val DIRECT = 0.36
-        const val OCCLUSION = 0.20
+        const val AMBIENT = 0.58
+        const val DIRECT = 0.70
+        const val OCCLUSION = 0.26
         const val OCCLUSION_FROM = 0.1
-        const val SHININESS = 24.0
-        const val SPECULAR = 0.10
+        const val SHININESS = 16.0
+        const val SPECULAR = 0.26
         const val WARP_U = 3.1
         const val WARP_V = 5.3
         const val WARP_Z = 0.4
