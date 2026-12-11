@@ -20,7 +20,7 @@ ASH_DARK = np.array([212.0, 194.0, 163.0])
 
 def main():
     month.save(
-        month.oak(1484, 700, seed=113, rings=7.0, base=ASH_BASE, dark=ASH_DARK, contrast=0.8),
+        month.oak(1484, 700, seed=113, rings=7.0, base=ASH_BASE, dark=ASH_DARK, contrast=1.0),
         "year_ash_board.webp",
         rotate=True,
     )

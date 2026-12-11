@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.habitdetail
 
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -133,7 +134,10 @@ private fun DrawScope.drawPastDay(center: Offset, peg: PegSprite?, isToday: Bool
     if (isToday) drawTodayRing(center, unit)
 }
 
-/** 칸의 오목한 홈: 아래쪽 밝은 턱 → 안벽 → 왼쪽 위 그늘. 막대가 꽂히면 그 위에 덮인다. */
+/**
+ * 칸의 오목한 홈 (시안): 바깥 아래·오른쪽에 밝은 턱, 안쪽 왼쪽 위에 그늘 초승달, 바닥은 판보다 살짝 짙다.
+ * 구슬이 앉으면 그 위에 덮인다.
+ */
 private fun DrawScope.drawHole(center: Offset, unit: Float) {
     val radius = HOLE_RADIUS * unit
     drawOval(
@@ -141,12 +145,18 @@ private fun DrawScope.drawHole(center: Offset, unit: Float) {
         topLeft = center + Offset(-radius - LIP_LEFT * unit, -radius + LIP_TOP * unit),
         size = Size(radius * 2 + (LIP_LEFT + LIP_RIGHT) * unit, radius * 2 + (LIP_BOTTOM - LIP_TOP) * unit),
     )
-    drawCircle(HoleWall, radius, center)
-    drawOval(
-        HoleShade,
-        topLeft = center - Offset(radius, radius),
-        size = Size(radius * (1 + SHADE_REACH), radius * (1 + SHADE_REACH)),
-    )
+    val hole = Path().apply { addOval(Rect(center, radius)) }
+    clipPath(hole) {
+        drawCircle(HoleShade, radius, center)
+        // 바닥: 그늘을 왼쪽 위에 초승달로 남기도록 오른쪽 아래로 밀어 덮는다
+        drawCircle(HoleWall, radius * FLOOR_SCALE, center + Offset(FLOOR_SHIFT_X, FLOOR_SHIFT_Y) * unit)
+        drawCircle(
+            HoleGlint,
+            radius,
+            center + Offset(GLINT_SHIFT, GLINT_SHIFT) * unit,
+            style = Stroke(width = radius * GLINT_WIDTH),
+        )
+    }
 }
 
 private fun DrawScope.drawTodayRing(center: Offset, unit: Float) {
@@ -178,14 +188,19 @@ private const val LIP_LEFT = 0.2f
 private const val LIP_RIGHT = 0.5f
 private const val LIP_TOP = 0.4f
 private const val LIP_BOTTOM = 1.0f
-private const val SHADE_REACH = 0.6f
+private const val FLOOR_SCALE = 0.9f
+private const val FLOOR_SHIFT_X = 0.5f
+private const val FLOOR_SHIFT_Y = 0.6f
+private const val GLINT_SHIFT = 1.1f
+private const val GLINT_WIDTH = 0.28f
 
 private val BoardEdgeLight = Color(0xCCFFFAF0)
 private val Engraving = Color(0xFF7D6446)
 private val EngravingLight = Color(0xB3FFFBF2)
 private val GroupLine = Color(0x40604830)
 private val HoleLip = Color(0xE6FFFCF4)
-private val HoleWall = Color(0xFFD8C6A8)
-private val HoleShade = Color(0xFFBBA282)
+private val HoleWall = Color(0xFFDCCAAC)
+private val HoleShade = Color(0xFFA68C6A)
+private val HoleGlint = Color(0x55FFFCF4)
 private val FutureDot = Color(0xFFBBA582)
 private val TodayRing = Color(0xFF4A3524)

@@ -110,4 +110,10 @@
     <string name="habit_detail_year_caption_open">%1$s · 터치하여 기록 확인 →</string>
     <string name="habit_detail_year_caption_close">%1$s · 터치하여 기록 접기 ↑</string>
     <string name="habit_detail_year_caption_empty">%1$s · 담은 구슬 없음</string>
+    <string name="habit_detail_menu_stats">기록 요약</string>
+    <string name="habit_detail_stats_title">기록 요약</string>
+    <string name="habit_detail_stat_beads">구슬</string>
+    <string name="habit_detail_stat_days">담은 날</string>
+    <string name="habit_detail_stat_current">연속</string>
+    <string name="habit_detail_stat_best">최장 연속</string>
 </resources>

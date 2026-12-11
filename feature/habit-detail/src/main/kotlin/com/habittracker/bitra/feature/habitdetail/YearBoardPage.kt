@@ -4,7 +4,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
@@ -110,6 +109,8 @@ private fun YearListPage(
     val today = state.today ?: return
     // 기록 카드는 아래 안내 글줄을 눌러야 펼쳐진다 (시안). 해를 넘기면 접는다
     var recordOpen by rememberSaveable(year) { mutableStateOf(false) }
+    var statsOpen by rememberSaveable { mutableStateOf(false) }
+    if (statsOpen) BoardStatsDialog(stats = state.boardStats, onDismiss = { statsOpen = false })
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -117,7 +118,7 @@ private fun YearListPage(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 32.dp),
         ) {
-            YearTopBar(onIntent = onIntent)
+            YearTopBar(onIntent = onIntent, onShowStats = { statsOpen = true })
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
             YearTitle(state = state, year = year, onIntent = onIntent)
             YearBoard(
@@ -147,7 +148,11 @@ private fun YearListPage(
 
 /** 위쪽 줄: 왼쪽 뒤로 가기, 오른쪽 ⋯ (월 보기로 바꾸기). */
 @Composable
-private fun YearTopBar(onIntent: (HabitDetailIntent) -> Unit, modifier: Modifier = Modifier) {
+private fun YearTopBar(
+    onIntent: (HabitDetailIntent) -> Unit,
+    onShowStats: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var menuOpen by remember { mutableStateOf(false) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -174,6 +179,13 @@ private fun YearTopBar(onIntent: (HabitDetailIntent) -> Unit, modifier: Modifier
                     onClick = {
                         menuOpen = false
                         onIntent(HabitDetailIntent.ChooseBoardView(monthly = true))
+                    },
+                )
+                BitraMenuItem(
+                    text = stringResource(R.string.habit_detail_menu_stats),
+                    onClick = {
+                        menuOpen = false
+                        onShowStats()
                     },
                 )
             }
@@ -337,8 +349,6 @@ private const val YEAR_PATTERN_SKELETON = "y"
 private val TOP_BAR_HEIGHT = 56.dp
 private val TITLE_HEIGHT = 40.dp
 private val UNDERLINE_WIDTH = 28.dp
-private val CARD_CORNER = 20.dp
-private val CardFill = Color(0xFFF8F4EE)
 
 @Preview(widthDp = 390, heightDp = 1300)
 @Composable

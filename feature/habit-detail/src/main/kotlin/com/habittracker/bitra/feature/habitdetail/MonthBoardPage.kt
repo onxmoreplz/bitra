@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +49,8 @@ internal fun MonthBoardPage(
     val month = state.boardMonth
     val today = state.today
     if (year == null || month == null || today == null) return
+    var statsOpen by rememberSaveable { mutableStateOf(false) }
+    if (statsOpen) BoardStatsDialog(stats = state.boardStats, onDismiss = { statsOpen = false })
     // 화면이 낮으면 시트까지 한 장으로 스크롤하고, 아니면 시트가 판 아래부터 화면 끝까지 채운다 (시안)
     val compact = LocalConfiguration.current.screenHeightDp < COMPACT_HEIGHT_DP
     val content: @Composable () -> Unit = {
@@ -64,7 +67,7 @@ internal fun MonthBoardPage(
     }
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.safeDrawingPadding()) {
-            MonthTopBar(onIntent = onIntent)
+            MonthTopBar(onIntent = onIntent, onShowStats = { statsOpen = true })
             if (compact) {
                 Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                     content()
@@ -80,7 +83,11 @@ internal fun MonthBoardPage(
 
 /** 위쪽 줄: 왼쪽 뒤로 가기, 오른쪽 ⋯ (연 보기로 바꾸기). */
 @Composable
-private fun MonthTopBar(onIntent: (HabitDetailIntent) -> Unit, modifier: Modifier = Modifier) {
+private fun MonthTopBar(
+    onIntent: (HabitDetailIntent) -> Unit,
+    onShowStats: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var menuOpen by remember { mutableStateOf(false) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -107,6 +114,13 @@ private fun MonthTopBar(onIntent: (HabitDetailIntent) -> Unit, modifier: Modifie
                     onClick = {
                         menuOpen = false
                         onIntent(HabitDetailIntent.ChooseBoardView(monthly = false))
+                    },
+                )
+                BitraMenuItem(
+                    text = stringResource(R.string.habit_detail_menu_stats),
+                    onClick = {
+                        menuOpen = false
+                        onShowStats()
                     },
                 )
             }
