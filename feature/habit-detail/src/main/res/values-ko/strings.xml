@@ -50,10 +50,6 @@
     <plurals name="habit_detail_board_description">
         <item quantity="other">%2$d년에 구슬을 담은 날 %1$d일</item>
     </plurals>
-    <string name="habit_detail_stat_beads">구슬</string>
-    <string name="habit_detail_stat_days">담은 날</string>
-    <string name="habit_detail_stat_current">연속</string>
-    <string name="habit_detail_stat_best">최장 연속</string>
     <string name="habit_detail_day_today">오늘 · %1$s</string>
     <string name="habit_detail_day_empty">담은 구슬 없음</string>
     <plurals name="habit_detail_day_beads">
@@ -110,4 +106,8 @@
     <string name="habit_detail_slip_footer">bitra · %1$d번째 구슬</string>
     <string name="habit_detail_missing_body">지워졌거나 아직 이 기기에 없는 병이에요.</string>
     <string name="habit_detail_missing_back">돌아가기</string>
+    <string name="habit_detail_menu_month_view">월 보기</string>
+    <string name="habit_detail_year_caption_open">%1$s · 터치하여 기록 확인 →</string>
+    <string name="habit_detail_year_caption_close">%1$s · 터치하여 기록 접기 ↑</string>
+    <string name="habit_detail_year_caption_empty">%1$s · 담은 구슬 없음</string>
 </resources>

@@ -15,8 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.BitraIcon
-import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 
 /** 한 해 보기 위쪽 줄 오른쪽의 "연 / 월" 전환. 고른 쪽이 원목색 알약으로 채워진다. */
 @Composable
@@ -60,35 +58,6 @@ private fun ToggleOption(label: String, selected: Boolean, onClick: () -> Unit, 
             text = label,
             style = MaterialTheme.typography.labelLarge,
             color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-/** 한 해 보기 위쪽의 이전 해 / 해 이름 / 다음 해. */
-@Composable
-internal fun YearSwitcher(
-    state: HabitDetailState,
-    year: Int,
-    onIntent: (HabitDetailIntent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        BitraIconButton(
-            icon = BitraIcon.Back,
-            contentDescription = stringResource(R.string.habit_detail_board_previous),
-            onClick = { onIntent(HabitDetailIntent.ShowPreviousYear) },
-            enabled = year > (state.firstBoardYear ?: year),
-        )
-        Text(
-            text = stringResource(R.string.habit_detail_board_year, year),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = 4.dp),
-        )
-        BitraIconButton(
-            icon = BitraIcon.Forward,
-            contentDescription = stringResource(R.string.habit_detail_board_next),
-            onClick = { onIntent(HabitDetailIntent.ShowNextYear) },
-            enabled = year < (state.today?.year ?: year),
         )
     }
 }

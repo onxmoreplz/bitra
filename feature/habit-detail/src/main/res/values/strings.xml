@@ -56,10 +56,6 @@
         <item quantity="one">%1$d day with beads in %2$d</item>
         <item quantity="other">%1$d days with beads in %2$d</item>
     </plurals>
-    <string name="habit_detail_stat_beads">beads</string>
-    <string name="habit_detail_stat_days">days with beads</string>
-    <string name="habit_detail_stat_current">day streak</string>
-    <string name="habit_detail_stat_best">best streak</string>
     <string name="habit_detail_day_today">Today · %1$s</string>
     <string name="habit_detail_day_empty">No beads</string>
     <plurals name="habit_detail_day_beads">
@@ -120,4 +116,8 @@
     <string name="habit_detail_slip_footer">bitra · Bead #%1$d</string>
     <string name="habit_detail_missing_body">It may have been deleted, or it isn’t on this device yet.</string>
     <string name="habit_detail_missing_back">Go back</string>
+    <string name="habit_detail_menu_month_view">Month view</string>
+    <string name="habit_detail_year_caption_open">%1$s · Tap to view record →</string>
+    <string name="habit_detail_year_caption_close">%1$s · Tap to hide record ↑</string>
+    <string name="habit_detail_year_caption_empty">%1$s · No beads</string>
 </resources>

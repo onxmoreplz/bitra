@@ -34,12 +34,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadDrop
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.habittracker.bitra.core.designsystem.component.BitraMenu
+import com.habittracker.bitra.core.designsystem.component.BitraMenuItem
+import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
+import java.time.Year
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -48,7 +57,8 @@ import java.time.format.DateTimeFormatter
 /**
  * 한 해 보기: 화면 전체를 덮는 페이지.
  * 대화상자(Dialog) 창으로 띄우면 시스템 바 자리를 창이 따로 칠해(뒤 화면이 어둡게 비침) 흰색으로 맞출 수 없어서,
- * 상세 화면 위에 겹쳐 그린다 (2026-12-04). 시스템 바는 앱 창의 흰 바탕을 그대로 쓴다. 위에서부터 해 넘기기 → 요약 네 칸 → 나무 기록판 → 고른 날의 카드.
+ * 상세 화면 위에 겹쳐 그린다 (2026-12-04). 시스템 바는 앱 창의 흰 바탕을 그대로 쓴다. 위에서부터 뒤로 가기·⋯ → "‹ 2026년 ›"와 연/월 전환 → 기록판 → 안내 글줄(누르면 고른 날의 카드가 펼쳐짐).
+ * 2026-12-11 시안 "연 보기"로 개편하며 요약 네 칸은 뺐다.
  * 상세 화면의 상태([HabitDetailState.boardYear])로 열고 닫으므로 따로 화면 이동(내비게이션)을 두지 않는다.
  */
 @Composable
@@ -97,6 +107,8 @@ private fun YearListPage(
 ) {
     val year = state.boardYear ?: return
     val today = state.today ?: return
+    // 기록 카드는 아래 안내 글줄을 눌러야 펼쳐진다 (시안). 해를 넘기면 접는다
+    var recordOpen by rememberSaveable(year) { mutableStateOf(false) }
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -104,32 +116,38 @@ private fun YearListPage(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 32.dp),
         ) {
-            YearTopBar(state = state, year = year, onIntent = onIntent)
-            YearStatsRow(stats = state.boardStats, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+            YearTopBar(onIntent = onIntent)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
+            YearTitle(state = state, year = year, onIntent = onIntent)
             YearBoard(
                 year = year,
                 beadDays = beadDays,
                 today = today,
                 selectedDay = state.selectedBoardDay,
                 onSelectDay = { onIntent(HabitDetailIntent.SelectBoardDay(it)) },
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             )
-            DayCard(
-                state = state,
-                onIntent = onIntent,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+            YearCaption(
+                day = state.selectedBoardDay ?: today,
+                hasBeads = state.selectedDayBeads.isNotEmpty(),
+                open = recordOpen,
+                onToggle = { recordOpen = !recordOpen },
             )
+            if (recordOpen) {
+                DayCard(
+                    state = state,
+                    onIntent = onIntent,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                )
+            }
         }
     }
 }
 
+/** 위쪽 줄: 왼쪽 뒤로 가기, 오른쪽 ⋯ (월 보기로 바꾸기). */
 @Composable
-private fun YearTopBar(
-    state: HabitDetailState,
-    year: Int,
-    onIntent: (HabitDetailIntent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun YearTopBar(onIntent: (HabitDetailIntent) -> Unit, modifier: Modifier = Modifier) {
+    var menuOpen by remember { mutableStateOf(false) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -142,48 +160,103 @@ private fun YearTopBar(
             contentDescription = stringResource(R.string.habit_detail_back_description),
             onClick = { onIntent(HabitDetailIntent.CloseYearBoard) },
         )
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f)) {
-            YearSwitcher(state = state, year = year, onIntent = onIntent)
+        Box(contentAlignment = Alignment.CenterEnd, modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            BitraRoundButton(
+                symbol = stringResource(R.string.habit_detail_menu_symbol),
+                contentDescription = stringResource(R.string.habit_detail_menu_description),
+                onClick = { menuOpen = true },
+                contentAlignment = Alignment.CenterEnd,
+            )
+            BitraMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                BitraMenuItem(
+                    text = stringResource(R.string.habit_detail_menu_month_view),
+                    onClick = {
+                        menuOpen = false
+                        onIntent(HabitDetailIntent.ChooseBoardView(monthly = true))
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** "‹ 2026년 ›" 아래에 짧은 줄, 오른쪽에 "연 | 월" 전환. 시작한 해와 올해 밖으로는 넘기지 못한다. */
+@Composable
+private fun YearTitle(
+    state: HabitDetailState,
+    year: Int,
+    onIntent: (HabitDetailIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val locale = LocalConfiguration.current.locales[0]
+    val formatter = remember(locale) {
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, YEAR_PATTERN_SKELETON), locale)
+    }
+    Box(modifier = modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(TITLE_HEIGHT)) {
+                BitraIconButton(
+                    icon = BitraIcon.Back,
+                    contentDescription = stringResource(R.string.habit_detail_board_previous),
+                    onClick = { onIntent(HabitDetailIntent.ShowPreviousYear) },
+                    enabled = year > (state.firstBoardYear ?: year),
+                )
+                Text(
+                    text = formatter.format(Year.of(year)),
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+                BitraIconButton(
+                    icon = BitraIcon.Forward,
+                    contentDescription = stringResource(R.string.habit_detail_board_next),
+                    onClick = { onIntent(HabitDetailIntent.ShowNextYear) },
+                    enabled = year < (state.today?.year ?: year),
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .width(UNDERLINE_WIDTH)
+                    .height(2.dp)
+                    .background(MaterialTheme.colorScheme.onSurface, CircleShape),
+            )
         }
         BoardViewToggle(
             monthly = false,
             onChoose = { onIntent(HabitDetailIntent.ChooseBoardView(it)) },
-            modifier = Modifier.padding(end = 12.dp),
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 16.dp),
         )
     }
 }
 
-/** 요약 네 칸: 그 해 담은 구슬, 담은 날, 지금 연속, 가장 긴 연속. */
+/** 판 아래 한 줄: "12월 10일 목요일 · 터치하여 기록 확인 →". 누르면 아래에 그날의 기록이 펼쳐진다. */
 @Composable
-private fun YearStatsRow(stats: YearStats, modifier: Modifier = Modifier) {
-    Row(
+private fun YearCaption(
+    day: LocalDate,
+    hasBeads: Boolean,
+    open: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val locale = LocalConfiguration.current.locales[0]
+    val dateFormat = remember(locale) {
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DAY_PATTERN_SKELETON), locale)
+    }
+    val date = dateFormat.format(day)
+    val text = when {
+        !hasBeads -> stringResource(R.string.habit_detail_year_caption_empty, date)
+        open -> stringResource(R.string.habit_detail_year_caption_close, date)
+        else -> stringResource(R.string.habit_detail_year_caption_open, date)
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
         modifier = modifier
             .fillMaxWidth()
-            .background(CardFill, RoundedCornerShape(CARD_CORNER))
-            .padding(vertical = 16.dp, horizontal = 4.dp),
-    ) {
-        StatCell(stats.beads, stringResource(R.string.habit_detail_stat_beads), Modifier.weight(1f))
-        StatCell(stats.days, stringResource(R.string.habit_detail_stat_days), Modifier.weight(1f))
-        StatCell(stats.currentStreak, stringResource(R.string.habit_detail_stat_current), Modifier.weight(1f))
-        StatCell(stats.bestStreak, stringResource(R.string.habit_detail_stat_best), Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun StatCell(value: Int, label: String, modifier: Modifier = Modifier) {
-    // TalkBack이 숫자와 이름을 한 번에 읽도록 묶는다
-    Column(
-        modifier = modifier.semantics(mergeDescendants = true) {},
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(text = value.toString(), style = MaterialTheme.typography.headlineSmall)
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-    }
+            .clickable(enabled = hasBeads, onClick = onToggle)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+    )
 }
 
 /**
@@ -259,7 +332,10 @@ private fun DayCardHeader(day: LocalDate, isToday: Boolean, beads: Int, modifier
 }
 
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
+private const val YEAR_PATTERN_SKELETON = "y"
 private val TOP_BAR_HEIGHT = 56.dp
+private val TITLE_HEIGHT = 40.dp
+private val UNDERLINE_WIDTH = 28.dp
 private val CARD_CORNER = 20.dp
 private val CardFill = Color(0xFFF8F4EE)
 

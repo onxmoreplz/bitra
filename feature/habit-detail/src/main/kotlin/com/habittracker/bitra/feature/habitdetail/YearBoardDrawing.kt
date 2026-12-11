@@ -1,0 +1,189 @@
+package com.habittracker.bitra.feature.habitdetail
+
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.sp
+import java.time.LocalDate
+import java.time.Month
+import java.time.YearMonth
+import java.time.format.TextStyle as DateTextStyle
+import java.util.Locale
+
+/*
+ * 한 해 보기 판 그리기 (2026-12-11 시안 "연 보기"로 개편).
+ * 밝은 물푸레 판 → 새긴 글자 → 5줄마다 가는 줄 → 칸마다 오목한 홈 → 담은 날의 막대. 단위는 판 단위([YearBoardGrid]).
+ */
+
+/** 판 바탕: 밝은 물푸레 그림을 둥근 모서리로 오려 깔고, 가장자리에 밝은 테를 두른다. */
+internal fun DrawScope.drawBoardBase(wood: ImageBitmap, unit: Float) {
+    val corner = CornerRadius(BOARD_CORNER * unit)
+    val shape = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, corner)) }
+    clipPath(shape) {
+        drawImage(wood, dstSize = IntSize(size.width.toInt(), size.height.toInt()))
+    }
+    val inset = EDGE_WIDTH * unit / 2
+    drawRoundRect(
+        BoardEdgeLight,
+        topLeft = Offset(inset, inset),
+        size = Size(size.width - inset * 2, size.height - inset * 2),
+        cornerRadius = corner,
+        style = Stroke(width = EDGE_WIDTH * unit),
+    )
+}
+
+/** 판에 새긴 글자: 아래쪽에 밝은 턱을 먼저 그리고 그 위에 어두운 글자를 얹는다. */
+internal fun DrawScope.drawLabels(textMeasurer: TextMeasurer, unit: Float) {
+    val locale = Locale.getDefault()
+    val monthStyle = TextStyle(color = Engraving, fontSize = MONTH_LABEL_SP.sp, fontWeight = FontWeight.SemiBold)
+    val dayStyle = monthStyle.copy(fontSize = DAY_LABEL_SP.sp)
+    // 기기 언어의 짧은 월 이름: 영어 Jan…Dec, 한국어 1월…12월
+    Month.entries.forEachIndexed { index, month ->
+        val x = YearBoardGrid.center(index + 1, 1).x * unit
+        val label = month.getDisplayName(DateTextStyle.SHORT, locale)
+        engrave(textMeasurer, label, monthStyle, Offset(x, YearBoardGrid.MONTH_LABEL_Y * unit), unit)
+    }
+    for (day in 1..YearBoardGrid.DAYS) {
+        val y = YearBoardGrid.center(1, day).y * unit
+        engrave(textMeasurer, day.toString(), dayStyle, Offset(YearBoardGrid.DAY_LABEL_X * unit, y), unit)
+    }
+}
+
+/** 판 아래쪽에 새긴 "bitra". */
+internal fun DrawScope.drawBrand(textMeasurer: TextMeasurer, unit: Float) {
+    val style = TextStyle(
+        color = Engraving.copy(alpha = BRAND_ALPHA),
+        fontSize = BRAND_SP.sp,
+        fontFamily = FontFamily.Serif,
+        fontStyle = FontStyle.Italic,
+        letterSpacing = BRAND_SPACING.sp,
+    )
+    val y = (YearBoardGrid.TOP + YearBoardGrid.ROW * YearBoardGrid.DAYS + YearBoardGrid.BRAND_OFFSET) * unit
+    engrave(textMeasurer, BRAND, style, Offset(size.width / 2, y), unit)
+}
+
+/** [center] 를 글자 가운데로 새긴다. */
+private fun DrawScope.engrave(
+    textMeasurer: TextMeasurer,
+    text: String,
+    style: TextStyle,
+    center: Offset,
+    unit: Float,
+) {
+    val light = textMeasurer.measure(text, style.copy(color = EngravingLight))
+    val topLeft = Offset(center.x - light.size.width / 2f, center.y - light.size.height / 2f)
+    drawText(light, topLeft = topLeft + Offset(ENGRAVE_SHIFT_X, ENGRAVE_SHIFT_Y) * unit)
+    drawText(textMeasurer.measure(text, style), topLeft = topLeft)
+}
+
+/** 날짜를 5줄씩 묶는 가는 줄: 어두운 홈 아래에 밝은 턱을 겹쳐 새긴 듯 보이게 한다. */
+internal fun DrawScope.drawGroupLines(unit: Float) {
+    val left = YearBoardGrid.LINE_LEFT * unit
+    val right = (YearBoardGrid.WIDTH - YearBoardGrid.LINE_RIGHT) * unit
+    for (group in 1 until YearBoardGrid.DAYS / GROUP) {
+        val y = (YearBoardGrid.TOP + YearBoardGrid.ROW * group * GROUP) * unit
+        val stroke = LINE_WIDTH * unit
+        drawLine(GroupLine, Offset(left, y), Offset(right, y), strokeWidth = stroke)
+        drawLine(EngravingLight, Offset(left, y + stroke), Offset(right, y + stroke), strokeWidth = stroke)
+    }
+}
+
+internal fun DrawScope.drawDays(
+    year: Int,
+    beadDays: BeadDays,
+    today: LocalDate,
+    pegs: List<PegSprite>,
+    unit: Float,
+) {
+    // 막대 그림자가 아래 칸으로 드리우므로 위 → 아래, 왼쪽 → 오른쪽 순서로 그린다
+    for (day in 1..YearBoardGrid.DAYS) {
+        for (month in 1..YearBoardGrid.MONTHS) {
+            if (day > YearMonth.of(year, month).lengthOfMonth()) continue
+            val date = LocalDate.of(year, month, day)
+            val center = YearBoardGrid.center(month, day) * unit
+            // 앞으로 올 날은 홈 없이 작은 점만 찍는다 (시안)
+            if (date.isAfter(today)) {
+                drawCircle(FutureDot, radius = FUTURE_DOT * unit, center = center)
+                continue
+            }
+            drawHole(center, unit)
+            if (date in beadDays) {
+                val peg = pegs[(month * YearBoardGrid.DAYS + day) % pegs.size]
+                drawImage(peg.image, topLeft = center - peg.anchor)
+            }
+            // 오늘은 막대가 있든 없든 둘레에 짙은 테를 두른다
+            if (date == today) drawTodayRing(center, unit)
+        }
+    }
+}
+
+/** 칸의 오목한 홈: 아래쪽 밝은 턱 → 안벽 → 왼쪽 위 그늘. 막대가 꽂히면 그 위에 덮인다. */
+private fun DrawScope.drawHole(center: Offset, unit: Float) {
+    val radius = HOLE_RADIUS * unit
+    drawOval(
+        HoleLip,
+        topLeft = center + Offset(-radius - LIP_LEFT * unit, -radius + LIP_TOP * unit),
+        size = Size(radius * 2 + (LIP_LEFT + LIP_RIGHT) * unit, radius * 2 + (LIP_BOTTOM - LIP_TOP) * unit),
+    )
+    drawCircle(HoleWall, radius, center)
+    drawOval(
+        HoleShade,
+        topLeft = center - Offset(radius, radius),
+        size = Size(radius * (1 + SHADE_REACH), radius * (1 + SHADE_REACH)),
+    )
+}
+
+private fun DrawScope.drawTodayRing(center: Offset, unit: Float) {
+    drawCircle(
+        TodayRing,
+        radius = (HOLE_RADIUS + RING_GAP) * unit,
+        center = center,
+        style = Stroke(width = RING_WIDTH * unit),
+    )
+}
+
+private const val BRAND = "bitra"
+private const val GROUP = 5
+private const val BOARD_CORNER = 24f
+private const val EDGE_WIDTH = 2f
+private const val MONTH_LABEL_SP = 8.5f
+private const val DAY_LABEL_SP = 9f
+private const val BRAND_SP = 11f
+private const val BRAND_SPACING = 1.5f
+private const val BRAND_ALPHA = 0.7f
+private const val ENGRAVE_SHIFT_X = 0.3f
+private const val ENGRAVE_SHIFT_Y = 0.4f
+private const val LINE_WIDTH = 0.5f
+private const val HOLE_RADIUS = 3.5f
+private const val FUTURE_DOT = 0.75f
+private const val RING_GAP = 1.5f
+private const val RING_WIDTH = 0.9f
+private const val LIP_LEFT = 0.2f
+private const val LIP_RIGHT = 0.5f
+private const val LIP_TOP = 0.4f
+private const val LIP_BOTTOM = 1.0f
+private const val SHADE_REACH = 0.6f
+
+private val BoardEdgeLight = Color(0xCCFFFAF0)
+private val Engraving = Color(0xFF7D6446)
+private val EngravingLight = Color(0xB3FFFBF2)
+private val GroupLine = Color(0x40604830)
+private val HoleLip = Color(0xE6FFFCF4)
+private val HoleWall = Color(0xFFCDB899)
+private val HoleShade = Color(0xFFAE9473)
+private val FutureDot = Color(0xFFBBA582)
+private val TodayRing = Color(0xFF4A3524)
