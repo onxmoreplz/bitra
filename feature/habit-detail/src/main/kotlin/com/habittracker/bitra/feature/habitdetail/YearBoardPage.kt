@@ -57,7 +57,8 @@ import java.time.format.DateTimeFormatter
 /**
  * 한 해 보기: 화면 전체를 덮는 페이지.
  * 대화상자(Dialog) 창으로 띄우면 시스템 바 자리를 창이 따로 칠해(뒤 화면이 어둡게 비침) 흰색으로 맞출 수 없어서,
- * 상세 화면 위에 겹쳐 그린다 (2026-12-04). 시스템 바는 앱 창의 흰 바탕을 그대로 쓴다. 위에서부터 뒤로 가기·⋯ → "‹ 2026년 ›"와 연/월 전환 → 기록판 → 안내 글줄(누르면 고른 날의 카드가 펼쳐짐).
+ * 상세 화면 위에 겹쳐 그린다 (2026-12-04). 시스템 바는 앱 창의 흰 바탕을 그대로 쓴다.
+ * 위에서부터 뒤로 가기·⋯ → "‹ 2026년 ›"와 연/월 전환 → 기록판 → 안내 글줄(누르면 고른 날의 카드가 펼쳐짐).
  * 2026-12-11 시안 "연 보기"로 개편하며 요약 네 칸은 뺐다.
  * 상세 화면의 상태([HabitDetailState.boardYear])로 열고 닫으므로 따로 화면 이동(내비게이션)을 두지 않는다.
  */
@@ -339,7 +340,7 @@ private val UNDERLINE_WIDTH = 28.dp
 private val CARD_CORNER = 20.dp
 private val CardFill = Color(0xFFF8F4EE)
 
-@Preview(widthDp = 390, heightDp = 1100)
+@Preview(widthDp = 390, heightDp = 1300)
 @Composable
 internal fun YearBoardPagePreview() {
     val today = LocalDate.of(2026, 12, 3)

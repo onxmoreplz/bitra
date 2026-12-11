@@ -73,9 +73,9 @@ internal class PegSprite(val image: ImageBitmap, val anchor: Offset) {
         private const val SPRITE_MAX_Y = 24f
         private const val SHADOW_COLOR = 0xFF46301A.toInt()
         private const val SHADOW_SOFT_BLUR = 3.0f
-        private const val SHADOW_SOFT_ALPHA = 0.26f
+        private const val SHADOW_SOFT_ALPHA = 0.18f
         private const val SHADOW_SHARP_BLUR = 0.9f
-        private const val SHADOW_SHARP_ALPHA = 0.38f
+        private const val SHADOW_SHARP_ALPHA = 0.26f
         private const val BLUR_SIGMA_PER_RADIUS = 0.57735f
         private const val FULL_ALPHA = 255f
     }

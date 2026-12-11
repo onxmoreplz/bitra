@@ -115,20 +115,22 @@ internal fun DrawScope.drawDays(
             if (day > YearMonth.of(year, month).lengthOfMonth()) continue
             val date = LocalDate.of(year, month, day)
             val center = YearBoardGrid.center(month, day) * unit
-            // 앞으로 올 날은 홈 없이 작은 점만 찍는다 (시안)
             if (date.isAfter(today)) {
+                // 앞으로 올 날은 홈 없이 작은 점만 찍는다 (시안)
                 drawCircle(FutureDot, radius = FUTURE_DOT * unit, center = center)
-                continue
+            } else {
+                val peg = pegs[(month * YearBoardGrid.DAYS + day) % pegs.size].takeIf { date in beadDays }
+                drawPastDay(center, peg, isToday = date == today, unit = unit)
             }
-            drawHole(center, unit)
-            if (date in beadDays) {
-                val peg = pegs[(month * YearBoardGrid.DAYS + day) % pegs.size]
-                drawImage(peg.image, topLeft = center - peg.anchor)
-            }
-            // 오늘은 막대가 있든 없든 둘레에 짙은 테를 두른다
-            if (date == today) drawTodayRing(center, unit)
         }
     }
+}
+
+/** 지나간 날 하나: 홈 → (담았으면) 막대 → (오늘이면) 둘레의 짙은 테. */
+private fun DrawScope.drawPastDay(center: Offset, peg: PegSprite?, isToday: Boolean, unit: Float) {
+    drawHole(center, unit)
+    if (peg != null) drawImage(peg.image, topLeft = center - peg.anchor)
+    if (isToday) drawTodayRing(center, unit)
 }
 
 /** 칸의 오목한 홈: 아래쪽 밝은 턱 → 안벽 → 왼쪽 위 그늘. 막대가 꽂히면 그 위에 덮인다. */
@@ -183,7 +185,7 @@ private val Engraving = Color(0xFF7D6446)
 private val EngravingLight = Color(0xB3FFFBF2)
 private val GroupLine = Color(0x40604830)
 private val HoleLip = Color(0xE6FFFCF4)
-private val HoleWall = Color(0xFFCDB899)
-private val HoleShade = Color(0xFFAE9473)
+private val HoleWall = Color(0xFFD8C6A8)
+private val HoleShade = Color(0xFFBBA282)
 private val FutureDot = Color(0xFFBBA582)
 private val TodayRing = Color(0xFF4A3524)
