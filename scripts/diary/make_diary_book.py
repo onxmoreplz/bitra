@@ -17,7 +17,7 @@ import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "feature/habit-list/src/main/res/drawable-nodpi/diary_book.webp")
 
-W, H = 640, 170
+W, H = 500, 170
 TL = np.array([96.0, 60.0])
 U = np.array([408.0, -16.0])   # 표지 가로 (책등 → 바깥쪽)
 V = np.array([30.0, 140.0])    # 표지 세로 (뒤 → 앞)
@@ -55,7 +55,7 @@ def to_np(surface):
 
 def draw():
     """눕혀 놓은 책의 책등: 앞면이 책등(가죽, 금박 띠), 위쪽에 표지 윗면이 얇게, 오른쪽 끝에 쪽 단면."""
-    x0, x1 = 60.0, 540.0           # 책등 왼쪽·오른쪽
+    x0, x1 = 60.0, 430.0           # 책등 왼쪽·오른쪽
     yt, yb = 78.0, 138.0           # 책등 위·아래
     dx, dy = 44.0, -34.0           # 뒤쪽(윗면·옆면)으로 물러나는 방향
     surf, c = new_surface()
@@ -79,7 +79,7 @@ def draw():
         q = [(x1, y0), (x1 + dx, y0 + dy), (x1 + dx, y1 + dy), (x1, y1)]
         poly(c, q)
         if kind == "b":
-            c.set_source_rgb(0.27, 0.17, 0.10)
+            c.set_source_rgb(0.45, 0.31, 0.21)
         else:
             g = cairo.LinearGradient(x1, 0, x1 + dx, 0)
             g.add_color_stop_rgb(0, 0.84, 0.79, 0.68)
@@ -96,8 +96,8 @@ def draw():
     top = [(x0, yt), (x1, yt), (x1 + dx, yt + dy), (x0 + dx, yt + dy)]
     poly(c, top)
     g = cairo.LinearGradient(x0, yt, x0 + dx, yt + dy)
-    g.add_color_stop_rgb(0, 0.50, 0.33, 0.22)
-    g.add_color_stop_rgb(1, 0.40, 0.25, 0.16)
+    g.add_color_stop_rgb(0, 0.66, 0.48, 0.34)
+    g.add_color_stop_rgb(1, 0.57, 0.40, 0.28)
     c.set_source(g)
     c.fill()
     poly(m, top)
@@ -108,16 +108,16 @@ def draw():
     front = [(x0, yt), (x1, yt), (x1, yb), (x0, yb)]
     poly(c, front)
     g = cairo.LinearGradient(0, yt, 0, yb)
-    g.add_color_stop_rgb(0, 0.50, 0.33, 0.22)
-    g.add_color_stop_rgb(0.5, 0.42, 0.27, 0.17)
-    g.add_color_stop_rgb(1, 0.30, 0.19, 0.12)
+    g.add_color_stop_rgb(0, 0.68, 0.50, 0.36)
+    g.add_color_stop_rgb(0.5, 0.60, 0.43, 0.30)
+    g.add_color_stop_rgb(1, 0.47, 0.32, 0.22)
     c.set_source(g)
     c.fill()
     poly(m, front)
     m.set_source_rgba(1, 1, 1, 1)
     m.fill()
     # 책등의 볼록한 마디(띠) 세 줄: 빛 받는 위쪽 선과 그늘 아래쪽 선
-    for bx in (150.0, 300.0, 450.0):
+    for bx in (135.0, 245.0, 355.0):
         c.set_line_width(2.4); c.set_source_rgba(0.12, 0.07, 0.04, 0.55)
         c.move_to(bx, yt + 1); c.line_to(bx, yb - 1); c.stroke()
         c.set_line_width(1.2); c.set_source_rgba(1, 0.86, 0.68, 0.22)
