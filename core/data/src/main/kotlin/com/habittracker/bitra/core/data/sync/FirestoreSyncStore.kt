@@ -9,10 +9,12 @@ import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.WriteBatch
 import com.habittracker.bitra.core.data.sync.FirestoreDocuments.syncedAt
 import com.habittracker.bitra.core.data.sync.FirestoreDocuments.toBeadDrop
+import com.habittracker.bitra.core.data.sync.FirestoreDocuments.toDiaryEntry
 import com.habittracker.bitra.core.data.sync.FirestoreDocuments.toDocument
 import com.habittracker.bitra.core.data.sync.FirestoreDocuments.toHabit
 import com.habittracker.bitra.core.data.sync.FirestoreDocuments.toTimestamp
 import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.Habit
 import kotlinx.coroutines.tasks.await
 import java.time.Instant
@@ -41,8 +43,17 @@ internal class FirestoreSyncStore @Inject constructor(
         commitInBatches(writes) { batch, (ref, data) -> batch.set(ref, data) }
     }
 
+    override suspend fun pullDiaries(uid: String, after: Instant?): Pulled<DiaryEntry> =
+        pull(collection(uid, FirestoreDocuments.DIARIES), after) { it.toDiaryEntry() }
+
+    override suspend fun pushDiaries(uid: String, entries: List<DiaryEntry>) {
+        val refs = collection(uid, FirestoreDocuments.DIARIES)
+        commitInBatches(entries) { batch, entry -> batch.set(refs.document(entry.syncId), entry.toDocument()) }
+    }
+
     override suspend fun deleteAll(uid: String) {
-        val refs = listOf(FirestoreDocuments.HABITS, FirestoreDocuments.BEADS).flatMap { name ->
+        val names = listOf(FirestoreDocuments.HABITS, FirestoreDocuments.BEADS, FirestoreDocuments.DIARIES)
+        val refs = names.flatMap { name ->
             collection(uid, name).get(Source.SERVER).await().documents.map { it.reference }
         }
         commitInBatches(refs) { batch, ref -> batch.delete(ref) }

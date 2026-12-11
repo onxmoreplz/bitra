@@ -1,11 +1,13 @@
 package com.habittracker.bitra.core.data.sync
 
 import com.habittracker.bitra.core.database.dao.BeadDropDao
+import com.habittracker.bitra.core.database.dao.DiaryDao
 import com.habittracker.bitra.core.database.dao.HabitDao
 import com.habittracker.bitra.core.database.dao.JarMemberDao
 import com.habittracker.bitra.core.database.model.asEntity
 import com.habittracker.bitra.core.database.model.asModel
 import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
 import javax.inject.Inject
@@ -15,6 +17,7 @@ internal class RoomLocalSyncStore @Inject constructor(
     private val habitDao: HabitDao,
     private val beadDropDao: BeadDropDao,
     private val jarMemberDao: JarMemberDao,
+    private val diaryDao: DiaryDao,
 ) : LocalSyncStore {
 
     override suspend fun allHabits(): List<Habit> = habitDao.getAll().map { it.asModel() }.filterNot { it.isShared }
@@ -37,6 +40,13 @@ internal class RoomLocalSyncStore @Inject constructor(
         ids.chunked(QUERY_CHUNK).flatMap { chunk -> beadDropDao.getByIds(chunk) }.map { it.asModel() }
 
     override suspend fun saveBeads(beads: List<BeadDrop>) = beadDropDao.upsertAll(beads.map { it.asEntity() })
+
+    override suspend fun allDiaries(): List<DiaryEntry> = diaryDao.getAll().map { it.asModel() }
+
+    override suspend fun diaries(ids: Collection<String>): List<DiaryEntry> =
+        ids.chunked(QUERY_CHUNK).flatMap { chunk -> diaryDao.getByIds(chunk) }.map { it.asModel() }
+
+    override suspend fun saveDiaries(entries: List<DiaryEntry>) = diaryDao.upsertAll(entries.map { it.asEntity() })
 
     private companion object {
         /** SQLite 한 쿼리의 변수 수 제한(옛 기기 999)보다 작게 나눠 묻는다. */

@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.habittracker.bitra.core.database.HabitTrackerDatabase
 import com.habittracker.bitra.core.database.ALL_MIGRATIONS
 import com.habittracker.bitra.core.database.dao.BeadDropDao
+import com.habittracker.bitra.core.database.dao.DiaryDao
 import com.habittracker.bitra.core.database.dao.HabitDao
 import com.habittracker.bitra.core.database.dao.JarMemberDao
 import dagger.Module
@@ -35,4 +36,7 @@ internal object DatabaseModule {
 
     @Provides
     fun provideJarMemberDao(database: HabitTrackerDatabase): JarMemberDao = database.jarMemberDao()
+
+    @Provides
+    fun provideDiaryDao(database: HabitTrackerDatabase): DiaryDao = database.diaryDao()
 }

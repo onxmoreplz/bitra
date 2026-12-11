@@ -1,0 +1,67 @@
+package com.habittracker.bitra.core.data.repository
+
+import com.habittracker.bitra.core.data.sync.SyncKind
+import com.habittracker.bitra.core.data.testdouble.FakeDiaryDao
+import com.habittracker.bitra.core.data.testdouble.FakeSyncOutbox
+import com.habittracker.bitra.core.data.testdouble.timeSourceAt
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+
+class OfflineFirstDiaryRepositoryTest {
+
+    private val dao = FakeDiaryDao()
+    private val outbox = FakeSyncOutbox()
+    private val repository = OfflineFirstDiaryRepository(dao, timeSourceAt("2026-12-11T09:00:00Z"), outbox)
+    private val today = LocalDate.parse("2026-12-11")
+
+    @Test
+    fun writingTodayStoresOneEntryAndLeavesItForTheServer() = runBlocking {
+        assertTrue(repository.save(today, "첫 줄\n둘째 줄"))
+        assertEquals("첫 줄\n둘째 줄", repository.observe(today).first()?.body)
+        assertEquals(setOf("2026-12-11"), outbox.pending(SyncKind.DIARY).keys)
+    }
+
+    @Test
+    fun otherDaysCannotBeWritten() = runBlocking {
+        assertFalse(repository.save(today.minusDays(1), "어제 글"))
+        assertFalse(repository.save(today.plusDays(1), "내일 글"))
+        assertTrue(repository.observeEntries().first().isEmpty())
+        assertTrue(outbox.isEmpty())
+    }
+
+    @Test
+    fun rewritingTodayKeepsOneEntry() = runBlocking {
+        repository.save(today, "처음")
+        assertTrue(repository.save(today, "고친 글"))
+        assertEquals(listOf("고친 글"), repository.observeEntries().first().map { it.body })
+    }
+
+    @Test
+    fun savingTheSameTextWritesNothing() = runBlocking {
+        repository.save(today, "그대로")
+        val before = outbox.pending(SyncKind.DIARY)
+        assertFalse(repository.save(today, "그대로  "))
+        assertEquals(before, outbox.pending(SyncKind.DIARY))
+    }
+
+    @Test
+    fun clearingTheTextDeletesTheEntryAndWritingAgainRevivesIt() = runBlocking {
+        repository.save(today, "지울 글")
+        assertTrue(repository.save(today, "  \n "))
+        assertNull(repository.observe(today).first())
+        assertTrue(repository.save(today, "다시"))
+        assertEquals("다시", repository.observe(today).first()?.body)
+    }
+
+    @Test
+    fun aBlankFirstEntryIsNotStored() = runBlocking {
+        assertFalse(repository.save(today, "   "))
+        assertTrue(outbox.isEmpty())
+    }
+}

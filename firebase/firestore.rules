@@ -4,7 +4,7 @@ rules_version = '2';
 // 저장소의 이 파일이 정본이다. 콘솔에서 고쳤으면 이 파일도 같이 고친다.
 //
 // 원칙
-// - 로그인한 사람은 users/{자기 uid}/habits, users/{자기 uid}/beads 만 읽고 쓰고 지울 수 있다.
+// - 로그인한 사람은 users/{자기 uid}/habits, beads, diaries 만 읽고 쓰고 지울 수 있다.
 // - 함께 채우는 병(jars/{jarId})은 멤버만 읽고, 구슬은 자기 것만 쓴다. 초대(invites/{code})는 코드를 아는 사람만 읽는다.
 // - 그 밖의 경로는 모두 막는다 (규칙에 없는 경로는 기본 거부).
 // - 쓰는 문서의 id 필드는 문서 id 와 같아야 하고, syncedAt 은 서버 시각이어야 한다.
@@ -52,6 +52,16 @@ service cloud.firestore {
         && request.resource.data.habitId is string
         && validNote();
     }
+    // 다이어리 (2026-12-12): 하루 한 편, 문서 id 는 날짜(2026-12-11). 본문은 앱과 같은 5000자까지 (DiaryEntry.MAX_LENGTH)
+    match /users/{uid}/diaries/{entryId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && validWrite(entryId)
+        && request.resource.data.body is string
+        && request.resource.data.body.size() <= 5000
+        && request.resource.data.epochDay is int;
+    }
+
     // ---------- 함께 채우는 병 (2026-12-07) ----------
     // 두 사람이 동등한 멤버다. 멤버 목록(memberUids, members)은 참여·떠나기 때만 바뀐다.
     // 참여는 유효한 초대 코드로만 하고, 그 코드는 같은 묶음 쓰기(batch)에서 쓴 것으로 표시된다.

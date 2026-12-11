@@ -8,6 +8,7 @@ import com.habittracker.bitra.core.data.testdouble.FakeSyncCursors
 import com.habittracker.bitra.core.data.testdouble.FakeSyncOutbox
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.Habit
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -31,6 +32,36 @@ class SynchronizerTest {
         cursors,
         SharedJarSynchronizer(local, sharedRemote, outbox, cursors, timeSourceAt("2026-12-07T09:00:00Z")),
     )
+
+    @Test
+    fun diariesAreMergedByDateAndTheNewerWriteWins() = runBlocking {
+        val day = LocalDate.parse("2026-12-10")
+        local.diaries[DiaryEntry.idFor(day)] = DiaryEntry(day, "이 기기", Instant.parse("2026-12-10T10:00:00Z"))
+        remote.putFromAnotherDevice(
+            DiaryEntry(day, "다른 기기", Instant.parse("2026-12-10T08:00:00Z"), Instant.parse("2026-12-10T22:00:00Z")),
+        )
+        val other = LocalDate.parse("2026-12-09")
+        remote.putFromAnotherDevice(DiaryEntry(other, "어제", Instant.parse("2026-12-09T10:00:00Z")))
+
+        synchronizer.sync(UID)
+
+        assertEquals("다른 기기", local.diaries.getValue("2026-12-10").body)
+        assertEquals("어제", local.diaries.getValue("2026-12-09").body)
+        assertEquals(setOf("2026-12-10", "2026-12-09"), remote.diaryValues.keys)
+    }
+
+    @Test
+    fun changedDiaryIsUploadedFromTheOutbox() = runBlocking {
+        val day = LocalDate.parse("2026-12-11")
+        val entry = DiaryEntry(day, "오늘", Instant.parse("2026-12-11T09:00:00Z"))
+        local.diaries[entry.syncId] = entry
+        outbox.record(SyncKind.DIARY, entry.syncId, entry.updatedAt)
+
+        synchronizer.sync(UID)
+
+        assertEquals("오늘", remote.diaryValues.getValue("2026-12-11").body)
+        assertTrue(outbox.isEmpty())
+    }
 
     @Test
     fun firstSyncUploadsGuestRecordsAndDownloadsServerRecords() = runBlocking {

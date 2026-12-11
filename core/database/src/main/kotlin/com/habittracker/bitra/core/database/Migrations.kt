@@ -59,8 +59,21 @@ internal val MIGRATION_5_6 = object : Migration(5, 6) {
     }
 }
 
+/** 6 → 7 (2026-12-12): 다이어리. 하루 한 편, 기존 기록에는 영향이 없다. */
+internal val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `diary_entries` (`id` TEXT NOT NULL, `date_epoch_day` INTEGER NOT NULL, " +
+                "`body` TEXT NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, " +
+                "`deleted_at` INTEGER, PRIMARY KEY(`id`))",
+        )
+    }
+}
+
 /**
  * 모든 마이그레이션. 새 버전을 올리면 여기에 더한다.
  * `MigrationTest` 가 1번부터 현재 버전까지 빠짐없이 이어지는지, 옛 기록이 살아남는지 검사한다.
  */
-internal val ALL_MIGRATIONS = listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+internal val ALL_MIGRATIONS = listOf(
+    MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7,
+)

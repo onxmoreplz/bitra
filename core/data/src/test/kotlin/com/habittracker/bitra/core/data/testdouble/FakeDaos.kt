@@ -1,8 +1,10 @@
 package com.habittracker.bitra.core.data.testdouble
 
 import com.habittracker.bitra.core.database.dao.BeadDropDao
+import com.habittracker.bitra.core.database.dao.DiaryDao
 import com.habittracker.bitra.core.database.dao.HabitDao
 import com.habittracker.bitra.core.database.model.BeadDropEntity
+import com.habittracker.bitra.core.database.model.DiaryEntryEntity
 import com.habittracker.bitra.core.database.model.HabitBeadCount
 import com.habittracker.bitra.core.database.model.HabitEntity
 import kotlinx.coroutines.flow.Flow
@@ -92,4 +94,29 @@ class FakeBeadDropDao : BeadDropDao {
     }
 
     override suspend fun upsertAll(drops: List<BeadDropEntity>) = drops.forEach { upsert(it) }
+}
+
+/** 다이어리 DAO 의 메모리 구현. */
+class FakeDiaryDao : DiaryDao {
+    private val rows = MutableStateFlow<Map<String, DiaryEntryEntity>>(emptyMap())
+
+    override fun observeActive(): Flow<List<DiaryEntryEntity>> =
+        rows.map { all -> all.values.filter { it.deletedAt == null }.sortedByDescending { it.dateEpochDay } }
+
+    override suspend fun get(id: String): DiaryEntryEntity? = rows.value[id]
+
+    override fun observeActiveById(id: String): Flow<DiaryEntryEntity?> =
+        rows.map { all -> all[id]?.takeIf { it.deletedAt == null } }
+
+    override suspend fun getByIds(ids: List<String>): List<DiaryEntryEntity> = ids.mapNotNull { rows.value[it] }
+
+    override suspend fun getAll(): List<DiaryEntryEntity> = rows.value.values.toList()
+
+    override suspend fun upsert(entry: DiaryEntryEntity) {
+        rows.value = rows.value + (entry.id to entry)
+    }
+
+    override suspend fun upsertAll(entries: List<DiaryEntryEntity>) {
+        rows.value = rows.value + entries.associateBy { it.id }
+    }
 }

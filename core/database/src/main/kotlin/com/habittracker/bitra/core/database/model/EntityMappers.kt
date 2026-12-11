@@ -5,6 +5,7 @@ import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.DailyLimits
+import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.JarSize
@@ -94,3 +95,20 @@ fun JarMember.asEntity(): JarMemberEntity = JarMemberEntity(
 /** 세 좌표가 모두 있어야 위치로 본다. 일부만 있는 행은 정지 전 기록으로 취급한다. */
 private fun BeadDropEntity.restingPositionOrNull(): BeadPosition? =
     if (restX != null && restY != null && restZ != null) BeadPosition(restX, restY, restZ) else null
+
+fun DiaryEntryEntity.asModel(): DiaryEntry = DiaryEntry(
+    date = LocalDate.ofEpochDay(dateEpochDay),
+        body = body,
+        createdAt = Instant.ofEpochMilli(createdAt),
+        updatedAt = Instant.ofEpochMilli(updatedAt),
+        deletedAt = deletedAt?.let(Instant::ofEpochMilli),
+    )
+
+fun DiaryEntry.asEntity(): DiaryEntryEntity = DiaryEntryEntity(
+    id = syncId,
+    dateEpochDay = date.toEpochDay(),
+    body = body,
+    createdAt = createdAt.toEpochMilli(),
+    updatedAt = updatedAt.toEpochMilli(),
+    deletedAt = deletedAt?.toEpochMilli(),
+)

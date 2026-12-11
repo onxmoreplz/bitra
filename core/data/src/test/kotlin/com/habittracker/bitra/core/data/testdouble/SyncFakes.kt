@@ -9,6 +9,7 @@ import com.habittracker.bitra.core.data.sync.SyncCursors
 import com.habittracker.bitra.core.data.sync.SyncKind
 import com.habittracker.bitra.core.data.sync.SyncOutbox
 import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
 import kotlinx.coroutines.flow.Flow
@@ -51,6 +52,7 @@ class FakeSyncCursors : SyncCursors {
 class FakeLocalSyncStore : LocalSyncStore {
     val habits = mutableMapOf<String, Habit>()
     val beads = mutableMapOf<String, BeadDrop>()
+    val diaries = mutableMapOf<String, DiaryEntry>()
 
     val members = mutableMapOf<Pair<String, String>, JarMember>()
 
@@ -73,6 +75,12 @@ class FakeLocalSyncStore : LocalSyncStore {
     override suspend fun beads(ids: Collection<String>): List<BeadDrop> = ids.mapNotNull { beads[it] }
 
     override suspend fun saveBeads(beads: List<BeadDrop>) = beads.forEach { this.beads[it.id] = it }
+
+    override suspend fun allDiaries(): List<DiaryEntry> = diaries.values.toList()
+
+    override suspend fun diaries(ids: Collection<String>): List<DiaryEntry> = ids.mapNotNull { diaries[it] }
+
+    override suspend fun saveDiaries(entries: List<DiaryEntry>) = entries.forEach { this.diaries[it.syncId] = it }
 }
 
 /** 서버 흉내. 쓸 때마다 서버 시각(syncedAt)이 1초씩 흐르고, 받기는 그 시각으로 고른다. 몇 건 읽었는지도 센다. */
@@ -80,6 +88,7 @@ class FakeRemoteSyncStore : RemoteSyncStore {
     private var serverClock = Instant.parse("2026-12-06T00:00:00Z")
     private val habits = mutableMapOf<String, Pair<Habit, Instant>>()
     private val beads = mutableMapOf<String, Pair<BeadDrop, Instant>>()
+    private val diaries = mutableMapOf<String, Pair<DiaryEntry, Instant>>()
     var failPush = false
     var reads = 0
         private set
@@ -89,6 +98,7 @@ class FakeRemoteSyncStore : RemoteSyncStore {
 
     val habitValues: Map<String, Habit> get() = habits.mapValues { it.value.first }
     val beadValues: Map<String, BeadDrop> get() = beads.mapValues { it.value.first }
+    val diaryValues: Map<String, DiaryEntry> get() = diaries.mapValues { it.value.first }
 
     /** 다른 기기가 올린 것처럼 서버에 넣는다. */
     fun putFromAnotherDevice(habit: Habit) {
@@ -97,6 +107,18 @@ class FakeRemoteSyncStore : RemoteSyncStore {
 
     fun putFromAnotherDevice(bead: BeadDrop) {
         beads[bead.id] = bead to tick()
+    }
+
+    fun putFromAnotherDevice(entry: DiaryEntry) {
+        diaries[entry.syncId] = entry to tick()
+    }
+
+    override suspend fun pullDiaries(uid: String, after: Instant?): Pulled<DiaryEntry> = pull(diaries, after)
+
+    override suspend fun pushDiaries(uid: String, entries: List<DiaryEntry>) {
+        check(!failPush) { "offline" }
+        val at = tick()
+        entries.forEach { diaries[it.syncId] = it to at }
     }
 
     override suspend fun pullHabits(uid: String, after: Instant?): Pulled<Habit> = pull(habits, after)
@@ -114,6 +136,7 @@ class FakeRemoteSyncStore : RemoteSyncStore {
     override suspend fun deleteAll(uid: String) {
         habits.clear()
         beads.clear()
+        diaries.clear()
     }
 
     private fun <T> pull(store: Map<String, Pair<T, Instant>>, after: Instant?): Pulled<T> {

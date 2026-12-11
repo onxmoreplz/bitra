@@ -1,6 +1,7 @@
 package com.habittracker.bitra.core.data.sync
 
 import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,7 @@ enum class SyncKind {
     BEAD,
     SHARED_HABIT,
     SHARED_BEAD,
+    DIARY,
     ;
 
     companion object {
@@ -81,6 +83,13 @@ interface LocalSyncStore {
     suspend fun beads(ids: Collection<String>): List<BeadDrop>
 
     suspend fun saveBeads(beads: List<BeadDrop>)
+
+    /** 다이어리 (지운 글 포함). 기본 구현은 비어 있다 (다이어리를 모르는 구현·테스트용 대역이 그대로 컴파일되게). */
+    suspend fun allDiaries(): List<DiaryEntry> = emptyList()
+
+    suspend fun diaries(ids: Collection<String>): List<DiaryEntry> = emptyList()
+
+    suspend fun saveDiaries(entries: List<DiaryEntry>) = Unit
 }
 
 /** 서버(Firestore). 실패하면 예외를 던진다. */
@@ -91,6 +100,11 @@ interface RemoteSyncStore {
     suspend fun pullBeads(uid: String, after: Instant?): Pulled<BeadDrop>
 
     suspend fun push(uid: String, habits: List<Habit>, beads: List<BeadDrop>)
+
+    /** 다이어리 받기·올리기 (`users/{uid}/diaries/{날짜}`). 기본 구현은 아무것도 하지 않는다. */
+    suspend fun pullDiaries(uid: String, after: Instant?): Pulled<DiaryEntry> = Pulled(emptyList(), null)
+
+    suspend fun pushDiaries(uid: String, entries: List<DiaryEntry>) = Unit
 
     /** 계정 삭제용. 그 계정의 기록을 서버에서 모두 지운다. */
     suspend fun deleteAll(uid: String)
