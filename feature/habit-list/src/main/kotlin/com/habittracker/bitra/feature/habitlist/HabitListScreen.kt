@@ -37,6 +37,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -246,6 +248,7 @@ private fun ShelfJar(
     modifier: Modifier = Modifier,
 ) {
     val done = habit.todayBeads > 0
+    val tag = ImageBitmap.imageResource(R.drawable.jar_tag)
     // 오늘 담았는지는 글줄 대신 병의 이름표·밝기로 보이므로, 화면 읽기에는 말로 알린다
     val todayState = if (done) {
         stringResource(R.string.habit_list_today_beads, habit.todayBeads)
@@ -263,7 +266,7 @@ private fun ShelfJar(
         // 오늘 담은 병은 끈과 종이 이름표를 건다 (2026-12-10 시안). 구슬은 병 그림 위에 실제 구슬 그림으로 쌓는다
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.width(SHELF_JAR_WIDTH).height(SHELF_JAR_VISIBLE).jarOnShelf(lit = done),
+            modifier = Modifier.width(SHELF_JAR_WIDTH).height(SHELF_JAR_VISIBLE).jarOnShelf(lit = done, tag = tag),
         ) {
             // 100알 병은 미리 쌓아 둔 더미가 준비된 뒤에 그린다. 준비 전에 그리면 구슬이 하나씩 떨어지며 생긴다 (2026-12-10)
             if (habit.jarCapacity != SETTLED_CAPACITY || pile != null) {
@@ -329,7 +332,7 @@ private fun NewJarSlot(onClick: () -> Unit, modifier: Modifier = Modifier) {
  * 병이 판자 위에 서 있는 느낌: 바닥에 접촉 그림자, 오늘 담은 병은 끈과 종이 이름표를 건다 (2026-12-10 시안, 뚜껑·빛 대신).
  * 안 담은 병은 조금 어둡게 눌러 둔다.
  */
-private fun Modifier.jarOnShelf(lit: Boolean): Modifier = this
+private fun Modifier.jarOnShelf(lit: Boolean, tag: ImageBitmap): Modifier = this
     .drawBehind {
         drawOval(
             color = ContactShadow,
@@ -340,7 +343,7 @@ private fun Modifier.jarOnShelf(lit: Boolean): Modifier = this
     .alpha(if (lit) 1f else DIM_ALPHA)
     .drawWithContent {
         drawContent()
-        if (lit) drawJarTag()
+        if (lit) drawJarTag(tag)
     }
 
 
