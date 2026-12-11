@@ -4,6 +4,7 @@
 원본(모두 SIL OFL 1.1):
   Pretendard  https://github.com/orioncactus/pretendard  (packages/pretendard/dist/public/static/*.otf)
   마루부리    https://github.com/fonts-archive/MaruBuri  (MaruBuri-SemiBold.ttf, 네이버 나눔 글꼴)
+  고운돋움    https://github.com/google/fonts  (ofl/gowundodum/GowunDodum-Regular.ttf) — 다이어리 본문 (2026-12-12)
 남기는 글자: 영문·숫자·기호, 완성형 한글 2,350자(KS X 1001), 호환 자모. 그 밖의 글자(드문 한글 음절 등)는 기기 기본 글꼴로 대신 그려진다.
 Pretendard 는 숫자 폭을 맞추는 tnum 기능을 남긴다 (시간·구슬 수가 흔들리지 않게).
 
@@ -52,6 +53,9 @@ def main():
         run(os.path.join(folder, f"Pretendard-{weight}.otf"), os.path.join(OUT, f"pretendard_{weight.lower()}.otf"),
             ["tnum", "kern", "ccmp", "locl"])
     run(os.path.join(folder, "MaruBuri-SemiBold.ttf"), os.path.join(OUT, "maruburi_semibold.ttf"), ["kern", "ccmp", "locl"])
+    gowun = os.path.join(folder, "GowunDodum-Regular.ttf")
+    if os.path.exists(gowun):
+        run(gowun, os.path.join(OUT, "gowun_dodum_regular.ttf"), ["kern", "ccmp", "locl"])
 
 
 if __name__ == "__main__":

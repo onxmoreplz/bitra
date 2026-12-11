@@ -84,6 +84,12 @@ class HabitListViewModelTest {
     }
 
     @Test
+    fun openDiaryNavigatesToDiary() = runTest {
+        viewModel.onIntent(HabitListIntent.OpenDiary)
+        assertEquals(HabitListSideEffect.NavigateToDiary, viewModel.sideEffect.first())
+    }
+
+    @Test
     fun sharedJarShowsBothColorsInProportion() = runTest {
         val t0 = Instant.parse("2026-12-01T00:00:00Z")
         val shared = Habit(

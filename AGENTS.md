@@ -47,6 +47,11 @@
   물리·데이터는 렌더러와 분리해 유지한다 (ARCH-02, ARCH-03, ARCH-05, PHY-01).
   구슬 그림은 물리 좌표보다 `BEAD_LIFT`(그림 픽셀 34, 20 에서 올림) 만큼 위에 그린다 (2026-12-09, 앞쪽 구슬이 병 바닥 타원의 앞 가장자리 아래로 내려가 유리 바닥을 뚫어 보였음).
 
+- **다이어리 (2026-12-12)**: 메인 화면 맨 위 선반 오른쪽에 가죽 다이어리 그림(`diary_book.webp`, `scripts/diary/make_diary_book.py`)을 놓고, 누르면 `feature:diary` 로 간다. 머리줄 오른쪽 편지·설정 아이콘은 손그림 선 느낌으로 다시 그렸다.
+  - 하루에 한 편(`DiaryEntry`, id = 날짜), **오늘 날짜만 쓰고 고친다**(`DiaryEntry.canEdit`). 지난 날은 읽기만. 최대 5000자, 비우면 지운 것으로 본다(소프트 삭제, ARCH-05 와 같은 이유).
+  - 목록(오늘 카드 + 달별 지난 글) → 글 화면. 입력은 0.7초 모아 자동 저장, 화면을 떠나거나 앱이 멈추면 바로 저장. 신규 화면은 흰 바탕 + 오크 판자 띠, 본문 글꼴은 고운돋움(OFL, `scripts/fonts/subset_fonts.py`).
+  - **로그인하면 서버에 올린다** (사용자 결정): `users/{uid}/diaries/{date}` (본인만 읽고 쓰기, `firestore.rules`). 일기 본문이 서버로 가므로 개인정보 처리방침(`site/public/privacy.html`)에 적었다. 로그아웃 때 기기 기록을 지우는 규칙은 다이어리에도 같다. Room DB 7.
+
 ### 계정·저장 규칙 (2026-12-01)
 
 - **비로그인으로 바로 시작한다.** 기록은 기기(Room)에만 저장하고, 앱을 다시 켜도 그대로 남는다.
@@ -135,6 +140,7 @@
 | `feature:widget` | 같음 | 홈 화면 병 위젯 (Glance): 습관 하나를 골라 2D 병 그림·숫자·"구슬 담기" 버튼. 담기·되돌리기는 위젯에서 바로 한다 (2026-12-06 A안). 저장소는 Hilt 진입점(`WidgetEntryPoint`)으로 꺼내고, 앱에서 기록이 바뀌면 `WidgetRefresher` 가 다시 그린다 |
 | `feature:reminder` | `habittracker.android.library`, `habittracker.hilt` | 습관 알림: `ReminderCoordinator` 가 설정·습관 변경을 지켜보며 AlarmManager 로 예약(`setAndAllowWhileIdle`, 정확한 시각 아님), 시각이 되면 `ReminderReceiver` 가 보낼지 판단해 알림을 띄우고 다음 알림을 예약. 재부팅·시각 변경 때 다시 예약. 화면 쪽 설정 UI 는 `core:designsystem` 의 `ReminderEditor` |
 | `feature:join-jar` | `habittracker.android.library(.compose)`, `habittracker.hilt` | 함께 채우는 병 참여 (MVI, 시안 27~29): 코드 입력, 초대 확인(만료·이미 씀·자리 없음·내 병·오프라인), 참여. 링크(`join?code=`)로 열리면 바로 확인한다. 목록의 "Join with a code" 로도 연다 |
+| `feature:diary` | 같음 | 다이어리 (MVI): 목록(오늘 카드·달별 지난 글)과 글 화면(오늘만 편집, 자동 저장). 저장은 `DiaryRepository`(Room + 로그인 시 동기화) |
 | `feature:account` | 같음 | 로그인 시트(대화상자 목적지), 계정 삭제·삭제 완료 화면 (MVI). Google 계정 선택 창은 Activity가 필요해 Route가 `GoogleCredentialRequester` 로 띄운다 |
 | `core:designsystem` | `habittracker.android.library(.compose)` | 테마, 공용 UI 컴포넌트 (메인 화면·안내 화면이 함께 쓰는 벽 선반 `WallShelf`과 올리브 화분 그리기 포함) |
 | `core:model` | `habittracker.jvm.library` | 습관·구슬 기록 모델, 병 진행도 계산 (ARCH-02) |

@@ -73,6 +73,7 @@ internal fun HabitListRoute(
     onOpenHabit: (String) -> Unit,
     onCreateHabit: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenDiary: () -> Unit,
     onJoinWithCode: () -> Unit,
     onRequireSignIn: () -> Unit,
     onRequireUpgrade: () -> Unit,
@@ -83,6 +84,7 @@ internal fun HabitListRoute(
     val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
     val currentOnCreateHabit by rememberUpdatedState(onCreateHabit)
     val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
+    val currentOnOpenDiary by rememberUpdatedState(onOpenDiary)
     val currentOnJoinWithCode by rememberUpdatedState(onJoinWithCode)
     val currentOnRequireSignIn by rememberUpdatedState(onRequireSignIn)
     val currentOnRequireUpgrade by rememberUpdatedState(onRequireUpgrade)
@@ -93,6 +95,7 @@ internal fun HabitListRoute(
                 is HabitListSideEffect.NavigateToDetail -> currentOnOpenHabit(effect.habitId)
                 HabitListSideEffect.NavigateToCreate -> currentOnCreateHabit()
                 HabitListSideEffect.NavigateToSettings -> currentOnOpenSettings()
+                HabitListSideEffect.NavigateToDiary -> currentOnOpenDiary()
                 HabitListSideEffect.NavigateToJoin -> currentOnJoinWithCode()
                 // 두 번째 병은 로그인이 필요하다: 로그인 시트를 연다
                 HabitListSideEffect.ShowSignInRequired -> currentOnRequireSignIn()
@@ -163,7 +166,10 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
             }
         }
         item(key = "top") {
-            BookcaseTop(growth = OliveGrowth.scale(state.activeHours))
+            BookcaseTop(
+                growth = OliveGrowth.scale(state.activeHours),
+                onOpenDiary = { onIntent(HabitListIntent.OpenDiary) },
+            )
         }
         itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "new-$index" }) { rowIndex, row ->
             WallShelf {

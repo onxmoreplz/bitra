@@ -50,6 +50,9 @@ sealed interface HabitListIntent {
 
     data object OpenSettings : HabitListIntent
 
+    /** 책장 위의 다이어리를 눌렀다. */
+    data object OpenDiary : HabitListIntent
+
     /** "Join with a code": 받은 초대 코드로 함께 채우는 병에 참여한다. */
     data object JoinWithCode : HabitListIntent
 }
@@ -60,6 +63,8 @@ sealed interface HabitListSideEffect {
     data object NavigateToCreate : HabitListSideEffect
 
     data object NavigateToSettings : HabitListSideEffect
+
+    data object NavigateToDiary : HabitListSideEffect
 
     data object NavigateToJoin : HabitListSideEffect
 

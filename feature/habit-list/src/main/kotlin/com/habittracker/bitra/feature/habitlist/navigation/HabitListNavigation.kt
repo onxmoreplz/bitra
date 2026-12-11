@@ -13,6 +13,7 @@ fun NavGraphBuilder.habitListScreen(
     onOpenHabit: (String) -> Unit,
     onCreateHabit: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenDiary: () -> Unit,
     onJoinWithCode: () -> Unit,
     limits: HabitLimitDestinations,
 ) {
@@ -21,6 +22,7 @@ fun NavGraphBuilder.habitListScreen(
             onOpenHabit = onOpenHabit,
             onCreateHabit = onCreateHabit,
             onOpenSettings = onOpenSettings,
+            onOpenDiary = onOpenDiary,
             onJoinWithCode = onJoinWithCode,
             onRequireSignIn = limits.onRequireSignIn,
             onRequireUpgrade = limits.onRequireUpgrade,

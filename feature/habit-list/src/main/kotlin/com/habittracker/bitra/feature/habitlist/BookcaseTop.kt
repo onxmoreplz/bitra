@@ -1,14 +1,21 @@
 package com.habittracker.bitra.feature.habitlist
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.OLIVE_POT_DEPTH
 import com.habittracker.bitra.core.designsystem.component.PlankFace
@@ -24,9 +31,10 @@ private val TopHeight = 222.dp
 /**
  * 책장 윗면(책이 들어가지 않는 곳)과 그 위의 작은 올리브나무 화분.
  * 화분은 판자 윗면 위에 서고, 그림과 그리는 방법은 안내 2장과 함께 쓴다 (`OlivePlant.kt`).
+ * 오른쪽에는 가죽 다이어리가 놓여 있고(2026-12-12), 누르면 다이어리가 열린다.
  */
 @Composable
-internal fun BookcaseTop(growth: Float, modifier: Modifier = Modifier) {
+internal fun BookcaseTop(growth: Float, onOpenDiary: () -> Unit, modifier: Modifier = Modifier) {
     val plant = rememberOlivePlant()
     Box(modifier = modifier.fillMaxWidth().height(TopHeight)) {
         WallShelf(modifier = Modifier.align(Alignment.BottomCenter)) {}
@@ -39,7 +47,21 @@ internal fun BookcaseTop(growth: Float, modifier: Modifier = Modifier) {
             drawOliveContactShadow(base, growth)
             drawOlivePlant(plant, base, growth, shadow = false)
         }
+        Image(
+            painter = painterResource(R.drawable.diary_book),
+            contentDescription = stringResource(R.string.habit_list_diary),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = BOOK_END, bottom = PlankFront + PlankFace * OLIVE_POT_DEPTH - BOOK_SINK)
+                .width(BOOK_WIDTH)
+                .clickable(role = Role.Button, onClick = onOpenDiary),
+        )
     }
 }
 
 private const val POT_X = 0.25f
+
+/** 다이어리 그림 가장자리 → 선반 오른쪽 끝, 그림 아래의 그림자 여백만큼 내려 판자에 닿게 한다. */
+private val BOOK_END = 22.dp
+private val BOOK_WIDTH = 150.dp
+private val BOOK_SINK = 11.dp

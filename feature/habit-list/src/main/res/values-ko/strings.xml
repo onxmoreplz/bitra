@@ -7,6 +7,7 @@
     <string name="habit_list_today_beads">오늘 +%1$d</string>
     <string name="habit_list_today_none">오늘은 아직</string>
     <string name="habit_list_settings">설정</string>
+    <string name="habit_list_diary">다이어리 열기</string>
     <string name="habit_list_open">병 열기</string>
     <plurals name="habit_list_count_description">
         <item quantity="other">구슬 %2$d알 중 %1$d알</item>
