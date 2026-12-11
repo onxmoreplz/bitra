@@ -57,7 +57,7 @@ def draw():
     """눕혀 놓은 책의 책등: 앞면이 책등(가죽, 금박 띠), 위쪽에 표지 윗면이 얇게, 오른쪽 끝에 쪽 단면."""
     x0, x1 = 60.0, 430.0           # 책등 왼쪽·오른쪽
     yt, yb = 78.0, 138.0           # 책등 위·아래
-    dx, dy = 44.0, -34.0           # 뒤쪽(윗면·옆면)으로 물러나는 방향
+    dx, dy = 36.0, -28.0           # 뒤쪽(윗면·옆면)으로 물러나는 방향
     surf, c = new_surface()
     mask_s, m = new_surface()
 
@@ -73,87 +73,86 @@ def draw():
     tight.fill()
     shadow = np.maximum(shadow, cv2.GaussianBlur(to_np(tight_s)[..., 3], (0, 0), 2.5) * 0.6)
 
+    def rounded(x_a, y_a, x_b, y_b, r):
+        c.new_path()
+        c.arc(x_b - r, y_a + r, r, -math.pi / 2, 0)
+        c.arc(x_b - r, y_b - r, r, 0, math.pi / 2)
+        c.arc(x_a + r, y_b - r, r, math.pi / 2, math.pi)
+        c.arc(x_a + r, y_a + r, r, math.pi, 1.5 * math.pi)
+        c.close_path()
+
     # 오른쪽 끝: 쪽 단면 (위아래 표지 판 + 가운데 종이)
-    board = 8.0
+    board = 7.0
     for y0, y1, kind in ((yt, yt + board, "b"), (yt + board, yb - board, "p"), (yb - board, yb, "b")):
-        q = [(x1, y0), (x1 + dx, y0 + dy), (x1 + dx, y1 + dy), (x1, y1)]
-        poly(c, q)
+        poly(c, [(x1, y0), (x1 + dx, y0 + dy), (x1 + dx, y1 + dy), (x1, y1)])
         if kind == "b":
-            c.set_source_rgb(0.45, 0.31, 0.21)
+            c.set_source_rgb(0.50, 0.38, 0.31)
         else:
             g = cairo.LinearGradient(x1, 0, x1 + dx, 0)
-            g.add_color_stop_rgb(0, 0.84, 0.79, 0.68)
-            g.add_color_stop_rgb(1, 0.93, 0.89, 0.80)
+            g.add_color_stop_rgb(0, 0.88, 0.84, 0.76)
+            g.add_color_stop_rgb(1, 0.95, 0.92, 0.85)
             c.set_source(g)
         c.fill()
-    c.set_line_width(0.7)
-    c.set_source_rgba(0.5, 0.43, 0.33, 0.45)
-    for i in range(6):
-        y = yt + board + 4 + i * (yb - yt - 2 * board - 8) / 5
+    c.set_line_width(0.6)
+    c.set_source_rgba(0.6, 0.54, 0.45, 0.35)
+    for i in range(4):
+        y = yt + board + 5 + i * (yb - yt - 2 * board - 10) / 3
         c.move_to(x1, y); c.line_to(x1 + dx, y + dy); c.stroke()
 
-    # 윗면 (표지 위판): 얇은 평행사변형
-    top = [(x0, yt), (x1, yt), (x1 + dx, yt + dy), (x0 + dx, yt + dy)]
-    poly(c, top)
-    g = cairo.LinearGradient(x0, yt, x0 + dx, yt + dy)
-    g.add_color_stop_rgb(0, 0.66, 0.48, 0.34)
-    g.add_color_stop_rgb(1, 0.57, 0.40, 0.28)
+    # 책갈피 끈: 오른쪽 끝 앞쪽에서 아래로 늘어진 연한 베이지 띠
+    rx = x1 + 6
+    poly(c, [(rx, yb - 14), (rx + 11, yb - 14), (rx + 11, yb + 28), (rx + 5.5, yb + 21), (rx, yb + 28)])
+    c.set_source_rgb(0.86, 0.78, 0.62)
+    c.fill()
+
+    # 윗면 (표지 위판)
+    poly(c, [(x0, yt), (x1, yt), (x1 + dx, yt + dy), (x0 + dx, yt + dy)])
+    g = cairo.LinearGradient(x0, yt, x1 + dx, yt + dy)
+    g.add_color_stop_rgb(0, 0.66, 0.53, 0.45)
+    g.add_color_stop_rgb(1, 0.60, 0.47, 0.40)
     c.set_source(g)
     c.fill()
-    poly(m, top)
+    poly(m, [(x0, yt), (x1, yt), (x1 + dx, yt + dy), (x0 + dx, yt + dy)])
     m.set_source_rgba(1, 1, 1, 1)
     m.fill()
 
-    # 책등 (앞면)
-    front = [(x0, yt), (x1, yt), (x1, yb), (x0, yb)]
-    poly(c, front)
+    # 책등 (앞면): 둥근 모서리의 매트한 면, 위쪽이 살짝 밝다
+    rounded(x0, yt, x1, yb, 6)
     g = cairo.LinearGradient(0, yt, 0, yb)
-    g.add_color_stop_rgb(0, 0.68, 0.50, 0.36)
-    g.add_color_stop_rgb(0.5, 0.60, 0.43, 0.30)
-    g.add_color_stop_rgb(1, 0.47, 0.32, 0.22)
+    g.add_color_stop_rgb(0, 0.62, 0.48, 0.41)
+    g.add_color_stop_rgb(1, 0.54, 0.41, 0.34)
     c.set_source(g)
     c.fill()
-    poly(m, front)
+    rounded(x0, yt, x1, yb, 6)
     m.set_source_rgba(1, 1, 1, 1)
     m.fill()
-    # 책등의 볼록한 마디(띠) 세 줄: 빛 받는 위쪽 선과 그늘 아래쪽 선
-    for bx in (135.0, 245.0, 355.0):
-        c.set_line_width(2.4); c.set_source_rgba(0.12, 0.07, 0.04, 0.55)
-        c.move_to(bx, yt + 1); c.line_to(bx, yb - 1); c.stroke()
-        c.set_line_width(1.2); c.set_source_rgba(1, 0.86, 0.68, 0.22)
-        c.move_to(bx + 2, yt + 1); c.line_to(bx + 2, yb - 1); c.stroke()
-    # 금박 띠(위·아래)와 "2026" 글자
-    c.set_line_width(2.0)
-    for y in (yt + 9, yb - 9):
-        for color, o in (((0.08, 0.04, 0.02, 0.5), 1.2), ((0.88, 0.70, 0.40, 1.0), 0.0)):
-            c.set_source_rgba(*color)
-            c.move_to(x0 + 8, y + o); c.line_to(x1 - 8, y + o); c.stroke()
+    c.set_line_width(1.0)
+    c.set_source_rgba(1, 0.95, 0.88, 0.22)
+    c.move_to(x0 + 6, yt + 1); c.line_to(x1 - 6, yt + 1); c.stroke()
+
+    # 왼쪽의 작은 "2026" (옅은 금빛 글자)와 오른쪽의 잎 장식
     c.select_font_face("DejaVu Serif", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-    c.set_font_size(30)
-    x_bearing, _, t_width, t_height = c.text_extents("2026")[:4]
-    tx, ty = (x0 + x1) / 2 - t_width / 2 - x_bearing, (yt + yb) / 2 + t_height / 2
-    c.move_to(tx + 1.2, ty + 1.5)
-    c.set_source_rgba(0.08, 0.04, 0.02, 0.55)
+    c.set_font_size(19)
+    ty = (yt + yb) / 2 + 7
+    c.move_to(x0 + 22, ty)
+    c.set_source_rgb(0.93, 0.85, 0.72)
     c.show_text("2026")
-    gg = cairo.LinearGradient(0, ty - 30, 0, ty)
-    gg.add_color_stop_rgba(0, 0.98, 0.86, 0.55, 1)
-    gg.add_color_stop_rgba(1, 0.74, 0.55, 0.26, 1)
-    c.move_to(tx, ty)
-    c.set_source(gg)
-    c.show_text("2026")
-    # 윤곽선과 윗면 모서리 빛
-    c.set_line_width(1.4)
-    c.set_source_rgba(0.12, 0.07, 0.04, 0.6)
-    poly(c, front); c.stroke()
-    c.set_line_width(1.1)
-    c.set_source_rgba(1, 0.88, 0.7, 0.30)
-    c.move_to(x0 + 2, yt + 1.5); c.line_to(x1 - 2, yt + 1.5); c.stroke()
+    c.set_line_width(1.8)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
+    c.set_source_rgb(0.93, 0.85, 0.72)
+    ax0, ax1, ay = x1 - 78, x1 - 30, (yt + yb) / 2
+    c.move_to(ax0, ay); c.line_to(ax1, ay)
+    c.move_to(ax1 - 8, ay - 7); c.line_to(ax1, ay); c.line_to(ax1 - 8, ay + 7)
+    c.move_to(ax1 - 22, ay - 7); c.line_to(ax1 - 14, ay)
+    c.move_to(ax1 - 22, ay + 7); c.line_to(ax1 - 14, ay)
+    c.stroke()
 
     img = to_np(surf)
     mask = to_np(mask_s)[..., 3:4] / 255.0
     fine = cv2.GaussianBlur(RNG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 0.8)
     blot = cv2.GaussianBlur(RNG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 14)
-    tex = (1 + 0.075 * fine + 0.45 * blot / max(blot.std(), 1e-6) * 0.06)[..., None]
+    tex = (1 + 0.03 * fine + 0.45 * blot / max(blot.std(), 1e-6) * 0.025)[..., None]
     rgb = img[..., :3] * np.where(mask > 0.5, tex, 1.0)
     alpha = img[..., 3:4] / 255.0
     shd = np.clip(shadow, 0, 255)[..., None] / 255.0
