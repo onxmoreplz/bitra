@@ -191,7 +191,8 @@ fun BitraMenu(
     val visibleState = remember { MutableTransitionState(false) }
     visibleState.targetState = expanded
     if (!expanded && visibleState.isIdle && !visibleState.currentState) return
-    val offsetY = with(LocalDensity.current) { anchorHeight.roundToPx() }
+    // 카드 둘레의 그림자 여백(MENU_SHADOW_ROOM)만큼 올려, 카드가 버튼 바로 밑에서 시작하게 한다 (2026-12-11)
+    val offsetY = with(LocalDensity.current) { (anchorHeight - MENU_SHADOW_ROOM - MENU_TUCK).roundToPx() }
     Popup(
         alignment = Alignment.TopEnd,
         offset = IntOffset(0, offsetY),
@@ -273,6 +274,7 @@ private val MenuDestructive = Color(0xFFB85442)
 private val MenuShadow = Color(0x1A2D2926)
 private val MenuOrigin = TransformOrigin(1f, 0f)
 private val MENU_SHADOW_ROOM = 8.dp
+private val MENU_TUCK = 4.dp
 private val MENU_PADDING = 16.dp
 private val MENU_ICON_GAP = 10.dp
 private const val MENU_START_SCALE = 0.9f

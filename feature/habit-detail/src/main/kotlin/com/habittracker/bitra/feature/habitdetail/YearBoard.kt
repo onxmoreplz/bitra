@@ -88,7 +88,6 @@ internal fun YearBoard(
             drawBoardBase(wood, unit)
             drawLabels(textMeasurer, unit)
             drawGroupLines(unit)
-            drawBrand(textMeasurer, unit)
             // 고른 날: 칸 뒤에 은은한 원목색 판을 깔아 막대가 그 위에 서 있게 한다 (테두리 원은 막대와 겹쳐 어색해서 쓰지 않는다)
             selectedDay?.takeIf { it.year == year }?.let { day ->
                 val center = YearBoardGrid.center(day.monthValue, day.dayOfMonth) * unit
@@ -115,14 +114,13 @@ internal object YearBoardGrid {
     private const val RIGHT = 12f
     const val TOP = 34f
     const val ROW = 22f
-    private const val BOTTOM = 28f
+    private const val BOTTOM = 24f
     private const val HALF = 0.5f
     const val MONTHS = 12
     const val DAYS = 31
     const val HEIGHT = TOP + ROW * DAYS + BOTTOM
     const val LINE_LEFT = 22f
     const val LINE_RIGHT = 10f
-    const val BRAND_OFFSET = 13f
     const val COLUMN = (WIDTH - LEFT - RIGHT) / MONTHS
     const val MONTH_LABEL_Y = 26f
     const val DAY_LABEL_X = LEFT - 17f

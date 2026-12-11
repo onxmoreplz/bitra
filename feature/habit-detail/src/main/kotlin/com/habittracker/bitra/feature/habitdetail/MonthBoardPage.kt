@@ -2,7 +2,6 @@ package com.habittracker.bitra.feature.habitdetail
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,9 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
-import com.habittracker.bitra.core.designsystem.component.BitraMenu
-import com.habittracker.bitra.core.designsystem.component.BitraMenuItem
-import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
@@ -67,7 +63,7 @@ internal fun MonthBoardPage(
     }
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.safeDrawingPadding()) {
-            MonthTopBar(onIntent = onIntent, onShowStats = { statsOpen = true })
+            BoardTopBar(monthly = true, onIntent = onIntent, onShowStats = { statsOpen = true })
             if (compact) {
                 Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                     content()
@@ -76,53 +72,6 @@ internal fun MonthBoardPage(
             } else {
                 content()
                 MonthDaySheet(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-/** 위쪽 줄: 왼쪽 뒤로 가기, 오른쪽 ⋯ (연 보기로 바꾸기). */
-@Composable
-private fun MonthTopBar(
-    onIntent: (HabitDetailIntent) -> Unit,
-    onShowStats: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var menuOpen by remember { mutableStateOf(false) }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(TOP_BAR_HEIGHT)
-            .padding(horizontal = 4.dp),
-    ) {
-        BitraIconButton(
-            icon = BitraIcon.Back,
-            contentDescription = stringResource(R.string.habit_detail_back_description),
-            onClick = { onIntent(HabitDetailIntent.CloseYearBoard) },
-        )
-        Box(contentAlignment = Alignment.CenterEnd, modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            BitraRoundButton(
-                symbol = stringResource(R.string.habit_detail_menu_symbol),
-                contentDescription = stringResource(R.string.habit_detail_menu_description),
-                onClick = { menuOpen = true },
-                contentAlignment = Alignment.CenterEnd,
-            )
-            BitraMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                BitraMenuItem(
-                    text = stringResource(R.string.habit_detail_menu_year_view),
-                    onClick = {
-                        menuOpen = false
-                        onIntent(HabitDetailIntent.ChooseBoardView(monthly = false))
-                    },
-                )
-                BitraMenuItem(
-                    text = stringResource(R.string.habit_detail_menu_stats),
-                    onClick = {
-                        menuOpen = false
-                        onShowStats()
-                    },
-                )
             }
         }
     }
@@ -171,7 +120,6 @@ private fun MonthTitle(
 
 private const val TITLE_PATTERN_SKELETON = "yMMMM"
 private const val COMPACT_HEIGHT_DP = 640
-private val TOP_BAR_HEIGHT = 56.dp
 private val TITLE_HEIGHT = 40.dp
 private val TITLE_SIDE = 4.dp
 private val TITLE_GAP = 12.dp

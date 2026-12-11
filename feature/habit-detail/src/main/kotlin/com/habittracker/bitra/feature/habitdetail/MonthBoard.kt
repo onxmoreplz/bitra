@@ -47,7 +47,7 @@ import java.util.Locale
  * 달 단위 달력 (2026-12-11 시안 "월별 조회"): 화면 너비의 3/4쯤 되는 세로 결 오크 판에 요일 머리줄과 날짜 칩이 걸려 있고,
  * 판 아래에 더 넓고 얇은 오크 선반이 받친다 (화분 같은 소품은 두지 않는다).
  * - 구슬을 담은 날: 따뜻한 나무 칩 (누르면 아래 시트가 그날로 바뀐다).
- * - 담지 않은 날: 상아색 칩. 시작 전·앞으로 올 날은 숫자만 흐리게. 오늘은 바깥에 진한 테.
+ * - 담지 않은 날: 상아색 칩. 시작 전·앞으로 올 날은 칩 없이 숫자만 흐리게. 오늘은 바깥에 진한 테, 지금 보는 날은 구리색 테.
  * 한 주의 첫 요일은 기기 지역 설정을 따른다.
  */
 @Composable
@@ -64,6 +64,7 @@ internal fun MonthBoard(
     val firstDayOfWeek = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val weeks = remember(month, firstDayOfWeek) { monthWeeks(month, firstDayOfWeek).map(::MonthWeek) }
     val wood = ImageBitmap.imageResource(R.drawable.month_oak_chip)
+    val sprites = remember(wood) { ChipSprites(wood) }
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxWidth()) {
         Box(
             modifier = Modifier
@@ -90,7 +91,7 @@ internal fun MonthBoard(
                         today = today,
                         startDate = startDate,
                         selectedDay = selectedDay,
-                        wood = wood,
+                        sprites = sprites,
                         onSelectDay = onSelectDay,
                     )
                 }
@@ -107,7 +108,7 @@ private fun WeekRow(
     today: LocalDate,
     startDate: LocalDate?,
     selectedDay: LocalDate?,
-    wood: ImageBitmap,
+    sprites: ChipSprites,
     onSelectDay: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -123,7 +124,7 @@ private fun WeekRow(
                     isToday = day == today,
                     upcoming = day.isAfter(today) || (startDate != null && day.isBefore(startDate)),
                     selected = day == selectedDay,
-                    wood = wood,
+                    sprites = sprites,
                     onSelect = onSelectDay,
                     modifier = cell,
                 )

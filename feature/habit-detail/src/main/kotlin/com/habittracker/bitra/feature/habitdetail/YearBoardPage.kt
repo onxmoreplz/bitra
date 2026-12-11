@@ -8,7 +8,6 @@ import androidx.compose.foundation.background
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import android.text.format.DateFormat
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,9 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,9 +40,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import com.habittracker.bitra.core.designsystem.component.BitraMenu
-import com.habittracker.bitra.core.designsystem.component.BitraMenuItem
-import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import java.time.Year
 import java.time.Instant
 import java.time.LocalDate
@@ -118,7 +111,7 @@ private fun YearListPage(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 32.dp),
         ) {
-            YearTopBar(onIntent = onIntent, onShowStats = { statsOpen = true })
+            BoardTopBar(monthly = false, onIntent = onIntent, onShowStats = { statsOpen = true })
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
             YearTitle(state = state, year = year, onIntent = onIntent)
             YearBoard(
@@ -146,54 +139,7 @@ private fun YearListPage(
     }
 }
 
-/** 위쪽 줄: 왼쪽 뒤로 가기, 오른쪽 ⋯ (월 보기로 바꾸기). */
-@Composable
-private fun YearTopBar(
-    onIntent: (HabitDetailIntent) -> Unit,
-    onShowStats: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var menuOpen by remember { mutableStateOf(false) }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(TOP_BAR_HEIGHT)
-            .padding(horizontal = 4.dp),
-    ) {
-        BitraIconButton(
-            icon = BitraIcon.Back,
-            contentDescription = stringResource(R.string.habit_detail_back_description),
-            onClick = { onIntent(HabitDetailIntent.CloseYearBoard) },
-        )
-        Box(contentAlignment = Alignment.CenterEnd, modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            BitraRoundButton(
-                symbol = stringResource(R.string.habit_detail_menu_symbol),
-                contentDescription = stringResource(R.string.habit_detail_menu_description),
-                onClick = { menuOpen = true },
-                contentAlignment = Alignment.CenterEnd,
-            )
-            BitraMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                BitraMenuItem(
-                    text = stringResource(R.string.habit_detail_menu_month_view),
-                    onClick = {
-                        menuOpen = false
-                        onIntent(HabitDetailIntent.ChooseBoardView(monthly = true))
-                    },
-                )
-                BitraMenuItem(
-                    text = stringResource(R.string.habit_detail_menu_stats),
-                    onClick = {
-                        menuOpen = false
-                        onShowStats()
-                    },
-                )
-            }
-        }
-    }
-}
-
-/** "‹ 2026년 ›" 아래에 짧은 줄, 오른쪽에 "연 | 월" 전환. 시작한 해와 올해 밖으로는 넘기지 못한다. */
+/** "‹ 2026년 ›" 아래에 짧은 줄. 시작한 해와 올해 밖으로는 넘기지 못한다. */
 @Composable
 private fun YearTitle(
     state: HabitDetailState,
@@ -233,11 +179,6 @@ private fun YearTitle(
                     .background(MaterialTheme.colorScheme.onSurface, CircleShape),
             )
         }
-        BoardViewToggle(
-            monthly = false,
-            onChoose = { onIntent(HabitDetailIntent.ChooseBoardView(it)) },
-            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 16.dp),
-        )
     }
 }
 
@@ -291,7 +232,7 @@ private fun DayCard(
             .padding(horizontal = 20.dp, vertical = 18.dp),
     ) {
         if (day != null) {
-            DayCardHeader(day = day, isToday = day == state.today, beads = beads.size)
+            DayCardHeader(day = day)
             if (beads.isNotEmpty()) {
                 // 담은 순서대로 한 줄씩. 페이지 전체가 스크롤되므로 줄이 많아도 그대로 이어진다
                 DayBeadList(state = state, onIntent = onIntent, modifier = Modifier.padding(top = 12.dp))
@@ -310,43 +251,21 @@ private fun DayCard(
 }
 
 @Composable
-private fun DayCardHeader(day: LocalDate, isToday: Boolean, beads: Int, modifier: Modifier = Modifier) {
+private fun DayCardHeader(day: LocalDate, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     // 기기 언어에 맞는 "요일, 월 일" (영어 "Thursday, Dec 3", 한국어 "12월 3일 목요일")
     val dateFormat = remember(locale) {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DAY_PATTERN_SKELETON), locale)
     }
-    val count = if (beads == 0) {
-        stringResource(R.string.habit_detail_day_empty)
-    } else {
-        pluralStringResource(R.plurals.habit_detail_day_beads, beads, beads)
-    }
-    Row(
+    Text(
+        text = dateFormat.format(day),
+        style = MaterialTheme.typography.titleLarge,
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = dateFormat.format(day),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        Text(
-            text = if (isToday) stringResource(R.string.habit_detail_day_today, count) else count,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = CountInk,
-            modifier = Modifier
-                .padding(start = 12.dp)
-                .background(CountFill, CircleShape)
-                .padding(horizontal = 10.dp, vertical = 4.dp),
-        )
-    }
+    )
 }
 
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
 private const val YEAR_PATTERN_SKELETON = "y"
-private val TOP_BAR_HEIGHT = 56.dp
 private val TITLE_HEIGHT = 40.dp
 private val UNDERLINE_WIDTH = 28.dp
 

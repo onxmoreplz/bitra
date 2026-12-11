@@ -15,8 +15,6 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
@@ -88,19 +86,6 @@ internal fun DrawScope.drawLabels(textMeasurer: TextMeasurer, unit: Float) {
         val y = YearBoardGrid.center(1, day).y * unit
         engrave(textMeasurer, day.toString(), dayStyle, Offset(YearBoardGrid.DAY_LABEL_X * unit, y), unit)
     }
-}
-
-/** 판 아래쪽에 새긴 "bitra". */
-internal fun DrawScope.drawBrand(textMeasurer: TextMeasurer, unit: Float) {
-    val style = TextStyle(
-        color = Engraving.copy(alpha = BRAND_ALPHA),
-        fontSize = BRAND_SP.sp,
-        fontFamily = FontFamily.Serif,
-        fontStyle = FontStyle.Italic,
-        letterSpacing = BRAND_SPACING.sp,
-    )
-    val y = (YearBoardGrid.TOP + YearBoardGrid.ROW * YearBoardGrid.DAYS + YearBoardGrid.BRAND_OFFSET) * unit
-    engrave(textMeasurer, BRAND, style, Offset(size.width / 2, y), unit)
 }
 
 /** [center] 를 글자 가운데로 새긴다. */
@@ -220,7 +205,6 @@ private fun DrawScope.drawTodayRing(center: Offset, unit: Float) {
     )
 }
 
-private const val BRAND = "bitra"
 private const val GROUP = 5
 private const val BOARD_CORNER = 24f
 private const val BEVEL_WIDTH = 2.6f
@@ -230,9 +214,6 @@ private const val BEVEL_CLEAR_FROM = 0.38f
 private const val BEVEL_CLEAR_TO = 0.62f
 private const val MONTH_LABEL_SP = 8.5f
 private const val DAY_LABEL_SP = 9f
-private const val BRAND_SP = 11f
-private const val BRAND_SPACING = 1.5f
-private const val BRAND_ALPHA = 0.7f
 private const val ENGRAVE_SHIFT_X = 0.3f
 private const val ENGRAVE_SHIFT_Y = 0.4f
 private const val LINE_WIDTH = 0.4f
