@@ -123,14 +123,14 @@ private class BeadBall(random: Random) {
         val phase = (along + warp) * GRAIN_FREQUENCY
         val ring = HALF + HALF * sin(phase + phases[2])
         val harmonic = HALF + HALF * sin(phase * HARMONIC_RATIO + phases[1])
-        val fine = HALF + HALF * sin((along + warp) * FINE_FREQUENCY + phases[3])
+        val fine = HALF + HALF * sin((along + warp) * FINE_FREQUENCY + phases[FINE_PHASE])
         val line = (ring + HARMONIC_WEIGHT * harmonic) / (1 + HARMONIC_WEIGHT)
         return GRAIN_BASE + GRAIN_RANGE * line * line * line + FINE_RANGE * fine
     }
 
     private fun smooth(from: Double, to: Double, value: Double): Double {
         val t = ((value - from) / (to - from)).coerceIn(0.0, 1.0)
-        return t * t * (3 - 2 * t)
+        return t * t * (SMOOTH_A - SMOOTH_B * t)
     }
 
     private fun channel(value: Double) = min(FULL.toDouble(), max(0.0, value)).toInt()
@@ -145,6 +145,9 @@ private class BeadBall(random: Random) {
         const val CENTER_X = -0.15
         const val CENTER_Y = -0.45
         const val PHASE_COUNT = 4
+        const val FINE_PHASE = 3
+        const val SMOOTH_A = 3.0
+        const val SMOOTH_B = 2.0
         const val HALF = 0.5
         const val FULL = 255
         const val FULL_TURN = 2 * PI
