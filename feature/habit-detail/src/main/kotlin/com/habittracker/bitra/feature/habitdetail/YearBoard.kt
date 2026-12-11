@@ -139,7 +139,7 @@ internal object YearBoardGrid {
 }
 
 private val BOARD_CORNER_DP = 24.dp
-private val BOARD_ELEVATION = 8.dp
+private val BOARD_ELEVATION = 12.dp
 private const val SELECTION_HALF_W = 12f
 private const val SELECTION_HALF_H = 10.5f
 private const val SELECTION_CORNER = 6f

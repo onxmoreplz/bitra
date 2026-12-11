@@ -38,13 +38,38 @@ internal fun DrawScope.drawBoardBase(wood: ImageBitmap, unit: Float) {
     clipPath(shape) {
         drawImage(wood, dstSize = IntSize(size.width.toInt(), size.height.toInt()))
     }
-    val inset = EDGE_WIDTH * unit / 2
+    drawBevel(corner, unit)
+}
+
+/**
+ * 가장자리 모따기(chamfer): 왼쪽 위는 빛을 받아 밝고 오른쪽 아래는 그늘져 어둡다.
+ * 가운데 구간은 투명해서 판 면은 그대로 보이고, 맨 바깥에 아주 가는 어두운 선으로 두께의 끝을 또렷이 한다.
+ */
+private fun DrawScope.drawBevel(corner: CornerRadius, unit: Float) {
+    val width = BEVEL_WIDTH * unit
+    val inset = width / 2
+    val bevel = Brush.linearGradient(
+        BEVEL_LIGHT_STOP to BevelLight,
+        BEVEL_CLEAR_FROM to BevelClear,
+        BEVEL_CLEAR_TO to BevelClear,
+        1f to BevelDark,
+        start = Offset.Zero,
+        end = Offset(size.width, size.height),
+    )
     drawRoundRect(
-        BoardEdgeLight,
+        bevel,
         topLeft = Offset(inset, inset),
-        size = Size(size.width - inset * 2, size.height - inset * 2),
+        size = Size(size.width - width, size.height - width),
         cornerRadius = corner,
-        style = Stroke(width = EDGE_WIDTH * unit),
+        style = Stroke(width = width),
+    )
+    val hair = HAIRLINE_WIDTH * unit
+    drawRoundRect(
+        BoardHairline,
+        topLeft = Offset(hair / 2, hair / 2),
+        size = Size(size.width - hair, size.height - hair),
+        cornerRadius = corner,
+        style = Stroke(width = hair),
     )
 }
 
@@ -99,10 +124,22 @@ internal fun DrawScope.drawGroupLines(unit: Float) {
     for (group in 1 until YearBoardGrid.DAYS / GROUP) {
         val y = (YearBoardGrid.TOP + YearBoardGrid.ROW * group * GROUP) * unit
         val stroke = LINE_WIDTH * unit
-        drawLine(GroupLine, Offset(left, y), Offset(right, y), strokeWidth = stroke)
-        drawLine(EngravingLight, Offset(left, y + stroke), Offset(right, y + stroke), strokeWidth = stroke)
+        val groove = fadedLine(GroupLine, left, right)
+        val ledge = fadedLine(EngravingLight, left, right)
+        drawLine(groove, Offset(left, y), Offset(right, y), strokeWidth = stroke)
+        drawLine(ledge, Offset(left, y + stroke), Offset(right, y + stroke), strokeWidth = stroke)
     }
 }
+
+/** 양 끝에서 서서히 사라지는 가로 줄 붓. */
+private fun fadedLine(color: Color, left: Float, right: Float) = Brush.horizontalGradient(
+    0f to color.copy(alpha = 0f),
+    LINE_FADE to color,
+    1f - LINE_FADE to color,
+    1f to color.copy(alpha = 0f),
+    startX = left,
+    endX = right,
+)
 
 internal fun DrawScope.drawDays(
     year: Int,
@@ -186,7 +223,11 @@ private fun DrawScope.drawTodayRing(center: Offset, unit: Float) {
 private const val BRAND = "bitra"
 private const val GROUP = 5
 private const val BOARD_CORNER = 24f
-private const val EDGE_WIDTH = 2f
+private const val BEVEL_WIDTH = 2.6f
+private const val HAIRLINE_WIDTH = 0.5f
+private const val BEVEL_LIGHT_STOP = 0f
+private const val BEVEL_CLEAR_FROM = 0.38f
+private const val BEVEL_CLEAR_TO = 0.62f
 private const val MONTH_LABEL_SP = 8.5f
 private const val DAY_LABEL_SP = 9f
 private const val BRAND_SP = 11f
@@ -194,7 +235,8 @@ private const val BRAND_SPACING = 1.5f
 private const val BRAND_ALPHA = 0.7f
 private const val ENGRAVE_SHIFT_X = 0.3f
 private const val ENGRAVE_SHIFT_Y = 0.4f
-private const val LINE_WIDTH = 0.5f
+private const val LINE_WIDTH = 0.4f
+private const val LINE_FADE = 0.12f
 private const val HOLE_RADIUS = 4.2f
 private const val FUTURE_DOT = 0.75f
 private const val RING_GAP = 1.5f
@@ -206,19 +248,22 @@ private const val LIP_BOTTOM = 1.0f
 private const val DEPTH_REACH = 0.9f
 private const val RIM_SCALE = 0.92f
 private const val RIM_SHIFT = 0.55f
-private const val RIM_WIDTH = 0.34f
+private const val RIM_WIDTH = 0.44f
 private const val GLINT_SHIFT = 1.1f
 private const val GLINT_WIDTH = 0.28f
 
-private val BoardEdgeLight = Color(0xCCFFFAF0)
+private val BevelLight = Color(0xD9FFFBF0)
+private val BevelClear = Color(0x00FFFBF0)
+private val BevelDark = Color(0x40604830)
+private val BoardHairline = Color(0x2E604830)
 private val Engraving = Color(0xFF7D6446)
 private val EngravingLight = Color(0xB3FFFBF2)
-private val GroupLine = Color(0x40604830)
+private val GroupLine = Color(0x33604830)
 private val HoleLip = Color(0xE6FFFCF4)
 private val HoleWall = Color(0xFFC2AA82)
-private val HoleShade = Color(0xFF7A5F3E)
+private val HoleShade = Color(0xFF6F5536)
 private val HoleFloor = Color(0xFFDCCBAA)
-private val HoleRim = Color(0x667A5F3E)
+private val HoleRim = Color(0x807A5F3E)
 private val HoleGlint = Color(0x77FFFCF4)
 private val FutureDot = Color(0xFFBBA582)
 private val TodayRing = Color(0xFF4A3524)

@@ -138,8 +138,8 @@ private class BeadBall(random: Random) {
     private class Rgb(val x: Double, val y: Double, val z: Double)
 
     private companion object {
-        val Base = Rgb(244.0, 236.0, 222.0)
-        val Dark = Rgb(196.0, 164.0, 124.0)
+        val Base = Rgb(248.0, 235.0, 213.0)
+        val Dark = Rgb(210.0, 176.0, 132.0)
         val BOUNCE = Rgb(10.0, 6.0, 2.0)
         const val RADIUS = 5.0
         const val CENTER_X = -0.15
@@ -165,8 +165,8 @@ private class BeadBall(random: Random) {
         const val DIRECT = 0.62
         const val OCCLUSION = 0.22
         const val OCCLUSION_FROM = 0.1
-        const val SHININESS = 14.0
-        const val SPECULAR = 0.22
+        const val SHININESS = 11.0
+        const val SPECULAR = 0.30
         const val WARP_U = 2.3
         const val WARP_V = 4.1
         const val WARP_Z = 0.25
@@ -176,7 +176,7 @@ private class BeadBall(random: Random) {
         const val HARMONIC_RATIO = 2.7
         const val HARMONIC_WEIGHT = 0.35
         const val GRAIN_BASE = 0.03
-        const val GRAIN_RANGE = 0.80
-        const val FINE_RANGE = 0.10
+        const val GRAIN_RANGE = 0.52
+        const val FINE_RANGE = 0.07
     }
 }
