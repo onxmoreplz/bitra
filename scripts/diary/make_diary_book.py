@@ -99,12 +99,6 @@ def draw():
         y = yt + board + 5 + i * (yb - yt - 2 * board - 10) / 3
         c.move_to(x1, y); c.line_to(x1 + dx, y + dy); c.stroke()
 
-    # 책갈피 끈: 오른쪽 끝 앞쪽에서 아래로 늘어진 연한 베이지 띠
-    rx = x1 + 6
-    poly(c, [(rx, yb - 14), (rx + 11, yb - 14), (rx + 11, yb + 28), (rx + 5.5, yb + 21), (rx, yb + 28)])
-    c.set_source_rgb(0.86, 0.78, 0.62)
-    c.fill()
-
     # 윗면 (표지 위판)
     poly(c, [(x0, yt), (x1, yt), (x1 + dx, yt + dy), (x0 + dx, yt + dy)])
     g = cairo.LinearGradient(x0, yt, x1 + dx, yt + dy)
@@ -147,6 +141,19 @@ def draw():
     c.move_to(ax1 - 22, ay - 7); c.line_to(ax1 - 14, ay)
     c.move_to(ax1 - 22, ay + 7); c.line_to(ax1 - 14, ay)
     c.stroke()
+
+    # 책갈피 끈: 쪽 단면 아래쪽에서 나와 책등 모서리 앞으로 늘어진다 (맨 마지막에 그려 끊겨 보이지 않게)
+    rx = x1 - 4
+    c.new_path()
+    c.move_to(rx, yb - 24); c.line_to(rx + 12, yb - 24 + dy * 0.0)
+    c.line_to(rx + 12, yb + 30); c.line_to(rx + 6, yb + 22); c.line_to(rx, yb + 30)
+    c.close_path()
+    c.set_source_rgb(0.88, 0.80, 0.64)
+    c.fill()
+    c.set_line_width(0.8)
+    c.set_source_rgba(0.45, 0.33, 0.20, 0.35)
+    c.move_to(rx, yb - 24); c.line_to(rx, yb + 30); c.stroke()
+    c.move_to(rx + 12, yb - 24); c.line_to(rx + 12, yb + 30); c.stroke()
 
     img = to_np(surf)
     mask = to_np(mask_s)[..., 3:4] / 255.0
