@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -64,6 +65,7 @@ internal fun MonthBoardPage(
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.safeDrawingPadding()) {
             BoardTopBar(monthly = true, onIntent = onIntent, onShowStats = { statsOpen = true })
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
             if (compact) {
                 Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                     content()
@@ -96,6 +98,7 @@ private fun MonthTitle(
         horizontalArrangement = Arrangement.Center,
         modifier = modifier
             .fillMaxWidth()
+            .padding(top = TITLE_TOP)
             .height(TITLE_HEIGHT),
     ) {
         BitraIconButton(
@@ -121,6 +124,9 @@ private fun MonthTitle(
 private const val TITLE_PATTERN_SKELETON = "yMMMM"
 private const val COMPACT_HEIGHT_DP = 640
 private val TITLE_HEIGHT = 40.dp
+
+/** 연 보기 제목(`YearTitle`)과 같은 높이에 놓이도록 같은 값을 쓴다. */
+private val TITLE_TOP = 8.dp
 private val TITLE_SIDE = 4.dp
 private val TITLE_GAP = 12.dp
 private val BOARD_BOTTOM_GAP = 20.dp

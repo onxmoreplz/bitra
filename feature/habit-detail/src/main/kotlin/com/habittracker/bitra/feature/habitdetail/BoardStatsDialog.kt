@@ -28,7 +28,7 @@ internal fun BoardStatsDialog(stats: YearStats, onDismiss: () -> Unit, modifier:
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .background(CardFill, RoundedCornerShape(CARD_CORNER))
+                .background(Color.White, RoundedCornerShape(CARD_CORNER))
                 .padding(vertical = 20.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

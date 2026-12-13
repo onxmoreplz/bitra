@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -116,6 +117,7 @@ fun BitraChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    horizontalPadding: Dp = CHIP_PADDING,
 ) {
     val shape = RoundedCornerShape(CHIP_CORNER)
     Box(
@@ -133,10 +135,11 @@ fun BitraChip(
                 },
             )
             .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = horizontalPadding),
     ) {
         Text(
             text = text,
+            textAlign = TextAlign.Center,
             style = MaterialTheme.typography.labelLarge,
             color = if (selected) OnWood else MaterialTheme.colorScheme.onBackground,
         )
@@ -193,9 +196,11 @@ fun BitraMenu(
     if (!expanded && visibleState.isIdle && !visibleState.currentState) return
     // 카드 둘레의 그림자 여백(MENU_SHADOW_ROOM)만큼 올려, 카드가 버튼 바로 밑에서 시작하게 한다 (2026-12-11)
     val offsetY = with(LocalDensity.current) { (anchorHeight - MENU_SHADOW_ROOM - MENU_TUCK).roundToPx() }
+    // 카드는 그림자 여백만큼 안쪽에 있으므로, 그만큼 오른쪽으로 밀어 카드 오른쪽 끝이 버튼 오른쪽 끝에 맞게 한다
+    val offsetX = with(LocalDensity.current) { MENU_SHADOW_ROOM.roundToPx() }
     Popup(
         alignment = Alignment.TopEnd,
-        offset = IntOffset(0, offsetY),
+        offset = IntOffset(offsetX, offsetY),
         onDismissRequest = onDismissRequest,
         properties = PopupProperties(focusable = true),
     ) {
@@ -263,10 +268,11 @@ fun BitraMenuDivider(modifier: Modifier = Modifier) {
 
 private val BUTTON_HEIGHT = 56.dp
 private val CHIP_HEIGHT = 40.dp
+private val CHIP_PADDING = 14.dp
 private val CHIP_CORNER = 20.dp
 private val RADIO_SIZE = 22.dp
 private val RADIO_DOT = 12.dp
-private val MenuPaper = Color(0xFFFAF7F2)
+private val MenuPaper = Color.White
 private val MenuEdge = Color(0xFFE6DEC8)
 private val MenuDivider = Color(0xFFEFECE6)
 private val MenuInk = Color(0xFF2D2926)

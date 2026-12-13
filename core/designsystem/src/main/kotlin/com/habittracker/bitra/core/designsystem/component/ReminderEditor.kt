@@ -106,6 +106,7 @@ private fun ReminderSchedule(
                     selected = day in settings.days,
                     onClick = { onDayToggle(day) },
                     modifier = Modifier.weight(1f),
+                    horizontalPadding = 0.dp,
                 )
             }
         }

@@ -28,7 +28,7 @@
     <string name="habit_detail_open_board">View history ›</string>
     <string name="habit_detail_menu_symbol" translatable="false">···</string>
     <string name="habit_detail_menu_description">More options</string>
-    <string name="habit_detail_menu_edit">Edit habit</string>
+    <string name="habit_detail_menu_edit">Edit jar</string>
     <string name="habit_detail_menu_delete">Delete jar</string>
     <string name="habit_detail_edit_title">Edit jar</string>
     <string name="habit_detail_edit_name">Name</string>

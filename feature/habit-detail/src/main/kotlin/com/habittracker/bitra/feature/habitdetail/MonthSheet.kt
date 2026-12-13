@@ -117,7 +117,7 @@ private val TITLE_SIZE = 20.sp
 private val SHEET_ELEVATION = 8.dp
 private val SHEET_MIN_HEIGHT = 120.dp
 private val SheetShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-private val SheetFill = Color(0xFFF9F8F3)
+private val SheetFill = Color.White
 private val SheetShadow = Color(0xFF2A1C10).copy(alpha = 0.5f)
 private val SheetLine = Color(0xFFE9E5DC)
 private val HandleFill = Color(0xFFDBD4CA)
