@@ -17,7 +17,7 @@ import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "feature/habit-list/src/main/res/drawable-nodpi/diary_book.webp")
 
-W, H = 540, 200
+W, H = 490, 190
 TL = np.array([96.0, 60.0])
 U = np.array([408.0, -16.0])   # 표지 가로 (책등 → 바깥쪽)
 V = np.array([30.0, 140.0])    # 표지 세로 (뒤 → 앞)
@@ -57,7 +57,7 @@ def draw():
     """눕혀 놓은 책 (2026-12-12 시안): 둥근 책등, 위로 물러나는 표지, 오른쪽 끝의 종이 단면, 종이 사이에서 나온 가름끈."""
     x0, x1 = 24.0, 430.0      # 책등 왼쪽·오른쪽
     yt, yb = 84.0, 150.0      # 책등 위·아래
-    dx, dy = 84.0, -50.0      # 뒤쪽으로 물러나는 방향
+    dx, dy = 34.0, -30.0      # 뒤쪽으로 물러나는 방향 (선반 윗면 깊이 안에 들어가게)
     lip = 6.0                 # 표지가 종이보다 튀어나온 두께
     board = (0.42, 0.33, 0.28)
     surf, c = new_surface()
@@ -167,9 +167,9 @@ def draw():
 
     # 가름끈: 종이 아래쪽 사이에서 나와 선반 위로 늘어진다. 윗끝은 종이 띠를 다시 덮어 숨긴다.
     w = 9.0
-    sx = x1 + 22
+    sx = x1 + 10
     sy = at(sx, yb - lip - 6)[1]
-    ex, ey = x1 + 36, yb + 38
+    ex, ey = x1 + 22, yb + 30
     c.new_path()
     c.move_to(sx, sy)
     c.line_to(sx + w, at(sx + w, yb - lip - 6)[1])
