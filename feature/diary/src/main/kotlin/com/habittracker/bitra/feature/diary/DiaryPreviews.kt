@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.core.model.DiaryGoals
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -29,6 +30,10 @@ private fun listState(entries: List<DiaryEntry>, selected: LocalDate = Today) = 
     entries = entries,
     month = YearMonth.from(selected),
     selected = selected,
+    goals = DiaryGoals(
+        lifetime = "매일 기록하며 단단해지기",
+        monthly = mapOf(YearMonth.of(2026, 12) to "한 달 동안 하루도 빠짐없이 일기 쓰기"),
+    ),
 )
 
 /** 시안 Case 3: 오늘 글이 있다. */
@@ -42,7 +47,9 @@ internal fun DiaryListPreview() {
 @Preview
 @Composable
 internal fun DiaryListEmptyPreview() {
-    HabitTrackerTheme { DiaryListScreen(state = listState(emptyList()), onIntent = {}, onBack = {}) }
+    HabitTrackerTheme {
+        DiaryListScreen(state = listState(emptyList()).copy(goals = DiaryGoals()), onIntent = {}, onBack = {})
+    }
 }
 
 /** 지난 날을 골랐다: 읽기 버튼. */

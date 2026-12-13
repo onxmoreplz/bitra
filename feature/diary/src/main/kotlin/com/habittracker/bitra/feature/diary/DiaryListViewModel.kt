@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.diary
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.habittracker.bitra.core.data.repository.DiaryGoalRepository
 import com.habittracker.bitra.core.data.repository.DiaryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -18,6 +19,7 @@ import javax.inject.Inject
 @HiltViewModel
 class DiaryListViewModel @Inject constructor(
     private val repository: DiaryRepository,
+    private val goalRepository: DiaryGoalRepository,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(DiaryListState())
@@ -32,6 +34,9 @@ class DiaryListViewModel @Inject constructor(
                 mutableState.update { DiaryListReducer.withEntries(it, repository.today(), entries) }
             }
             .launchIn(viewModelScope)
+        goalRepository.observe()
+            .onEach { goals -> mutableState.update { DiaryListReducer.withGoals(it, goals) } }
+            .launchIn(viewModelScope)
     }
 
     fun onIntent(intent: DiaryListIntent) {
@@ -43,7 +48,19 @@ class DiaryListViewModel @Inject constructor(
                     ?.takeIf { it == state.today || state.entryOn(it) != null }
                     ?.let { effects.trySend(DiaryListSideEffect.NavigateToEntry(it)) }
             }
+            DiaryListIntent.SaveGoal -> {
+                saveGoal()
+                mutableState.update { DiaryListReducer.reduce(it, intent) }
+            }
             else -> mutableState.update { DiaryListReducer.reduce(it, intent) }
+        }
+    }
+
+    private fun saveGoal() {
+        val edit = mutableState.value.goalEdit ?: return
+        when (edit.kind) {
+            GoalKind.Lifetime -> goalRepository.setLifetime(edit.text)
+            GoalKind.Monthly -> goalRepository.setMonthly(edit.month, edit.text)
         }
     }
 }

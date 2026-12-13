@@ -16,6 +16,8 @@ import com.habittracker.bitra.core.data.repository.AppEntryRepository
 import com.habittracker.bitra.core.data.repository.OnboardingRepository
 import com.habittracker.bitra.core.data.repository.PreferencesAppEntryRepository
 import com.habittracker.bitra.core.data.repository.PreferencesOnboardingRepository
+import com.habittracker.bitra.core.data.repository.DiaryGoalRepository
+import com.habittracker.bitra.core.data.repository.PreferencesDiaryGoalRepository
 import com.habittracker.bitra.core.data.repository.PreferencesReminderRepository
 import com.habittracker.bitra.core.data.repository.PreferencesSettingsRepository
 import com.habittracker.bitra.core.data.repository.ReminderRepository
@@ -61,6 +63,9 @@ internal abstract class DataModule {
 
     @Binds
     abstract fun bindGoogleCredentialRequester(impl: CredentialManagerGoogleRequester): GoogleCredentialRequester
+
+    @Binds
+    abstract fun bindDiaryGoalRepository(impl: PreferencesDiaryGoalRepository): DiaryGoalRepository
 
     @Binds
     abstract fun bindReminderRepository(impl: PreferencesReminderRepository): ReminderRepository

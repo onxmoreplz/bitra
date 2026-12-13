@@ -84,9 +84,16 @@ internal fun DiaryListScreen(
             val month = state.month
             val today = state.today
             val selected = state.selected
+            DiaryGoalDialog(state = state, onIntent = onIntent)
             DiaryTopBar(year = month?.year, onBack = onBack, onAdd = { onIntent(DiaryListIntent.OpenToday) })
             HorizontalDivider(color = PaperLine)
             if (month != null && today != null && selected != null) {
+                GoalCard(
+                    month = month,
+                    goals = state.goals,
+                    onEdit = { onIntent(DiaryListIntent.EditGoal(it)) },
+                    modifier = Modifier.padding(horizontal = ScreenPadding).padding(top = SectionGap),
+                )
                 MonthNavigator(month = month, state = state, onIntent = onIntent)
                 CalendarGrid(month = month, state = state, today = today, selected = selected, onIntent = onIntent)
                 HorizontalDivider(color = PaperLine, modifier = Modifier.padding(top = GridBottomGap))

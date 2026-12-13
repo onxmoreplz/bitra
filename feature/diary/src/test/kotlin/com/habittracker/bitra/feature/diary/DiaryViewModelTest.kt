@@ -2,7 +2,9 @@ package com.habittracker.bitra.feature.diary
 
 import androidx.lifecycle.SavedStateHandle
 import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.core.model.DiaryGoals
 import com.habittracker.bitra.core.testing.MainDispatcherRule
+import com.habittracker.bitra.core.testing.repository.TestDiaryGoalRepository
 import com.habittracker.bitra.core.testing.repository.TestDiaryRepository
 import com.habittracker.bitra.feature.diary.navigation.DATE_ARG
 import kotlinx.coroutines.flow.first
@@ -31,7 +33,9 @@ class DiaryViewModelTest {
     private fun editor(date: LocalDate) =
         DiaryEditorViewModel(SavedStateHandle(mapOf(DATE_ARG to date.toString())), repository)
 
-    private fun list() = DiaryListViewModel(repository)
+    private val goals = TestDiaryGoalRepository()
+
+    private fun list() = DiaryListViewModel(repository, goals)
 
     @Test
     fun listStartsOnTodaysMonthWithTodaySelected() {
@@ -81,6 +85,52 @@ class DiaryViewModelTest {
         viewModel.onIntent(DiaryListIntent.PreviousMonth)
         viewModel.onIntent(DiaryListIntent.NextMonth)
         assertEquals(today, viewModel.state.value.selected)
+    }
+
+    @Test
+    fun editingALifetimeGoalStartsFromTheSavedTextAndSavesIt() {
+        goals.setLifetime("매일 단단해지기")
+        val viewModel = list()
+        viewModel.onIntent(DiaryListIntent.EditGoal(GoalKind.Lifetime))
+        assertEquals("매일 단단해지기", viewModel.state.value.goalEdit?.text)
+        viewModel.onIntent(DiaryListIntent.ChangeGoalText("꾸준히 살기"))
+        viewModel.onIntent(DiaryListIntent.SaveGoal)
+        assertEquals(null, viewModel.state.value.goalEdit)
+        assertEquals("꾸준히 살기", viewModel.state.value.goals.lifetime)
+    }
+
+    @Test
+    fun monthlyGoalIsKeptPerMonth() {
+        val viewModel = list()
+        viewModel.onIntent(DiaryListIntent.EditGoal(GoalKind.Monthly))
+        viewModel.onIntent(DiaryListIntent.ChangeGoalText("12월에는 매일 일기"))
+        viewModel.onIntent(DiaryListIntent.SaveGoal)
+        assertEquals("12월에는 매일 일기", viewModel.state.value.monthGoal)
+        repository.entries.value = listOf(entry(today.minusMonths(1), "지난달"))
+        viewModel.onIntent(DiaryListIntent.PreviousMonth)
+        assertEquals("", viewModel.state.value.monthGoal)
+    }
+
+    @Test
+    fun dismissingTheGoalWindowSavesNothingAndEmptyTextClearsAGoal() {
+        goals.setLifetime("옛 목표")
+        val viewModel = list()
+        viewModel.onIntent(DiaryListIntent.EditGoal(GoalKind.Lifetime))
+        viewModel.onIntent(DiaryListIntent.ChangeGoalText("바뀐 글"))
+        viewModel.onIntent(DiaryListIntent.DismissGoalEdit)
+        assertEquals("옛 목표", viewModel.state.value.goals.lifetime)
+        viewModel.onIntent(DiaryListIntent.EditGoal(GoalKind.Lifetime))
+        viewModel.onIntent(DiaryListIntent.ChangeGoalText("  "))
+        viewModel.onIntent(DiaryListIntent.SaveGoal)
+        assertEquals("", viewModel.state.value.goals.lifetime)
+    }
+
+    @Test
+    fun goalTextIsClippedToTheLimit() {
+        val viewModel = list()
+        viewModel.onIntent(DiaryListIntent.EditGoal(GoalKind.Lifetime))
+        viewModel.onIntent(DiaryListIntent.ChangeGoalText("가".repeat(DiaryGoals.MAX_LENGTH + 10)))
+        assertEquals(DiaryGoals.MAX_LENGTH, viewModel.state.value.goalEdit?.text?.length)
     }
 
     @Test

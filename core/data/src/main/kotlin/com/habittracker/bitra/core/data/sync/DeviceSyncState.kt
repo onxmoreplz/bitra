@@ -1,5 +1,6 @@
 package com.habittracker.bitra.core.data.sync
 
+import com.habittracker.bitra.core.data.repository.DiaryGoalRepository
 import com.habittracker.bitra.core.data.repository.ReminderRepository
 import com.habittracker.bitra.core.database.LocalDataEraser
 import javax.inject.Inject
@@ -10,6 +11,7 @@ internal class DeviceSyncState @Inject constructor(
     private val outbox: SyncOutbox,
     private val cursors: SyncCursors,
     private val reminders: ReminderRepository,
+    private val diaryGoals: DiaryGoalRepository,
 ) {
     /** 아직 서버에 올리지 못한 변경이 있는가. */
     fun hasUnsentChanges(): Boolean = !outbox.isEmpty()
@@ -23,5 +25,6 @@ internal class DeviceSyncState @Inject constructor(
         outbox.clear()
         cursors.clear()
         reminders.clear()
+        diaryGoals.clear()
     }
 }

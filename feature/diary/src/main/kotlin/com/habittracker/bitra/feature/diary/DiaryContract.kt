@@ -1,6 +1,7 @@
 package com.habittracker.bitra.feature.diary
 
 import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.core.model.DiaryGoals
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -14,7 +15,14 @@ data class DiaryListState(
     val month: YearMonth? = null,
     /** 고른 날. 처음에는 오늘. */
     val selected: LocalDate? = null,
+    /** 위쪽에 보이는 평생 목표와 달별 목표. */
+    val goals: DiaryGoals = DiaryGoals(),
+    /** 목표를 고치는 중이면 그 창의 상태. */
+    val goalEdit: GoalEdit? = null,
 ) {
+    /** 달력이 보여 주는 달의 목표. */
+    val monthGoal: String get() = month?.let(goals::monthGoal).orEmpty()
+
     fun entryOn(date: LocalDate): DiaryEntry? = entries.firstOrNull { it.date == date }
 
     val selectedEntry: DiaryEntry? get() = selected?.let(::entryOn)
@@ -29,6 +37,11 @@ data class DiaryListState(
     val canGoNext: Boolean get() = month != null && today?.let { month < YearMonth.from(it) } == true
 }
 
+enum class GoalKind { Lifetime, Monthly }
+
+/** 목표 고치기 창: 무엇을 ([kind], 월 목표면 [month]) 어떤 글로 고치는 중인가. */
+data class GoalEdit(val kind: GoalKind, val month: YearMonth, val text: String)
+
 sealed interface DiaryListIntent {
     /** 위쪽 + 를 눌렀다: 오늘 글을 쓰거나 이어 쓴다. */
     data object OpenToday : DiaryListIntent
@@ -39,6 +52,15 @@ sealed interface DiaryListIntent {
 
     /** 달력에서 날짜를 골랐다. */
     data class SelectDate(val date: LocalDate) : DiaryListIntent
+
+    /** 위쪽 목표 줄을 눌렀다: 고치기 창을 연다. */
+    data class EditGoal(val kind: GoalKind) : DiaryListIntent
+
+    data class ChangeGoalText(val text: String) : DiaryListIntent
+
+    data object SaveGoal : DiaryListIntent
+
+    data object DismissGoalEdit : DiaryListIntent
 
     /** 아래 버튼: 고른 날의 글을 쓰거나 고치거나 읽는다. */
     data object OpenSelected : DiaryListIntent

@@ -9,6 +9,11 @@
     <string name="diary_button_write">Write entry</string>
     <string name="diary_button_edit">Edit entry</string>
     <string name="diary_button_read">Read entry</string>
+    <string name="diary_goal_lifetime">Life goal</string>
+    <string name="diary_goal_month">%1$s goal</string>
+    <string name="diary_goal_hint_lifetime">Write a goal for your life</string>
+    <string name="diary_goal_hint_month">Write a goal for this month</string>
+    <string name="diary_goal_save">Save</string>
     <string name="diary_back">Back</string>
     <string name="diary_editor_hint">How was your day?</string>
     <string name="diary_editor_saved">Saved</string>
