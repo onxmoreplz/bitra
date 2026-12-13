@@ -240,7 +240,7 @@ private fun beadColors(state: WidgetUiState.Jar): List<BeadColor> {
 }
 
 // 시안의 색 (2026-12-10): 아이보리 바탕, 먹색 버튼, 연한 회갈색 보조
-internal val Surface = Color(0xFFF7F4EE)
+internal val Surface = Color(0xFFFFFFFF)
 internal val Ink = Color(0xFF2D2926)
 internal val Sub = Color(0xFF6F6D6A)
 internal val Primary = Color(0xFF2D2926)

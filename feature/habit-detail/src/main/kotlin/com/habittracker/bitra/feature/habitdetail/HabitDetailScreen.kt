@@ -116,7 +116,7 @@ internal fun HabitDetailRoute(
 }
 
 /** 상세 화면 바탕: 따뜻한 아이보리. */
-private val Ivory = Color(0xFFF7F4EE)
+private val Ivory = Color(0xFFFFFFFF)
 
 /** 하단 시트 바탕: 흰색에 가까운 따뜻한 크림 (2026-12-10 시안). */
 private val SheetColor = Color.White
@@ -304,7 +304,7 @@ private fun SceneTopBar(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(top = 12.dp),
+                .padding(top = TOAST_TOP_PADDING),
         )
         // 가운데에는 오늘 날짜만 차분하게 둔다. 담기·도착 안내가 뜨는 동안은 숨긴다
         TopBarDate(
@@ -318,7 +318,7 @@ private fun SceneTopBar(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(top = 12.dp),
+                .padding(top = TOAST_TOP_PADDING),
         )
         if (!state.isLoading && !state.isMissing) {
             HabitMenu(
@@ -354,6 +354,9 @@ private fun BackButton(
 
 
 private val DATE_TOP_PADDING = 20.dp
+
+/** 담기·도착 안내가 상태 바 아래에서 떨어지는 거리 (2026-12-14, 12dp → 28dp: 너무 붙어 보임) */
+private val TOAST_TOP_PADDING = 28.dp
 private val DateInk = Color(0xFF2D2926)
 private const val DATE_ALPHA = 0.72f
 private const val UNDO_VISIBLE_MILLIS = 4_000L

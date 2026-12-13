@@ -65,4 +65,4 @@ private fun StatCell(value: Int, label: String, modifier: Modifier = Modifier) {
 }
 
 internal val CARD_CORNER = 20.dp
-internal val CardFill = Color(0xFFF8F4EE)
+internal val CardFill = Color(0xFFFFFFFF)
