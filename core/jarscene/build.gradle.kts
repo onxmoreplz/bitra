@@ -17,7 +17,4 @@ dependencies {
     implementation(libs.filament.utils)
 
     implementation(libs.androidx.compose.ui)
-    // debug 소스셋의 Bead Lab 화면용
-    debugImplementation(libs.androidx.activity.compose)
-    debugImplementation(libs.androidx.compose.material3)
 }

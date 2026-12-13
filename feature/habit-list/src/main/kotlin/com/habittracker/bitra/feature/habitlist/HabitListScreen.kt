@@ -344,8 +344,8 @@ private fun Modifier.jarOnShelf(lit: Boolean, tag: ImageBitmap): Modifier = this
     .drawBehind {
         drawOval(
             color = ContactShadow,
-            topLeft = Offset(size.width * SHADOW_INSET, size.height - 4.dp.toPx()),
-            size = Size(size.width * (1f - SHADOW_INSET - SHADOW_INSET), 8.dp.toPx()),
+            topLeft = Offset(size.width * SHADOW_INSET, size.height - 3.dp.toPx()),
+            size = Size(size.width * (1f - SHADOW_INSET - SHADOW_INSET), 5.dp.toPx()),
         )
     }
     .alpha(if (lit) 1f else DIM_ALPHA)
@@ -369,7 +369,7 @@ private val Cork = Color(0xFFE2C79C)
 private val CorkEdge = Color(0xFFC49F6E)
 private val FrostFill = Color(0xB3FFFFFF)
 private const val SETTLED_CAPACITY = 100
-private val SHELF_LOADING_SIZE = 56.dp
+private val SHELF_LOADING_SIZE = 40.dp
 private val SHELF_JAR_WIDTH = 104.dp
 private const val SHELF_JAR_ASPECT = 300f / 220f
 private val SHELF_JAR_RISE =
@@ -384,9 +384,9 @@ private val JAR_WIDTH = 58.dp
 private const val EMPTY_JAR_RATIO = 194f / 136f
 private const val GHOST_ALPHA = 0.85f
 private const val DIM_ALPHA = 0.78f
-private const val SHADOW_INSET = 0.12f
+private const val SHADOW_INSET = 0.2f
 private const val COASTER_LIFT = 1.2f
-private val ContactShadow = Color(0x47000000)
+private val ContactShadow = Color(0x33000000)
 
 /** 머리줄 아이콘: 검정 대신 짙은 호두색 잉크 (2026-12-12). */
 private val HeaderIconInk = Color(0xFF5A463A)

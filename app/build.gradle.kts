@@ -14,7 +14,7 @@ android {
         applicationId = "com.habittracker.bitra"
         // CI 가 실행 번호로 올린다 (Play 는 같은 versionCode 를 다시 받지 않는다). 로컬은 1
         versionCode = providers.environmentVariable("BITRA_VERSION_CODE").orNull?.toInt() ?: 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

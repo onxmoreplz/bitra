@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -38,6 +39,9 @@ internal class ReminderNotifier @Inject constructor(
         val todayBeads = BeadDropRule.countOn(drops, today, timeSource.zone())
         if (habit != null && ReminderRule.shouldRemind(habit, reminderRepository.get(habitId), todayBeads, today)) {
             post(habit, beadsInJar = JarProgress(drops.size, habit.jarSize.beads).beadsInCurrentJar)
+        } else {
+            // 알림이 안 온다는 제보를 추적할 수 있게, 보내지 않은 이유를 남긴다 (adb logcat -s Reminder)
+            Log.i(TAG, "skip reminder: habit=${habit != null} todayBeads=$todayBeads")
         }
     }
 
@@ -46,7 +50,10 @@ internal class ReminderNotifier @Inject constructor(
         val permitted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
-        if (!permitted || !manager.areNotificationsEnabled()) return
+        if (!permitted || !manager.areNotificationsEnabled()) {
+            Log.i(TAG, "skip reminder: notifications are off for this app")
+            return
+        }
         manager.createNotificationChannel(
             NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
                 .setName(context.getString(R.string.reminder_channel_name))
@@ -81,5 +88,6 @@ internal class ReminderNotifier @Inject constructor(
 
     private companion object {
         const val CHANNEL_ID = "habit_reminders"
+        const val TAG = "Reminder"
     }
 }

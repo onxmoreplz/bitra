@@ -55,16 +55,16 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 private const val PRESSED_ALPHA = 0.72f
 private const val PLACEHOLDER_ALPHA = 0.6f
 // 주색 (primary, 2026-12-03 확정): 밝은 너도밤나무. 버튼·선택된 칩 채움, 원목 구슬 가운데 톤
-internal val WoodFill = Color(0xFFF0DDCC)
+internal val WoodFill = Color(0xFFC5AD8E)
 
 // 원목 채움 위 글자: 검정 대신 같은 나무의 진한 결 색 (5.5:1)
-internal val OnWood = Color(0xFF6E503D)
+internal val OnWood = Color(0xFF4A3828)
 
 // 흰 바탕 위 원목색 글자·테두리 (보조 버튼, 라디오). OnWood 와 같은 색으로 버튼끼리 맞춘다 (7.3:1)
 internal val WoodDeep = OnWood
 
 // 선택되지 않은 칩 테두리, 옅은 원목 선 (구슬 가운데 톤)
-internal val WoodLine = Color(0xFFDCBFA3)
+internal val WoodLine = Color(0xFFD3BEA0)
 private val PRIMARY_CORNER = 14.dp
 private val SYMBOL_SIZE = 26.sp
 private val FIELD_TEXT_SIZE = 18.sp

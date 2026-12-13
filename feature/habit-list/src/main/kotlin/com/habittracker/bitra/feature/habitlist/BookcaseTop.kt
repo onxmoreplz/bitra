@@ -45,7 +45,7 @@ internal fun BookcaseTop(growth: Float, onOpenDiary: () -> Unit, modifier: Modif
             val base = Offset(size.width * POT_X, size.height - potDepth)
             // 벽에 비친 그림자는 판자 뒤쪽 모서리 위까지만 그린다 (판자 윗면에 네모로 걸치지 않게)
             clipRect(bottom = size.height - PlankHeight.toPx()) { drawOlivePlant(plant, base, growth, shadow = true) }
-            drawOliveContactShadow(base, growth)
+            drawOliveContactShadow(plant, base, growth)
             drawOlivePlant(plant, base, growth, shadow = false)
         }
         Image(
@@ -66,5 +66,5 @@ private const val POT_X = 0.25f
 
 /** 다이어리 그림 가장자리 → 선반 오른쪽 끝, 그림 아래의 그림자 여백만큼 내려 판자에 닿게 한다. */
 private val BOOK_END = 22.dp
-private val BOOK_WIDTH = 132.dp
+private val BOOK_WIDTH = 116.dp
 private val BOOK_SINK = 13.dp

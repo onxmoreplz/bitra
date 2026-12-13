@@ -40,6 +40,7 @@ private const val SPAWN_HEIGHT_ABOVE_RIM = 0.03f
 private const val SPAWN_SPREAD = 0.4f
 private const val DROP_SPEED = -0.2f
 private const val RANDOM_SEED = 7
+private const val LID_CLOSE_MILLIS = 520f
 
 
 
@@ -84,7 +85,7 @@ internal class JarSimulation(
     var settled by mutableStateOf(true)
         private set
 
-    /** 최근 [STATS_EVERY_FRAMES] 프레임 동안 물리 계산에 쓴 평균 시간 (ms). Bead Lab에서 본다. */
+    /** 최근 [STATS_EVERY_FRAMES] 프레임 동안 물리 계산에 쓴 평균 시간 (ms).. */
     var averageStepMillis by mutableFloatStateOf(0f)
         private set
 
@@ -93,14 +94,30 @@ internal class JarSimulation(
     private val wakeSignal = Channel<Unit>(Channel.CONFLATED)
     private var stepsUntilNextDrop = 0
 
-    /** 병에 뚜껑이 얹혀 있다. 렌더러가 프레임마다 읽는다. */
-    var lidShown: Boolean = false
+    /** 마개가 닫힌 정도: 0 은 열림, 1 은 완전히 닫힘. 렌더러가 그리기 단계에서 읽는다. */
+    var lidProgress by mutableFloatStateOf(0f)
         private set
 
-    /** 뚜껑을 얹거나 뗀다. 바뀌면 다음 프레임에 다시 그리게 한다. */
+    /** 병에 마개가 조금이라도 보인다. */
+    val lidShown: Boolean get() = lidProgress > 0f
+
+    /** 마개를 애니메이션 없이 바로 얹거나 뗀다. 바뀌면 다음 프레임에 다시 그리게 한다. */
     fun showLid(shown: Boolean) {
-        if (shown == lidShown) return
-        lidShown = shown
+        val target = if (shown) 1f else 0f
+        if (target == lidProgress) return
+        lidProgress = target
+        frame++
+    }
+
+    /** 마개를 위에서 내려 닫는다 (2026-12-13, 뚝 나타나던 것을 부드럽게). 프레임 시계를 따라 [LID_CLOSE_MILLIS] 동안 진행한다. */
+    suspend fun closeLid() {
+        if (lidProgress >= 1f) return
+        var start = -1L
+        while (lidProgress < 1f) {
+            val now = withFrameNanos { it }
+            if (start < 0L) start = now
+            lidProgress = ((now - start) / NANOS_PER_MILLI / LID_CLOSE_MILLIS).coerceIn(0f, 1f)
+        }
         frame++
     }
 

@@ -60,7 +60,8 @@ fun JarScene(
             simulation.showBeads(state.beadCount)
         }
         LaunchedEffect(simulation, state.sealed) {
-            simulation.showLid(state.sealed)
+            // 이미 닫힌 채 열린 병은 바로 보이고, 화면에서 닫히는 순간만 위에서 내려온다
+            if (state.sealed && simulation.frame > 0L) simulation.closeLid() else simulation.showLid(state.sealed)
         }
         JarSceneView(
             simulation = simulation,

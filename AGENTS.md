@@ -152,8 +152,7 @@
 | `core:database` | `habittracker.android.library`, `habittracker.hilt` | Room 2.7 (습관·구슬 테이블). 스키마는 `core/database/schemas/` 에 커밋 |
 | `build-logic` | included build | convention plugin, 모듈 의존 규칙 검사 (ARCH-01). `habittracker.android.screenshot` 은 화면 캡처 테스트(TEST-05)를 붙인다 |
 
-`core/jarscene/src/debug/.../lab/` 의 **Bead Lab**은 debug 빌드에만 포함되는 물리·렌더러 확인 화면이다. 런처 아이콘은 없고, debug 앱 아이콘을 길게 누르면 나오는 "Bead Lab" 바로가기로 연다.
-물리 파라미터(`PhysicsConfig`)를 바꿀 때는 실기기 Bead Lab에서 낙하 느낌과 "물리 ms/프레임" 수치를 확인한다.
+물리 파라미터(`PhysicsConfig`)를 바꿀 때는 실기기에서 낙하 느낌을 확인한다. (debug 전용 Bead Lab 화면은 2026-12-13 에 없앴다.)
 
 새 모듈은 반드시 convention plugin으로 만든다. 모듈 `build.gradle.kts` 에 SDK 버전·JVM 타깃을 직접 적지 않는다.
 

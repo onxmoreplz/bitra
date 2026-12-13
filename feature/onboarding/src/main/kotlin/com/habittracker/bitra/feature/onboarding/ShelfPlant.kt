@@ -22,7 +22,7 @@ internal fun ShelfPlant(modifier: Modifier = Modifier) {
     val plant = rememberOlivePlant()
     Canvas(modifier = modifier) {
         val lift = PlankFace.toPx() * OLIVE_POT_DEPTH - PlantSink.toPx()
-        drawOliveContactShadow(Offset(size.width / 2f, size.height - lift), PLANT_SCALE)
+        drawOliveContactShadow(plant, Offset(size.width / 2f, size.height - lift), PLANT_SCALE)
         drawOlivePlant(plant, Offset(size.width / 2f, size.height - lift), PLANT_SCALE, shadow = false)
     }
 }

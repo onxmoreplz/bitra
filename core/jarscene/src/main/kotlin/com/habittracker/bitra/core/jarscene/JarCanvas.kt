@@ -74,6 +74,8 @@ private const val HALF = 0.5f
 private const val CORK_SCALE = 0.5f
 private const val CORK_CAP_BOTTOM_Y = 108f
 private const val CORK_SINK = 4f
+private const val CORK_DROP_FRACTION = 0.9f
+private const val CORK_FADE_SPEED = 3f
 private val SillShadowColor = Color(0xFF5A4630)
 private const val SHADOW_LAYERS = 4
 private const val SHADOW_LAYER_ALPHA = 0.07f
@@ -171,7 +173,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             drawGlassFloor(world.beadCount)
             drawBeads(world, simulation.positions, paint, simulation.previousPositions, simulation.renderAlpha)
             drawGlass(world.beadCount)
-            if (simulation.lidShown) drawLid()
+            if (simulation.lidShown) drawLid(simulation.lidProgress)
         }
     }
 
@@ -300,15 +302,19 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
     }
 
     /** 다 찬 병을 막는 코르크 마개: 입구 테두리에 얹힌 윗판과, 입구 안으로 들어간 몸통. */
-    private fun DrawScope.drawLid() {
+    private fun DrawScope.drawLid(progress: Float) {
         val s = projection.scale * CORK_SCALE
         val dstSize = IntSize((art.cork.width * s).roundToInt(), (art.cork.height * s).roundToInt())
         val x = projection.imageX(IMG_CENTER_X) - dstSize.width / 2f
-        val y = projection.imageY(IMG_RIM_Y + CORK_SINK) - CORK_CAP_BOTTOM_Y * s
+        // 마개는 위에서 내려와 입구에 앉는다: 처음엔 빠르다가 닫힐수록 느려지고(ease-out), 내려오는 동안 서서히 나타난다
+        val eased = 1f - (1f - progress) * (1f - progress) * (1f - progress)
+        val lift = (1f - eased) * dstSize.height * CORK_DROP_FRACTION
+        val y = projection.imageY(IMG_RIM_Y + CORK_SINK) - CORK_CAP_BOTTOM_Y * s - lift
         drawImage(
             image = art.cork,
             dstOffset = IntOffset(x.roundToInt(), y.roundToInt()),
             dstSize = dstSize,
+            alpha = (progress * CORK_FADE_SPEED).coerceAtMost(1f),
             filterQuality = FilterQuality.High,
         )
     }

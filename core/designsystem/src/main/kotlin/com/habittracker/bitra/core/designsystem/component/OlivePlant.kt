@@ -41,17 +41,28 @@ private const val SHADOW_SHIFT = 34f
 private val PlantShadow = Color(0x226E503D)
 private val ContactShadow = Color(0x33000000)
 
+/** 나무 키를 이만큼(dp) 줄인다 (2026-12-13). 메인·안내 화면이 같은 그림 함수를 쓰므로 한꺼번에 적용된다. */
+private const val OLIVE_TRIM_DP = 8f
+
+/** 그림 전체를 같은 비율로 줄여 높이가 [OLIVE_TRIM_DP] 만큼 낮아지게 하는 배율. */
+private fun oliveTrim(plant: ImageBitmap, unit: Float): Float {
+    val height = OLIVE_WIDTH_DP * unit * plant.height / plant.width
+    return (height - OLIVE_TRIM_DP * unit) / height
+}
+
 /** 화분 바닥이 판자에 놓인 느낌을 주는 작은 접촉 그림자. [base] 는 화분 바닥 가운데. */
-fun DrawScope.drawOliveContactShadow(base: Offset, growth: Float) {
+fun DrawScope.drawOliveContactShadow(plant: ImageBitmap, base: Offset, plantGrowth: Float) {
     val unit = density
+    val growth = plantGrowth * oliveTrim(plant, unit)
     val size = Size(OLIVE_WIDTH_DP * unit * CONTACT_WIDTH * growth, CONTACT_HEIGHT * unit * growth)
     val potX = base.x - OLIVE_WIDTH_DP * unit * growth * POT_OFF_CENTER
     drawOval(ContactShadow, Offset(potX - size.width / 2f, base.y - size.height * CONTACT_LIFT), size)
 }
 
 /** [base] 는 화분 바닥 가운데. 그림 바닥을 [base] 에 맞춰 [growth] 배로 키워 그린다. [shadow] 면 벽에 비친 옅은 그림자다. */
-fun DrawScope.drawOlivePlant(plant: ImageBitmap, base: Offset, growth: Float, shadow: Boolean) {
+fun DrawScope.drawOlivePlant(plant: ImageBitmap, base: Offset, plantGrowth: Float, shadow: Boolean) {
     val unit = density
+    val growth = plantGrowth * oliveTrim(plant, unit)
     val width = OLIVE_WIDTH_DP * unit
     val height = width * plant.height / plant.width
     val shift = if (shadow) SHADOW_SHIFT * unit else 0f
