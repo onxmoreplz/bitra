@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -52,7 +53,9 @@ internal fun BookcaseTop(growth: Float, onOpenDiary: () -> Unit, modifier: Modif
             contentDescription = stringResource(R.string.habit_list_diary),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = BOOK_END, bottom = PlankFront + PlankFace * OLIVE_POT_DEPTH - BOOK_SINK)
+                // 그림 아래 그림자·가름끈 자리만큼 판자 쪽으로 내린다 (padding 은 음수가 될 수 없어 offset 으로)
+                .padding(end = BOOK_END, bottom = PlankFront + PlankFace * OLIVE_POT_DEPTH)
+                .offset(y = BOOK_SINK)
                 .width(BOOK_WIDTH)
                 .clickable(role = Role.Button, onClick = onOpenDiary),
         )
