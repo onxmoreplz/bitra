@@ -32,7 +32,7 @@ private fun listState(entries: List<DiaryEntry>, selected: LocalDate = Today) = 
     selected = selected,
     goals = DiaryGoals(
         lifetime = "매일 기록하며 단단해지기",
-        monthly = mapOf(YearMonth.of(2026, 12) to "한 달 동안 하루도 빠짐없이 일기 쓰기"),
+        monthly = mapOf(YearMonth.from(Today) to "한 달 동안 하루도 빠짐없이 일기 쓰기"),
     ),
 )
 
