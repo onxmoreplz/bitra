@@ -37,7 +37,13 @@ class DiaryListViewModel @Inject constructor(
     fun onIntent(intent: DiaryListIntent) {
         when (intent) {
             DiaryListIntent.OpenToday -> effects.trySend(DiaryListSideEffect.NavigateToEntry(repository.today()))
-            is DiaryListIntent.OpenEntry -> effects.trySend(DiaryListSideEffect.NavigateToEntry(intent.date))
+            DiaryListIntent.OpenSelected -> mutableState.value.let { state ->
+                // 쓸 수 있는 오늘이거나 글이 있는 날만 열린다 (빈 지난 날·오지 않은 날은 열 것이 없다)
+                state.selected
+                    ?.takeIf { it == state.today || state.entryOn(it) != null }
+                    ?.let { effects.trySend(DiaryListSideEffect.NavigateToEntry(it)) }
+            }
+            else -> mutableState.update { DiaryListReducer.reduce(it, intent) }
         }
     }
 }

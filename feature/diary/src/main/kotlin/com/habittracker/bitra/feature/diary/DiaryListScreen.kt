@@ -1,25 +1,23 @@
 package com.habittracker.bitra.feature.diary
 
 import android.text.format.DateFormat
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,20 +29,28 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
-import com.habittracker.bitra.core.designsystem.component.BitraIconImage
-import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
+import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
-import com.habittracker.bitra.core.model.DiaryEntry
+import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.time.format.TextStyle
+import java.time.temporal.WeekFields
 import java.util.Locale
 
 @Composable
@@ -65,7 +71,7 @@ internal fun DiaryListRoute(
     DiaryListScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
 }
 
-/** 다이어리 목록: 흰 바탕에 나무 판자 띠, 맨 위에 오늘 카드, 아래에 달별 지난 글. */
+/** 다이어리 목록 (2026-12-13 시안): 위쪽 줄, 월 달력, 고른 날의 글과 아래 버튼. */
 @Composable
 internal fun DiaryListScreen(
     state: DiaryListState,
@@ -75,152 +81,221 @@ internal fun DiaryListScreen(
 ) {
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.safeDrawingPadding()) {
-            BitraScreenHeader(
-                backDescription = stringResource(R.string.diary_back),
-                onBack = onBack,
-                title = stringResource(R.string.diary_title),
-                modifier = Modifier.padding(horizontal = ScreenPadding),
-            )
-            OakPlankStrip()
+            val month = state.month
             val today = state.today
-            if (!state.isLoading && today != null) {
-                DiaryList(state = state, today = today, onIntent = onIntent)
+            val selected = state.selected
+            DiaryTopBar(year = month?.year, onBack = onBack, onAdd = { onIntent(DiaryListIntent.OpenToday) })
+            HorizontalDivider(color = PaperLine)
+            if (!state.isLoading && month != null && today != null && selected != null) {
+                MonthNavigator(month = month, state = state, onIntent = onIntent)
+                CalendarGrid(month = month, state = state, today = today, selected = selected, onIntent = onIntent)
+                HorizontalDivider(color = PaperLine, modifier = Modifier.padding(top = GridBottomGap))
+                DayPanel(state = state, today = today, selected = selected, onIntent = onIntent)
             }
         }
     }
 }
 
 @Composable
-private fun DiaryList(state: DiaryListState, today: LocalDate, onIntent: (DiaryListIntent) -> Unit) {
-    val groups = remember(state.entries, today) { state.pastEntries.groupBy { it.date.withDayOfMonth(1) } }
-    LazyColumn(
-        contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = ListPadding),
-        verticalArrangement = Arrangement.spacedBy(RowGap),
-    ) {
-        item(key = "today") {
-            TodayCard(today = today, entry = state.todayEntry, onClick = { onIntent(DiaryListIntent.OpenToday) })
+private fun DiaryTopBar(year: Int?, onBack: () -> Unit, onAdd: () -> Unit) {
+    Box(modifier = Modifier.fillMaxWidth().height(TopBarHeight).padding(horizontal = ScreenPadding / 2)) {
+        BitraIconButton(
+            icon = BitraIcon.Back,
+            contentDescription = stringResource(R.string.diary_back),
+            onClick = onBack,
+            modifier = Modifier.align(Alignment.CenterStart),
+        )
+        year?.let {
+            Text(
+                text = stringResource(R.string.diary_title_year, it),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.align(Alignment.Center),
+            )
         }
-        if (groups.isEmpty()) {
-            item(key = "empty") {
-                Text(
-                    text = stringResource(R.string.diary_empty),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = GowunDodum),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = SectionGap),
-                )
-            }
-        }
-        groups.forEach { (month, entries) ->
-            item(key = "month-$month") { MonthHeading(month) }
-            items(entries, key = { it.syncId }) { entry ->
-                PastEntryRow(entry = entry, onClick = { onIntent(DiaryListIntent.OpenEntry(entry.date)) })
-            }
-        }
-    }
-}
-
-/** 오늘 카드: 흰 카드에 오크 테두리와 왼쪽의 나무 책갈피 띠. 글이 있으면 미리보기, 없으면 쓰라는 안내. */
-@Composable
-private fun TodayCard(today: LocalDate, entry: DiaryEntry?, onClick: () -> Unit) {
-    Surface(
-        shape = CardShape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(width = 1.dp, color = OakBorder),
-        shadowElevation = CardElevation,
-        modifier = Modifier.fillMaxWidth().clip(CardShape).clickable(role = Role.Button, onClick = onClick),
-    ) {
-        Row {
-            Box(modifier = Modifier.width(BookmarkWidth).height(CardMinHeight).background(OakMid))
-            Column(modifier = Modifier.padding(CardPadding), verticalArrangement = Arrangement.spacedBy(CardGap)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = CardSpacing) {
-                    Text(
-                        text = stringResource(R.string.diary_today_label),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = WalnutInk,
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(OakChip)
-                            .padding(horizontal = ChipPadding, vertical = 2.dp),
-                    )
-                    Text(
-                        text = rememberLongDate(today),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                }
-                if (entry == null) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = CardSpacing) {
-                        BitraIconImage(icon = BitraIcon.Edit, tint = WalnutInk)
-                        Text(
-                            text = stringResource(R.string.diary_today_write),
-                            style = MaterialTheme.typography.bodyLarge.copy(fontFamily = GowunDodum),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                } else {
-                    EntryPreview(entry.body, lines = TODAY_PREVIEW_LINES)
-                    Text(
-                        text = stringResource(R.string.diary_today_continue),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = WalnutInk,
-                    )
-                }
-            }
-        }
+        BitraIconButton(
+            icon = BitraIcon.Plus,
+            contentDescription = stringResource(R.string.diary_add),
+            onClick = onAdd,
+            modifier = Modifier.align(Alignment.CenterEnd),
+        )
     }
 }
 
 @Composable
-private fun MonthHeading(month: LocalDate) {
+private fun MonthNavigator(month: YearMonth, state: DiaryListState, onIntent: (DiaryListIntent) -> Unit) {
     val locale = Locale.getDefault()
     val label = remember(month, locale) {
         val pattern = DateFormat.getBestDateTimePattern(locale, "yMMMM")
         month.format(DateTimeFormatter.ofPattern(pattern, locale))
     }
-    Text(
-        text = label,
-        style = MaterialTheme.typography.titleSmall,
-        color = WalnutInk,
-        modifier = Modifier.padding(top = SectionGap),
-    )
-}
-
-@Composable
-private fun PastEntryRow(entry: DiaryEntry, onClick: () -> Unit) {
-    val locale = Locale.getDefault()
-    val weekday = remember(entry.date, locale) { entry.date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale) }
     Row(
-        horizontalArrangement = Arrangement.spacedBy(RowGap),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(RowCorner))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = RowPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+        modifier = Modifier.fillMaxWidth().padding(top = SectionGap),
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.size(DayChipSize).clip(CircleShape).background(OakChip),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = entry.date.dayOfMonth.toString(),
-                style = MaterialTheme.typography.titleSmall,
-                color = WalnutInk,
-            )
-            Text(text = weekday, style = MaterialTheme.typography.labelSmall, color = WalnutInk)
-        }
-        EntryPreview(entry.body, lines = PAST_PREVIEW_LINES, modifier = Modifier.weight(1f))
+        BitraIconButton(
+            icon = BitraIcon.Back,
+            contentDescription = stringResource(R.string.diary_previous_month),
+            onClick = { onIntent(DiaryListIntent.PreviousMonth) },
+            enabled = state.canGoPrevious,
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = SectionGap),
+        )
+        BitraIconButton(
+            icon = BitraIcon.Forward,
+            contentDescription = stringResource(R.string.diary_next_month),
+            onClick = { onIntent(DiaryListIntent.NextMonth) },
+            enabled = state.canGoNext,
+        )
     }
 }
 
 @Composable
-private fun EntryPreview(body: String, lines: Int, modifier: Modifier = Modifier) {
-    Text(
-        text = body.ifBlank { stringResource(R.string.diary_entry_empty_preview) },
-        style = MaterialTheme.typography.bodyLarge.copy(fontFamily = GowunDodum),
-        maxLines = lines,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier,
-    )
+private fun CalendarGrid(
+    month: YearMonth,
+    state: DiaryListState,
+    today: LocalDate,
+    selected: LocalDate,
+    onIntent: (DiaryListIntent) -> Unit,
+) {
+    val locale = Locale.getDefault()
+    val firstDay = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
+    val weeks = remember(month, firstDay) { monthWeeks(month, firstDay) }
+    val written = remember(state.entries) { state.entries.map { it.date }.toSet() }
+    Column(modifier = Modifier.padding(horizontal = ScreenPadding).padding(top = SectionGap)) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            for (offset in 0 until DAYS_IN_WEEK) {
+                val day = firstDay.plus(offset.toLong())
+                Text(
+                    text = day.getDisplayName(TextStyle.SHORT, locale),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f).padding(bottom = 4.dp),
+                )
+            }
+        }
+        weeks.forEach { week ->
+            Row(modifier = Modifier.fillMaxWidth()) {
+                week.forEach { date ->
+                    Box(modifier = Modifier.weight(1f).aspectRatio(CELL_RATIO), contentAlignment = Alignment.Center) {
+                        if (date != null) {
+                            DayCell(
+                                date = date,
+                                isToday = date == today,
+                                isSelected = date == selected,
+                                isFuture = date > today,
+                                hasEntry = date in written,
+                                onClick = { onIntent(DiaryListIntent.SelectDate(date)) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 한 칸: 날짜 숫자, 오늘은 가는 갈색 테, 고른 날은 주색 바탕. 글이 있으면 숫자 아래에 점. */
+@Composable
+private fun DayCell(
+    date: LocalDate,
+    isToday: Boolean,
+    isSelected: Boolean,
+    isFuture: Boolean,
+    hasEntry: Boolean,
+    onClick: () -> Unit,
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(DaySize)
+                .clip(CircleShape)
+                .background(if (isSelected) OakChip else Color.Transparent, CircleShape)
+                .then(if (isToday) Modifier.border(1.dp, OakDark, CircleShape) else Modifier)
+                .clickable(enabled = !isFuture, role = Role.Button, onClick = onClick),
+        ) {
+            Text(
+                text = date.dayOfMonth.toString(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (isFuture) MaterialTheme.colorScheme.outline else WalnutInk,
+            )
+        }
+        Spacer(Modifier.height(2.dp))
+        Box(
+            modifier = Modifier
+                .size(DotSize)
+                .background(if (hasEntry) WalnutInk else Color.Transparent, CircleShape),
+        )
+    }
+}
+
+/** 고른 날의 글: 날짜(글이 있으면 오른쪽에 쓴 시각), 미리보기 또는 안내, 아래 버튼. */
+@Composable
+private fun DayPanel(
+    state: DiaryListState,
+    today: LocalDate,
+    selected: LocalDate,
+    onIntent: (DiaryListIntent) -> Unit,
+) {
+    val entry = state.selectedEntry
+    val isToday = selected == today
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = ScreenPadding, vertical = SectionGap)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = rememberLongDate(selected),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = WalnutInk,
+                modifier = Modifier.weight(1f),
+            )
+            if (entry != null) {
+                Text(
+                    text = rememberTimeOfDay(entry.updatedAt),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Text(
+            text = entry?.body
+                ?: stringResource(if (isToday) R.string.diary_empty_today else R.string.diary_empty_past),
+            style = MaterialTheme.typography.bodyLarge.copy(fontFamily = GowunDodum),
+            color = if (entry == null) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.onBackground
+            },
+            maxLines = PREVIEW_LINES,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = CardGap).weight(1f),
+        )
+        // 빈 지난 날은 열 것이 없어 버튼을 두지 않는다
+        if (isToday || entry != null) {
+            BitraButton(
+                text = stringResource(
+                    when {
+                        !isToday -> R.string.diary_button_read
+                        entry == null -> R.string.diary_button_write
+                        else -> R.string.diary_button_edit
+                    },
+                ),
+                onClick = { onIntent(DiaryListIntent.OpenSelected) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+/** [month] 의 주 단위 칸. 달 밖의 칸은 null. */
+internal fun monthWeeks(month: YearMonth, firstDay: DayOfWeek): List<List<LocalDate?>> {
+    val lead = (month.atDay(1).dayOfWeek.value - firstDay.value + DAYS_IN_WEEK) % DAYS_IN_WEEK
+    val cells = List(lead) { null } + (1..month.lengthOfMonth()).map { month.atDay(it) }
+    return cells.chunked(DAYS_IN_WEEK).map { week -> week + List(DAYS_IN_WEEK - week.size) { null } }
 }
 
 /** 기기 언어에 맞는 긴 날짜: "12월 12일 토요일" / "Saturday, December 12". */
@@ -233,20 +308,22 @@ internal fun rememberLongDate(date: LocalDate): String {
     }
 }
 
+@Composable
+private fun rememberTimeOfDay(instant: Instant): String {
+    val locale = Locale.getDefault()
+    return remember(instant, locale) {
+        val formatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
+        formatter.format(instant.atZone(ZoneId.systemDefault()))
+    }
+}
+
 private val ScreenPadding = 20.dp
-private val ListPadding = 20.dp
-private val RowGap = 12.dp
 private val SectionGap = 16.dp
-private val CardShape = RoundedCornerShape(16.dp)
-private val CardElevation = 2.dp
-private val CardPadding = 16.dp
 private val CardGap = 8.dp
-private val CardSpacing = Arrangement.spacedBy(CardGap)
-private val CardMinHeight = 88.dp
-private val BookmarkWidth = 6.dp
-private val ChipPadding = 10.dp
-private val RowCorner = 12.dp
-private val RowPadding = 6.dp
-private val DayChipSize = 48.dp
-private const val TODAY_PREVIEW_LINES = 3
-private const val PAST_PREVIEW_LINES = 2
+private val TopBarHeight = 56.dp
+private val GridBottomGap = 8.dp
+private val DaySize = 34.dp
+private val DotSize = 5.dp
+private const val DAYS_IN_WEEK = 7
+private const val CELL_RATIO = 1.2f
+private const val PREVIEW_LINES = 4

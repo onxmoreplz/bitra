@@ -2,26 +2,46 @@ package com.habittracker.bitra.feature.diary
 
 import com.habittracker.bitra.core.model.DiaryEntry
 import java.time.LocalDate
+import java.time.YearMonth
 
-/** 다이어리 목록: 오늘 글 자리와 지난 글 (2026-12-12). */
+/** 다이어리 목록: 월 달력과 고른 날의 글 (2026-12-13 시안 개편). */
 data class DiaryListState(
     val isLoading: Boolean = true,
     val today: LocalDate? = null,
-    /** 지운 글을 뺀 모든 글, 최근 날짜부터. 오늘 글이 있으면 맨 앞에 들어 있다. */
+    /** 지운 글을 뺀 모든 글, 최근 날짜부터. */
     val entries: List<DiaryEntry> = emptyList(),
+    /** 달력이 보여 주는 달. */
+    val month: YearMonth? = null,
+    /** 고른 날. 처음에는 오늘. */
+    val selected: LocalDate? = null,
 ) {
-    val todayEntry: DiaryEntry? get() = entries.firstOrNull { it.date == today }
+    fun entryOn(date: LocalDate): DiaryEntry? = entries.firstOrNull { it.date == date }
 
-    /** 오늘을 뺀 지난 글. */
-    val pastEntries: List<DiaryEntry> get() = entries.filter { it.date != today }
+    val selectedEntry: DiaryEntry? get() = selected?.let(::entryOn)
+
+    /** 넘길 수 있는 가장 이른 달: 첫 글의 달, 글이 없으면 이번 달. */
+    private val firstMonth: YearMonth? get() = today?.let { now ->
+        entries.minOfOrNull { it.date }?.let { YearMonth.from(minOf(it, now)) } ?: YearMonth.from(now)
+    }
+
+    val canGoPrevious: Boolean get() = month != null && firstMonth?.let { month > it } == true
+
+    val canGoNext: Boolean get() = month != null && today?.let { month < YearMonth.from(it) } == true
 }
 
 sealed interface DiaryListIntent {
-    /** 오늘 카드를 눌렀다: 오늘 글을 쓰거나 이어 쓴다. */
+    /** 위쪽 + 를 눌렀다: 오늘 글을 쓰거나 이어 쓴다. */
     data object OpenToday : DiaryListIntent
 
-    /** 지난 글 한 줄을 눌렀다. */
-    data class OpenEntry(val date: LocalDate) : DiaryListIntent
+    data object PreviousMonth : DiaryListIntent
+
+    data object NextMonth : DiaryListIntent
+
+    /** 달력에서 날짜를 골랐다. */
+    data class SelectDate(val date: LocalDate) : DiaryListIntent
+
+    /** 아래 버튼: 고른 날의 글을 쓰거나 고치거나 읽는다. */
+    data object OpenSelected : DiaryListIntent
 }
 
 sealed interface DiaryListSideEffect {

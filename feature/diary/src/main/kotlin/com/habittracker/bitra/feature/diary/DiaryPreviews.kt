@@ -6,6 +6,7 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.DiaryEntry
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 
 private val Today: LocalDate = LocalDate.parse("2026-12-12")
 private val Created: Instant = Instant.parse("2026-12-12T09:00:00Z")
@@ -15,32 +16,41 @@ private fun entry(date: LocalDate, body: String) = DiaryEntry(date = date, body 
 private const val SAMPLE_TODAY = "아침에 일어나 스트레칭을 하고 책을 조금 읽었다.\n저녁에는 와이프와 근처 공원을 걸었다."
 private const val SAMPLE_PAST = "조축 리그 마지막 날이었다. 4주간 정말 열심히 몰두해서 매경기를 임했다."
 
+private val Entries = listOf(
+    entry(Today, SAMPLE_TODAY),
+    entry(Today.minusDays(1), SAMPLE_PAST),
+    entry(Today.minusDays(3), "점심에 오래 걸었다. 날씨가 좋았다."),
+    entry(Today.minusDays(20), "11월의 마지막 주말, 집 정리를 했다."),
+)
+
+private fun listState(entries: List<DiaryEntry>, selected: LocalDate = Today) = DiaryListState(
+    isLoading = false,
+    today = Today,
+    entries = entries,
+    month = YearMonth.from(selected),
+    selected = selected,
+)
+
+/** 시안 Case 3: 오늘 글이 있다. */
 @Preview
 @Composable
 internal fun DiaryListPreview() {
-    HabitTrackerTheme {
-        DiaryListScreen(
-            state = DiaryListState(
-                isLoading = false,
-                today = Today,
-                entries = listOf(
-                    entry(Today, SAMPLE_TODAY),
-                    entry(Today.minusDays(1), SAMPLE_PAST),
-                    entry(Today.minusDays(3), "점심에 오래 걸었다. 날씨가 좋았다."),
-                    entry(Today.minusDays(20), "11월의 마지막 주말, 집 정리를 했다."),
-                ),
-            ),
-            onIntent = {},
-            onBack = {},
-        )
-    }
+    HabitTrackerTheme { DiaryListScreen(state = listState(Entries), onIntent = {}, onBack = {}) }
 }
 
+/** 시안 Case 1: 오늘 글이 없다. */
 @Preview
 @Composable
 internal fun DiaryListEmptyPreview() {
+    HabitTrackerTheme { DiaryListScreen(state = listState(emptyList()), onIntent = {}, onBack = {}) }
+}
+
+/** 지난 날을 골랐다: 읽기 버튼. */
+@Preview
+@Composable
+internal fun DiaryListPastPreview() {
     HabitTrackerTheme {
-        DiaryListScreen(state = DiaryListState(isLoading = false, today = Today), onIntent = {}, onBack = {})
+        DiaryListScreen(state = listState(Entries, selected = Today.minusDays(1)), onIntent = {}, onBack = {})
     }
 }
 

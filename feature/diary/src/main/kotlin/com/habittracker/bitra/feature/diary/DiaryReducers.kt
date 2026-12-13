@@ -2,10 +2,37 @@ package com.habittracker.bitra.feature.diary
 
 import com.habittracker.bitra.core.model.DiaryEntry
 import java.time.LocalDate
+import java.time.YearMonth
 
 internal object DiaryListReducer {
     fun withEntries(state: DiaryListState, today: LocalDate, entries: List<DiaryEntry>): DiaryListState =
-        state.copy(isLoading = false, today = today, entries = entries)
+        state.copy(
+            isLoading = false,
+            today = today,
+            entries = entries,
+            month = state.month ?: YearMonth.from(today),
+            selected = state.selected ?: today,
+        )
+
+    fun reduce(state: DiaryListState, intent: DiaryListIntent): DiaryListState = when (intent) {
+        DiaryListIntent.PreviousMonth -> if (state.canGoPrevious) state.shiftMonth(-1) else state
+        DiaryListIntent.NextMonth -> if (state.canGoNext) state.shiftMonth(1) else state
+        // 오지 않은 날은 고르지 않는다
+        is DiaryListIntent.SelectDate ->
+            if (state.today != null && intent.date > state.today) state else state.copy(selected = intent.date)
+        DiaryListIntent.OpenToday, DiaryListIntent.OpenSelected -> state
+    }
+
+    /** 넘긴 달에 고른 날이 없으면 그 달의 첫 글(없으면 1일)로 고른 날을 옮겨, 아래 글이 보이는 달과 어긋나지 않게 한다. */
+    private fun DiaryListState.shiftMonth(delta: Long): DiaryListState {
+        val next = (month ?: return this).plusMonths(delta)
+        val inMonth = entries.filter { YearMonth.from(it.date) == next }
+        val target = when {
+            next == today?.let(YearMonth::from) -> today
+            else -> inMonth.maxOfOrNull { it.date } ?: next.atDay(1)
+        }
+        return copy(month = next, selected = target)
+    }
 }
 
 internal object DiaryEditorReducer {

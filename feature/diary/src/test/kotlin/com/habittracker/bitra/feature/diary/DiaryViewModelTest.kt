@@ -12,8 +12,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 
 class DiaryViewModelTest {
 
@@ -29,34 +31,92 @@ class DiaryViewModelTest {
     private fun editor(date: LocalDate) =
         DiaryEditorViewModel(SavedStateHandle(mapOf(DATE_ARG to date.toString())), repository)
 
+    private fun list() = DiaryListViewModel(repository)
+
     @Test
-    fun listShowsTodayAndPastEntriesNewestFirst() {
-        val older = yesterday.minusDays(2)
-        repository.entries.value = listOf(entry(older, "옛날"), entry(today, "오늘"), entry(yesterday, "어제"))
-        val state = DiaryListViewModel(repository).state.value
+    fun listStartsOnTodaysMonthWithTodaySelected() {
+        repository.entries.value = listOf(entry(today, "오늘"), entry(yesterday, "어제"))
+        val state = list().state.value
         assertFalse(state.isLoading)
-        assertEquals("오늘", state.todayEntry?.body)
-        assertEquals(listOf(yesterday, yesterday.minusDays(2)), state.pastEntries.map { it.date })
+        assertEquals(YearMonth.from(today), state.month)
+        assertEquals(today, state.selected)
+        assertEquals("오늘", state.selectedEntry?.body)
     }
 
     @Test
-    fun listWithoutTodayEntryHasNoTodayCardText() {
+    fun selectingADayShowsThatDaysEntryOrNone() {
         repository.entries.value = listOf(entry(yesterday, "어제"))
-        assertEquals(null, DiaryListViewModel(repository).state.value.todayEntry)
+        val viewModel = list()
+        assertEquals(null, viewModel.state.value.selectedEntry)
+        viewModel.onIntent(DiaryListIntent.SelectDate(yesterday))
+        assertEquals("어제", viewModel.state.value.selectedEntry?.body)
+    }
+
+    @Test
+    fun futureDaysCannotBeSelected() {
+        val viewModel = list()
+        viewModel.onIntent(DiaryListIntent.SelectDate(today.plusDays(1)))
+        assertEquals(today, viewModel.state.value.selected)
+    }
+
+    @Test
+    fun monthNavigationStopsAtFirstEntryAndThisMonth() {
+        repository.entries.value = listOf(entry(today.minusMonths(1), "지난달"))
+        val viewModel = list()
+        assertFalse(viewModel.state.value.canGoNext)
+        viewModel.onIntent(DiaryListIntent.NextMonth)
+        assertEquals(YearMonth.from(today), viewModel.state.value.month)
+        viewModel.onIntent(DiaryListIntent.PreviousMonth)
+        assertEquals(YearMonth.from(today.minusMonths(1)), viewModel.state.value.month)
+        // 지난달로 넘기면 그 달의 마지막 글이 골라진다
+        assertEquals(today.minusMonths(1), viewModel.state.value.selected)
+        viewModel.onIntent(DiaryListIntent.PreviousMonth)
+        assertEquals(YearMonth.from(today.minusMonths(1)), viewModel.state.value.month)
+    }
+
+    @Test
+    fun movingBackToThisMonthSelectsToday() {
+        repository.entries.value = listOf(entry(today.minusMonths(1), "지난달"))
+        val viewModel = list()
+        viewModel.onIntent(DiaryListIntent.PreviousMonth)
+        viewModel.onIntent(DiaryListIntent.NextMonth)
+        assertEquals(today, viewModel.state.value.selected)
     }
 
     @Test
     fun openTodayNavigatesToTodaysEntry() = runTest {
-        val viewModel = DiaryListViewModel(repository)
+        val viewModel = list()
         viewModel.onIntent(DiaryListIntent.OpenToday)
         assertEquals(DiaryListSideEffect.NavigateToEntry(today), viewModel.sideEffect.first())
     }
 
     @Test
-    fun openEntryNavigatesToThatDay() = runTest {
-        val viewModel = DiaryListViewModel(repository)
-        viewModel.onIntent(DiaryListIntent.OpenEntry(yesterday))
+    fun openSelectedNavigatesToAWrittenDay() = runTest {
+        repository.entries.value = listOf(entry(yesterday, "어제"))
+        val viewModel = list()
+        viewModel.onIntent(DiaryListIntent.SelectDate(yesterday))
+        viewModel.onIntent(DiaryListIntent.OpenSelected)
         assertEquals(DiaryListSideEffect.NavigateToEntry(yesterday), viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun openSelectedOnAnEmptyPastDayDoesNothing() = runTest {
+        val viewModel = list()
+        viewModel.onIntent(DiaryListIntent.SelectDate(yesterday))
+        viewModel.onIntent(DiaryListIntent.OpenSelected)
+        viewModel.onIntent(DiaryListIntent.OpenToday)
+        // 먼저 도착하는 것은 오늘 열기뿐이다
+        assertEquals(DiaryListSideEffect.NavigateToEntry(today), viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun weeksStartOnTheGivenDayAndPadWithEmptyCells() {
+        // 2026-12-01 은 화요일
+        val monday = monthWeeks(YearMonth.of(2026, 12), DayOfWeek.MONDAY)
+        assertEquals(listOf(null, LocalDate.of(2026, 12, 1)), monday.first().take(2))
+        assertTrue(monday.all { it.size == 7 })
+        val sunday = monthWeeks(YearMonth.of(2026, 12), DayOfWeek.SUNDAY)
+        assertEquals(listOf(null, null, LocalDate.of(2026, 12, 1)), sunday.first().take(3))
     }
 
     @Test
