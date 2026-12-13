@@ -46,10 +46,10 @@ class MainActivity : ComponentActivity() {
         //  상세 화면은 창가 사진이 바 뒤까지 보인다 (2026-12-04).
         //  색을 여기서 흰색으로 정하면 Android 15 이상에서는 activity 라이브러리가 바 자리에 흰 막을 따로 그려,
         //  화면에서 바꿀 수 없다. 그래서 투명으로 두고 화면이 칠한다
-        // 내비게이션 바: 흰 바탕 + 어두운 아이콘
+        // 내비게이션 바: 상태 바처럼 투명 + 어두운 아이콘. 각 화면의 바탕색이 바 뒤까지 보여 화면과 같은 색이 된다 (2026-12-13)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         // 3버튼 내비게이션에 시스템이 얹는 반투명 회색 막을 끈다
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false

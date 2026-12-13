@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -94,7 +95,7 @@ internal fun PaperSlip(
     }
 }
 
-internal fun DrawScope.drawPaper(seed: Int) {
+internal fun DrawScope.drawPaper(seed: Int, white: Boolean = false) {
     val path = tornPath(size, seed, step = TORN_STEP.toPx(), amplitude = TORN_DEPTH.toPx())
     // 옅은 그림자: 같은 모양을 조금씩 아래로 밀어 겹친다 (안드로이드 그림자는 오목한 모양에서 기기마다 다르게 그려진다).
     SHADOW_LAYERS.forEach { (dx, dy, alpha) ->
@@ -102,7 +103,7 @@ internal fun DrawScope.drawPaper(seed: Int) {
             drawPath(path, Color.Black.copy(alpha = alpha))
         }
     }
-    drawPath(path, Brush.verticalGradient(listOf(PaperColor, PaperShade)))
+    drawPath(path, if (white) SolidColor(Color.White) else Brush.verticalGradient(listOf(PaperColor, PaperShade)))
     drawFibers(seed)
     // 찢긴 가장자리의 하얀 섬유
     drawPath(path, PaperRim.copy(alpha = RIM_ALPHA), style = Stroke(width = RIM_WIDTH.toPx()))

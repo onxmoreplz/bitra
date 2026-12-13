@@ -64,7 +64,6 @@
     <string name="habit_detail_board_hint">Tap a peg to see when you added that day’s beads.</string>
     <string name="habit_detail_loading">Loading</string>
     <string name="habit_detail_count_total" translatable="false">/%1$d</string>
-    <string name="habit_detail_day_bead_number">Bead %1$d</string>
     <string name="habit_detail_add_note">Add a note</string>
     <string name="habit_detail_note_title">Add a note</string>
     <string name="habit_detail_note_edit_title">Edit note</string>
@@ -114,9 +113,6 @@
     <string name="habit_detail_slip_footer">bitra · Bead #%1$d</string>
     <string name="habit_detail_missing_body">It may have been deleted, or it isn’t on this device yet.</string>
     <string name="habit_detail_missing_back">Go back</string>
-    <string name="habit_detail_year_caption_open">%1$s · Tap to view record →</string>
-    <string name="habit_detail_year_caption_close">%1$s · Tap to hide record ↑</string>
-    <string name="habit_detail_year_caption_empty">%1$s · No beads</string>
     <string name="habit_detail_menu_stats">Summary</string>
     <string name="habit_detail_stats_title">Summary</string>
     <string name="habit_detail_stat_beads">beads</string>

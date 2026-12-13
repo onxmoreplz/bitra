@@ -56,7 +56,6 @@
     </plurals>
     <string name="habit_detail_board_hint">막대를 누르면 그날 담은 시각이 나와요.</string>
     <string name="habit_detail_loading">불러오는 중</string>
-    <string name="habit_detail_day_bead_number">%1$d번째 구슬</string>
     <string name="habit_detail_add_note">메모 남기기</string>
     <string name="habit_detail_note_title">메모 남기기</string>
     <string name="habit_detail_note_edit_title">메모 고치기</string>
@@ -104,9 +103,6 @@
     <string name="habit_detail_slip_footer">bitra · %1$d번째 구슬</string>
     <string name="habit_detail_missing_body">지워졌거나 아직 이 기기에 없는 병이에요.</string>
     <string name="habit_detail_missing_back">돌아가기</string>
-    <string name="habit_detail_year_caption_open">%1$s · 터치하여 기록 확인 →</string>
-    <string name="habit_detail_year_caption_close">%1$s · 터치하여 기록 접기 ↑</string>
-    <string name="habit_detail_year_caption_empty">%1$s · 담은 구슬 없음</string>
     <string name="habit_detail_menu_stats">기록 요약</string>
     <string name="habit_detail_stats_title">기록 요약</string>
     <string name="habit_detail_stat_beads">구슬</string>

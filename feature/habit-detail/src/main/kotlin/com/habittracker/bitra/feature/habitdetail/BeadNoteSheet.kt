@@ -65,7 +65,7 @@ private fun BeadNoteContent(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = PaperMargin)
-            .drawBehind { drawPaper(seed = PAPER_SEED) },
+            .drawBehind { drawPaper(seed = PAPER_SEED, white = true) },
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 24.dp)) {
             Text(

@@ -31,7 +31,7 @@ fun BitraDialogSystemBars() {
         @Suppress("DEPRECATION") // reason: API 35 미만에서 대화상자 창의 바 색을 정하는 유일한 방법
         window.statusBarColor = Color.WHITE
         @Suppress("DEPRECATION") // reason: 위와 같음
-        window.navigationBarColor = Color.WHITE
+        window.navigationBarColor = Color.TRANSPARENT
         WindowCompat.getInsetsController(window, view).apply {
             isAppearanceLightStatusBars = true
             isAppearanceLightNavigationBars = true

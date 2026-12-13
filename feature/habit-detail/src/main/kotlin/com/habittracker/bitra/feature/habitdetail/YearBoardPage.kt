@@ -29,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
@@ -100,8 +99,6 @@ private fun YearListPage(
 ) {
     val year = state.boardYear ?: return
     val today = state.today ?: return
-    // 기록 카드는 아래 안내 글줄을 눌러야 펼쳐진다 (시안). 해를 넘기면 접는다
-    var recordOpen by rememberSaveable(year) { mutableStateOf(false) }
     var statsOpen by rememberSaveable { mutableStateOf(false) }
     if (statsOpen) BoardStatsDialog(stats = state.boardStats, onDismiss = { statsOpen = false })
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
@@ -122,19 +119,11 @@ private fun YearListPage(
                 onSelectDay = { onIntent(HabitDetailIntent.SelectBoardDay(it)) },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             )
-            YearCaption(
-                day = state.selectedBoardDay ?: today,
-                hasBeads = state.selectedDayBeads.isNotEmpty(),
-                open = recordOpen,
-                onToggle = { recordOpen = !recordOpen },
+            DayCard(
+                state = state,
+                onIntent = onIntent,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
-            if (recordOpen) {
-                DayCard(
-                    state = state,
-                    onIntent = onIntent,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                )
-            }
         }
     }
 }
@@ -180,37 +169,6 @@ private fun YearTitle(
             )
         }
     }
-}
-
-/** 판 아래 한 줄: "12월 10일 목요일 · 터치하여 기록 확인 →". 누르면 아래에 그날의 기록이 펼쳐진다. */
-@Composable
-private fun YearCaption(
-    day: LocalDate,
-    hasBeads: Boolean,
-    open: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val locale = LocalConfiguration.current.locales[0]
-    val dateFormat = remember(locale) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DAY_PATTERN_SKELETON), locale)
-    }
-    val date = dateFormat.format(day)
-    val text = when {
-        !hasBeads -> stringResource(R.string.habit_detail_year_caption_empty, date)
-        open -> stringResource(R.string.habit_detail_year_caption_close, date)
-        else -> stringResource(R.string.habit_detail_year_caption_open, date)
-    }
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(enabled = hasBeads, onClick = onToggle)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-    )
 }
 
 /**

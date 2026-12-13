@@ -218,7 +218,7 @@ internal fun HabitSheetPreview() {
 }
 
 /** 하단 버튼 바탕: 원목 구슬 중 가장 밝은 구슬(bead_wood_2)의 한가운데 평균색 (2026-12-10 시안). */
-private val BeadWoodLight = Color(0xFFC5AD8E)
+private val BeadWoodLight = Color(0xFFE2D3BF)
 private val OnBeadWoodLight = Color(0xFF4A3828)
 
 /** 이름 줄이 큰 숫자 가운데쯤에 오도록 내리는 양. */

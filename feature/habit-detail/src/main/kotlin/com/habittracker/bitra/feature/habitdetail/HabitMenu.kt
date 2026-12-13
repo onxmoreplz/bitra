@@ -44,7 +44,6 @@ internal fun HabitMenu(
             }
             BitraMenuItem(
                 text = stringResource(R.string.habit_detail_menu_edit),
-                icon = BitraIcon.Edit,
                 onClick = {
                     expanded = false
                     onIntent(HabitDetailIntent.StartEditHabit)

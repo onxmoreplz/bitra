@@ -119,7 +119,7 @@ internal fun HabitDetailRoute(
 private val Ivory = Color(0xFFF7F4EE)
 
 /** 하단 시트 바탕: 흰색에 가까운 따뜻한 크림 (2026-12-10 시안). */
-private val SheetColor = Color(0xFFF9F7F2)
+private val SheetColor = Color.White
 
 @Composable
 internal fun HabitDetailScreen(
