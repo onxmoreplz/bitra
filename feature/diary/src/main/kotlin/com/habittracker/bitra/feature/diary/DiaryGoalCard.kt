@@ -23,7 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -105,7 +109,10 @@ private fun GoalRow(label: String, text: String, hint: String, onClick: () -> Un
     }
 }
 
-/** 카드 윗변에 걸린 갈색 책갈피. */
+/**
+ * 카드 윗변에 걸린 책갈피 (2026-12-14 실사화): 직물 끈처럼 가운데가 밝고 가장자리가 어두운 면,
+ * 가는 사선 짜임, 끝의 제비꼬리 홈, 카드 위에 드리운 옅은 그림자를 그린다.
+ */
 @Composable
 private fun Ribbon(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.size(width = RibbonWidth, height = RibbonHeight)) {
@@ -118,8 +125,19 @@ private fun Ribbon(modifier: Modifier = Modifier) {
             lineTo(0f, size.height)
             close()
         }
-        drawPath(path, OakDark)
-        drawLine(OakMid, Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = 1f)
+        translate(left = SHADOW_SHIFT, top = SHADOW_SHIFT) { drawPath(path, RibbonShadow) }
+        drawPath(
+            path,
+            Brush.horizontalGradient(listOf(RibbonEdge, RibbonLight, RibbonEdge), startX = 0f, endX = size.width),
+        )
+        clipPath(path) {
+            var y = -size.width
+            while (y < size.height) {
+                drawLine(RibbonThread, Offset(0f, y + size.width), Offset(size.width, y), strokeWidth = 1f)
+                y += TWILL_STEP
+            }
+            drawRect(Brush.verticalGradient(listOf(RibbonFold, Color.Transparent), endY = size.height * FOLD_RATIO))
+        }
     }
 }
 
@@ -182,3 +200,11 @@ private val RibbonEnd = 20.dp
 private val DialogCorner = 20.dp
 private val DialogPadding = 20.dp
 private const val NOTCH_RATIO = 0.25f
+private val RibbonLight = Color(0xFF9E7556)
+private val RibbonEdge = Color(0xFF6B4A33)
+private val RibbonShadow = Color(0x33000000)
+private val RibbonThread = Color(0x24FFFFFF)
+private val RibbonFold = Color(0x40000000)
+private const val SHADOW_SHIFT = 2f
+private const val TWILL_STEP = 3f
+private const val FOLD_RATIO = 0.18f

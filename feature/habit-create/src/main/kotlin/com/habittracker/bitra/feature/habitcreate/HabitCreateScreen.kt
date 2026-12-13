@@ -53,12 +53,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -67,6 +62,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.model.BeadStyle
+import kotlin.math.roundToInt
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.geometry.Size
+import androidx.compose.foundation.Canvas
 
 @Composable
 internal fun HabitCreateRoute(
@@ -306,7 +307,7 @@ private fun BeadStyleChip(
                 .size(BEAD_RING_SIZE)
                 .border(2.dp, ring, CircleShape),
         ) {
-            Box(modifier = Modifier.size(BEAD_SIZE).drawBead(style))
+            BeadSwatch(style = style, modifier = Modifier.size(BEAD_SIZE))
         }
         Text(
             text = stringResource(style.labelRes()),
@@ -327,38 +328,37 @@ private fun BeadStyle.labelRes(): Int = when (this) {
     BeadStyle.ALTERNATING -> R.string.habit_create_bead_alternating
 }
 
-/** 빛이 왼쪽 위에서 오는 둥근 구슬. 두 가지 색은 왼쪽 절반 원목색, 오른쪽 절반 흰색으로 딱 나눈다. */
-private fun Modifier.drawBead(style: BeadStyle): Modifier = drawBehind {
-    val sphere = { light: Color, dark: Color ->
-        Brush.radialGradient(
-            colors = listOf(light, dark),
-            center = Offset(size.width * HIGHLIGHT_X, size.height * HIGHLIGHT_Y),
-            radius = size.width * SPHERE_RADIUS,
+/**
+ * 구슬 견본 (2026-12-14 실사화): 병 안에서 쓰는 구슬 사진을 그대로 쓰고, 아래에 닿는 그림자를 깐다.
+ * 두 가지 색 구슬은 왼쪽 절반 원목, 오른쪽 절반 흰색으로 나눈다.
+ */
+@Composable
+private fun BeadSwatch(style: BeadStyle, modifier: Modifier = Modifier) {
+    val wood = ImageBitmap.imageResource(R.drawable.bead_pick_wood)
+    val white = ImageBitmap.imageResource(R.drawable.bead_pick_white)
+    Canvas(modifier = modifier) {
+        drawOval(
+            color = BeadShadow,
+            topLeft = Offset(size.width * SHADOW_INSET, size.height * SHADOW_TOP),
+            size = Size(size.width * (1f - 2 * SHADOW_INSET), size.height * SHADOW_HEIGHT),
         )
-    }
-    val wood = sphere(BEAD_WOOD_LIGHT, BEAD_WOOD_DARK)
-    val white = sphere(BEAD_WHITE_LIGHT, BEAD_WHITE_DARK)
-    when (style) {
-        BeadStyle.WHITE -> drawCircle(white)
-        BeadStyle.WOOD -> drawCircle(wood)
-        BeadStyle.ALTERNATING -> {
-            val circle = Path().apply { addOval(Rect(Offset.Zero, size)) }
-            clipPath(circle) {
-                clipRect(right = size.width / 2f) { drawCircle(wood) }
-                clipRect(left = size.width / 2f) { drawCircle(white) }
+        val target = IntSize(size.width.roundToInt(), size.height.roundToInt())
+        when (style) {
+            BeadStyle.WHITE -> drawImage(white, dstSize = target)
+            BeadStyle.WOOD -> drawImage(wood, dstSize = target)
+            BeadStyle.ALTERNATING -> {
+                clipRect(right = size.width / 2f) { drawImage(wood, dstSize = target) }
+                clipRect(left = size.width / 2f) { drawImage(white, dstSize = target) }
             }
         }
     }
 }
 
-private val BEAD_RING_SIZE = 60.dp
-private val BEAD_SIZE = 46.dp
-private const val HIGHLIGHT_X = 0.35f
-private const val HIGHLIGHT_Y = 0.3f
-private const val SPHERE_RADIUS = 0.85f
+private val BEAD_RING_SIZE = 64.dp
+private val BEAD_SIZE = 52.dp
+private const val SHADOW_INSET = 0.14f
+private const val SHADOW_TOP = 0.86f
+private const val SHADOW_HEIGHT = 0.12f
+private val BeadShadow = Color(0x40000000)
 private val BeadRing = Color(0xFFC9A27A)
-private val BEAD_WHITE_LIGHT = Color(0xFFFFFFFF)
-private val BEAD_WHITE_DARK = Color(0xFFD9D5CE)
-private val BEAD_WOOD_LIGHT = Color(0xFFF3DFC4)
-private val BEAD_WOOD_DARK = Color(0xFFC49C72)
 private val HeaderLine = Color(0xFFE6DCCB)

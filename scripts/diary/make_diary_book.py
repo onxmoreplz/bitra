@@ -139,31 +139,49 @@ def draw():
     c.set_source(g)
     c.fill()
 
-    # "2026" 과 잎 달린 화살표 (옅은 금빛)
-    ink = (0.88, 0.78, 0.58)
+    # "2026" 과 잎 달린 화살표: 금박 (2026-12-14 실사화 — 눌러 찍은 그림자 + 위아래로 색이 달라지는 금빛)
     mid = (yt + yb) / 2
-    c.select_font_face("DejaVu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-    c.set_font_size(27)
-    c.move_to(x0 + 30, mid + 10)
-    c.set_source_rgb(*ink)
-    c.show_text("2026")
-    c.set_line_width(2.0)
-    c.set_line_cap(cairo.LINE_CAP_ROUND)
-    c.set_line_join(cairo.LINE_JOIN_ROUND)
     ax0, ax1 = x1 - 96, x1 - 40
-    c.move_to(ax0, mid); c.line_to(ax1, mid)
-    c.move_to(ax1 - 9, mid - 8); c.line_to(ax1, mid); c.line_to(ax1 - 9, mid + 8)
-    c.move_to(ax0 - 2, mid - 7); c.line_to(ax0 + 6, mid); c.line_to(ax0 - 2, mid + 7)
-    c.stroke()
-    for lx in (ax0 + 18, ax0 + 30):
-        for sgn in (-1, 1):
-            c.save()
-            c.translate(lx, mid + sgn * 4.5)
-            c.rotate(sgn * -0.55)
-            c.scale(6.5, 2.4)
-            c.arc(0, 0, 1, 0, 2 * math.pi)
-            c.restore()
-            c.fill()
+
+    def emblem(source, ox, oy):
+        c.save()
+        c.translate(ox, oy)
+        c.set_source(source)
+        c.select_font_face("DejaVu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        c.set_font_size(27)
+        c.move_to(x0 + 30, mid + 10)
+        c.text_path("2026")
+        c.fill()
+        c.set_line_width(2.0)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        c.move_to(ax0, mid); c.line_to(ax1, mid)
+        c.move_to(ax1 - 9, mid - 8); c.line_to(ax1, mid); c.line_to(ax1 - 9, mid + 8)
+        c.move_to(ax0 - 2, mid - 7); c.line_to(ax0 + 6, mid); c.line_to(ax0 - 2, mid + 7)
+        c.stroke()
+        for lx in (ax0 + 18, ax0 + 30):
+            for sgn in (-1, 1):
+                c.save()
+                c.translate(lx, mid + sgn * 4.5)
+                c.rotate(sgn * -0.55)
+                c.scale(6.5, 2.4)
+                c.arc(0, 0, 1, 0, 2 * math.pi)
+                c.restore()
+                c.fill()
+        c.restore()
+
+    emblem(cairo.SolidPattern(0.20, 0.13, 0.10, 0.55), 0.9, 1.3)      # 눌린 홈의 그늘
+    foil = cairo.LinearGradient(0, mid - 16, 0, mid + 14)
+    foil.add_color_stop_rgb(0, 0.97, 0.88, 0.64)
+    foil.add_color_stop_rgb(0.55, 0.86, 0.72, 0.44)
+    foil.add_color_stop_rgb(1, 0.74, 0.59, 0.34)
+    emblem(foil, 0, 0)
+    emblem(cairo.SolidPattern(1, 0.96, 0.82, 0.30), -0.5, -0.6)       # 윗변에 걸린 반사
+
+    # 책등과 윗면 사이의 접힌 선
+    c.set_line_width(1.2)
+    c.set_source_rgba(0.14, 0.09, 0.07, 0.35)
+    c.move_to(x0 + rl, yt + 0.6); c.line_to(x1, yt + 0.6); c.stroke()
 
     # 가름끈: 종이 아래쪽 사이에서 나와 선반 위로 늘어진다. 윗끝은 종이 띠를 다시 덮어 숨긴다.
     w = 9.0
@@ -183,15 +201,50 @@ def draw():
     g.add_color_stop_rgb(0.5, 0.90, 0.82, 0.65)
     g.add_color_stop_rgb(1, 0.80, 0.70, 0.52)
     c.set_source(g)
-    c.fill()
+    c.fill_preserve()
+    # 가름끈 직물: 가는 사선 짜임과 가장자리의 그늘
+    c.save()
+    c.clip_preserve()
+    c.set_line_width(0.6)
+    c.set_source_rgba(0.45, 0.34, 0.20, 0.16)
+    for k in range(-4, 16):
+        yy = sy + k * 3.2
+        c.move_to(sx - 6, yy); c.line_to(ex + w + 6, yy + 5); c.stroke()
+    edge = cairo.LinearGradient(ex, 0, ex + w, 0)
+    edge.add_color_stop_rgba(0, 0.25, 0.17, 0.08, 0.35)
+    edge.add_color_stop_rgba(0.25, 0.25, 0.17, 0.08, 0)
+    edge.add_color_stop_rgba(0.75, 0.25, 0.17, 0.08, 0)
+    edge.add_color_stop_rgba(1, 0.25, 0.17, 0.08, 0.35)
+    c.set_source(edge)
+    c.paint()
+    c.restore()
+    c.new_path()
     band = [at(sx - 3, yb - lip - 9), at(sx + w + 3, yb - lip - 9), at(sx + w + 3, yb - lip - 4), at(sx - 3, yb - lip - 4)]
     poly(c, band)
     c.set_source_rgb(0.93, 0.89, 0.81)
     c.fill()
 
     img = to_np(surf)
+    # 가죽 결 (2026-12-14): 두 크기의 잔 무늬를 높이로 보고, 왼쪽 위 빛에 따라 오목·볼록하게 음영을 넣는다
+    blue, green, red = img[..., 0], img[..., 1], img[..., 2]
+    leather = ((img[..., 3] > 250) & (red < 175) & (red > 70) & (red - blue > 18)).astype(np.float32)
+    leather = cv2.GaussianBlur(leather, (0, 0), 0.7)
+    height = (cv2.GaussianBlur(RNG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 0.8) * 0.65
+              + cv2.GaussianBlur(RNG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 1.8) * 0.35)
+    gy, gx = np.gradient(height)
+    relief = -(gx + gy)
+    relief = relief / (relief.std() + 1e-6)
+    grain = (1 + 0.040 * relief) * (1 + 0.03 * height / (height.std() + 1e-6))
+    yy = np.arange(H, dtype=np.float32)[:, None]
+    gloss = np.exp(-((yy - (yt + 14.0)) / 9.0) ** 2) * 0.10
+    xs = np.arange(W, dtype=np.float32)[None, :]
+    gloss = gloss * np.clip((xs - x0) / 30.0, 0, 1) * np.clip((x1 + 6 - xs) / 30.0, 0, 1)
+    for ch in range(3):
+        base = img[..., ch]
+        lit = base * grain + 255.0 * gloss
+        img[..., ch] = base * (1 - leather) + lit * leather
     fine = cv2.GaussianBlur(RNG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 0.8)
-    img[..., :3] = img[..., :3] * (1 + 0.02 * fine)[..., None]
+    img[..., :3] = img[..., :3] * (1 + 0.012 * fine)[..., None]
     rgb = img[..., :3]
     alpha = img[..., 3:4] / 255.0
     shd = np.clip(shadow, 0, 255)[..., None] / 255.0
