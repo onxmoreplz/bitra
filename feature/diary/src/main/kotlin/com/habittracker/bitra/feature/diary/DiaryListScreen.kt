@@ -86,7 +86,7 @@ internal fun DiaryListScreen(
             val selected = state.selected
             DiaryTopBar(year = month?.year, onBack = onBack, onAdd = { onIntent(DiaryListIntent.OpenToday) })
             HorizontalDivider(color = PaperLine)
-            if (!state.isLoading && month != null && today != null && selected != null) {
+            if (month != null && today != null && selected != null) {
                 MonthNavigator(month = month, state = state, onIntent = onIntent)
                 CalendarGrid(month = month, state = state, today = today, selected = selected, onIntent = onIntent)
                 HorizontalDivider(color = PaperLine, modifier = Modifier.padding(top = GridBottomGap))
