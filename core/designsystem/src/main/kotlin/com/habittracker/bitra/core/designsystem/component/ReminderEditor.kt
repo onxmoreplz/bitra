@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TimePickerDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.window.Dialog
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -91,7 +93,7 @@ private fun ReminderSchedule(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
-            BitraChip(text = settings.time.label(), selected = false, onClick = { pickingTime = true })
+            BitraChip(text = settings.time.label(), selected = true, onClick = { pickingTime = true })
         }
         Text(
             text = stringResource(R.string.reminder_days),
@@ -130,24 +132,54 @@ private fun ReminderSchedule(
     }
 }
 
+/** 시각 고르기 창 (2026-12-14): 시스템 AlertDialog 대신 앱의 흰 카드·나무색 버튼으로 맞춘다. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ReminderTimeDialog(initial: LocalTime, onPick: (LocalTime) -> Unit, onDismiss: () -> Unit) {
     val is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
     val state = rememberTimePickerState(initial.hour, initial.minute, is24Hour)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.reminder_pick_time)) },
-        text = { TimePicker(state = state) },
-        confirmButton = {
-            TextButton(onClick = { onPick(LocalTime.of(state.hour, state.minute)) }) {
-                Text(stringResource(R.string.reminder_ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.reminder_cancel)) }
-        },
+    val scheme = MaterialTheme.colorScheme
+    val colors = TimePickerDefaults.colors(
+        clockDialColor = scheme.surfaceVariant,
+        clockDialSelectedContentColor = scheme.onPrimary,
+        clockDialUnselectedContentColor = scheme.onBackground,
+        selectorColor = scheme.primary,
+        containerColor = scheme.surface,
+        periodSelectorBorderColor = scheme.outlineVariant,
+        periodSelectorSelectedContainerColor = scheme.primary,
+        periodSelectorSelectedContentColor = scheme.onPrimary,
+        periodSelectorUnselectedContainerColor = scheme.surface,
+        periodSelectorUnselectedContentColor = scheme.onSurfaceVariant,
+        timeSelectorSelectedContainerColor = scheme.primary,
+        timeSelectorSelectedContentColor = scheme.onPrimary,
+        timeSelectorUnselectedContainerColor = scheme.surfaceVariant,
+        timeSelectorUnselectedContentColor = scheme.onBackground,
     )
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(shape = RoundedCornerShape(DIALOG_RADIUS), color = scheme.surface) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.reminder_pick_time),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(bottom = 20.dp).align(Alignment.Start),
+                )
+                TimePicker(state = state, colors = colors)
+                BitraButton(
+                    text = stringResource(R.string.reminder_ok),
+                    onClick = { onPick(LocalTime.of(state.hour, state.minute)) },
+                    modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+                )
+                BitraSecondaryButton(
+                    text = stringResource(R.string.reminder_cancel),
+                    onClick = onDismiss,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+        }
+    }
 }
 
 /** 기기 언어·지역에 맞는 시각 표기 ("8:00 PM", "오후 8:00", "20:00"). */
@@ -163,3 +195,4 @@ private fun weekInLocaleOrder(): List<DayOfWeek> {
 }
 
 private const val DAYS_IN_WEEK = 7L
+private val DIALOG_RADIUS = 24.dp

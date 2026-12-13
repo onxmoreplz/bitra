@@ -7,7 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +34,7 @@ import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.lifecycle.lifecycleScope
 import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
 import com.habittracker.bitra.core.designsystem.component.JarThumbnail
+import com.habittracker.bitra.core.designsystem.component.bitraCard
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.Habit
 import kotlinx.coroutines.flow.first
@@ -111,20 +114,28 @@ class WidgetConfigActivity : ComponentActivity() {
 @Immutable
 private class PickableHabits(val items: List<Habit>)
 
+/** 병 고르기 (2026-12-14 재구성): 흰 바탕, 세리프 제목, 병 하나가 흰 카드 한 장. 앱 화면과 같은 결로 맞춘다. */
 @Composable
 private fun HabitPicker(habits: PickableHabits, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(modifier = Modifier.safeDrawingPadding().padding(horizontal = 24.dp, vertical = 16.dp)) {
-            Text(text = stringResource(R.string.widget_pick_title), style = MaterialTheme.typography.headlineSmall)
+        Column(modifier = Modifier.safeDrawingPadding().padding(horizontal = 24.dp)) {
+            Text(
+                text = stringResource(R.string.widget_pick_title),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.padding(top = 32.dp),
+            )
             Text(
                 text = stringResource(
                     if (habits.items.isEmpty()) R.string.widget_pick_empty else R.string.widget_pick_body,
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
+                modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
             )
-            LazyColumn {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(bottom = 24.dp),
+            ) {
                 items(habits.items, key = { it.id }) { habit ->
                     HabitRow(habit = habit, onClick = { onPick(habit.id) })
                 }
@@ -139,20 +150,22 @@ private fun HabitRow(habit: Habit, onClick: () -> Unit, modifier: Modifier = Mod
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .clickable(role = Role.Button, onClick = onClick),
+            .bitraCard()
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 72.dp)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
         // 고르는 화면이라 구슬 양은 보여주지 않고 병 모양만 둔다
         JarThumbnail(
             beadsInJar = 0,
             capacity = habit.jarSize.beads,
             beadStyle = habit.beadStyle,
-            modifier = Modifier.width(32.dp),
+            modifier = Modifier.width(36.dp),
         )
         Text(
             text = habit.title,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(start = 16.dp),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 20.dp),
         )
     }
 }
