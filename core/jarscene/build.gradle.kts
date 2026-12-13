@@ -17,4 +17,7 @@ dependencies {
     implementation(libs.filament.utils)
 
     implementation(libs.androidx.compose.ui)
+    // 단위·캡처 테스트(Box, 레이아웃 등)가 debug 클래스패스로 쓴다
+    debugImplementation(libs.androidx.activity.compose)
+    debugImplementation(libs.androidx.compose.material3)
 }
