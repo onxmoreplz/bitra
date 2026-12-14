@@ -1,6 +1,8 @@
 package com.habittracker.bitra
 
 import android.content.Intent
+import android.annotation.SuppressLint
+import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Build
@@ -9,9 +11,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.habittracker.bitra.core.data.repository.AppEntryRepository
@@ -39,9 +47,14 @@ class MainActivity : ComponentActivity() {
     /** 위젯의 병이나 초대 링크처럼 앱 밖에서 열라고 한 화면. 화면이 그곳으로 이동하면 비운다. */
     private var pending by mutableStateOf<PendingDestination?>(null)
 
+    // reason: 폰(최소 폭 600dp 미만)만 세로로 고정한다. 태블릿·폴드 펼친 화면은 시스템 방향을 따른다 (2026-12-14)
+    @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        if (resources.configuration.smallestScreenWidthDp < LARGE_SCREEN_MIN_DP) {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
         // 상태 바: 투명 + 어두운 아이콘. 흰 바탕은 각 화면(과 창 배경 흰색)이 바 뒤까지 칠해서 보인다.
         //  상세 화면은 창가 사진이 바 뒤까지 보인다 (2026-12-04).
         //  색을 여기서 흰색으로 정하면 Android 15 이상에서는 activity 라이브러리가 바 자리에 흰 막을 따로 그려,
@@ -72,11 +85,15 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             HabitTrackerTheme {
-                HabitTrackerNavHost(
-                    showOnboarding = showOnboarding,
-                    pendingDestination = pending,
-                    onPendingConsume = { pending = null },
-                )
+                // 넓은 화면(태블릿·폴드 펼침·가로)에서는 폰 폭의 화면을 가운데에 두고 양옆은 창 배경(흰색)으로 둔다
+                Box(modifier = Modifier.fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+                    HabitTrackerNavHost(
+                        showOnboarding = showOnboarding,
+                        pendingDestination = pending,
+                        onPendingConsume = { pending = null },
+                        modifier = Modifier.widthIn(max = MAX_CONTENT_WIDTH_DP.dp).fillMaxHeight(),
+                    )
+                }
             }
         }
     }
@@ -88,4 +105,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private const val LARGE_SCREEN_MIN_DP = 600
+private const val MAX_CONTENT_WIDTH_DP = 480
 private const val ALWAYS_SHOW_ONBOARDING_IN_DEBUG = true

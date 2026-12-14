@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- 3D 병(Filament)은 OpenGL ES 3.0 이상이 필요하다. 못 쓰는 기기에는 스토어가 앱을 보여주지 않는다 -->
     <uses-feature
@@ -21,9 +20,7 @@
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:screenOrientation="portrait"
-            android:theme="@style/Theme.HabitTracker.Starting"
-            tools:ignore="LockedOrientationActivity">
+            android:theme="@style/Theme.HabitTracker.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
