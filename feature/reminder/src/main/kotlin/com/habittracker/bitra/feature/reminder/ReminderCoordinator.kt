@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.time.Instant
 import java.time.ZonedDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -28,6 +27,7 @@ class ReminderCoordinator @Inject internal constructor(
     private val habitRepository: HabitRepository,
     private val reminderRepository: ReminderRepository,
     private val scheduler: ReminderScheduler,
+    private val pending: ReminderPending,
     private val timeSource: TimeSource,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -37,7 +37,7 @@ class ReminderCoordinator @Inject internal constructor(
     fun start() {
         scope.launch {
             combine(habitRepository.observeHabits(), reminderRepository.observeAll()) { habits, reminders ->
-                ReminderPlan.next(habits, reminders, now())
+                ReminderPlan.next(habits, reminders, now(), pending.all())
             }.collect { applyPlan(it) }
         }
     }
@@ -45,12 +45,18 @@ class ReminderCoordinator @Inject internal constructor(
     /** 재부팅이나 알림을 보낸 직후처럼, 지금 값으로 한 번 다시 예약한다. */
     suspend fun rescheduleAll() {
         val habits = habitRepository.observeHabits().first()
-        applyPlan(ReminderPlan.next(habits, reminderRepository.observeAll().first(), now()))
+        applyPlan(ReminderPlan.next(habits, reminderRepository.observeAll().first(), now(), pending.all()))
     }
 
-    private suspend fun applyPlan(plan: Map<String, Instant>) = mutex.withLock {
-        (scheduled - plan.keys).forEach(scheduler::cancel)
-        plan.forEach { (habitId, at) -> scheduler.schedule(habitId, at) }
+    private suspend fun applyPlan(plan: Map<String, ReminderPlan.Entry>) = mutex.withLock {
+        (scheduled - plan.keys).forEach { habitId ->
+            scheduler.cancel(habitId)
+            pending.remove(habitId)
+        }
+        plan.forEach { (habitId, entry) ->
+            pending.put(habitId, entry.target)
+            scheduler.schedule(habitId, entry.fireAt)
+        }
         scheduled = plan.keys
     }
 

@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
 import javax.inject.Inject
@@ -20,6 +21,8 @@ internal class ReminderScheduler @Inject constructor(@ApplicationContext private
     private val alarms: AlarmManager = requireNotNull(context.getSystemService(AlarmManager::class.java))
 
     fun schedule(habitId: String, at: Instant) {
+        // 알림이 안 온다는 제보를 추적할 수 있게 남긴다 (adb logcat -s Reminder)
+        Log.i("Reminder", "schedule habit=$habitId at=$at")
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), pendingIntent(habitId))
     }
 

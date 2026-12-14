@@ -20,6 +20,8 @@ internal interface ReminderEntryPoint {
     fun coordinator(): ReminderCoordinator
 
     fun notifier(): ReminderNotifier
+
+    fun pending(): ReminderPending
 }
 
 private fun Context.reminders(): ReminderEntryPoint =
@@ -44,6 +46,8 @@ class ReminderReceiver : BroadcastReceiver() {
         runAsync {
             // 알림을 보내다 실패해도 다음 알림은 예약한다. 예약이 한 번 끊기면 앱을 다시 열 때까지 알림이 멈춘다
             try {
+                // 이 알림은 울렸다: 늦어진 알림으로 남지 않게 먼저 지운다
+                entryPoint.pending().remove(habitId)
                 entryPoint.notifier().remindIfDue(habitId)
             } finally {
                 entryPoint.coordinator().rescheduleAll()
