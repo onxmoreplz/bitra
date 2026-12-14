@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,7 +23,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
@@ -66,7 +67,7 @@ internal fun DayChip(
                 .aspectRatio(1f)
                 .shadow(CHIP_ELEVATION, CircleShape, clip = false, ambientColor = ShadowInk, spotColor = ShadowInk)
                 .drawWithContent {
-                    drawChipDisc(tone)
+                    drawChipDisc(tone, day.dayOfMonth)
                     drawChipPeg(tone)
                     if (isToday) drawTodayDot(ink)
                     if (selected) drawSelectedRings()
@@ -75,10 +76,13 @@ internal fun DayChip(
         ) {
             Text(
                 text = day.dayOfMonth.toString(),
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = NUMBER_SIZE),
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = NUMBER_SIZE,
+                    platformStyle = PlatformTextStyle(includeFontPadding = false),
+                    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+                ),
                 fontWeight = FontWeight.Medium,
                 color = ink,
-                modifier = Modifier.offset(y = NUMBER_DROP),
             )
         }
     }
@@ -108,7 +112,6 @@ private fun Modifier.dayChipSemantics(label: String, selected: Boolean, done: Bo
 private const val CHIP_SHARE = 0.80f
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
 private val NUMBER_SIZE = 18.sp
-private val NUMBER_DROP = (-1).dp
 private val CHIP_ELEVATION = 2.5f.dp
 private val WalnutInk = Color(0xFFF6ECDB)
 private val MapleInk = Color(0xFF3A2E25)

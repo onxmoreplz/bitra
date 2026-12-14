@@ -7,11 +7,29 @@ internal enum class ChipTone(
     val top: Color,
     val bottom: Color,
     val edge: Color,
+    val side: Color,
+    val grain: Color,
     val peg: Color,
     val pegShade: Color,
 ) {
-    Walnut(top = WalnutTop, bottom = WalnutBottom, edge = WalnutEdge, peg = WalnutPeg, pegShade = WalnutPegShade),
-    Maple(top = MapleTop, bottom = MapleBottom, edge = MapleEdge, peg = MaplePeg, pegShade = MaplePegShade),
+    Walnut(
+        top = WalnutTop,
+        bottom = WalnutBottom,
+        edge = WalnutEdge,
+        side = WalnutSide,
+        grain = WalnutGrain,
+        peg = WalnutPeg,
+        pegShade = WalnutPegShade,
+    ),
+    Maple(
+        top = MapleTop,
+        bottom = MapleBottom,
+        edge = MapleEdge,
+        side = MapleSide,
+        grain = MapleGrain,
+        peg = MaplePeg,
+        pegShade = MaplePegShade,
+    ),
 }
 
 private val WalnutTop = Color(0xFF875E45)
@@ -24,3 +42,7 @@ private val MapleBottom = Color(0xFFEBD8B8)
 private val MapleEdge = Color(0xFFD3BC96)
 private val MaplePeg = Color(0xFFDCC49C)
 private val MaplePegShade = Color(0xFFC3A87C)
+private val WalnutSide = Color(0xFF47281A)
+private val WalnutGrain = Color(0xFF3A1F12)
+private val MapleSide = Color(0xFFB99E74)
+private val MapleGrain = Color(0xFFB08F5E)
