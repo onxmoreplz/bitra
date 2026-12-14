@@ -93,13 +93,13 @@ def make_branch(rng, x, y, ang, length, depth, start, dur, width, bend, parent=N
     return Branch(pts, depth, start, dur, width, parent)
 
 
-def build_tree(seed):
+def build_tree(seed, trunk_len=0.25):
     """좌우가 거의 같은 Y 갈래 나무. 반환: (가지 목록, 높이 1.0 으로 맞춘 배율 적용 후 뼈대)."""
     rng = random.Random(seed)
     branches = []
 
     lean = rng.uniform(-0.04, 0.04)
-    trunk = make_branch(rng, 0.0, 0.0, lean, 0.25, 0, 1, 15, 0.034, rng.choice([-1, 1]) * 0.10)
+    trunk = make_branch(rng, 0.0, 0.0, lean, trunk_len, 0, 1, 15, 0.034, rng.choice([-1, 1]) * 0.10)
     branches.append(trunk)
     tx, ty, tang = trunk.at(1.0)
 
@@ -350,19 +350,20 @@ def soil(ctx, cx, top_y, pot_w):
     ctx.fill()
 
 
-def make_stage(stage):
-    n = stage + 1
-    s = scale_of(stage)
+def make_stage(stage, n=None, s=None, trunk_len=0.25, leaf_share=0.135, gap_scale=1.0, top_pad=0.55):
+    """기본값은 40단계 그림. 거대 시안(make_olive_giant_mock.py)은 n·s·줄기·잎 크기·잎 간격을 직접 정한다."""
+    n = stage + 1 if n is None else n
+    s = scale_of(stage) if s is None else s
     ps = s ** POT_GROWTH
     H = BASE_HEIGHT_PX * s
     pot_w, pot_h = POT_BODY_PX * ps, POT_HEIGHT_PX * ps
     avail = H - pot_h + pot_h * 0.12      # 입구 안으로 들어간 만큼 더 쓴다
-    leaf_full = avail * 0.135
+    leaf_full = avail * leaf_share
     leaf_aspect = 0.145 + 0.34 * max(0.0, 1.0 - (n - 2) / 7.0)
 
     rng = random.Random(1000 + n)
-    tree = build_tree(7)
-    scale_tree = avail - leaf_full * 0.55   # 뼈대가 1.0(높이)일 때의 픽셀 높이
+    tree = build_tree(7, trunk_len)
+    scale_tree = avail - leaf_full * top_pad   # 뼈대가 1.0(높이)일 때의 픽셀 높이
 
     # 폭: 다 자란 뼈대의 가장 넓은 곳 + 잎
     xs = []
@@ -424,7 +425,7 @@ def make_stage(stage):
             ctx.stroke()
 
         # 잎 마디: 마주나기 한 쌍씩
-        gap = 0.098 / max(b.length, 1e-6)
+        gap = 0.098 * gap_scale / max(b.length, 1e-6)
         t = 0.30 if b.depth == 0 else 0.22
         node_idx = 0
         while t <= g + 1e-6:
@@ -484,7 +485,7 @@ def make_stage(stage):
     surf.flush()
     w, h = surf.get_width(), surf.get_height()
     img = Image.frombuffer("RGBA", (w, h), bytes(surf.get_data()), "raw", "BGRA", 0, 1)
-    return paper(img, n)
+    return paper(img, int(n) if float(n).is_integer() else int(n * 4))
 
 
 def paper(img, n):
