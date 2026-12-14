@@ -31,6 +31,12 @@ class HabitListScreenshotTest {
     @Test
     fun habitListEmpty() = capture("habit_list_empty") { HabitListScreenEmptyPreview() }
 
+    @Test
+    fun habitListOliveShelf() = capture("habit_list_olive_shelf") { HabitListScreenOliveShelfPreview() }
+
+    @Test
+    fun habitListOliveFloor() = capture("habit_list_olive_floor") { HabitListScreenOliveFloorPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }

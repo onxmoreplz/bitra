@@ -53,3 +53,29 @@ internal fun HabitListScreenEmptyPreview() {
         HabitListScreen(state = HabitListState(isLoading = false), onIntent = {})
     }
 }
+
+/** 선반 위에 설 수 있는 가장 큰 올리브나무 (마지막 선반 단계). */
+@Preview
+@Composable
+internal fun HabitListScreenOliveShelfPreview() {
+    HabitTrackerTheme {
+        HabitListScreen(
+            state = HabitListState(isLoading = false, activeHours = SHELF_PREVIEW_HOURS),
+            onIntent = {},
+        )
+    }
+}
+
+/** 선반에 못 올라가 목록 끝 바닥에 서는 마지막 단계의 올리브나무. */
+@Preview
+@Composable
+internal fun HabitListScreenOliveFloorPreview() {
+    HabitTrackerTheme {
+        HabitListScreen(
+            state = HabitListState(isLoading = false, activeHours = OliveGrowth.MAX_HOURS),
+            onIntent = {},
+        )
+    }
+}
+
+private const val SHELF_PREVIEW_HOURS = 500

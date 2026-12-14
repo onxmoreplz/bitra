@@ -1,13 +1,14 @@
 package com.habittracker.bitra.feature.habitlist
 
+import com.habittracker.bitra.core.designsystem.component.OliveStages
+
 /**
- * 책장 위 올리브나무가 앱을 연 시간 수([com.habittracker.bitra.core.data.repository.AppEntryRepository.activeHours])에
- * 따라 아주 조금씩 자란다 (눈치채지 못할 정도가 의도). 총 [MAX_HOURS] 시간에 15% 까지 자라고 멈춘다.
- * 멈추지 않으면 윗면 높이를 넘는다. 며칠 쉬어도 줄거나 시들지 않는다 (2026-12-09).
+ * 메인 화면 올리브나무가 앱을 연 시간 수([com.habittracker.bitra.core.data.repository.AppEntryRepository.activeHours])에
+ * 따라 [OliveStages.COUNT] 단계로 자란다. [MAX_HOURS] 시간에 마지막 단계에서 멈춘다. 며칠 쉬어도 줄거나 시들지 않는다.
+ * 단계 사이는 약 83시간(하루 5개 시간대면 17일)이고, 전에는 15% 만 커져 알아채기 어려웠다 (2026-12-14, 13단계).
  */
 internal object OliveGrowth {
-    private const val MAX_GROWTH = 0.15f
     const val MAX_HOURS = 1000
 
-    fun scale(hours: Int): Float = 1f + hours.coerceIn(0, MAX_HOURS) * (MAX_GROWTH / MAX_HOURS)
+    fun stage(hours: Int): Int = hours.coerceIn(0, MAX_HOURS) * (OliveStages.COUNT - 1) / MAX_HOURS
 }

@@ -52,6 +52,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
+import com.habittracker.bitra.core.designsystem.component.OliveStages
 import com.habittracker.bitra.core.designsystem.component.WallBackdrop
 import com.habittracker.bitra.core.designsystem.component.WallShelf
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
@@ -148,6 +149,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
     }
     // 병마다 구슬을 따로 쌓지 않도록 100알 병의 쌓인 모양을 한 번만 계산해 나눠 쓴다
     val pile by produceState<SettledPile?>(initialValue = null) { value = settledPile(SETTLED_CAPACITY) }
+    val oliveStage = OliveGrowth.stage(state.activeHours)
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
         contentPadding = WindowInsets.navigationBars.asPaddingValues().let {
@@ -167,7 +169,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
         }
         item(key = "top") {
             BookcaseTop(
-                growth = OliveGrowth.scale(state.activeHours),
+                oliveStage = oliveStage,
                 onOpenDiary = { onIntent(HabitListIntent.OpenDiary) },
             )
         }
@@ -192,6 +194,8 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
                 repeat(SLOTS_PER_ROW - row.size) { Spacer(modifier = Modifier.weight(1f)) }
             }
         }
+        // 선반에 못 올라갈 만큼 자란 올리브나무는 마지막 선반 아래 바닥에 선다
+        if (!OliveStages.isOnShelf(oliveStage)) item(key = "olive-floor") { OliveFloor(oliveStage) }
     }
 }
 
