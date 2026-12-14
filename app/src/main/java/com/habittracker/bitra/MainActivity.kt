@@ -11,19 +11,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.habittracker.bitra.core.data.repository.AppEntryRepository
 import com.habittracker.bitra.core.data.repository.OnboardingRepository
+import com.habittracker.bitra.core.designsystem.component.LargeScreenFrame
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.navigation.HabitTrackerNavHost
 import com.habittracker.bitra.navigation.PendingDestination
@@ -85,13 +80,13 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             HabitTrackerTheme {
-                // 넓은 화면(태블릿·폴드 펼침·가로)에서는 폰 폭의 화면을 가운데에 두고 양옆은 창 배경(흰색)으로 둔다
-                Box(modifier = Modifier.fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+                // 넓은 화면(태블릿·폴드 펼침·가로)에서는 폰 폭의 화면을 가운데에 둔다
+                LargeScreenFrame { frame ->
                     HabitTrackerNavHost(
                         showOnboarding = showOnboarding,
                         pendingDestination = pending,
                         onPendingConsume = { pending = null },
-                        modifier = Modifier.widthIn(max = MAX_CONTENT_WIDTH_DP.dp).fillMaxHeight(),
+                        modifier = frame,
                     )
                 }
             }
@@ -106,5 +101,4 @@ class MainActivity : ComponentActivity() {
 }
 
 private const val LARGE_SCREEN_MIN_DP = 600
-private const val MAX_CONTENT_WIDTH_DP = 480
 private const val ALWAYS_SHOW_ONBOARDING_IN_DEBUG = true
