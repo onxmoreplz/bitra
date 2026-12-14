@@ -42,12 +42,14 @@ internal fun BookcaseTop(oliveStage: Int, onOpenDiary: () -> Unit, modifier: Mod
         WallShelf(modifier = Modifier.align(Alignment.BottomCenter)) {}
         // 화분은 판자 뒤에 그리지 않고 위에 그려, 밑동이 판자에 가려지지 않게 한다 (2026-12-09)
         Canvas(modifier = Modifier.fillMaxWidth().height(TopHeight)) {
-            // 선반 높이를 넘는 나무는 이 선반에 서지 않고 목록 끝 바닥에 선다 (OliveFloor)
+            // 선반에 못 올라가는 큰 나무는 목록 끝 바닥에 선다 (OliveFloor)
             if (!OliveStages.isOnShelf(oliveStage)) return@Canvas
             val potDepth = PlankFront.toPx() + PlankFace.toPx() * OLIVE_POT_DEPTH
             val base = Offset(size.width * POT_X, size.height - potDepth)
             // 벽에 비친 그림자는 판자 뒤쪽 모서리 위까지만 그린다 (판자 윗면에 네모로 걸치지 않게)
-            clipRect(bottom = size.height - PlankHeight.toPx()) { drawOliveStage(plant, base, oliveStage, shadow = true) }
+            clipRect(bottom = size.height - PlankHeight.toPx()) {
+                drawOliveStage(plant, base, oliveStage, shadow = true)
+            }
             drawOliveStageContactShadow(plant, base, oliveStage)
             drawOliveStage(plant, base, oliveStage, shadow = false)
         }
