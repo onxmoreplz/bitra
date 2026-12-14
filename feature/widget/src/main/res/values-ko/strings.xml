@@ -2,13 +2,11 @@
 <resources>
     <string name="widget_name">Bitra 병</string>
     <string name="widget_description">홈 화면에서 구슬을 담아요</string>
-    <string name="widget_drop">구슬 담기</string>
     <string name="widget_drop_in">%1$s에 구슬 담기</string>
     <string name="widget_added">구슬을 담았어요</string>
     <string name="widget_undo">되돌리기</string>
     <string name="widget_done_today">오늘은 다 담았어요</string>
     <string name="widget_jar_full">병이 찼어요 · 열어서 봉인</string>
-    <string name="widget_today_of_limit">오늘 %1$d / %2$d알</string>
     <string name="widget_jar_description">구슬 %2$d알 중 %1$d알이 담긴 병</string>
     <string name="widget_empty_title">아직 병이 없어요</string>
     <string name="widget_empty_body">눌러서 Bitra에서 첫 병을 시작해요</string>

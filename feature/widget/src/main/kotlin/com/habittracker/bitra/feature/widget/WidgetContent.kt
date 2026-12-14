@@ -4,8 +4,9 @@ import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.min
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
@@ -22,69 +23,56 @@ import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
-import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxWidth
-import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
-import androidx.glance.text.FontFamily
-import androidx.glance.text.FontWeight
-import androidx.glance.text.Text
-import androidx.glance.text.TextDecoration
-import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
-import com.habittracker.bitra.core.domain.DropBlock
-import com.habittracker.bitra.core.jarscene.JAR_BITMAP_ASPECT
 import com.habittracker.bitra.core.jarscene.jarStillBitmap
 import com.habittracker.bitra.core.model.BeadColor
 import kotlin.math.floor
 
-/** 위젯 화면. 작은 크기(2×2)는 병·이름·숫자·둥근 담기 버튼, 중간 크기(4×2)는 시안 15번 그대로. */
+/**
+ * 위젯 화면. 2×2 하나만 제공한다 (2026-12-15, 4×2 를 없앴다). 런처 칸은 정사각형이 아닐 수 있어
+ * 짧은 변에 맞춘 정사각형 바탕을 가운데에 그린다.
+ */
 @Composable
 internal fun WidgetContent(state: WidgetUiState, openApp: Intent) {
-    Box(
-        modifier = GlanceModifier
-            .fillMaxSize()
-            .background(Surface)
-            .cornerRadius(24.dp)
-            .padding(CONTENT_PADDING)
-            .clickable(actionStartActivity(openApp)),
-    ) {
-        when (state) {
-            WidgetUiState.NoHabit -> NoHabit()
-            is WidgetUiState.Jar ->
-                if (LocalSize.current.width >= BitraWidget.MEDIUM.width) {
-                    MediumJar(state, openApp)
-                } else {
-                    SmallJar(state, openApp)
-                }
+    val side = widgetSide()
+    Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = GlanceModifier
+                .size(side)
+                .background(Surface)
+                .cornerRadius(24.dp)
+                .padding(CONTENT_PADDING)
+                .clickable(actionStartActivity(openApp)),
+        ) {
+            when (state) {
+                WidgetUiState.NoHabit -> NoHabit()
+                is WidgetUiState.Jar -> SquareJar(state, openApp)
+            }
         }
     }
 }
 
+@Composable
+private fun widgetSide(): Dp = min(LocalSize.current.width, LocalSize.current.height)
+
 /** 채울 병이 없을 때(로그아웃·병 없음·고른 병이 지워짐): 빈 병과 안내 문구. 누르면 앱을 연다. */
 @Composable
 private fun NoHabit() {
-    if (LocalSize.current.width >= BitraWidget.MEDIUM.width) {
-        val jarWidth = (LocalSize.current.height - CONTENT_PADDING * 2) * JAR_ASPECT
-        Row(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-            EmptyJarImage(modifier = GlanceModifier.width(jarWidth).fillMaxHeight())
-            Spacer(modifier = GlanceModifier.width(JAR_GAP))
-            Column(modifier = GlanceModifier.defaultWeight()) {
-                Text(text = string(R.string.widget_empty_title), style = title(), maxLines = 1)
-                Text(text = string(R.string.widget_empty_body), style = body(Sub), maxLines = 3)
-            }
-        }
-    } else {
-        Column(modifier = GlanceModifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-            EmptyJarImage(modifier = GlanceModifier.fillMaxWidth().defaultWeight())
-            Text(text = string(R.string.widget_empty_body), style = small(Sub), maxLines = 2)
-        }
+    Column(modifier = GlanceModifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        EmptyJarImage(modifier = GlanceModifier.fillMaxWidth().defaultWeight())
+        WidgetLabel(
+            text = string(R.string.widget_empty_body),
+            style = smallStyle(Sub),
+            maxWidth = widgetSide() - CONTENT_PADDING * 2,
+            maxLines = 2,
+            centered = true,
+        )
     }
 }
 
@@ -100,106 +88,42 @@ private fun EmptyJarImage(modifier: GlanceModifier = GlanceModifier) {
     )
 }
 
-/** 병을 위에 크게, 아래 한 줄에 이름·숫자와 둥근 담기 버튼. */
+/** 병을 위에 크게, 아래 한 줄에 이름·숫자와 둥근 버튼. */
 @Composable
-private fun SmallJar(state: WidgetUiState.Jar, openApp: Intent) {
-    val titleWidth = LocalSize.current.width - CONTENT_PADDING * 2 - ROUND_BUTTON - 4.dp
+private fun SquareJar(state: WidgetUiState.Jar, openApp: Intent) {
+    val titleWidth = widgetSide() - CONTENT_PADDING * 2 - ROUND_BUTTON - 4.dp
     Column(modifier = GlanceModifier.fillMaxSize()) {
         JarImage(state, modifier = GlanceModifier.fillMaxWidth().defaultWeight())
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             Column(modifier = GlanceModifier.defaultWeight()) {
-                Text(text = ellipsized(state.title, titleWidth, TITLE_SIZE), style = title(), maxLines = 1)
-                Text(text = countLine(state), style = small(Sub), maxLines = 1)
+                WidgetLabel(state.title, titleStyle(), titleWidth)
+                WidgetLabel(countLine(state), smallStyle(Sub), titleWidth)
             }
-            RoundDropButton(state, openApp)
+            if (state.justAdded) RoundUndoButton(state) else RoundDropButton(state, openApp)
         }
     }
 }
 
-/** 병을 위젯 높이만큼 크게 왼쪽에, 오른쪽에 이름·숫자·오늘·담기 버튼. 시안 15번. */
+/** 담은 직후 잠깐 + 버튼 자리에 놓이는 되돌리기 버튼. */
 @Composable
-private fun MediumJar(state: WidgetUiState.Jar, openApp: Intent) {
-    val size = LocalSize.current
-    // 병 그림 비율 그대로 높이를 꽉 채운다
-    val jarWidth = (size.height - CONTENT_PADDING * 2) * JAR_ASPECT
-    val titleWidth = size.width - CONTENT_PADDING * 2 - jarWidth - JAR_GAP
-    Row(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-        JarImage(state, modifier = GlanceModifier.width(jarWidth).fillMaxHeight())
-        Spacer(modifier = GlanceModifier.width(JAR_GAP))
-        Column(modifier = GlanceModifier.defaultWeight().fillMaxSize()) {
-            Text(text = ellipsized(state.title, titleWidth, TITLE_SIZE), style = title(), maxLines = 1)
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    text = state.beadsInJar.toString(),
-                    style = TextStyle(
-                        color = ColorProvider(Ink),
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Medium,
-                        fontFamily = FontFamily.Serif,
-                    ),
-                )
-                Text(text = string(R.string.widget_count_total, state.capacity), style = body(Sub))
-            }
-            StatusLine(state)
-            Spacer(modifier = GlanceModifier.defaultWeight())
-            PillDropButton(state, openApp)
-        }
-    }
-}
-
-/** "오늘 2알" 또는 방금 담았으면 "구슬을 담았어요 · 되돌리기". */
-@Composable
-private fun StatusLine(state: WidgetUiState.Jar) {
-    if (state.justAdded) {
-        Row {
-            Text(text = string(R.string.widget_added) + " · ", style = small(Added))
-            Text(
-                text = string(R.string.widget_undo),
-                style = small(Added).copy(textDecoration = TextDecoration.Underline),
-                modifier = GlanceModifier.clickable(
-                    actionRunCallback<UndoBeadAction>(actionParametersOf(HabitIdParam to state.habitId)),
-                ),
-            )
-        }
-    } else {
-        Text(text = todayLine(state), style = small(Sub), maxLines = 1)
-    }
-}
-
-@Composable
-private fun PillDropButton(state: WidgetUiState.Jar, openApp: Intent) {
-    val label = when (state.block) {
-        null -> string(R.string.widget_drop)
-        DropBlock.DAILY_LIMIT -> string(R.string.widget_done_today)
-        DropBlock.JAR_FULL -> string(R.string.widget_jar_full)
-    }
-    val description = dropDescription(state, label)
-    Row(
+private fun RoundUndoButton(state: WidgetUiState.Jar) {
+    val description = string(R.string.widget_undo)
+    Box(
         modifier = GlanceModifier
-            .fillMaxWidth()
-            .height(44.dp)
-            .background(if (state.block == null) Primary else Muted)
+            .size(ROUND_BUTTON)
+            .background(Muted)
             .cornerRadius(22.dp)
-            .clickable(dropAction(state, openApp))
+            .clickable(actionRunCallback<UndoBeadAction>(actionParametersOf(HabitIdParam to state.habitId)))
             .semantics { contentDescription = description },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalAlignment = Alignment.CenterVertically,
+        contentAlignment = Alignment.Center,
     ) {
-        if (state.block == null) {
-            Image(provider = ImageProvider(R.drawable.ic_widget_plus), contentDescription = null)
-            Spacer(modifier = GlanceModifier.width(6.dp))
-        }
-        Text(
-            text = label,
-            style = body(if (state.block == null) OnPrimary else Sub).copy(fontWeight = FontWeight.Medium),
-            maxLines = 1,
-        )
+        Image(provider = ImageProvider(R.drawable.ic_widget_undo), contentDescription = null)
     }
 }
 
 @Composable
 private fun RoundDropButton(state: WidgetUiState.Jar, openApp: Intent) {
-    val description = dropDescription(state, null)
+    val description = dropDescription(state)
     Box(
         modifier = GlanceModifier
             .size(ROUND_BUTTON)
@@ -232,7 +156,7 @@ private fun JarImage(state: WidgetUiState.Jar, modifier: GlanceModifier = Glance
  * 병 속 구슬 색 (담은 순서). 개인 병은 색 구성대로, 함께 채우는 병은 원목색 비율만큼을 골고루 섞는다
  * (위젯은 구슬 주인을 모르고 비율만 안다).
  */
-private fun beadColors(state: WidgetUiState.Jar): List<BeadColor> {
+internal fun beadColors(state: WidgetUiState.Jar): List<BeadColor> {
     val share = state.woodShare ?: return state.beadStyle.colorsFor(state.beadsInJar)
     return List(state.beadsInJar) { i ->
         if (floor((i + 1) * share) > floor(i * share)) BeadColor.WOOD else BeadColor.WHITE
@@ -244,15 +168,10 @@ internal val Surface = Color(0xFFFFFFFF)
 internal val Ink = Color(0xFF2D2926)
 internal val Sub = Color(0xFF6F6D6A)
 internal val Primary = Color(0xFF2D2926)
-internal val OnPrimary = Color(0xFFF7F4EE)
 internal val Muted = Color(0xFFEFECE6)
-internal val Added = Color(0xFF3D6B47)
 
 /** 병 그림의 비트맵 너비(px). 위젯 그림은 프로세스 밖으로 보내므로 가장 큰 위젯에 필요한 만큼만. */
 private const val JAR_BITMAP_PX = 320
 private const val EMPTY_JAR_CAPACITY = BitraWidget.EMPTY_JAR_CAPACITY
-private const val JAR_ASPECT = JAR_BITMAP_ASPECT
-private const val TITLE_SIZE = 14f
 private val CONTENT_PADDING = 12.dp
 private val ROUND_BUTTON = 44.dp
-private val JAR_GAP = 12.dp

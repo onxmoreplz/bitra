@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  작은(2×2)·중간(4×2) 두 크기를 한 위젯이 크기에 맞춰 그린다 (BitraWidget.sizeMode).
+  2×2 한 가지만 제공하고 크기를 바꿀 수 없다. 화면에는 짧은 변에 맞춘 정사각형으로 그린다 (WidgetContent).
   1시간마다 다시 그려 자정이 지나면 "오늘" 숫자와 하루 한도 표시가 풀린다.
   앱에서 기록이 바뀌면 WidgetRefresher 가 바로 다시 그린다.
 -->
@@ -10,9 +10,7 @@
     android:initialLayout="@layout/glance_default_loading_layout"
     android:minWidth="110dp"
     android:minHeight="110dp"
-    android:minResizeWidth="110dp"
-    android:minResizeHeight="110dp"
-    android:resizeMode="horizontal|vertical"
+    android:resizeMode="none"
     android:targetCellWidth="2"
     android:targetCellHeight="2"
     android:updatePeriodMillis="3600000"

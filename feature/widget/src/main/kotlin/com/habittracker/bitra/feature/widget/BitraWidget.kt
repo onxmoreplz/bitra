@@ -5,8 +5,6 @@ import android.content.Intent
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceId
@@ -31,7 +29,7 @@ import kotlinx.coroutines.flow.first
  */
 class BitraWidget : GlanceAppWidget() {
 
-    override val sizeMode: SizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM))
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
 
@@ -56,9 +54,6 @@ class BitraWidget : GlanceAppWidget() {
     companion object {
         /** 병이 없는 위젯이 보여주는 빈 병의 크기 (기본 병). */
         internal const val EMPTY_JAR_CAPACITY = 100
-
-        internal val SMALL = DpSize(110.dp, 110.dp)
-        internal val MEDIUM = DpSize(250.dp, 110.dp)
 
         /** 이 위젯이 보여주는 습관. */
         internal val HABIT_ID = stringPreferencesKey("habit_id")
