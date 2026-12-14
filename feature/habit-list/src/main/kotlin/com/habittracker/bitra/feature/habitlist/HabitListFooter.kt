@@ -30,7 +30,10 @@ internal fun HabitListFooter(
     onIntent: (HabitListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxWidth().padding(top = 28.dp)) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.fillMaxWidth().padding(top = 28.dp),
+    ) {
         if (state.habits.isNotEmpty()) {
             TodayProgressPill(
                 done = state.habitsDoneToday,
