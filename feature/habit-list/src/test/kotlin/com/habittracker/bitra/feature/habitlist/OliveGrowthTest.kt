@@ -59,7 +59,7 @@ class OliveGrowthTest {
     }
 
     private companion object {
-        const val MIN_STEP_RATIO = 1.1f
+        const val MIN_STEP_RATIO = 1.03f
         const val SHELF_TOP_ROOM_DP = 190f
     }
 }

@@ -17,6 +17,7 @@ import com.habittracker.bitra.core.designsystem.component.rememberOliveStage
 private val FloorLine = Color(0xFFE7E5E2)
 private val FloorTop = 8.dp
 private val FloorBottom = 20.dp
+private val FloorMargin = 8.dp
 private val FloorLineWidth = 2.dp
 private const val FLOOR_X = 0.33f
 
@@ -28,14 +29,16 @@ private const val FLOOR_X = 0.33f
 internal fun OliveFloor(stage: Int, modifier: Modifier = Modifier) {
     val plant = rememberOliveStage(stage)
     Canvas(modifier = modifier.fillMaxWidth().height(OliveStages.heightDp(stage).dp + FloorTop + FloorBottom)) {
-        val base = Offset(size.width * FLOOR_X, size.height - FloorBottom.toPx())
+        val halfWidth = OliveStages.heightDp(stage).dp.toPx() * plant.width / plant.height / 2f
+        val centerX = maxOf(size.width * FLOOR_X, halfWidth + FloorMargin.toPx())
+        val base = Offset(centerX, size.height - FloorBottom.toPx())
         drawLine(
             brush = Brush.horizontalGradient(listOf(Color.Transparent, FloorLine, FloorLine, Color.Transparent)),
             start = Offset(0f, base.y),
             end = Offset(size.width, base.y),
             strokeWidth = FloorLineWidth.toPx(),
         )
-        drawOliveStageContactShadow(plant, base, stage)
+        drawOliveStageContactShadow(base, stage)
         drawOliveStage(plant, base, stage, shadow = false)
     }
 }

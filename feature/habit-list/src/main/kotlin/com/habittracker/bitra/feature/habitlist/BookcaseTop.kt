@@ -50,7 +50,7 @@ internal fun BookcaseTop(oliveStage: Int, onOpenDiary: () -> Unit, modifier: Mod
             clipRect(bottom = size.height - PlankHeight.toPx()) {
                 drawOliveStage(plant, base, oliveStage, shadow = true)
             }
-            drawOliveStageContactShadow(plant, base, oliveStage)
+            drawOliveStageContactShadow(base, oliveStage)
             drawOliveStage(plant, base, oliveStage, shadow = false)
         }
         Image(
