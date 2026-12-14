@@ -7,7 +7,6 @@ import java.time.YearMonth
  * 비어 있으면 아직 적지 않은 것이다.
  */
 data class DiaryGoals(
-    val lifetime: String = "",
     val monthly: Map<YearMonth, String> = emptyMap(),
 ) {
     fun monthGoal(month: YearMonth): String = monthly[month].orEmpty()

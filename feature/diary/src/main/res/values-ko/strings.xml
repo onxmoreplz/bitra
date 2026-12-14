@@ -9,9 +9,7 @@
     <string name="diary_button_write">일기 쓰기</string>
     <string name="diary_button_edit">일기 수정하기</string>
     <string name="diary_button_read">일기 보기</string>
-    <string name="diary_goal_lifetime">평생 목표</string>
     <string name="diary_goal_month">%1$s 목표</string>
-    <string name="diary_goal_hint_lifetime">평생 이루고 싶은 목표를 적어 보세요</string>
     <string name="diary_goal_hint_month">이 달의 목표를 적어 보세요</string>
     <string name="diary_goal_save">저장</string>
     <string name="diary_back">뒤로</string>

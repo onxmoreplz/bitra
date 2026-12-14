@@ -41,14 +41,14 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /**
- * 다이어리 위쪽의 목표 카드 (2026-12-14, 시안 B "책갈피 카드"): 평생 목표와 이 달의 목표 두 줄.
+ * 다이어리 위쪽의 목표 카드 (2026-12-14, 시안 B "책갈피 카드"): 이 달의 목표 한 줄 (평생 목표는 2026-12-14 에 뺐다).
  * 줄을 누르면 고치는 창이 열린다. 비어 있으면 적어 보라는 흐린 안내만 보인다.
  */
 @Composable
 internal fun GoalCard(
     month: YearMonth,
     goals: DiaryGoals,
-    onEdit: (GoalKind) -> Unit,
+    onEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val locale = Locale.getDefault()
@@ -63,17 +63,10 @@ internal fun GoalCard(
         Box {
             Column {
                 GoalRow(
-                    label = stringResource(R.string.diary_goal_lifetime),
-                    text = goals.lifetime,
-                    hint = stringResource(R.string.diary_goal_hint_lifetime),
-                    onClick = { onEdit(GoalKind.Lifetime) },
-                )
-                HorizontalDivider(color = PaperLine, modifier = Modifier.padding(horizontal = RowPadding))
-                GoalRow(
                     label = stringResource(R.string.diary_goal_month, monthName),
                     text = goals.monthGoal(month),
                     hint = stringResource(R.string.diary_goal_hint_month),
-                    onClick = { onEdit(GoalKind.Monthly) },
+                    onClick = onEdit,
                 )
             }
             Ribbon(modifier = Modifier.align(Alignment.TopEnd).padding(end = RibbonEnd))
@@ -163,21 +156,14 @@ private fun GoalEditDialog(
 ) {
     val locale = Locale.getDefault()
     val monthName = remember(edit.month, locale) { edit.month.month.getDisplayName(TextStyle.FULL, locale) }
-    val isLifetime = edit.kind == GoalKind.Lifetime
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = RoundedCornerShape(DialogCorner), color = MaterialTheme.colorScheme.surface) {
             Column(modifier = Modifier.padding(DialogPadding), verticalArrangement = Arrangement.spacedBy(RowPadding)) {
                 BitraTextField(
                     value = edit.text,
                     onValueChange = onTextChange,
-                    label = if (isLifetime) {
-                        stringResource(R.string.diary_goal_lifetime)
-                    } else {
-                        stringResource(R.string.diary_goal_month, monthName)
-                    },
-                    placeholder = stringResource(
-                        if (isLifetime) R.string.diary_goal_hint_lifetime else R.string.diary_goal_hint_month,
-                    ),
+                    label = stringResource(R.string.diary_goal_month, monthName),
+                    placeholder = stringResource(R.string.diary_goal_hint_month),
                     maxLength = DiaryGoals.MAX_LENGTH,
                     modifier = Modifier.fillMaxWidth(),
                 )

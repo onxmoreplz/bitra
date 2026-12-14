@@ -91,7 +91,7 @@ internal fun DiaryListScreen(
                 GoalCard(
                     month = month,
                     goals = state.goals,
-                    onEdit = { onIntent(DiaryListIntent.EditGoal(it)) },
+                    onEdit = { onIntent(DiaryListIntent.EditGoal) },
                     modifier = Modifier.padding(horizontal = ScreenPadding).padding(top = SectionGap),
                 )
                 MonthNavigator(month = month, state = state, onIntent = onIntent)

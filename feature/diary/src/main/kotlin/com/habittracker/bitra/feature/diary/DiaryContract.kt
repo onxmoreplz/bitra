@@ -37,10 +37,8 @@ data class DiaryListState(
     val canGoNext: Boolean get() = month != null && today?.let { month < YearMonth.from(it) } == true
 }
 
-enum class GoalKind { Lifetime, Monthly }
-
-/** 목표 고치기 창: 무엇을 ([kind], 월 목표면 [month]) 어떤 글로 고치는 중인가. */
-data class GoalEdit(val kind: GoalKind, val month: YearMonth, val text: String)
+/** 월 목표 고치기 창: 어느 달([month])의 목표를 어떤 글로 고치는 중인가. */
+data class GoalEdit(val month: YearMonth, val text: String)
 
 sealed interface DiaryListIntent {
     /** 위쪽 + 를 눌렀다: 오늘 글을 쓰거나 이어 쓴다. */
@@ -54,7 +52,7 @@ sealed interface DiaryListIntent {
     data class SelectDate(val date: LocalDate) : DiaryListIntent
 
     /** 위쪽 목표 줄을 눌렀다: 고치기 창을 연다. */
-    data class EditGoal(val kind: GoalKind) : DiaryListIntent
+    data object EditGoal : DiaryListIntent
 
     data class ChangeGoalText(val text: String) : DiaryListIntent
 

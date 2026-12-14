@@ -12,10 +12,6 @@ class TestDiaryGoalRepository : DiaryGoalRepository {
 
     override fun observe(): Flow<DiaryGoals> = goals
 
-    override fun setLifetime(text: String) {
-        goals.value = goals.value.copy(lifetime = DiaryGoals.normalize(text))
-    }
-
     override fun setMonthly(month: YearMonth, text: String) {
         val clean = DiaryGoals.normalize(text)
         goals.value = goals.value.copy(

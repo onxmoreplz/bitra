@@ -23,7 +23,7 @@ internal object DiaryListReducer {
         // 오지 않은 날은 고르지 않는다
         is DiaryListIntent.SelectDate ->
             if (state.today != null && intent.date > state.today) state else state.copy(selected = intent.date)
-        is DiaryListIntent.EditGoal -> startGoalEdit(state, intent.kind)
+        DiaryListIntent.EditGoal -> startGoalEdit(state)
         is DiaryListIntent.ChangeGoalText ->
             state.copy(goalEdit = state.goalEdit?.copy(text = intent.text.take(DiaryGoals.MAX_LENGTH)))
         // 저장은 ViewModel 이 저장소에 쓴 뒤 부른다. 상태로는 창만 닫는다
@@ -31,10 +31,9 @@ internal object DiaryListReducer {
         DiaryListIntent.OpenToday, DiaryListIntent.OpenSelected -> state
     }
 
-    private fun startGoalEdit(state: DiaryListState, kind: GoalKind): DiaryListState {
+    private fun startGoalEdit(state: DiaryListState): DiaryListState {
         val month = state.month ?: return state
-        val text = if (kind == GoalKind.Lifetime) state.goals.lifetime else state.goals.monthGoal(month)
-        return state.copy(goalEdit = GoalEdit(kind, month, text))
+        return state.copy(goalEdit = GoalEdit(month, state.goals.monthGoal(month)))
     }
 
     /** 넘긴 달에 고른 날이 없으면 그 달의 첫 글(없으면 1일)로 고른 날을 옮겨, 아래 글이 보이는 달과 어긋나지 않게 한다. */

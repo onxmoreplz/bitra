@@ -58,9 +58,6 @@ class DiaryListViewModel @Inject constructor(
 
     private fun saveGoal() {
         val edit = mutableState.value.goalEdit ?: return
-        when (edit.kind) {
-            GoalKind.Lifetime -> goalRepository.setLifetime(edit.text)
-            GoalKind.Monthly -> goalRepository.setMonthly(edit.month, edit.text)
-        }
+        goalRepository.setMonthly(edit.month, edit.text)
     }
 }

@@ -88,21 +88,21 @@ class DiaryViewModelTest {
     }
 
     @Test
-    fun editingALifetimeGoalStartsFromTheSavedTextAndSavesIt() {
-        goals.setLifetime("매일 단단해지기")
+    fun editingTheMonthGoalStartsFromTheSavedTextAndSavesIt() {
+        goals.setMonthly(YearMonth.from(today), "매일 단단해지기")
         val viewModel = list()
-        viewModel.onIntent(DiaryListIntent.EditGoal(GoalKind.Lifetime))
+        viewModel.onIntent(DiaryListIntent.EditGoal)
         assertEquals("매일 단단해지기", viewModel.state.value.goalEdit?.text)
         viewModel.onIntent(DiaryListIntent.ChangeGoalText("꾸준히 살기"))
         viewModel.onIntent(DiaryListIntent.SaveGoal)
         assertEquals(null, viewModel.state.value.goalEdit)
-        assertEquals("꾸준히 살기", viewModel.state.value.goals.lifetime)
+        assertEquals("꾸준히 살기", viewModel.state.value.monthGoal)
     }
 
     @Test
     fun monthlyGoalIsKeptPerMonth() {
         val viewModel = list()
-        viewModel.onIntent(DiaryListIntent.EditGoal(GoalKind.Monthly))
+        viewModel.onIntent(DiaryListIntent.EditGoal)
         viewModel.onIntent(DiaryListIntent.ChangeGoalText("12월에는 매일 일기"))
         viewModel.onIntent(DiaryListIntent.SaveGoal)
         assertEquals("12월에는 매일 일기", viewModel.state.value.monthGoal)
@@ -113,22 +113,22 @@ class DiaryViewModelTest {
 
     @Test
     fun dismissingTheGoalWindowSavesNothingAndEmptyTextClearsAGoal() {
-        goals.setLifetime("옛 목표")
+        goals.setMonthly(YearMonth.from(today), "옛 목표")
         val viewModel = list()
-        viewModel.onIntent(DiaryListIntent.EditGoal(GoalKind.Lifetime))
+        viewModel.onIntent(DiaryListIntent.EditGoal)
         viewModel.onIntent(DiaryListIntent.ChangeGoalText("바뀐 글"))
         viewModel.onIntent(DiaryListIntent.DismissGoalEdit)
-        assertEquals("옛 목표", viewModel.state.value.goals.lifetime)
-        viewModel.onIntent(DiaryListIntent.EditGoal(GoalKind.Lifetime))
+        assertEquals("옛 목표", viewModel.state.value.monthGoal)
+        viewModel.onIntent(DiaryListIntent.EditGoal)
         viewModel.onIntent(DiaryListIntent.ChangeGoalText("  "))
         viewModel.onIntent(DiaryListIntent.SaveGoal)
-        assertEquals("", viewModel.state.value.goals.lifetime)
+        assertEquals("", viewModel.state.value.monthGoal)
     }
 
     @Test
     fun goalTextIsClippedToTheLimit() {
         val viewModel = list()
-        viewModel.onIntent(DiaryListIntent.EditGoal(GoalKind.Lifetime))
+        viewModel.onIntent(DiaryListIntent.EditGoal)
         viewModel.onIntent(DiaryListIntent.ChangeGoalText("가".repeat(DiaryGoals.MAX_LENGTH + 10)))
         assertEquals(DiaryGoals.MAX_LENGTH, viewModel.state.value.goalEdit?.text?.length)
     }
