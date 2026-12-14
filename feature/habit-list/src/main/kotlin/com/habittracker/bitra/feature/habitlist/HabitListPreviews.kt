@@ -35,7 +35,10 @@ internal fun HabitListScreenPreview() {
                         0,
                         shared = SharedCardUi(
                             woodShare = 41f / 76,
-                            counts = listOf(MemberBeads(BeadColor.WOOD, 41, "Me"), MemberBeads(BeadColor.WHITE, 35, "Mina")),
+                            counts = listOf(
+                                MemberBeads(BeadColor.WOOD, 41, "Me"),
+                                MemberBeads(BeadColor.WHITE, 35, "Mina"),
+                            ),
                             partnerName = "Mina",
                         ),
                     ),
