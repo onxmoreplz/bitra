@@ -47,7 +47,11 @@ internal fun DayChip(
     modifier: Modifier = Modifier,
 ) {
     val done = beads > 0
-    val tone = if (done) ChipTone.Walnut else ChipTone.Maple
+    val tone = when {
+        done -> ChipTone.Walnut
+        upcoming -> ChipTone.Future
+        else -> ChipTone.Maple
+    }
     val ink = when {
         done -> WalnutInk
         upcoming -> FadedInk
@@ -112,7 +116,7 @@ private fun Modifier.dayChipSemantics(label: String, selected: Boolean, done: Bo
 private const val CHIP_SHARE = 0.80f
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
 private val NUMBER_SIZE = 18.sp
-private val CHIP_ELEVATION = 2.5f.dp
-private val WalnutInk = Color(0xFFF6ECDB)
+private val CHIP_ELEVATION = 3.dp
+private val WalnutInk = Color(0xFFF1E4CB)
 private val MapleInk = Color(0xFF3A2E25)
-private val FadedInk = Color(0xFFBBA784)
+private val FadedInk = Color(0xFFCDBE9F)

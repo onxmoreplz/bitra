@@ -13,8 +13,9 @@ OUT = os.path.join(
     os.path.dirname(__file__), "..", "..", "feature", "habit-detail", "src", "main", "res", "drawable-nodpi"
 )
 # 시안 판 색: 밝은 곳 (211,179,142) ~ 어두운 곳 (135,97,59), 평균 (180,146,106)
-BOARD_BASE = np.array([228.0, 201.0, 160.0])
-BOARD_DARK = np.array([176.0, 138.0, 96.0])
+# 2026-12-14: 줄무늬가 두드러지지 않게 대비를 낮추고, 따뜻한 내추럴 오크 톤으로 바꿨다
+BOARD_BASE = np.array([226.0, 195.0, 150.0])
+BOARD_DARK = np.array([188.0, 150.0, 106.0])
 
 
 def smooth_noise(shape, sigma_long, sigma_cross, rng):
@@ -60,7 +61,7 @@ def save(array, name, rotate=False):
 
 def main():
     # 판: 세로 결. 돌리기 전 크기가 (결 방향 길이 x 폭) 이므로 960 x 720 을 돌려 720 x 960 으로 쓴다
-    save(oak(960, 720, seed=71, rings=9.0, base=BOARD_BASE, dark=BOARD_DARK, contrast=0.9), "month_oak_board.webp", rotate=True)
+    save(oak(960, 720, seed=71, rings=3.5, base=BOARD_BASE, dark=BOARD_DARK, contrast=0.6), "month_oak_board.webp", rotate=True)
 
 
 if __name__ == "__main__":

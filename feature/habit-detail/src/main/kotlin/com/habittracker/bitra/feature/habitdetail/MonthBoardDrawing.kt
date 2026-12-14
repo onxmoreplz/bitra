@@ -132,29 +132,23 @@ internal fun DrawScope.drawTodayDot(color: Color) {
     drawCircle(color = color, radius = DOT_RADIUS.toPx(), center = Offset(center.x, center.y + radius * DOT_DROP))
 }
 
-/** 지금 보는 날: 칩 바깥에 가는 겹테 두 줄 (안쪽이 진하고 바깥쪽은 옅다). 칩 위는 건드리지 않는다. */
+/** 지금 보는 날: 칩 바깥에 얇고 깔끔한 링 한 줄만 은은하게 둔다. 칩 위는 건드리지 않는다. */
 internal fun DrawScope.drawSelectedRings() {
     val radius = size.minDimension / 2
     drawCircle(
         color = SelectInk,
-        radius = radius + INNER_RING_GAP.toPx(),
-        style = Stroke(width = INNER_RING_WIDTH.toPx()),
-    )
-    drawCircle(
-        color = SelectInk.copy(alpha = OUTER_RING_ALPHA),
-        radius = radius + OUTER_RING_GAP.toPx(),
-        style = Stroke(width = OUTER_RING_WIDTH.toPx()),
+        radius = radius + RING_GAP.toPx(),
+        style = Stroke(width = RING_WIDTH.toPx()),
     )
 }
 
 private const val DOT_DROP = 0.58f
-private const val OUTER_RING_ALPHA = 0.55f
 private const val HALF = 0.5f
 private const val LIGHT_SHIFT = 0.45f
 private const val FACE_REACH = 1.9f
 private const val GRAIN_LINES = 9
 private const val GRAIN_BEND = 0.5f
-private const val GRAIN_ALPHA = 0.16f
+private const val GRAIN_ALPHA = 0.12f
 private const val GRAIN_WIDTH = 0.9f
 private const val SHEEN_SHIFT_X = 0.32f
 private const val SHEEN_SHIFT_Y = 0.42f
@@ -178,13 +172,11 @@ private val EdgeShade = Color(0xFF2A1C10).copy(alpha = 0.22f)
 private val PEG_WIDTH = 6.dp
 private val PEG_HEIGHT = 14.dp
 private val PEG_RISE = 10.5f.dp
-private val DOT_RADIUS = 1.6f.dp
-private val INNER_RING_GAP = 2.6f.dp
-private val INNER_RING_WIDTH = 1.5f.dp
-private val OUTER_RING_GAP = 5.6f.dp
-private val OUTER_RING_WIDTH = 1.dp
+private val DOT_RADIUS = 2.1f.dp
+private val RING_GAP = 3.5f.dp
+private val RING_WIDTH = 1.dp
 internal val ShadowInk = Color(0xFF2A1C10)
 private val PegShadow = Color(0xFF2A1C10).copy(alpha = 0.35f)
-private val SelectInk = Color(0xFF7A4E33)
+private val SelectInk = Color(0xFF8A6347)
 private val BoardLightTop = Color.White.copy(alpha = 0.08f)
 private val BoardShadeBottom = Color(0xFF2A1C10).copy(alpha = 0.08f)
