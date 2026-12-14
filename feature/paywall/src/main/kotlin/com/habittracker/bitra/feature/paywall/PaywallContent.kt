@@ -76,6 +76,12 @@ internal fun OfferBody(state: PaywallState, onIntent: (PaywallIntent) -> Unit, m
             Benefit(R.string.paywall_benefit_jars)
             Benefit(R.string.paywall_benefit_shared)
         }
+        Text(
+            text = stringResource(R.string.paywall_free_plan),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 12.dp),
+        )
         when (state.phase) {
             PaywallPhase.LOADING -> Loading()
             PaywallPhase.UNAVAILABLE -> Unavailable(onIntent)
@@ -102,18 +108,21 @@ private fun Loading(modifier: Modifier = Modifier) {
 @Composable
 private fun Unavailable(onIntent: (PaywallIntent) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier.padding(top = 24.dp)) {
+        // 요금제와 가격은 Google Play 가 주는 값이라 앱이 대신 적을 수 없다. 왜 비었는지와 지금 할 수 있는 일을 알린다
+        Text(
+            text = stringResource(R.string.paywall_unavailable_title),
+            style = MaterialTheme.typography.titleSmall,
+        )
         Text(
             text = stringResource(R.string.paywall_unavailable),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
         )
-        BitraButton(
+        BitraSecondaryButton(
             text = stringResource(R.string.paywall_retry),
             onClick = { onIntent(PaywallIntent.Retry) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 16.dp),
+            modifier = Modifier.padding(top = 12.dp),
         )
     }
 }
