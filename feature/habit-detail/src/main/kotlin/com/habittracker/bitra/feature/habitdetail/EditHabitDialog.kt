@@ -86,25 +86,32 @@ internal fun EditHabitDialog(
                     onDayToggle = { onIntent(HabitDetailIntent.ToggleEditReminderDay(it)) },
                     modifier = Modifier.padding(top = 20.dp),
                 )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
-                ) {
-                    BitraSecondaryButton(
-                        text = stringResource(R.string.habit_detail_edit_cancel),
-                        onClick = { onIntent(HabitDetailIntent.CancelEditHabit) },
-                        modifier = Modifier.weight(1f),
-                    )
-                    BitraButton(
-                        text = stringResource(R.string.habit_detail_edit_save),
-                        onClick = {
-                            if (form.canSave) onIntent(HabitDetailIntent.SaveEditHabit) else nameMissing = true
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+                EditButtons(
+                    onCancel = { onIntent(HabitDetailIntent.CancelEditHabit) },
+                    onSave = { if (form.canSave) onIntent(HabitDetailIntent.SaveEditHabit) else nameMissing = true },
+                )
             }
         }
+    }
+}
+
+/** 아래 버튼: 취소(왼쪽)·저장(오른쪽)을 같은 너비로 가로로 둔다. */
+@Composable
+private fun EditButtons(onCancel: () -> Unit, onSave: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier.fillMaxWidth().padding(top = 24.dp),
+    ) {
+        BitraSecondaryButton(
+            text = stringResource(R.string.habit_detail_edit_cancel),
+            onClick = onCancel,
+            modifier = Modifier.weight(1f),
+        )
+        BitraButton(
+            text = stringResource(R.string.habit_detail_edit_save),
+            onClick = onSave,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
