@@ -41,7 +41,7 @@ class OliveGrowthTest {
 
     @Test
     fun eachStageIsNoticeablyBiggerThanTheLast() {
-        val steps = (1 until OliveStages.COUNT).map { OliveStages.scale(it) / OliveStages.scale(it - 1) }
+        val steps = (1 until OliveStages.COUNT).map { OliveStages.heightDp(it) / OliveStages.heightDp(it - 1) }
         assertTrue(steps.all { it > MIN_STEP_RATIO })
     }
 

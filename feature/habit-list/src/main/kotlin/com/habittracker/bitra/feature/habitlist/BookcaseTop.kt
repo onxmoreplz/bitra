@@ -28,7 +28,8 @@ import com.habittracker.bitra.core.designsystem.component.drawOliveStage
 import com.habittracker.bitra.core.designsystem.component.drawOliveStageContactShadow
 import com.habittracker.bitra.core.designsystem.component.rememberOliveStage
 
-private val TopHeight = 222.dp
+/** 나무 위에 남기는 여백 (2026-12-14: 나무 크기에 따라 이 여백만 둔다) */
+private val TreeTopMargin = 24.dp
 
 /**
  * 책장 윗면(책이 들어가지 않는 곳)과 그 위의 작은 올리브나무 화분.
@@ -38,10 +39,13 @@ private val TopHeight = 222.dp
 @Composable
 internal fun BookcaseTop(oliveStage: Int, onOpenDiary: () -> Unit, modifier: Modifier = Modifier) {
     val plant = rememberOliveStage(oliveStage)
-    Box(modifier = modifier.fillMaxWidth().height(TopHeight)) {
+    // 선반에 선 나무는 키에 맞춰 높이를 정하고, 바닥으로 내려간 뒤에는 선반에 설 수 있는 가장 큰 나무 높이로 고정한다 (다이어리 자리)
+    val treeDp = OliveStages.heightDp(minOf(oliveStage, OliveStages.LAST_SHELF_STAGE)).dp
+    val topHeight = treeDp + TreeTopMargin + PlankFront + PlankFace * OLIVE_POT_DEPTH
+    Box(modifier = modifier.fillMaxWidth().height(topHeight)) {
         WallShelf(modifier = Modifier.align(Alignment.BottomCenter)) {}
         // 화분은 판자 뒤에 그리지 않고 위에 그려, 밑동이 판자에 가려지지 않게 한다 (2026-12-09)
-        Canvas(modifier = Modifier.fillMaxWidth().height(TopHeight)) {
+        Canvas(modifier = Modifier.fillMaxWidth().height(topHeight)) {
             // 선반에 못 올라가는 큰 나무는 목록 끝 바닥에 선다 (OliveFloor)
             if (!OliveStages.isOnShelf(oliveStage)) return@Canvas
             val potDepth = PlankFront.toPx() + PlankFace.toPx() * OLIVE_POT_DEPTH

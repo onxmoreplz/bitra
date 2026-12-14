@@ -3,6 +3,10 @@
 긴 줄기 위에 잎이 풍성한 키 큰 나무로 키운다. 앱 코드는 아직 바꾸지 않는 시안 전용 스크립트다.
 
   python3 scripts/olive/make_olive_giant_mock.py OUT_DIR   # 시안 그림 시트와 화면 비교 그림을 OUT_DIR 에 저장
+  python3 scripts/olive/make_olive_giant_mock.py --emit    # 앱용 22장(olive_stage_00..21.webp)을 저장하고 높이 표를 출력
+
+--emit 은 각 그림의 위쪽 투명 여백을 잘라 낸다 (메인 화면 위 여백을 24dp 로 맞추려고). 첫 그림의 높이를 FIRST_HEIGHT_DP 로 두고
+나머지는 같은 배율로 dp 를 구해, OliveStages.kt 의 표(HEIGHTS_DP, POT_WIDTHS_DP)에 붙여 넣을 값을 출력한다.
 """
 import sys
 from pathlib import Path
@@ -31,6 +35,30 @@ def frame(i):
                         top_pad=0.55 + 0.75 * e)
 
 
+FIRST_HEIGHT_DP = 163.0       # 첫 그림 높이(dp): 예전 안내 화면 올리브(높이 163dp)와 같은 크기
+
+
+def emit():
+    res = Path(__file__).resolve().parents[2] / "core/designsystem/src/main/res/drawable-nodpi"
+    for old in res.glob("olive_stage_*.webp"):
+        old.unlink()
+    rows = []
+    for i in range(FRAMES):
+        im = frame(i)
+        t = i / (FRAMES - 1)
+        e = t * t * (3 - 2 * t) * 0.35 + t * 0.65
+        s = S_FIRST * (S_LAST / S_FIRST) ** e
+        k = min(1.0, m.MAX_PX / (m.BASE_HEIGHT_PX * s))
+        top = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()[1]
+        im = im.crop((0, top, im.width, im.height))
+        im.save(res / f"olive_stage_{i:02d}.webp", "WEBP", quality=90, method=6)
+        rows.append((im.height / k, m.POT_BODY_PX * s ** m.POT_GROWTH, im.size))
+        print(i, im.size, flush=True)
+    kdp = FIRST_HEIGHT_DP / rows[0][0]
+    print("HEIGHTS_DP =", [round(r[0] * kdp, 1) for r in rows])
+    print("POT_WIDTHS_DP =", [round(r[1] * kdp, 1) for r in rows])
+
+
 def main(out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -54,4 +82,4 @@ def main(out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    emit() if sys.argv[1] == "--emit" else main(sys.argv[1])
