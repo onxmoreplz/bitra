@@ -6,7 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -15,6 +17,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
+import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
 
 /**
@@ -34,6 +37,8 @@ fun JarStill(
     sealed: Boolean = false,
     pile: SettledPile? = null,
     loading: (@Composable () -> Unit)? = null,
+    /** 병이 다 나타난 뒤 한 번 알린다. 병이 준비된 뒤에 화면을 넘기려는 곳에서 쓴다. */
+    onShown: () -> Unit = {},
 ) {
     val state = remember(beadCount, beadStyle, capacity, sealed, pile) {
         JarSceneState(
@@ -48,6 +53,11 @@ fun JarStill(
     }
     var ready by remember(capacity) { mutableStateOf(false) }
     val fade = rememberFade(visible = ready)
+    val currentOnShown by rememberUpdatedState(onShown)
+    LaunchedEffect(fade) {
+        snapshotFlow { fade.value }.first { it >= 1f }
+        currentOnShown()
+    }
     Stack(modifier = modifier.jarStillSize()) {
         JarScene(
             state = state,

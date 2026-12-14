@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -151,12 +152,17 @@ internal fun JarToShelfScene(
     pile: SettledPile?,
     active: Boolean,
     modifier: Modifier = Modifier,
+    /** 큰 병과 선반 병이 모두 그려지면 알린다. */
+    onReady: () -> Unit = {},
 ) {
     val demo = remember { ShelfDemo(animationsOff) }
     if (!animationsOff) {
         // 병 위치가 준비된 뒤에 시작해야 선반 자리가 잡혀 있어 날아갈 곳을 안다
         LaunchedEffect(pile != null, active) { if (pile != null && active) demo.play() }
     }
+    var shelfShown by remember { mutableStateOf(false) }
+    val currentOnReady by rememberUpdatedState(onReady)
+    LaunchedEffect(shelfShown, demo.shown) { if (shelfShown && demo.shown) currentOnReady() }
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val sceneVisible = (maxHeight - CountBlockHeight - ShelfBlockHeight - SectionGap)
             .coerceIn(SceneVisibleMin, SceneVisibleMax)
@@ -166,7 +172,12 @@ internal fun JarToShelfScene(
             modifier = Modifier.fillMaxSize(),
         ) {
             BigJar(demo = demo, pile = pile, visibleHeight = sceneVisible)
-            ShelfOfJars(demo = demo, pile = pile, modifier = Modifier.padding(top = SectionGap))
+            ShelfOfJars(
+                demo = demo,
+                pile = pile,
+                onShown = { shelfShown = true },
+                modifier = Modifier.padding(top = SectionGap),
+            )
         }
     }
 }
@@ -243,7 +254,12 @@ private fun JarCount(count: Int, modifier: Modifier = Modifier) {
  * 메인 화면과 같은 벽 선반이라 옆·위를 막지 않고 판자만 떠 있다 (2026-12-10).
  */
 @Composable
-private fun ShelfOfJars(demo: ShelfDemo, pile: SettledPile?, modifier: Modifier = Modifier) {
+private fun ShelfOfJars(
+    demo: ShelfDemo,
+    pile: SettledPile?,
+    onShown: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     WallShelf(modifier = modifier) {
         repeat(SHELF_JARS + 1) { index ->
             val last = index == SHELF_JARS
@@ -253,6 +269,7 @@ private fun ShelfOfJars(demo: ShelfDemo, pile: SettledPile?, modifier: Modifier 
                         pile = pile,
                         visible = !last || demo.onShelf,
                         onPlaced = { if (last) demo.slot = it },
+                        onShown = { if (!last) onShown() },
                     )
                 }
             }
@@ -267,6 +284,7 @@ private fun ShelvedJar(
     pile: SettledPile,
     visible: Boolean,
     onPlaced: (Rect) -> Unit,
+    onShown: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     JarStill(
@@ -275,6 +293,7 @@ private fun ShelvedJar(
         capacity = CAPACITY,
         sealed = true,
         pile = pile,
+        onShown = onShown,
         modifier = modifier
             .wrapContentSize(Alignment.TopCenter, unbounded = true)
             .width(ShelfJarWidth)
