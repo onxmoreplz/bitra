@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.BeadStyle
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -36,6 +37,7 @@ private fun decemberState(today: Int, picked: Int?, beadDays: Map<Int, Int>, sta
         selectedBoardDay = picked?.let { LocalDate.of(PREVIEW_YEAR, PREVIEW_MONTH, it) },
         beadsByDay = beadDays.mapKeys { LocalDate.of(PREVIEW_YEAR, PREVIEW_MONTH, it.key) },
         drops = drops,
+        beadStyle = BeadStyle.WOOD,
     )
 }
 
