@@ -1,6 +1,13 @@
 package com.habittracker.bitra.feature.habitlist
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -38,14 +45,7 @@ internal fun JarCaption(habit: HabitCardUi) {
         habit.jarCapacity,
     )
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = habit.title,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = NAME_SIZE, lineHeight = NAME_LINE),
-            color = BookInk,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 4.dp),
-        )
+        NameRow(habit)
         Row(
             verticalAlignment = Alignment.Bottom,
             // "86" "/100" 을 따로 읽지 않고 한 문장으로
@@ -63,22 +63,66 @@ internal fun JarCaption(habit: HabitCardUi) {
                 modifier = Modifier.padding(start = 3.dp),
             )
         }
-        habit.shared?.let { SharedLine(it) }
         Spacer(modifier = Modifier.height(CAPTION_GAP))
     }
 }
 
-/** 함께 채우는 병의 몫 "● 41 · ● 35 · with Mina" (시안 31). 이름이 길면 이름만 줄인다. */
+/** 이름 한 줄: 병 이름 + (함께 채우는 병이면) 두 사람의 얼굴 원 (2026-12-14 시안). 사진 대신 이름 첫 글자를 구슬 색 위에 얹는다. */
 @Composable
-private fun SharedLine(shared: SharedCardUi, modifier: Modifier = Modifier) {
+private fun NameRow(habit: HabitCardUi, modifier: Modifier = Modifier) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.padding(horizontal = 4.dp)) {
+        Text(
+            text = habit.title,
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = NAME_SIZE, lineHeight = NAME_LINE),
+            color = BookInk,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        habit.shared?.let { MemberAvatars(it, modifier = Modifier.padding(start = 5.dp)) }
+    }
+}
+
+@Composable
+private fun MemberAvatars(shared: SharedCardUi, modifier: Modifier = Modifier) {
+    val withText = shared.partnerName?.let { stringResource(R.string.habit_list_shared_with, it) }
+    Row(modifier = modifier.clearAndSetSemantics { withText?.let { contentDescription = it } }) {
+        shared.counts.forEachIndexed { index, member ->
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .offset(x = -AVATAR_OVERLAP * index)
+                    .size(AVATAR_SIZE)
+                    .border(1.5.dp, Color.White, CircleShape),
+            ) {
+                BeadDot(member.color, size = AVATAR_SIZE)
+                Text(text = initialOf(member.name), fontSize = AVATAR_TEXT, color = BookInk)
+            }
+        }
+    }
+}
+
+/** 이름의 첫 글자(없으면 빈 글). 글자 하나가 두 칸짜리 코드면 두 칸을 함께 가져온다. */
+internal fun initialOf(name: String): String {
+    val trimmed = name.trim()
+    if (trimmed.isEmpty()) return ""
+    return String(Character.toChars(trimmed.codePointAt(0))).uppercase()
+}
+
+/** 함께 채우는 병의 몫 "● 6 · ○ 2": 판자 앞에 얹는 작은 알약 (2026-12-14 시안). */
+@Composable
+internal fun SharedCountPill(shared: SharedCardUi, modifier: Modifier = Modifier) {
     val style = MaterialTheme.typography.labelSmall
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+        modifier = modifier
+            .shadow(2.dp, CircleShape)
+            .background(PillFill, CircleShape)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
     ) {
         shared.counts.forEachIndexed { index, member ->
             if (index > 0) Text(text = SEPARATOR, style = style, color = BookInkSoft)
-            BeadDot(member.color, size = 7.dp)
+            BeadDot(member.color, size = 8.dp)
             Text(
                 text = member.count.toString(),
                 style = style,
@@ -88,3 +132,8 @@ private fun SharedLine(shared: SharedCardUi, modifier: Modifier = Modifier) {
         }
     }
 }
+
+internal val PillFill = Color(0xF2FFFFFF)
+private val AVATAR_SIZE = 18.dp
+private val AVATAR_OVERLAP = 5.dp
+private val AVATAR_TEXT = 9.sp

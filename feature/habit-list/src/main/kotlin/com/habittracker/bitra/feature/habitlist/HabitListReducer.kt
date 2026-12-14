@@ -49,7 +49,7 @@ internal object HabitListReducer {
         val perMember = SharedJar.beadsPerMember(active.takeLast(inJar), members)
         val counts = members.sortedBy { it.uid != myUid }
             .filter { it.isActive || (perMember[it.uid] ?: 0) > 0 }
-            .map { MemberBeads(it.color, perMember[it.uid] ?: 0) }
+            .map { MemberBeads(it.color, perMember[it.uid] ?: 0, it.displayName) }
         val partner = members.firstOrNull { it.uid != myUid && it.isActive }
         return SharedCardUi(
             woodShare = SharedJar.woodShare(active, members, habit.beadStyle.colorAt(0), inJar),
