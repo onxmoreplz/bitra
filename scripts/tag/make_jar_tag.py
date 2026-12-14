@@ -20,9 +20,9 @@ W, H = int(round((X1 - X0) * S)), int(round((Y1 - Y0) * S))
 
 # 이름표 (병 칸 단위)
 HOLE = (0.285, 0.205)
-TAG_W, TAG_H, TAG_CUT, TAG_TILT = 0.245, 0.335, 0.22, 14.0
-HOLE_FROM_TOP, HOLE_R = 0.15, 0.0175
-TWINE_W = 0.021
+TAG_W, TAG_H, TAG_CUT, TAG_TILT = 0.200, 0.275, 0.22, 14.0
+HOLE_FROM_TOP, HOLE_R = 0.125, 0.0145
+TWINE_W = 0.0165
 
 rng = np.random.default_rng(11)
 
@@ -89,23 +89,30 @@ def rope(ctx, pts, width, tone=1.0, alpha=1.0):
     tang = np.gradient(pts, axis=0)
     tang /= np.maximum(np.hypot(tang[:, 0], tang[:, 1]), 1e-6)[:, None]
     norm = np.stack([-tang[:, 1], tang[:, 0]], axis=1)
-    pitch = max(2, int(wpx * 0.62))
+    pitch = max(2, int(wpx * 0.42))
     for i in range(0, len(pts) - 3, pitch):
         c, n_, t_ = pts[i], norm[i], tang[i]
         a = c - n_ * wpx * 0.5 - t_ * wpx * 0.34
         b = c + n_ * wpx * 0.5 + t_ * wpx * 0.34
-        ctx.set_source_rgba(0.30, 0.21, 0.11, 0.38)
-        ctx.set_line_width(wpx * 0.17)
+        ctx.set_source_rgba(0.26, 0.17, 0.08, 0.62)
+        ctx.set_line_width(wpx * 0.15)
         ctx.move_to(*a)
         ctx.line_to(*b)
         ctx.stroke()
-        ctx.set_source_rgba(0.97, 0.88, 0.66, 0.3)
-        ctx.set_line_width(wpx * 0.1)
+        ctx.set_source_rgba(0.98, 0.9, 0.68, 0.5)
+        ctx.set_line_width(wpx * 0.09)
         ctx.move_to(*(a + t_ * wpx * 0.2))
         ctx.line_to(*(b + t_ * wpx * 0.2))
         ctx.stroke()
+    # 가닥 사이의 긴 섬유 결: 끈 방향으로 아주 가는 어두운·밝은 선
+    for k in range(5):
+        off = (k - 2) * wpx * 0.17
+        ctx.set_source_rgba(0.24, 0.16, 0.08, 0.22)
+        ctx.set_line_width(max(0.6, wpx * 0.03))
+        poly(ctx, pts + norm * off)
+        ctx.stroke()
     # 잔털
-    for i in rng.integers(0, len(pts), size=int(len(pts) / max(1.0, wpx * 0.35))):
+    for i in rng.integers(0, len(pts), size=int(len(pts) / max(1.0, wpx * 0.2))):
         side = rng.choice([-1, 1])
         start = pts[i] + norm[i] * side * wpx * rng.uniform(0.3, 0.5)
         ang = math.atan2(tang[i][1], tang[i][0]) + side * rng.uniform(0.5, 1.4)
