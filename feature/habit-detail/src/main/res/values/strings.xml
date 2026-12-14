@@ -120,4 +120,5 @@
     <string name="habit_detail_stat_days">days with beads</string>
     <string name="habit_detail_stat_current">day streak</string>
     <string name="habit_detail_stat_best">best streak</string>
+    <string name="habit_detail_edit_name_required">Give your jar a name to save.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -27,6 +36,8 @@ import com.habittracker.bitra.core.designsystem.component.BitraTextField
 import com.habittracker.bitra.core.model.DailyLimits
 import com.habittracker.bitra.core.model.JarSize
 
+private val NameRequiredInk = Color(0xFFB5483B)
+
 /** 습관 수정: 이름, 병 크기(키우기만 가능), 하루 한도, 알림. */
 @Composable
 internal fun EditHabitDialog(
@@ -34,6 +45,8 @@ internal fun EditHabitDialog(
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 이름이 빈 채로 저장을 누르면 이름 칸 아래에 짧게 알린다. 글자를 쓰기 시작하면 사라진다
+    var nameMissing by remember { mutableStateOf(false) }
     Dialog(onDismissRequest = { onIntent(HabitDetailIntent.CancelEditHabit) }) {
         Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, modifier = modifier) {
             Column(
@@ -54,6 +67,14 @@ internal fun EditHabitDialog(
                     imeAction = ImeAction.Done,
                     maxLength = HabitEditForm.TITLE_MAX_LENGTH,
                 )
+                AnimatedVisibility(visible = nameMissing && !form.canSave) {
+                    Text(
+                        text = stringResource(R.string.habit_detail_edit_name_required),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = NameRequiredInk,
+                        modifier = Modifier.padding(top = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
                 if (form.originalJarSize != JarSize.entries.last()) {
                     JarSizeChoice(form = form, onIntent = onIntent)
                 }
@@ -65,18 +86,23 @@ internal fun EditHabitDialog(
                     onDayToggle = { onIntent(HabitDetailIntent.ToggleEditReminderDay(it)) },
                     modifier = Modifier.padding(top = 20.dp),
                 )
-                BitraButton(
-                    text = stringResource(R.string.habit_detail_edit_save),
-                    onClick = { onIntent(HabitDetailIntent.SaveEditHabit) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 24.dp),
-                )
-                BitraSecondaryButton(
-                    text = stringResource(R.string.habit_detail_edit_cancel),
-                    onClick = { onIntent(HabitDetailIntent.CancelEditHabit) },
-                    modifier = Modifier.padding(top = 12.dp),
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+                ) {
+                    BitraSecondaryButton(
+                        text = stringResource(R.string.habit_detail_edit_cancel),
+                        onClick = { onIntent(HabitDetailIntent.CancelEditHabit) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    BitraButton(
+                        text = stringResource(R.string.habit_detail_edit_save),
+                        onClick = {
+                            if (form.canSave) onIntent(HabitDetailIntent.SaveEditHabit) else nameMissing = true
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }

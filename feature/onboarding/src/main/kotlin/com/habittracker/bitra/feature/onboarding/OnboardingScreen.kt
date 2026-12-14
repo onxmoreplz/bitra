@@ -73,7 +73,7 @@ internal fun OnboardingScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding()
-            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 12.dp),
+            .padding(top = 8.dp, bottom = 12.dp),
     ) {
         // 세 장을 모두 미리 그려 두고 옆으로 밀기만 한다. 장면이 새로 만들어지는 비용이 전환 중에 들지 않아 끊기지 않는다.
         // 연출은 장이 멈춘 뒤에만 시작한다 (active). 기기의 '애니메이션 끄기'는 animateScrollToPage 가 따른다
@@ -92,18 +92,18 @@ internal fun OnboardingScreen(
                 0 -> IntroPage(
                     title = R.string.onboarding_bead_title,
                     body = R.string.onboarding_bead_body,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = PageModifier,
                 ) { BeadDropScene(animationsOff = rememberAnimationsOff(), active = active) }
                 1 -> IntroPage(
                     title = R.string.onboarding_jar_title,
                     body = R.string.onboarding_jar_body,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = PageModifier,
                 ) { JarToShelfScene(animationsOff = rememberAnimationsOff(), pile = pile, active = active) }
-                else -> FirstHabitPage(state = state, onIntent = onIntent, modifier = Modifier.fillMaxSize())
+                else -> FirstHabitPage(state = state, onIntent = onIntent, modifier = PageModifier)
             }
         }
         PageDots(page = state.page, modifier = Modifier.padding(top = 12.dp, bottom = 16.dp))
-        BottomActions(state = state, onIntent = onIntent)
+        BottomActions(state = state, onIntent = onIntent, modifier = Modifier.padding(horizontal = PAGE_SIDE))
     }
 }
 
@@ -179,6 +179,10 @@ private fun BottomActions(state: OnboardingState, onIntent: (OnboardingIntent) -
         )
     }
 }
+
+/** 좌우 여백은 장 안에 둔다: 판이 화면 끝까지 닿아야 옆 장의 뒤로 가기 화살표(왼쪽으로 당겨 그림)가 이 장에 비치지 않는다. */
+private val PAGE_SIDE = 24.dp
+private val PageModifier = Modifier.fillMaxSize().padding(horizontal = PAGE_SIDE)
 
 private const val PAGE_MILLIS = 520
 private val DOT = 6.dp

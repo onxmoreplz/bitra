@@ -306,9 +306,9 @@ private fun SceneTopBar(
                 .statusBarsPadding()
                 .padding(top = TOAST_TOP_PADDING),
         )
-        // 가운데에는 오늘 날짜만 차분하게 둔다. 담기·도착 안내가 뜨는 동안은 숨긴다
+        // 가운데에는 오늘 날짜만 차분하게 둔다. 담기·도착 안내는 날짜 아래에 뜨므로 날짜는 늘 보인다 (2026-12-14)
         TopBarDate(
-            visible = !state.showUndo && state.arrival == null,
+            visible = true,
             today = state.today,
             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = DATE_TOP_PADDING),
         )
@@ -356,7 +356,8 @@ private fun BackButton(
 private val DATE_TOP_PADDING = 20.dp
 
 /** 담기·도착 안내가 상태 바 아래에서 떨어지는 거리 (2026-12-14, 12dp → 28dp: 너무 붙어 보임) */
-private val TOAST_TOP_PADDING = 28.dp
+/** 날짜 줄(위 20dp + 글줄 약 24dp) 아래로 띄운다. */
+private val TOAST_TOP_PADDING = 60.dp
 private val DateInk = Color(0xFF2D2926)
 private const val DATE_ALPHA = 0.72f
 private const val UNDO_VISIBLE_MILLIS = 4_000L
