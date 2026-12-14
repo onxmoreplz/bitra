@@ -18,7 +18,7 @@ private val FloorLine = Color(0xFFE7E5E2)
 private val FloorTop = 8.dp
 private val FloorBottom = 20.dp
 private val FloorLineWidth = 2.dp
-private const val FLOOR_X = 0.25f
+private const val FLOOR_X = 0.33f
 
 /**
  * 선반 위에 못 올라갈 만큼 자란 올리브나무가 서는 바닥 (2026-12-14). 마지막 병 선반 아래, 목록 끝에 놓여
