@@ -4,6 +4,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -11,6 +13,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.random.Random
 
@@ -126,23 +129,19 @@ internal fun DrawScope.drawChipPeg(tone: ChipTone) {
     )
 }
 
-/** 오늘 표시: 숫자 바로 아래의 작은 점. 칩 색에 맞춰 [color] 로 찍는다. */
-internal fun DrawScope.drawTodayDot(color: Color) {
-    val radius = size.minDimension / 2
-    drawCircle(color = color, radius = DOT_RADIUS.toPx(), center = Offset(center.x, center.y + radius * DOT_DROP))
-}
-
-/** 지금 보는 날: 칩 바깥에 얇고 깔끔한 링 한 줄만 은은하게 둔다. 칩 위는 건드리지 않는다. */
-internal fun DrawScope.drawSelectedRings() {
-    val radius = size.minDimension / 2
-    drawCircle(
-        color = SelectInk,
-        radius = radius + RING_GAP.toPx(),
-        style = Stroke(width = RING_WIDTH.toPx()),
+/**
+ * 판의 두께: 판 바로 아래에 어두운 갈색 띠를 아주 얇게 깔아, 판 아래 가장자리에 미세한 옆면이 보이게 한다.
+ * 월 보기와 연 보기 판이 함께 쓴다 ([corner] 는 판의 둥근 모서리 반지름).
+ */
+internal fun Modifier.boardThickness(corner: Dp): Modifier = drawBehind {
+    drawRoundRect(
+        color = BoardEdge,
+        topLeft = Offset(0f, BOARD_THICKNESS.toPx()),
+        size = size,
+        cornerRadius = CornerRadius(corner.toPx()),
     )
 }
 
-private const val DOT_DROP = 0.58f
 private const val HALF = 0.5f
 private const val LIGHT_SHIFT = 0.45f
 private const val FACE_REACH = 1.9f
@@ -162,7 +161,7 @@ private const val PEG_LIGHT_AT = 0.3f
 private const val PEG_GLINT = 0.4f
 private const val PEG_GLINT_X = 0.2f
 private const val PEG_GLINT_WIDTH = 0.5f
-private val THICKNESS = 2.2f.dp
+private val THICKNESS = 0.8f.dp
 private val RIM_WIDTH = 1.2f.dp
 private val PEG_FOOT_RISE = 1.5f.dp
 private val PEG_FOOT_HEIGHT = 3.dp
@@ -172,11 +171,16 @@ private val EdgeShade = Color(0xFF2A1C10).copy(alpha = 0.22f)
 private val PEG_WIDTH = 6.dp
 private val PEG_HEIGHT = 14.dp
 private val PEG_RISE = 10.5f.dp
-private val DOT_RADIUS = 2.1f.dp
-private val RING_GAP = 3.5f.dp
-private val RING_WIDTH = 1.dp
+/** 지금 보는 날: 연 보기와 같이 칸 전체 뒤에 은은한 원목색 영역을 깐다 (테두리 원은 쓰지 않는다). */
+internal fun DrawScope.drawSelectionArea() {
+    drawRoundRect(color = SelectionArea, cornerRadius = CornerRadius(SELECTION_CORNER.toPx()))
+}
+
+private val SELECTION_CORNER = 14.dp
+private val SelectionArea = Color(0x2E8B6A50)
+private val BOARD_THICKNESS = 1.5f.dp
 internal val ShadowInk = Color(0xFF2A1C10)
 private val PegShadow = Color(0xFF2A1C10).copy(alpha = 0.35f)
-private val SelectInk = Color(0xFF8A6347)
+private val BoardEdge = Color(0xFF5A3B22).copy(alpha = 0.5f)
 private val BoardLightTop = Color.White.copy(alpha = 0.08f)
 private val BoardShadeBottom = Color(0xFF2A1C10).copy(alpha = 0.08f)

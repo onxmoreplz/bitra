@@ -75,6 +75,7 @@ internal fun YearBoard(
                 .fillMaxWidth()
                 .aspectRatio(YearBoardGrid.WIDTH / YearBoardGrid.HEIGHT)
                 .shadow(BOARD_ELEVATION, RoundedCornerShape(BOARD_CORNER_DP), clip = false)
+                .boardThickness(BOARD_CORNER_DP)
                 .semantics { contentDescription = description }
                 .pointerInput(year, beadDays) {
                     detectTapGestures { tap ->

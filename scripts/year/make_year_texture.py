@@ -14,13 +14,14 @@ spec = importlib.util.spec_from_file_location("month_textures", os.path.join(HER
 month = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(month)
 
-ASH_BASE = np.array([237.0, 226.0, 206.0])
-ASH_DARK = np.array([205.0, 186.0, 155.0])
+# 2026-12-14: 월 보기 판(내추럴 오크)과 같은 색·결로 맞췄다 (사용자 요청)
+ASH_BASE = month.BOARD_BASE
+ASH_DARK = month.BOARD_DARK
 
 
 def main():
     month.save(
-        month.oak(1484, 700, seed=113, rings=7.0, base=ASH_BASE, dark=ASH_DARK, contrast=1.0),
+        month.oak(1484, 700, seed=71, rings=3.5, base=ASH_BASE, dark=ASH_DARK, contrast=0.6),
         "year_ash_board.webp",
         rotate=True,
     )
