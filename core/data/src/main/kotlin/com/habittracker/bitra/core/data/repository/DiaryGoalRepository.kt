@@ -1,18 +1,24 @@
 package com.habittracker.bitra.core.data.repository
 
 import android.content.Context
+import com.habittracker.bitra.core.data.sync.LocalGoalSync
+import com.habittracker.bitra.core.data.sync.MonthlyGoal
+import com.habittracker.bitra.core.data.sync.SyncKind
+import com.habittracker.bitra.core.data.sync.SyncOutbox
+import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.model.DiaryGoals
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.time.Instant
 import java.time.YearMonth
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * 다이어리의 월 목표. 이 기기에만 둔다 (SharedPreferences, 서버로 동기화하지 않음).
- * DB 버전을 올리지 않고 붙이기 위해서다. 로그아웃·계정 삭제로 기기 기록을 지울 때 함께 지운다.
+ * 다이어리의 월 목표. 기기에는 SharedPreferences 에 두고(DB 버전을 올리지 않으려는 선택),
+ * 로그인하면 계정의 서버 기록과 맞춘다 (2026-12-15). 로그아웃·계정 삭제 때는 기기에서만 지운다.
  */
 interface DiaryGoalRepository {
     fun observe(): Flow<DiaryGoals>
@@ -23,24 +29,45 @@ interface DiaryGoalRepository {
 }
 
 /**
- * 키: 월 목표는 `m:2026-12`. 값은 글자 그대로. 빈 글은 키를 지운다.
- * 옛 평생 목표 키(`lifetime`)는 읽지 않고, 기기 기록을 지울 때 함께 지워진다.
+ * 키: 글은 `m:2026-12`, 바꾼 시각은 `u:2026-12`. 지운 목표는 빈 글로 남긴다.
+ * 시각이 없는 옛 목표는 가장 오래된 것으로 봐서, 서버에 같은 달이 있으면 서버 쪽이 이긴다.
  */
 @Singleton
 internal class PreferencesDiaryGoalRepository @Inject constructor(
     @ApplicationContext context: Context,
-) : DiaryGoalRepository {
+    private val outbox: SyncOutbox,
+    private val timeSource: TimeSource,
+) : DiaryGoalRepository, LocalGoalSync {
     private val preferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-    private val state = MutableStateFlow(readAll())
+    private val state = MutableStateFlow(readGoals())
 
     override fun observe(): Flow<DiaryGoals> = state.asStateFlow()
 
     override fun setMonthly(month: YearMonth, text: String) {
-        val clean = DiaryGoals.normalize(text)
-        put(MONTH_PREFIX + month, clean)
-        state.value = state.value.copy(
-            monthly = if (clean.isEmpty()) state.value.monthly - month else state.value.monthly + (month to clean),
-        )
+        val goal = MonthlyGoal(month, DiaryGoals.normalize(text), timeSource.now())
+        saveGoals(listOf(goal))
+        outbox.record(SyncKind.GOAL, goal.syncId, goal.updatedAt)
+    }
+
+    override fun allGoals(): List<MonthlyGoal> = preferences.all.mapNotNull { (key, value) ->
+        val month = key.removePrefix(MONTH_PREFIX).takeIf { key.startsWith(MONTH_PREFIX) }
+            ?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
+        val text = value as? String
+        if (month != null && text != null) {
+            MonthlyGoal(month, text, Instant.ofEpochMilli(preferences.getLong(UPDATED_PREFIX + month, 0L)))
+        } else {
+            null
+        }
+    }
+
+    override fun saveGoals(goals: List<MonthlyGoal>) {
+        val editor = preferences.edit()
+        goals.forEach {
+            editor.putString(MONTH_PREFIX + it.month, it.text)
+            editor.putLong(UPDATED_PREFIX + it.month, it.updatedAt.toEpochMilli())
+        }
+        editor.apply()
+        state.value = readGoals()
     }
 
     override fun clear() {
@@ -48,23 +75,12 @@ internal class PreferencesDiaryGoalRepository @Inject constructor(
         state.value = DiaryGoals()
     }
 
-    private fun put(key: String, text: String) {
-        preferences.edit().apply { if (text.isEmpty()) remove(key) else putString(key, text) }.apply()
-    }
-
-    private fun readAll(): DiaryGoals {
-        val all = preferences.all
-        val monthly = all.mapNotNull { (key, value) ->
-            val month = key.removePrefix(MONTH_PREFIX).takeIf { key.startsWith(MONTH_PREFIX) }
-                ?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
-            val text = value as? String
-            if (month != null && text != null) month to text else null
-        }.toMap()
-        return DiaryGoals(monthly = monthly)
-    }
+    private fun readGoals(): DiaryGoals =
+        DiaryGoals(monthly = allGoals().filter { it.text.isNotEmpty() }.associate { it.month to it.text })
 
     private companion object {
         const val FILE = "diary_goals"
         const val MONTH_PREFIX = "m:"
+        const val UPDATED_PREFIX = "u:"
     }
 }
