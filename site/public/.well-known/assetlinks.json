@@ -1,11 +1,14 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.habittracker.bitra",
       "sha256_cert_fingerprints": [
-        "E7:C3:C1:94:49:BE:1A:34:2E:9D:24:28:7D:E5:0F:83:CC:80:07:54:14:19:89:0F:D2:E7:31:16:5D:46:19:E4"
+        "E7:C3:C1:94:49:BE:1A:34:2E:9D:24:28:7D:E5:0F:83:CC:80:07:54:14:19:89:0F:D2:E7:31:16:5D:46:19:E4",
+        "C5:9D:41:41:85:F5:A1:DC:74:92:FB:64:04:78:AF:EB:2B:FE:7D:9D:32:84:AA:5B:65:66:F7:9E:67:8C:2F:23"
       ]
     }
   }
