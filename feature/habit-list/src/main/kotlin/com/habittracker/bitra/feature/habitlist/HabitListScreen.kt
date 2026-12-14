@@ -240,6 +240,7 @@ private fun ListHeader(
             contentDescription = stringResource(R.string.habit_list_join_with_code),
             onClick = { onIntent(HabitListIntent.JoinWithCode) },
             tint = HeaderIconInk,
+            modifier = Modifier.offset(y = HeaderIconDrop),
         )
         BitraIconButton(
             icon = BitraIcon.Settings,
@@ -247,6 +248,7 @@ private fun ListHeader(
             onClick = { onIntent(HabitListIntent.OpenSettings) },
             contentAlignment = Alignment.Center,
             tint = HeaderIconInk,
+            modifier = Modifier.offset(y = HeaderIconDrop),
         )
     }
 }
@@ -405,4 +407,7 @@ private val ContactShadow = Color(0x4D000000)
 private val SoftShadow = Color(0x14000000)
 
 /** 머리줄 아이콘: 검정 대신 짙은 호두색 잉크 (2026-12-12). */
-private val HeaderIconInk = Color(0xFF5A463A)
+private val HeaderIconInk = Color(0xFF373029)
+
+/** 44dp 누름 자리 가운데의 아이콘을 왼쪽 날짜 글자의 가운데 높이로 내린다. */
+private val HeaderIconDrop = 9.dp
