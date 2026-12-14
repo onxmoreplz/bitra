@@ -112,11 +112,11 @@ class WidgetConfigActivity : ComponentActivity() {
 
 /** 고를 습관 목록. 화면에 넘긴 뒤 바뀌지 않는다. */
 @Immutable
-private class PickableHabits(val items: List<Habit>)
+internal class PickableHabits(val items: List<Habit>)
 
 /** 병 고르기 (2026-12-14 재구성): 흰 바탕, 세리프 제목, 병 하나가 흰 카드 한 장. 앱 화면과 같은 결로 맞춘다. */
 @Composable
-private fun HabitPicker(habits: PickableHabits, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
+internal fun HabitPicker(habits: PickableHabits, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.safeDrawingPadding().padding(horizontal = 24.dp)) {
             Text(
