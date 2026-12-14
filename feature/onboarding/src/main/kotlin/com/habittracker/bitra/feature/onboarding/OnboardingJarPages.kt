@@ -114,12 +114,13 @@ internal fun rememberJarPile(): SettledPile? {
  * 처음으로 돌아갈 때는 병이 잠깐 흐려졌다 돌아와 구슬이 한꺼번에 사라지는 끊김을 가린다.
  */
 @Composable
-internal fun BeadDropScene(animationsOff: Boolean, modifier: Modifier = Modifier) {
+internal fun BeadDropScene(animationsOff: Boolean, active: Boolean, modifier: Modifier = Modifier) {
     var count by remember { mutableIntStateOf(if (animationsOff) FIRST_PAGE_STILL_BEADS else 0) }
     val fade = remember { Animatable(1f) }
     if (!animationsOff) {
-        LaunchedEffect(Unit) {
-            while (true) {
+        // 장이 멈춘 뒤에만 구슬을 떨어뜨린다 (전환 중에는 아무것도 계산하지 않는다)
+        LaunchedEffect(active) {
+            while (active) {
                 delay(FIRST_PAGE_DROP_MILLIS)
                 if (count >= FIRST_PAGE_MAX_BEADS) {
                     delay(FIRST_PAGE_HOLD_MILLIS)
@@ -145,11 +146,16 @@ internal fun BeadDropScene(animationsOff: Boolean, modifier: Modifier = Modifier
  * [pile] 은 미리 계산한 구슬 위치다. 오기 전에는 병을 그리지 않는다 (비어 있다 한꺼번에 생기는 것보다 낫다).
  */
 @Composable
-internal fun JarToShelfScene(animationsOff: Boolean, pile: SettledPile?, modifier: Modifier = Modifier) {
+internal fun JarToShelfScene(
+    animationsOff: Boolean,
+    pile: SettledPile?,
+    active: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val demo = remember { ShelfDemo(animationsOff) }
     if (!animationsOff) {
         // 병 위치가 준비된 뒤에 시작해야 선반 자리가 잡혀 있어 날아갈 곳을 안다
-        LaunchedEffect(pile != null) { if (pile != null) demo.play() }
+        LaunchedEffect(pile != null, active) { if (pile != null && active) demo.play() }
     }
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val sceneVisible = (maxHeight - CountBlockHeight - ShelfBlockHeight - SectionGap)

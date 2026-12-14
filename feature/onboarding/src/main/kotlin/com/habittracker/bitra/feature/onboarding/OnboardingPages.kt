@@ -127,7 +127,7 @@ private fun FirstJar(name: String, modifier: Modifier = Modifier) {
                 modifier = Modifier.width(jarWidth),
             )
             JarLabel(
-                text = name.ifBlank { stringResource(R.string.onboarding_first_jar_placeholder) },
+                text = name.ifBlank { stringResource(R.string.onboarding_habit_placeholder) },
                 filled = name.isNotBlank(),
                 modifier = Modifier
                     .padding(top = jarWidth / JAR_BOX_ASPECT * LABEL_CENTER_FRACTION)
@@ -151,7 +151,7 @@ private fun JarLabel(text: String, filled: Boolean, modifier: Modifier = Modifie
         Text(
             text = text,
             style = MaterialTheme.typography.titleMedium,
-            color = if (filled) LabelInk else LabelInk.copy(alpha = 0.45f),
+            color = if (filled) LabelInk else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = HINT_ALPHA),
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -163,6 +163,8 @@ private val LabelPaper = Color(0xFFFBF8F1)
 private val LabelEdge = Color(0x26000000)
 private val LabelInk = Color(0xFF2D2926)
 private val LABEL_CORNER = 6.dp
+/** 이름 칸 힌트(`BitraTextField` 의 PLACEHOLDER_ALPHA)와 같은 농도 */
+private const val HINT_ALPHA = 0.6f
 private const val LABEL_ALPHA = 0.94f
 private const val LABEL_ALPHA_EMPTY = 0.7f
 private const val JAR_BOX_ASPECT = 220f / 300f

@@ -16,6 +16,5 @@
     <string name="onboarding_back">Back</string>
     <string name="onboarding_start">Start my jar</string>
     <string name="onboarding_page_indicator">Page %1$d of %2$d</string>
-    <string name="onboarding_first_jar_placeholder">Your first jar</string>
     <string name="onboarding_loading">Loading</string>
 </resources>

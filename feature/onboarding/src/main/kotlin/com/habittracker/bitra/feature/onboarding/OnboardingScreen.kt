@@ -5,12 +5,10 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -77,40 +75,36 @@ internal fun OnboardingScreen(
             .safeDrawingPadding()
             .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 12.dp),
     ) {
-        // 앞으로 가면 왼쪽으로, 뒤로 가면 오른쪽으로 밀린다. 기기의 '애니메이션 끄기'는 Compose 가 알아서 따른다
-        AnimatedContent(
-            targetState = state.page,
-            transitionSpec = { pageTransition() },
-            label = "onboardingPage",
+        // 세 장을 모두 미리 그려 두고 옆으로 밀기만 한다. 장면이 새로 만들어지는 비용이 전환 중에 들지 않아 끊기지 않는다.
+        // 연출은 장이 멈춘 뒤에만 시작한다 (active). 기기의 '애니메이션 끄기'는 animateScrollToPage 가 따른다
+        val pagerState = rememberPagerState(initialPage = state.page) { OnboardingState.PAGE_COUNT }
+        LaunchedEffect(state.page) {
+            pagerState.animateScrollToPage(state.page, animationSpec = tween(PAGE_MILLIS, easing = FastOutSlowInEasing))
+        }
+        HorizontalPager(
+            state = pagerState,
+            userScrollEnabled = false,
+            beyondViewportPageCount = OnboardingState.PAGE_COUNT,
             modifier = Modifier.weight(1f),
         ) { page ->
+            val active = pagerState.settledPage == page && !pagerState.isScrollInProgress
             when (page) {
                 0 -> IntroPage(
                     title = R.string.onboarding_bead_title,
                     body = R.string.onboarding_bead_body,
                     modifier = Modifier.fillMaxSize(),
-                ) { BeadDropScene(animationsOff = rememberAnimationsOff()) }
+                ) { BeadDropScene(animationsOff = rememberAnimationsOff(), active = active) }
                 1 -> IntroPage(
                     title = R.string.onboarding_jar_title,
                     body = R.string.onboarding_jar_body,
                     modifier = Modifier.fillMaxSize(),
-                ) { JarToShelfScene(animationsOff = rememberAnimationsOff(), pile = pile) }
+                ) { JarToShelfScene(animationsOff = rememberAnimationsOff(), pile = pile, active = active) }
                 else -> FirstHabitPage(state = state, onIntent = onIntent, modifier = Modifier.fillMaxSize())
             }
         }
         PageDots(page = state.page, modifier = Modifier.padding(top = 12.dp, bottom = 16.dp))
         BottomActions(state = state, onIntent = onIntent)
     }
-}
-
-private fun AnimatedContentTransitionScope<Int>.pageTransition() = run {
-    val direction = if (targetState > initialState) {
-        AnimatedContentTransitionScope.SlideDirection.Left
-    } else {
-        AnimatedContentTransitionScope.SlideDirection.Right
-    }
-    (slideIntoContainer(direction, tween(PAGE_MILLIS)) + fadeIn(tween(PAGE_MILLIS))) togetherWith
-        (slideOutOfContainer(direction, tween(PAGE_MILLIS)) + fadeOut(tween(PAGE_MILLIS / 2)))
 }
 
 /** 기기에서 애니메이션을 끈 상태인지 (설정 > 개발자 옵션 / 접근성의 '애니메이션 제거'). 구슬 연출은 이 설정을 모른다. */
@@ -186,7 +180,7 @@ private fun BottomActions(state: OnboardingState, onIntent: (OnboardingIntent) -
     }
 }
 
-private const val PAGE_MILLIS = 320
+private const val PAGE_MILLIS = 520
 private val DOT = 6.dp
 private val DOT_ACTIVE = 20.dp
 private val DotActive = Color(0xFFB39276)
