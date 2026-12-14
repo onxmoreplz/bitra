@@ -2,6 +2,11 @@
 
 마지막 갱신: 2026-12-08. 항목을 끝내면 `[x]` 로 바꾸고 날짜를 적는다. 출시 체크리스트의 세부 절차는 `docs/release.md`.
 
+## 0. 출시 전 되돌릴 임시 설정 (2026-12-14, 상세는 release-checklist.md 0번)
+
+- [ ] `PlayEntitlementRepository` 디버그 한도 우회 제거
+- [ ] `MainActivity` `ALWAYS_SHOW_ONBOARDING_IN_DEBUG` 를 false 로
+
 ## A. 콘솔·계정 작업 (코드로 못 한다, 사람이 직접)
 
 - [ ] `firebase/firestore.rules` 를 Firebase 콘솔에 게시한다 (2026-12-07에 `jars`·`invites` 규칙이 바뀜). 안 하면 함께 채우는 병이 전부 거부된다
