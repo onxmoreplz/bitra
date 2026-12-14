@@ -39,6 +39,7 @@ class HabitListReducerTest {
         )
         assertEquals(listOf(2, 0, 0), state.habits.map { it.todayBeads })
         assertEquals(1, state.habitsDoneToday)
+        assertEquals("b", state.nextHabitToFill?.id)
     }
 
     @Test

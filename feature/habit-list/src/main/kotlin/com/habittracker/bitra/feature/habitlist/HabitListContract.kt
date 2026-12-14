@@ -13,6 +13,9 @@ data class HabitListState(
 ) {
     /** 오늘 한 알이라도 담은 병 수. 머리말 "오늘 N병 중 M병에 담았어요"에 쓴다. */
     val habitsDoneToday: Int get() = habits.count { it.todayBeads > 0 }
+
+    /** 오늘 아직 구슬을 안 담은 첫 병. 모두 담았거나 병이 없으면 null. "다음 구슬 채우기"가 연다. */
+    val nextHabitToFill: HabitCardUi? get() = habits.firstOrNull { it.todayBeads == 0 }
 }
 
 data class HabitCardUi(
@@ -40,8 +43,8 @@ data class SharedCardUi(
     val partnerName: String?,
 )
 
-/** 한 사람이 지금 병에 담은 수와 그 사람의 구슬 색. */
-data class MemberBeads(val color: BeadColor, val count: Int)
+/** 한 사람이 지금 병에 담은 수와 그 사람의 구슬 색, 얼굴 원에 쓸 이름([name], 비었을 수 있다). */
+data class MemberBeads(val color: BeadColor, val count: Int, val name: String = "")
 
 sealed interface HabitListIntent {
     data class OpenHabit(val habitId: String) : HabitListIntent
@@ -52,6 +55,9 @@ sealed interface HabitListIntent {
 
     /** 책장 위의 다이어리를 눌렀다. */
     data object OpenDiary : HabitListIntent
+
+    /** 선반 아래 "다음 구슬 채우기": 오늘 아직 안 담은 첫 병을 연다. */
+    data object OpenNextHabit : HabitListIntent
 
     /** "Join with a code": 받은 초대 코드로 함께 채우는 병에 참여한다. */
     data object JoinWithCode : HabitListIntent

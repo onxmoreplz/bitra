@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
@@ -48,10 +47,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.habittracker.bitra.core.designsystem.component.BitraEmptyJar
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
-import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
 import com.habittracker.bitra.core.designsystem.component.OliveStages
 import com.habittracker.bitra.core.designsystem.component.WallBackdrop
@@ -139,13 +136,13 @@ internal fun HabitListScreen(
 
 /**
  * 벽 선반: 맨 위 선반에 화분, 아래로 선반 줄(한 줄에 병 [SLOTS_PER_ROW]개, 최소 [MIN_ROWS] 줄).
- * 마지막 병 바로 뒤의 점선 빈 병이 새 병을 만드는 자리다. 병이 많으면 세로로 스크롤한다.
+ * 맨 아래 "새 습관/병 추가하기" 버튼이 새 병을 만든다. 병이 많으면 세로로 스크롤한다.
  */
 @Composable
 private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit, modifier: Modifier = Modifier) {
     // 처음 쓰는 사람에게 책장이 비어 보이지 않도록 선반은 최소 [MIN_ROWS] 줄을 둔다
     val rows = remember(state.habits) {
-        val filled = (state.habits + null).chunked(SLOTS_PER_ROW)
+        val filled = state.habits.chunked(SLOTS_PER_ROW)
         filled + List((MIN_ROWS - filled.size).coerceAtLeast(0)) { emptyList() }
     }
     // 병마다 구슬을 따로 쌓지 않도록 100알 병의 쌓인 모양을 한 번만 계산해 나눠 쓴다
@@ -174,27 +171,23 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
                 onOpenDiary = { onIntent(HabitListIntent.OpenDiary) },
             )
         }
-        itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "new-$index" }) { rowIndex, row ->
+        itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "empty-$index" }) { rowIndex, row ->
             WallShelf {
                 if (row.isEmpty()) Spacer(modifier = Modifier.height(EMPTY_ROW_HEIGHT))
                 row.forEachIndexed { column, habit ->
-                    val slot = Modifier.weight(1f)
-                    if (habit == null) {
-                        NewJarSlot(onClick = { onIntent(HabitListIntent.CreateHabit) }, modifier = slot)
-                    } else {
-                        // 처음 열면 병이 앞에서부터 차례로 떠오른다
-                        val entrance = rememberEntrance(key = habit.id, order = rowIndex * SLOTS_PER_ROW + column)
-                        ShelfJar(
-                            habit = habit,
-                            pile = pile,
-                            onClick = { onIntent(HabitListIntent.OpenHabit(habit.id)) },
-                            modifier = slot.entrance(entrance),
-                        )
-                    }
+                    // 처음 열면 병이 앞에서부터 차례로 떠오른다
+                    val entrance = rememberEntrance(key = habit.id, order = rowIndex * SLOTS_PER_ROW + column)
+                    ShelfJar(
+                        habit = habit,
+                        pile = pile,
+                        onClick = { onIntent(HabitListIntent.OpenHabit(habit.id)) },
+                        modifier = Modifier.weight(1f).entrance(entrance),
+                    )
                 }
                 repeat(SLOTS_PER_ROW - row.size) { Spacer(modifier = Modifier.weight(1f)) }
             }
         }
+        item(key = "footer") { HabitListFooter(state = state, onIntent = onIntent) }
         // 선반에 못 올라갈 만큼 자란 올리브나무는 마지막 선반 아래 바닥에 선다
         if (!OliveStages.isOnShelf(oliveStage)) item(key = "olive-floor") { OliveFloor(oliveStage) }
     }
@@ -252,7 +245,7 @@ private fun ListHeader(
 }
 
 /**
- * 선반 위의 병 하나. 위에서부터 이름 → 담은 수 → 오늘 여부, 그 아래에 병.
+ * 선반 위의 병 하나. 위에서부터 이름 → 담은 수, 그 아래에 병.
  * 오늘 담은 병은 따뜻한 빛을 두르고 또렷하게, 아직 안 담은 병은 조금 가라앉혀 보여
  * 하루 동안 책장이 점점 밝아지게 한다 (색만으로 구분하지 않도록 "오늘" 글줄을 함께 둔다).
  */
@@ -271,40 +264,52 @@ private fun ShelfJar(
     } else {
         stringResource(R.string.habit_list_today_none)
     }
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClickLabel = stringResource(R.string.habit_list_open), role = Role.Button, onClick = onClick)
-            .semantics { stateDescription = todayState },
-    ) {
-        JarCaption(habit = habit)
-        // 오늘 담은 병은 끈과 종이 이름표를 건다 (2026-12-10 시안). 구슬은 병 그림 위에 실제 구슬 그림으로 쌓는다
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.width(SHELF_JAR_WIDTH).height(SHELF_JAR_VISIBLE).jarOnShelf(lit = done, tag = tag),
-        ) {
-            // 100알 병은 미리 쌓아 둔 더미가 준비된 뒤에 그린다. 준비 전에 그리면 구슬이 하나씩 떨어지며 생긴다 (2026-12-10)
-            if (habit.jarCapacity != SETTLED_CAPACITY || pile != null) {
-                JarStill(
-                    beadCount = habit.beadsInCurrentJar,
-                    beadStyle = habit.beadStyle,
-                    capacity = habit.jarCapacity,
-                    sealed = false,
-                    pile = pile.takeIf { habit.jarCapacity == SETTLED_CAPACITY },
-                    loading = { ShelfJarLoading() },
-                    modifier = Modifier
-                        .wrapContentSize(Alignment.TopCenter, unbounded = true)
-                        .width(SHELF_JAR_WIDTH)
-                        .offset(y = -SHELF_JAR_RISE),
+    Box(contentAlignment = Alignment.BottomCenter, modifier = modifier) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(
+                    onClickLabel = stringResource(R.string.habit_list_open),
+                    role = Role.Button,
+                    onClick = onClick,
                 )
-            } else {
-                ShelfJarLoading()
-            }
+                .semantics { stateDescription = todayState },
+        ) {
+            JarCaption(habit = habit)
+            ShelfJarBody(habit = habit, pile = pile, lit = done, tag = tag)
         }
+        // 함께 채우는 병의 몫은 판자 앞에 알약으로 얹는다 (2026-12-14 시안). 눌림 영역 밖이라 병을 둘러싼 clip 에 잘리지 않는다
+        habit.shared?.let { SharedCountPill(it, modifier = Modifier.offset(y = SHARED_PILL_DROP)) }
     }
 }
 
+/** 병 그림과 구슬. 오늘 담은 병은 끈과 종이 이름표를 건다 (2026-12-10 시안). */
+@Composable
+private fun ShelfJarBody(habit: HabitCardUi, pile: SettledPile?, lit: Boolean, tag: ImageBitmap) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.width(SHELF_JAR_WIDTH).height(SHELF_JAR_VISIBLE).jarOnShelf(lit = lit, tag = tag),
+    ) {
+        // 100알 병은 미리 쌓아 둔 더미가 준비된 뒤에 그린다. 준비 전에 그리면 구슬이 하나씩 떨어지며 생긴다 (2026-12-10)
+        if (habit.jarCapacity != SETTLED_CAPACITY || pile != null) {
+            JarStill(
+                beadCount = habit.beadsInCurrentJar,
+                beadStyle = habit.beadStyle,
+                capacity = habit.jarCapacity,
+                sealed = false,
+                pile = pile.takeIf { habit.jarCapacity == SETTLED_CAPACITY },
+                loading = { ShelfJarLoading() },
+                modifier = Modifier
+                    .wrapContentSize(Alignment.TopCenter, unbounded = true)
+                    .width(SHELF_JAR_WIDTH)
+                    .offset(y = -SHELF_JAR_RISE),
+            )
+        } else {
+            ShelfJarLoading()
+        }
+    }
+}
 
 /** 병 그림과 구슬이 준비되는 동안 그 자리에 보이는 로딩 병. */
 @Composable
@@ -314,34 +319,6 @@ private fun ShelfJarLoading(modifier: Modifier = Modifier) {
         size = SHELF_LOADING_SIZE,
         modifier = modifier,
     )
-}
-
-/** 책장의 빈 자리: 점선 빈 병. 누르면 새 병을 만든다. */
-@Composable
-private fun NewJarSlot(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button, onClick = onClick),
-    ) {
-        Text(
-            text = stringResource(R.string.habit_list_create),
-            style = MaterialTheme.typography.labelLarge,
-            color = BookInkSoft,
-            modifier = Modifier.padding(bottom = 6.dp),
-        )
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.coaster()) {
-            // 간유리 병: 속을 옅게 채워 "아직 비어 있는 새 병"으로 보이게 한다
-            BitraEmptyJar(
-                fill = FrostFill,
-                modifier = Modifier
-                    .size(width = JAR_WIDTH, height = JAR_WIDTH * EMPTY_JAR_RATIO)
-                    .alpha(GHOST_ALPHA),
-            )
-            BitraIconImage(icon = BitraIcon.Plus, tint = BookInkSoft, size = 24.dp)
-        }
-    }
 }
 
 /**
@@ -369,19 +346,6 @@ private fun Modifier.jarOnShelf(lit: Boolean, tag: ImageBitmap): Modifier = this
     }
 
 
-/** 새 병 자리 바닥에 까는 코르크 받침. */
-private fun Modifier.coaster(): Modifier = drawBehind {
-    val width = size.width * COASTER_WIDTH
-    val topLeft = Offset((size.width - width) / 2f, size.height - COASTER_HEIGHT.toPx() * COASTER_LIFT)
-    drawOval(CorkEdge, topLeft, Size(width, COASTER_HEIGHT.toPx()))
-    drawOval(Cork, topLeft + Offset(0f, -1.dp.toPx()), Size(width, COASTER_HEIGHT.toPx() - 1.dp.toPx()))
-}
-
-private val COASTER_HEIGHT = 9.dp
-private const val COASTER_WIDTH = 0.98f
-private val Cork = Color(0xFFE2C79C)
-private val CorkEdge = Color(0xFFC49F6E)
-private val FrostFill = Color(0xB3FFFFFF)
 private const val SETTLED_CAPACITY = 100
 private val SHELF_LOADING_SIZE = 40.dp
 private val SHELF_JAR_WIDTH = 104.dp
@@ -389,18 +353,15 @@ private const val SHELF_JAR_ASPECT = 300f / 220f
 private val SHELF_JAR_RISE =
     SHELF_JAR_WIDTH * SHELF_JAR_ASPECT * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION)
 private val SHELF_JAR_VISIBLE = SHELF_JAR_WIDTH * SHELF_JAR_ASPECT * JarSceneLayout.JAR_HEIGHT_FRACTION + 4.dp
+private val SHARED_PILL_DROP = 10.dp
 private const val SLOTS_PER_ROW = 3
 private const val MIN_ROWS = 2
 
 /** 병이 없는 빈 선반 줄의 높이: 병이 선 줄과 비슷하게 맞춘다. */
 private val EMPTY_ROW_HEIGHT = 155.dp
-private val JAR_WIDTH = 58.dp
-private const val EMPTY_JAR_RATIO = 194f / 136f
-private const val GHOST_ALPHA = 0.85f
 private const val DIM_ALPHA = 0.78f
 private const val SHADOW_INSET = 0.3f
 private const val SOFT_INSET = 0.26f
-private const val COASTER_LIFT = 1.2f
 private val ContactShadow = Color(0x4D000000)
 private val SoftShadow = Color(0x14000000)
 
