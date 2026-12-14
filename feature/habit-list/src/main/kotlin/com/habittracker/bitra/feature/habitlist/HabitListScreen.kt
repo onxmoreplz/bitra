@@ -355,7 +355,7 @@ private const val SHELF_JAR_ASPECT = 300f / 220f
 private val SHELF_JAR_RISE =
     SHELF_JAR_WIDTH * SHELF_JAR_ASPECT * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION)
 private val SHELF_JAR_VISIBLE = SHELF_JAR_WIDTH * SHELF_JAR_ASPECT * JarSceneLayout.JAR_HEIGHT_FRACTION + 4.dp
-private val SHARED_PILL_DROP = 10.dp
+private val SHARED_PILL_DROP = 17.dp
 private const val SLOTS_PER_ROW = 3
 private const val MIN_ROWS = 2
 
