@@ -12,18 +12,6 @@ import androidx.compose.ui.unit.dp
 // 월 달력의 판과 칩을 그린다 (2026-12-14 시안 "월별 조회", 담백하게 덜어낸 판).
 // 칩은 매트한 원판 하나와 위쪽의 작은 나무 못, 그리고 칩 아래 부드러운 그림자(Modifier.shadow)뿐이다.
 
-/** 칩 재질: 구슬을 담은 날은 호두색, 그 밖의 날은 단풍나무색. 못은 칩보다 한 단계 밝은 나무색이다. */
-internal enum class ChipTone(
-    val top: Color,
-    val bottom: Color,
-    val edge: Color,
-    val peg: Color,
-    val pegShade: Color,
-) {
-    Walnut(top = WalnutTop, bottom = WalnutBottom, edge = WalnutEdge, peg = WalnutPeg, pegShade = WalnutPegShade),
-    Maple(top = MapleTop, bottom = MapleBottom, edge = MapleEdge, peg = MaplePeg, pegShade = MaplePegShade),
-}
-
 /** 판 위쪽은 빛을 받아 밝고 아래쪽은 살짝 그늘진다. */
 internal fun DrawScope.drawBoardShade() {
     drawRect(brush = Brush.verticalGradient(listOf(BoardLightTop, Color.Transparent, BoardShadeBottom)))
@@ -98,16 +86,6 @@ private val INNER_RING_WIDTH = 1.5f.dp
 private val OUTER_RING_GAP = 5.6f.dp
 private val OUTER_RING_WIDTH = 1.dp
 internal val ShadowInk = Color(0xFF2A1C10)
-private val WalnutTop = Color(0xFF875E45)
-private val WalnutBottom = Color(0xFF72492F)
-private val WalnutEdge = Color(0xFF5A3822)
-private val WalnutPeg = Color(0xFFC4A57E)
-private val WalnutPegShade = Color(0xFFA98A62)
-private val MapleTop = Color(0xFFF6EAD3)
-private val MapleBottom = Color(0xFFEBD8B8)
-private val MapleEdge = Color(0xFFD3BC96)
-private val MaplePeg = Color(0xFFDCC49C)
-private val MaplePegShade = Color(0xFFC3A87C)
 private val PegShadow = Color(0xFF2A1C10).copy(alpha = 0.22f)
 private val SelectInk = Color(0xFF7A4E33)
 private val BoardLightTop = Color.White.copy(alpha = 0.08f)
