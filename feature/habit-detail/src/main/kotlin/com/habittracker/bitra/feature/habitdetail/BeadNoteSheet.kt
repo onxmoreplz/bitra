@@ -19,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.focus.FocusRequester
@@ -29,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.theme.GowunDodum
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
@@ -73,7 +73,6 @@ private fun BeadNoteContent(
                     if (form.isEditing) R.string.habit_detail_note_edit_title else R.string.habit_detail_note_title,
                 ),
                 style = MaterialTheme.typography.titleMedium,
-                fontFamily = FontFamily.Serif,
                 color = PaperInk,
                 modifier = Modifier.padding(end = CloseGap),
             )
@@ -110,7 +109,7 @@ private fun NoteField(
             value = text,
             onValueChange = { onIntent(HabitDetailNoteIntent.TypeBeadNote(it)) },
             singleLine = true,
-            textStyle = MaterialTheme.typography.bodyLarge.copy(color = PaperInk, fontFamily = FontFamily.Serif),
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = PaperInk, fontFamily = GowunDodum),
             cursorBrush = SolidColor(PaperInk),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
@@ -126,7 +125,7 @@ private fun NoteField(
                     if (text.isEmpty()) {
                         Text(
                             text = stringResource(R.string.habit_detail_note_placeholder),
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = MaterialTheme.typography.bodyLarge.copy(fontFamily = GowunDodum),
                             color = PaperInk.copy(alpha = HINT_ALPHA),
                         )
                     }
