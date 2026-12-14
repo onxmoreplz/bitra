@@ -2,6 +2,19 @@ package com.habittracker.bitra.feature.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.Intent
+import android.content.Context
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.style.TextOverflow
+import com.habittracker.bitra.core.jarscene.JAR_BITMAP_ASPECT
+import com.habittracker.bitra.core.jarscene.jarStillBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -10,15 +23,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,7 +41,6 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.lifecycle.lifecycleScope
 import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
-import com.habittracker.bitra.core.designsystem.component.JarThumbnail
 import com.habittracker.bitra.core.designsystem.component.bitraCard
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.Habit
@@ -64,7 +71,7 @@ class WidgetConfigActivity : ComponentActivity() {
             when {
                 habits.isEmpty() -> showNoJarAlert()
                 habits.size == 1 -> choose(habits.single().id)
-                else -> showPicker(habits)
+                else -> showPicker(pickableJars(habits))
             }
         }
     }
@@ -90,10 +97,19 @@ class WidgetConfigActivity : ComponentActivity() {
         }
     }
 
-    private fun showPicker(habits: List<Habit>) = setContent {
+    private fun showPicker(jars: PickableJars) = setContent {
         HabitTrackerTheme {
-            HabitPicker(habits = PickableHabits(habits), onPick = { id -> lifecycleScope.launch { choose(id) } })
+            HabitPicker(jars = jars, onPick = { id -> lifecycleScope.launch { choose(id) } })
         }
+    }
+
+    /** 병마다 지금 담긴 구슬을 읽어 위젯과 같은 병 그림을 만든다. 그림은 화면 밖 스레드에서 그린다. */
+    private suspend fun pickableJars(habits: List<Habit>): PickableJars {
+        val entryPoint = widgetEntryPoint()
+        val states = habits.mapNotNull {
+            entryPoint.observeWidget(it.id, lastDropId = null).first() as? WidgetUiState.Jar
+        }
+        return withContext(Dispatchers.Default) { PickableJars(states.map { pickableJar(applicationContext, it) }) }
     }
 
     private suspend fun choose(habitId: String) {
@@ -110,13 +126,31 @@ class WidgetConfigActivity : ComponentActivity() {
     private fun resultIntent() = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
 }
 
-/** 고를 습관 목록. 화면에 넘긴 뒤 바뀌지 않는다. */
-@Immutable
-internal class PickableHabits(val items: List<Habit>)
+/** 고르는 화면의 병 한 개: 위젯에 놓일 모습 그대로의 그림과 담긴 수. */
+internal class PickableJar(
+    val habitId: String,
+    val title: String,
+    val beadsInJar: Int,
+    val capacity: Int,
+    val image: ImageBitmap,
+)
 
-/** 병 고르기 (2026-12-14 재구성): 흰 바탕, 세리프 제목, 병 하나가 흰 카드 한 장. 앱 화면과 같은 결로 맞춘다. */
+/** 고를 병 목록. 화면에 넘긴 뒤 바뀌지 않는다. */
+@Immutable
+internal class PickableJars(val items: List<PickableJar>)
+
+internal fun pickableJar(context: Context, state: WidgetUiState.Jar) = PickableJar(
+    habitId = state.habitId,
+    title = state.title,
+    beadsInJar = state.beadsInJar,
+    capacity = state.capacity,
+    image = jarStillBitmap(context, state.beadsInJar, beadColors(state), state.capacity, PICKER_BITMAP_PX)
+        .asImageBitmap(),
+)
+
+/** 병 고르기 (2026-12-15): 위젯에 놓일 병을 두 줄로 크게 보여 준다. */
 @Composable
-internal fun HabitPicker(habits: PickableHabits, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
+internal fun HabitPicker(jars: PickableJars, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.safeDrawingPadding().padding(horizontal = 24.dp)) {
             Text(
@@ -125,19 +159,19 @@ internal fun HabitPicker(habits: PickableHabits, onPick: (String) -> Unit, modif
                 modifier = Modifier.padding(top = 32.dp),
             )
             Text(
-                text = stringResource(
-                    if (habits.items.isEmpty()) R.string.widget_pick_empty else R.string.widget_pick_body,
-                ),
+                text = stringResource(R.string.widget_pick_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
             )
-            LazyColumn(
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(bottom = 24.dp),
             ) {
-                items(habits.items, key = { it.id }) { habit ->
-                    HabitRow(habit = habit, onClick = { onPick(habit.id) })
+                items(jars.items, key = { it.habitId }) { jar ->
+                    JarCard(jar = jar, onClick = { onPick(jar.habitId) })
                 }
             }
         }
@@ -145,27 +179,33 @@ internal fun HabitPicker(habits: PickableHabits, onPick: (String) -> Unit, modif
 }
 
 @Composable
-private fun HabitRow(habit: Habit, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+private fun JarCard(jar: PickableJar, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxWidth()
             .bitraCard()
             .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 72.dp)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(16.dp),
     ) {
-        // 고르는 화면이라 구슬 양은 보여주지 않고 병 모양만 둔다
-        JarThumbnail(
-            beadsInJar = 0,
-            capacity = habit.jarSize.beads,
-            beadStyle = habit.beadStyle,
-            modifier = Modifier.width(36.dp),
+        Image(
+            bitmap = jar.image,
+            contentDescription = null,
+            modifier = Modifier.fillMaxWidth().aspectRatio(JAR_BITMAP_ASPECT),
         )
         Text(
-            text = habit.title,
+            text = jar.title,
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(start = 20.dp),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 12.dp),
+        )
+        Text(
+            text = "${jar.beadsInJar} / ${jar.capacity}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
+
+private const val PICKER_BITMAP_PX = 360
