@@ -72,7 +72,7 @@ internal fun MonthBoardPage(
     }
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         // 아래쪽 시스템 바 자리는 시트가 흰 바탕으로 채운다 (시트 그림자가 바 위에 걸려 어두운 띠로 보이던 것을 없앰, 2026-12-14)
-        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
+        Column(modifier = Modifier.windowInsetsPadding(TopAndSides)) {
             BoardTopBar(monthly = true, onIntent = onIntent, onShowStats = { statsOpen = true })
             // 위쪽 줄 아래 남은 높이를 재서, 시트가 최소 높이를 못 채우면 한 장으로 스크롤한다 (화면 크기가 아니라 실제 자리 기준)
             BoxWithConstraints(modifier = Modifier.weight(1f)) {
@@ -135,6 +135,9 @@ private fun MonthTitle(
         )
     }
 }
+
+private val TopAndSides: WindowInsets
+    @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
 
 private const val TITLE_PATTERN_SKELETON = "yMMMM"
 private val TITLE_HEIGHT = 40.dp
