@@ -15,7 +15,7 @@ private fun previewHabit(id: String, title: String, style: BeadStyle, size: JarS
     id = id,
     title = title,
     subtitle = null,
-    startDate = LocalDate.of(2026, 12, 1),
+    startDate = LocalDate.parse("2026-12-01"),
     beadStyle = style,
     createdAt = PreviewNow,
     updatedAt = PreviewNow,
