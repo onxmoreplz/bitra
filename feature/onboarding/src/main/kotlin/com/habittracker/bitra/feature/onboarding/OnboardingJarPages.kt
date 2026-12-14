@@ -175,7 +175,7 @@ internal fun JarToShelfScene(
             ShelfOfJars(
                 demo = demo,
                 pile = pile,
-                onShown = { shelfShown = true },
+                onShow = { shelfShown = true },
                 modifier = Modifier.padding(top = SectionGap),
             )
         }
@@ -257,7 +257,7 @@ private fun JarCount(count: Int, modifier: Modifier = Modifier) {
 private fun ShelfOfJars(
     demo: ShelfDemo,
     pile: SettledPile?,
-    onShown: () -> Unit,
+    onShow: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     WallShelf(modifier = modifier) {
@@ -268,8 +268,8 @@ private fun ShelfOfJars(
                     ShelvedJar(
                         pile = pile,
                         visible = !last || demo.onShelf,
-                        onPlaced = { if (last) demo.slot = it },
-                        onShown = { if (!last) onShown() },
+                        onPlace = { if (last) demo.slot = it },
+                        onShow = { if (!last) onShow() },
                     )
                 }
             }
@@ -283,8 +283,8 @@ private fun ShelfOfJars(
 private fun ShelvedJar(
     pile: SettledPile,
     visible: Boolean,
-    onPlaced: (Rect) -> Unit,
-    onShown: () -> Unit,
+    onPlace: (Rect) -> Unit,
+    onShow: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     JarStill(
@@ -293,12 +293,12 @@ private fun ShelvedJar(
         capacity = CAPACITY,
         sealed = true,
         pile = pile,
-        onShown = onShown,
+        onShow = onShow,
         modifier = modifier
             .wrapContentSize(Alignment.TopCenter, unbounded = true)
             .width(ShelfJarWidth)
             .offset(y = -ShelfJarTopGap)
-            .onGloballyPositioned { onPlaced(Rect(it.positionInRoot(), it.size.toSize())) }
+            .onGloballyPositioned { onPlace(Rect(it.positionInRoot(), it.size.toSize())) }
             .alpha(if (visible) 1f else 0f),
     )
 }

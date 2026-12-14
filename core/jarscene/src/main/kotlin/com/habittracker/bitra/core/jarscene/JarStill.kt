@@ -38,7 +38,7 @@ fun JarStill(
     pile: SettledPile? = null,
     loading: (@Composable () -> Unit)? = null,
     /** 병이 다 나타난 뒤 한 번 알린다. 병이 준비된 뒤에 화면을 넘기려는 곳에서 쓴다. */
-    onShown: () -> Unit = {},
+    onShow: () -> Unit = {},
 ) {
     val state = remember(beadCount, beadStyle, capacity, sealed, pile) {
         JarSceneState(
@@ -53,7 +53,7 @@ fun JarStill(
     }
     var ready by remember(capacity) { mutableStateOf(false) }
     val fade = rememberFade(visible = ready)
-    val currentOnShown by rememberUpdatedState(onShown)
+    val currentOnShown by rememberUpdatedState(onShow)
     LaunchedEffect(fade) {
         snapshotFlow { fade.value }.first { it >= 1f }
         currentOnShown()
