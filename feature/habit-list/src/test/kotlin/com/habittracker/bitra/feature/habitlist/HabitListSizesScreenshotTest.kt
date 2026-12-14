@@ -85,6 +85,6 @@ class HabitListSizesScreenshotTest {
         const val SMALL = "w320dp-h568dp-xhdpi"
         const val FOLD_OPEN = "w673dp-h841dp-xxhdpi"
         const val TABLET = "w800dp-h1280dp-xhdpi"
-        const val LANDSCAPE = "w915dp-h412dp-xxhdpi-land"
+        const val LANDSCAPE = "w915dp-h412dp-land-xxhdpi"
     }
 }
