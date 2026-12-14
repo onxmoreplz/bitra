@@ -212,7 +212,7 @@ private fun ListHeader(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(start = 24.dp, end = 12.dp, top = 24.dp, bottom = 12.dp),
+            .padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
     ) {
         // 제목 자리에 "오늘"을 둔다: 화면이 이미 병을 보여주니 "유리병"이라고 다시 쓰지 않는다
         Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.weight(1f)) {
