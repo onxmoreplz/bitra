@@ -188,16 +188,19 @@ private fun DrawScope.drawMail(unit: Float, tint: Color, stroke: Stroke) {
         style = stroke,
     )
     val flap = Path().apply {
-        // 점 다섯: 시작, 꺾임 시작, 끝점(꼭짓점), 꺾임 끝, 끝
+        // 점 다섯을 3 + 2 로 나눠 읽는다: 시작, 꺾임 시작, 꼭짓점 / 꺾임 끝, 끝
         val points = MailFlap.map { it * unit }
-        moveTo(points[0].x, points[0].y)
-        lineTo(points[1].x, points[1].y)
-        quadraticTo(points[2].x, points[2].y, points[3].x, points[3].y)
-        lineTo(points[4].x, points[4].y)
+        val (start, bendStart, tip) = points
+        val (bendEnd, end) = points.drop(MAIL_FLAP_FIRST_PART)
+        moveTo(start.x, start.y)
+        lineTo(bendStart.x, bendStart.y)
+        quadraticTo(tip.x, tip.y, bendEnd.x, bendEnd.y)
+        lineTo(end.x, end.y)
     }
     drawPath(flap, tint, style = stroke)
 }
 
+private const val MAIL_FLAP_FIRST_PART = 3
 private const val MAIL_WIDTH = 16.48f
 private const val MAIL_HEIGHT = 12.32f
 private const val MAIL_CORNER = 1.72f
