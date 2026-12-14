@@ -1,6 +1,6 @@
-"""월 보기의 오크 판과 나무 칩 그림을 만든다 (2026-12-11, 시안 "월별 조회").
+"""월 보기의 오크 판 그림을 만든다 (2026-12-11, 시안 "월별 조회"). 칩은 2026-12-14 에 그림 없이 코드로 그리게 되어 뺐다.
 
-판은 세로 결 화이트 오크(큰 물결 + 가는 도관 자국), 칩은 같은 오크를 더 따뜻하게 한 작은 조각이다.
+판은 세로 결 화이트 오크(큰 물결 + 가는 도관 자국)다.
 결과는 feature/habit-detail/src/main/res/drawable-nodpi/ 에 쓴다.
 실행: python3 scripts/month/make_month_textures.py
 """
@@ -15,8 +15,6 @@ OUT = os.path.join(
 # 시안 판 색: 밝은 곳 (211,179,142) ~ 어두운 곳 (135,97,59), 평균 (180,146,106)
 BOARD_BASE = np.array([228.0, 201.0, 160.0])
 BOARD_DARK = np.array([176.0, 138.0, 96.0])
-CHIP_BASE = np.array([178.0, 128.0, 80.0])
-CHIP_DARK = np.array([118.0, 76.0, 40.0])
 
 
 def smooth_noise(shape, sigma_long, sigma_cross, rng):
@@ -63,8 +61,6 @@ def save(array, name, rotate=False):
 def main():
     # 판: 세로 결. 돌리기 전 크기가 (결 방향 길이 x 폭) 이므로 960 x 720 을 돌려 720 x 960 으로 쓴다
     save(oak(960, 720, seed=71, rings=9.0, base=BOARD_BASE, dark=BOARD_DARK, contrast=0.9), "month_oak_board.webp", rotate=True)
-    # 칩: 둥글게 오려 쓰는 작은 조각 (결은 가로로 둬서 판과 어긋나 보이게 한다)
-    save(oak(256, 256, seed=19, rings=6.0, base=CHIP_BASE, dark=CHIP_DARK, contrast=0.9), "month_oak_chip.webp")
 
 
 if __name__ == "__main__":

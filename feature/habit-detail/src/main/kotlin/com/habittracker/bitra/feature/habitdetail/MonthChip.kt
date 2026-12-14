@@ -6,13 +6,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
@@ -27,11 +29,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import kotlin.math.roundToInt
 
 /**
- * 달력 칸 하나: 날짜 칩. 담은 날은 나무 칩(누르면 그날 카드), 담지 않은 날은 상아색 칩, 오늘은 짙은 바깥 테,
- * 지금 보는 날은 구리색 테와 후광, 시작 전·앞으로 올 날은 칩 없이 흐린 숫자만. 칸 전체가 누르는 자리이고 칩은 그 안에서 조금 작게 그린다.
+ * 달력 칸 하나: 날짜 칩 (2026-12-14 시안). 모든 날에 칩이 있다. 담은 날은 호두색 칩에 밝은 숫자(누르면 그날 카드),
+ * 나머지 날은 단풍나무색 칩이고, 시작 전·앞으로 올 날만 숫자를 흐리게 한다.
+ * 오늘은 숫자 아래 작은 점, 지금 보는 날은 칩 바깥의 겹테. 칸 전체가 누르는 자리이고 칩은 그 안에서 조금 작게 그린다.
  */
 @Composable
 internal fun DayChip(
@@ -40,11 +42,16 @@ internal fun DayChip(
     isToday: Boolean,
     upcoming: Boolean,
     selected: Boolean,
-    sprites: ChipSprites,
     onSelect: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val done = beads > 0
+    val tone = if (done) ChipTone.Walnut else ChipTone.Maple
+    val ink = when {
+        done -> WalnutInk
+        upcoming -> FadedInk
+        else -> MapleInk
+    }
     val description = dayDescription(day, beads)
     Box(
         contentAlignment = Alignment.Center,
@@ -57,24 +64,20 @@ internal fun DayChip(
             modifier = Modifier
                 .fillMaxWidth(CHIP_SHARE)
                 .aspectRatio(1f)
-                .drawBehind {
-                    // 앞으로 올 날·시작 전 날은 칩 없이 숫자만 (2026-12-11)
-                    val radius = (size.minDimension / 2).roundToInt()
-                    if (done) drawChipSprite(sprites.wood(radius, day.dayOfMonth))
-                    else if (!upcoming) drawChipSprite(sprites.ivory(radius))
-                    if (isToday) drawTodayRing()
-                    if (selected) drawSelectedMark()
+                .shadow(CHIP_ELEVATION, CircleShape, clip = false, ambientColor = ShadowInk, spotColor = ShadowInk)
+                .drawWithContent {
+                    drawChipDisc(tone)
+                    drawChipPeg(tone)
+                    if (isToday) drawTodayDot(ink)
+                    if (selected) drawSelectedRings()
+                    drawContent()
                 },
         ) {
             Text(
                 text = day.dayOfMonth.toString(),
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = NUMBER_SIZE),
                 fontWeight = FontWeight.Medium,
-                color = when {
-                    done -> WoodInk
-                    upcoming -> FadedInk
-                    else -> IvoryInk
-                },
+                color = ink,
                 modifier = Modifier.offset(y = NUMBER_DROP),
             )
         }
@@ -102,10 +105,11 @@ private fun Modifier.dayChipSemantics(label: String, selected: Boolean, done: Bo
         if (done) role = Role.Button
     }
 
-private const val CHIP_SHARE = 0.82f
+private const val CHIP_SHARE = 0.80f
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
-private val NUMBER_SIZE = 15.sp
-private val NUMBER_DROP = 1.dp
-private val IvoryInk = Color(0xFF2B2926)
-private val WoodInk = Color(0xFF4A3424)
-private val FadedInk = Color(0xFF9B9387)
+private val NUMBER_SIZE = 18.sp
+private val NUMBER_DROP = (-1).dp
+private val CHIP_ELEVATION = 2.5f.dp
+private val WalnutInk = Color(0xFFF6ECDB)
+private val MapleInk = Color(0xFF3A2E25)
+private val FadedInk = Color(0xFFBBA784)

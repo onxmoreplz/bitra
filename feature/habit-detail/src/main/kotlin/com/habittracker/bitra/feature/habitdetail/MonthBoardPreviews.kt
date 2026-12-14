@@ -46,10 +46,17 @@ private fun MonthPreviewFrame(state: HabitDetailState) {
     }
 }
 
-/** 월 보기 (시안): 12월 10일(오늘), 6일과 9일에 구슬. 9일(2알)을 골라 시트에 요약이 보인다. */
-@Preview(widthDp = 390, heightDp = 780)
+/** 월 보기 (2026-12-14 시안): 12월 14일(오늘), 1~8일에 구슬. 8일(메모 있음)을 골라 시트에 구슬 줄이 보인다. */
+@Preview(widthDp = 390, heightDp = 805)
 @Composable
 internal fun MonthBoardPagePreview() {
+    MonthPreviewFrame(decemberState(today = 14, picked = 8, beadDays = (1..8).associateWith { 1 }))
+}
+
+/** 월 보기: 하루에 구슬 둘(메모 있는 줄과 없는 줄)을 담은 날을 골랐을 때. */
+@Preview(widthDp = 390, heightDp = 805)
+@Composable
+internal fun MonthBoardTwoBeadsPreview() {
     MonthPreviewFrame(decemberState(today = 10, picked = 9, beadDays = mapOf(6 to 1, 9 to 2)))
 }
 

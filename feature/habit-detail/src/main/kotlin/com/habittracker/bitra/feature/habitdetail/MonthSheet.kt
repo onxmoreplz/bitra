@@ -30,8 +30,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /**
- * 월 보기 아래에 붙은 시트 (2026-12-11 시안): 위쪽 손잡이, 고른 날짜, 그 아래에 구슬마다 한 줄
- * (몇 번째·시각·메모·꺾쇠)이 바로 펼쳐져 있어 눌러서 메모를 쓰거나 고친다. 고른 날이 없으면 판을 눌러 보라는 안내만 둔다.
+ * 월 보기 아래에 붙은 시트 (2026-12-14 시안): 위쪽 손잡이, 왼쪽 정렬한 고른 날짜, 구분선, 그 아래에 구슬마다 한 줄
+ * (구슬 색 동그라미·"시각 · 메모"·꺾쇠)이 바로 펼쳐져 있어 눌러서 메모를 쓰거나 고친다. 고른 날이 없으면 판을 눌러 보라는 안내만 둔다.
  */
 @Composable
 internal fun MonthDaySheet(
@@ -80,24 +80,21 @@ private fun DaySummary(
     val dateFormat = remember(locale) {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DAY_PATTERN_SKELETON), locale)
     }
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = dateFormat.format(day),
             style = MaterialTheme.typography.titleLarge.copy(fontSize = TITLE_SIZE),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = TITLE_TOP, bottom = TITLE_BOTTOM, start = HINT_SIDE, end = HINT_SIDE),
+            modifier = Modifier.padding(top = TITLE_TOP, bottom = TITLE_BOTTOM, start = SHEET_SIDE, end = SHEET_SIDE),
         )
         SheetDivider()
-        DayBeadList(
+        MonthBeadList(
             state = state,
             onIntent = onIntent,
-            showNotePlaceholder = false,
             modifier = Modifier
                 .heightIn(max = LIST_MAX_HEIGHT)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = ROW_SIDE),
+                .padding(horizontal = SHEET_SIDE),
         )
-        SheetDivider()
     }
 }
 
@@ -105,7 +102,7 @@ private fun DaySummary(
 private fun SheetDivider(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .padding(horizontal = DIVIDER_SIDE)
+            .padding(horizontal = SHEET_SIDE)
             .fillMaxWidth()
             .height(1.dp)
             .background(SheetLine),
@@ -115,8 +112,9 @@ private fun SheetDivider(modifier: Modifier = Modifier) {
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
 private val TITLE_SIZE = 20.sp
 private val SHEET_ELEVATION = 8.dp
-private val SHEET_MIN_HEIGHT = 120.dp
-private val SheetShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+/** 손잡이·날짜·구분선·구슬 한 줄이 들어가는 높이. 월 보기 페이지가 스크롤로 넘어갈 기준도 이 값이다. */
+internal val SHEET_MIN_HEIGHT = 140.dp
+private val SheetShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
 private val SheetFill = Color.White
 private val SheetShadow = Color(0xFF2A1C10).copy(alpha = 0.5f)
 private val SheetLine = Color(0xFFE9E5DC)
@@ -128,6 +126,5 @@ private val TITLE_TOP = 14.dp
 private val TITLE_BOTTOM = 14.dp
 private val HINT_SIDE = 20.dp
 private val HINT_VERTICAL = 36.dp
-private val ROW_SIDE = 20.dp
-private val DIVIDER_SIDE = 16.dp
+private val SHEET_SIDE = 22.dp
 private val LIST_MAX_HEIGHT = 280.dp

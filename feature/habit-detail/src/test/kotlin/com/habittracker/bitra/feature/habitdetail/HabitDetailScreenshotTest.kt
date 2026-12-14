@@ -34,6 +34,9 @@ class HabitDetailScreenshotTest {
     fun monthBoardPage() = capture("month_board_page") { MonthBoardPagePreview() }
 
     @Test
+    fun monthBoardTwoBeads() = capture("month_board_two_beads") { MonthBoardTwoBeadsPreview() }
+
+    @Test
     fun monthBoardCurrent() = capture("month_board_current") { MonthBoardCurrentPreview() }
 
     @Test
