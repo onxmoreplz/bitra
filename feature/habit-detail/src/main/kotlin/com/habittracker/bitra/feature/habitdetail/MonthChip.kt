@@ -5,7 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -88,20 +88,20 @@ internal fun DayChip(
                 ),
                 fontWeight = FontWeight.Medium,
                 color = ink,
-                modifier = if (isToday) Modifier.offset(y = -TODAY_LIFT) else Modifier,
             )
-            if (isToday) {
-                Text(
-                    text = stringResource(R.string.habit_detail_today),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = TODAY_SIZE,
-                        platformStyle = PlatformTextStyle(includeFontPadding = false),
-                    ),
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (done) TodayOnDark else TodayInk,
-                    modifier = Modifier.offset(y = TODAY_DROP),
-                )
-            }
+        }
+        if (isToday) {
+            // 칩 아래 나무 판 위에 쓴다 (2026-12-14: 칩 안이 아니라 판에)
+            Text(
+                text = stringResource(R.string.habit_detail_today),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = TODAY_SIZE,
+                    platformStyle = PlatformTextStyle(includeFontPadding = false),
+                ),
+                fontWeight = FontWeight.Bold,
+                color = TodayInk,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = TODAY_BOTTOM),
+            )
         }
     }
 }
@@ -130,11 +130,9 @@ private fun Modifier.dayChipSemantics(label: String, selected: Boolean, done: Bo
 private const val CHIP_SHARE = 0.80f
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
 private val NUMBER_SIZE = 18.sp
-private val TODAY_SIZE = 8.sp
-private val TODAY_LIFT = 3.dp
-private val TODAY_DROP = 10.dp
-private val TodayInk = Color(0xFFB5483B)
-private val TodayOnDark = Color(0xFFFFB3A6)
+private val TODAY_SIZE = 9.sp
+private val TODAY_BOTTOM = 2.dp
+private val TodayInk = Color(0xFFD42A1E)
 private val CHIP_ELEVATION = 3.dp
 private val WalnutInk = Color(0xFFF1E4CB)
 private val MapleInk = Color(0xFF3A2E25)

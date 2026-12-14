@@ -23,7 +23,45 @@ import kotlin.random.Random
 /** 판 위쪽은 빛을 받아 밝고 아래쪽은 살짝 그늘진다. */
 internal fun DrawScope.drawBoardShade() {
     drawRect(brush = Brush.verticalGradient(listOf(BoardLightTop, Color.Transparent, BoardShadeBottom)))
+    drawBoardBevel()
 }
+
+/** 연 보기 판과 같은 가장자리 모따기: 왼쪽 위는 밝고 오른쪽 아래는 어두우며, 맨 바깥에 가는 선을 둔다 (2026-12-14). */
+private fun DrawScope.drawBoardBevel() {
+    val width = BOARD_BEVEL.toPx()
+    val corner = CornerRadius(BOARD_RADIUS.toPx())
+    drawRoundRect(
+        Brush.linearGradient(
+            0f to MonthBevelLight,
+            BEVEL_CLEAR_FROM to Color.Transparent,
+            BEVEL_CLEAR_TO to Color.Transparent,
+            1f to MonthBevelDark,
+            start = Offset.Zero,
+            end = Offset(size.width, size.height),
+        ),
+        topLeft = Offset(width / 2, width / 2),
+        size = Size(size.width - width, size.height - width),
+        cornerRadius = corner,
+        style = Stroke(width = width),
+    )
+    val hair = HAIRLINE.toPx()
+    drawRoundRect(
+        MonthHairline,
+        topLeft = Offset(hair / 2, hair / 2),
+        size = Size(size.width - hair, size.height - hair),
+        cornerRadius = corner,
+        style = Stroke(width = hair),
+    )
+}
+
+private val BOARD_BEVEL = 2.dp
+private val HAIRLINE = 0.75.dp
+private val BOARD_RADIUS = 10.dp
+private const val BEVEL_CLEAR_FROM = 0.38f
+private const val BEVEL_CLEAR_TO = 0.62f
+private val MonthBevelLight = Color(0xCCFFFBF0)
+private val MonthBevelDark = Color(0x40604830)
+private val MonthHairline = Color(0x2E604830)
 
 /**
  * 칩 원판 (실사화): 아래로 두께가 보이는 옆면, 왼쪽 위가 밝은 윗면, 날짜마다 다른 나뭇결, 왼쪽 위 광택, 가장자리 림.

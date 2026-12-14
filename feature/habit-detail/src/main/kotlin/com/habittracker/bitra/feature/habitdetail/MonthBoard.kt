@@ -59,7 +59,7 @@ internal fun MonthBoard(
         Box(
             modifier = Modifier
                 .fillMaxWidth(BOARD_SHARE)
-                .shadow(BOARD_ELEVATION, BoardShape, ambientColor = ShadowInk, spotColor = ShadowInk)
+                .shadow(BOARD_ELEVATION, BoardShape, clip = false)
                 .boardThickness(BOARD_CORNER)
                 .clip(BoardShape)
                 .drawWithContent {
@@ -155,7 +155,7 @@ private const val BOARD_SHARE = 0.92f
 private const val CELL_ASPECT = 0.72f
 private val BOARD_CORNER = 10.dp
 private val BoardShape = RoundedCornerShape(BOARD_CORNER)
-private val BOARD_ELEVATION = 3.dp
+private val BOARD_ELEVATION = 12.dp
 private val BOARD_SIDE = 9.dp
 private val BOARD_TOP = 18.dp
 private val BOARD_BOTTOM = 12.dp
