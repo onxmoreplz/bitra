@@ -350,10 +350,16 @@ private fun NewJarSlot(onClick: () -> Unit, modifier: Modifier = Modifier) {
  */
 private fun Modifier.jarOnShelf(lit: Boolean, tag: ImageBitmap): Modifier = this
     .drawBehind {
+        // 좁고 짙은 접촉 그림자 하나 + 그 둘레의 아주 옅은 번짐 (2026-12-14: 넓게 퍼져 보인다는 지적)
+        drawOval(
+            color = SoftShadow,
+            topLeft = Offset(size.width * SOFT_INSET, size.height - 3.5.dp.toPx()),
+            size = Size(size.width * (1f - SOFT_INSET - SOFT_INSET), 4.dp.toPx()),
+        )
         drawOval(
             color = ContactShadow,
-            topLeft = Offset(size.width * SHADOW_INSET, size.height - 3.dp.toPx()),
-            size = Size(size.width * (1f - SHADOW_INSET - SHADOW_INSET), 5.dp.toPx()),
+            topLeft = Offset(size.width * SHADOW_INSET, size.height - 2.5.dp.toPx()),
+            size = Size(size.width * (1f - SHADOW_INSET - SHADOW_INSET), 2.5.dp.toPx()),
         )
     }
     .alpha(if (lit) 1f else DIM_ALPHA)
@@ -392,9 +398,11 @@ private val JAR_WIDTH = 58.dp
 private const val EMPTY_JAR_RATIO = 194f / 136f
 private const val GHOST_ALPHA = 0.85f
 private const val DIM_ALPHA = 0.78f
-private const val SHADOW_INSET = 0.2f
+private const val SHADOW_INSET = 0.3f
+private const val SOFT_INSET = 0.26f
 private const val COASTER_LIFT = 1.2f
-private val ContactShadow = Color(0x33000000)
+private val ContactShadow = Color(0x4D000000)
+private val SoftShadow = Color(0x14000000)
 
 /** 머리줄 아이콘: 검정 대신 짙은 호두색 잉크 (2026-12-12). */
 private val HeaderIconInk = Color(0xFF5A463A)

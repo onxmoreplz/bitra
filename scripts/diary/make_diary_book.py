@@ -59,7 +59,7 @@ def draw():
     yt, yb = 84.0, 150.0      # 책등 위·아래
     dx, dy = 34.0, -30.0      # 뒤쪽으로 물러나는 방향 (선반 윗면 깊이 안에 들어가게)
     lip = 6.0                 # 표지가 종이보다 튀어나온 두께
-    board = (0.42, 0.33, 0.28)
+    board = (0.48, 0.38, 0.32)
     surf, c = new_surface()
 
     def at(x, y_front):
@@ -111,8 +111,8 @@ def draw():
     c.curve_to(fl[0], fl[1], fl[0] + 2, fl[1], fl[0] + r, fl[1])
     c.close_path()
     g = cairo.LinearGradient(0, yt + dy, 0, yt)
-    g.add_color_stop_rgb(0, 0.54, 0.44, 0.38)
-    g.add_color_stop_rgb(1, 0.58, 0.47, 0.40)
+    g.add_color_stop_rgb(0, 0.55, 0.45, 0.385)
+    g.add_color_stop_rgb(1, 0.585, 0.475, 0.41)
     c.set_source(g)
     c.fill()
 
@@ -127,8 +127,8 @@ def draw():
     c.curve_to(x0, yt + 8, x0 + 2, yt, x0 + rl, yt)
     c.close_path()
     g = cairo.LinearGradient(0, yt, 0, yb)
-    g.add_color_stop_rgb(0.0, 0.52, 0.42, 0.36)
-    g.add_color_stop_rgb(0.3, 0.57, 0.46, 0.40)
+    g.add_color_stop_rgb(0.0, 0.585, 0.475, 0.41)
+    g.add_color_stop_rgb(0.3, 0.58, 0.47, 0.405)
     g.add_color_stop_rgb(0.8, 0.50, 0.40, 0.34)
     g.add_color_stop_rgb(1.0, 0.43, 0.34, 0.29)
     c.set_source(g)
@@ -179,8 +179,8 @@ def draw():
     emblem(cairo.SolidPattern(1, 0.96, 0.82, 0.30), -0.5, -0.6)       # 윗변에 걸린 반사
 
     # 책등과 윗면 사이의 접힌 선
-    c.set_line_width(1.2)
-    c.set_source_rgba(0.14, 0.09, 0.07, 0.35)
+    c.set_line_width(0.8)
+    c.set_source_rgba(0.14, 0.09, 0.07, 0.12)
     c.move_to(x0 + rl, yt + 0.6); c.line_to(x1, yt + 0.6); c.stroke()
 
     # 가름끈: 종이 아래쪽 사이에서 나와 선반 위로 늘어진다. 윗끝은 종이 띠를 다시 덮어 숨긴다.
@@ -225,6 +225,10 @@ def draw():
     c.fill()
 
     img = to_np(surf)
+    # 면 사이에 이음매가 보이지 않게 색만 아주 살짝 번지게 한다 (알파는 그대로 — 가장자리는 선명하게)
+    soft = cv2.GaussianBlur(img[..., :3], (0, 0), 0.9)
+    solid = (img[..., 3:4] > 250).astype(np.float32)
+    img[..., :3] = img[..., :3] * (1 - 0.6 * solid) + soft * (0.6 * solid)
     # 가죽 결 (2026-12-14): 두 크기의 잔 무늬를 높이로 보고, 왼쪽 위 빛에 따라 오목·볼록하게 음영을 넣는다
     blue, green, red = img[..., 0], img[..., 1], img[..., 2]
     leather = ((img[..., 3] > 250) & (red < 175) & (red > 70) & (red - blue > 18)).astype(np.float32)
