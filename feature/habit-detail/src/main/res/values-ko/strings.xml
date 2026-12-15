@@ -115,4 +115,5 @@
     <string name="habit_detail_stat_current">연속</string>
     <string name="habit_detail_stat_best">최장 연속</string>
     <string name="habit_detail_edit_name_required">병 이름을 적어야 저장할 수 있어요.</string>
+    <string name="habit_detail_pace">매일 %1$d알 · 연속 %2$d일</string>
 </resources>

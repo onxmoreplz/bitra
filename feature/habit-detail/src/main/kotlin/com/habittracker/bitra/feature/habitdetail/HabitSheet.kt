@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -43,7 +44,7 @@ internal fun HabitSheet(
     Column(
         modifier = modifier
             .navigationBarsPadding()
-            .padding(start = 24.dp, end = 24.dp, top = 32.dp, bottom = 16.dp),
+            .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
     ) {
         // 글자를 크게 키워도 버튼이 잘리지 않도록 위쪽(이름·수·선반)만 스크롤하고 버튼은 아래에 고정한다
         Column(
@@ -51,13 +52,14 @@ internal fun HabitSheet(
                 .weight(1f)
                 .verticalScroll(rememberScrollState()),
         ) {
-            SheetHeader(state = state, onIntent = onIntent)
+            HorizontalDivider(color = DividerInk)
+            SheetHeader(state = state, onIntent = onIntent, modifier = Modifier.padding(top = 22.dp))
             SharedCounts(state = state, onIntent = onIntent, modifier = Modifier.padding(top = 14.dp))
             ShelfRow(
                 jars = state.shelfJars,
                 capacity = state.jarSize.beads,
                 beadStyle = state.beadStyle,
-                modifier = Modifier.padding(top = 20.dp),
+                modifier = Modifier.padding(top = 28.dp),
                 onNextSlotPlace = onShelfSlotPlace,
                 onOpenJar = { onIntent(HabitDetailShelfIntent.OpenShelfJar(it)) },
             )
@@ -79,22 +81,21 @@ private fun SheetHeader(
     Column(modifier = modifier) {
         Row(verticalAlignment = Alignment.Top) {
             Column(modifier = Modifier.weight(1f).padding(top = TitleTopPadding)) {
-                Text(text = state.title, style = MaterialTheme.typography.titleLarge)
-                state.subtitle?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Text(text = state.title, style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    text = stringResource(R.string.habit_detail_pace, state.dailyLimit, state.streakDays),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = SubInk,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
             }
             Column(horizontalAlignment = Alignment.End) {
                 BeadCount(state = state)
                 // 시안: "기록 보기 ›" 는 담은 수 바로 아래 오른쪽 글자 링크
                 Text(
                     text = stringResource(R.string.habit_detail_open_board),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = SubInk,
                     modifier = Modifier
                         .clickable(role = Role.Button) { onIntent(HabitDetailIntent.OpenYearBoard) }
                         .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
@@ -134,11 +135,14 @@ private fun BeadCount(state: HabitDetailState) {
             liveRegion = LiveRegionMode.Polite
         },
     ) {
-        BitraRollingNumber(value = state.beadsInJar, style = MaterialTheme.typography.displaySmall)
+        BitraRollingNumber(
+            value = state.beadsInJar,
+            style = MaterialTheme.typography.headlineMedium.copy(fontSize = CountSize, lineHeight = CountSize),
+        )
         Text(
             text = total,
-            style = MaterialTheme.typography.displaySmall.copy(fontSize = TotalSize),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.headlineMedium.copy(fontSize = TotalSize, lineHeight = CountSize),
+            color = TotalInk,
         )
     }
 }
@@ -217,12 +221,17 @@ internal fun HabitSheetPreview() {
     }
 }
 
-/** 하단 버튼 바탕: 원목 구슬 중 가장 밝은 구슬(bead_wood_2)의 한가운데 평균색 (2026-12-10 시안). */
-private val BeadWoodLight = Color(0xFFE2D3BF)
+/** 하단 버튼 바탕 (2026-12-15 시안). */
+private val BeadWoodLight = Color(0xFFC2B4A1)
 private val OnBeadWoodLight = Color(0xFF4A3828)
 
 /** 이름 줄이 큰 숫자 가운데쯤에 오도록 내리는 양. */
-private val TitleTopPadding = 14.dp
+private val TitleTopPadding = 8.dp
 
-/** "/100" 은 앞의 담은 수(44sp)보다 작게 (2026-12-10). */
-private val TotalSize = 28.sp
+private val CountSize = 52.sp
+
+/** "/100" 은 앞의 담은 수보다 작게. */
+private val TotalSize = 30.sp
+private val DividerInk = Color(0xFFEEECE8)
+private val SubInk = Color(0xFF94806C)
+private val TotalInk = Color(0xFFBBAA96)

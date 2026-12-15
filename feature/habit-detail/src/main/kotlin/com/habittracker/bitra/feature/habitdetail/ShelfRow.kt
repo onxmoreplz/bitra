@@ -1,6 +1,12 @@
 package com.habittracker.bitra.feature.habitdetail
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +25,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
@@ -28,8 +33,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.Plank
-import com.habittracker.bitra.core.designsystem.component.PlankFace
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarStill
 import com.habittracker.bitra.core.jarscene.SettledPile
@@ -45,13 +48,16 @@ private val JarHeight = JarWidth * STILL_ASPECT
 private val JarTopGap = JarHeight * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION)
 private val SlotHeight = JarHeight * JarSceneLayout.JAR_HEIGHT_FRACTION + 4.dp
 
-/** 선반이 비어 있을 때 보이는 병의 잔상 농도 (2026-12-10 시안). */
-private const val GHOST_ALPHA = 0.45f
-private const val HINT_ALPHA = 0.75f
+private val PlankTop = 6.dp
+private val PlankSide = 12.dp
+private val MiniJarStart = 24.dp
+private val MiniJarWidth = 31.dp
+private val MiniJarHeight = 59.dp
+private val HintInk = Color(0xFF77716A)
 
 /**
  * 다 채워 봉인한 병이 놓이는 선반 (2026-12-03 A안). 개수 제한 없이 가로로 넘긴다.
- * 비어 있으면 병의 잔상과 "100알을 모으면 이곳에 보관됩니다" 글줄을 보인다 (2026-12-10 시안).
+ * 비어 있으면 작은 코르크 병과 "100알을 모으면 이곳에 보관됩니다" 글줄을 보인다 (2026-12-10 시안).
  */
 @Composable
 internal fun ShelfRow(
@@ -74,21 +80,25 @@ internal fun ShelfRow(
     }
     Column(modifier = modifier.fillMaxWidth().semantics { contentDescription = label }) {
         if (jars == 0) {
-            EmptyShelfHint(capacity = capacity, beadStyle = beadStyle, pile = pile)
+            EmptyShelfHint(capacity = capacity)
         } else {
             ShelvedJars(jars = jars, capacity = capacity, beadStyle = beadStyle, pile = pile, onOpenJar = onOpenJar)
         }
-        // 설명 글줄 없이 오크 사진 판자만 둔다 (2026-12-09). 판자 윗면이 병 바닥을 살짝 덮어 병이 판자 위에 서 보인다
-        Plank(
+        // 오크 판자. 윗면이 병 바닥을 살짝 덮어 병이 판자 위에 서 보인다
+        DetailShelf(
+            topDepth = PlankTop,
+            frontHeight = PlankSide,
             modifier = Modifier
-                .offset(y = -PlankFace / 2)
+                .fillMaxWidth()
+                .offset(y = -PlankTop / 2)
+                .height(PlankTop + PlankSide)
                 // 다음 병이 놓일 자리(판 위, 지금 병들 바로 오른쪽)를 화면 좌표로 알린다. 봉인 연출의 도착점이다
                 .onGloballyPositioned { plank ->
                     with(density) {
                         val step = (JarWidth + JarGap).toPx()
                         val left = (jars * step).coerceAtMost(plank.size.width - JarWidth.toPx())
                         val slotCenter = left + JarWidth.toPx() / 2
-                        onNextSlotPlace(plank.positionInRoot() + Offset(slotCenter, PlankFace.toPx() / 2))
+                        onNextSlotPlace(plank.positionInRoot() + Offset(slotCenter, PlankTop.toPx() / 2))
                     }
                 },
         )
@@ -141,21 +151,23 @@ private fun ShelvedJars(
     }
 }
 
-/** 첫 병이 놓일 자리에 옅은 병의 잔상, 그 옆(선반 가운데)에 안내 글줄. */
+/** 빈 선반: 다 채운 병의 본보기(코르크 병)와 그 옆의 안내 글줄 (2026-12-15 시안). */
 @Composable
-private fun EmptyShelfHint(capacity: Int, beadStyle: BeadStyle, pile: SettledPile?) {
-    Box(modifier = Modifier.fillMaxWidth().height(SlotHeight)) {
-        SealedJarSlot(
-            capacity = capacity,
-            beadStyle = beadStyle,
-            pile = pile,
-            modifier = Modifier.align(Alignment.CenterStart).graphicsLayer { alpha = GHOST_ALPHA },
+private fun EmptyShelfHint(capacity: Int) {
+    Row(
+        verticalAlignment = Alignment.Bottom,
+        modifier = Modifier.fillMaxWidth().height(SlotHeight).padding(start = MiniJarStart),
+    ) {
+        Image(
+            painter = painterResource(R.drawable.shelf_mini_jar),
+            contentDescription = null,
+            modifier = Modifier.size(MiniJarWidth, MiniJarHeight),
         )
         Text(
             text = stringResource(R.string.habit_detail_shelf_empty_hint, capacity),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = HINT_ALPHA),
-            modifier = Modifier.align(Alignment.Center),
+            color = HintInk,
+            modifier = Modifier.padding(start = 16.dp, bottom = 18.dp),
         )
     }
 }

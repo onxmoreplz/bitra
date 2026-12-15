@@ -4,12 +4,15 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -18,78 +21,94 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.OakShelfFrontImage
 import com.habittracker.bitra.core.designsystem.component.OakShelfTopImage
-import com.habittracker.bitra.core.designsystem.component.WallBackdrop
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 
-private val ShadowTint = Color(0x40000000)
-private val BackShade = Color(0x14000000)
-private val FrontShade = Color(0x1F000000)
-private val EdgeLight = Color(0x66FFFFFF)
-private val HalfDepth = 20.dp
-private val FrontHeight = 14.dp
-private val ShadowHeight = 26.dp
-private const val SHELF_LEFT = 0.06f
-private const val SHELF_WIDTH = 0.88f
-private const val FAR_INSET = 0.02f
-
-/** 윗면: 뒤쪽이 조금 좁은 사다리꼴. */
-private val TopFaceShape = GenericShape { size, _ ->
-    val inset = size.width * FAR_INSET / SHELF_WIDTH
-    moveTo(inset, 0f)
-    lineTo(size.width - inset, 0f)
-    lineTo(size.width, size.height)
-    lineTo(0f, size.height)
-    close()
-}
+private val ShadowTint = Color(0x07503C28)
+private val BackShade = Color(0x0F000000)
+private val FrontShade = Color(0x14000000)
+private val EdgeLight = Color(0x80FFFFFF)
+private val FarDepth = 20.dp
+private val NearDepth = 16.dp
+private val FrontHeight = 12.dp
+private val ShadowHeight = 36.dp
+private const val SHELF_LEFT = 0.04f
+private const val SHELF_WIDTH = 0.92f
+private const val FAR_INSET = 0.08f
+private const val SHADOW_LAYERS = 8
+private const val SHADOW_STRETCH = 1.5f
 
 /**
- * 상세 화면 바탕 (2026-12-10 시안): 크림색 벽과 빛줄기, 그 위에 벽에 걸린 오크 선반 하나.
- * 병 바닥(`JarSceneLayout.FLOOR_FRACTION`)이 선반 윗면 한가운데에 오도록 놓는다. 봉인 연출은 장면만 움직인다.
- * 선반은 밝고 가는 가로 결의 오크 그림(2026-12-10 시안)이고, 윗면은 뒤쪽이 아주 조금, 앞면은 조금 더 짙다.
+ * 상세 화면 바탕 (2026-12-15 시안): 흰 벽에 걸린 오크 선반 하나. 빛줄기는 두지 않는다.
+ * 병 바닥(`JarSceneLayout.FLOOR_FRACTION`)이 선반 윗면에 오도록 놓는다. 봉인 연출은 장면만 움직인다.
  */
 @Composable
 internal fun DetailWall(modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier = modifier) {
-        WallBackdrop(Modifier.size(maxWidth, maxHeight))
+    BoxWithConstraints(modifier = modifier.background(Color.White)) {
         val floor = maxHeight * JarSceneLayout.FLOOR_FRACTION
-        val left = maxWidth * SHELF_LEFT
-        val width = maxWidth * SHELF_WIDTH
-        val far = floor - HalfDepth
-        val near = floor + HalfDepth
-        ShelfShadow(left = left, width = width, top = near + FrontHeight)
-        ShelfTop(left = left, width = width, top = far)
-        ShelfFront(left = left, width = width, top = near)
-    }
-}
-
-@Composable
-private fun ShelfShadow(left: Dp, width: Dp, top: Dp) {
-    Canvas(Modifier.offset(left, top).size(width, ShadowHeight)) {
-        drawRect(
-            brush = Brush.verticalGradient(listOf(ShadowTint, Color.Transparent)),
-            topLeft = Offset(size.width * FAR_INSET, 0f),
-            size = Size(size.width * (1f - 2 * FAR_INSET), size.height),
+        DetailShelf(
+            topDepth = FarDepth + NearDepth,
+            frontHeight = FrontHeight,
+            modifier = Modifier.offset(maxWidth * SHELF_LEFT, floor - FarDepth).size(
+                width = maxWidth * SHELF_WIDTH,
+                height = FarDepth + NearDepth + FrontHeight,
+            ),
         )
     }
 }
 
+/**
+ * 선반 판자 하나: 뒤가 좁은 윗면, 앞면, 아래로 부드럽게 번지는 그림자. 큰 선반과 아래 보관 선반이 같이 쓴다.
+ * 그림자는 [modifier] 가 정한 높이 밖으로 그린다.
+ */
 @Composable
-private fun ShelfTop(left: Dp, width: Dp, top: Dp) {
-    Box(Modifier.offset(left, top).size(width, HalfDepth * 2).clip(TopFaceShape)) {
-        OakShelfTopImage(Modifier.size(width, HalfDepth * 2))
-        Box(
-            Modifier
-                .size(width, HalfDepth * 2)
-                .background(Brush.verticalGradient(listOf(BackShade, Color.Transparent))),
-        )
+internal fun DetailShelf(topDepth: Dp, frontHeight: Dp, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier = modifier) {
+        val width = maxWidth
+        ShelfShadow(width = width, top = topDepth + frontHeight)
+        ShelfTop(width = width, depth = topDepth)
+        ShelfFront(width = width, height = frontHeight, top = topDepth)
+    }
+}
+
+/** 옅은 둥근 사각형을 겹쳐 가장자리가 흐린 그림자를 만든다 (blur 는 Android 12 부터라 쓰지 않는다). */
+@Composable
+private fun ShelfShadow(width: Dp, top: Dp) {
+    Canvas(Modifier.offset(y = top).size(width, ShadowHeight)) {
+        repeat(SHADOW_LAYERS) { layer ->
+            val spread = size.height * (layer + 1) / SHADOW_LAYERS
+            val inset = size.height - spread
+            drawRoundRect(
+                color = ShadowTint,
+                topLeft = Offset(inset, -spread / 2),
+                size = Size(size.width - inset * 2, spread * SHADOW_STRETCH),
+                cornerRadius = CornerRadius(spread / 2),
+            )
+        }
     }
 }
 
 @Composable
-private fun ShelfFront(left: Dp, width: Dp, top: Dp) {
-    Box(Modifier.offset(left, top).size(width, FrontHeight)) {
-        OakShelfFrontImage(Modifier.size(width, FrontHeight))
-        Box(Modifier.size(width, FrontHeight).background(FrontShade))
+private fun ShelfTop(width: Dp, depth: Dp) {
+    // 뒤쪽 모서리를 양옆에서 조금씩 들여 사다리꼴로 만든다
+    val shape = GenericShape { size, _ ->
+        val inset = size.width * FAR_INSET
+        moveTo(inset, 0f)
+        lineTo(size.width - inset, 0f)
+        lineTo(size.width, size.height)
+        lineTo(0f, size.height)
+        close()
+    }
+    Box(Modifier.size(width, depth).clip(shape)) {
+        OakShelfTopImage(Modifier.size(width, depth))
+        Box(Modifier.size(width, depth).background(Brush.verticalGradient(listOf(BackShade, Color.Transparent))))
+    }
+}
+
+@Composable
+private fun ShelfFront(width: Dp, height: Dp, top: Dp) {
+    Box(Modifier.offset(y = top).fillMaxWidth().height(height)) {
+        OakShelfFrontImage(Modifier.size(width, height))
+        Box(Modifier.size(width, height).background(FrontShade))
         // 앞 모서리 윗단의 가는 빛 (모서리가 살짝 깎인 느낌)
         Box(Modifier.size(width, 1.dp).background(EdgeLight))
     }

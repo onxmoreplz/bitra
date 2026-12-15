@@ -104,6 +104,9 @@ data class HabitDetailState(
         get() = BeadDropRule.blockReason(totalBeads, todayBeads, jarSize.beads, dailyLimit, fullAcknowledged = true) ==
             DropBlock.DAILY_LIMIT
 
+    /** 이름 아래에 보이는 연속 일수. */
+    val streakDays: Int get() = currentStreak(beadsByDay.keys, today)
+
     /** 선반에 놓인 병 수: 다 찼지만 아직 봉인하지 않은 병은 빼고 센다. */
     val shelfJars: Int get() = progress.completedJars - if (isJarFullPending) 1 else 0
 

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -126,7 +125,7 @@ internal fun HabitDetailRoute(
 /** 상세 화면 바탕: 따뜻한 아이보리. */
 private val Ivory = Color(0xFFFFFFFF)
 
-/** 하단 시트 바탕: 흰색에 가까운 따뜻한 크림 (2026-12-10 시안). */
+/** 아래 영역 바탕. 2026-12-15 시안부터 둥근 시트가 아니라 벽과 이어지고 가는 선으로만 나눈다. */
 private val SheetColor = Color.White
 
 @Composable
@@ -151,10 +150,8 @@ internal fun HabitDetailScreen(
         )
         SceneTopBar(state = state, onIntent = onIntent, onBack = onBack)
         Surface(
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             color = SheetColor,
-            shadowElevation = 8.dp,
-            // 시트가 장면 아래쪽을 살짝 덮고 화면 끝까지 차도록 위쪽 여백으로 위치를 잡는다
+            // 아래 영역이 장면 아래쪽을 살짝 덮고 화면 끝까지 차도록 위쪽 여백으로 위치를 잡는다
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = SCENE_HEIGHT - SHEET_OVERLAP),
@@ -286,8 +283,8 @@ private fun TopBarDate(visible: Boolean, today: LocalDate?, modifier: Modifier =
     if (visible && today != null) {
         Text(
             text = today.format(format),
-            style = MaterialTheme.typography.labelLarge,
-            color = DateInk.copy(alpha = DATE_ALPHA),
+            style = MaterialTheme.typography.titleMedium,
+            color = DateInk,
             modifier = modifier,
         )
     }
@@ -379,11 +376,10 @@ private val TOAST_TOP_PADDING = 60.dp
 /** 담기 안내(위 [TOAST_TOP_PADDING]) 바로 아래. */
 private val RESURFACED_TOP_PADDING = 112.dp
 private val DateInk = Color(0xFF2D2926)
-private const val DATE_ALPHA = 0.72f
 private const val UNDO_VISIBLE_MILLIS = 4_000L
 // 선반을 시트에 넣으려고 560 → 500 (2026-12-03)
 private val SCENE_HEIGHT = 500.dp
-private val SHEET_OVERLAP = 32.dp
+private val SHEET_OVERLAP = 64.dp
 private val LOADING_JAR_WIDTH = 72.dp
 private const val SCENE_FADE_MILLIS = 300
 
