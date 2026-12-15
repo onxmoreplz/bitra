@@ -251,8 +251,8 @@ private fun HeaderCase(title: String, totalBeads: Int) {
             state = HabitDetailState(
                 isLoading = false,
                 title = title,
-                startDate = LocalDate.of(2026, 12, 2),
-                today = LocalDate.of(2026, 12, 15),
+                startDate = LocalDate.parse("2026-12-02"),
+                today = LocalDate.parse("2026-12-15"),
                 totalBeads = totalBeads,
                 todayBeads = 1,
             ),
