@@ -19,10 +19,10 @@ X0, X1, Y0, Y1 = -0.19, 0.50, -0.07, 0.55  # 그림이 덮는 범위 (JarTag.kt 
 W, H = int(round((X1 - X0) * S)), int(round((Y1 - Y0) * S))
 
 # 이름표 (병 칸 단위)
-HOLE = (0.285, 0.205)
-TAG_W, TAG_H, TAG_CUT, TAG_TILT = 0.200, 0.275, 0.22, 14.0
+HOLE = (0.235, 0.20)
+TAG_W, TAG_H, TAG_CUT, TAG_TILT = 0.200, 0.275, 0.22, -30.0  # 음수 = 반시계(아래쪽이 오른쪽으로), 2026-12-15 시안
 HOLE_FROM_TOP, HOLE_R = 0.125, 0.0145
-TWINE_W = 0.0165
+TWINE_W = 0.0115
 
 rng = np.random.default_rng(11)
 
@@ -79,7 +79,7 @@ def rope(ctx, pts, width, tone=1.0, alpha=1.0):
     ctx.push_group()
     ctx.set_line_cap(cairo.LINE_CAP_ROUND)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
-    base = np.array([(112, 86, 54), (158, 126, 82), (197, 166, 116), (224, 200, 154)]) / 255.0 * tone
+    base = np.array([(140, 108, 72), (181, 148, 104), (212, 182, 138), (232, 210, 170)]) / 255.0 * tone
     for color, share, shift in zip(base, (1.0, 0.8, 0.5, 0.22), (0.0, 0.0, -0.12, -0.2)):
         ctx.set_source_rgb(*np.clip(color, 0, 1))
         ctx.set_line_width(wpx * share)
@@ -175,7 +175,7 @@ def paper_tag():
     cloud /= cloud.std()
     tone = 1 + 0.018 * streak + 0.012 * grain + 0.014 * cloud
     light = 1.0 + 0.05 * (1 - (xx / lw + yy / lh))  # 왼쪽 위에서 빛
-    base = np.array([0.905, 0.872, 0.800])
+    base = np.array([0.80, 0.66, 0.52])  # 크래프트 갈색 (2026-12-15 시안)
     img = base[None, None, :] * (tone * light)[..., None]
     # 가장자리 두께: 안쪽으로 살짝 어두워지는 띠 + 아주 가장자리의 밝은 단면
     edge = np.exp(-dist / (0.0045 * S))
@@ -188,7 +188,7 @@ def paper_tag():
     # 얼룩과 점
     for _ in range(26):
         x, y = rng.uniform(pad, pad + pw), rng.uniform(pad, pad + ph)
-        cv2.circle(img, (int(x), int(y)), int(rng.uniform(0.6, 1.8)), (0.62, 0.56, 0.46), -1, cv2.LINE_AA)
+        cv2.circle(img, (int(x), int(y)), int(rng.uniform(0.6, 1.8)), (0.56, 0.44, 0.32), -1, cv2.LINE_AA)
     # 잉크 체크 (붓으로 쓴 느낌: 굵기가 변하는 두 획)
     ink = np.zeros((lh, lw), np.float32)
     def stroke(points, w0, w1, bulge):
@@ -199,12 +199,12 @@ def paper_tag():
             cv2.circle(ink, (int(round(x)), int(round(y))), max(1, int(width)), 1.0, -1, cv2.LINE_AA)
     cx, cy = pad + pw * 0.5, pad + ph * 0.62
     s = pw * 0.30
-    stroke(bezier((cx - s * 0.95, cy + s * 0.02), (cx - s * 0.62, cy + s * 0.5), (cx - s * 0.28, cy + s * 0.92), 40), 3.2, 4.2, 1.2)
-    stroke(bezier((cx - s * 0.28, cy + s * 0.92), (cx + s * 0.35, cy - s * 0.12), (cx + s * 1.18, cy - s * 0.98), 60), 4.8, 1.8, 2.8)
+    stroke(bezier((cx - s * 0.95, cy + s * 0.02), (cx - s * 0.62, cy + s * 0.5), (cx - s * 0.28, cy + s * 0.92), 40), 2.2, 3.0, 0.8)
+    stroke(bezier((cx - s * 0.28, cy + s * 0.92), (cx + s * 0.35, cy - s * 0.12), (cx + s * 1.18, cy - s * 0.98), 60), 3.4, 1.4, 1.8)
     ink = cv2.GaussianBlur(ink, (0, 0), 0.8)
     dry = np.clip(0.9 + 0.2 * cv2.GaussianBlur(rng.normal(size=(lh, lw)).astype(np.float32), (0, 0), 1.4) * 3, 0.55, 1.0)
     ink_a = np.clip(ink * 0.93 * dry, 0, 1)
-    inkc = np.array([0.20, 0.15, 0.11])
+    inkc = np.array([0.30, 0.21, 0.14])
     img = img * (1 - ink_a[..., None]) + inkc * ink_a[..., None] * (tone[..., None] * 0.9 + 0.1)
     rgba = np.dstack([np.clip(img, 0, 1), mask])
     rgba[..., :3] *= mask[..., None]  # premultiply

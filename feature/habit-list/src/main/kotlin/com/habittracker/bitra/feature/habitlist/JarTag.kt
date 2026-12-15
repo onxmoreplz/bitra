@@ -14,13 +14,15 @@ import kotlin.math.roundToInt
  * 그림은 병목 중심을 원점으로 병 칸 너비(1)를 단위로 한 사각형을 덮으므로, 칸 크기가 달라도 같은 모양으로 걸린다.
  * 상수는 스크립트의 `X0, Y0, X1, Y1` 과 같아야 한다.
  */
-internal fun DrawScope.drawJarTag(tag: ImageBitmap) {
+internal fun DrawScope.drawJarTag(tag: ImageBitmap, alpha: Float = 1f) {
+    if (alpha <= 0f) return
     val unit = size.width
     val neck = Offset(size.width / 2f, size.height * NECK_Y)
     drawImage(
         image = tag,
         dstOffset = IntOffset((neck.x + unit * ASSET_LEFT).roundToInt(), (neck.y + unit * ASSET_TOP).roundToInt()),
         dstSize = IntSize((unit * ASSET_WIDTH).roundToInt(), (unit * ASSET_HEIGHT).roundToInt()),
+        alpha = alpha,
         filterQuality = FilterQuality.High,
     )
 }

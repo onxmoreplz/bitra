@@ -22,11 +22,15 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -289,9 +293,19 @@ private fun ShelfJar(
 /** 병 그림과 구슬. 오늘 담은 병은 끈과 종이 이름표를 건다 (2026-12-10 시안). */
 @Composable
 private fun ShelfJarBody(habit: HabitCardUi, pile: SettledPile?, lit: Boolean, tag: ImageBitmap) {
+    // 이름표는 병이 다 나타난 뒤에 서서히 뜬다 (2026-12-15, 병이 로딩 중일 때 체크만 먼저 보이던 것을 고침)
+    var jarShown by remember(habit.id, habit.jarCapacity) { mutableStateOf(false) }
+    val tagAlpha by animateFloatAsState(
+        targetValue = if (lit && jarShown) 1f else 0f,
+        animationSpec = tween(durationMillis = TAG_FADE_MILLIS),
+        label = "jarTagAlpha",
+    )
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier.width(SHELF_JAR_WIDTH).height(SHELF_JAR_VISIBLE).jarOnShelf(lit = lit, tag = tag),
+        modifier = Modifier
+            .width(SHELF_JAR_WIDTH)
+            .height(SHELF_JAR_VISIBLE)
+            .jarOnShelf(lit = lit, tag = tag, tagAlpha = { tagAlpha }),
     ) {
         // 100알 병은 미리 쌓아 둔 더미가 준비된 뒤에 그린다. 준비 전에 그리면 구슬이 하나씩 떨어지며 생긴다 (2026-12-10)
         if (habit.jarCapacity != SETTLED_CAPACITY || pile != null) {
@@ -302,6 +316,7 @@ private fun ShelfJarBody(habit: HabitCardUi, pile: SettledPile?, lit: Boolean, t
                 sealed = false,
                 pile = pile.takeIf { habit.jarCapacity == SETTLED_CAPACITY },
                 loading = { ShelfJarLoading() },
+                onShow = { jarShown = true },
                 modifier = Modifier
                     .wrapContentSize(Alignment.TopCenter, unbounded = true)
                     .width(SHELF_JAR_WIDTH)
@@ -327,7 +342,7 @@ private fun ShelfJarLoading(modifier: Modifier = Modifier) {
  * 병이 판자 위에 서 있는 느낌: 바닥에 접촉 그림자, 오늘 담은 병은 끈과 종이 이름표를 건다 (2026-12-10 시안, 뚜껑·빛 대신).
  * 안 담은 병은 조금 어둡게 눌러 둔다.
  */
-private fun Modifier.jarOnShelf(lit: Boolean, tag: ImageBitmap): Modifier = this
+private fun Modifier.jarOnShelf(lit: Boolean, tag: ImageBitmap, tagAlpha: () -> Float): Modifier = this
     .drawBehind {
         // 좁고 짙은 접촉 그림자 하나 + 그 둘레의 아주 옅은 번짐 (2026-12-14: 넓게 퍼져 보인다는 지적)
         drawOval(
@@ -344,11 +359,12 @@ private fun Modifier.jarOnShelf(lit: Boolean, tag: ImageBitmap): Modifier = this
     .alpha(if (lit) 1f else DIM_ALPHA)
     .drawWithContent {
         drawContent()
-        if (lit) drawJarTag(tag)
+        if (lit) drawJarTag(tag, tagAlpha())
     }
 
 
 private const val SETTLED_CAPACITY = 100
+private const val TAG_FADE_MILLIS = 300
 private val SHELF_LOADING_SIZE = 40.dp
 private val SHELF_JAR_WIDTH = 104.dp
 private const val SHELF_JAR_ASPECT = 300f / 220f
