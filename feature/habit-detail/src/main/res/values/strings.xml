@@ -18,13 +18,14 @@
     <string name="habit_detail_shelf_empty_hint">Collect %1$d beads and your jar will be kept here.</string>
     <string name="habit_detail_shelf_empty_label">Shelf</string>
     <string name="habit_detail_shelf_jar_title">Jar %1$d</string>
-    <string name="habit_detail_shelf_jar_range">%1$s – %2$s</string>
+    <string name="habit_detail_shelf_jar_range">Period · %1$s – %2$s</string>
+    <string name="habit_detail_shelf_jar_range_day">Period · %1$s</string>
     <plurals name="habit_detail_shelf_jar_notes">
-        <item quantity="one">%1$d note in %2$d beads</item>
-        <item quantity="other">%1$d notes in %2$d beads</item>
+        <item quantity="one">%2$d beads · %1$d note</item>
+        <item quantity="other">%2$d beads · %1$d notes</item>
     </plurals>
-    <string name="habit_detail_shelf_jar_no_notes">No notes in this jar.</string>
-    <string name="habit_detail_shelf_jar_no_notes_hint">Add a note when you drop a bead and it will show up here.</string>
+    <string name="habit_detail_shelf_jar_no_notes">No notes in this jar yet</string>
+    <string name="habit_detail_shelf_jar_no_notes_hint">Tap “Add a note” right after dropping a bead,\nand the line will collect here as a slip of paper.</string>
     <plurals name="habit_detail_daily_limit_reached">
         <item quantity="one">You’ve added today’s %1$d bead. Come back tomorrow.</item>
         <item quantity="other">You’ve added today’s %1$d beads. Come back tomorrow.</item>

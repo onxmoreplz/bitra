@@ -107,7 +107,7 @@ internal fun ShelfRow(
 
 /** 병 하나가 서는 칸. 병 그림 상자는 칸보다 크므로 칸 위에 걸쳐 두고, 병이 칸 맨 위에서 시작하게 올린다. */
 @Composable
-private fun SealedJarSlot(
+internal fun SealedJarSlot(
     capacity: Int,
     beadStyle: BeadStyle,
     pile: SettledPile?,
