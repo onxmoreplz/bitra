@@ -26,7 +26,7 @@ class HabitListScreenshotTest {
     val compose = createComposeRule()
 
     @Test
-    fun habitList() = capture("habit_list") { HabitListScreenPreview() }
+    fun habitList() = captureWithJars("habit_list") { HabitListScreenPreview() }
 
     @Test
     fun habitListEmpty() = capture("habit_list_empty") { HabitListScreenEmptyPreview() }
@@ -44,7 +44,26 @@ class HabitListScreenshotTest {
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 
+    /**
+     * 병이 실제로 그려진 뒤의 모습까지 찍는다. 100알 병의 구슬 더미는 백그라운드에서 미리 계산하므로
+     * 멈춘 시계만 흘려서는 준비되지 않는다 — 실제 시간을 조금씩 기다리며 시계를 흘린다.
+     */
+    private fun captureWithJars(name: String, content: @Composable () -> Unit) {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { HabitTrackerTheme(content = content) }
+        repeat(JAR_WAIT_ROUNDS) {
+            Thread.sleep(JAR_WAIT_MILLIS)
+            compose.mainClock.advanceTimeBy(JAR_STEP_MILLIS)
+        }
+        compose.mainClock.advanceTimeBy(JAR_FADE_MILLIS)
+        compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
+    }
+
     private companion object {
+        const val JAR_WAIT_ROUNDS = 40
+        const val JAR_WAIT_MILLIS = 200L
+        const val JAR_STEP_MILLIS = 100L
+        const val JAR_FADE_MILLIS = 1500L
         const val SETTLE_MILLIS = 700L
     }
 }
