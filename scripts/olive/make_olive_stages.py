@@ -9,6 +9,8 @@
 각 장의 높이는 BASE_HEIGHT_PX × 배율, 폭은 화분과 수관 중 넓은 쪽이다 (앱은 높이만 정해 주고 폭은 그림 비율을 따른다).
 
   python3 scripts/olive/make_olive_stages.py            # 40장 저장
+  python3 scripts/olive/make_olive_stages.py --from 35  # 35~39 단계만 다시 저장 (크림 화분)
+  python3 scripts/olive/make_olive_stages.py --from 35  # 35~39 단계만 다시 저장 (크림 화분)
   python3 scripts/olive/make_olive_stages.py --sheet    # 한눈에 보는 시안 /tmp/olive_sheet.png 만 만든다
 """
 import math
@@ -29,6 +31,8 @@ BASE_HEIGHT_PX = 600                 # 배율 1.0 일 때 그림 높이
 POT_BODY_PX = 254                    # 배율 1.0 일 때 화분 윗폭
 POT_HEIGHT_PX = 190
 POT_GROWTH = 0.85                    # 화분은 나무보다 덜 커진다: ps = s ** POT_GROWTH
+CREAM_POT_STAGES = 5                 # 마지막 5단계는 크림색 둥근 도자기 화분 + 이끼 (2026-12-15)
+POT_STYLE = "cream"                  # 마지막 단계 화분: cream(크림 도자기 + 이끼) | clay(황토 항아리 + 흙)
 X_SQUEEZE = 0.70                     # 수관 가로 폭 (뼈대 x 에 곱한다)
 MAX_PX = 1000                        # 한 장의 최대 높이(px). 큰 단계는 줄여서 저장한다
 
@@ -339,7 +343,115 @@ def terracotta_pot(ctx, cx, base_y, pot_w, pot_h, rng):
     ctx.stroke()
 
 
-def soil(ctx, cx, top_y, pot_w):
+def cream_opening(pot_w):
+    """크림 화분의 입구 지름. 배가 가장 넓은 곳이 pot_w 라 입구는 그보다 좁다."""
+    return pot_w * 0.86
+
+
+def cream_pot(ctx, cx, base_y, pot_w, pot_h):
+    """마지막 단계용: 입구가 살짝 좁고 배가 둥근 크림색 도자기 화분 (2026-12-15 사진 참고)."""
+    top_y = base_y - pot_h
+    op = cream_opening(pot_w)
+    ry = op * 0.065
+    belly_y = top_y + pot_h * 0.42
+    bot_w = pot_w * 0.62
+    left, right = cx - pot_w / 2, cx + pot_w / 2
+
+    def body_path():
+        ctx.move_to(cx - op / 2, top_y)
+        ctx.curve_to(cx - op / 2, top_y + ry * 1.45, cx + op / 2, top_y + ry * 1.45, cx + op / 2, top_y)
+        ctx.curve_to(cx + pot_w * 0.50, top_y + pot_h * 0.10, right, belly_y - pot_h * 0.20, right, belly_y)
+        ctx.curve_to(right, belly_y + pot_h * 0.30, cx + bot_w / 2 + pot_w * 0.04, base_y - pot_h * 0.02, cx + bot_w / 2 - pot_w * 0.06, base_y)
+        ctx.line_to(cx - bot_w / 2 + pot_w * 0.06, base_y)
+        ctx.curve_to(cx - bot_w / 2 - pot_w * 0.04, base_y - pot_h * 0.02, left, belly_y + pot_h * 0.30, left, belly_y)
+        ctx.curve_to(left, belly_y - pot_h * 0.20, cx - pot_w * 0.50, top_y + pot_h * 0.10, cx - op / 2, top_y)
+        ctx.close_path()
+
+    clay = POT_STYLE == "clay"
+    pal = ((0.80, 0.56, 0.40), (0.90, 0.68, 0.52), (0.82, 0.58, 0.42), (0.60, 0.38, 0.27)) if clay else \
+          ((0.93, 0.91, 0.87), (0.96, 0.94, 0.91), (0.93, 0.91, 0.87), (0.80, 0.77, 0.72))
+    body = cairo.LinearGradient(left, 0, right, 0)
+    for at, c in zip((0.0, 0.22, 0.62, 1.0), pal):
+        body.add_color_stop_rgb(at, *c)
+    body_path()
+    ctx.set_source(body)
+    ctx.fill_preserve()
+    ctx.save()
+    ctx.clip()
+    floor = cairo.LinearGradient(0, base_y - pot_h * 0.28, 0, base_y)     # 바닥으로 갈수록 살짝 어둡게
+    floor.add_color_stop_rgba(0, 0.45, 0.40, 0.34, 0.0)
+    floor.add_color_stop_rgba(1, 0.45, 0.40, 0.34, 0.30)
+    ctx.rectangle(left, base_y - pot_h * 0.28, pot_w, pot_h * 0.28)
+    ctx.set_source(floor)
+    ctx.fill()
+    under = cairo.LinearGradient(0, top_y, 0, top_y + pot_h * 0.16)       # 입구 아래 그림자
+    under.add_color_stop_rgba(0, 0.45, 0.40, 0.34, 0.22)
+    under.add_color_stop_rgba(1, 0.45, 0.40, 0.34, 0.0)
+    ctx.rectangle(left, top_y, pot_w, pot_h * 0.16)
+    ctx.set_source(under)
+    ctx.fill()
+    ctx.restore()
+    if not clay:                                     # 무광 도자기의 아주 고운 점 결
+        ctx.save()
+        body_path()
+        ctx.clip()
+        grng = random.Random(9)
+        for _ in range(260):
+            ctx.arc(grng.uniform(left, right), grng.uniform(top_y, base_y), pot_w * grng.uniform(0.002, 0.005), 0, 2 * math.pi)
+            ctx.set_source_rgba(*grng.choice([(0.55, 0.50, 0.44), (1.0, 1.0, 0.98)]), 0.14)
+            ctx.fill()
+        ctx.restore()
+    if clay:                                         # 황토 항아리의 잔 얼룩
+        ctx.save()
+        body_path()
+        ctx.clip()
+        grng = random.Random(5)
+        for _ in range(160):
+            ctx.arc(grng.uniform(left, right), grng.uniform(top_y, base_y), pot_w * grng.uniform(0.004, 0.012), 0, 2 * math.pi)
+            ctx.set_source_rgba(*grng.choice([(0.55, 0.33, 0.22), (0.96, 0.78, 0.64)]), 0.22)
+            ctx.fill()
+        ctx.restore()
+    ctx.set_source_rgba(*((0.45, 0.25, 0.16, 0.45) if clay else (0.50, 0.46, 0.40, 0.40)))
+    body_path()
+    ctx.set_line_width(max(0.8, pot_w * 0.005))
+    ctx.stroke()
+    ctx.move_to(cx - op / 2 + op * 0.04, top_y + ry * 0.55)             # 입구 앞 가장자리의 밝은 선
+    ctx.curve_to(cx - op * 0.25, top_y + ry * 1.15, cx + op * 0.25, top_y + ry * 1.15, cx + op / 2 - op * 0.04, top_y + ry * 0.55)
+    ctx.set_source_rgba(1.0, 0.92, 0.84, 0.45) if clay else ctx.set_source_rgba(1.0, 1.0, 1.0, 0.20)
+    ctx.set_line_width(max(1.0, pot_w * 0.008))
+    ctx.stroke()
+
+
+def soil(ctx, cx, top_y, pot_w, moss=False):
+    if moss and POT_STYLE == "clay":
+        moss = False
+        pot_w = cream_opening(pot_w)
+    if moss:
+        op = cream_opening(pot_w)
+        ry = op * 0.065
+        ctx.save()
+        ctx.translate(cx, top_y)
+        ctx.scale(1.0, ry / (op / 2) * 1.45)
+        ctx.arc(0, 0, op / 2, 0, 2 * math.pi)       # 도자기 입구 안쪽 벽
+        ctx.restore()
+        ctx.set_source_rgb(0.86, 0.84, 0.80)
+        ctx.fill()
+        mrng = random.Random(77)
+        ctx.save()
+        ctx.translate(cx, top_y + ry * 0.12)
+        ctx.scale(1.0, ry / (op / 2) * 1.30)
+        ctx.arc(0, 0, op / 2 * 0.95, 0, 2 * math.pi)
+        ctx.restore()
+        ctx.set_source_rgb(0.33, 0.41, 0.19)
+        ctx.fill_preserve()
+        ctx.save()
+        ctx.clip()
+        for _ in range(70):                          # 이끼 얼룩
+            ctx.arc(cx + mrng.uniform(-op / 2, op / 2), top_y + mrng.uniform(-ry * 0.6, ry * 1.5), op * mrng.uniform(0.012, 0.04), 0, 2 * math.pi)
+            ctx.set_source_rgba(*mrng.choice([(0.42, 0.52, 0.22), (0.27, 0.34, 0.15), (0.50, 0.58, 0.28)]), 0.55)
+            ctx.fill()
+        ctx.restore()
+        return
     ry = pot_w * 0.060
     ctx.save()
     ctx.translate(cx, top_y)
@@ -350,7 +462,7 @@ def soil(ctx, cx, top_y, pot_w):
     ctx.fill()
 
 
-def make_stage(stage, n=None, s=None, trunk_len=0.25, leaf_share=0.135, gap_scale=1.0, top_pad=0.55):
+def make_stage(stage, n=None, s=None, trunk_len=0.25, leaf_share=0.135, gap_scale=1.0, top_pad=0.55, cream=None, spread_scale=1.0, aspect_scale=1.0):
     """기본값은 40단계 그림. 거대 시안(make_olive_giant_mock.py)은 n·s·줄기·잎 크기·잎 간격을 직접 정한다."""
     n = stage + 1 if n is None else n
     s = scale_of(stage) if s is None else s
@@ -359,7 +471,7 @@ def make_stage(stage, n=None, s=None, trunk_len=0.25, leaf_share=0.135, gap_scal
     pot_w, pot_h = POT_BODY_PX * ps, POT_HEIGHT_PX * ps
     avail = H - pot_h + pot_h * 0.12      # 입구 안으로 들어간 만큼 더 쓴다
     leaf_full = avail * leaf_share
-    leaf_aspect = 0.145 + 0.34 * max(0.0, 1.0 - (n - 2) / 7.0)
+    leaf_aspect = (0.145 + 0.34 * max(0.0, 1.0 - (n - 2) / 7.0)) * aspect_scale
 
     rng = random.Random(1000 + n)
     tree = build_tree(7, trunk_len)
@@ -389,7 +501,9 @@ def make_stage(stage, n=None, s=None, trunk_len=0.25, leaf_share=0.135, gap_scal
     base_y = H
     rim_y = base_y - pot_h
 
-    soil(ctx, cx, rim_y, pot_w)
+    if cream is None:
+        cream = stage >= STAGES - CREAM_POT_STAGES
+    soil(ctx, cx, rim_y, pot_w, moss=cream)
 
     trunk_thick = 0.45 + 0.55 * ease(n / 28.0)
 
@@ -439,7 +553,7 @@ def make_stage(stage, n=None, s=None, trunk_len=0.25, leaf_share=0.135, gap_scal
             size = (0.45 + 0.55 * ripe_in) * keep
             if size > 0.05:
                 for sd in (-1, 1):
-                    spread = 0.95 if b.depth < 3 else 0.80
+                    spread = (0.95 if b.depth < 3 else 0.80) * spread_scale
                     leaves.append((y, x, y, a + sd * (spread + rng.uniform(-0.12, 0.12)),
                                    leaf_full * size * rng.uniform(0.86, 1.08), 1.0 - ripe_in))
             if b.depth >= 3 and node_idx % 2 == 1:
@@ -480,15 +594,19 @@ def make_stage(stage, n=None, s=None, trunk_len=0.25, leaf_share=0.135, gap_scal
                 oy = fy + leaf_full * (0.22 + 0.10 * j)
                 draw_olive_fruit(ctx, ox, oy, leaf_full * 0.30 * fruit_size, srng.uniform(-0.25, 0.25), ripe)
 
-    terracotta_pot(ctx, cx, base_y, pot_w, pot_h, rng)
+    if cream:
+        cream_pot(ctx, cx, base_y, pot_w, pot_h)
+    else:
+        terracotta_pot(ctx, cx, base_y, pot_w, pot_h, rng)
 
     surf.flush()
     w, h = surf.get_width(), surf.get_height()
     img = Image.frombuffer("RGBA", (w, h), bytes(surf.get_data()), "raw", "BGRA", 0, 1)
-    return paper(img, int(n) if float(n).is_integer() else int(n * 4))
+    calm_y = int(rim_y * k) if cream else None      # 도자기는 종이 결 잡음을 줄여 매끈하게
+    return paper(img, int(n) if float(n).is_integer() else int(n * 4), calm_y)
 
 
-def paper(img, n):
+def paper(img, n, calm_y=None):
     """수채화 종이 결: 색을 아주 살짝 흔들고 가장자리를 부드럽게."""
     rgba = np.asarray(img).astype(np.float32)
     h, w = rgba.shape[:2]
@@ -496,6 +614,8 @@ def paper(img, n):
     low = Image.fromarray((rs.rand(max(2, h // 24), max(2, w // 24)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
     grain = Image.fromarray((rs.rand(h, w) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
     noise = (np.asarray(low).astype(np.float32) / 255 - 0.5) * 0.07 + (np.asarray(grain).astype(np.float32) / 255 - 0.5) * 0.05
+    if calm_y is not None:
+        noise[calm_y:, :] *= 0.25
     rgba[..., :3] = np.clip(rgba[..., :3] * (1.0 + noise[..., None]), 0, 255)
     out = Image.fromarray(rgba.astype(np.uint8), "RGBA")
     alpha = out.getchannel("A").filter(ImageFilter.GaussianBlur(0.5))
@@ -506,7 +626,10 @@ def paper(img, n):
 def main():
     sheet_only = "--sheet" in sys.argv
     images = []
+    first = int(sys.argv[sys.argv.index("--from") + 1]) if "--from" in sys.argv else 0
     for i in range(STAGES):
+        if i < first and not sheet_only:
+            continue
         img = make_stage(i)
         images.append(img)
         if not sheet_only:

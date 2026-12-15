@@ -3,6 +3,7 @@
 긴 줄기 위에 잎이 풍성한 키 큰 나무로 키운다. 앱 코드는 아직 바꾸지 않는 시안 전용 스크립트다.
 
   python3 scripts/olive/make_olive_giant_mock.py OUT_DIR   # 시안 그림 시트와 화면 비교 그림을 OUT_DIR 에 저장
+  python3 scripts/olive/make_olive_giant_mock.py --emit --from 17   # 17번째 그림부터만 다시 저장
   python3 scripts/olive/make_olive_giant_mock.py --emit    # 앱용 22장(olive_stage_00..21.webp)을 저장하고 높이 표를 출력
 
 --emit 은 각 그림의 위쪽 투명 여백을 잘라 낸다 (메인 화면 위 여백을 24dp 로 맞추려고). 첫 그림의 높이를 FIRST_HEIGHT_DP 로 두고
@@ -25,35 +26,54 @@ m.MAX_PX = 1700
 m.POT_GROWTH = 0.62
 
 
+RAMP_FROM, RAMP_LEN = 11, 10  # 이 단계부터 끝까지 '키 크고 성근' 모양으로 서서히 바뀐다 (앞 단계 그림은 그대로 둔다)
+S_EXTRA = 3.3 / 2.8           # 마지막 그림은 원래 곡선보다 이만큼 더 크다
+
+
+def ramp(i):
+    w = min(1.0, max(0.0, (i - RAMP_FROM) / RAMP_LEN))
+    return w * w * (3 - 2 * w)
+
+
+def scale_at(i):
+    t = i / (FRAMES - 1)
+    e = t * t * (3 - 2 * t) * 0.35 + t * 0.65
+    return S_FIRST * (S_LAST / S_FIRST) ** e * (1 + (S_EXTRA - 1) * ramp(i))
+
+
 def frame(i):
     t = i / (FRAMES - 1)
     e = t * t * (3 - 2 * t) * 0.35 + t * 0.65
+    w = ramp(i)
     n = FIRST_N + (LAST_N - FIRST_N) * t
-    s = S_FIRST * (S_LAST / S_FIRST) ** e
-    return m.make_stage(0, n=round(n * 4) / 4, s=s, trunk_len=0.25 + 0.30 * e,
-                        leaf_share=0.135 - 0.070 * e, gap_scale=1.0 - 0.58 * e,
-                        top_pad=0.55 + 0.75 * e)
+    m.X_SQUEEZE = 0.70 - 0.20 * w                  # 끝으로 갈수록 좁고 길쭉한 수관
+    return m.make_stage(0, n=round(n * 4) / 4, s=scale_at(i), trunk_len=0.25 + 0.30 * e - 0.13 * w,
+                        leaf_share=0.135 - 0.070 * e + 0.040 * w, gap_scale=1.0 - 0.58 * e + 0.80 * e * w,
+                        spread_scale=1.0 - 0.38 * w, aspect_scale=1.0 - 0.25 * w,
+                        top_pad=0.55 + 0.75 * e, cream=i >= FRAMES - m.CREAM_POT_STAGES)
 
 
 FIRST_HEIGHT_DP = 163.0       # 첫 그림 높이(dp): 예전 안내 화면 올리브(높이 163dp)와 같은 크기
 
 
-def emit():
+def emit(first=0):
+    """first > 0 이면 그 단계부터만 다시 저장한다 (표는 출력하지 않는다)."""
     res = Path(__file__).resolve().parents[2] / "core/designsystem/src/main/res/drawable-nodpi"
-    for old in res.glob("olive_stage_*.webp"):
-        old.unlink()
+    if first == 0:
+        for old in res.glob("olive_stage_*.webp"):
+            old.unlink()
     rows = []
-    for i in range(FRAMES):
+    for i in range(first, FRAMES):
         im = frame(i)
-        t = i / (FRAMES - 1)
-        e = t * t * (3 - 2 * t) * 0.35 + t * 0.65
-        s = S_FIRST * (S_LAST / S_FIRST) ** e
+        s = scale_at(i)
         k = min(1.0, m.MAX_PX / (m.BASE_HEIGHT_PX * s))
         top = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()[1]
         im = im.crop((0, top, im.width, im.height))
         im.save(res / f"olive_stage_{i:02d}.webp", "WEBP", quality=90, method=6)
         rows.append((im.height / k, m.POT_BODY_PX * s ** m.POT_GROWTH, im.size))
         print(i, im.size, flush=True)
+    if first:
+        return
     kdp = FIRST_HEIGHT_DP / rows[0][0]
     print("HEIGHTS_DP =", [round(r[0] * kdp, 1) for r in rows])
     print("POT_WIDTHS_DP =", [round(r[1] * kdp, 1) for r in rows])
@@ -82,4 +102,11 @@ def main(out):
 
 
 if __name__ == "__main__":
-    emit() if sys.argv[1] == "--emit" else main(sys.argv[1])
+    if "--pot" in sys.argv:
+        m.POT_STYLE = sys.argv[sys.argv.index("--pot") + 1]
+    if sys.argv[1] == "--preview":                 # 마지막 그림 한 장만 /tmp 에
+        frame(FRAMES - 1).save(f"/tmp/olive_last_{m.POT_STYLE}.png")
+    elif sys.argv[1] == "--emit":
+        emit(int(sys.argv[sys.argv.index("--from") + 1]) if "--from" in sys.argv else 0)
+    else:
+        main(sys.argv[1])

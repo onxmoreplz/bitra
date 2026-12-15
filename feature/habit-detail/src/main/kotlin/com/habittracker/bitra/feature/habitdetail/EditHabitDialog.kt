@@ -2,7 +2,11 @@ package com.habittracker.bitra.feature.habitdetail
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -30,15 +35,15 @@ import androidx.compose.ui.window.Dialog
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.ReminderEditor
 import com.habittracker.bitra.core.designsystem.component.BitraChip
-import com.habittracker.bitra.core.designsystem.component.BitraRadioRow
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.component.BitraTextField
+import com.habittracker.bitra.core.designsystem.component.bitraCard
 import com.habittracker.bitra.core.model.DailyLimits
 import com.habittracker.bitra.core.model.JarSize
 
 private val NameRequiredInk = Color(0xFFB5483B)
 
-/** 습관 수정: 이름, 병 크기(키우기만 가능), 하루 한도, 알림. */
+/** 습관 수정: 이름, 병 크기(키우기만 가능)·하루 한도 상자, 알림. */
 @Composable
 internal fun EditHabitDialog(
     form: HabitEditForm,
@@ -56,8 +61,8 @@ internal fun EditHabitDialog(
             ) {
                 Text(
                     text = stringResource(R.string.habit_detail_edit_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(bottom = 16.dp),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(bottom = 12.dp),
                 )
                 BitraTextField(
                     value = form.title,
@@ -75,16 +80,13 @@ internal fun EditHabitDialog(
                         modifier = Modifier.padding(top = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
-                if (form.originalJarSize != JarSize.entries.last()) {
-                    JarSizeChoice(form = form, onIntent = onIntent)
-                }
-                DailyLimitChoice(selected = form.dailyLimit, onIntent = onIntent)
+                LimitsCard(form = form, onIntent = onIntent, modifier = Modifier.padding(top = 20.dp))
                 ReminderEditor(
                     settings = form.reminder,
                     onEnabledChange = { onIntent(HabitDetailIntent.TurnEditReminder(it)) },
                     onTimeChange = { onIntent(HabitDetailIntent.ChooseEditReminderTime(it)) },
                     onDayToggle = { onIntent(HabitDetailIntent.ToggleEditReminderDay(it)) },
-                    modifier = Modifier.padding(top = 20.dp),
+                    modifier = Modifier.padding(top = 16.dp),
                 )
                 EditButtons(
                     onCancel = { onIntent(HabitDetailIntent.CancelEditHabit) },
@@ -115,66 +117,72 @@ private fun EditButtons(onCancel: () -> Unit, onSave: () -> Unit, modifier: Modi
     }
 }
 
+/** 병 크기·하루 한도를 한 상자에 묶는다: 왼쪽 이름표, 오른쪽 알약 선택지, 줄 사이에 가는 선 (2026-12-15). */
 @Composable
-private fun JarSizeChoice(
+private fun LimitsCard(
     form: HabitEditForm,
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.padding(top = 20.dp)) {
-        Text(
-            text = stringResource(R.string.habit_detail_edit_size),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Column(modifier = Modifier.selectableGroup()) {
-            JarSize.entries.filter { it.beads >= form.originalJarSize.beads }.forEach { size ->
-                BitraRadioRow(
-                    label = stringResource(size.labelRes(), size.beads),
-                    selected = form.jarSize == size,
-                    onClick = { onIntent(HabitDetailIntent.ChooseEditJarSize(size)) },
+    Column(modifier = modifier.fillMaxWidth().bitraCard()) {
+        if (form.originalJarSize != JarSize.entries.last()) {
+            ChoiceRow(
+                label = stringResource(R.string.habit_detail_edit_size),
+                hint = stringResource(R.string.habit_detail_edit_size_hint),
+            ) {
+                JarSize.entries.filter { it.beads >= form.originalJarSize.beads }.forEach { size ->
+                    BitraChip(
+                        text = stringResource(R.string.habit_detail_edit_size_beads, size.beads),
+                        selected = form.jarSize == size,
+                        onClick = { onIntent(HabitDetailIntent.ChooseEditJarSize(size)) },
+                        horizontalPadding = CHIP_SIDE,
+                    )
+                }
+            }
+            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(RowLine))
+        }
+        ChoiceRow(label = stringResource(R.string.habit_detail_edit_daily_limit)) {
+            DailyLimits.OPTIONS.forEach { limit ->
+                BitraChip(
+                    text = limit.toString(),
+                    selected = form.dailyLimit == limit,
+                    onClick = { onIntent(HabitDetailIntent.ChooseEditDailyLimit(limit)) },
+                    horizontalPadding = CHIP_SIDE,
                 )
             }
         }
-        Text(
-            text = stringResource(R.string.habit_detail_edit_size_hint),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
 @Composable
-private fun DailyLimitChoice(
-    selected: Int,
-    onIntent: (HabitDetailIntent) -> Unit,
+private fun ChoiceRow(
+    label: String,
     modifier: Modifier = Modifier,
+    hint: String? = null,
+    chips: @Composable RowScope.() -> Unit,
 ) {
-    Column(modifier = modifier.padding(top = 20.dp)) {
-        Text(
-            text = stringResource(R.string.habit_detail_edit_daily_limit),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .padding(top = 8.dp)
-                .selectableGroup(),
-        ) {
-            DailyLimits.OPTIONS.forEach { limit ->
-                BitraChip(
-                    text = limit.toString(),
-                    selected = selected == limit,
-                    onClick = { onIntent(HabitDetailIntent.ChooseEditDailyLimit(limit)) },
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(text = label, style = MaterialTheme.typography.bodyMedium)
+            if (hint != null) {
+                Text(
+                    text = hint,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.selectableGroup(),
+            content = chips,
+        )
     }
 }
 
-private fun JarSize.labelRes(): Int = when (this) {
-    JarSize.TINY -> R.string.habit_detail_size_tiny
-    JarSize.SMALL -> R.string.habit_detail_size_small
-    JarSize.LARGE -> R.string.habit_detail_size_large
-}
+private val RowLine = Color(0xFFE6DCCB)
+private val CHIP_SIDE = 10.dp

@@ -78,15 +78,14 @@ def draw():
     tight.fill()
     shadow = np.maximum(shadow, cv2.GaussianBlur(to_np(tight_s)[..., 3], (0, 0), 2) * 0.45)
 
-    # 오른쪽 끝: 표지 판(위·아래) 사이의 종이 단면
-    poly(c, [(x1 - 6, yt), (x1 + dx, yt + dy), (x1 + dx, yb + dy), (x1 - 6, yb)])
-    c.set_source_rgb(*board)
-    c.fill()
-    pg = [at(x1 - 2, yt + lip), at(x1 + dx - 6, yt + lip), at(x1 + dx - 6, yb - lip), at(x1 - 2, yb - lip)]
-    pg = [(pg[0][0], pg[0][1]), (pg[1][0], pg[1][1] + 1), (pg[2][0], pg[2][1] - 1), (pg[3][0], pg[3][1])]
-    poly(c, pg)
+    # 오른쪽 끝(마구리): 종이 단면 한 장을 먼저 깔고 위·아래 표지 판 두께를 그 위에 얹는다.
+    # 모든 면이 책등 오른쪽 변(x1)과 같은 선을 나눠 쓰므로 면 사이에 틈이 생기지 않는다 (2026-12-15 마감).
+    def end_face(ya, yb_):
+        return [at(x1, ya), at(x1 + dx, ya), at(x1 + dx, yb_), at(x1, yb_)]
+
+    poly(c, end_face(yt, yb))
     g = cairo.LinearGradient(x1, 0, x1 + dx, 0)
-    g.add_color_stop_rgb(0, 0.88, 0.84, 0.75)
+    g.add_color_stop_rgb(0, 0.87, 0.83, 0.74)
     g.add_color_stop_rgb(1, 0.96, 0.93, 0.86)
     c.set_source(g)
     c.fill()
@@ -94,34 +93,55 @@ def draw():
     c.set_source_rgba(0.60, 0.53, 0.43, 0.28)
     for i in range(1, 12):
         yf = yt + lip + i * (yb - yt - 2 * lip) / 12
-        c.move_to(*at(x1 - 2, yf)); c.line_to(*at(x1 + dx - 6, yf)); c.stroke()
+        c.move_to(*at(x1, yf)); c.line_to(*at(x1 + dx, yf)); c.stroke()
+    # 윗 표지 판이 종이에 드리우는 그늘
+    for i in range(9):
+        c.set_line_width(1.0)
+        c.set_source_rgba(0.25, 0.17, 0.10, 0.22 * (1 - i / 9))
+        yf = yt + lip + 0.5 + i
+        c.move_to(*at(x1, yf)); c.line_to(*at(x1 + dx, yf)); c.stroke()
+    for ya, yb_ in ((yt, yt + lip), (yb - lip, yb)):
+        poly(c, end_face(ya, yb_))
+        c.set_source_rgb(0.46, 0.36, 0.30)
+        c.fill()
+    # 표지 판과 종이가 만나는 선
+    c.set_line_width(0.7)
+    c.set_source_rgba(0.20, 0.12, 0.08, 0.40)
+    for yf in (yt + lip, yb - lip):
+        c.move_to(*at(x1, yf)); c.line_to(*at(x1 + dx, yf)); c.stroke()
+    # 바깥 가장자리: 가는 어두운 선으로 끝을 또렷하게 (종이 쪽은 옅게)
+    c.set_line_width(0.8)
+    c.set_source_rgba(0.20, 0.12, 0.08, 0.35)
+    c.move_to(*at(x1 + dx, yt)); c.line_to(*at(x1 + dx, yb)); c.stroke()
 
-    # 표지 윗면: 모서리가 둥근 평행사변형
-    r = 10.0
-    fl, fr = (x0 + 14, yt), (x1 + 4, yt)
-    br, bl = (x1 + dx, yt + dy), (x0 + 14 + dx, yt + dy)
+    # 표지 윗면: 책등 윗변과 마구리 윗변을 그대로 따라가는 평행사변형 (뒤쪽 왼쪽 모서리만 둥글다)
+    rr = 7.0
+    fl, fr = (x0 + 9, yt + 2), (x1, yt)
+    br, bl = (x1 + dx, yt + dy), (x0 + 9 + dx, yt + dy + 2)
+    ux, uy = -dx / math.hypot(dx, dy), -dy / math.hypot(dx, dy)
     c.new_path()
-    c.move_to(fl[0] + r, fl[1])
-    c.line_to(fr[0] - 2, fr[1])
-    c.line_to(br[0] - 3, br[1] + 3)
-    c.curve_to(br[0], br[1], br[0] - 4, br[1], br[0] - r, br[1])
-    c.line_to(bl[0] + r * 0.5, bl[1])
-    c.curve_to(bl[0] - 4, bl[1], bl[0] - 6, bl[1] + 4, bl[0] - 8, bl[1] + 6)
-    c.line_to(fl[0] + 2, fl[1] - 3)
-    c.curve_to(fl[0], fl[1], fl[0] + 2, fl[1], fl[0] + r, fl[1])
+    c.move_to(*fl)
+    c.line_to(*fr)
+    c.line_to(*br)
+    c.line_to(bl[0] + rr, bl[1])
+    c.curve_to(bl[0], bl[1], bl[0], bl[1], bl[0] + ux * rr, bl[1] + uy * rr)
     c.close_path()
     g = cairo.LinearGradient(0, yt + dy, 0, yt)
     g.add_color_stop_rgb(0, 0.55, 0.45, 0.385)
     g.add_color_stop_rgb(1, 0.585, 0.475, 0.41)
     c.set_source(g)
     c.fill()
+    # 윗면의 바깥 가장자리에 아주 옅은 빛 (모서리가 둥글게 닳은 가죽)
+    c.set_line_width(0.8)
+    c.set_source_rgba(1, 0.92, 0.82, 0.16)
+    c.move_to(bl[0] + rr, bl[1] + 0.5); c.line_to(br[0] - 0.5, br[1] + 0.5); c.stroke()
 
-    # 책등 (앞면): 왼쪽 끝이 크게 둥글고, 위쪽에 넓은 빛이 도는 둥근 등
+    # 책등 (앞면): 왼쪽 끝은 크게 둥글고 오른쪽 변은 마구리와 맞닿는 곧은 선
     rl = 22.0
     c.new_path()
     c.move_to(x0 + rl, yt)
     c.line_to(x1, yt)
-    c.curve_to(x1 + 5, yt, x1 + 5, yb, x1, yb)
+    c.line_to(x1, yb)
     c.line_to(x0 + rl, yb)
     c.curve_to(x0 + 2, yb, x0, yb - 8, x0, (yt + yb) / 2)
     c.curve_to(x0, yt + 8, x0 + 2, yt, x0 + rl, yt)
@@ -137,7 +157,17 @@ def draw():
     g.add_color_stop_rgba(0, 0, 0, 0, 0.12)
     g.add_color_stop_rgba(1, 0, 0, 0, 0)
     c.set_source(g)
+    c.fill_preserve()
+    # 오른쪽 끝으로 갈수록 등이 뒤로 돌아가며 살짝 어두워진다
+    g = cairo.LinearGradient(x1 - 26, 0, x1, 0)
+    g.add_color_stop_rgba(0, 0.10, 0.06, 0.04, 0)
+    g.add_color_stop_rgba(1, 0.10, 0.06, 0.04, 0.16)
+    c.set_source(g)
     c.fill()
+    # 책등과 마구리가 만나는 선
+    c.set_line_width(0.8)
+    c.set_source_rgba(0.14, 0.09, 0.07, 0.35)
+    c.move_to(x1, yt); c.line_to(x1, yb); c.stroke()
 
     # "2026" 과 잎 달린 화살표: 금박 (2026-12-14 실사화 — 눌러 찍은 그림자 + 위아래로 색이 달라지는 금빛)
     mid = (yt + yb) / 2
@@ -183,14 +213,19 @@ def draw():
     c.set_source_rgba(0.14, 0.09, 0.07, 0.12)
     c.move_to(x0 + rl, yt + 0.6); c.line_to(x1, yt + 0.6); c.stroke()
 
-    # 가름끈: 종이 아래쪽 사이에서 나와 선반 위로 늘어진다. 윗끝은 종이 띠를 다시 덮어 숨긴다.
-    w = 9.0
-    sx = x1 + 10
-    sy = at(sx, yb - lip - 6)[1]
-    ex, ey = x1 + 22, yb + 30
+    # 가름끈: 종이 사이의 틈에서 나와 종이 단면 위로 내려오고, 아래 표지 판을 넘어 선반 위로 늘어진다 (2026-12-15)
+    w = 8.0
+    sx = x1 + 13
+    slit = yb - lip - 17
+    sy = at(sx, slit)[1]
+    ex, ey = x1 + 23, yb + 26
+    # 틈: 종이 사이의 가는 어두운 선과 그 아래의 옅은 그늘
+    c.set_line_width(1.0)
+    c.set_source_rgba(0.22, 0.15, 0.08, 0.55)
+    c.move_to(*at(sx - 3, slit)); c.line_to(*at(sx + w + 3, slit)); c.stroke()
     c.new_path()
     c.move_to(sx, sy)
-    c.line_to(sx + w, at(sx + w, yb - lip - 6)[1])
+    c.line_to(sx + w, at(sx + w, slit)[1])
     c.curve_to(sx + w + 1, sy + 26, ex + w - 2, ey - 22, ex + w, ey)
     c.line_to(ex + w / 2, ey - 6)
     c.line_to(ex, ey)
@@ -218,11 +253,6 @@ def draw():
     c.set_source(edge)
     c.paint()
     c.restore()
-    c.new_path()
-    band = [at(sx - 3, yb - lip - 9), at(sx + w + 3, yb - lip - 9), at(sx + w + 3, yb - lip - 4), at(sx - 3, yb - lip - 4)]
-    poly(c, band)
-    c.set_source_rgb(0.93, 0.89, 0.81)
-    c.fill()
 
     img = to_np(surf)
     # 면 사이에 이음매가 보이지 않게 색만 아주 살짝 번지게 한다 (알파는 그대로 — 가장자리는 선명하게)
