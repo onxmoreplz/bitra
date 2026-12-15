@@ -79,28 +79,31 @@ private fun SheetHeader(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        Row(verticalAlignment = Alignment.Top) {
-            Column(modifier = Modifier.weight(1f).padding(top = TitleTopPadding)) {
-                Text(text = state.title, style = MaterialTheme.typography.headlineMedium)
-                Text(
-                    text = stringResource(R.string.habit_detail_pace, state.dailyLimit, state.streakDays),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = SubInk,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                BeadCount(state = state)
-                // 시안: "기록 보기 ›" 는 담은 수 바로 아래 오른쪽 글자 링크
-                Text(
-                    text = stringResource(R.string.habit_detail_open_board),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = SubInk,
-                    modifier = Modifier
-                        .clickable(role = Role.Button) { onIntent(HabitDetailIntent.OpenYearBoard) }
-                        .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
-                )
-            }
+        // 이름·담은 수가 한 줄, 다짐·"기록 보기" 가 다음 줄: 두 줄 모두 글자 밑선(baseline)을 맞춰 한 덩어리로 읽히게 한다
+        Row {
+            Text(
+                text = state.title,
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.weight(1f).alignByBaseline(),
+            )
+            BeadCount(state = state, modifier = Modifier.alignByBaseline())
+        }
+        Row {
+            Text(
+                text = stringResource(R.string.habit_detail_pace, state.dailyLimit, state.streakDays),
+                style = MaterialTheme.typography.bodyLarge,
+                color = SubInk,
+                modifier = Modifier.weight(1f).alignByBaseline(),
+            )
+            Text(
+                text = stringResource(R.string.habit_detail_open_board),
+                style = MaterialTheme.typography.labelLarge,
+                color = SubInk,
+                modifier = Modifier
+                    .alignByBaseline()
+                    .clickable(role = Role.Button) { onIntent(HabitDetailIntent.OpenYearBoard) }
+                    .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
+            )
         }
         if (state.isJarFullPending) {
             Text(
@@ -119,7 +122,7 @@ private fun SheetHeader(
 
 /** "86" 은 진하게, "/100" 은 옅게 (시안). 구슬을 담을 때마다 "86" 이 위로 밀려 오르고 새 숫자가 올라온다 (되돌리면 반대로). */
 @Composable
-private fun BeadCount(state: HabitDetailState) {
+private fun BeadCount(state: HabitDetailState, modifier: Modifier = Modifier) {
     val countDescription = pluralStringResource(
         R.plurals.habit_detail_count_description,
         state.beadsInJar,
@@ -128,9 +131,8 @@ private fun BeadCount(state: HabitDetailState) {
     )
     val total = stringResource(R.string.habit_detail_count_total, state.jarSize.beads)
     Row(
-        verticalAlignment = Alignment.Bottom,
         // "86/100" 대신 문장으로 읽고, 구슬을 담을 때마다 바뀐 수를 알린다
-        modifier = Modifier.clearAndSetSemantics {
+        modifier = modifier.clearAndSetSemantics {
             contentDescription = countDescription
             liveRegion = LiveRegionMode.Polite
         },
@@ -138,11 +140,13 @@ private fun BeadCount(state: HabitDetailState) {
         BitraRollingNumber(
             value = state.beadsInJar,
             style = MaterialTheme.typography.headlineMedium.copy(fontSize = CountSize, lineHeight = CountSize),
+            modifier = Modifier.alignByBaseline(),
         )
         Text(
             text = total,
             style = MaterialTheme.typography.headlineMedium.copy(fontSize = TotalSize, lineHeight = CountSize),
             color = TotalInk,
+            modifier = Modifier.alignByBaseline(),
         )
     }
 }
@@ -224,9 +228,6 @@ internal fun HabitSheetPreview() {
 /** 하단 버튼 바탕 (2026-12-15 시안). */
 private val BeadWoodLight = Color(0xFFC2B4A1)
 private val OnBeadWoodLight = Color(0xFF4A3828)
-
-/** 이름 줄이 큰 숫자 가운데쯤에 오도록 내리는 양. */
-private val TitleTopPadding = 8.dp
 
 private val CountSize = 52.sp
 

@@ -60,7 +60,8 @@ private fun BeadNoteContent(
     modifier: Modifier = Modifier,
 ) {
     val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    // 이미 남긴 메모를 고칠 때는 키보드를 띄우지 않는다. 새로 쓸 때만 바로 입력할 수 있게 한다 (2026-12-15)
+    LaunchedEffect(Unit) { if (!form.isEditing) focusRequester.requestFocus() }
     Box(
         modifier = modifier
             .fillMaxWidth()
