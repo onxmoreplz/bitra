@@ -87,6 +87,9 @@ class HabitDetailScreenshotTest {
     fun fortuneSlips() = capture("fortune_slips") { FortuneSlipsPreview() }
 
     @Test
+    fun fortuneSlipsEmpty() = capture("fortune_slips_empty") { FortuneSlipsEmptyPreview() }
+
+    @Test
     fun resurfacedNoteSlip() = capture("resurfaced_note_slip") { ResurfacedNoteSlipPreview() }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
