@@ -20,8 +20,8 @@ W, H = int(round((X1 - X0) * S)), int(round((Y1 - Y0) * S))
 
 # 이름표 (병 칸 단위)
 HOLE = (0.235, 0.20)
-TAG_W, TAG_H, TAG_CUT, TAG_TILT = 0.200, 0.275, 0.22, -30.0  # 음수 = 반시계(아래쪽이 오른쪽으로), 2026-12-15 시안
-HOLE_FROM_TOP, HOLE_R = 0.125, 0.0145
+TAG_W, TAG_H, TAG_CUT, TAG_TILT = 0.165, 0.228, 0.22, -14.0  # 음수 = 반시계(아래쪽이 오른쪽으로), 2026-12-15 시안
+HOLE_FROM_TOP, HOLE_R = 0.125, 0.012
 TWINE_W = 0.0115
 
 rng = np.random.default_rng(11)
@@ -186,9 +186,6 @@ def paper_tag():
     shade = np.clip((xx / lw + yy / lh - 1.0), 0, 1) * 0.5
     img *= (1 - 0.06 * shade * edge * 3)[..., None]
     # 얼룩과 점
-    for _ in range(26):
-        x, y = rng.uniform(pad, pad + pw), rng.uniform(pad, pad + ph)
-        cv2.circle(img, (int(x), int(y)), int(rng.uniform(0.6, 1.8)), (0.56, 0.44, 0.32), -1, cv2.LINE_AA)
     # 잉크 체크 (붓으로 쓴 느낌: 굵기가 변하는 두 획)
     ink = np.zeros((lh, lw), np.float32)
     def stroke(points, w0, w1, bulge):
@@ -199,12 +196,12 @@ def paper_tag():
             cv2.circle(ink, (int(round(x)), int(round(y))), max(1, int(width)), 1.0, -1, cv2.LINE_AA)
     cx, cy = pad + pw * 0.5, pad + ph * 0.62
     s = pw * 0.30
-    stroke(bezier((cx - s * 0.95, cy + s * 0.02), (cx - s * 0.62, cy + s * 0.5), (cx - s * 0.28, cy + s * 0.92), 40), 2.2, 3.0, 0.8)
-    stroke(bezier((cx - s * 0.28, cy + s * 0.92), (cx + s * 0.35, cy - s * 0.12), (cx + s * 1.18, cy - s * 0.98), 60), 3.4, 1.4, 1.8)
-    ink = cv2.GaussianBlur(ink, (0, 0), 0.8)
-    dry = np.clip(0.9 + 0.2 * cv2.GaussianBlur(rng.normal(size=(lh, lw)).astype(np.float32), (0, 0), 1.4) * 3, 0.55, 1.0)
+    stroke(bezier((cx - s * 0.95, cy + s * 0.02), (cx - s * 0.62, cy + s * 0.5), (cx - s * 0.28, cy + s * 0.92), 40), 4.0, 4.8, 1.4)
+    stroke(bezier((cx - s * 0.28, cy + s * 0.92), (cx + s * 0.35, cy - s * 0.12), (cx + s * 1.18, cy - s * 0.98), 60), 5.6, 2.6, 3.0)
+    ink = cv2.GaussianBlur(ink, (0, 0), 0.6)
+    dry = np.clip(0.9 + 0.2 * cv2.GaussianBlur(rng.normal(size=(lh, lw)).astype(np.float32), (0, 0), 1.4) * 3, 0.88, 1.0)
     ink_a = np.clip(ink * 0.93 * dry, 0, 1)
-    inkc = np.array([0.30, 0.21, 0.14])
+    inkc = np.array([0.36, 0.26, 0.17])
     img = img * (1 - ink_a[..., None]) + inkc * ink_a[..., None] * (tone[..., None] * 0.9 + 0.1)
     rgba = np.dstack([np.clip(img, 0, 1), mask])
     rgba[..., :3] *= mask[..., None]  # premultiply
