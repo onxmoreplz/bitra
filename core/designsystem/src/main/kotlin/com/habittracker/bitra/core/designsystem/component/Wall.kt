@@ -32,7 +32,8 @@ private val BrightWallBottom = Color(0xFFFFFFFF)
 private val LightBand = Color(0x2EFFFFFF)
 private val ShadeBand = Color(0x066E503D)
 private val PlankShape = RoundedCornerShape(3.dp)
-private val PlankBackShade = Color(0x26785A3C)
+private val PlankBackShade = Color(0x1F785A3C)
+private val PlankTopWash = Color(0x59FFF8EC)
 private val PlankFrontLight = Color(0x40FFFFFF)
 private val PlankFrontFill = Color(0xFFCBB292)
 private val PlankFrontEdgeLight = Color(0x66FFF4E0)
@@ -111,6 +112,7 @@ fun WallShelf(modifier: Modifier = Modifier, content: @Composable RowScope.() ->
 private fun WallPlank(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxWidth().height(PlankHeight).clip(PlankShape)) {
         OakShelfTopImage(modifier = Modifier.fillMaxWidth().height(PlankFace))
+        Box(modifier = Modifier.fillMaxWidth().height(PlankFace).background(PlankTopWash))
         Box(
             modifier = Modifier
                 .fillMaxWidth()
