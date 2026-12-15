@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Firebase Analytics 가 요구하는 권한. SDK 의 매니페스트에도 있어 앱에 합쳐질 때 중복되지 않고,
+         이 모듈의 Lint(MissingPermission)가 FirebaseAnalytics.getInstance 호출을 통과하도록 둔다. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+</manifest>
