@@ -74,7 +74,16 @@ class HabitDetailScreenshotTest {
     fun leaveJarDialog() = captureScreen("leave_jar_dialog") { LeaveJarDialogPreview() }
 
     @Test
-    fun fortuneSlips() = capture("fortune_slips") { FortuneSlipsPreview() }
+    fun fortuneSlips() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { HabitTrackerTheme { FortuneSlipsPreview() } }
+        // 맨 위의 병은 구슬 더미를 다른 스레드에서 계산한 뒤 나타난다. 실제 시간을 주고 화면 시계를 돌려 기다린다
+        repeat(JAR_WAIT_STEPS) {
+            Thread.sleep(JAR_WAIT_MILLIS)
+            compose.mainClock.advanceTimeBy(JAR_WAIT_MILLIS)
+        }
+        compose.onRoot().captureRoboImage("src/test/screenshots/fortune_slips.png")
+    }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
@@ -96,5 +105,8 @@ class HabitDetailScreenshotTest {
         const val WINDOW_SETTLE_MILLIS = 2_000L
 
         const val SETTLE_MILLIS = 700L
+
+        const val JAR_WAIT_STEPS = 30
+        const val JAR_WAIT_MILLIS = 100L
     }
 }
