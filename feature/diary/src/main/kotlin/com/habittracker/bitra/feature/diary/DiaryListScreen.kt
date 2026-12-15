@@ -1,7 +1,6 @@
 package com.habittracker.bitra.feature.diary
 
 import android.text.format.DateFormat
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -306,24 +304,6 @@ private fun DayPanel(
     }
 }
 
-/** 버튼 오른쪽의 작은 네 꼭지 별 (2026-12-15 시안): 글자를 가리지 않게 옅게 깐다. */
-@Composable
-private fun Sparkle(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.size(SparkleSize)) {
-        val c = size.width / 2f
-        val waist = c * SPARKLE_WAIST
-        val star = Path().apply {
-            moveTo(c, 0f)
-            quadraticTo(c + waist, c - waist, size.width, c)
-            quadraticTo(c + waist, c + waist, c, size.height)
-            quadraticTo(c - waist, c + waist, 0f, c)
-            quadraticTo(c - waist, c - waist, c, 0f)
-            close()
-        }
-        drawPath(star, SparkleInk)
-    }
-}
-
 /** [month] 의 주 단위 칸. 달 밖의 칸은 null. */
 internal fun monthWeeks(month: YearMonth, firstDay: DayOfWeek): List<List<LocalDate?>> {
     val lead = (month.atDay(1).dayOfWeek.value - firstDay.value + DAYS_IN_WEEK) % DAYS_IN_WEEK
@@ -357,10 +337,8 @@ private val TopBarHeight = 56.dp
 private val GridBottomGap = 8.dp
 private val DaySize = 34.dp
 private val DotSize = 5.dp
-private val SparkleSize = 26.dp
 private val SparkleEnd = 38.dp
 private val SparkleLift = 3.dp
-private const val SPARKLE_WAIST = 0.18f
 private const val DAYS_IN_WEEK = 7
 private const val CELL_RATIO = 1.2f
 private const val PREVIEW_LINES = 4
@@ -369,6 +347,5 @@ private const val PREVIEW_LINES = 4
 private val SelectedTan = Color(0xFFC0A082)
 private val DotInk = Color(0xFFA48F79)
 private val ButtonTan = Color(0xFFA58D75)
-private val SparkleInk = Color(0x66FFFFFF)
 private val FutureInk = Color(0xFFB3AAA0)
 private val EmptyInk = Color(0xFFB0A79E)
