@@ -229,7 +229,11 @@ private fun DrawScope.drawBrackets() {
         }
         drawPath(
             path = plate,
-            brush = Brush.horizontalGradient(listOf(BrassLight, BrassMid, BrassDark), startX = left, endX = left + width),
+            brush = Brush.horizontalGradient(
+                colors = listOf(BrassLight, BrassMid, BrassDark),
+                startX = left,
+                endX = left + width,
+            ),
         )
         // 위쪽 판자에 닿는 곳의 가는 그늘
         drawRect(

@@ -92,7 +92,9 @@ fun DrawScope.drawOliveStage(image: ImageBitmap, base: Offset, stage: Int, shado
     val shift = STAGE_SHADOW_SHIFT * density * OliveStages.heightDp(stage) / STAGE_SHADOW_REF_HEIGHT
     val tint = ColorFilter.tint(StageWallShadow, BlendMode.SrcIn)
     SHADOW_SPREAD.forEach { dx ->
-        SHADOW_SPREAD.forEach { dy -> drawStageImage(image, base, size, Offset(shift + dx * density, dy * density), tint) }
+        SHADOW_SPREAD.forEach { dy ->
+            drawStageImage(image, base, size, Offset(shift + dx * density, dy * density), tint)
+        }
     }
 }
 
@@ -120,7 +122,11 @@ fun DrawScope.drawOliveSaucer(floor: Offset, stage: Int, front: Boolean) {
     val rimTop = floor.y - rim
     val left = floor.x - width / 2f
     if (!front) {
-        drawOval(StageContactShadow, Offset(left + 2 * density, floor.y - depth * SAUCER_SHADOW_RISE), Size(width, depth))
+        drawOval(
+            StageContactShadow,
+            Offset(left + 2 * density, floor.y - depth * SAUCER_SHADOW_RISE),
+            Size(width, depth),
+        )
         drawOval(SaucerRimTop, Offset(left, rimTop - depth / 2f), Size(width, depth))
         val inset = SAUCER_LIP * density
         drawOval(
@@ -141,7 +147,10 @@ fun DrawScope.drawOliveSaucer(floor: Offset, stage: Int, front: Boolean) {
         lineTo(left + width - SAUCER_TAPER * density, floor.y)
         arcTo(
             androidx.compose.ui.geometry.Rect(
-                left + SAUCER_TAPER * density, floor.y - depth / 2f, left + width - SAUCER_TAPER * density, floor.y + depth / 2f,
+                left + SAUCER_TAPER * density,
+                floor.y - depth / 2f,
+                left + width - SAUCER_TAPER * density,
+                floor.y + depth / 2f,
             ),
             0f,
             HALF_TURN,
