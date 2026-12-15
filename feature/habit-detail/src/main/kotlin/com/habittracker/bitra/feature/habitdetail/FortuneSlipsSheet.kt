@@ -101,36 +101,43 @@ private fun FortuneSlipsContent(state: HabitDetailState, jarIndex: Int, modifier
 
 /** 어떤 습관의 병이었는지가 먼저다. 몇 번째 병인지는 기간과 함께 작게 둔다 (2026-12-15). */
 @Composable
-private fun SlipsTitle(state: HabitDetailState, jarIndex: Int, dateFormat: DateTimeFormatter) {
+private fun SlipsTitle(
+    state: HabitDetailState,
+    jarIndex: Int,
+    dateFormat: DateTimeFormatter,
+    modifier: Modifier = Modifier,
+) {
     val drops = state.openShelfJarDrops
     val zone = state.zone
-    Text(
-        text = state.title,
-        style = MaterialTheme.typography.headlineMedium,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.padding(top = 12.dp),
-    )
-    state.subtitle?.takeIf { it.isNotBlank() }?.let {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
         Text(
-            text = it,
-            style = MaterialTheme.typography.bodyMedium,
+            text = state.title,
+            style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = 12.dp),
+        )
+        state.subtitle?.takeIf { it.isNotBlank() }?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        val jarName = stringResource(R.string.habit_detail_shelf_jar_title, jarIndex + 1)
+        val range = drops.takeIf { it.isNotEmpty() }?.let {
+            val first = dateFormat.format(it.first().droppedAt.atZone(zone))
+            val last = dateFormat.format(it.last().droppedAt.atZone(zone))
+            stringResource(R.string.habit_detail_shelf_jar_range, first, last)
+        }
+        Text(
+            text = listOfNotNull(jarName, range).joinToString(" · "),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 10.dp),
         )
     }
-    val jarName = stringResource(R.string.habit_detail_shelf_jar_title, jarIndex + 1)
-    val range = drops.takeIf { it.isNotEmpty() }?.let {
-        val first = dateFormat.format(it.first().droppedAt.atZone(zone))
-        val last = dateFormat.format(it.last().droppedAt.atZone(zone))
-        stringResource(R.string.habit_detail_shelf_jar_range, first, last)
-    }
-    Text(
-        text = listOfNotNull(jarName, range).joinToString(" · "),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.padding(top = 10.dp),
-    )
 }
 
 /** 메모가 있는 구슬만, 병 안의 순서(0부터)와 함께. 메모 없는 구슬도 순서에는 센다. */
