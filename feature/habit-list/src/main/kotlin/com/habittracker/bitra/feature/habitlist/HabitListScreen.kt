@@ -346,6 +346,16 @@ private fun Modifier.jarOnShelf(lit: Boolean, tag: ImageBitmap, tagAlpha: () -> 
     .drawBehind {
         // 병 바닥선(상자 아래에서 4dp 위)에 걸친 작고 옅은 타원 하나: 올리브 화분의 접촉 그림자와 같은 결 (2026-12-15)
         val floor = size.height - FLOOR_GAP.toPx()
+        // 병 밑에 깐 트래버틴 코스터: 병보다 조금 넓은 납작한 타원 (2026-12-16 시안)
+        val coasterWidth = size.width * COASTER_WIDTH
+        val coasterHeight = COASTER_HEIGHT.toPx()
+        val coasterTop = Offset((size.width - coasterWidth) / 2, floor - coasterHeight * COASTER_LIFT)
+        drawOval(color = CoasterRim, topLeft = coasterTop, size = Size(coasterWidth, coasterHeight))
+        drawOval(
+            color = CoasterFace,
+            topLeft = coasterTop + Offset(0f, 1.dp.toPx()),
+            size = Size(coasterWidth, coasterHeight - 1.dp.toPx()),
+        )
         val height = JAR_SHADOW_HEIGHT.toPx()
         drawOval(
             color = ContactShadow,
@@ -382,6 +392,11 @@ private const val JAR_SHADOW_LIFT = 0.6f
 /** 병 그림의 바닥선이 병 상자 아래에서 떨어진 거리 ([SHELF_JAR_VISIBLE] 의 덧붙인 4dp). */
 private val FLOOR_GAP = 4.dp
 private val ContactShadow = Color(0x33000000)
+private const val COASTER_WIDTH = 0.7f
+private val COASTER_HEIGHT = 11.dp
+private const val COASTER_LIFT = 0.55f
+private val CoasterRim = Color(0xFFD3C3AA)
+private val CoasterFace = Color(0xFFEBE0CE)
 
 /** 머리줄 아이콘: 검정 대신 짙은 호두색 잉크 (2026-12-12). */
 private val HeaderIconInk = Color(0xFF373029)

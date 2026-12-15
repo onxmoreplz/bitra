@@ -16,6 +16,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
@@ -89,7 +91,10 @@ fun WallShelf(modifier: Modifier = Modifier, content: @Composable RowScope.() ->
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = WallShelfInset)
-            .drawBehind { drawCastShadow() },
+            .drawBehind {
+                drawCastShadow()
+                drawBrackets()
+            },
     ) {
         WallPlank(modifier = Modifier.align(Alignment.BottomCenter))
         Row(
@@ -156,3 +161,46 @@ private fun DrawScope.drawCastShadow() {
 }
 
 private val ShadowStart = 10.dp
+
+/**
+ * 판자 아래 앞면에 붙은 작은 오크 브래킷 둘과 놋쇠 나사 (2026-12-16 시안). 벽 선반을 실제로 단 듯한 디테일이다.
+ * 판자 아래(상자 밖)에 그리므로 그림자 위에 얹는다.
+ */
+private fun DrawScope.drawBrackets() {
+    val width = BracketWidth.toPx()
+    val height = BracketHeight.toPx()
+    BRACKET_AT.forEach { at ->
+        val left = size.width * at - width / 2
+        drawRoundRect(
+            color = BracketWood,
+            topLeft = Offset(left, size.height),
+            size = androidx.compose.ui.geometry.Size(width, height),
+            cornerRadius = CornerRadius(BracketRadius.toPx()),
+        )
+        drawRect(
+            color = BracketEdge,
+            topLeft = Offset(left, size.height),
+            size = androidx.compose.ui.geometry.Size(width, 1.dp.toPx()),
+        )
+        val center = Offset(left + width / 2, size.height + height * SCREW_Y)
+        drawCircle(color = BrassDark, radius = SCREW_RADIUS.toPx(), center = center)
+        drawCircle(
+            color = BrassLight,
+            radius = SCREW_RADIUS.toPx() * SCREW_FACE,
+            center = center - Offset(SCREW_SHINE.toPx(), SCREW_SHINE.toPx()),
+        )
+    }
+}
+
+private val BRACKET_AT = listOf(0.12f, 0.88f)
+private val BracketWidth = 9.dp
+private val BracketHeight = 18.dp
+private val BracketRadius = 2.dp
+private val BracketWood = Color(0xFFD9C09B)
+private val BracketEdge = Color(0x66FFF4E0)
+private val BrassDark = Color(0xFF9A7B3F)
+private val BrassLight = Color(0xFFE2C47C)
+private const val SCREW_Y = 0.42f
+private val SCREW_RADIUS = 2.4.dp
+private const val SCREW_FACE = 0.7f
+private val SCREW_SHINE = 0.4.dp
