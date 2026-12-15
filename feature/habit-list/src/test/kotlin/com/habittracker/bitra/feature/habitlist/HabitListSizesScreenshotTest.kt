@@ -81,7 +81,8 @@ class HabitListSizesScreenshotTest {
     }
 
     private companion object {
-        const val SETTLE_MILLIS = 700L
+        // 병이 나타난 뒤 끈·이름표·벽 그림자가 0.3초 더 뜬다: 구슬 더미가 늦게 준비되어도 다 뜬 뒤에 찍도록 넉넉히 기다린다
+        const val SETTLE_MILLIS = 1500L
         const val SMALL = "w320dp-h568dp-xhdpi"
         const val FOLD_OPEN = "w673dp-h841dp-xxhdpi"
         const val TABLET = "w800dp-h1280dp-xhdpi"
