@@ -1,12 +1,15 @@
 package com.habittracker.bitra.feature.habitdetail
 
 import android.text.format.DateFormat
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -15,20 +18,22 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.jarscene.JarSceneLayout
+import com.habittracker.bitra.core.jarscene.JarStill
+import com.habittracker.bitra.core.jarscene.SettledPile
+import com.habittracker.bitra.core.jarscene.settledPile
 import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.SharedJar
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -71,7 +76,7 @@ private fun FortuneSlipsContent(state: HabitDetailState, jarIndex: Int, modifier
             .verticalScroll(rememberScrollState())
             .padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
     ) {
-        FortuneCookie()
+        SealedJarHeader(state = state)
         Text(
             text = stringResource(R.string.habit_detail_shelf_jar_title, jarIndex + 1),
             style = MaterialTheme.typography.titleLarge,
@@ -108,7 +113,7 @@ private fun FortuneSlipsContent(state: HabitDetailState, jarIndex: Int, modifier
 private fun notedDrops(drops: List<BeadDrop>): List<IndexedValue<BeadDrop>> =
     drops.withIndex().filter { !it.value.note.isNullOrBlank() }
 
-/** 메모 있는 구슬마다 종이 조각 한 장. 날짜와 시각은 기기 언어 형식으로 만든다. */
+/** 메모 있는 구슬마다 종이 조각 한 장. 날짜는 기기 언어 형식으로 만든다. */
 @Composable
 private fun SlipList(state: HabitDetailState, locale: Locale, modifier: Modifier = Modifier) {
     val zone = state.zone
@@ -116,16 +121,17 @@ private fun SlipList(state: HabitDetailState, locale: Locale, modifier: Modifier
     val dateFormat = remember(locale) {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SLIP_DATE_SKELETON), locale)
     }
-    val timeFormat = remember(locale) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SLIP_TIME_SKELETON), locale)
-    }
+    // 함께 채운 병이면 담은 사람의 색, 혼자 채운 병이면 차례의 색
+    val colors = state.shared?.let {
+        SharedJar.beadColors(state.openShelfJarDrops, it.members, fallback = state.beadStyle.colorAt(0))
+    } ?: state.beadStyle.colorsFor(state.openShelfJarDrops.size)
     Column(verticalArrangement = Arrangement.spacedBy(SLIP_GAP), modifier = modifier) {
         noted.forEachIndexed { slipIndex, (dropIndex, drop) ->
-            val at = drop.droppedAt.atZone(zone)
             PaperSlip(
-                date = dateFormat.format(at) + SLIP_DATE_TIME_SEPARATOR + timeFormat.format(at),
+                date = dateFormat.format(drop.droppedAt.atZone(zone)),
                 note = drop.note.orEmpty(),
                 ordinal = dropIndex + 1,
+                beadColor = colors[dropIndex],
                 seed = drop.id.hashCode(),
                 tilt = if (slipIndex % 2 == 0) -SLIP_TILT else SLIP_TILT,
             )
@@ -133,60 +139,39 @@ private fun SlipList(state: HabitDetailState, locale: Locale, modifier: Modifier
     }
 }
 
-/** 포춘쿠키: 종이 끝이 살짝 삐져나온 반달 모양의 쿠키. */
+/** 이 쪽지들이 나온 병: 선반과 같은 봉인한 병. */
 @Composable
-private fun FortuneCookie(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.size(COOKIE_WIDTH, COOKIE_HEIGHT)) { drawCookie() }
-}
-
-private fun DrawScope.drawCookie() {
-    val w = size.width
-    val h = size.height
-    // 삐져나온 종이 조각
-    rotate(PAPER_TIP_ANGLE, pivot = Offset(w * PAPER_X, h * PAPER_Y)) {
-        drawRoundRect(
-            color = PaperColor,
-            topLeft = Offset(w * PAPER_X, h * PAPER_Y),
-            size = Size(w * PAPER_LENGTH, h * PAPER_THICKNESS),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f),
-        )
+private fun SealedJarHeader(state: HabitDetailState, modifier: Modifier = Modifier) {
+    val capacity = state.jarSize.beads
+    val pile by produceState<SettledPile?>(initialValue = null, capacity) {
+        value = settledPile(capacity, capacity)
     }
-    // 쿠키 몸통과 접힌 자리
-    drawOval(
-        brush = Brush.verticalGradient(listOf(CookieLight, CookieDark)),
-        topLeft = Offset(0f, h * BODY_TOP),
-        size = Size(w * BODY_WIDTH, h * BODY_HEIGHT),
-    )
-    drawOval(
-        color = CookieFold,
-        topLeft = Offset(w * FOLD_X, h * FOLD_TOP),
-        size = Size(w * FOLD_WIDTH, h * FOLD_HEIGHT),
-    )
+    Box(modifier = modifier.width(HEADER_JAR_WIDTH).height(HeaderSlotHeight)) {
+        pile?.let {
+            JarStill(
+                beadCount = capacity,
+                beadStyle = state.beadStyle,
+                capacity = capacity,
+                sealed = true,
+                pile = it,
+                modifier = Modifier
+                    .wrapContentSize(Alignment.TopCenter, unbounded = true)
+                    .width(HEADER_JAR_WIDTH)
+                    .offset(y = -HeaderJarTopGap),
+            )
+        }
+    }
 }
 
-private const val DATE_SKELETON = "MMMd"
-private const val SLIP_DATE_SKELETON = "yMMdd"
-private const val SLIP_TIME_SKELETON = "jm"
-private const val SLIP_DATE_TIME_SEPARATOR = " · "
-private const val SLIP_TILT = 1.6f
-private const val PAPER_TIP_ANGLE = 14f
-private const val PAPER_X = 0.62f
-private const val PAPER_Y = 0.5f
-private const val PAPER_LENGTH = 0.4f
-private const val PAPER_THICKNESS = 0.2f
-private const val BODY_TOP = 0.1f
-private const val BODY_WIDTH = 0.82f
-private const val BODY_HEIGHT = 0.8f
-private const val FOLD_X = 0.14f
-private const val FOLD_TOP = 0.3f
-private const val FOLD_WIDTH = 0.54f
-private const val FOLD_HEIGHT = 0.5f
-private val SLIP_GAP = 12.dp
-private val COOKIE_WIDTH = 72.dp
-private val COOKIE_HEIGHT = 44.dp
-private val CookieLight = Color(0xFFE9C998)
-private val CookieDark = Color(0xFFCF9F68)
-private val CookieFold = Color(0xFFB98650).copy(alpha = 0.45f)
+private const val DATE_SKELETON = "yMMMd"
+private const val SLIP_DATE_SKELETON = "MMMd"
+private const val SLIP_TILT = 0.8f
+private const val STILL_ASPECT = 300f / 220f
+private val SLIP_GAP = 10.dp
+private val HEADER_JAR_WIDTH = 96.dp
+private val HeaderJarHeight = HEADER_JAR_WIDTH * STILL_ASPECT
+private val HeaderJarTopGap = HeaderJarHeight * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION)
+private val HeaderSlotHeight = HeaderJarHeight * JarSceneLayout.JAR_HEIGHT_FRACTION + 4.dp
 
 @androidx.compose.ui.tooling.preview.Preview
 @Composable
