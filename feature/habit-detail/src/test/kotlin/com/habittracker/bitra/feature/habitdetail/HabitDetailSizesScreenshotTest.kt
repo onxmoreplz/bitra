@@ -83,8 +83,6 @@ class HabitDetailSizesScreenshotTest {
     private companion object {
         const val SETTLE_MILLIS = 700L
 
-        const val JAR_WAIT_STEPS = 30
-        const val JAR_WAIT_MILLIS = 100L
         const val SMALL = "w320dp-h568dp-xhdpi"
         const val FOLD_OPEN = "w673dp-h841dp-xxhdpi"
         const val TABLET = "w800dp-h1280dp-xhdpi"
