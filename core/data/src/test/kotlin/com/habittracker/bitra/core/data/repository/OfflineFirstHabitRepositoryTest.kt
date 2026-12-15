@@ -1,12 +1,14 @@
 package com.habittracker.bitra.core.data.repository
 
 import com.habittracker.bitra.core.data.testdouble.FakeHabitDao
+import com.habittracker.bitra.core.data.testdouble.RecordingAnalyticsTracker
 import com.habittracker.bitra.core.data.testdouble.FakeSyncOutbox
 import com.habittracker.bitra.core.data.testdouble.SequentialIds
 import com.habittracker.bitra.core.data.testdouble.TestAccountRepository
 import com.habittracker.bitra.core.data.testdouble.TestEntitlementRepository
 import com.habittracker.bitra.core.data.testdouble.timeSourceAt
 import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.domain.AnalyticsEvent
 import com.habittracker.bitra.core.domain.HabitCreation
 import com.habittracker.bitra.core.domain.HabitLimitPolicy
 import com.habittracker.bitra.core.model.BeadStyle
@@ -22,6 +24,7 @@ class OfflineFirstHabitRepositoryTest {
 
     private val dao = FakeHabitDao()
     private val account = TestAccountRepository()
+    private val analytics = RecordingAnalyticsTracker()
     private val repository = OfflineFirstHabitRepository(
         habitDao = dao,
         creationRules = HabitCreationRules(
@@ -33,6 +36,7 @@ class OfflineFirstHabitRepositoryTest {
         timeSource = timeSourceAt("2026-12-01T00:00:00Z"),
         idGenerator = SequentialIds("habit"),
         outbox = FakeSyncOutbox(),
+        analytics = analytics,
     )
 
     private val draft = HabitDraft(
@@ -110,5 +114,45 @@ class OfflineFirstHabitRepositoryTest {
         val created = (repository.createHabit(draft) as CreateHabitResult.Created).habit
         repository.sealJar(created.id, totalBeads = 100)
         assertEquals(100, repository.observeHabit(created.id).first()!!.sealedAtBeads)
+    }
+
+    @Test
+    fun creatingAHabitIsCountedWithoutItsText() = runBlocking {
+        repository.createHabit(draft.copy(jarSize = JarSize.SMALL, dailyLimit = 3))
+        assertEquals(listOf(AnalyticsEvent.HabitCreated(jarBeads = 30, dailyLimit = 3)), analytics.events)
+    }
+
+    @Test
+    fun hittingTheLimitIsCountedByWhatItAsksFor() = runBlocking {
+        repository.createHabit(draft)
+        analytics.events.clear()
+        repository.checkCreate()
+        assertEquals(listOf(AnalyticsEvent.HabitLimitSignIn), analytics.events)
+        analytics.events.clear()
+        account.account.value = Account.SignedIn("uid")
+        repository.checkCreate()
+        assertEquals(listOf(AnalyticsEvent.HabitLimitUpgrade), analytics.events)
+    }
+
+    @Test
+    fun anAllowedCheckIsNotAnEvent() = runBlocking {
+        repository.checkCreate()
+        assertTrue(analytics.events.isEmpty())
+    }
+
+    @Test
+    fun sealingIsCountedOnceWithTheJarSize() = runBlocking {
+        val created = (repository.createHabit(draft.copy(jarSize = JarSize.TINY)) as CreateHabitResult.Created).habit
+        analytics.events.clear()
+        repository.sealJar(created.id, 14)
+        repository.sealJar(created.id, 14)
+        assertEquals(listOf(AnalyticsEvent.JarSealed(jarBeads = 14)), analytics.events)
+    }
+
+    @Test
+    fun nothingIsSentWhileAnalyticsIsOff() = runBlocking {
+        analytics.setEnabled(false)
+        repository.createHabit(draft)
+        assertTrue(analytics.events.isEmpty())
     }
 }

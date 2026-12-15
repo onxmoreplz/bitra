@@ -14,6 +14,18 @@
 - [ ] **Play Console 개발자 계정 확인.** 개인 계정이면 프로덕션 전에 비공개 테스트를 **테스터 12명 이상, 14일 연속**으로 해야 한다. 가장 오래 걸리니 제일 먼저 시작한다.
 - [ ] 테스터 12명 모으기 (Google 그룹 하나를 만들어 Play Console 비공개 테스트 트랙에 등록하면 관리가 쉽다).
 
+## 0-2. 이용 통계 (2026-12-15, 비로그인 포함 — 사용자 결정)
+
+코드는 들어갔고(`AnalyticsTracker`, `docs/rules/analytics.md`), 콘솔에서 할 일이 남았다.
+
+- [ ] **Firebase 콘솔에서 Google Analytics 사용 설정** (프로젝트 설정 › 통합). 켠 뒤 `google-services.json` 을 다시 받아 `GOOGLE_SERVICES_JSON_BASE64` Secret 도 갱신한다. 안 켜면 이벤트가 도착하지 않는다.
+- [ ] **데이터 보관 기간을 14개월로** 둔다 (Analytics 관리 › 데이터 설정 › 데이터 보관). 처리방침에 "14개월이 지나면 자동 삭제"라고 적었다. 기본값은 이보다 짧을 수 있다.
+- [ ] Analytics 의 **데이터 공유 설정**(Google 신호 포함)을 끈다. 광고 개인화는 앱에서도 꺼 두었다.
+- [ ] **실기기로 도착 확인**: `adb shell setprop debug.firebase.analytics.app com.habittracker.bitra` 후 Firebase 콘솔 DebugView 에서 `habit_created`·`bead_dropped`·`jar_sealed`·`paywall_shown` 이 오는지 본다. 설정 › 개인정보 › 이용 통계를 끄면 더는 오지 않는지도 본다 (ANALYTICS-02).
+- [ ] 처리방침이 바뀌었으니 4단계의 Hosting deploy 를 다시 한다.
+- [ ] Play 데이터 보안 양식을 `docs/release.md` 의 표대로 고친다 (기기 ID·앱 상호작용·대략적 위치).
+- [ ] **법률 검토가 필요한 것 (제가 정할 수 없다)**: 이용 통계를 "기본 켬 + 설정에서 끄기"로 두었다. 한국 개인정보 보호법상 처리 근거(동의가 필요한지, 정당한 이익으로 충분한지)와, 출시 국가에 유럽(EEA)을 넣으면 첫 실행 동의 화면이 필요한지는 검토한다. 필요하면 기본값을 "끔"으로 바꾸거나 동의 화면을 더한다 (`FirebaseAnalyticsTracker` 의 기본값 한 곳).
+
 ## 1. 출시 키 만들기 (한 번만, 노트북에서)
 
 ```bash

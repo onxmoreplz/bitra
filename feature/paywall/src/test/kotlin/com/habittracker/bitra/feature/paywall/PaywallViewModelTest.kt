@@ -5,9 +5,11 @@ import com.habittracker.bitra.core.data.repository.OffersResult
 import com.habittracker.bitra.core.data.repository.PurchaseEvent
 import com.habittracker.bitra.core.data.repository.SubscriptionOffer
 import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.domain.AnalyticsEvent
 import com.habittracker.bitra.core.model.AppLinks
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
+import com.habittracker.bitra.core.testing.repository.TestAnalyticsTracker
 import com.habittracker.bitra.core.testing.repository.TestSubscriptionStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -26,11 +28,17 @@ class PaywallViewModelTest {
     private val offer = SubscriptionOffer("yearly", "$19.99", BillingPeriod.YEAR)
     private val store = TestSubscriptionStore(offers = OffersResult.Loaded(listOf(offer)))
     private val account = TestAccountRepository(Account.SignedIn("uid"))
+    private val analytics = TestAnalyticsTracker()
     private lateinit var viewModel: PaywallViewModel
 
     @Before
     fun setUp() {
-        viewModel = PaywallViewModel(store, account)
+        viewModel = PaywallViewModel(store, account, analytics)
+    }
+
+    @Test
+    fun openingTheSheetIsCountedOnce() {
+        assertEquals(listOf(AnalyticsEvent.PaywallShown), analytics.events)
     }
 
     @Test

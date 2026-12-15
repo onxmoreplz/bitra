@@ -1,5 +1,6 @@
 package com.habittracker.bitra.core.data.repository
 
+import com.habittracker.bitra.core.data.analytics.AnalyticsTracker
 import com.habittracker.bitra.core.data.sync.SyncKind
 import com.habittracker.bitra.core.data.sync.SyncOutbox
 import com.habittracker.bitra.core.data.time.IdGenerator
@@ -8,6 +9,7 @@ import com.habittracker.bitra.core.database.dao.HabitDao
 import com.habittracker.bitra.core.database.model.HabitEntity
 import com.habittracker.bitra.core.database.model.asEntity
 import com.habittracker.bitra.core.database.model.asModel
+import com.habittracker.bitra.core.domain.AnalyticsEvent
 import com.habittracker.bitra.core.domain.HabitCreation
 import com.habittracker.bitra.core.model.Habit
 import kotlinx.coroutines.flow.Flow
@@ -30,6 +32,7 @@ internal class OfflineFirstHabitRepository @Inject constructor(
     private val timeSource: TimeSource,
     private val idGenerator: IdGenerator,
     private val outbox: SyncOutbox,
+    private val analytics: AnalyticsTracker,
 ) : HabitRepository {
 
     // 개수 확인과 저장 사이에 다른 생성이 끼어들면 제한을 넘을 수 있어서 직렬화한다
@@ -41,7 +44,7 @@ internal class OfflineFirstHabitRepository @Inject constructor(
     override fun observeHabit(id: String): Flow<Habit?> =
         habitDao.observe(id).map { it?.asModel()?.takeIf(Habit::isActive) }
 
-    override suspend fun checkCreate(): HabitCreation = creationRules.check()
+    override suspend fun checkCreate(): HabitCreation = creationRules.check().also { logLimitHit(it) }
 
     override suspend fun createHabit(draft: HabitDraft): CreateHabitResult = createMutex.withLock {
         val check = checkCreate()
@@ -60,6 +63,7 @@ internal class OfflineFirstHabitRepository @Inject constructor(
             dailyLimit = draft.dailyLimit,
         )
         save(habit.asEntity())
+        analytics.log(AnalyticsEvent.HabitCreated(jarBeads = habit.jarSize.beads, dailyLimit = habit.dailyLimit))
         CreateHabitResult.Created(habit)
     }
 
@@ -80,6 +84,7 @@ internal class OfflineFirstHabitRepository @Inject constructor(
         val habit = habitDao.observe(id).first()?.takeIf { it.deletedAt == null } ?: return
         if (habit.sealedAtBeads == totalBeads) return
         save(habit.copy(sealedAtBeads = totalBeads, updatedAt = timeSource.now().toEpochMilli()))
+        analytics.log(AnalyticsEvent.JarSealed(jarBeads = habit.jarCapacity))
     }
 
     override suspend fun deleteHabit(id: String) {
@@ -88,6 +93,15 @@ internal class OfflineFirstHabitRepository @Inject constructor(
         if (habit.deletedAt != null || habit.sharedJarId != null) return
         val now = timeSource.now().toEpochMilli()
         save(habit.copy(deletedAt = now, updatedAt = now))
+    }
+
+    /** 한도에 닿아 로그인·결제를 요구받은 것만 센다 (허용된 확인은 사건이 아니다). */
+    private fun logLimitHit(check: HabitCreation) {
+        when (check) {
+            HabitCreation.Allowed -> Unit
+            HabitCreation.NeedsSignIn -> analytics.log(AnalyticsEvent.HabitLimitSignIn)
+            HabitCreation.NeedsUpgrade -> analytics.log(AnalyticsEvent.HabitLimitUpgrade)
+        }
     }
 
     private suspend fun save(habit: HabitEntity) {

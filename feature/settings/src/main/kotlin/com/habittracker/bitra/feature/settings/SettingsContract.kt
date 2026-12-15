@@ -6,6 +6,8 @@ import com.habittracker.bitra.core.domain.SubscriptionStatus
 data class SettingsState(
     val soundsEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
+    /** 이용 통계를 보내는지 (기본 켬). 끄면 사건도, 앱이 자동으로 재는 값도 나가지 않는다. */
+    val analyticsEnabled: Boolean = true,
     val account: Account = Account.Guest,
     /** 서버가 확인한 구독 상태 (만료는 서버 시각 기준). */
     val subscription: SubscriptionStatus = SubscriptionStatus.NotSubscribed,
@@ -19,6 +21,8 @@ sealed interface SettingsIntent {
     data class TurnSounds(val on: Boolean) : SettingsIntent
 
     data class TurnHaptics(val on: Boolean) : SettingsIntent
+
+    data class TurnAnalytics(val on: Boolean) : SettingsIntent
 
     data object SignIn : SettingsIntent
 

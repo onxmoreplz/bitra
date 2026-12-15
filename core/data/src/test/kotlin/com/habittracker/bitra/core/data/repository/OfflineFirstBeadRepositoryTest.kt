@@ -3,6 +3,7 @@ package com.habittracker.bitra.core.data.repository
 import com.habittracker.bitra.core.data.sync.SyncKind
 import com.habittracker.bitra.core.data.testdouble.FakeBeadDropDao
 import com.habittracker.bitra.core.data.testdouble.FakeHabitDao
+import com.habittracker.bitra.core.data.testdouble.RecordingAnalyticsTracker
 import com.habittracker.bitra.core.data.testdouble.TestAccountRepository
 import com.habittracker.bitra.core.data.testdouble.FakeSyncOutbox
 import com.habittracker.bitra.core.data.testdouble.SequentialIds
@@ -10,6 +11,7 @@ import com.habittracker.bitra.core.data.testdouble.timeSourceAt
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.database.model.asEntity
 import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.domain.AnalyticsEvent
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.Habit
@@ -28,13 +30,14 @@ class OfflineFirstBeadRepositoryTest {
     private val outbox = FakeSyncOutbox()
     private val habitDao = FakeHabitDao()
     private val account = TestAccountRepository()
+    private val analytics = RecordingAnalyticsTracker()
     private val repository = OfflineFirstBeadRepository(
         beadDropDao = dao,
-        habitDao = habitDao,
-        accountRepository = account,
+        owners = BeadOwners(habitDao, account),
         timeSource = timeSourceAt("2026-12-01T00:00:00Z"),
         idGenerator = SequentialIds("bead"),
         outbox = outbox,
+        analytics = analytics,
     )
 
     @Test
@@ -157,4 +160,12 @@ class OfflineFirstBeadRepositoryTest {
         updatedAt = Instant.EPOCH,
         sharedJarId = "jar",
     ).asEntity()
+
+    @Test
+    fun everyDropIsCountedAndAnUndoIsNot() = runBlocking {
+        repository.drop("h")
+        repository.drop("h")
+        repository.undoLast("h")
+        assertEquals(listOf(AnalyticsEvent.BeadDropped(false), AnalyticsEvent.BeadDropped(false)), analytics.events)
+    }
 }

@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.habittracker.bitra.core.data.analytics.AnalyticsTracker
 import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.data.repository.SettingsRepository
 import com.habittracker.bitra.core.data.repository.SignOutResult
@@ -27,6 +28,7 @@ class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val accountRepository: AccountRepository,
     private val subscriptionStore: SubscriptionStore,
+    private val analytics: AnalyticsTracker,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(SettingsState())
@@ -38,6 +40,9 @@ class SettingsViewModel @Inject constructor(
     init {
         settingsRepository.feedback
             .onEach { feedback -> mutableState.update { SettingsReducer.withFeedback(it, feedback) } }
+            .launchIn(viewModelScope)
+        analytics.enabled
+            .onEach { enabled -> mutableState.update { SettingsReducer.withAnalytics(it, enabled) } }
             .launchIn(viewModelScope)
         accountRepository.account
             .onEach { account -> mutableState.update { SettingsReducer.withAccount(it, account) } }
@@ -56,16 +61,26 @@ class SettingsViewModel @Inject constructor(
         when (intent) {
             is SettingsIntent.TurnSounds -> viewModelScope.launch { settingsRepository.setSoundsEnabled(intent.on) }
             is SettingsIntent.TurnHaptics -> viewModelScope.launch { settingsRepository.setHapticsEnabled(intent.on) }
+            is SettingsIntent.TurnAnalytics -> analytics.setEnabled(intent.on)
             SettingsIntent.SignIn -> effects.trySend(SettingsSideEffect.OpenSignIn)
             SettingsIntent.ConfirmSignOut -> if (!signingOut) signOut()
             SettingsIntent.DeleteAccount -> if (!signingOut) effects.trySend(SettingsSideEffect.OpenDeleteAccount)
             SettingsIntent.OpenSubscription -> effects.trySend(subscriptionEffect())
-            SettingsIntent.OpenPrivacyPolicy -> effects.trySend(SettingsSideEffect.OpenLink(AppLinks.PRIVACY_POLICY))
-            SettingsIntent.OpenTerms -> effects.trySend(SettingsSideEffect.OpenLink(AppLinks.TERMS))
-            SettingsIntent.OpenLicenses -> effects.trySend(SettingsSideEffect.OpenLicenses)
-            SettingsIntent.ContactUs -> effects.trySend(SettingsSideEffect.WriteEmail(AppLinks.CONTACT_EMAIL))
+            SettingsIntent.OpenPrivacyPolicy,
+            SettingsIntent.OpenTerms,
+            SettingsIntent.OpenLicenses,
+            SettingsIntent.ContactUs,
+            -> effects.trySend(aboutEffect(intent))
             SettingsIntent.SignOut, SettingsIntent.CancelSignOut -> Unit
         }
+    }
+
+    /** 하단의 정보 줄(처리방침·약관·라이선스·문의)을 눌렀을 때 할 일. 위 네 가지만 여기로 온다. */
+    private fun aboutEffect(intent: SettingsIntent): SettingsSideEffect = when (intent) {
+        SettingsIntent.OpenPrivacyPolicy -> SettingsSideEffect.OpenLink(AppLinks.PRIVACY_POLICY)
+        SettingsIntent.OpenTerms -> SettingsSideEffect.OpenLink(AppLinks.TERMS)
+        SettingsIntent.OpenLicenses -> SettingsSideEffect.OpenLicenses
+        else -> SettingsSideEffect.WriteEmail(AppLinks.CONTACT_EMAIL)
     }
 
     private fun subscriptionEffect(): SettingsSideEffect = when {

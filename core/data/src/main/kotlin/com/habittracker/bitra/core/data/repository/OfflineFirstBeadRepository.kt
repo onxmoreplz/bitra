@@ -1,14 +1,14 @@
 package com.habittracker.bitra.core.data.repository
 
+import com.habittracker.bitra.core.data.analytics.AnalyticsTracker
 import com.habittracker.bitra.core.data.sync.SyncKind
 import com.habittracker.bitra.core.data.sync.SyncOutbox
 import com.habittracker.bitra.core.data.time.IdGenerator
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.database.dao.BeadDropDao
-import com.habittracker.bitra.core.database.dao.HabitDao
 import com.habittracker.bitra.core.database.model.asEntity
 import com.habittracker.bitra.core.database.model.asModel
-import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.domain.AnalyticsEvent
 import com.habittracker.bitra.core.domain.BeadActions
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
@@ -25,11 +25,11 @@ import javax.inject.Inject
  */
 internal class OfflineFirstBeadRepository @Inject constructor(
     private val beadDropDao: BeadDropDao,
-    private val habitDao: HabitDao,
-    private val accountRepository: AccountRepository,
+    private val owners: BeadOwners,
     private val timeSource: TimeSource,
     private val idGenerator: IdGenerator,
     private val outbox: SyncOutbox,
+    private val analytics: AnalyticsTracker,
 ) : BeadRepository {
 
     override fun observeDrops(habitId: String): Flow<List<BeadDrop>> =
@@ -43,10 +43,11 @@ internal class OfflineFirstBeadRepository @Inject constructor(
             .map { counts -> counts.associate { it.habitId to it.beadCount } }
 
     override suspend fun drop(habitId: String): BeadDrop {
-        val owner = ownerFor(habitId)
+        val owner = owners.ownerFor(habitId)
         val drop = BeadActions.drop(habitId, idGenerator.newId(), timeSource.now(), owner.uid)
         beadDropDao.upsert(drop.asEntity())
         record(drop, owner)
+        analytics.log(AnalyticsEvent.BeadDropped(shared = owner.shared))
         return drop
     }
 
@@ -59,21 +60,21 @@ internal class OfflineFirstBeadRepository @Inject constructor(
             .mapNotNull { drop -> positions[drop.id]?.let { drop.settledAt(it, now) } }
         if (updates.isEmpty()) return
         beadDropDao.upsertAll(updates.map { it.asEntity() })
-        val owners = updates.map { it.habitId }.distinct().associateWith { ownerFor(it) }
-        updates.forEach { record(it, owners.getValue(it.habitId)) }
+        val ownerByHabit = updates.map { it.habitId }.distinct().associateWith { owners.ownerFor(it) }
+        updates.forEach { record(it, ownerByHabit.getValue(it.habitId)) }
     }
 
     override suspend fun clearRestingPositions(habitId: String) {
         val now = timeSource.now()
         beadDropDao.clearRestingPositions(habitId, now.toEpochMilli())
         // 위 쿼리가 바꾼 행 = 이 습관의 활성 구슬 전부
-        val owner = ownerFor(habitId)
+        val owner = owners.ownerFor(habitId)
         beadDropDao.observeActive(habitId).first().forEach { record(it.asModel(), owner) }
     }
 
     override suspend fun saveNote(beadId: String, note: String?) {
         val drop = beadDropDao.getByIds(listOf(beadId)).singleOrNull()?.asModel()?.takeIf { it.isActive } ?: return
-        val owner = ownerFor(drop.habitId)
+        val owner = owners.ownerFor(drop.habitId)
         // 함께 채우는 병에서 상대 구슬의 메모는 볼 수만 있다
         val notMine = owner.shared && drop.ownerUid != owner.uid
         if (notMine || drop.note == BeadDrop.normalizeNote(note)) return
@@ -83,7 +84,7 @@ internal class OfflineFirstBeadRepository @Inject constructor(
     }
 
     override suspend fun undoLast(habitId: String): BeadDrop? {
-        val owner = ownerFor(habitId)
+        val owner = owners.ownerFor(habitId)
         val latest = if (owner.shared) {
             owner.uid?.let { beadDropDao.latestActiveOwnedBy(habitId, it) }
         } else {
@@ -97,18 +98,9 @@ internal class OfflineFirstBeadRepository @Inject constructor(
         return undone
     }
 
-    /** 이 습관에 담는 사람: 함께 채우는 병이면 로그인한 계정, 개인 병이면 주인 없음. */
-    private suspend fun ownerFor(habitId: String): Owner {
-        val shared = habitDao.observe(habitId).first()?.sharedJarId != null
-        val uid = if (shared) (accountRepository.account.value as? Account.SignedIn)?.uid else null
-        return Owner(shared, uid)
-    }
-
     /** 서버로 보낼 변경만 남긴다. 함께 채우는 병에서는 내 구슬만 (상대 구슬은 쓸 권한이 없다). */
-    private fun record(drop: BeadDrop, owner: Owner) {
+    private fun record(drop: BeadDrop, owner: BeadOwner) {
         if (owner.shared && drop.ownerUid != owner.uid) return
         outbox.record(SyncKind.forBead(owner.shared), drop.id, drop.updatedAt)
     }
-
-    private data class Owner(val shared: Boolean, val uid: String?)
 }

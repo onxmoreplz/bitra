@@ -118,6 +118,19 @@ internal fun SettingsScreen(
                 onClick = { onIntent(SettingsIntent.OpenSubscription) },
             )
         }
+        PreferenceSections(state = state, onIntent = onIntent)
+        AboutFooter(version = version, onIntent = onIntent)
+        if (state.confirmingSignOut) SignOutDialog(onIntent = onIntent)
+    }
+}
+
+@Composable
+private fun PreferenceSections(
+    state: SettingsState,
+    onIntent: (SettingsIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
         SectionLabel(R.string.settings_section_feel)
         SwitchRow(
             title = R.string.settings_sounds,
@@ -132,8 +145,13 @@ internal fun SettingsScreen(
             checked = state.hapticsEnabled,
             onCheckedChange = { onIntent(SettingsIntent.TurnHaptics(it)) },
         )
-        AboutFooter(version = version, onIntent = onIntent)
-        if (state.confirmingSignOut) SignOutDialog(onIntent = onIntent)
+        SectionLabel(R.string.settings_section_privacy)
+        SwitchRow(
+            title = R.string.settings_analytics,
+            detail = R.string.settings_analytics_detail,
+            checked = state.analyticsEnabled,
+            onCheckedChange = { onIntent(SettingsIntent.TurnAnalytics(it)) },
+        )
     }
 }
 

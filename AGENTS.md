@@ -61,6 +61,10 @@
 ### 계정·저장 규칙 (2026-12-01)
 
 - **비로그인으로 바로 시작한다.** 기록은 기기(Room)에만 저장하고, 앱을 다시 켜도 그대로 남는다.
+- **이용 통계 (2026-12-15, 사용자 결정: 비로그인 포함)**: Firebase Analytics 로 앱 사용 횟수만 센다 (`AnalyticsTracker`, 구현 `FirebaseAnalyticsTracker`). 보내는 것은 닫힌 사건 타입 `AnalyticsEvent` 뿐이고 매개변수는 숫자만이라 습관 이름·메모·일기·계정 값이 실릴 수 없다 (ANALYTICS-01). 계정(uid)과 잇지 않는다.
+  사건: `habit_created`(병 크기·하루 한도), `bead_dropped`(함께 채우는 병 여부 — 앱·위젯 모두 `BeadRepository.drop` 에서), `jar_sealed`, `habit_limit_sign_in`/`habit_limit_upgrade`(한도에 닿음, 목록의 새 습관 버튼에서), `paywall_shown`. 유지율·실행 횟수는 SDK 가 자동으로 잰다.
+  **기본은 켬**이고 설정 › 개인정보 › 이용 통계로 끈다. 끄면 사건과 SDK 수집이 모두 멈춘다 (ANALYTICS-02). 켜짐 여부는 이 기기에만 저장한다. 광고 ID 권한은 매니페스트에서 빼고(`tools:node="remove"`) 광고 개인화도 꺼서, "광고 식별자는 쓰지 않는다"는 처리방침이 계속 맞는다.
+  처리방침(`privacy.html` 1·2·5·6·8항과 영문)과 Play 데이터 보안 표(`docs/release.md`)를 같은 작업에서 고쳤다. 사건을 더하면 둘도 함께 고친다. 로그인·가입 사건은 아직 없다 (비로그인 → 로그인 전환은 보지 못한다).
 - **비로그인은 습관 1개까지.** 두 번째 습관을 만들려 하면 로그인을 요구한다 (`HabitLimitPolicy`).
 - **로그인하면 기기의 기록을 계정으로 올리고 이후 동기화한다.** 재설치·기기 변경 시 복원은 로그인 사용자만 가능하다.
   로그인 수단은 Firebase Auth + Credential Manager(Google), 저장소는 Firestore.
@@ -143,7 +147,7 @@
 | `feature:habit-create` | 같음 | 습관 만들기 화면 (MVI). 시작 날짜는 오늘 고정 |
 | `feature:habit-detail` | 같음 | 상세 화면 (MVI): 담기·되돌리기·봉인·선반, 한 해 보기(세로 나무 기록판, 막대는 `PegSprite` 로 미리 그려 돌려 씀) |
 | `feature:onboarding` | 같음 | 첫 실행 안내 3장 (MVI). 1·2장은 상세 화면과 같은 2D 병 장면(`JarScene`)에 구슬이 담기는 연출(2026-12-09, Lottie 제거). 2장은 100알이 차면 뚜껑을 닫은 병이 메인 화면과 같은 벽 선반(`WallShelf`, 옆·위를 막지 않음)의 둘째 자리로 날아가 놓인다. 선반에는 완성 병 하나와 올리브 화분(`OlivePlant.kt`, 메인과 공용)이 함께 있다 (2026-12-10). 가득 찬 병의 구슬 위치는 앱을 켜자마자 `settledPositions` 로 미리 계산해 두어(`rememberJarPile`), 2장에서 병들이 비어 있다 한꺼번에 나타나지 않게 한다. 3장은 이름만 받아 첫 습관을 만들고, 남는 자리 가운데에 빈 병(`JarStill`)을 크게 놓아 적은 이름이 유리 위 종이 이름표로 붙는다 (2026-12-10, "함께 채우는 병" 소개 글줄은 토글처럼 보여 뺐다). 2장의 날아가는 병은 선반보다 앞에 그려지고(`zIndex`) 숫자는 날아가기 시작할 때부터 옅어진다. 완료 여부는 `OnboardingRepository`(SharedPreferences) |
-| `feature:settings` | 같음 | 설정: 계정(로그인·로그아웃·계정 삭제로 이동), 구독 상태, 소리·진동 켜고 끄기, 앱 버전. 값은 `SettingsRepository`(SharedPreferences), 상세 화면이 `JarSceneState` 로 장면에 넘긴다 |
+| `feature:settings` | 같음 | 설정: 계정(로그인·로그아웃·계정 삭제로 이동), 구독 상태, 소리·진동·이용 통계 켜고 끄기, 앱 버전. 값은 `SettingsRepository`(SharedPreferences), 상세 화면이 `JarSceneState` 로 장면에 넘긴다 |
 | `feature:paywall` | 같음 | 결제 시트 (MVI): 요금제 고르기·구독·구매 복원·구독 관리 링크. 가격 글자는 Play 가 준 것. 비회원이면 로그인 시트로 보낸다 |
 | `feature:widget` | 같음 | 홈 화면 병 위젯 (Glance): 습관 하나를 골라 2D 병 그림·숫자·"구슬 담기" 버튼. 담기·되돌리기는 위젯에서 바로 한다 (2026-12-06 A안). 저장소는 Hilt 진입점(`WidgetEntryPoint`)으로 꺼내고, 앱에서 기록이 바뀌면 `WidgetRefresher` 가 다시 그린다 |
 | `feature:reminder` | `habittracker.android.library`, `habittracker.hilt` | 습관 알림: `ReminderCoordinator` 가 설정·습관 변경을 지켜보며 AlarmManager 로 예약(`setAndAllowWhileIdle`, 정확한 시각 아님), 시각이 되면 `ReminderReceiver` 가 보낼지 판단해 알림을 띄우고 다음 알림을 예약. 재부팅·시각 변경 때 다시 예약. 화면 쪽 설정 UI 는 `core:designsystem` 의 `ReminderEditor` |
@@ -152,7 +156,7 @@
 | `feature:account` | 같음 | 로그인 시트(대화상자 목적지), 계정 삭제·삭제 완료 화면 (MVI). Google 계정 선택 창은 Activity가 필요해 Route가 `GoogleCredentialRequester` 로 띄운다 |
 | `core:designsystem` | `habittracker.android.library(.compose)` | 테마, 공용 UI 컴포넌트 (메인 화면·안내 화면이 함께 쓰는 벽 선반 `WallShelf`과 올리브 화분 그리기 포함) |
 | `core:model` | `habittracker.jvm.library` | 습관·구슬 기록 모델, 병 진행도 계산 (ARCH-02) |
-| `core:domain` | `habittracker.jvm.library` | 습관 생성 제한·권한, 동기화 병합, 구슬 담기·되돌리기 규칙 (ARCH-02) |
+| `core:domain` | `habittracker.jvm.library` | 습관 생성 제한·권한, 동기화 병합, 구슬 담기·되돌리기 규칙, 이용 통계 사건 타입 `AnalyticsEvent` (ARCH-02) |
 | `core:physics` | `habittracker.jvm.library` | 순수 Kotlin 3D 물리 (ARCH-02) |
 | `core:jarscene` | `habittracker.android.library(.compose)` | 2D 그림 병 장면(유리 그림 + 구슬 그림, 3D 물리 투영). 공개 API는 `JarScene(JarSceneState)` 와 뒤에 까는 `JarSceneBackdrop` (ARCH-03). 재질 원본은 `core/jarscene/materials/` |
 | `core:data` | `habittracker.android.library`, `habittracker.hilt` | 저장소(오프라인 우선). 습관 생성 시 제한 정책 적용. 계정(Firebase Auth)·동기화(Firestore, `sync` 패키지). 권한은 현재 무료 고정 |
@@ -171,6 +175,7 @@
 - 로그인 사용자의 무료 습관 한도: 1개로 정했으나(위 결제·등급 규칙) 구현은 아직 (결제 도입 전까지는 제한 없음)
 - 구독 가격 (구독제·월 단독은 정함. Play Billing 8 은 Kotlin 2.0.21 에서 CI 로 확인 중 — WF-03)
 - 함께 채우는 병 인원 상한 4명으로 늘리기 (2026-12-15 추후 검토. 위 결제·등급 규칙의 "함께 채우는 병" 줄)
+- 이용 통계의 처리 근거와 유럽(EEA) 사용자 동의 화면 필요 여부 (기본 켬으로 두었다. 법률 검토 — docs/release-checklist.md 0-2)
 - 로그인 시 서버와 기기 양쪽에 기록이 있을 때 사용자에게 묻는지 여부 (현재 설계: 자동 병합)
 
 ## 3. 규칙 인덱스
@@ -183,6 +188,7 @@
 | @./docs/rules/physics.md | 물리 엔진 (PHY-xx) |
 | @./docs/rules/testing.md | 테스트 (TEST-xx) |
 | @./docs/rules/workflow.md | 작업 방식, 커밋, 검증 게이트, 버전 관리 (WF-xx) |
+| @./docs/rules/analytics.md | 이용 통계 (ANALYTICS-xx) |
 
 ## 4. 명령어
 

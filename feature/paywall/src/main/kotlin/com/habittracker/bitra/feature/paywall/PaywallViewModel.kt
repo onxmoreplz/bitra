@@ -3,9 +3,11 @@ package com.habittracker.bitra.feature.paywall
 import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.habittracker.bitra.core.data.analytics.AnalyticsTracker
 import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.data.repository.SubscriptionStore
 import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.domain.AnalyticsEvent
 import com.habittracker.bitra.core.model.AppLinks
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -22,6 +24,7 @@ import javax.inject.Inject
 class PaywallViewModel @Inject constructor(
     private val store: SubscriptionStore,
     private val accountRepository: AccountRepository,
+    private val analytics: AnalyticsTracker,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(PaywallState(isSubscribed = store.isSubscribed.value))
@@ -31,6 +34,7 @@ class PaywallViewModel @Inject constructor(
     val sideEffect: Flow<PaywallSideEffect> = effects.receiveAsFlow()
 
     init {
+        analytics.log(AnalyticsEvent.PaywallShown)
         viewModelScope.launch {
             store.isSubscribed.collect { subscribed ->
                 mutableState.update { PaywallReducer.subscriptionChanged(it, subscribed) }

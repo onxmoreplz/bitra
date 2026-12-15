@@ -7,6 +7,7 @@ import java.time.Instant
 import com.habittracker.bitra.core.model.AppLinks
 import com.habittracker.bitra.core.data.repository.SignOutResult
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
+import com.habittracker.bitra.core.testing.repository.TestAnalyticsTracker
 import com.habittracker.bitra.core.testing.repository.TestSubscriptionStore
 import com.habittracker.bitra.core.testing.repository.TestSettingsRepository
 import kotlinx.coroutines.CompletableDeferred
@@ -30,10 +31,11 @@ class SettingsViewModelTest {
     private lateinit var viewModel: SettingsViewModel
 
     private val subscriptions = TestSubscriptionStore()
+    private val analytics = TestAnalyticsTracker()
 
     @Before
     fun setUp() {
-        viewModel = SettingsViewModel(settings, account, subscriptions)
+        viewModel = SettingsViewModel(settings, account, subscriptions, analytics)
     }
 
     @Test
@@ -49,6 +51,22 @@ class SettingsViewModelTest {
         viewModel.onIntent(SettingsIntent.TurnHaptics(false))
         assertFalse(viewModel.state.value.hapticsEnabled)
         assertFalse(settings.feedback.value.hapticsEnabled)
+    }
+
+    @Test
+    fun analyticsStartsOnAndTurningItOffIsShownAndApplied() {
+        assertTrue(viewModel.state.value.analyticsEnabled)
+        viewModel.onIntent(SettingsIntent.TurnAnalytics(false))
+        assertFalse(viewModel.state.value.analyticsEnabled)
+        assertFalse(analytics.enabled.value)
+    }
+
+    @Test
+    fun turningAnalyticsBackOnIsApplied() {
+        viewModel.onIntent(SettingsIntent.TurnAnalytics(false))
+        viewModel.onIntent(SettingsIntent.TurnAnalytics(true))
+        assertTrue(viewModel.state.value.analyticsEnabled)
+        assertTrue(analytics.enabled.value)
     }
 
     @Test

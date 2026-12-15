@@ -12,6 +12,8 @@ dependencies {
     implementation(projects.core.database)
 
     implementation(platform(libs.firebase.bom))
+    // 이용 통계 (2026-12-15). 이벤트는 닫힌 타입(AnalyticsEvent)이고 숫자만 보낸다 — docs/rules/analytics.md
+    implementation(libs.firebase.analytics)
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
     // 구독 서버 확인(verifySubscription)을 부른다. billing-ktx 처럼 ktx 가 아닌 Java 본체를 쓴다 (WF-03)

@@ -1,5 +1,6 @@
 package com.habittracker.bitra.core.data.testdouble
 
+import com.habittracker.bitra.core.data.analytics.AnalyticsTracker
 import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.data.repository.DeleteAccountResult
 import com.habittracker.bitra.core.data.repository.GoogleCredential
@@ -9,6 +10,7 @@ import com.habittracker.bitra.core.data.repository.EntitlementRepository
 import com.habittracker.bitra.core.data.time.IdGenerator
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.domain.Account
+import com.habittracker.bitra.core.domain.AnalyticsEvent
 import com.habittracker.bitra.core.domain.Entitlements
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,3 +61,17 @@ class SequentialIds(private val prefix: String = "id") : IdGenerator {
     override fun newId(): String = "$prefix${next++}"
 }
 
+
+/** 보낸 사건을 모아 둔다. */
+class RecordingAnalyticsTracker(initial: Boolean = true) : AnalyticsTracker {
+    override val enabled: MutableStateFlow<Boolean> = MutableStateFlow(initial)
+    val events = mutableListOf<AnalyticsEvent>()
+
+    override fun setEnabled(enabled: Boolean) {
+        this.enabled.value = enabled
+    }
+
+    override fun log(event: AnalyticsEvent) {
+        if (enabled.value) events += event
+    }
+}
