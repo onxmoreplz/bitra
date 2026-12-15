@@ -65,12 +65,13 @@ class OfflineFirstHabitRepositoryTest {
     }
 
     @Test
-    fun signedInFreeMemberCanCreateOnlyOneOfTheirOwn() = runBlocking {
+    fun signedInFreeMemberCanCreateOnlyTwoOfTheirOwn() = runBlocking {
         account.account.value = Account.SignedIn("uid")
         assertTrue(repository.createHabit(draft) is CreateHabitResult.Created)
-        val second = repository.createHabit(draft.copy(title = "독서"))
-        assertEquals(CreateHabitResult.Blocked(HabitCreation.NeedsUpgrade), second)
-        assertEquals(1, repository.observeHabits().first().size)
+        assertTrue(repository.createHabit(draft.copy(title = "독서")) is CreateHabitResult.Created)
+        val third = repository.createHabit(draft.copy(title = "운동"))
+        assertEquals(CreateHabitResult.Blocked(HabitCreation.NeedsUpgrade), third)
+        assertEquals(2, repository.observeHabits().first().size)
     }
 
     @Test
@@ -130,6 +131,8 @@ class OfflineFirstHabitRepositoryTest {
         assertEquals(listOf(AnalyticsEvent.HabitLimitSignIn), analytics.events)
         analytics.events.clear()
         account.account.value = Account.SignedIn("uid")
+        repository.createHabit(draft.copy(title = "독서"))
+        analytics.events.clear()
         repository.checkCreate()
         assertEquals(listOf(AnalyticsEvent.HabitLimitUpgrade), analytics.events)
     }

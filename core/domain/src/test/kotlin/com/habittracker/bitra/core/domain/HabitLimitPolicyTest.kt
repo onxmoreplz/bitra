@@ -16,10 +16,11 @@ class HabitLimitPolicyTest {
     }
 
     @Test
-    fun freeMemberCanCreateOnlyOneOfTheirOwn() {
+    fun freeMemberCanCreateOnlyTwoOfTheirOwn() {
         val policy = HabitLimitPolicy()
         assertEquals(HabitCreation.Allowed, policy.checkCreate(0, signedIn, Entitlements.NONE))
-        assertEquals(HabitCreation.NeedsUpgrade, policy.checkCreate(1, signedIn, Entitlements.NONE))
+        assertEquals(HabitCreation.Allowed, policy.checkCreate(1, signedIn, Entitlements.NONE))
+        assertEquals(HabitCreation.NeedsUpgrade, policy.checkCreate(2, signedIn, Entitlements.NONE))
     }
 
     @Test
