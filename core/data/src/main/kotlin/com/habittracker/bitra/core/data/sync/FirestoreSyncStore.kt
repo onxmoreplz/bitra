@@ -53,7 +53,12 @@ internal class FirestoreSyncStore @Inject constructor(
     }
 
     override suspend fun deleteAll(uid: String) {
-        val names = listOf(FirestoreDocuments.HABITS, FirestoreDocuments.BEADS, FirestoreDiaryDocuments.DIARIES)
+        val names = listOf(
+            FirestoreDocuments.HABITS,
+            FirestoreDocuments.BEADS,
+            FirestoreDiaryDocuments.DIARIES,
+            FirestoreGoalStore.GOALS,
+        )
         val refs = names.flatMap { name ->
             collection(uid, name).get(Source.SERVER).await().documents.map { it.reference }
         }

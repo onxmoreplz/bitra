@@ -1,7 +1,10 @@
 package com.habittracker.bitra.core.data.testdouble
 
+import com.habittracker.bitra.core.data.sync.LocalGoalSync
 import com.habittracker.bitra.core.data.sync.LocalSyncStore
+import com.habittracker.bitra.core.data.sync.MonthlyGoal
 import com.habittracker.bitra.core.data.sync.Pulled
+import com.habittracker.bitra.core.data.sync.RemoteGoalStore
 import com.habittracker.bitra.core.data.sync.RemoteJar
 import com.habittracker.bitra.core.data.sync.RemoteSyncStore
 import com.habittracker.bitra.core.data.sync.SharedJarRemote
@@ -186,4 +189,25 @@ class FakeSharedJarRemote : SharedJarRemote {
     }
 
     private fun tick(): Instant = serverClock.also { serverClock = serverClock.plus(Duration.ofSeconds(1)) }
+}
+
+class FakeLocalGoalSync : LocalGoalSync {
+    val goals = mutableMapOf<String, MonthlyGoal>()
+
+    override fun allGoals(): List<MonthlyGoal> = goals.values.toList()
+
+    override fun saveGoals(goals: List<MonthlyGoal>) {
+        goals.forEach { this.goals[it.syncId] = it }
+    }
+}
+
+class FakeRemoteGoalStore : RemoteGoalStore {
+    val goals = mutableMapOf<String, MutableMap<String, MonthlyGoal>>()
+
+    override suspend fun pullGoals(uid: String, after: Instant?): Pulled<MonthlyGoal> =
+        Pulled(goals[uid]?.values?.toList().orEmpty(), latestSyncedAt = null)
+
+    override suspend fun pushGoals(uid: String, goals: List<MonthlyGoal>) {
+        goals.forEach { this.goals.getOrPut(uid) { mutableMapOf() }[it.syncId] = it }
+    }
 }

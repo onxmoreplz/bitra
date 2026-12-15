@@ -1,6 +1,8 @@
 package com.habittracker.bitra.core.data.sync
 
+import com.habittracker.bitra.core.data.testdouble.FakeLocalGoalSync
 import com.habittracker.bitra.core.data.testdouble.FakeLocalSyncStore
+import com.habittracker.bitra.core.data.testdouble.FakeRemoteGoalStore
 import com.habittracker.bitra.core.data.testdouble.FakeRemoteSyncStore
 import com.habittracker.bitra.core.data.testdouble.FakeSharedJarRemote
 import com.habittracker.bitra.core.data.testdouble.timeSourceAt
@@ -17,6 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 
 class SynchronizerTest {
 
@@ -25,13 +28,43 @@ class SynchronizerTest {
     private val outbox = FakeSyncOutbox()
     private val cursors = FakeSyncCursors()
     private val sharedRemote = FakeSharedJarRemote()
+    private val localGoals = FakeLocalGoalSync()
+    private val remoteGoals = FakeRemoteGoalStore()
     private val synchronizer = Synchronizer(
         local,
         remote,
         outbox,
         cursors,
         SharedJarSynchronizer(local, sharedRemote, outbox, cursors, timeSourceAt("2026-12-07T09:00:00Z")),
+        GoalSynchronizer(localGoals, remoteGoals, outbox, cursors),
     )
+
+    @Test
+    fun goalsOfTheAccountComeBackAfterTheDeviceIsCleared() = runBlocking {
+        val goal = MonthlyGoal(YearMonth.parse("2026-12"), "매일 읽기", Instant.parse("2026-12-15T00:00:00Z"))
+        localGoals.saveGoals(listOf(goal))
+        synchronizer.sync(UID)
+        // 로그아웃: 기기 기록과 동기화 상태를 지운다
+        localGoals.goals.clear()
+        outbox.clear()
+        cursors.clear()
+
+        synchronizer.sync(UID)
+
+        assertEquals("매일 읽기", localGoals.goals.getValue("2026-12").text)
+    }
+
+    @Test
+    fun goalsAreNotSharedBetweenAccounts() = runBlocking {
+        remoteGoals.pushGoals(
+            "other",
+            listOf(MonthlyGoal(YearMonth.parse("2026-12"), "남의 목표", Instant.parse("2026-12-15T00:00:00Z"))),
+        )
+
+        synchronizer.sync(UID)
+
+        assertTrue(localGoals.goals.isEmpty())
+    }
 
     @Test
     fun diariesAreMergedByDateAndTheNewerWriteWins() = runBlocking {

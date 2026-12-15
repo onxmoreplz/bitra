@@ -18,6 +18,7 @@ enum class SyncKind {
     SHARED_HABIT,
     SHARED_BEAD,
     DIARY,
+    GOAL,
     ;
 
     companion object {

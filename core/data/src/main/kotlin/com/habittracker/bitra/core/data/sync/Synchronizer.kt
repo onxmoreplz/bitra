@@ -27,6 +27,7 @@ class Synchronizer @Inject constructor(
     private val outbox: SyncOutbox,
     private val cursors: SyncCursors,
     private val shared: SharedJarSynchronizer,
+    private val goals: GoalSynchronizer,
 ) {
     private val mutex = Mutex()
 
@@ -73,6 +74,8 @@ class Synchronizer @Inject constructor(
         // 함께 채우는 병은 개인 기록과 다른 경로(jars/{jarId})라 따로 맞춘다. 개인 병을 먼저 끝내서,
         // 함께 채우는 병 쪽이 실패해도(오프라인, 이미 떠난 병 등) 개인 기록의 백업은 막히지 않게 한다
         shared.sync(uid)
+        // 월 목표는 맨 뒤: 실패해도(서버 규칙을 아직 게시하지 않은 경우 등) 위의 기록은 올라가 있다
+        goals.sync(uid)
     }
 
     private suspend fun <T : Syncable> pullAndMerge(uid: String, access: KindAccess<T>) {
