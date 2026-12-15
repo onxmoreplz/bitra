@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
@@ -30,9 +31,13 @@ private val BrightWallTop = Color(0xFFFFFFFF)
 private val BrightWallBottom = Color(0xFFFFFFFF)
 private val LightBand = Color(0x2EFFFFFF)
 private val ShadeBand = Color(0x066E503D)
-private val PlankTint = Color(0x4DFFF1D6)
-private val PlankTopLight = Color(0x40FFFFFF)
-private val PlankEdge = Color(0x2E3A2412)
+private val PlankShape = RoundedCornerShape(3.dp)
+private val PlankBackShade = Color(0x26785A3C)
+private val PlankFrontLight = Color(0x40FFFFFF)
+private val PlankFrontFill = Color(0xFFCBB292)
+private val PlankFrontEdgeLight = Color(0x66FFF4E0)
+private val PlankEdge = Color(0x663A2412)
+private const val PLANK_FRONT_GRAIN = 0.35f
 private val CastShadow = Color(0xFF6E503D)
 
 /**
@@ -97,27 +102,38 @@ fun WallShelf(modifier: Modifier = Modifier, content: @Composable RowScope.() ->
 }
 
 /**
- * 벽 선반 판자 (2026-12-10 시안): 둥근 모서리 없이 평평하고 밝은 오크. 윗면은 앞 모서리 쪽이 살짝 밝고,
- * 앞면은 아래 가장자리에 가는 어두운 선만 둔다. 높이는 [PlankHeight] 라 병·화분 자리는 그대로다.
+ * 벽 선반 판자 (2026-12-15 시안): 위에서 비스듬히 본 두꺼운 밝은 오크 한 장.
+ * 윗면은 뒤(위)가 살짝 어둡고 앞 모서리로 올수록 밝아지며, 그 앞 모서리에 가는 밝은 선이 있다.
+ * 앞면은 윗면보다 한 단계 짙고 평평하며 아래 가장자리에 가는 어두운 선이 있다.
+ * 높이는 [PlankHeight] 라 병·화분 자리는 그대로다.
  */
 @Composable
 private fun WallPlank(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxWidth().height(PlankHeight).clip(RoundedCornerShape(2.dp))) {
-        OakWood(modifier = Modifier.matchParentSize())
-        Box(modifier = Modifier.matchParentSize().background(PlankTint))
+    Box(modifier = modifier.fillMaxWidth().height(PlankHeight).clip(PlankShape)) {
+        OakShelfTopImage(modifier = Modifier.fillMaxWidth().height(PlankFace))
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(PlankFace)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, PlankTopLight))),
+                .background(Brush.verticalGradient(listOf(PlankBackShade, Color.Transparent, PlankFrontLight))),
         )
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .height(1.dp)
-                .background(PlankEdge),
-        )
+                .height(PlankFront)
+                .background(PlankFrontFill),
+        ) {
+            OakShelfFrontImage(modifier = Modifier.matchParentSize().alpha(PLANK_FRONT_GRAIN))
+            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(PlankFrontEdgeLight))
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(PlankEdge),
+            )
+        }
     }
 }
 
