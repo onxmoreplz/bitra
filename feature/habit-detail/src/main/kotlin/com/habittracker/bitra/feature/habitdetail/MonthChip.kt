@@ -73,7 +73,7 @@ internal fun DayChip(
             modifier = Modifier
                 .fillMaxWidth(CHIP_SHARE)
                 .aspectRatio(1f)
-                .then(if (chipless) Modifier else chipLook(tone, day.dayOfMonth)),
+                .then(if (chipless) Modifier else Modifier.chipLook(tone, day.dayOfMonth)),
         ) {
             Text(
                 text = day.dayOfMonth.toString(),
