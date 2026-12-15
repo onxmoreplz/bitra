@@ -40,7 +40,15 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import com.habittracker.bitra.core.designsystem.component.PlankFace
+import com.habittracker.bitra.core.designsystem.component.PlankHeight
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import kotlin.math.roundToInt
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -58,6 +66,7 @@ import com.habittracker.bitra.core.designsystem.component.OliveStages
 import com.habittracker.bitra.core.designsystem.component.WallBackdrop
 import com.habittracker.bitra.core.designsystem.component.WallShelf
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
+import com.habittracker.bitra.core.jarscene.R as JarSceneR
 import com.habittracker.bitra.core.jarscene.JarStill
 import com.habittracker.bitra.core.jarscene.SettledPile
 import com.habittracker.bitra.core.jarscene.settledPile
@@ -152,6 +161,9 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
     // 병마다 구슬을 따로 쌓지 않도록 100알 병의 쌓인 모양을 한 번만 계산해 나눠 쓴다
     val pile by produceState<SettledPile?>(initialValue = null) { value = settledPile(SETTLED_CAPACITY) }
     val oliveStage = OliveGrowth.stage(state.activeHours)
+    val whiteBead = ImageBitmap.imageResource(JarSceneR.drawable.bead_white_1)
+    val woodBead = ImageBitmap.imageResource(JarSceneR.drawable.bead_wood_2)
+    val looseBeads = remember(whiteBead, woodBead) { LooseBeads(white = whiteBead, wood = woodBead) }
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
         contentPadding = WindowInsets.navigationBars.asPaddingValues().let {
@@ -176,7 +188,8 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
             )
         }
         itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "empty-$index" }) { rowIndex, row ->
-            WallShelf {
+            // 첫 병 선반에는 병 사이에 구슬 두 알이 굴러 나와 있다 (2026-12-16 시안)
+            WallShelf(modifier = if (rowIndex == 0 && row.isNotEmpty()) Modifier.looseBeads(looseBeads) else Modifier) {
                 if (row.isEmpty()) Spacer(modifier = Modifier.height(EMPTY_ROW_HEIGHT))
                 row.forEachIndexed { column, habit ->
                     // 처음 열면 병이 앞에서부터 차례로 떠오른다
@@ -196,6 +209,51 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
         if (!OliveStages.isOnShelf(oliveStage)) item(key = "olive-floor") { OliveFloor(oliveStage) }
     }
 }
+
+/** 선반 위에 굴러 나온 구슬 두 알의 그림 (병 안 구슬과 같은 사진). */
+private class LooseBeads(val white: ImageBitmap, val wood: ImageBitmap)
+
+/**
+ * 가운데 병과 오른쪽 병 사이 판자 윗면에 구슬 두 알 (2026-12-16 시안): 앞쪽에 흰 구슬, 조금 뒤 오른쪽에 나무 구슬.
+ * 병 칸이 셋으로 똑같이 나뉘므로 가운데 칸의 오른쪽 끝(선반 폭의 2/3) 바로 왼쪽에 둔다.
+ */
+private fun Modifier.looseBeads(beads: LooseBeads): Modifier = drawWithContent {
+    drawContent()
+    val plankTop = size.height - PlankHeight.toPx()
+    val inset = SHELF_INSET.toPx()
+    val at = inset + (size.width - inset * 2) * LOOSE_BEADS_AT
+    drawLooseBead(beads.white, Offset(at - LOOSE_BEAD_GAP.toPx(), plankTop + PlankFace.toPx() * LOOSE_FRONT))
+    drawLooseBead(beads.wood, Offset(at + LOOSE_BEAD_GAP.toPx(), plankTop + PlankFace.toPx() * LOOSE_BACK))
+}
+
+/** [bottom] 은 구슬이 판자에 닿는 점. */
+private fun DrawScope.drawLooseBead(image: ImageBitmap, bottom: Offset) {
+    val diameter = LOOSE_BEAD_SIZE.toPx()
+    drawOval(
+        color = ContactShadow,
+        topLeft = Offset(bottom.x - diameter * LOOSE_SHADOW_LEFT, bottom.y - diameter * LOOSE_SHADOW_RISE),
+        size = Size(diameter * LOOSE_SHADOW_WIDTH, diameter * LOOSE_SHADOW_HEIGHT),
+    )
+    drawImage(
+        image = image,
+        dstOffset = IntOffset((bottom.x - diameter / 2f).roundToInt(), (bottom.y - diameter).roundToInt()),
+        dstSize = IntSize(diameter.roundToInt(), diameter.roundToInt()),
+        filterQuality = FilterQuality.High,
+    )
+}
+
+private const val LOOSE_BEADS_AT = 0.63f
+
+/** 벽 선반 판자가 화면 가장자리에서 떨어진 거리 (`WallShelf` 와 같다). */
+private val SHELF_INSET = 24.dp
+private val LOOSE_BEAD_SIZE = 10.dp
+private val LOOSE_BEAD_GAP = 7.dp
+private const val LOOSE_FRONT = 0.72f
+private const val LOOSE_BACK = 0.48f
+private const val LOOSE_SHADOW_LEFT = 0.35f
+private const val LOOSE_SHADOW_RISE = 0.22f
+private const val LOOSE_SHADOW_WIDTH = 0.95f
+private const val LOOSE_SHADOW_HEIGHT = 0.36f
 
 @Composable
 private fun ListHeader(
@@ -264,6 +322,10 @@ private fun ShelfJar(
 ) {
     val done = habit.todayBeads > 0
     val tag = ImageBitmap.imageResource(R.drawable.jar_tag)
+    val twine = ImageBitmap.imageResource(R.drawable.jar_twine)
+    val coaster = ImageBitmap.imageResource(R.drawable.jar_coaster)
+    val wallShadow = ImageBitmap.imageResource(R.drawable.jar_wall_shadow)
+    val art = remember(tag, twine, coaster, wallShadow) { ShelfJarArt(tag, twine, coaster, wallShadow) }
     // 오늘 담았는지는 글줄 대신 병의 이름표·밝기로 보이므로, 화면 읽기에는 말로 알린다
     val todayState = if (done) {
         stringResource(R.string.habit_list_today_beads, habit.todayBeads)
@@ -283,16 +345,24 @@ private fun ShelfJar(
                 .semantics { stateDescription = todayState },
         ) {
             JarCaption(habit = habit)
-            ShelfJarBody(habit = habit, pile = pile, lit = done, tag = tag)
+            ShelfJarBody(habit = habit, pile = pile, lit = done, art = art)
         }
         // 함께 채우는 병의 몫은 판자 앞에 알약으로 얹는다 (2026-12-14 시안). 눌림 영역 밖이라 병을 둘러싼 clip 에 잘리지 않는다
         habit.shared?.let { SharedCountPill(it, modifier = Modifier.offset(y = SHARED_PILL_DROP)) }
     }
 }
 
-/** 병 그림과 구슬. 오늘 담은 병은 끈과 종이 이름표를 건다 (2026-12-10 시안). */
+/** 선반 병 둘레에 그리는 그림들 (2026-12-16 시안). */
+private class ShelfJarArt(
+    val tag: ImageBitmap,
+    val twine: ImageBitmap,
+    val coaster: ImageBitmap,
+    val wallShadow: ImageBitmap,
+)
+
+/** 병 그림과 구슬. 병목에는 늘 삼끈이 감겨 있고, 오늘 담은 병은 종이 이름표를 건다 (2026-12-10, 2026-12-16 시안). */
 @Composable
-private fun ShelfJarBody(habit: HabitCardUi, pile: SettledPile?, lit: Boolean, tag: ImageBitmap) {
+private fun ShelfJarBody(habit: HabitCardUi, pile: SettledPile?, lit: Boolean, art: ShelfJarArt) {
     // 이름표는 병이 다 나타난 뒤에 서서히 뜬다 (2026-12-15, 병이 로딩 중일 때 체크만 먼저 보이던 것을 고침)
     var jarShown by remember(habit.id, habit.jarCapacity) { mutableStateOf(false) }
     val tagAlpha by animateFloatAsState(
@@ -300,12 +370,18 @@ private fun ShelfJarBody(habit: HabitCardUi, pile: SettledPile?, lit: Boolean, t
         animationSpec = tween(durationMillis = TAG_FADE_MILLIS),
         label = "jarTagAlpha",
     )
+    // 끈도 병이 다 나타난 뒤에 뜬다 (병보다 먼저 허공에 보이지 않게)
+    val twineAlpha by animateFloatAsState(
+        targetValue = if (jarShown) 1f else 0f,
+        animationSpec = tween(durationMillis = TAG_FADE_MILLIS),
+        label = "jarTwineAlpha",
+    )
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .width(SHELF_JAR_WIDTH)
             .height(SHELF_JAR_VISIBLE)
-            .jarOnShelf(lit = lit, tag = tag, tagAlpha = { tagAlpha }),
+            .jarOnShelf(lit = lit, art = art, twineAlpha = { twineAlpha }, tagAlpha = { tagAlpha }),
     ) {
         // 100알 병은 미리 쌓아 둔 더미가 준비된 뒤에 그린다. 준비 전에 그리면 구슬이 하나씩 떨어지며 생긴다 (2026-12-10)
         if (habit.jarCapacity != SETTLED_CAPACITY || pile != null) {
@@ -339,22 +415,46 @@ private fun ShelfJarLoading(modifier: Modifier = Modifier) {
 }
 
 /**
- * 병이 판자 위에 서 있는 느낌: 바닥에 작은 접촉 그림자, 오늘 담은 병은 끈과 종이 이름표를 건다 (2026-12-10 시안, 뚜껑·빛 대신).
- * 안 담은 병은 조금 어둡게 눌러 둔다.
+ * 병이 판자 위에 서 있는 느낌 (2026-12-16 시안): 왼쪽 위 빛에 오른쪽 벽으로 지는 병 그림자, 병 밑의 황마 코스터와
+ * 그 위 작은 접촉 그림자, 병목의 삼끈(오늘 담은 병은 종이 이름표까지). 안 담은 병은 조금 어둡게 눌러 둔다.
+ * 병 그림의 자리는 `JarCanvas` 의 투영과 같은 계산이다: 병 그림 높이 1000px 이 상자 높이 − [FLOOR_GAP] 에 맞고,
+ * 그림의 밑면(980px)이 바닥선에, 그림 x 288.5px 가 상자 가운데에 온다.
  */
-private fun Modifier.jarOnShelf(lit: Boolean, tag: ImageBitmap, tagAlpha: () -> Float): Modifier = this
+private fun Modifier.jarOnShelf(
+    lit: Boolean,
+    art: ShelfJarArt,
+    twineAlpha: () -> Float,
+    tagAlpha: () -> Float,
+): Modifier = this
     .drawBehind {
-        // 병 바닥선(상자 아래에서 4dp 위)에 걸친 작고 옅은 타원 하나: 올리브 화분의 접촉 그림자와 같은 결 (2026-12-15)
         val floor = size.height - FLOOR_GAP.toPx()
-        // 병 밑에 깐 트래버틴 코스터: 병보다 조금 넓은 납작한 타원 (2026-12-16 시안)
-        val coasterWidth = size.width * COASTER_WIDTH
-        val coasterHeight = COASTER_HEIGHT.toPx()
-        val coasterTop = Offset((size.width - coasterWidth) / 2, floor - coasterHeight * COASTER_LIFT)
-        drawOval(color = CoasterRim, topLeft = coasterTop, size = Size(coasterWidth, coasterHeight))
-        drawOval(
-            color = CoasterFace,
-            topLeft = coasterTop + Offset(0f, 1.dp.toPx()),
-            size = Size(coasterWidth, coasterHeight - 1.dp.toPx()),
+        val scale = floor / GLASS_IMAGE_HEIGHT
+        val glassLeft = size.width / 2f - GLASS_CENTER_X * scale
+        val glassTop = floor - GLASS_SILL_Y * scale
+        // 벽 그림자: 판자 윗면 뒤쪽 모서리 위까지만 (판자 위에 걸치지 않게)
+        clipRect(bottom = floor - PlankFace.toPx() * WALL_SHADOW_CLIP) {
+            drawImage(
+                image = art.wallShadow,
+                dstOffset = IntOffset(
+                    (glassLeft + WALL_SHADOW_DX.toPx()).roundToInt(),
+                    (glassTop - WALL_SHADOW_DY.toPx()).roundToInt(),
+                ),
+                dstSize = IntSize((GLASS_IMAGE_WIDTH * scale).roundToInt(), (GLASS_IMAGE_HEIGHT * scale).roundToInt()),
+                alpha = WALL_SHADOW_ALPHA * twineAlpha(),
+                filterQuality = FilterQuality.Medium,
+            )
+        }
+        // 코스터: 그림 60dp × 14dp, 윗면 타원 가운데가 그림 위에서 5.5dp
+        val coasterWidth = COASTER_WIDTH.toPx()
+        val coasterHeight = coasterWidth * art.coaster.height / art.coaster.width
+        drawImage(
+            image = art.coaster,
+            dstOffset = IntOffset(
+                ((size.width - coasterWidth) / 2f).roundToInt(),
+                (floor - coasterHeight * COASTER_CENTER).roundToInt(),
+            ),
+            dstSize = IntSize(coasterWidth.roundToInt(), coasterHeight.roundToInt()),
+            filterQuality = FilterQuality.High,
         )
         val height = JAR_SHADOW_HEIGHT.toPx()
         drawOval(
@@ -366,9 +466,11 @@ private fun Modifier.jarOnShelf(lit: Boolean, tag: ImageBitmap, tagAlpha: () -> 
     .alpha(if (lit) 1f else DIM_ALPHA)
     .drawWithContent {
         drawContent()
-        if (lit) drawJarTag(tag, tagAlpha())
+        // 이름표가 서서히 뜨는 동안 끈만 있는 그림에서 이름표 달린 그림으로 넘어간다
+        val tag = tagAlpha()
+        drawJarTag(art.twine, twineAlpha() * (1f - tag))
+        drawJarTag(art.tag, tag)
     }
-
 
 private const val SETTLED_CAPACITY = 100
 private const val TAG_FADE_MILLIS = 300
@@ -385,18 +487,27 @@ private const val MIN_ROWS = 2
 /** 병이 없는 빈 선반 줄의 높이: 병이 선 줄과 비슷하게 맞춘다. */
 private val EMPTY_ROW_HEIGHT = 155.dp
 private const val DIM_ALPHA = 0.78f
-private const val SHADOW_INSET = 0.27f
-private val JAR_SHADOW_HEIGHT = 8.dp
-private const val JAR_SHADOW_LIFT = 0.6f
+private const val SHADOW_INSET = 0.34f
+private val JAR_SHADOW_HEIGHT = 6.dp
+private const val JAR_SHADOW_LIFT = 0.7f
 
 /** 병 그림의 바닥선이 병 상자 아래에서 떨어진 거리 ([SHELF_JAR_VISIBLE] 의 덧붙인 4dp). */
 private val FLOOR_GAP = 4.dp
-private val ContactShadow = Color(0x33000000)
-private const val COASTER_WIDTH = 0.7f
-private val COASTER_HEIGHT = 11.dp
-private const val COASTER_LIFT = 0.55f
-private val CoasterRim = Color(0xFFD3C3AA)
-private val CoasterFace = Color(0xFFEBE0CE)
+private val ContactShadow = Color(0x2E000000)
+
+/** 코스터 그림 폭(윗면 지름은 그 90%). 병 그림 밑동보다 한 둘레 넓다. */
+private val COASTER_WIDTH = 57.dp
+private const val COASTER_CENTER = 5.5f / 14f
+
+// 병 그림(jar_glass.webp, 639×1000)의 기준점 — JarCanvas 와 같은 값
+private const val GLASS_IMAGE_WIDTH = 639f
+private const val GLASS_IMAGE_HEIGHT = 1000f
+private const val GLASS_CENTER_X = 288.5f
+private const val GLASS_SILL_Y = 980f
+private val WALL_SHADOW_DX = 11.dp
+private val WALL_SHADOW_DY = 3.dp
+private const val WALL_SHADOW_ALPHA = 0.16f
+private const val WALL_SHADOW_CLIP = 0.55f
 
 /** 머리줄 아이콘: 검정 대신 짙은 호두색 잉크 (2026-12-12). */
 private val HeaderIconInk = Color(0xFF373029)

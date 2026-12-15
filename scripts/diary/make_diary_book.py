@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""메인 화면 선반 위에 놓는 가죽 다이어리 그림 `diary_book.webp` 를 만든다 (2026-12-12).
+"""메인 화면 선반 위에 놓는 다이어리 그림 `diary_book.webp` 를 만든다 (2026-12-12, 2026-12-16 시안: 가죽 → 리넨 천 표지).
 
-눕혀 놓은 책을 책등이 보이게 그린다: 앞면이 가죽 책등(마디 세 줄, 금박 띠와 "2026"), 위쪽에 표지 윗면, 오른쪽 끝에 쪽 단면.
+눕혀 놓은 책을 책등이 보이게 그린다: 앞면이 베이지 리넨 천 책등(눌러 찍은 "2026"), 위쪽에 표지 윗면과 그 위에 놓인 마른 들꽃 한 줄기,
+오른쪽 끝에 쪽 단면과 가죽 끈.
 그림자까지 한 장에 담는다 (책등 아래 가장자리가 선반에 닿는 자리).
 
 사용: python3 scripts/diary/make_diary_book.py [미리보기.png]   (저장소 루트에서. cairocffi, numpy, opencv-python 필요)
@@ -59,7 +60,6 @@ def draw():
     yt, yb = 84.0, 150.0      # 책등 위·아래
     dx, dy = 34.0, -30.0      # 뒤쪽으로 물러나는 방향 (선반 윗면 깊이 안에 들어가게)
     lip = 6.0                 # 표지가 종이보다 튀어나온 두께
-    board = (0.48, 0.38, 0.32)
     surf, c = new_surface()
 
     def at(x, y_front):
@@ -102,7 +102,7 @@ def draw():
         c.move_to(*at(x1, yf)); c.line_to(*at(x1 + dx, yf)); c.stroke()
     for ya, yb_ in ((yt, yt + lip), (yb - lip, yb)):
         poly(c, end_face(ya, yb_))
-        c.set_source_rgb(0.46, 0.36, 0.30)
+        c.set_source_rgb(0.78, 0.72, 0.62)
         c.fill()
     # 표지 판과 종이가 만나는 선
     c.set_line_width(0.7)
@@ -127,8 +127,8 @@ def draw():
     c.curve_to(bl[0], bl[1], bl[0], bl[1], bl[0] + ux * rr, bl[1] + uy * rr)
     c.close_path()
     g = cairo.LinearGradient(0, yt + dy, 0, yt)
-    g.add_color_stop_rgb(0, 0.55, 0.45, 0.385)
-    g.add_color_stop_rgb(1, 0.585, 0.475, 0.41)
+    g.add_color_stop_rgb(0, 0.85, 0.80, 0.71)
+    g.add_color_stop_rgb(1, 0.89, 0.85, 0.77)
     c.set_source(g)
     c.fill()
     # 윗면의 바깥 가장자리에 아주 옅은 빛 (모서리가 둥글게 닳은 가죽)
@@ -147,10 +147,10 @@ def draw():
     c.curve_to(x0, yt + 8, x0 + 2, yt, x0 + rl, yt)
     c.close_path()
     g = cairo.LinearGradient(0, yt, 0, yb)
-    g.add_color_stop_rgb(0.0, 0.585, 0.475, 0.41)
-    g.add_color_stop_rgb(0.3, 0.58, 0.47, 0.405)
-    g.add_color_stop_rgb(0.8, 0.50, 0.40, 0.34)
-    g.add_color_stop_rgb(1.0, 0.43, 0.34, 0.29)
+    g.add_color_stop_rgb(0.0, 0.89, 0.85, 0.77)
+    g.add_color_stop_rgb(0.3, 0.88, 0.84, 0.76)
+    g.add_color_stop_rgb(0.8, 0.83, 0.78, 0.69)
+    g.add_color_stop_rgb(1.0, 0.77, 0.72, 0.63)
     c.set_source(g)
     c.fill_preserve()
     g = cairo.LinearGradient(x0, 0, x0 + 40, 0)
@@ -169,44 +169,22 @@ def draw():
     c.set_source_rgba(0.14, 0.09, 0.07, 0.35)
     c.move_to(x1, yt); c.line_to(x1, yb); c.stroke()
 
-    # "2026" 과 잎 달린 화살표: 금박 (2026-12-14 실사화 — 눌러 찍은 그림자 + 위아래로 색이 달라지는 금빛)
+    # "2026": 천에 눌러 찍은 글자 (2026-12-16 시안 — 금박·화살표 없이 짙은 베이지 글자와 아래 가장자리의 옅은 빛)
     mid = (yt + yb) / 2
-    ax0, ax1 = x1 - 96, x1 - 40
 
     def emblem(source, ox, oy):
         c.save()
         c.translate(ox, oy)
         c.set_source(source)
-        c.select_font_face("DejaVu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-        c.set_font_size(27)
-        c.move_to(x0 + 30, mid + 10)
+        c.select_font_face("DejaVu Serif", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        c.set_font_size(25)
+        c.move_to(x0 + 34, mid + 9)
         c.text_path("2026")
         c.fill()
-        c.set_line_width(2.0)
-        c.set_line_cap(cairo.LINE_CAP_ROUND)
-        c.set_line_join(cairo.LINE_JOIN_ROUND)
-        c.move_to(ax0, mid); c.line_to(ax1, mid)
-        c.move_to(ax1 - 9, mid - 8); c.line_to(ax1, mid); c.line_to(ax1 - 9, mid + 8)
-        c.move_to(ax0 - 2, mid - 7); c.line_to(ax0 + 6, mid); c.line_to(ax0 - 2, mid + 7)
-        c.stroke()
-        for lx in (ax0 + 18, ax0 + 30):
-            for sgn in (-1, 1):
-                c.save()
-                c.translate(lx, mid + sgn * 4.5)
-                c.rotate(sgn * -0.55)
-                c.scale(6.5, 2.4)
-                c.arc(0, 0, 1, 0, 2 * math.pi)
-                c.restore()
-                c.fill()
         c.restore()
 
-    emblem(cairo.SolidPattern(0.20, 0.13, 0.10, 0.55), 0.9, 1.3)      # 눌린 홈의 그늘
-    foil = cairo.LinearGradient(0, mid - 16, 0, mid + 14)
-    foil.add_color_stop_rgb(0, 0.97, 0.88, 0.64)
-    foil.add_color_stop_rgb(0.55, 0.86, 0.72, 0.44)
-    foil.add_color_stop_rgb(1, 0.74, 0.59, 0.34)
-    emblem(foil, 0, 0)
-    emblem(cairo.SolidPattern(1, 0.96, 0.82, 0.30), -0.5, -0.6)       # 윗변에 걸린 반사
+    emblem(cairo.SolidPattern(1, 0.98, 0.93, 0.55), 0.6, 1.0)        # 눌린 홈 아래 가장자리의 빛
+    emblem(cairo.SolidPattern(0.50, 0.43, 0.34, 0.85), 0, 0)
 
     # 책등과 윗면 사이의 접힌 선
     c.set_line_width(0.8)
@@ -232,9 +210,9 @@ def draw():
     c.curve_to(ex - 3, ey - 22, sx - 1, sy + 26, sx, sy)
     c.close_path()
     g = cairo.LinearGradient(ex, 0, ex + w, 0)
-    g.add_color_stop_rgb(0, 0.78, 0.68, 0.50)
-    g.add_color_stop_rgb(0.5, 0.90, 0.82, 0.65)
-    g.add_color_stop_rgb(1, 0.80, 0.70, 0.52)
+    g.add_color_stop_rgb(0, 0.55, 0.39, 0.26)
+    g.add_color_stop_rgb(0.5, 0.68, 0.51, 0.35)
+    g.add_color_stop_rgb(1, 0.56, 0.40, 0.27)
     c.set_source(g)
     c.fill_preserve()
     # 가름끈 직물: 가는 사선 짜임과 가장자리의 그늘
@@ -254,29 +232,62 @@ def draw():
     c.paint()
     c.restore()
 
+    # 표지 위에 놓인 마른 들꽃 한 줄기 (2026-12-16 시안): 가는 줄기, 작은 크림색 꽃송이, 회녹색 잎 몇 장. 아래에 옅은 그림자
+    def sprig(ctx, shade):
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        stems = [
+            ((x0 + 330, yt - 5), (x0 + 270, yt - 14), (x0 + 215, yt - 18), (x0 + 180, yt - 28)),
+            ((x0 + 262, yt - 13), (x0 + 240, yt - 22), (x0 + 222, yt - 34), (x0 + 205, yt - 40)),
+            ((x0 + 240, yt - 16), (x0 + 228, yt - 20), (x0 + 200, yt - 18), (x0 + 186, yt - 14)),
+        ]
+        for i, (p0, p1, p2, p3) in enumerate(stems):
+            ctx.set_line_width(1.8 if i == 0 else 1.3)
+            ctx.set_source_rgba(0.52 * shade, 0.45 * shade, 0.30 * shade, 1)
+            ctx.move_to(*p0); ctx.curve_to(*p1, *p2, *p3); ctx.stroke()
+        for lx, ly, ang in ((x0 + 290, yt - 12, -0.5), (x0 + 252, yt - 16, 0.6), (x0 + 232, yt - 25, -0.9)):
+            ctx.save(); ctx.translate(lx, ly); ctx.rotate(ang); ctx.scale(7.5, 2.2)
+            ctx.arc(0, 0, 1, 0, 2 * math.pi); ctx.restore()
+            ctx.set_source_rgba(0.60 * shade, 0.62 * shade, 0.50 * shade, 1); ctx.fill()
+        for fx, fy, r in ((x0 + 180, yt - 28, 5.6), (x0 + 205, yt - 40, 6.0), (x0 + 186, yt - 14, 5.0),
+                          (x0 + 194, yt - 33, 4.4), (x0 + 213, yt - 46, 4.2), (x0 + 172, yt - 20, 3.8)):
+            for k in range(6):
+                a_ = k * math.pi / 3
+                ctx.save(); ctx.translate(fx + math.cos(a_) * r * 0.55, fy + math.sin(a_) * r * 0.45)
+                ctx.rotate(a_); ctx.scale(r * 0.55, r * 0.35); ctx.arc(0, 0, 1, 0, 2 * math.pi); ctx.restore()
+                ctx.set_source_rgba(0.95 * shade, 0.90 * shade, 0.78 * shade, 1); ctx.fill()
+            ctx.arc(fx, fy, r * 0.32, 0, 2 * math.pi)
+            ctx.set_source_rgba(0.80 * shade, 0.64 * shade, 0.34 * shade, 1); ctx.fill()
+
+    fl_s, fl = new_surface()
+    fl.translate(2.5, 3.5)
+    sprig(fl, 0)
+    # 꽃 그림자는 책 윗면에 얹힌 것이라 책 위에 직접 그린다
+    fl_np = cv2.GaussianBlur(to_np(fl_s)[..., 3], (0, 0), 1.6) * 0.30 / 255.0
+    sprig_surf, sc = new_surface()
+    sprig(sc, 1)
+    sprig_np = to_np(sprig_surf)
+
     img = to_np(surf)
     # 면 사이에 이음매가 보이지 않게 색만 아주 살짝 번지게 한다 (알파는 그대로 — 가장자리는 선명하게)
     soft = cv2.GaussianBlur(img[..., :3], (0, 0), 0.9)
     solid = (img[..., 3:4] > 250).astype(np.float32)
     img[..., :3] = img[..., :3] * (1 - 0.6 * solid) + soft * (0.6 * solid)
-    # 가죽 결 (2026-12-14): 두 크기의 잔 무늬를 높이로 보고, 왼쪽 위 빛에 따라 오목·볼록하게 음영을 넣는다
-    blue, green, red = img[..., 0], img[..., 1], img[..., 2]
-    leather = ((img[..., 3] > 250) & (red < 175) & (red > 70) & (red - blue > 18)).astype(np.float32)
-    leather = cv2.GaussianBlur(leather, (0, 0), 0.7)
-    height = (cv2.GaussianBlur(RNG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 0.8) * 0.65
-              + cv2.GaussianBlur(RNG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 1.8) * 0.35)
-    gy, gx = np.gradient(height)
-    relief = -(gx + gy)
-    relief = relief / (relief.std() + 1e-6)
-    grain = (1 + 0.040 * relief) * (1 + 0.03 * height / (height.std() + 1e-6))
-    yy = np.arange(H, dtype=np.float32)[:, None]
-    gloss = np.exp(-((yy - (yt + 14.0)) / 9.0) ** 2) * 0.10
-    xs = np.arange(W, dtype=np.float32)[None, :]
-    gloss = gloss * np.clip((xs - x0) / 30.0, 0, 1) * np.clip((x1 + 6 - xs) / 30.0, 0, 1)
+    # 리넨 결 (2026-12-16): 가로·세로 실이 엇갈린 성긴 평직. 책등·윗면(천)에만 얹고 종이 단면과 가죽 끈은 그대로 둔다
+    ys_, xs_ = np.mgrid[0:H, 0:W].astype(np.float32)
+    top_line = yt + dy * (xs_ - x1) / dx
+    bottom_line = yb + dy * (xs_ - x1) / dx
+    end = (xs_ >= x1 - 0.5) & (ys_ >= top_line + lip) & (ys_ <= bottom_line - lip)
+    red = img[..., 2]
+    cloth = ((img[..., 3] > 250) & ~end & (red > 150)).astype(np.float32)
+    cloth = cv2.GaussianBlur(cloth, (0, 0), 0.7)
+    warp_ = cv2.GaussianBlur(RNG.normal(0, 1, (1, W)).astype(np.float32), (0, 0), 0.6)
+    weft = cv2.GaussianBlur(RNG.normal(0, 1, (H, 1)).astype(np.float32), (0, 0), 0.6)
+    threads = 0.5 * np.sin(xs_ * 2.2) * np.sin(ys_ * 2.2) + 0.6 * warp_ + 0.6 * weft
+    slub = cv2.GaussianBlur(RNG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 1.4)
+    weave = 1 + 0.035 * threads + 0.02 * slub
     for ch in range(3):
         base = img[..., ch]
-        lit = base * grain + 255.0 * gloss
-        img[..., ch] = base * (1 - leather) + lit * leather
+        img[..., ch] = base * (1 - cloth) + base * weave * cloth
     fine = cv2.GaussianBlur(RNG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 0.8)
     img[..., :3] = img[..., :3] * (1 + 0.012 * fine)[..., None]
     rgb = img[..., :3]
@@ -286,6 +297,13 @@ def draw():
     out_rgb = rgb + sh_rgb * shd * (1 - alpha)
     out_a = np.clip(alpha + shd * (1 - alpha), 0, 1)
     out = np.concatenate([out_rgb, out_a * 255.0], axis=2)
+    # 책 위의 꽃 그림자와 꽃 (미리 곱한 값끼리 겹친다)
+    fa = fl_np[..., None]
+    out[..., :3] = out[..., :3] * (1 - fa)
+    out[..., 3:4] = out[..., 3:4] + fa * 255.0 * (1 - out[..., 3:4] / 255.0)
+    sa = sprig_np[..., 3:4] / 255.0
+    out[..., :3] = sprig_np[..., :3] + out[..., :3] * (1 - sa)
+    out[..., 3:4] = sprig_np[..., 3:4] + out[..., 3:4] * (1 - sa)
     a = np.maximum(out[..., 3:4] / 255.0, 1e-4)
     straight = np.concatenate([np.clip(out[..., :3] / a, 0, 255), out[..., 3:4]], axis=2)
     return straight.astype(np.uint8)

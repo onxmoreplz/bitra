@@ -10,6 +10,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.OliveStages
+import com.habittracker.bitra.core.designsystem.component.OLIVE_SAUCER_LIFT
+import com.habittracker.bitra.core.designsystem.component.drawOliveSaucer
 import com.habittracker.bitra.core.designsystem.component.drawOliveStage
 import com.habittracker.bitra.core.designsystem.component.drawOliveStageContactShadow
 import com.habittracker.bitra.core.designsystem.component.rememberOliveStage
@@ -38,7 +40,11 @@ internal fun OliveFloor(stage: Int, modifier: Modifier = Modifier) {
             end = Offset(size.width, base.y),
             strokeWidth = FloorLineWidth.toPx(),
         )
-        drawOliveStageContactShadow(base, stage)
-        drawOliveStage(plant, base, stage, shadow = false)
+        // 선반 위 화분과 같은 토분 받침 (2026-12-16 시안)
+        val pot = base - Offset(0f, OLIVE_SAUCER_LIFT.dp.toPx())
+        drawOliveSaucer(base, stage, front = false)
+        drawOliveStageContactShadow(pot, stage)
+        drawOliveStage(plant, pot, stage, shadow = false)
+        drawOliveSaucer(base, stage, front = true)
     }
 }

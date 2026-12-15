@@ -1,5 +1,6 @@
 package com.habittracker.bitra.core.designsystem.component
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
@@ -20,13 +21,20 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.R
 
 /** 벽에 단 선반 판자가 양옆 화면 가장자리에서 떨어진 거리. */
 private val WallShelfInset = 24.dp
-private val CastDrop = 56.dp
-private val CastShift = 44.dp
-private const val CAST_FADE = 0.10f
+private val CastDrop = 34.dp
+private val CastShift = 14.dp
+private const val CAST_FADE = 0.11f
+private const val CAST_MID = 0.045f
+private const val CAST_MID_AT = 0.35f
+private val ContactDrop = 4.dp
+private const val CONTACT_FADE = 0.10f
 private val WallTop = Color(0xFFFFFFFF)
 private val WallBottom = Color(0xFFFFFFFF)
 private val BrightWallTop = Color(0xFFFFFFFF)
@@ -41,12 +49,12 @@ private val PlankFrontLight = Color(0x40FFFFFF)
 private val PlankFrontFill = Color(0xFFCBB292)
 private val PlankFrontEdgeLight = Color(0x66FFF4E0)
 private const val PLANK_FRONT_GRAIN = 0.35f
-private val CastShadow = Color(0xFF6E503D)
 
 /**
- * 따뜻한 크림색 벽. 비스듬히 들어오는 빛줄기가 옅게 지나간다 (2026-12-10 시안).
- * 사진이 아니라 그라데이션과 도형이라, 화면 크기에 상관없이 늘 같은 느낌이다.
- * [bright] 는 메인 화면용으로 더 희게 한다 (2026-12-10 시안). 상세 화면은 크림색 그대로다.
+ * 흰 벽. 비스듬히 들어오는 빛줄기가 옅게 지나간다 (2026-12-10 시안).
+ * [bright] 는 메인 화면용이다: 왼쪽 위 창으로 들어온 아침 햇살과 창살 그림자(`wall_sunlight.webp`,
+ * `scripts/main/make_main_props.py`)를 벽에 얹는다 (2026-12-16 시안). 빛이 닿은 곳은 흰색 그대로이고 그늘만 옅은 회색이다.
+ * 상세 화면은 옅은 띠 그대로다.
  */
 @Composable
 fun WallBackdrop(modifier: Modifier = Modifier, bright: Boolean = false) {
@@ -54,8 +62,18 @@ fun WallBackdrop(modifier: Modifier = Modifier, bright: Boolean = false) {
     Box(
         modifier = modifier
             .background(Brush.verticalGradient(colors))
-            .drawBehind { drawLightBands() },
-    )
+            .drawBehind { if (!bright) drawLightBands() },
+    ) {
+        if (bright) {
+            Image(
+                painter = painterResource(R.drawable.wall_sunlight),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.TopCenter,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+    }
 }
 
 private fun DrawScope.drawLightBands() {
@@ -137,7 +155,10 @@ private fun WallPlank(modifier: Modifier = Modifier) {
     }
 }
 
-/** 판자 아래 가장자리에서 오른쪽 아래로 비스듬히 번지는 그림자. 아래로 갈수록 옅다. */
+/**
+ * 판자 아래 벽에 지는 그림자 (2026-12-16 시안): 판자 바로 아래의 짙고 좁은 그늘과, 오른쪽 아래로 조금 밀려
+ * 부드럽게 사라지는 넓은 그늘. 중립 검정 알파만 쓴다 (갈색은 흰 벽 위에서 붉게 보였다, 2026-12-15).
+ */
 private fun DrawScope.drawCastShadow() {
     val top = size.height
     val drop = CastDrop.toPx()
@@ -145,62 +166,102 @@ private fun DrawScope.drawCastShadow() {
     val inset = ShadowStart.toPx()
     val path = Path().apply {
         moveTo(inset, top)
-        lineTo(size.width, top)
+        lineTo(size.width - inset, top)
         lineTo(size.width + shift, top + drop)
-        lineTo(inset + shift, top + drop)
+        lineTo(inset + shift * 2, top + drop)
         close()
     }
     drawPath(
         path = path,
         brush = Brush.verticalGradient(
-            colors = listOf(CastShadow.copy(alpha = CAST_FADE), Color.Transparent),
+            colorStops = arrayOf(
+                0f to Color.Black.copy(alpha = CAST_FADE),
+                CAST_MID_AT to Color.Black.copy(alpha = CAST_MID),
+                1f to Color.Transparent,
+            ),
             startY = top,
             endY = top + drop,
         ),
+    )
+    drawRect(
+        brush = Brush.verticalGradient(
+            colors = listOf(Color.Black.copy(alpha = CONTACT_FADE), Color.Transparent),
+            startY = top,
+            endY = top + ContactDrop.toPx(),
+        ),
+        topLeft = Offset(inset / 2, top),
+        size = androidx.compose.ui.geometry.Size(size.width - inset, ContactDrop.toPx()),
     )
 }
 
 private val ShadowStart = 10.dp
 
 /**
- * 판자 아래 앞면에 붙은 작은 오크 브래킷 둘과 놋쇠 나사 (2026-12-16 시안). 벽 선반을 실제로 단 듯한 디테일이다.
- * 판자 아래(상자 밖)에 그리므로 그림자 위에 얹는다.
+ * 판자 아래에 붙은 작은 놋쇠 브래킷 둘 (2026-12-16 시안): 위는 판자에 붙어 각지고 아래는 둥근 납작한 판에,
+ * 아래쪽에 나사 하나. 왼쪽에서 빛을 받아 왼쪽이 밝고, 오른쪽 벽에 작은 그림자가 진다.
+ * 판자 아래(상자 밖)에 그리므로 판자 그림자 위에 얹는다.
  */
 private fun DrawScope.drawBrackets() {
     val width = BracketWidth.toPx()
     val height = BracketHeight.toPx()
+    val radius = width / 2
     BRACKET_AT.forEach { at ->
         val left = size.width * at - width / 2
+        val top = size.height - 1.dp.toPx()
+        // 벽 그림자
         drawRoundRect(
-            color = BracketWood,
-            topLeft = Offset(left, size.height),
+            color = BracketShadow,
+            topLeft = Offset(left + BracketShadowShift.toPx(), top + BracketShadowShift.toPx()),
             size = androidx.compose.ui.geometry.Size(width, height),
-            cornerRadius = CornerRadius(BracketRadius.toPx()),
+            cornerRadius = CornerRadius(radius),
         )
+        val plate = Path().apply {
+            moveTo(left, top)
+            lineTo(left + width, top)
+            lineTo(left + width, top + height - radius)
+            arcTo(
+                rect = androidx.compose.ui.geometry.Rect(left, top + height - width, left + width, top + height),
+                startAngleDegrees = 0f,
+                sweepAngleDegrees = HALF_TURN,
+                forceMoveTo = false,
+            )
+            close()
+        }
+        drawPath(
+            path = plate,
+            brush = Brush.horizontalGradient(listOf(BrassLight, BrassMid, BrassDark), startX = left, endX = left + width),
+        )
+        // 위쪽 판자에 닿는 곳의 가는 그늘
         drawRect(
-            color = BracketEdge,
-            topLeft = Offset(left, size.height),
+            color = BracketSeam,
+            topLeft = Offset(left, top),
             size = androidx.compose.ui.geometry.Size(width, 1.dp.toPx()),
         )
-        val center = Offset(left + width / 2, size.height + height * SCREW_Y)
-        drawCircle(color = BrassDark, radius = SCREW_RADIUS.toPx(), center = center)
-        drawCircle(
-            color = BrassLight,
-            radius = SCREW_RADIUS.toPx() * SCREW_FACE,
-            center = center - Offset(SCREW_SHINE.toPx(), SCREW_SHINE.toPx()),
+        val center = Offset(left + width / 2, top + height - radius)
+        drawCircle(color = ScrewRim, radius = SCREW_RADIUS.toPx(), center = center)
+        drawCircle(color = ScrewFace, radius = SCREW_RADIUS.toPx() * SCREW_FACE, center = center)
+        drawLine(
+            color = ScrewSlot,
+            start = center - Offset(SCREW_RADIUS.toPx() * SCREW_FACE, 0f),
+            end = center + Offset(SCREW_RADIUS.toPx() * SCREW_FACE, 0f),
+            strokeWidth = ScrewSlotWidth.toPx(),
         )
     }
 }
 
-private val BRACKET_AT = listOf(0.12f, 0.88f)
-private val BracketWidth = 9.dp
-private val BracketHeight = 18.dp
-private val BracketRadius = 2.dp
-private val BracketWood = Color(0xFFD9C09B)
-private val BracketEdge = Color(0x66FFF4E0)
-private val BrassDark = Color(0xFF9A7B3F)
-private val BrassLight = Color(0xFFE2C47C)
-private const val SCREW_Y = 0.42f
-private val SCREW_RADIUS = 2.4.dp
-private const val SCREW_FACE = 0.7f
-private val SCREW_SHINE = 0.4.dp
+private val BRACKET_AT = listOf(0.085f, 0.915f)
+private val BracketWidth = 7.dp
+private val BracketHeight = 15.dp
+private val BracketShadowShift = 1.5.dp
+private val BracketShadow = Color(0x1F000000)
+private val BrassLight = Color(0xFFDCC292)
+private val BrassMid = Color(0xFFC6A66E)
+private val BrassDark = Color(0xFFA4834F)
+private val BracketSeam = Color(0x33000000)
+private val ScrewRim = Color(0xFF8E7142)
+private val ScrewFace = Color(0xFFCDB383)
+private val ScrewSlot = Color(0x99705530)
+private val SCREW_RADIUS = 1.9.dp
+private const val SCREW_FACE = 0.68f
+private val ScrewSlotWidth = 0.6.dp
+private const val HALF_TURN = 180f

@@ -2,7 +2,7 @@
 
 병목을 두 바퀴 감은 삼끈, 매듭, 끈에 달린 크래프트지 이름표(구멍·가장자리 두께·섬유 결·잉크로 쓴 체크)를 한 장의 투명 그림으로 만든다.
 좌표 단위는 병 칸 너비 1 이고, 원점은 병목 중심이다 (코드 `JarTag.kt` 의 상수와 같아야 한다).
-결과: feature/habit-list/src/main/res/drawable-nodpi/jar_tag.webp
+결과: feature/habit-list/src/main/res/drawable-nodpi/jar_tag.webp, jar_twine.webp (이름표 없이 끈과 나비 매듭만)
 실행: python3 scripts/tag/make_jar_tag.py [미리보기.png]
 """
 import math
@@ -208,7 +208,7 @@ def paper_tag():
     return rgba.astype(np.float32), hole, (lw, lh)
 
 
-def main():
+def build(with_tag, name):
     out = np.zeros((H, W, 4), np.float32)
     hx, hy = HOLE
     knot = (0.105, 0.03)
@@ -247,8 +247,15 @@ def main():
             rope(ctx, ellipse_pts(0.0, cy, 0.142, 0.028, 0, math.pi), TWINE_W, tone)
 
     def draw_hang(ctx):
-        rope(ctx, hang2, TWINE_W * 0.9, 0.95)
-        rope(ctx, hang, TWINE_W)
+        if with_tag:
+            rope(ctx, hang2, TWINE_W * 0.9, 0.95)
+            rope(ctx, hang, TWINE_W)
+        else:
+            # 이름표 없는 병 (2026-12-16 시안): 매듭에서 나비 리본 고리 둘과 꼬리 둘
+            kx, ky = knot
+            rope(ctx, ellipse_pts(kx + 0.040, ky - 0.020, 0.040, 0.020, 0.0, 2 * math.pi, 80), TWINE_W * 0.9, 0.95)
+            rope(ctx, ellipse_pts(kx - 0.036, ky - 0.022, 0.036, 0.018, 0.0, 2 * math.pi, 80), TWINE_W * 0.9, 0.9)
+            rope(ctx, bezier((kx, ky), (kx + 0.03, ky + 0.04), (kx + 0.045, ky + 0.085)), TWINE_W * 0.9)
         rope(ctx, tail, TWINE_W * 0.9)
         # 매듭: 작은 고리 두 바퀴
         rope(ctx, ellipse_pts(knot[0], knot[1], 0.017, 0.014, 0.4, 0.4 + 2 * math.pi * 1.35, 60), TWINE_W * 1.05, 1.0)
@@ -262,14 +269,16 @@ def main():
 
     rope_shadow = shadow_layer(lambda c: (draw_ropes(c), draw_hang(c)), 0.004, 0.009, 0.0045, 0.34)
 
-    out = over(out, shadow)
+    if with_tag:
+        out = over(out, shadow)
     out = over(out, rope_shadow)
     out = over(out, ropes_np)
-    out = over(out, tag_world)
-    # 이름표 위에 지는 끈 그림자
-    hang_sh = shadow_layer(lambda c: draw_hang(c), 0.003, 0.007, 0.003, 0.4)
-    hang_sh *= tag_alpha[..., None]
-    out = over(out, hang_sh)
+    if with_tag:
+        out = over(out, tag_world)
+        # 이름표 위에 지는 끈 그림자
+        hang_sh = shadow_layer(lambda c: draw_hang(c), 0.003, 0.007, 0.003, 0.4)
+        hang_sh *= tag_alpha[..., None]
+        out = over(out, hang_sh)
     out = over(out, hang_np)
 
     rgba = np.clip(out, 0, 1)
@@ -277,14 +286,20 @@ def main():
     rgb = np.where(a > 0, rgba[..., :3] / np.maximum(a, 1e-6), 0)
     img = np.dstack([np.clip(rgb, 0, 1), a])
     im = Image.fromarray((img * 255 + 0.5).astype(np.uint8), "RGBA")
-    dest = os.path.join(os.path.dirname(__file__), "..", "..", "feature", "habit-list", "src", "main", "res", "drawable-nodpi", "jar_tag.webp")
+    dest = os.path.join(os.path.dirname(__file__), "..", "..", "feature", "habit-list", "src", "main", "res", "drawable-nodpi", name)
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     im.save(dest, "WEBP", quality=94, method=6)
     print("saved", os.path.getsize(dest) // 1024, "KB", im.size)
     if len(sys.argv) > 1:
         bg = Image.new("RGBA", im.size, (245, 241, 232, 255))
         bg.alpha_composite(im)
-        bg.convert("RGB").save(sys.argv[1])
+        bg.convert("RGB").save(sys.argv[1].replace(".png", "_" + name.replace(".webp", ".png")))
+
+
+def main():
+    build(True, "jar_tag.webp")
+    # 오늘 아직 안 담은 병도 병목에 끈은 감겨 있다 (2026-12-16 시안): 같은 자리·크기의 끈만 있는 그림
+    build(False, "jar_twine.webp")
 
 
 if __name__ == "__main__":
