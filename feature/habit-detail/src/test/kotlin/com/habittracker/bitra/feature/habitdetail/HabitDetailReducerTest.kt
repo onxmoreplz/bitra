@@ -105,7 +105,7 @@ class HabitDetailReducerTest {
     @Test
     fun dismissingOrUndoingRemovesTheResurfacedNote() {
         val shown = loaded.copy(resurfaced = ResurfacedNote("old", LocalDate.of(2026, 9, 1), "note", 30L))
-        assertEquals(null, HabitDetailReducer.reduce(shown, HabitDetailIntent.DismissResurfaced).resurfaced)
+        assertEquals(null, HabitDetailReducer.reduce(shown, HabitDetailResurfaceIntent.DismissResurfaced).resurfaced)
         assertEquals(null, HabitDetailReducer.reduce(shown, HabitDetailIntent.UndoLastBead).resurfaced)
     }
 
@@ -117,7 +117,7 @@ class HabitDetailReducerTest {
             beadsByDay = mapOf(day to 1),
             resurfaced = ResurfacedNote("old", day, "note", 91L),
         )
-        val after = HabitDetailReducer.reduce(shown, HabitDetailIntent.OpenResurfacedDay)
+        val after = HabitDetailReducer.reduce(shown, HabitDetailResurfaceIntent.OpenResurfacedDay)
         assertEquals(2026, after.boardYear)
         assertEquals(day, after.selectedBoardDay)
         assertEquals(null, after.resurfaced)

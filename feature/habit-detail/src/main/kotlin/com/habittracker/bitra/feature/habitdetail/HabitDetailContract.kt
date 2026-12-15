@@ -238,11 +238,6 @@ sealed interface HabitDetailIntent {
 
     data object DismissUndo : HabitDetailIntent
 
-    /** 되살린 옛 메모 조각이 시간이 지나 사라졌다. */
-    data object DismissResurfaced : HabitDetailIntent
-
-    /** 되살린 옛 메모 조각을 눌렀다. 그 메모를 남긴 날의 기록을 한 해 보기에서 연다. */
-    data object OpenResurfacedDay : HabitDetailIntent
 
     data object OpenYearBoard : HabitDetailBoardIntent
 
@@ -326,6 +321,14 @@ sealed interface HabitDetailNoteIntent : HabitDetailIntent {
 
 /** 한 해 보기의 열고 닫기·해 넘기기·날짜 고르기. Reducer에서 따로 처리한다. */
 sealed interface HabitDetailBoardIntent : HabitDetailIntent
+
+/** 구슬을 담을 때 되살린 옛 메모 조각 (2026-12-15): 시간이 지나 사라졌다 / 눌렀다. */
+sealed interface HabitDetailResurfaceIntent : HabitDetailIntent {
+    data object DismissResurfaced : HabitDetailResurfaceIntent
+
+    /** 그 메모를 남긴 날의 기록을 한 해 보기에서 연다. */
+    data object OpenResurfacedDay : HabitDetailResurfaceIntent
+}
 
 /** 삭제 확인·수정 창처럼 대화상자 상태만 바꾸는 Intent. Reducer에서 따로 처리한다. */
 sealed interface HabitDetailDialogIntent : HabitDetailIntent

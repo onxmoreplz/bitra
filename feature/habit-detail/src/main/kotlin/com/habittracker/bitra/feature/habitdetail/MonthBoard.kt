@@ -109,8 +109,8 @@ private fun WeekRow(
                 DayChip(
                     day = day,
                     beads = beadCounts[day],
-                    isToday = day == today,
-                    upcoming = day.isAfter(today) || (startDate != null && day.isBefore(startDate)),
+                    isFuture = day.isAfter(today),
+                    isBeforeStart = startDate != null && day.isBefore(startDate),
                     selected = day == selectedDay,
                     onSelect = onSelectDay,
                     modifier = cell,

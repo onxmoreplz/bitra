@@ -17,6 +17,7 @@ internal object HabitDetailReducer {
         is HabitDetailShelfIntent -> reduceShelf(state, intent)
         is HabitDetailSharedIntent -> SharedJarReducer.reduce(state, intent)
         is HabitDetailDialogIntent -> reduceDialog(state, intent)
+        is HabitDetailResurfaceIntent -> ResurfacedReducer.reduce(state, intent)
         else -> reduceJar(state, intent)
     }
 
@@ -30,10 +31,6 @@ internal object HabitDetailReducer {
         HabitDetailIntent.SealingFinished ->
             if (state.isSealing) state.copy(isSealing = false, acknowledgedFullAt = state.totalBeads) else state
         HabitDetailIntent.DismissUndo -> state.copy(showUndo = false)
-        HabitDetailIntent.DismissResurfaced -> state.copy(resurfaced = null)
-        HabitDetailIntent.OpenResurfacedDay -> state.resurfaced?.let {
-            state.copy(boardYear = it.date.year, boardMonth = null, selectedBoardDay = it.date, resurfaced = null)
-        } ?: state
         else -> state
     }
 

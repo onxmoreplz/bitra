@@ -55,7 +55,6 @@
         <item quantity="other">%2$d년에 구슬을 담은 날 %1$d일</item>
     </plurals>
     <string name="habit_detail_day_empty">담은 구슬 없음</string>
-    <string name="habit_detail_today">today</string>
     <plurals name="habit_detail_day_beads">
         <item quantity="other">구슬 %1$d알</item>
     </plurals>

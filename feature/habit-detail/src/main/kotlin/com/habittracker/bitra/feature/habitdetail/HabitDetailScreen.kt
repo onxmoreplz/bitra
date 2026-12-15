@@ -77,7 +77,7 @@ internal fun HabitDetailRoute(
     LaunchedEffect(state.resurfaced) {
         if (state.resurfaced != null) {
             delay(UNDO_VISIBLE_MILLIS)
-            viewModel.onIntent(HabitDetailIntent.DismissResurfaced)
+            viewModel.onIntent(HabitDetailResurfaceIntent.DismissResurfaced)
         }
     }
 
@@ -314,7 +314,7 @@ private fun SceneTopBar(
         ResurfacedNoteSlip(
             note = state.resurfaced,
             ordinal = state.drops.indexOfFirst { it.id == state.resurfaced?.beadId } + 1,
-            onOpen = { onIntent(HabitDetailIntent.OpenResurfacedDay) },
+            onOpen = { onIntent(HabitDetailResurfaceIntent.OpenResurfacedDay) },
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
