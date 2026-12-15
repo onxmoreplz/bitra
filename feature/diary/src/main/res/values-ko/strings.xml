@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="diary_title_year">%1$d 다이어리</string>
+    <string name="diary_title">다이어리</string>
     <string name="diary_add">오늘의 일기 쓰기</string>
     <string name="diary_previous_month">이전 달</string>
     <string name="diary_next_month">다음 달</string>
-    <string name="diary_empty_today">아직 작성된 일기가 없어요.\n오늘의 이야기를 기록해 보세요.</string>
+    <string name="diary_empty_today">아직 일기가 없어요.</string>
     <string name="diary_empty_past">이 날은 작성된 일기가 없어요.</string>
     <string name="diary_button_write">일기 쓰기</string>
     <string name="diary_button_edit">일기 수정하기</string>
     <string name="diary_button_read">일기 보기</string>
     <string name="diary_goal_month">%1$s 목표</string>
-    <string name="diary_goal_hint_month">이 달의 목표를 적어 보세요</string>
+    <string name="diary_goal_hint_month">목표가 무엇인가요</string>
     <string name="diary_goal_save">저장</string>
     <string name="diary_back">뒤로</string>
     <string name="diary_editor_hint">오늘 하루는 어땠나요?</string>
