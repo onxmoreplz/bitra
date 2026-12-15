@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarStill
@@ -77,22 +78,38 @@ private fun FortuneSlipsContent(state: HabitDetailState, jarIndex: Int, modifier
             .padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
     ) {
         SealedJarHeader(state = state)
+        // 어떤 습관의 병이었는지가 먼저다. 몇 번째 병인지는 기간과 함께 작게 둔다 (2026-12-15)
         Text(
-            text = stringResource(R.string.habit_detail_shelf_jar_title, jarIndex + 1),
-            style = MaterialTheme.typography.titleLarge,
+            text = state.title,
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 12.dp),
         )
-        if (drops.isNotEmpty()) {
-            val first = dateFormat.format(drops.first().droppedAt.atZone(zone))
-            val last = dateFormat.format(drops.last().droppedAt.atZone(zone))
+        state.subtitle?.takeIf { it.isNotBlank() }?.let {
             Text(
-                text = stringResource(R.string.habit_detail_shelf_jar_range, first, last),
+                text = it,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 4.dp),
             )
+        }
+        val jarName = stringResource(R.string.habit_detail_shelf_jar_title, jarIndex + 1)
+        val range = drops.takeIf { it.isNotEmpty() }?.let {
+            val first = dateFormat.format(it.first().droppedAt.atZone(zone))
+            val last = dateFormat.format(it.last().droppedAt.atZone(zone))
+            stringResource(R.string.habit_detail_shelf_jar_range, first, last)
+        }
+        Text(
+            text = listOfNotNull(jarName, range).joinToString(" · "),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 10.dp),
+        )
+        if (drops.isNotEmpty()) {
             Text(
                 text = pluralStringResource(R.plurals.habit_detail_shelf_jar_notes, noted.size, noted.size, drops.size),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
@@ -180,6 +197,8 @@ internal fun FortuneSlipsPreview() {
         FortuneSlipsContent(
             state = HabitDetailState(
                 isLoading = false,
+                title = "Read every day",
+                subtitle = "A few pages on the way to work",
                 drops = previewJarDrops(),
                 totalBeads = PREVIEW_BEADS,
                 openShelfJar = 0,
