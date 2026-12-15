@@ -226,14 +226,3 @@ private val LegShape = RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp)
 
 private const val PANEL_FADE_PX = 260f
 private const val TOP_SHADOW_PX = 90f
-
-/** 선반 판자 앞면의 오크 나뭇결 그림. 위에 덮는 색은 부르는 쪽이 정한다. */
-@Composable
-fun OakShelfFrontImage(modifier: Modifier = Modifier) {
-    Image(
-        painter = painterResource(R.drawable.oak_shelf_front),
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        modifier = modifier,
-    )
-}
