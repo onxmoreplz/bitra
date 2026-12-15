@@ -332,7 +332,24 @@ private fun ShelfJar(
     } else {
         stringResource(R.string.habit_list_today_none)
     }
-    Box(contentAlignment = Alignment.BottomCenter, modifier = modifier) {
+    // 이름표는 병이 다 나타난 뒤에 서서히 뜬다 (2026-12-15, 병이 로딩 중일 때 체크만 먼저 보이던 것을 고침)
+    var jarShown by remember(habit.id, habit.jarCapacity) { mutableStateOf(false) }
+    val tagAlpha by animateFloatAsState(
+        targetValue = if (done && jarShown) 1f else 0f,
+        animationSpec = tween(durationMillis = TAG_FADE_MILLIS),
+        label = "jarTagAlpha",
+    )
+    // 끈과 벽 그림자도 병이 다 나타난 뒤에 뜬다 (병보다 먼저 허공에 보이지 않게)
+    val twineAlpha by animateFloatAsState(
+        targetValue = if (jarShown) 1f else 0f,
+        animationSpec = tween(durationMillis = TAG_FADE_MILLIS),
+        label = "jarTwineAlpha",
+    )
+    // 코스터와 벽 그림자는 눌림 영역(둥글게 잘리는 Column) 밖, 병 칸 전체 상자에 그린다: 안에 그리면 가장자리가 잘렸다
+    Box(
+        contentAlignment = Alignment.BottomCenter,
+        modifier = modifier.jarBackdrop(art = art, shown = { twineAlpha }),
+    ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
@@ -345,7 +362,15 @@ private fun ShelfJar(
                 .semantics { stateDescription = todayState },
         ) {
             JarCaption(habit = habit)
-            ShelfJarBody(habit = habit, pile = pile, lit = done, art = art)
+            ShelfJarBody(
+                habit = habit,
+                pile = pile,
+                lit = done,
+                art = art,
+                twineAlpha = { twineAlpha },
+                tagAlpha = { tagAlpha },
+                onShow = { jarShown = true },
+            )
         }
         // 함께 채우는 병의 몫은 판자 앞에 알약으로 얹는다 (2026-12-14 시안). 눌림 영역 밖이라 병을 둘러싼 clip 에 잘리지 않는다
         habit.shared?.let { SharedCountPill(it, modifier = Modifier.offset(y = SHARED_PILL_DROP)) }
@@ -362,26 +387,21 @@ private class ShelfJarArt(
 
 /** 병 그림과 구슬. 병목에는 늘 삼끈이 감겨 있고, 오늘 담은 병은 종이 이름표를 건다 (2026-12-10, 2026-12-16 시안). */
 @Composable
-private fun ShelfJarBody(habit: HabitCardUi, pile: SettledPile?, lit: Boolean, art: ShelfJarArt) {
-    // 이름표는 병이 다 나타난 뒤에 서서히 뜬다 (2026-12-15, 병이 로딩 중일 때 체크만 먼저 보이던 것을 고침)
-    var jarShown by remember(habit.id, habit.jarCapacity) { mutableStateOf(false) }
-    val tagAlpha by animateFloatAsState(
-        targetValue = if (lit && jarShown) 1f else 0f,
-        animationSpec = tween(durationMillis = TAG_FADE_MILLIS),
-        label = "jarTagAlpha",
-    )
-    // 끈도 병이 다 나타난 뒤에 뜬다 (병보다 먼저 허공에 보이지 않게)
-    val twineAlpha by animateFloatAsState(
-        targetValue = if (jarShown) 1f else 0f,
-        animationSpec = tween(durationMillis = TAG_FADE_MILLIS),
-        label = "jarTwineAlpha",
-    )
+private fun ShelfJarBody(
+    habit: HabitCardUi,
+    pile: SettledPile?,
+    lit: Boolean,
+    art: ShelfJarArt,
+    twineAlpha: () -> Float,
+    tagAlpha: () -> Float,
+    onShow: () -> Unit,
+) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .width(SHELF_JAR_WIDTH)
             .height(SHELF_JAR_VISIBLE)
-            .jarOnShelf(lit = lit, art = art, twineAlpha = { twineAlpha }, tagAlpha = { tagAlpha }),
+            .jarOnShelf(lit = lit, art = art, twineAlpha = twineAlpha, tagAlpha = tagAlpha),
     ) {
         // 100알 병은 미리 쌓아 둔 더미가 준비된 뒤에 그린다. 준비 전에 그리면 구슬이 하나씩 떨어지며 생긴다 (2026-12-10)
         if (habit.jarCapacity != SETTLED_CAPACITY || pile != null) {
@@ -392,7 +412,7 @@ private fun ShelfJarBody(habit: HabitCardUi, pile: SettledPile?, lit: Boolean, a
                 sealed = false,
                 pile = pile.takeIf { habit.jarCapacity == SETTLED_CAPACITY },
                 loading = { ShelfJarLoading() },
-                onShow = { jarShown = true },
+                onShow = onShow,
                 modifier = Modifier
                     .wrapContentSize(Alignment.TopCenter, unbounded = true)
                     .width(SHELF_JAR_WIDTH)
@@ -415,10 +435,46 @@ private fun ShelfJarLoading(modifier: Modifier = Modifier) {
 }
 
 /**
- * 병이 판자 위에 서 있는 느낌 (2026-12-16 시안): 왼쪽 위 빛에 오른쪽 벽으로 지는 병 그림자, 병 밑의 황마 코스터와
- * 그 위 작은 접촉 그림자, 병목의 삼끈(오늘 담은 병은 종이 이름표까지). 안 담은 병은 조금 어둡게 눌러 둔다.
- * 병 그림의 자리는 `JarCanvas` 의 투영과 같은 계산이다: 병 그림 높이 1000px 이 상자 높이 − [FLOOR_GAP] 에 맞고,
- * 그림의 밑면(980px)이 바닥선에, 그림 x 288.5px 가 상자 가운데에 온다.
+ * 병 칸 뒤에 까는 것 (2026-12-16 시안): 왼쪽 위 빛에 오른쪽 벽으로 지는 흐린 병 그림자와 병 밑의 황마 코스터.
+ * 병 칸 상자의 아래가 병 상자의 아래와 같고(BottomCenter), 병 그림의 자리는 `JarCanvas` 의 투영과 같은 계산이다:
+ * 병 그림 높이 1000px 이 [SHELF_JAR_VISIBLE] − [FLOOR_GAP] 에 맞고, 그림의 밑면(980px)이 바닥선에,
+ * 그림 x 288.5px 가 가운데에 온다.
+ */
+private fun Modifier.jarBackdrop(art: ShelfJarArt, shown: () -> Float): Modifier = drawBehind {
+    val floor = size.height - FLOOR_GAP.toPx()
+    val scale = (SHELF_JAR_VISIBLE - FLOOR_GAP).toPx() / GLASS_IMAGE_HEIGHT
+    val glassLeft = size.width / 2f - GLASS_CENTER_X * scale
+    val glassTop = floor - GLASS_SILL_Y * scale
+    // 벽 그림자: 판자 윗면 뒤쪽 모서리 위까지만 (판자 위에 걸치지 않게)
+    clipRect(bottom = floor - PlankFace.toPx() * WALL_SHADOW_CLIP) {
+        drawImage(
+            image = art.wallShadow,
+            dstOffset = IntOffset(
+                (glassLeft + WALL_SHADOW_DX.toPx()).roundToInt(),
+                (glassTop - WALL_SHADOW_DY.toPx()).roundToInt(),
+            ),
+            dstSize = IntSize((GLASS_IMAGE_WIDTH * scale).roundToInt(), (GLASS_IMAGE_HEIGHT * scale).roundToInt()),
+            alpha = WALL_SHADOW_ALPHA * shown(),
+            filterQuality = FilterQuality.Medium,
+        )
+    }
+    // 코스터: 그림 60dp × 14dp, 윗면 타원 가운데가 그림 위에서 5.5dp
+    val coasterWidth = COASTER_WIDTH.toPx()
+    val coasterHeight = coasterWidth * art.coaster.height / art.coaster.width
+    drawImage(
+        image = art.coaster,
+        dstOffset = IntOffset(
+            ((size.width - coasterWidth) / 2f).roundToInt(),
+            (floor - coasterHeight * COASTER_CENTER).roundToInt(),
+        ),
+        dstSize = IntSize(coasterWidth.roundToInt(), coasterHeight.roundToInt()),
+        filterQuality = FilterQuality.High,
+    )
+}
+
+/**
+ * 병이 코스터 위에 서 있는 느낌: 병 밑의 작은 접촉 그림자와 병목의 삼끈(오늘 담은 병은 종이 이름표까지).
+ * 안 담은 병은 조금 어둡게 눌러 둔다.
  */
 private fun Modifier.jarOnShelf(
     lit: Boolean,
@@ -428,34 +484,6 @@ private fun Modifier.jarOnShelf(
 ): Modifier = this
     .drawBehind {
         val floor = size.height - FLOOR_GAP.toPx()
-        val scale = floor / GLASS_IMAGE_HEIGHT
-        val glassLeft = size.width / 2f - GLASS_CENTER_X * scale
-        val glassTop = floor - GLASS_SILL_Y * scale
-        // 벽 그림자: 판자 윗면 뒤쪽 모서리 위까지만 (판자 위에 걸치지 않게)
-        clipRect(bottom = floor - PlankFace.toPx() * WALL_SHADOW_CLIP) {
-            drawImage(
-                image = art.wallShadow,
-                dstOffset = IntOffset(
-                    (glassLeft + WALL_SHADOW_DX.toPx()).roundToInt(),
-                    (glassTop - WALL_SHADOW_DY.toPx()).roundToInt(),
-                ),
-                dstSize = IntSize((GLASS_IMAGE_WIDTH * scale).roundToInt(), (GLASS_IMAGE_HEIGHT * scale).roundToInt()),
-                alpha = WALL_SHADOW_ALPHA * twineAlpha(),
-                filterQuality = FilterQuality.Medium,
-            )
-        }
-        // 코스터: 그림 60dp × 14dp, 윗면 타원 가운데가 그림 위에서 5.5dp
-        val coasterWidth = COASTER_WIDTH.toPx()
-        val coasterHeight = coasterWidth * art.coaster.height / art.coaster.width
-        drawImage(
-            image = art.coaster,
-            dstOffset = IntOffset(
-                ((size.width - coasterWidth) / 2f).roundToInt(),
-                (floor - coasterHeight * COASTER_CENTER).roundToInt(),
-            ),
-            dstSize = IntSize(coasterWidth.roundToInt(), coasterHeight.roundToInt()),
-            filterQuality = FilterQuality.High,
-        )
         val height = JAR_SHADOW_HEIGHT.toPx()
         drawOval(
             color = ContactShadow,
@@ -506,7 +534,7 @@ private const val GLASS_CENTER_X = 288.5f
 private const val GLASS_SILL_Y = 980f
 private val WALL_SHADOW_DX = 11.dp
 private val WALL_SHADOW_DY = 3.dp
-private const val WALL_SHADOW_ALPHA = 0.16f
+private const val WALL_SHADOW_ALPHA = 0.09f
 private const val WALL_SHADOW_CLIP = 0.55f
 
 /** 머리줄 아이콘: 검정 대신 짙은 호두색 잉크 (2026-12-12). */

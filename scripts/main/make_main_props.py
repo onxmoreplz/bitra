@@ -179,14 +179,14 @@ def jar_wall_shadow():
 
 # ---------------------------------------------------------------- 도자기 꽃병
 def vase():
-    """크림색 무광 도자기 꽃병 (몸통 둥글고 목이 짧다), 검은 점박이 유약. 그림 30dp × 40dp, 바닥 가운데는 아래에서 3dp."""
-    W, H = 30 * PX, 40 * PX
+    """크림색 무광 도자기 꽃병 (몸통 둥글고 목이 짧다), 검은 점박이 유약. 그림 34dp × 46dp, 바닥 가운데는 아래에서 3dp."""
+    W, H = 34 * PX, 46 * PX
     cx, floor = W / 2, H - 3 * PX
     s, c = surface(W, H)
     # 옆모습 반폭 프로파일 (바닥 → 입구, dp). Catmull-Rom 으로 촘촘히 이어 매끈한 윤곽을 만든다
-    prof = [(0.0, 9.0), (0.07, 11.6), (0.30, 13.4), (0.50, 12.6), (0.68, 8.8), (0.79, 4.8),
-            (0.89, 4.0), (0.96, 4.5), (1.0, 4.9)]
-    height = 31 * PX
+    prof = [(0.0, 10.4), (0.07, 13.3), (0.30, 15.4), (0.50, 14.5), (0.68, 10.1), (0.79, 5.5),
+            (0.89, 4.6), (0.96, 5.2), (1.0, 5.6)]
+    height = 36 * PX
     ts = np.linspace(0, 1, 400)
     ks = [t for t, _ in prof]
     ws = [w for _, w in prof]
@@ -215,24 +215,24 @@ def vase():
     nx = np.clip((xx - cx) / np.maximum(half, 1), -1, 1)
     nz = np.sqrt(np.clip(1 - nx * nx, 0, 1))
     light = np.clip(0.55 * nz - 0.45 * nx + 0.25, 0, 1.2)
-    shade = 0.70 + 0.30 * light
+    shade = 0.84 + 0.18 * light
     shade *= 1 - 0.12 * np.clip((yy - (floor - 6 * PX)) / (6 * PX), 0, 1)  # 바닥 쪽 어둡게
-    base = np.array([0.93, 0.91, 0.86], np.float32)
+    base = np.array([0.95, 0.93, 0.88], np.float32)
     rgb = base * shade[..., None]
     # 부드러운 하이라이트
-    hl = np.exp(-(((xx - (cx - 5.5 * PX)) / (2.2 * PX)) ** 2 + ((yy - (floor - 22 * PX)) / (7 * PX)) ** 2))
+    hl = np.exp(-(((xx - (cx - 6.5 * PX)) / (2.6 * PX)) ** 2 + ((yy - (floor - 13 * PX)) / (7 * PX)) ** 2))
     rgb += 0.08 * hl[..., None]
     # 점박이
     spk = np.zeros((H, W), np.float32)
     for _ in range(70):
-        x, y = RNG.uniform(cx - 13 * PX, cx + 13 * PX), RNG.uniform(floor - height, floor)
+        x, y = RNG.uniform(cx - 15 * PX, cx + 15 * PX), RNG.uniform(floor - height, floor)
         spk[int(y), int(x)] = float(RNG.uniform(4, 9))
-    spk = np.clip(cv2.GaussianBlur(spk, (0, 0), 0.7), 0, 0.85)
+    spk = np.clip(cv2.GaussianBlur(spk, (0, 0), 0.7), 0, 0.6)
     rgb = rgb * (1 - 0.55 * spk[..., None]) + np.array([0.33, 0.28, 0.22]) * 0.55 * spk[..., None]
     # 입구 안쪽 어두운 타원
     mouth_y = floor - height
     s2, c2 = surface(W, H)
-    c2.save(); c2.translate(cx, mouth_y + 0.6 * PX); c2.scale(3.4 * PX, 1.1 * PX); c2.arc(0, 0, 1, 0, 2 * math.pi); c2.restore()
+    c2.save(); c2.translate(cx, mouth_y + 0.6 * PX); c2.scale(3.9 * PX, 1.2 * PX); c2.arc(0, 0, 1, 0, 2 * math.pi); c2.restore()
     c2.set_source_rgb(1, 1, 1); c2.fill()
     m = to_rgba(s2)[..., 3]
     rgb = rgb * (1 - m[..., None]) + np.array([0.42, 0.37, 0.31]) * m[..., None]
@@ -241,7 +241,7 @@ def vase():
     body = np.dstack([np.clip(rgb, 0, 1), shape])
     # 닿는 그림자
     s3, c3 = surface(W, H)
-    c3.save(); c3.translate(cx + 1.0 * PX, floor); c3.scale(9.5 * PX, 1.8 * PX); c3.arc(0, 0, 1, 0, 2 * math.pi); c3.restore()
+    c3.save(); c3.translate(cx + 1.0 * PX, floor); c3.scale(11 * PX, 2.0 * PX); c3.arc(0, 0, 1, 0, 2 * math.pi); c3.restore()
     c3.set_source_rgb(0, 0, 0); c3.fill()
     sh = shadow_of(to_rgba(s3)[..., 3], 1.2 * PX, 0, 0, 0.45)
     return over(sh, body)

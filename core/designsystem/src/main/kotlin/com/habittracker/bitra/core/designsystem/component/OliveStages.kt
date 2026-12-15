@@ -73,7 +73,7 @@ private const val STAGE_SHADOW_REF_HEIGHT = 155f
 private const val STAGE_CONTACT_HEIGHT = 12f
 private const val STAGE_CONTACT_LIFT = 0.9f
 // 벽에 비친 그림자는 중립 회색을 여러 번 조금씩 비켜 겹쳐 가장자리를 흐린다 (2026-12-16 시안, 갈색 한 장은 또렷하고 누렇게 보였다)
-private val StageWallShadow = Color(0x09000000)
+private val StageWallShadow = Color(0x04000000)
 private val SHADOW_SPREAD = floatArrayOf(-2.5f, 0f, 2.5f)
 private val StageContactShadow = Color(0x33000000)
 
