@@ -148,15 +148,6 @@ private fun FortuneCookie(modifier: Modifier = Modifier) {
 private fun DrawScope.drawCookie() {
     val w = size.width
     val h = size.height
-    // 삐져나온 종이 조각 (쿠키 뒤)
-    rotate(PAPER_TIP_ANGLE, pivot = Offset(w * PAPER_X, h * PAPER_Y)) {
-        drawRoundRect(
-            color = PaperColor,
-            topLeft = Offset(w * PAPER_X, h * PAPER_Y),
-            size = Size(w * PAPER_LENGTH, h * PAPER_THICKNESS),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f),
-        )
-    }
     // 반달 모양 몸통: 위는 볼록, 아래는 안으로 살짝 휜 접힌 가장자리
     val body = Path().apply {
         moveTo(w * BODY_LEFT, h * BODY_BASE)
@@ -173,6 +164,22 @@ private fun DrawScope.drawCookie() {
         close()
     }
     drawPath(fold, CookieFold)
+    // 삐져나온 종이 조각 (쿠키 앞, 오른쪽 아래)
+    rotate(PAPER_TIP_ANGLE, pivot = Offset(w * PAPER_X, h * PAPER_Y)) {
+        drawRoundRect(
+            color = PaperColor,
+            topLeft = Offset(w * PAPER_X, h * PAPER_Y),
+            size = Size(w * PAPER_LENGTH, h * PAPER_THICKNESS),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f),
+        )
+        drawRoundRect(
+            color = CookieDark.copy(alpha = PAPER_EDGE_ALPHA),
+            topLeft = Offset(w * PAPER_X, h * PAPER_Y),
+            size = Size(w * PAPER_LENGTH, h * PAPER_THICKNESS),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1f),
+        )
+    }
 }
 
 private const val DATE_SKELETON = "MMMd"
@@ -180,20 +187,21 @@ private const val SLIP_DATE_SKELETON = "yMMdd"
 private const val SLIP_TIME_SKELETON = "jm"
 private const val SLIP_DATE_TIME_SEPARATOR = " · "
 private const val SLIP_TILT = 1.6f
+private const val PAPER_EDGE_ALPHA = 0.35f
 private const val PAPER_TIP_ANGLE = 14f
-private const val PAPER_X = 0.62f
-private const val PAPER_Y = 0.5f
+private const val PAPER_X = 0.6f
+private const val PAPER_Y = 0.58f
 private const val PAPER_LENGTH = 0.4f
-private const val PAPER_THICKNESS = 0.2f
+private const val PAPER_THICKNESS = 0.18f
 private const val BODY_LEFT = 0.04f
 private const val BODY_RIGHT = 0.92f
 private const val BODY_MID = 0.48f
-private const val BODY_TOP = -0.15f
-private const val BODY_BASE = 0.78f
-private const val BODY_DIP = 0.55f
+private const val BODY_TOP = -0.1f
+private const val BODY_BASE = 0.68f
+private const val BODY_DIP = 0.98f
 private const val FOLD_LEFT = 0.2f
 private const val FOLD_RIGHT = 0.76f
-private const val FOLD_TOP = 0.3f
+private const val FOLD_TOP = 0.36f
 private val SLIP_GAP = 12.dp
 private val COOKIE_WIDTH = 72.dp
 private val COOKIE_HEIGHT = 44.dp
