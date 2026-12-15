@@ -4,6 +4,11 @@
     <string name="habit_detail_missing">This jar couldn’t be found.</string>
     <string name="habit_detail_dropped">Bead added</string>
     <string name="habit_detail_undo">Undo</string>
+    <plurals name="habit_detail_resurfaced_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <string name="habit_detail_resurfaced_open">Open that day</string>
     <string name="habit_detail_jar_full">This jar is full</string>
     <string name="habit_detail_jar_full_hint">Seal it with a lid and put it on your shelf.</string>
     <plurals name="habit_detail_shelf_label">

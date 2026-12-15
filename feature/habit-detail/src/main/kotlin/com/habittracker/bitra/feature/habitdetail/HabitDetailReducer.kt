@@ -22,13 +22,15 @@ internal object HabitDetailReducer {
 
     /** 담기·되돌리기·봉인: 병 자체에 대한 Intent. */
     private fun reduceJar(state: HabitDetailState, intent: HabitDetailIntent): HabitDetailState = when (intent) {
-        HabitDetailIntent.DropBead -> if (state.canDropBead) state.copy(showUndo = true) else state
-        HabitDetailIntent.UndoLastBead -> state.copy(showUndo = false)
+        HabitDetailIntent.DropBead ->
+            if (state.canDropBead) state.copy(showUndo = true, resurfaced = state.resurfaceOnDrop) else state
+        HabitDetailIntent.UndoLastBead -> state.copy(showUndo = false, resurfaced = null)
         HabitDetailIntent.SealJar ->
             if (state.isJarFullPending && !state.isSealing) state.copy(isSealing = true) else state
         HabitDetailIntent.SealingFinished ->
             if (state.isSealing) state.copy(isSealing = false, acknowledgedFullAt = state.totalBeads) else state
         HabitDetailIntent.DismissUndo -> state.copy(showUndo = false)
+        HabitDetailIntent.DismissResurfaced -> state.copy(resurfaced = null)
         else -> state
     }
 
@@ -44,6 +46,9 @@ internal object HabitDetailReducer {
             HabitDetailIntent.OpenYearBoard -> state.today?.year.let { year ->
                 state.copy(boardYear = year, selectedBoardDay = state.latestBeadDayIn(year))
             }
+            HabitDetailIntent.OpenResurfacedDay -> state.resurfaced?.let {
+                state.copy(boardYear = it.date.year, boardMonth = null, selectedBoardDay = it.date, resurfaced = null)
+            } ?: state
             HabitDetailIntent.CloseYearBoard -> state.copy(boardYear = null, boardMonth = null, selectedBoardDay = null)
             is HabitDetailIntent.ChooseBoardView -> BoardMonthReducer.chooseView(state, intent.monthly)
             HabitDetailIntent.ShowPreviousMonth -> BoardMonthReducer.move(state, -1)
@@ -122,6 +127,7 @@ internal object HabitDetailReducer {
         return state.copy(
             isLoading = false,
             isMissing = false,
+            habitId = habit.id,
             title = habit.title,
             subtitle = habit.subtitle,
             beadStyle = habit.beadStyle,

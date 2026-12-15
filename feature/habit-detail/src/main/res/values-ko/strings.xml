@@ -5,6 +5,10 @@
     <string name="habit_detail_missing">이 병을 찾을 수 없어요.</string>
     <string name="habit_detail_dropped">구슬을 담았어요</string>
     <string name="habit_detail_undo">되돌리기</string>
+    <plurals name="habit_detail_resurfaced_ago">
+        <item quantity="other">%1$d일 전</item>
+    </plurals>
+    <string name="habit_detail_resurfaced_open">그날 기록 보기</string>
     <string name="habit_detail_jar_full">병이 가득 찼어요</string>
     <string name="habit_detail_jar_full_hint">뚜껑을 닫고 선반에 올려요.</string>
     <plurals name="habit_detail_shelf_label">

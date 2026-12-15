@@ -1,5 +1,6 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import com.habittracker.bitra.core.domain.ResurfacedNote
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.BeadColor
@@ -65,6 +66,61 @@ class HabitDetailReducerTest {
     fun undoLastBeadHidesUndo() {
         val state = HabitDetailReducer.reduce(loaded.copy(showUndo = true), HabitDetailIntent.UndoLastBead)
         assertFalse(state.showUndo)
+    }
+
+    private val oldNoted = BeadDrop(
+        "old",
+        "h",
+        Instant.parse("2026-09-01T12:00:00Z"),
+        note = "Rainy, but I still went.",
+    )
+
+    /** 되살리는 날이 정해진 비율로 오므로, 그런 날이 나올 때까지 날짜를 하루씩 민다. */
+    private fun stateOnResurfacingDay(todayBeads: Int = 0): HabitDetailState =
+        (0L until 60L).map {
+            loaded.copy(
+                habitId = "h",
+                drops = listOf(oldNoted),
+                today = today.plusDays(it),
+                zone = seoul,
+                todayBeads = todayBeads,
+            )
+        }.first { it.resurfaceOnDrop != null }
+
+    @Test
+    fun firstDropOfTheDayCanResurfaceAnOldNote() {
+        val state = stateOnResurfacingDay()
+        val after = HabitDetailReducer.reduce(state, HabitDetailIntent.DropBead)
+        assertEquals("old", after.resurfaced?.beadId)
+        assertEquals("Rainy, but I still went.", after.resurfaced?.note)
+    }
+
+    @Test
+    fun laterDropsOfTheSameDayNeverResurface() {
+        val first = stateOnResurfacingDay()
+        val later = first.copy(todayBeads = 1, totalBeads = first.totalBeads + 1)
+        assertEquals(null, HabitDetailReducer.reduce(later, HabitDetailIntent.DropBead).resurfaced)
+    }
+
+    @Test
+    fun dismissingOrUndoingRemovesTheResurfacedNote() {
+        val shown = loaded.copy(resurfaced = ResurfacedNote("old", LocalDate.of(2026, 9, 1), "note", 30L))
+        assertEquals(null, HabitDetailReducer.reduce(shown, HabitDetailIntent.DismissResurfaced).resurfaced)
+        assertEquals(null, HabitDetailReducer.reduce(shown, HabitDetailIntent.UndoLastBead).resurfaced)
+    }
+
+    @Test
+    fun openingTheResurfacedNoteOpensThatDayOnTheYearBoard() {
+        val day = LocalDate.of(2026, 9, 1)
+        val shown = loaded.copy(
+            drops = listOf(oldNoted),
+            beadsByDay = mapOf(day to 1),
+            resurfaced = ResurfacedNote("old", day, "note", 91L),
+        )
+        val after = HabitDetailReducer.reduce(shown, HabitDetailIntent.OpenResurfacedDay)
+        assertEquals(2026, after.boardYear)
+        assertEquals(day, after.selectedBoardDay)
+        assertEquals(null, after.resurfaced)
     }
 
     @Test

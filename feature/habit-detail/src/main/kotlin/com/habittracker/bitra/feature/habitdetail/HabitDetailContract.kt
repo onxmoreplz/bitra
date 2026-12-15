@@ -2,6 +2,8 @@ package com.habittracker.bitra.feature.habitdetail
 
 import com.habittracker.bitra.core.domain.BeadDropRule
 import com.habittracker.bitra.core.domain.DropBlock
+import com.habittracker.bitra.core.domain.NoteResurfacing
+import com.habittracker.bitra.core.domain.ResurfacedNote
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
@@ -22,6 +24,7 @@ import java.time.temporal.ChronoUnit
 data class HabitDetailState(
     val isLoading: Boolean = true,
     val isMissing: Boolean = false,
+    val habitId: String = "",
     val title: String = "",
     val subtitle: String? = null,
     val beadStyle: BeadStyle = BeadStyle.ALTERNATING,
@@ -37,6 +40,8 @@ data class HabitDetailState(
     /** 마지막으로 병을 봉인한 시점의 구슬 수 ([com.habittracker.bitra.core.model.Habit.sealedAtBeads]). */
     val acknowledgedFullAt: Int? = null,
     val showUndo: Boolean = false,
+    /** 구슬을 담을 때 되살려 보여주는 옛 메모 한 장. 잠시 보이다 사라진다. null이면 없다. */
+    val resurfaced: ResurfacedNote? = null,
     /** 날짜별 담은 구슬 수 (연간 기록판). */
     val beadsByDay: Map<LocalDate, Int> = emptyMap(),
     /** 연간 기록판에 보여주는 해. null이면 판이 닫혀 있다. */
@@ -107,6 +112,11 @@ data class HabitDetailState(
         get() = openShelfJar?.let { drops.chunked(jarSize.beads).getOrNull(it) }
             ?.takeIf { it.size == jarSize.beads }
             .orEmpty()
+
+    /** 지금 구슬을 담으면 되살릴 옛 메모. 그날 첫 구슬일 때만 고른다 ([NoteResurfacing]). */
+    val resurfaceOnDrop: ResurfacedNote?
+        get() = today?.takeIf { todayBeads == 0 }
+            ?.let { NoteResurfacing.pick(habitId, drops, it, zone, shared?.myUid) }
 
     val canDropBead: Boolean
         get() = !isLoading && !isMissing && BeadDropRule.blockReason(
@@ -224,6 +234,12 @@ sealed interface HabitDetailIntent {
     data object SealingFinished : HabitDetailIntent
 
     data object DismissUndo : HabitDetailIntent
+
+    /** 되살린 옛 메모 조각이 시간이 지나 사라졌다. */
+    data object DismissResurfaced : HabitDetailIntent
+
+    /** 되살린 옛 메모 조각을 눌렀다. 그 메모를 남긴 날의 기록을 한 해 보기에서 연다. */
+    data object OpenResurfacedDay : HabitDetailBoardIntent
 
     data object OpenYearBoard : HabitDetailBoardIntent
 
