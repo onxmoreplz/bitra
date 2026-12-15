@@ -339,23 +339,18 @@ private fun ShelfJarLoading(modifier: Modifier = Modifier) {
 }
 
 /**
- * 병이 판자 위에 서 있는 느낌: 바닥에 접촉 그림자, 오늘 담은 병은 끈과 종이 이름표를 건다 (2026-12-10 시안, 뚜껑·빛 대신).
+ * 병이 판자 위에 서 있는 느낌: 바닥에 작은 접촉 그림자, 오늘 담은 병은 끈과 종이 이름표를 건다 (2026-12-10 시안, 뚜껑·빛 대신).
  * 안 담은 병은 조금 어둡게 눌러 둔다.
  */
 private fun Modifier.jarOnShelf(lit: Boolean, tag: ImageBitmap, tagAlpha: () -> Float): Modifier = this
     .drawBehind {
-        // 병 바닥 타원(바닥선 = 상자 아래에서 4dp 위)을 가운데 두고 그 아래·둘레에 깐다 (2026-12-15: 그림자가 바닥보다
-        // 아래로 떨어져 병이 떠 보였다). 좁고 짙은 접촉 그림자 + 그 둘레의 옅은 번짐
+        // 병 바닥선(상자 아래에서 4dp 위)에 걸친 작고 옅은 타원 하나: 올리브 화분의 접촉 그림자와 같은 결 (2026-12-15)
         val floor = size.height - FLOOR_GAP.toPx()
-        drawOval(
-            color = SoftShadow,
-            topLeft = Offset(size.width * SOFT_INSET, floor - 4.dp.toPx()),
-            size = Size(size.width * (1f - SOFT_INSET - SOFT_INSET), 8.dp.toPx()),
-        )
+        val height = JAR_SHADOW_HEIGHT.toPx()
         drawOval(
             color = ContactShadow,
-            topLeft = Offset(size.width * SHADOW_INSET, floor - 2.5.dp.toPx()),
-            size = Size(size.width * (1f - SHADOW_INSET - SHADOW_INSET), 5.dp.toPx()),
+            topLeft = Offset(size.width * SHADOW_INSET, floor - height * JAR_SHADOW_LIFT),
+            size = Size(size.width * (1f - SHADOW_INSET - SHADOW_INSET), height),
         )
     }
     .alpha(if (lit) 1f else DIM_ALPHA)
@@ -380,13 +375,13 @@ private const val MIN_ROWS = 2
 /** 병이 없는 빈 선반 줄의 높이: 병이 선 줄과 비슷하게 맞춘다. */
 private val EMPTY_ROW_HEIGHT = 155.dp
 private const val DIM_ALPHA = 0.78f
-private const val SHADOW_INSET = 0.29f
-private const val SOFT_INSET = 0.25f
+private const val SHADOW_INSET = 0.27f
+private val JAR_SHADOW_HEIGHT = 8.dp
+private const val JAR_SHADOW_LIFT = 0.6f
 
 /** 병 그림의 바닥선이 병 상자 아래에서 떨어진 거리 ([SHELF_JAR_VISIBLE] 의 덧붙인 4dp). */
 private val FLOOR_GAP = 4.dp
-private val ContactShadow = Color(0x66000000)
-private val SoftShadow = Color(0x1F000000)
+private val ContactShadow = Color(0x33000000)
 
 /** 머리줄 아이콘: 검정 대신 짙은 호두색 잉크 (2026-12-12). */
 private val HeaderIconInk = Color(0xFF373029)
