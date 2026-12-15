@@ -31,6 +31,9 @@ internal object HabitDetailReducer {
             if (state.isSealing) state.copy(isSealing = false, acknowledgedFullAt = state.totalBeads) else state
         HabitDetailIntent.DismissUndo -> state.copy(showUndo = false)
         HabitDetailIntent.DismissResurfaced -> state.copy(resurfaced = null)
+        HabitDetailIntent.OpenResurfacedDay -> state.resurfaced?.let {
+            state.copy(boardYear = it.date.year, boardMonth = null, selectedBoardDay = it.date, resurfaced = null)
+        } ?: state
         else -> state
     }
 
@@ -46,9 +49,6 @@ internal object HabitDetailReducer {
             HabitDetailIntent.OpenYearBoard -> state.today?.year.let { year ->
                 state.copy(boardYear = year, selectedBoardDay = state.latestBeadDayIn(year))
             }
-            HabitDetailIntent.OpenResurfacedDay -> state.resurfaced?.let {
-                state.copy(boardYear = it.date.year, boardMonth = null, selectedBoardDay = it.date, resurfaced = null)
-            } ?: state
             HabitDetailIntent.CloseYearBoard -> state.copy(boardYear = null, boardMonth = null, selectedBoardDay = null)
             is HabitDetailIntent.ChooseBoardView -> BoardMonthReducer.chooseView(state, intent.monthly)
             HabitDetailIntent.ShowPreviousMonth -> BoardMonthReducer.move(state, -1)

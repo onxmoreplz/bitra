@@ -239,7 +239,7 @@ sealed interface HabitDetailIntent {
     data object DismissResurfaced : HabitDetailIntent
 
     /** 되살린 옛 메모 조각을 눌렀다. 그 메모를 남긴 날의 기록을 한 해 보기에서 연다. */
-    data object OpenResurfacedDay : HabitDetailBoardIntent
+    data object OpenResurfacedDay : HabitDetailIntent
 
     data object OpenYearBoard : HabitDetailBoardIntent
 
