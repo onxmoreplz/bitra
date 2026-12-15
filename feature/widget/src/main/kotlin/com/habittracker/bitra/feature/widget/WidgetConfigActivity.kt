@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.widget
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.content.Context
+import android.graphics.Color
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -17,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.clickable
@@ -65,7 +67,11 @@ class WidgetConfigActivity : ComponentActivity() {
             finish()
             return
         }
-        enableEdgeToEdge()
+        // 앱 화면은 라이트 고정이라, 시스템이 다크 모드여도 시스템 바 아이콘을 어둡게 둔다
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+        )
         lifecycleScope.launch {
             val habits = widgetEntryPoint().habitRepository().observeHabits().first()
             when {
