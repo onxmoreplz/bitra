@@ -23,6 +23,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
@@ -96,7 +99,16 @@ private fun MemberAvatars(shared: SharedCardUi, modifier: Modifier = Modifier) {
                     .border(1.5.dp, Color.White, CircleShape),
             ) {
                 BeadDot(member.color, size = AVATAR_SIZE)
-                Text(text = initialOf(member.name), fontSize = AVATAR_TEXT, color = BookInk)
+                // 글자 위아래 여백(font padding)을 빼 원 한가운데에 놓는다 (2026-12-15, 글자가 아래로 쏠렸음)
+                Text(
+                    text = initialOf(member.name),
+                    color = BookInk,
+                    style = TextStyle(
+                        fontSize = AVATAR_TEXT,
+                        platformStyle = PlatformTextStyle(includeFontPadding = false),
+                        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+                    ),
+                )
             }
         }
     }

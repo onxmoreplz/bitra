@@ -54,10 +54,14 @@ internal class ReminderNotifier @Inject constructor(
             Log.i(TAG, "skip reminder: notifications are off for this app")
             return
         }
+        // 채널 중요도는 한 번 만들면 앱이 못 올린다. 기본 중요도 채널은 상단바에만 조용히 쌓이므로,
+        // 새 ID 로 높음(헤드업) 채널을 만들고 옛 채널은 지운다 (2026-12-15)
+        manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
         manager.createNotificationChannel(
-            NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+            NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_HIGH)
                 .setName(context.getString(R.string.reminder_channel_name))
                 .setDescription(context.getString(R.string.reminder_channel_description))
+                .setVibrationEnabled(true)
                 .build(),
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -66,6 +70,7 @@ internal class ReminderNotifier @Inject constructor(
             .setContentText(context.getString(R.string.reminder_notification_text, beadsInJar, habit.jarSize.beads))
             .setContentIntent(openHabit(habit.id))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .build()
         manager.notify(habit.id.hashCode(), notification)
@@ -87,7 +92,8 @@ internal class ReminderNotifier @Inject constructor(
     }
 
     private companion object {
-        const val CHANNEL_ID = "habit_reminders"
+        const val CHANNEL_ID = "habit_reminders_high"
+        const val LEGACY_CHANNEL_ID = "habit_reminders"
         const val TAG = "Reminder"
     }
 }

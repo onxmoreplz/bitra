@@ -52,6 +52,16 @@ class HabitDetailScreenshotTest {
     fun habitSheet() = capture("habit_sheet") { HabitSheetPreview() }
 
     @Test
+    fun habitSheetOneDigit() = capture("habit_sheet_one_digit") { HabitSheetOneDigitPreview() }
+
+    @Test
+    fun habitSheetTwoDigits() = capture("habit_sheet_two_digits") { HabitSheetTwoDigitsPreview() }
+
+    @Test
+    fun habitSheetThreeDigitsLongTitle() =
+        capture("habit_sheet_three_digits_long_title") { HabitSheetThreeDigitsLongTitlePreview() }
+
+    @Test
     fun habitSheetEmptyShelf() = capture("habit_sheet_empty_shelf") { HabitSheetEmptyShelfPreview() }
 
     @Test

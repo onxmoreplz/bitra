@@ -29,18 +29,18 @@ import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import kotlin.math.hypot
 import kotlin.math.min
 
-private val ShadowTint = Color(0x02503C28)
+private val ShadowTint = Color(0x01000000)
 private val BackShade = Color(0x0F000000)
 private val FrontShade = Color(0x14000000)
 private val EdgeLight = Color(0x80FFFFFF)
 private val FarDepth = 20.dp
 private val NearDepth = 16.dp
 private val FrontHeight = 12.dp
-private val ShadowHeight = 36.dp
+private val ShadowHeight = 22.dp
 private const val SHELF_LEFT = 0.04f
 private const val SHELF_WIDTH = 0.92f
 private const val FAR_INSET = 0.08f
-private const val SHADOW_LAYERS = 40
+private const val SHADOW_LAYERS = 22
 private val OutlineRadius = 6.dp
 private const val SHADOW_STRETCH = 1.5f
 

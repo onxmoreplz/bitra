@@ -344,16 +344,18 @@ private fun ShelfJarLoading(modifier: Modifier = Modifier) {
  */
 private fun Modifier.jarOnShelf(lit: Boolean, tag: ImageBitmap, tagAlpha: () -> Float): Modifier = this
     .drawBehind {
-        // 좁고 짙은 접촉 그림자 하나 + 그 둘레의 아주 옅은 번짐 (2026-12-14: 넓게 퍼져 보인다는 지적)
+        // 병 바닥 타원(바닥선 = 상자 아래에서 4dp 위)을 가운데 두고 그 아래·둘레에 깐다 (2026-12-15: 그림자가 바닥보다
+        // 아래로 떨어져 병이 떠 보였다). 좁고 짙은 접촉 그림자 + 그 둘레의 옅은 번짐
+        val floor = size.height - FLOOR_GAP.toPx()
         drawOval(
             color = SoftShadow,
-            topLeft = Offset(size.width * SOFT_INSET, size.height - 3.5.dp.toPx()),
-            size = Size(size.width * (1f - SOFT_INSET - SOFT_INSET), 4.dp.toPx()),
+            topLeft = Offset(size.width * SOFT_INSET, floor - 4.dp.toPx()),
+            size = Size(size.width * (1f - SOFT_INSET - SOFT_INSET), 8.dp.toPx()),
         )
         drawOval(
             color = ContactShadow,
-            topLeft = Offset(size.width * SHADOW_INSET, size.height - 2.5.dp.toPx()),
-            size = Size(size.width * (1f - SHADOW_INSET - SHADOW_INSET), 2.5.dp.toPx()),
+            topLeft = Offset(size.width * SHADOW_INSET, floor - 2.5.dp.toPx()),
+            size = Size(size.width * (1f - SHADOW_INSET - SHADOW_INSET), 5.dp.toPx()),
         )
     }
     .alpha(if (lit) 1f else DIM_ALPHA)
@@ -378,10 +380,13 @@ private const val MIN_ROWS = 2
 /** 병이 없는 빈 선반 줄의 높이: 병이 선 줄과 비슷하게 맞춘다. */
 private val EMPTY_ROW_HEIGHT = 155.dp
 private const val DIM_ALPHA = 0.78f
-private const val SHADOW_INSET = 0.3f
-private const val SOFT_INSET = 0.26f
-private val ContactShadow = Color(0x4D000000)
-private val SoftShadow = Color(0x14000000)
+private const val SHADOW_INSET = 0.29f
+private const val SOFT_INSET = 0.25f
+
+/** 병 그림의 바닥선이 병 상자 아래에서 떨어진 거리 ([SHELF_JAR_VISIBLE] 의 덧붙인 4dp). */
+private val FLOOR_GAP = 4.dp
+private val ContactShadow = Color(0x66000000)
+private val SoftShadow = Color(0x1F000000)
 
 /** 머리줄 아이콘: 검정 대신 짙은 호두색 잉크 (2026-12-12). */
 private val HeaderIconInk = Color(0xFF373029)

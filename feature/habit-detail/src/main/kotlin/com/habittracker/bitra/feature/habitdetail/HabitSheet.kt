@@ -29,10 +29,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 @Composable
 internal fun HabitSheet(
@@ -78,6 +81,9 @@ private fun SheetHeader(
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 숫자가 굴러 바뀌는 동안 움직이는 글자의 밑선을 읽으면 정렬이 흔들린다(2026-12-15). 밑선은 글자 모양에서 미리 재서 고정한다
+    val countStyle = MaterialTheme.typography.headlineMedium.copy(fontSize = CountSize, lineHeight = CountSize)
+    val countBaseline = rememberTextMeasurer().measure(text = "0", style = countStyle).firstBaseline.roundToInt()
     Column(modifier = modifier) {
         // 이름·담은 수가 한 줄, 다짐·"기록 보기" 가 다음 줄: 두 줄 모두 글자 밑선(baseline)을 맞춰 한 덩어리로 읽히게 한다
         Row {
@@ -86,7 +92,7 @@ private fun SheetHeader(
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.weight(1f).alignByBaseline(),
             )
-            BeadCount(state = state, modifier = Modifier.alignByBaseline())
+            BeadCount(state = state, style = countStyle, modifier = Modifier.alignBy { countBaseline })
         }
         Row {
             Text(
@@ -122,7 +128,7 @@ private fun SheetHeader(
 
 /** "86" 은 진하게, "/100" 은 옅게 (시안). 구슬을 담을 때마다 "86" 이 위로 밀려 오르고 새 숫자가 올라온다 (되돌리면 반대로). */
 @Composable
-private fun BeadCount(state: HabitDetailState, modifier: Modifier = Modifier) {
+private fun BeadCount(state: HabitDetailState, style: TextStyle, modifier: Modifier = Modifier) {
     val countDescription = pluralStringResource(
         R.plurals.habit_detail_count_description,
         state.beadsInJar,
@@ -131,6 +137,7 @@ private fun BeadCount(state: HabitDetailState, modifier: Modifier = Modifier) {
     )
     val total = stringResource(R.string.habit_detail_count_total, state.jarSize.beads)
     Row(
+        verticalAlignment = Alignment.Bottom,
         // "86/100" 대신 문장으로 읽고, 구슬을 담을 때마다 바뀐 수를 알린다
         modifier = modifier.clearAndSetSemantics {
             contentDescription = countDescription
@@ -139,14 +146,12 @@ private fun BeadCount(state: HabitDetailState, modifier: Modifier = Modifier) {
     ) {
         BitraRollingNumber(
             value = state.beadsInJar,
-            style = MaterialTheme.typography.headlineMedium.copy(fontSize = CountSize, lineHeight = CountSize),
-            modifier = Modifier.alignByBaseline(),
+            style = style,
         )
         Text(
             text = total,
-            style = MaterialTheme.typography.headlineMedium.copy(fontSize = TotalSize, lineHeight = CountSize),
+            style = style.copy(fontSize = TotalSize),
             color = TotalInk,
-            modifier = Modifier.alignByBaseline(),
         )
     }
 }
@@ -219,6 +224,37 @@ internal fun HabitSheetPreview() {
                 today = LocalDate.of(2026, 12, 3),
                 totalBeads = 186,
                 todayBeads = 12,
+            ),
+            onIntent = {},
+        )
+    }
+}
+
+/** 담은 수가 한 자리·두 자리·세 자리일 때, 이름이 짧거나 아주 길 때 헤더 정렬이 깨지지 않는지 본다 (2026-12-15). */
+@Preview(heightDp = 400)
+@Composable
+internal fun HabitSheetOneDigitPreview() = HeaderCase(title = "운동", totalBeads = 1)
+
+@Preview(heightDp = 400)
+@Composable
+internal fun HabitSheetTwoDigitsPreview() = HeaderCase(title = "운동해", totalBeads = 86)
+
+@Preview(heightDp = 400)
+@Composable
+internal fun HabitSheetThreeDigitsLongTitlePreview() =
+    HeaderCase(title = "아침에 일어나자마자 가볍게 스트레칭하고 물 한 잔 마시기", totalBeads = 100)
+
+@Composable
+private fun HeaderCase(title: String, totalBeads: Int) {
+    HabitTrackerTheme {
+        HabitSheet(
+            state = HabitDetailState(
+                isLoading = false,
+                title = title,
+                startDate = LocalDate.of(2026, 12, 2),
+                today = LocalDate.of(2026, 12, 15),
+                totalBeads = totalBeads,
+                todayBeads = 1,
             ),
             onIntent = {},
         )
