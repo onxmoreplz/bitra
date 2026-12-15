@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalConfiguration
@@ -81,7 +82,7 @@ private fun FortuneSlipsContent(state: HabitDetailState, jarIndex: Int, modifier
             val first = dateFormat.format(drops.first().droppedAt.atZone(zone))
             val last = dateFormat.format(drops.last().droppedAt.atZone(zone))
             Text(
-                text = stringResource(R.string.habit_detail_shelf_jar_range, first, last),
+                text = if (first == last) first else stringResource(R.string.habit_detail_shelf_jar_range, first, last),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -96,8 +97,13 @@ private fun FortuneSlipsContent(state: HabitDetailState, jarIndex: Int, modifier
             Text(
                 text = stringResource(R.string.habit_detail_shelf_jar_no_notes),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 24.dp),
+            )
+            Text(
+                text = stringResource(R.string.habit_detail_shelf_jar_no_notes_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
             )
         }
         SlipList(state = state, locale = locale, modifier = Modifier.padding(top = 20.dp))
@@ -142,7 +148,7 @@ private fun FortuneCookie(modifier: Modifier = Modifier) {
 private fun DrawScope.drawCookie() {
     val w = size.width
     val h = size.height
-    // 삐져나온 종이 조각
+    // 삐져나온 종이 조각 (쿠키 뒤)
     rotate(PAPER_TIP_ANGLE, pivot = Offset(w * PAPER_X, h * PAPER_Y)) {
         drawRoundRect(
             color = PaperColor,
@@ -151,17 +157,22 @@ private fun DrawScope.drawCookie() {
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f),
         )
     }
-    // 쿠키 몸통과 접힌 자리
-    drawOval(
-        brush = Brush.verticalGradient(listOf(CookieLight, CookieDark)),
-        topLeft = Offset(0f, h * BODY_TOP),
-        size = Size(w * BODY_WIDTH, h * BODY_HEIGHT),
-    )
-    drawOval(
-        color = CookieFold,
-        topLeft = Offset(w * FOLD_X, h * FOLD_TOP),
-        size = Size(w * FOLD_WIDTH, h * FOLD_HEIGHT),
-    )
+    // 반달 모양 몸통: 위는 볼록, 아래는 안으로 살짝 휜 접힌 가장자리
+    val body = Path().apply {
+        moveTo(w * BODY_LEFT, h * BODY_BASE)
+        cubicTo(w * BODY_LEFT, h * BODY_TOP, w * BODY_RIGHT, h * BODY_TOP, w * BODY_RIGHT, h * BODY_BASE)
+        quadraticTo(w * BODY_MID, h * BODY_DIP, w * BODY_LEFT, h * BODY_BASE)
+        close()
+    }
+    drawPath(body, Brush.verticalGradient(listOf(CookieLight, CookieDark)))
+    // 접힌 안쪽 그늘
+    val fold = Path().apply {
+        moveTo(w * FOLD_LEFT, h * BODY_BASE)
+        quadraticTo(w * BODY_MID, h * FOLD_TOP, w * FOLD_RIGHT, h * BODY_BASE)
+        quadraticTo(w * BODY_MID, h * BODY_DIP, w * FOLD_LEFT, h * BODY_BASE)
+        close()
+    }
+    drawPath(fold, CookieFold)
 }
 
 private const val DATE_SKELETON = "MMMd"
@@ -174,13 +185,15 @@ private const val PAPER_X = 0.62f
 private const val PAPER_Y = 0.5f
 private const val PAPER_LENGTH = 0.4f
 private const val PAPER_THICKNESS = 0.2f
-private const val BODY_TOP = 0.1f
-private const val BODY_WIDTH = 0.82f
-private const val BODY_HEIGHT = 0.8f
-private const val FOLD_X = 0.14f
+private const val BODY_LEFT = 0.04f
+private const val BODY_RIGHT = 0.92f
+private const val BODY_MID = 0.48f
+private const val BODY_TOP = -0.15f
+private const val BODY_BASE = 0.78f
+private const val BODY_DIP = 0.55f
+private const val FOLD_LEFT = 0.2f
+private const val FOLD_RIGHT = 0.76f
 private const val FOLD_TOP = 0.3f
-private const val FOLD_WIDTH = 0.54f
-private const val FOLD_HEIGHT = 0.5f
 private val SLIP_GAP = 12.dp
 private val COOKIE_WIDTH = 72.dp
 private val COOKIE_HEIGHT = 44.dp
@@ -196,6 +209,23 @@ internal fun FortuneSlipsPreview() {
             state = HabitDetailState(
                 isLoading = false,
                 drops = previewJarDrops(),
+                totalBeads = PREVIEW_BEADS,
+                openShelfJar = 0,
+                zone = java.time.ZoneId.of("Asia/Seoul"),
+            ),
+            jarIndex = 0,
+        )
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@Composable
+internal fun FortuneSlipsEmptyPreview() {
+    com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme {
+        FortuneSlipsContent(
+            state = HabitDetailState(
+                isLoading = false,
+                drops = previewJarDrops().map { it.copy(note = null) },
                 totalBeads = PREVIEW_BEADS,
                 openShelfJar = 0,
                 zone = java.time.ZoneId.of("Asia/Seoul"),
