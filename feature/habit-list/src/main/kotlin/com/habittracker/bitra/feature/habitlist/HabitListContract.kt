@@ -10,6 +10,8 @@ data class HabitListState(
     val habits: List<HabitCardUi> = emptyList(),
     /** 앱을 연 횟수. 책장 위 올리브나무가 [OliveGrowth] 로 아주 조금씩 자라는 데만 쓴다. */
     val activeHours: Int = 0,
+    /** 로그인하며 계정 한도를 넘어 옮기지 못한 비회원 습관 수. 0 보다 크면 안내 창을 한 번 띄운다 (2026-12-16). */
+    val droppedGuestHabits: Int = 0,
 ) {
     /** 오늘 한 알이라도 담은 병 수. 머리말 "오늘 N병 중 M병에 담았어요"에 쓴다. */
     val habitsDoneToday: Int get() = habits.count { it.todayBeads > 0 }
@@ -61,6 +63,9 @@ sealed interface HabitListIntent {
 
     /** "Join with a code": 받은 초대 코드로 함께 채우는 병에 참여한다. */
     data object JoinWithCode : HabitListIntent
+
+    /** 옮기지 못한 비회원 습관 안내를 읽고 닫았다. */
+    data object DismissDroppedGuestHabits : HabitListIntent
 }
 
 sealed interface HabitListSideEffect {

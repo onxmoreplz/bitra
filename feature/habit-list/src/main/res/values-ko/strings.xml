@@ -17,4 +17,9 @@
     <string name="habit_list_loading">불러오는 중</string>
     <string name="habit_list_join_with_code">코드로 참여하기</string>
     <string name="habit_list_shared_with">%1$s님과 함께</string>
+    <string name="habit_list_guest_dropped_title">옮기지 못한 습관이 있어요</string>
+    <plurals name="habit_list_guest_dropped_message">
+        <item quantity="other">이 계정에 이미 무료로 쓸 수 있는 습관이 있어서, 로그인 전에 만든 습관 %d개는 옮기지 않았어요.</item>
+    </plurals>
+    <string name="habit_list_guest_dropped_ok">확인</string>
 </resources>

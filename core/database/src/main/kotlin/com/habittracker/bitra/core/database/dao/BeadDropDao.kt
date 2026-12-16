@@ -61,4 +61,8 @@ interface BeadDropDao {
 
     @Upsert
     suspend fun upsertAll(drops: List<BeadDropEntity>)
+
+    /** 그 습관들의 구슬 기록을 아예 지운다. [HabitDao.deleteByIds] 와 함께 쓴다. */
+    @Query("DELETE FROM bead_drops WHERE habit_id IN (:habitIds)")
+    suspend fun deleteForHabits(habitIds: List<String>)
 }

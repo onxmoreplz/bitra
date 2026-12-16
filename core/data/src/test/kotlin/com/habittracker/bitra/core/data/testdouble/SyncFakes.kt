@@ -79,6 +79,11 @@ class FakeLocalSyncStore : LocalSyncStore {
 
     override suspend fun saveBeads(beads: List<BeadDrop>) = beads.forEach { this.beads[it.id] = it }
 
+    override suspend fun discardHabits(ids: Collection<String>) {
+        ids.forEach { habits.remove(it) }
+        beads.values.removeAll { it.habitId in ids }
+    }
+
     override suspend fun allDiaries(): List<DiaryEntry> = diaries.values.toList()
 
     override suspend fun diaries(ids: Collection<String>): List<DiaryEntry> = ids.mapNotNull { diaries[it] }

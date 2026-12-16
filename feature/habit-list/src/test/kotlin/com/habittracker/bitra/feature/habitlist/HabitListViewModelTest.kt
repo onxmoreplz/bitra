@@ -78,6 +78,16 @@ class HabitListViewModelTest {
     }
 
     @Test
+    fun droppedGuestHabitsAreShownOnceAndDismissed() = runTest {
+        habits.droppedGuests.value = 1
+        assertEquals(1, viewModel.state.value.droppedGuestHabits)
+
+        viewModel.onIntent(HabitListIntent.DismissDroppedGuestHabits)
+
+        assertEquals(0, viewModel.state.value.droppedGuestHabits)
+    }
+
+    @Test
     fun openSettingsNavigatesToSettings() = runTest {
         viewModel.onIntent(HabitListIntent.OpenSettings)
         assertEquals(HabitListSideEffect.NavigateToSettings, viewModel.sideEffect.first())

@@ -1,10 +1,13 @@
 package com.habittracker.bitra.core.data.sync
 
+import com.habittracker.bitra.core.domain.GuestHabitTrim
 import com.habittracker.bitra.core.domain.SyncMerger
+import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.Syncable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -28,8 +31,12 @@ class Synchronizer @Inject constructor(
     private val cursors: SyncCursors,
     private val shared: SharedJarSynchronizer,
     private val goals: GoalSynchronizer,
+    private val guestGate: GuestHabitGate = GuestHabitGate.UNLIMITED,
 ) {
     private val mutex = Mutex()
+
+    /** 이 프로세스에서 한 번이라도 동기화를 끝낸 계정. 습관을 만들기 전에 서버 기록을 받았는지 볼 때 쓴다 ([hasSynced]). */
+    private val syncedUids: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     private val habits = KindAccess(
         kind = SyncKind.HABIT,
@@ -37,6 +44,7 @@ class Synchronizer @Inject constructor(
         all = local::allHabits,
         byIds = local::habits,
         save = local::saveHabits,
+        firstMergeTrim = ::trimGuestHabits,
     )
     private val beads = KindAccess(
         kind = SyncKind.BEAD,
@@ -57,13 +65,23 @@ class Synchronizer @Inject constructor(
     /** 실패하면 예외를 던진다. 받은 만큼은 반영되고, 못 올린 변경은 [SyncOutbox] 에 남아 다음에 올라간다. */
     suspend fun sync(uid: String) = mutex.withLock { syncLocked(uid) }
 
+    /** 앱을 켠 뒤 이 계정으로 동기화를 한 번이라도 끝냈는가. 로그아웃·계정 삭제([whilePaused]) 뒤에는 다시 false. */
+    fun hasSynced(uid: String): Boolean = uid in syncedUids
+
     /**
      * 동기화를 멈춘 채 [block] 을 실행한다. 로그아웃·계정 삭제가 진행 중인 동기화와 엇갈리지 않게 하려는 것이다
      * (예: 서버 기록을 지운 직후 다른 동기화가 옛 기록을 다시 올리는 일).
      * [block] 안에서는 [sync] 를 부르면 같은 잠금을 기다리며 멈추므로, 인자로 받은 함수로 동기화한다.
      */
     suspend fun <T> whilePaused(block: suspend (syncNow: suspend (uid: String) -> Unit) -> T): T =
-        mutex.withLock { block(::syncLocked) }
+        mutex.withLock {
+            // 로그아웃·계정 삭제는 기기 기록을 지우므로, 끝난 뒤에는 다시 동기화 전으로 본다
+            try {
+                block(::syncLocked)
+            } finally {
+                syncedUids.clear()
+            }
+        }
 
     private suspend fun syncLocked(uid: String) {
         pullAndMerge(uid, habits)
@@ -76,12 +94,15 @@ class Synchronizer @Inject constructor(
         shared.sync(uid)
         // 월 목표는 맨 뒤: 실패해도(서버 규칙을 아직 게시하지 않은 경우 등) 위의 기록은 올라가 있다
         goals.sync(uid)
+        syncedUids += uid
     }
 
     private suspend fun <T : Syncable> pullAndMerge(uid: String, access: KindAccess<T>) {
         val after = cursors.lastPulled(uid, access.kind)
         val pulled = access.pull(uid, after)
-        val localItems = if (after == null) access.all() else access.byIds(pulled.items.map { it.syncId })
+        var localItems = if (after == null) access.all() else access.byIds(pulled.items.map { it.syncId })
+        // 이 계정의 첫 합치기에서만: 계정에 옮기지 않을 이 기기 기록을 뺀다 (습관의 무료 한도)
+        if (after == null) localItems = localItems.filterNotIn(access.firstMergeTrim(uid, localItems, pulled.items))
         val result = SyncMerger.merge(localItems, pulled.items)
         val localById = localItems.associateBy { it.syncId }
         val changed = result.merged.filter { localById[it.syncId] != it }
@@ -89,6 +110,29 @@ class Synchronizer @Inject constructor(
         // 받은 기준을 옮기기 전에 올릴 것을 변경 목록에 남긴다. 올리다 실패해도 다음 동기화가 이어서 올린다
         result.toUpload.forEach { outbox.record(access.kind, it.syncId, it.syncUpdatedAt) }
         pulled.latestSyncedAt?.let { cursors.setLastPulled(uid, access.kind, it) }
+    }
+
+    /**
+     * 이 계정의 첫 합치기에서, 서버에 없는 이 기기의 습관이 무료 한도를 넘으면 넘는 만큼 옮기지 않고 이 기기에서 지운다
+     * ([GuestHabitTrim], 2026-12-16 — 데이터를 지우고 비회원으로 하나 만든 뒤 로그인을 되풀이해 한도를 넘던 구멍).
+     * 지운 id 를 돌려준다.
+     */
+    private suspend fun trimGuestHabits(uid: String, device: List<Habit>, server: List<Habit>): Set<String> {
+        val serverIds = server.mapTo(mutableSetOf()) { it.id }
+        // 서버에 없는 이 기기의 습관이 없으면 한도를 따질 것도 없다 (보통의 첫 동기화·재동기화). 한도를 묻는 일(구매 확인)도 하지 않는다
+        val hasDeviceOnly = device.any { it.isActive && !it.isShared && it.id !in serverIds }
+        val limit = if (hasDeviceOnly) guestGate.ownedLimit(uid) else null
+        val dropped = if (limit == null) {
+            emptyList()
+        } else {
+            val serverOwned = server.count { it.isActive } + shared.ownedJarCount(uid)
+            GuestHabitTrim.overflow(device, serverIds, serverOwned, limit)
+        }
+        if (dropped.isNotEmpty()) {
+            local.discardHabits(dropped)
+            guestGate.dropped(dropped.size)
+        }
+        return dropped.toSet()
     }
 
     private suspend fun pushDiaries(uid: String) {
@@ -111,11 +155,19 @@ class Synchronizer @Inject constructor(
         outbox.markUploaded(SyncKind.BEAD, pendingBeads + beadsToPush.associate { it.id to it.updatedAt })
     }
 
+    private fun <T : Syncable> List<T>.filterNotIn(ids: Set<String>): List<T> =
+        if (ids.isEmpty()) this else filterNot { it.syncId in ids }
+
     private class KindAccess<T : Syncable>(
         val kind: SyncKind,
         val pull: suspend (String, Instant?) -> Pulled<T>,
         val all: suspend () -> List<T>,
         val byIds: suspend (Collection<String>) -> List<T>,
         val save: suspend (List<T>) -> Unit,
+        /** 첫 합치기에서 계정에 옮기지 않고 지운 이 기기 기록의 id. 기본은 없음. */
+        val firstMergeTrim: FirstMergeTrim<T> = { _, _, _ -> emptySet() },
     )
 }
+
+/** (계정 uid, 이 기기 기록, 서버 기록) → 옮기지 않고 지운 이 기기 기록 id. */
+private typealias FirstMergeTrim<T> = suspend (uid: String, local: List<T>, server: List<T>) -> Set<String>

@@ -18,4 +18,10 @@
     <string name="habit_list_loading">Loading</string>
     <string name="habit_list_join_with_code">Join with a code</string>
     <string name="habit_list_shared_with">with %1$s</string>
+    <string name="habit_list_guest_dropped_title">Some habits weren\'t moved</string>
+    <plurals name="habit_list_guest_dropped_message">
+        <item quantity="one">This account already has its free habit, so 1 habit made before signing in was not moved to it.</item>
+        <item quantity="other">This account already has its free habit, so %d habits made before signing in were not moved to it.</item>
+    </plurals>
+    <string name="habit_list_guest_dropped_ok">OK</string>
 </resources>

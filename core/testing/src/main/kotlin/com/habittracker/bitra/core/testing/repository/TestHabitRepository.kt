@@ -19,6 +19,15 @@ class TestHabitRepository(
     val createdDrafts = mutableListOf<HabitDraft>()
     val deletedIds = mutableListOf<String>()
 
+    /** 로그인하며 옮기지 못한 비회원 습관 수. 테스트가 직접 넣는다. */
+    val droppedGuests = MutableStateFlow(0)
+
+    override val droppedGuestHabits: Flow<Int> = droppedGuests
+
+    override fun acknowledgeDroppedGuestHabits() {
+        droppedGuests.value = 0
+    }
+
     override fun observeHabits(): Flow<List<Habit>> = habits
 
     override fun observeHabit(id: String): Flow<Habit?> = habits.map { list -> list.firstOrNull { it.id == id } }

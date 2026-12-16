@@ -6,6 +6,7 @@ import com.habittracker.bitra.core.model.DailyLimits
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarSize
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import java.time.LocalDate
 
 interface HabitRepository {
@@ -29,6 +30,14 @@ interface HabitRepository {
      * 저장해 두어야 화면을 다시 열거나 다른 기기·위젯에서도 새 병이 이어진다.
      */
     suspend fun sealJar(id: String, totalBeads: Int)
+
+    /**
+     * 로그인하며 계정에 옮기지 못하고 이 기기에서 지운 비회원 습관 수 (무료 한도, 2026-12-16). 0 이면 알릴 것이 없다.
+     * 목록 화면이 한 번 안내하고 [acknowledgeDroppedGuestHabits] 를 부른다.
+     */
+    val droppedGuestHabits: Flow<Int> get() = flowOf(0)
+
+    fun acknowledgeDroppedGuestHabits() = Unit
 
     /** 습관을 지운다. 기록은 `deletedAt` 만 찍는 소프트 삭제라 다른 기기와 병합해도 되살아나지 않는다 (ARCH-05). */
     suspend fun deleteHabit(id: String)

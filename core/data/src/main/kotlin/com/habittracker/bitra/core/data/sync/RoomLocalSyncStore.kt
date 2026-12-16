@@ -43,6 +43,13 @@ internal class RoomLocalSyncStore @Inject constructor(
         ids.chunked(QUERY_CHUNK).flatMap { chunk -> beadDropDao.getByIds(chunk) }.map { it.asModel() }
 
     override suspend fun saveBeads(beads: List<BeadDrop>) = beadDropDao.upsertAll(beads.map { it.asEntity() })
+
+    override suspend fun discardHabits(ids: Collection<String>) {
+        ids.chunked(QUERY_CHUNK).forEach { chunk ->
+            beadDropDao.deleteForHabits(chunk)
+            habitDao.deleteByIds(chunk)
+        }
+    }
 }
 
 private class RoomLocalDiarySync(private val diaryDao: DiaryDao) : LocalDiarySync {
