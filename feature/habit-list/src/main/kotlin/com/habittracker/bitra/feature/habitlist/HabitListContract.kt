@@ -18,7 +18,17 @@ data class HabitListState(
 
     /** 오늘 아직 구슬을 안 담은 첫 병. 모두 담았거나 병이 없으면 null. "다음 구슬 채우기"가 연다. */
     val nextHabitToFill: HabitCardUi? get() = habits.firstOrNull { it.todayBeads == 0 }
+
+    /** 완성해 봉인한 병의 총수. 목록 맨 아래 보관함에 쓴다 (2026-12-17). */
+    val sealedJarCount: Int get() = habits.sumOf { it.completedJars }
+
+    /** 보관함 유리 안에 보이는 병의 구슬 모양. 완성한 병이 있는 습관 순서대로 최대 [ARCHIVE_VISIBLE_JARS] 개. */
+    val archiveJarStyles: List<BeadStyle>
+        get() = habits.filter { it.completedJars > 0 }.take(ARCHIVE_VISIBLE_JARS).map { it.beadStyle }
 }
+
+/** 보관함 유리 안에 서는 병 수 (그림에 자리가 둘이다). */
+internal const val ARCHIVE_VISIBLE_JARS = 2
 
 data class HabitCardUi(
     val id: String,
