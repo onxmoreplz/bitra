@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -61,6 +62,9 @@ class HabitListViewModel @Inject constructor(
                 HabitListReducer.withSharedCards(cards, sharedCards)
             }
         }.launchIn(viewModelScope)
+        habitRepository.droppedGuestHabits
+            .onEach { count -> mutableState.update { it.copy(droppedGuestHabits = count) } }
+            .launchIn(viewModelScope)
     }
 
     /** 함께 채우는 병마다 두 색 비율과 몫. 함께 채우는 병이 없으면 구슬·멤버를 지켜보지 않는다. */
@@ -91,6 +95,7 @@ class HabitListViewModel @Inject constructor(
             HabitListIntent.OpenSettings -> sideEffects.trySend(HabitListSideEffect.NavigateToSettings)
             HabitListIntent.OpenDiary -> sideEffects.trySend(HabitListSideEffect.NavigateToDiary)
             HabitListIntent.JoinWithCode -> sideEffects.trySend(HabitListSideEffect.NavigateToJoin)
+            HabitListIntent.DismissDroppedGuestHabits -> habitRepository.acknowledgeDroppedGuestHabits()
             HabitListIntent.CreateHabit -> viewModelScope.launch {
                 val effect = when (habitRepository.checkCreate()) {
                     HabitCreation.Allowed -> HabitListSideEffect.NavigateToCreate

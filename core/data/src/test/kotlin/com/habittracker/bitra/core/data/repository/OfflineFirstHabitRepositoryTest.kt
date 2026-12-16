@@ -65,13 +65,12 @@ class OfflineFirstHabitRepositoryTest {
     }
 
     @Test
-    fun signedInFreeMemberCanCreateOnlyTwoOfTheirOwn() = runBlocking {
+    fun signedInFreeMemberCanCreateOnlyOneOfTheirOwn() = runBlocking {
         account.account.value = Account.SignedIn("uid")
         assertTrue(repository.createHabit(draft) is CreateHabitResult.Created)
-        assertTrue(repository.createHabit(draft.copy(title = "독서")) is CreateHabitResult.Created)
-        val third = repository.createHabit(draft.copy(title = "운동"))
-        assertEquals(CreateHabitResult.Blocked(HabitCreation.NeedsUpgrade), third)
-        assertEquals(2, repository.observeHabits().first().size)
+        val second = repository.createHabit(draft.copy(title = "독서"))
+        assertEquals(CreateHabitResult.Blocked(HabitCreation.NeedsUpgrade), second)
+        assertEquals(1, repository.observeHabits().first().size)
     }
 
     @Test

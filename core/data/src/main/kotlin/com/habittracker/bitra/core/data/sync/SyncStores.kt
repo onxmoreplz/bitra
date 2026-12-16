@@ -94,6 +94,8 @@ interface LocalSyncStore : LocalDiarySync {
 
     suspend fun saveBeads(beads: List<BeadDrop>)
 
+    /** 서버에 올린 적 없는 습관과 그 구슬을 이 기기에서 아예 지운다 (계정 한도를 넘어 옮기지 않을 비회원 습관). */
+    suspend fun discardHabits(ids: Collection<String>) = Unit
 }
 
 /** 서버(Firestore). 실패하면 예외를 던진다. */

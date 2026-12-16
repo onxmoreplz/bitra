@@ -35,6 +35,10 @@ internal class OfflineFirstHabitRepository @Inject constructor(
     private val analytics: AnalyticsTracker,
 ) : HabitRepository {
 
+    override val droppedGuestHabits: Flow<Int> = creationRules.guestNotice.dropped
+
+    override fun acknowledgeDroppedGuestHabits() = creationRules.guestNotice.acknowledge()
+
     // 개수 확인과 저장 사이에 다른 생성이 끼어들면 제한을 넘을 수 있어서 직렬화한다
     private val createMutex = Mutex()
 

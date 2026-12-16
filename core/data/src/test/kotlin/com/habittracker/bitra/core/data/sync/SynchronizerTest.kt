@@ -35,8 +35,10 @@ class SynchronizerTest {
         remote,
         outbox,
         cursors,
-        SharedJarSynchronizer(local, sharedRemote, outbox, cursors, timeSourceAt("2026-12-07T09:00:00Z")),
-        GoalSynchronizer(localGoals, remoteGoals, outbox, cursors),
+        SyncFollowers(
+            SharedJarSynchronizer(local, sharedRemote, outbox, cursors, timeSourceAt("2026-12-07T09:00:00Z")),
+            GoalSynchronizer(localGoals, remoteGoals, outbox, cursors),
+        ),
     )
 
     @Test

@@ -48,7 +48,9 @@ import androidx.compose.ui.unit.IntSize
 import com.habittracker.bitra.core.designsystem.component.PlankFace
 import kotlin.math.roundToInt
 import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -115,6 +117,19 @@ internal fun HabitListRoute(
     }
 
     HabitListScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    if (state.droppedGuestHabits > 0) {
+        // 로그인한 계정이 이미 무료 한도만큼 습관이 있어, 비회원으로 만든 습관을 옮기지 못했다 (2026-12-16)
+        BitraAlertDialog(
+            title = stringResource(R.string.habit_list_guest_dropped_title),
+            message = pluralStringResource(
+                R.plurals.habit_list_guest_dropped_message,
+                state.droppedGuestHabits,
+                state.droppedGuestHabits,
+            ),
+            confirmText = stringResource(R.string.habit_list_guest_dropped_ok),
+            onConfirm = { viewModel.onIntent(HabitListIntent.DismissDroppedGuestHabits) },
+        )
+    }
 }
 
 @Composable

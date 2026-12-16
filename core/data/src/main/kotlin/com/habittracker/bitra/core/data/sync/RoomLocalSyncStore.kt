@@ -1,5 +1,6 @@
 package com.habittracker.bitra.core.data.sync
 
+import com.habittracker.bitra.core.database.LocalDataEraser
 import com.habittracker.bitra.core.database.dao.BeadDropDao
 import com.habittracker.bitra.core.database.dao.DiaryDao
 import com.habittracker.bitra.core.database.dao.HabitDao
@@ -21,6 +22,7 @@ internal class RoomLocalSyncStore @Inject constructor(
     private val beadDropDao: BeadDropDao,
     private val jarMemberDao: JarMemberDao,
     private val diaryDao: DiaryDao,
+    private val eraser: LocalDataEraser,
 ) : LocalSyncStore, LocalDiarySync by RoomLocalDiarySync(diaryDao) {
 
     override suspend fun allHabits(): List<Habit> = habitDao.getAll().map { it.asModel() }.filterNot { it.isShared }
@@ -43,6 +45,8 @@ internal class RoomLocalSyncStore @Inject constructor(
         ids.chunked(QUERY_CHUNK).flatMap { chunk -> beadDropDao.getByIds(chunk) }.map { it.asModel() }
 
     override suspend fun saveBeads(beads: List<BeadDrop>) = beadDropDao.upsertAll(beads.map { it.asEntity() })
+
+    override suspend fun discardHabits(ids: Collection<String>) = eraser.eraseHabits(ids)
 }
 
 private class RoomLocalDiarySync(private val diaryDao: DiaryDao) : LocalDiarySync {

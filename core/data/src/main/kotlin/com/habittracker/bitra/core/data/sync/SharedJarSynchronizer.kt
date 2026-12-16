@@ -48,6 +48,9 @@ class SharedJarSynchronizer @Inject constructor(
     private val timeSource: TimeSource,
 ) {
 
+    /** 서버에서 내가 만든(소유한) 함께 채우는 병 수. 무료 한도는 이 병들도 센다 ([GuestHabitGate]). */
+    suspend fun ownedJarCount(uid: String): Int = remote.pullJars(uid).count { it.habit.sharedOwnerUid == uid }
+
     suspend fun sync(uid: String) {
         pullJars(uid)
         local.sharedHabits().filter { it.isActive }.forEach { pullBeads(uid, it) }
