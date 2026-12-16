@@ -31,7 +31,8 @@ import com.habittracker.bitra.core.model.BeadStyle
 @Composable
 internal fun ArchiveCabinet(
     sealedJars: Int,
-    jarStyles: List<BeadStyle>,
+    firstJar: BeadStyle,
+    secondJar: BeadStyle?,
     modifier: Modifier = Modifier,
 ) {
     val description = stringResource(R.string.habit_list_archive_description, sealedJars)
@@ -52,8 +53,12 @@ internal fun ArchiveCabinet(
                 .semantics { contentDescription = description },
         ) {
             CabinetLayer(R.drawable.archive_cabinet_back)
-            jarStyles.forEachIndexed { index, style ->
-                CabinetLayer(archiveJar(style, JarSlot.of(index, jarStyles.size)))
+            // 병이 하나면 가운데, 둘이면 왼쪽·오른쪽 (List 를 인자로 받으면 Compose 가 안정성을 못 안다)
+            if (secondJar == null) {
+                CabinetLayer(archiveJar(firstJar, JarSlot.CENTER))
+            } else {
+                CabinetLayer(archiveJar(firstJar, JarSlot.LEFT))
+                CabinetLayer(archiveJar(secondJar, JarSlot.RIGHT))
             }
             CabinetLayer(R.drawable.archive_cabinet_front)
         }
@@ -75,15 +80,6 @@ internal enum class JarSlot {
     LEFT,
     RIGHT,
     CENTER,
-    ;
-
-    companion object {
-        fun of(index: Int, count: Int): JarSlot = when {
-            count <= 1 -> CENTER
-            index == 0 -> LEFT
-            else -> RIGHT
-        }
-    }
 }
 
 @DrawableRes

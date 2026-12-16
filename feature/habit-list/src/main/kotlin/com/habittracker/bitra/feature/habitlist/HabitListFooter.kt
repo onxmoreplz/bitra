@@ -26,8 +26,9 @@ internal fun HabitListFooter(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier.fillMaxWidth().padding(top = 12.dp),
     ) {
-        if (state.sealedJarCount > 0) {
-            ArchiveCabinet(sealedJars = state.sealedJarCount, jarStyles = state.archiveJarStyles)
+        val jars = state.archiveJarStyles
+        if (state.sealedJarCount > 0 && jars.isNotEmpty()) {
+            ArchiveCabinet(sealedJars = state.sealedJarCount, firstJar = jars[0], secondJar = jars.getOrNull(1))
         }
         BitraButton(
             text = stringResource(R.string.habit_list_create),
