@@ -234,7 +234,8 @@ fun BitraScreenHeader(
 fun BitraTextField(
     value: String,
     onValueChange: (String) -> Unit,
-    label: String,
+    /** 칸 위의 이름. null 이면 부르는 쪽이 칸 밖에 이름을 둔다. */
+    label: String?,
     placeholder: String,
     modifier: Modifier = Modifier,
     imeAction: ImeAction = ImeAction.Next,
@@ -243,11 +244,13 @@ fun BitraTextField(
 ) {
     val fieldLineHeight = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.lineHeight.toDp() }
     Column(modifier = modifier) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (label != null) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         BasicTextField(
             value = value,
             onValueChange = onValueChange,

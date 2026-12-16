@@ -35,6 +35,11 @@ class HabitCreateKoScreenshotTest {
     @Test
     fun habitCreateFillTogether() = capture("habit_create_fill_together") { HabitCreateFillTogetherPreview() }
 
+    /** 알림 상자와 습관 칸까지 한 장에 담기게 화면을 세로로 길게 해 찍는다 (스크롤하지 않는다). */
+    @Test
+    @Config(qualifiers = "+h1300dp")
+    fun habitCreateReminder() = capture("habit_create_reminder") { HabitCreateReminderPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }

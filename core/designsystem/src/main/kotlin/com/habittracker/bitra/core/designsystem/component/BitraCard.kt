@@ -21,3 +21,9 @@ fun Modifier.bitraCard(): Modifier = this
 
 /** 입력 화면의 바탕색. 흰색 (2026-12-14, 누런 아이보리를 없앰). */
 val BitraScreenIvory = Color(0xFFFFFFFF)
+
+/**
+ * 짙은 호두색 (2026-12-16 새 병 화면 시안): 만들기 버튼·스위치·고른 라디오에 쓴다.
+ * 주색(#E2D3BF) 규칙의 예외 — 시안대로.
+ */
+val BitraWalnut = Color(0xFF8F6147)

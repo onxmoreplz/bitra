@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.ReminderSettings
 import java.time.LocalDate
+import java.time.LocalTime
 
 @Preview
 @Composable
@@ -49,6 +51,25 @@ internal fun HabitCreateFillTogetherPreview() {
                 dailyLimit = 3,
                 fillTogether = true,
                 signedIn = true,
+            ),
+            onIntent = {},
+            onBack = {},
+        )
+    }
+}
+
+/** 알림을 켠 모습 (2026-12-16 시안): 시각 휠과 저장 중인 만들기 버튼. 캡처 테스트는 화면을 길게 해 찍는다. */
+@Preview
+@Composable
+internal fun HabitCreateReminderPreview() {
+    HabitTrackerTheme {
+        HabitCreateScreen(
+            state = HabitCreateState(
+                title = "Stretch every morning at six",
+                startDate = LocalDate.of(2026, 12, 7),
+                dailyLimit = 3,
+                reminder = ReminderSettings(enabled = true, time = LocalTime.of(21, 30)),
+                isSaving = true,
             ),
             onIntent = {},
             onBack = {},

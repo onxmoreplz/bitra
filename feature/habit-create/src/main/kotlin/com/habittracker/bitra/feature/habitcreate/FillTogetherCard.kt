@@ -15,6 +15,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraSwitch
+import com.habittracker.bitra.core.designsystem.component.BitraWalnut
+import androidx.compose.ui.text.font.FontWeight
 import com.habittracker.bitra.core.designsystem.component.bitraCard
 
 /**
@@ -40,7 +42,7 @@ internal fun FillTogetherCard(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.habit_create_fill_together),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
             )
             Text(
                 text = stringResource(R.string.habit_create_fill_together_hint),
@@ -49,6 +51,6 @@ internal fun FillTogetherCard(
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
-        BitraSwitch(checked = on, onCheckedChange = null)
+        BitraSwitch(checked = on, onCheckedChange = null, checkedColor = BitraWalnut)
     }
 }

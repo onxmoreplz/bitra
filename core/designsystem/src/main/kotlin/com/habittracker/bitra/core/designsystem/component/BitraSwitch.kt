@@ -34,8 +34,10 @@ fun BitraSwitch(
     checked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
+    /** 켰을 때 트랙 색. 기본은 주색, 새 병 화면은 짙은 호두색([BitraWalnut]). */
+    checkedColor: Color = WoodFill,
 ) {
-    val track by animateColorAsState(if (checked) WoodFill else MaterialTheme.colorScheme.outline, label = "track")
+    val track by animateColorAsState(if (checked) checkedColor else MaterialTheme.colorScheme.outline, label = "track")
     val knobX by animateDpAsState(if (checked) TRACK_WIDTH - KNOB - KNOB_INSET else KNOB_INSET, label = "knob")
     Box(
         modifier = modifier
