@@ -31,7 +31,7 @@ private const val IMG_HEIGHT = 1000f
 private const val IMG_CENTER_X = 320f
 
 /** 병 안쪽 바닥 타원의 가운데 높이. 구슬이 쌓이는 바닥이다. */
-private const val IMG_FLOOR_Y = 935f
+private const val IMG_FLOOR_Y = 905f
 
 /**
  * 구슬을 그림 위로 올리는 양 (그림 픽셀). 앞쪽 구슬이 비스듬한 시점 때문에 병 바닥 타원의 앞 가장자리 아래로
@@ -43,7 +43,7 @@ private const val BEAD_LIFT = 56f
 private const val IMG_SILL_Y = 980f
 
 /** 가장 넓은 곳의 안쪽 반지름 (유리 두께를 뺀 값). 물리 병의 가장 넓은 반지름이 이 폭에 대응한다. */
-private const val IMG_INNER_HALF_WIDTH = 265f
+private const val IMG_INNER_HALF_WIDTH = 239f
 private const val IMG_RIM_Y = 38f
 
 private const val WIDEST_FROM_FLOOR = 0.3f
@@ -73,7 +73,7 @@ private const val CORK_SCALE = 0.5f
  * 넓은 입구 병(2026-12-16)은 입구가 이전 물방울형 병의 1.6배라, 마개를 가로로 그만큼 넓힌다.
  * 입구 테두리 타원은 세로 두께가 그대로라 마개 높이는 조금만 키운다.
  */
-private const val CORK_WIDEN = 1.6f
+private const val CORK_WIDEN = 1.45f
 private const val CORK_HEIGHTEN = 1.15f
 private const val CORK_CAP_BOTTOM_Y = 108f
 private const val CORK_SINK = 4f

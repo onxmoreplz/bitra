@@ -40,16 +40,17 @@ class JarShapeTest {
     private val vase = JarShape.vase(height = 0.10f, maxRadius = 0.03f)
 
     @Test
-    fun vaseIsWidestAtThirtyPercentAndPinchedBelowTheMouth() {
+    fun vaseHasAStraightBodyAndAPinchedNeck() {
         assertEquals(0.03f, vase.innerRadiusAt(0.03f), DELTA)
+        assertEquals(0.03f, vase.innerRadiusAt(0.045f), DELTA)
         val neck = vase.innerRadiusAt(0.086f)
         assertTrue("neck $neck narrower than mouth", neck < vase.innerRadiusAt(0.10f))
         assertTrue("neck $neck narrower than belly", neck < vase.innerRadiusAt(0.05f))
     }
 
     @Test
-    fun vaseHasAWideFlatBottom() {
-        assertEquals(0.03f * 0.857f, vase.innerRadiusAt(0f), DELTA)
+    fun vaseBottomIsAsWideAsTheBody() {
+        assertEquals(0.03f, vase.innerRadiusAt(0f), DELTA)
     }
 
     @Test(expected = IllegalArgumentException::class)

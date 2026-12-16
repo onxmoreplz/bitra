@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""병 그림(jar_glass.webp)의 윤곽을 2026-12-16 시안의 병 모양으로 바꾼다.
+"""병 그림(jar_glass.webp)의 윤곽을 2026-12-16 시안 "The Habit Jar"(우유병형: 벌어진 얇은 입구, 짧은 목, 둥근 어깨, 곧은 원통 몸통) 모양으로 바꾼다.
 
 시안 병: 살짝 벌어진 넓은 입구 → 입구 아래 잘록한 목(끈을 감는 자리) → 아래 2/3 높이에서 가장 넓은 둥근 몸통 → 넓고 둥근 바닥.
 새로 그리지 않고 이전 사진 병(물방울형)의 유리 결(테·반사·두께)을 줄마다 가로로 늘이고 줄여 새 윤곽에 맞춘다.
@@ -21,16 +21,17 @@ OLD_CENTER = 288.5
 NEW_W, NEW_CENTER = 640, 320.0
 RIM_Y, BOTTOM_Y = 38.0, 985.0
 CAP_TOP, CAP_BOTTOM = 60, 960     # 이 사이는 윤곽을 따르고, 바깥(입구 테·바닥 타원)은 경계 줄의 배율을 쓴다
-MAX_HALF = 278.0                  # 가장 넓은 곳의 바깥 반폭 (px)
+MAX_HALF = 252.0                  # 가장 넓은 곳의 바깥 반폭 (px)
 EDGE = 40.0                       # 가장자리에서 이만큼은 늘이지 않는다
 # (위에서부터 비율 t, 가장 넓은 폭 대비 바깥 반폭). 시안 병을 재어 옮긴 값
-PROFILE = [(0.00, 0.80), (0.032, 0.80), (0.08, 0.775), (0.14, 0.75), (0.20, 0.762), (0.32, 0.83),
-           (0.48, 0.935), (0.62, 0.99), (0.72, 1.00), (0.84, 0.975), (0.93, 0.90), (0.975, 0.80),
-           (1.00, 0.72)]
+PROFILE = [(0.00, 0.80), (0.025, 0.78), (0.07, 0.68), (0.12, 0.64), (0.17, 0.665), (0.24, 0.80),
+           (0.31, 0.93), (0.38, 0.985), (0.46, 1.00), (0.60, 1.00), (0.75, 1.00), (0.88, 1.00),
+           (0.95, 0.995), (0.985, 0.97), (1.00, 0.93)]
 # 입구 (2026-12-16 2차, 시안의 벌어진 목): 테 타원 가운데 높이와 납작함, 목이 가장 잘록한 높이
 RIM_CY = 68.0
-RIM_FLAT = 0.12        # 세로 반지름 / 가로 반지름
-NECK_Y = 185.0
+RIM_FLAT = 0.13        # 세로 반지름 / 가로 반지름
+NECK_Y = 162.0
+FLOOR_IN = 905.0       # 두꺼운 바닥 유리 위 안쪽 바닥 (JarCanvas.IMG_FLOOR_Y 와 같게)
 COLLAR_SOURCE = 250    # 목·벌어진 입구의 유리 결은 이전 그림의 몸통 윗부분 한 줄을 늘여 쓴다
 BLEND = 24             # 목 아래에서 이 높이에 걸쳐 원래 몸통 줄로 넘어간다
 
@@ -129,6 +130,21 @@ def main(src):
     arc(rx - 5, ry - 1.4, 0.15, math.pi - 0.15, 2.4, (1.0, 1.0, 1.0, 0.95), dy=-1.5)
     arc(rx - 1.2, ry, 0, math.pi, 3.2, (0.52, 0.53, 0.53, 0.9))
     arc(rx - 11, ry - 2.6, 0.05, math.pi - 0.05, 1.8, (0.55, 0.56, 0.56, 0.6), dy=1.0)
+    # 묵직한 바닥 유리 (시안): 안쪽 바닥을 그림 y FLOOR_IN 까지 올리고, 그 아래 밑면까지를 두꺼운 유리 덩어리로 채운다
+    fr = new_half(FLOOR_IN) - 14
+    fry = fr * RIM_FLAT
+    c.save(); c.translate(NEW_CENTER, FLOOR_IN); c.scale(1, fry / fr)
+    c.arc(0, 0, fr, 0, 2 * math.pi); c.restore()
+    c.set_source_rgba(0.80, 0.82, 0.82, 0.22); c.fill()
+    c.save(); c.translate(NEW_CENTER, FLOOR_IN); c.scale(1, fry / fr)
+    c.new_path(); c.arc(0, 0, fr, 0, math.pi); c.restore()
+    c.set_line_width(3.0); c.set_source_rgba(0.55, 0.57, 0.57, 0.65); c.stroke()
+    c.save(); c.translate(NEW_CENTER, FLOOR_IN - 2); c.scale(1, fry / fr)
+    c.new_path(); c.arc(0, 0, fr - 4, 0.2, math.pi - 0.2); c.restore()
+    c.set_line_width(2.0); c.set_source_rgba(1, 1, 1, 0.85); c.stroke()
+    body_half = new_half(FLOOR_IN + 20) - 4
+    c.rectangle(NEW_CENTER - body_half, FLOOR_IN, body_half * 2, 955 - FLOOR_IN)
+    c.set_source_rgba(0.78, 0.80, 0.80, 0.16); c.fill()
     surf.flush()
     rim = np.frombuffer(surf.get_data(), np.uint8).reshape(h, NEW_W, 4).astype(np.float32)
     rim_pre = rim[..., [2, 1, 0, 3]]  # 미리 곱한 RGBA (0..255)

@@ -27,7 +27,7 @@ SEED = 11
 
 # core/jarscene/JarCanvas.kt 와 같은 기준점 (병 그림 픽셀)
 IMG_W, IMG_H = 640, 1000
-CX, FLOOR_Y, SILL_Y = 320.0, 935.0, 980.0
+CX, FLOOR_Y, SILL_Y = 320.0, 905.0, 980.0
 BEAD_LIFT = 34.0         # 앞쪽 구슬이 바닥 앞 모서리 위에 놓인다
 BEAD_R = 54.6
 TILT = 0.12

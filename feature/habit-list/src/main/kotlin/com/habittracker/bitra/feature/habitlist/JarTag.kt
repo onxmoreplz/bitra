@@ -28,8 +28,8 @@ internal fun DrawScope.drawJarTag(tag: ImageBitmap, alpha: Float = 1f) {
     )
 }
 
-/** 병 그림의 잘록한 목(그림 y 185px)이 병 상자 높이에서 차지하는 자리. */
-private const val NECK_Y = 0.1952f
+/** 병 그림의 잘록한 목(그림 y 162px)이 병 상자 높이에서 차지하는 자리. */
+private const val NECK_Y = 0.1733f
 private const val ASSET_LEFT = -0.21f
 private const val ASSET_TOP = -0.08f
 private const val ASSET_WIDTH = 0.73f

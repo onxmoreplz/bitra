@@ -19,11 +19,11 @@ X0, X1, Y0, Y1 = -0.21, 0.52, -0.08, 0.52  # 그림이 덮는 범위 (JarTag.kt 
 W, H = int(round((X1 - X0) * S)), int(round((Y1 - Y0) * S))
 
 # 이름표 (병 칸 단위)
-HOLE = (0.150, 0.118)
+HOLE = (0.128, 0.115)
 TAG_W, TAG_H, TAG_CUT, TAG_TILT = 0.165, 0.28, 0.24, -22.0  # 음수 = 반시계(아래쪽이 오른쪽으로), 2026-12-16 시안
 HOLE_FROM_TOP, HOLE_R = 0.125, 0.012
 TWINE_W = 0.0105
-NECK_RX, NECK_RY = 0.166, 0.022  # 병목(시안 병의 잘록한 곳)을 감는 끈 타원
+NECK_RX, NECK_RY = 0.130, 0.018  # 병목(시안 병의 잘록한 곳)을 감는 끈 타원
 
 rng = np.random.default_rng(11)
 
@@ -214,7 +214,7 @@ def main():
     """병목을 두 바퀴 감은 삼끈, 앞 오른쪽의 나비 매듭(고리 둘·꼬리 둘), 한 꼬리에 꿴 크래프트지 이름표 (2026-12-16 시안)."""
     out = np.zeros((H, W, 4), np.float32)
     hx, hy = HOLE
-    knot = (0.085, 0.024)
+    knot = (0.068, 0.020)
 
     tag_rgba, hole_local, _ = paper_tag()
     hpx = P(hx, hy)
