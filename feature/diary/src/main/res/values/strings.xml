@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="diary_title_year">%1$d Diary</string>
+    <string name="diary_title">Diary</string>
     <string name="diary_add">Write today\'s entry</string>
     <string name="diary_previous_month">Previous month</string>
     <string name="diary_next_month">Next month</string>
-    <string name="diary_empty_today">No entry yet.\nWrite about today.</string>
+    <string name="diary_empty_today">No entry yet.</string>
     <string name="diary_empty_past">No entry for this day.</string>
     <string name="diary_button_write">Write entry</string>
     <string name="diary_button_edit">Edit entry</string>
     <string name="diary_button_read">Read entry</string>
     <string name="diary_goal_month">%1$s goal</string>
-    <string name="diary_goal_hint_month">Write a goal for this month</string>
+    <string name="diary_goal_hint_month">What\'s your goal?</string>
     <string name="diary_goal_save">Save</string>
     <string name="diary_back">Back</string>
     <string name="diary_editor_hint">How was your day?</string>

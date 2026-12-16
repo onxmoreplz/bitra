@@ -2,7 +2,6 @@ package com.habittracker.bitra.feature.diary
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,9 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,11 +18,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.res.stringResource
@@ -51,54 +48,28 @@ internal fun GoalCard(
     onEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val locale = Locale.getDefault()
-    val monthName = remember(month, locale) { month.month.getDisplayName(TextStyle.FULL, locale) }
+    val text = goals.monthGoal(month)
     Surface(
         shape = CardShape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(width = 1.dp, color = OakBorder),
+        color = PaperCream,
+        border = BorderStroke(width = 1.dp, color = PaperEdge),
         shadowElevation = CardElevation,
         modifier = modifier.fillMaxWidth(),
     ) {
         Box {
-            Column {
-                GoalRow(
-                    label = stringResource(R.string.diary_goal_month, monthName),
-                    text = goals.monthGoal(month),
-                    hint = stringResource(R.string.diary_goal_hint_month),
-                    onClick = onEdit,
-                )
-            }
+            Text(
+                text = text.ifEmpty { stringResource(R.string.diary_goal_hint_month) },
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (text.isEmpty()) HintInk else MaterialTheme.colorScheme.onBackground,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button, onClick = onEdit)
+                    .padding(start = RowPadding, end = TextEnd, top = CardPadding, bottom = CardPadding),
+            )
             Ribbon(modifier = Modifier.align(Alignment.TopEnd).padding(end = RibbonEnd))
         }
-    }
-}
-
-@Composable
-private fun GoalRow(label: String, text: String, hint: String, onClick: () -> Unit) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(RowGap),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = RowPadding, vertical = RowPadding),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = WalnutInk,
-            modifier = Modifier
-                .clip(CircleShape)
-                .background(OakChip)
-                .padding(horizontal = ChipPadding, vertical = 2.dp),
-        )
-        Text(
-            text = text.ifEmpty { hint },
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (text.isEmpty()) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onBackground,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 
@@ -124,6 +95,12 @@ private fun Ribbon(modifier: Modifier = Modifier) {
             Brush.horizontalGradient(listOf(RibbonEdge, RibbonLight, RibbonEdge), startX = 0f, endX = size.width),
         )
         clipPath(path) {
+            // 양옆 가장자리를 따라 가는 박음질 (2026-12-15 시안)
+            val dashes = PathEffect.dashPathEffect(floatArrayOf(STITCH_DASH, STITCH_GAP))
+            val inset = size.width * STITCH_INSET
+            for (x in listOf(inset, size.width - inset)) {
+                drawLine(RibbonStitch, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f, pathEffect = dashes)
+            }
             var y = -size.width
             while (y < size.height) {
                 drawLine(RibbonThread, Offset(0f, y + size.width), Offset(size.width, y), strokeWidth = 1f)
@@ -175,11 +152,11 @@ private fun GoalEditDialog(
     }
 }
 
-private val CardShape = RoundedCornerShape(16.dp)
-private val CardElevation = 2.dp
+private val CardShape = RoundedCornerShape(18.dp)
+private val CardElevation = 3.dp
 private val RowPadding = 16.dp
-private val RowGap = 6.dp
-private val ChipPadding = 10.dp
+private val CardPadding = 20.dp
+private val TextEnd = 64.dp
 private val RibbonWidth = 22.dp
 private val RibbonHeight = 34.dp
 private val RibbonEnd = 20.dp
@@ -191,6 +168,13 @@ private val RibbonEdge = Color(0xFF6B4A33)
 private val RibbonShadow = Color(0x33000000)
 private val RibbonThread = Color(0x24FFFFFF)
 private val RibbonFold = Color(0x40000000)
+private val PaperCream = Color(0xFFFCF6ED)
+private val PaperEdge = Color(0xFFF2EBDD)
+private val HintInk = Color(0xFF6B5F55)
+private val RibbonStitch = Color(0x66FFF1DC)
+private const val STITCH_DASH = 3f
+private const val STITCH_GAP = 3f
+private const val STITCH_INSET = 0.14f
 private const val SHADOW_SHIFT = 2f
 private const val TWILL_STEP = 3f
 private const val FOLD_RATIO = 0.18f
