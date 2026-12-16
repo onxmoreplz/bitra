@@ -23,10 +23,6 @@ import com.habittracker.bitra.core.data.repository.SettingsRepository
 import com.habittracker.bitra.core.data.time.IdGenerator
 import com.habittracker.bitra.core.domain.HabitLimitPolicy
 import dagger.Binds
-import com.habittracker.bitra.core.data.repository.AccountSync
-import com.habittracker.bitra.core.data.repository.SynchronizerAccountSync
-import com.habittracker.bitra.core.data.sync.GuestHabitGate
-import com.habittracker.bitra.core.data.sync.PolicyGuestHabitGate
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -71,12 +67,6 @@ internal abstract class DataModule {
 
     @Binds
     abstract fun bindEntitlementRepository(impl: PlayEntitlementRepository): EntitlementRepository
-
-    @Binds
-    abstract fun bindGuestHabitGate(impl: PolicyGuestHabitGate): GuestHabitGate
-
-    @Binds
-    abstract fun bindAccountSync(impl: SynchronizerAccountSync): AccountSync
 
 
     companion object {

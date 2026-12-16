@@ -4,6 +4,7 @@ import com.habittracker.bitra.core.database.dao.HabitDao
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.HabitCreation
 import com.habittracker.bitra.core.domain.HabitLimitPolicy
+import com.habittracker.bitra.core.data.sync.GuestHabitNotice
 import com.habittracker.bitra.core.data.sync.Synchronizer
 import com.habittracker.bitra.core.data.sync.attempt
 import kotlinx.coroutines.flow.first
@@ -20,6 +21,8 @@ internal class HabitCreationRules @Inject constructor(
     private val entitlementRepository: EntitlementRepository,
     private val limitPolicy: HabitLimitPolicy,
     private val accountSync: AccountSync = AccountSync.NONE,
+    /** 로그인하며 한도를 넘어 계정에 옮기지 못한 비회원 습관 수 (목록 화면 안내). */
+    val guestNotice: GuestHabitNotice = GuestHabitNotice(),
 ) {
     suspend fun check(): HabitCreation {
         val account = accountRepository.account.value

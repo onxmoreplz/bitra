@@ -47,11 +47,4 @@ interface HabitDao {
 
     @Upsert
     suspend fun upsertAll(habits: List<HabitEntity>)
-
-    /**
-     * 기록을 아예 지운다 (소프트 삭제가 아님). 서버에 올린 적 없는 이 기기의 습관을 계정에 옮기지 않을 때만 쓴다
-     * ([com.habittracker.bitra.core.domain.GuestHabitTrim]). 서버에 없는 기록이라 다른 기기와 병합할 일이 없다.
-     */
-    @Query("DELETE FROM habits WHERE id IN (:ids)")
-    suspend fun deleteByIds(ids: List<String>)
 }

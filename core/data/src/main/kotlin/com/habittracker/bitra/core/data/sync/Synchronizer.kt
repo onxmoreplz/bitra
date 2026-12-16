@@ -29,10 +29,11 @@ class Synchronizer @Inject constructor(
     private val remote: RemoteSyncStore,
     private val outbox: SyncOutbox,
     private val cursors: SyncCursors,
-    private val shared: SharedJarSynchronizer,
-    private val goals: GoalSynchronizer,
+    followers: SyncFollowers,
     private val guestGate: GuestHabitGate = GuestHabitGate.UNLIMITED,
 ) {
+    private val shared = followers.sharedJars
+    private val goals = followers.goals
     private val mutex = Mutex()
 
     /** 이 프로세스에서 한 번이라도 동기화를 끝낸 계정. 습관을 만들기 전에 서버 기록을 받았는지 볼 때 쓴다 ([hasSynced]). */
@@ -171,3 +172,9 @@ class Synchronizer @Inject constructor(
 
 /** (계정 uid, 이 기기 기록, 서버 기록) → 옮기지 않고 지운 이 기기 기록 id. */
 private typealias FirstMergeTrim<T> = suspend (uid: String, local: List<T>, server: List<T>) -> Set<String>
+
+/** 개인 기록 다음에 맞추는 것들: 함께 채우는 병과 월 목표. 묶어서 [Synchronizer] 생성자를 짧게 둔다. */
+class SyncFollowers @Inject constructor(
+    val sharedJars: SharedJarSynchronizer,
+    val goals: GoalSynchronizer,
+)

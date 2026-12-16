@@ -32,8 +32,10 @@ class GuestHabitTrimSyncTest {
         remote,
         outbox,
         cursors,
-        SharedJarSynchronizer(local, FakeSharedJarRemote(), outbox, cursors, timeSourceAt("2026-12-16T09:00:00Z")),
-        GoalSynchronizer(FakeLocalGoalSync(), FakeRemoteGoalStore(), outbox, cursors),
+        SyncFollowers(
+            SharedJarSynchronizer(local, FakeSharedJarRemote(), outbox, cursors, timeSourceAt("2026-12-16T09:00:00Z")),
+            GoalSynchronizer(FakeLocalGoalSync(), FakeRemoteGoalStore(), outbox, cursors),
+        ),
         gate,
     )
 
