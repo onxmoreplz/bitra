@@ -10,6 +10,7 @@
 결과를 만든 뒤 scripts/jar/split_jar_glass.py 를 다시 실행한다.
 물리 병 모양 `JarShape.vase` 는 [PROFILE] 에서 유리 두께를 뺀 안쪽 반지름을 쓴다 (값을 바꾸면 함께 바꾼다).
 """
+import math
 import sys
 
 import numpy as np
@@ -20,11 +21,18 @@ OLD_CENTER = 288.5
 NEW_W, NEW_CENTER = 640, 320.0
 RIM_Y, BOTTOM_Y = 38.0, 985.0
 CAP_TOP, CAP_BOTTOM = 60, 960     # 이 사이는 윤곽을 따르고, 바깥(입구 테·바닥 타원)은 경계 줄의 배율을 쓴다
-MAX_HALF = 292.0                  # 가장 넓은 곳의 바깥 반폭 (px)
+MAX_HALF = 278.0                  # 가장 넓은 곳의 바깥 반폭 (px)
 EDGE = 40.0                       # 가장자리에서 이만큼은 늘이지 않는다
 # (위에서부터 비율 t, 가장 넓은 폭 대비 바깥 반폭). 시안 병을 재어 옮긴 값
-PROFILE = [(0.00, 0.80), (0.04, 0.78), (0.10, 0.745), (0.18, 0.775), (0.32, 0.875), (0.48, 0.958),
-           (0.62, 1.00), (0.74, 0.995), (0.85, 0.955), (0.93, 0.87), (0.975, 0.77), (1.00, 0.70)]
+PROFILE = [(0.00, 0.80), (0.032, 0.80), (0.08, 0.775), (0.14, 0.75), (0.20, 0.762), (0.32, 0.83),
+           (0.48, 0.935), (0.62, 0.99), (0.72, 1.00), (0.84, 0.975), (0.93, 0.90), (0.975, 0.80),
+           (1.00, 0.72)]
+# 입구 (2026-12-16 2차, 시안의 벌어진 목): 테 타원 가운데 높이와 납작함, 목이 가장 잘록한 높이
+RIM_CY = 68.0
+RIM_FLAT = 0.12        # 세로 반지름 / 가로 반지름
+NECK_Y = 185.0
+COLLAR_SOURCE = 250    # 목·벌어진 입구의 유리 결은 이전 그림의 몸통 윗부분 한 줄을 늘여 쓴다
+BLEND = 24             # 목 아래에서 이 높이에 걸쳐 원래 몸통 줄로 넘어간다
 
 
 def catmull(points, t):
@@ -42,6 +50,7 @@ def new_half(y):
 
 
 def main(src):
+    import cairo
     old = np.array(Image.open(src).convert("RGBA")).astype(np.float32)
     h = old.shape[0]
     alpha = old[..., 3]
@@ -50,35 +59,82 @@ def main(src):
         xs = np.where(alpha[y] > 40)[0]
         if len(xs):
             old_half[y] = max(OLD_CENTER - xs.min(), xs.max() - OLD_CENTER) + 0.5
-    out = np.zeros((h, NEW_W, 4), np.float32)
+    # 줄마다 정수로 잰 윤곽은 계단이 져서, 몸통 구간은 위아래로 고르게 편다
+    body = old_half.copy()
+    k = np.ones(15) / 15
+    smooth = np.convolve(np.pad(body, 7, mode="edge"), k, mode="valid")
+    old_half = np.where((np.arange(h) > CAP_TOP) & (np.arange(h) < CAP_BOTTOM), smooth, old_half)
+    pre_old = old.copy()
+    pre_old[..., :3] *= old[..., 3:4] / 255.0
     xs_new = np.arange(NEW_W, dtype=np.float32)
-    scale_top = new_half(CAP_TOP) / old_half[CAP_TOP]
-    scale_bottom = new_half(CAP_BOTTOM) / old_half[CAP_BOTTOM]
-    for y in range(h):
-        wo = old_half[y]
-        if wo <= 0:
-            continue
-        if y < CAP_TOP:
-            wn = wo * scale_top
-        elif y > CAP_BOTTOM:
-            wn = wo * scale_bottom
-        else:
-            wn = new_half(y)
-        d_new = np.abs(xs_new - NEW_CENTER)
+    d_new = np.abs(xs_new - NEW_CENTER)
+
+    def warp_row(src_y, wn):
+        """이전 그림의 src_y 줄을 바깥 반폭 wn 으로 늘이고 줄인다 (가장자리 EDGE px 는 옮기기만)."""
+        wo = old_half[src_y]
         edge = min(EDGE, wo * 0.45, wn * 0.45)
         e = wn - d_new
         d_old = np.where(e < edge, wo - e, d_new * (wo - edge) / max(wn - edge, 1e-3))
         x_old = OLD_CENTER + np.sign(xs_new - NEW_CENTER) * d_old
-        # 선형 보간으로 한 줄을 다시 뽑는다 (미리 곱한 값으로 섞어 가장자리가 번지지 않게)
-        row = old[y]
-        pre = row.copy()
-        pre[:, :3] *= row[:, 3:4] / 255.0
         x0 = np.clip(np.floor(x_old).astype(int), 0, old.shape[1] - 2)
         fx = np.clip(x_old - x0, 0, 1)[:, None]
-        sample = pre[x0] * (1 - fx) + pre[x0 + 1] * fx
-        valid = (x_old >= 0) & (x_old <= old.shape[1] - 1) & (d_new <= wn + 2)
-        sample[~valid] = 0
-        out[y] = sample
+        row = pre_old[src_y]
+        sample = row[x0] * (1 - fx) + row[x0 + 1] * fx
+        sample[(x_old < 0) | (x_old > old.shape[1] - 1) | (d_new > wn + 2)] = 0
+        return sample
+
+    out = np.zeros((h, NEW_W, 4), np.float32)
+    scale_bottom = new_half(CAP_BOTTOM) / old_half[CAP_BOTTOM]
+    for y in range(int(RIM_CY), h):
+        if old_half[y] <= 0 and y > CAP_BOTTOM:
+            continue
+        if y > CAP_BOTTOM:
+            out[y] = warp_row(y, old_half[y] * scale_bottom)
+            continue
+        wn = new_half(y)
+        collar = warp_row(COLLAR_SOURCE, wn)
+        if y < NECK_Y:
+            out[y] = collar
+        else:
+            body = warp_row(y, wn) if old_half[y] > 0 else collar
+            k = np.clip((y - NECK_Y) / BLEND, 0, 1)
+            out[y] = collar * (1 - k) + body * k
+
+    # 입구 테: 위에서 비스듬히 본 타원. 뒤쪽 반은 가늘게, 앞쪽 반은 둥글게 말린 두꺼운 테 (시안)
+    rx = new_half(RIM_CY)
+    ry = rx * RIM_FLAT
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, NEW_W, h)
+    c = cairo.Context(surf)
+
+    def arc(rx_, ry_, a0, a1, width, rgba, dy=0.0):
+        c.save()
+        c.translate(NEW_CENTER, RIM_CY + dy)
+        c.scale(1, ry_ / rx_)
+        c.new_path()
+        c.arc(0, 0, rx_, a0, a1)
+        c.restore()
+        c.set_line_width(width)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_source_rgba(*rgba)
+        c.stroke()
+
+    top, bottom = math.pi, 2 * math.pi   # cairo 각도: 위쪽 반이 π..2π
+    # 뒤쪽 테: 바깥 어두운 선, 그 안쪽 밝은 띠, 안쪽 가는 선
+    arc(rx - 1.5, ry, top, bottom, 3.0, (0.58, 0.59, 0.59, 0.85))
+    arc(rx - 6, ry - 1.2, top, bottom, 6.0, (0.85, 0.86, 0.86, 0.55))
+    arc(rx - 10.5, ry - 2.4, top, bottom, 2.0, (0.62, 0.63, 0.63, 0.55))
+    # 앞쪽 테: 두껍게 말린 입술 (그림자 → 유리 몸 → 위쪽 반사 → 바깥 선)
+    arc(rx - 8, ry - 0.8, 0, math.pi, 17.0, (0.76, 0.77, 0.77, 0.55), dy=3.5)
+    arc(rx - 6.5, ry - 1.0, 0, math.pi, 12.0, (0.93, 0.94, 0.94, 0.80))
+    arc(rx - 5, ry - 1.4, 0.15, math.pi - 0.15, 2.4, (1.0, 1.0, 1.0, 0.95), dy=-1.5)
+    arc(rx - 1.2, ry, 0, math.pi, 3.2, (0.52, 0.53, 0.53, 0.9))
+    arc(rx - 11, ry - 2.6, 0.05, math.pi - 0.05, 1.8, (0.55, 0.56, 0.56, 0.6), dy=1.0)
+    surf.flush()
+    rim = np.frombuffer(surf.get_data(), np.uint8).reshape(h, NEW_W, 4).astype(np.float32)
+    rim_pre = rim[..., [2, 1, 0, 3]]  # 미리 곱한 RGBA (0..255)
+    # 테 위쪽 반(타원 가운데보다 위)은 몸통 줄이 없으니 테만, 아래는 몸통 위에 테를 얹는다
+    ra = rim_pre[..., 3:4] / 255.0
+    out = rim_pre + out * (1 - ra)
     a = out[..., 3:4]
     out[..., :3] = np.where(a > 0, out[..., :3] / np.maximum(a / 255.0, 1e-4), 0)
     img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")

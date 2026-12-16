@@ -43,7 +43,7 @@ private const val BEAD_LIFT = 56f
 private const val IMG_SILL_Y = 980f
 
 /** 가장 넓은 곳의 안쪽 반지름 (유리 두께를 뺀 값). 물리 병의 가장 넓은 반지름이 이 폭에 대응한다. */
-private const val IMG_INNER_HALF_WIDTH = 279f
+private const val IMG_INNER_HALF_WIDTH = 265f
 private const val IMG_RIM_Y = 38f
 
 private const val WIDEST_FROM_FLOOR = 0.3f

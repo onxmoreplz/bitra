@@ -19,11 +19,11 @@ X0, X1, Y0, Y1 = -0.21, 0.52, -0.08, 0.52  # 그림이 덮는 범위 (JarTag.kt 
 W, H = int(round((X1 - X0) * S)), int(round((Y1 - Y0) * S))
 
 # 이름표 (병 칸 단위)
-HOLE = (0.215, 0.115)
-TAG_W, TAG_H, TAG_CUT, TAG_TILT = 0.16, 0.27, 0.24, -24.0  # 음수 = 반시계(아래쪽이 오른쪽으로), 2026-12-16 시안
+HOLE = (0.150, 0.118)
+TAG_W, TAG_H, TAG_CUT, TAG_TILT = 0.165, 0.28, 0.24, -22.0  # 음수 = 반시계(아래쪽이 오른쪽으로), 2026-12-16 시안
 HOLE_FROM_TOP, HOLE_R = 0.125, 0.012
 TWINE_W = 0.0105
-NECK_RX, NECK_RY = 0.178, 0.030  # 병목(시안 병의 잘록한 곳)을 감는 끈 타원
+NECK_RX, NECK_RY = 0.166, 0.022  # 병목(시안 병의 잘록한 곳)을 감는 끈 타원
 
 rng = np.random.default_rng(11)
 
@@ -80,7 +80,7 @@ def rope(ctx, pts, width, tone=1.0, alpha=1.0):
     ctx.push_group()
     ctx.set_line_cap(cairo.LINE_CAP_ROUND)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
-    base = np.array([(140, 108, 72), (181, 148, 104), (212, 182, 138), (232, 210, 170)]) / 255.0 * tone
+    base = np.array([(156, 128, 92), (192, 164, 122), (216, 192, 152), (236, 218, 184)]) / 255.0 * tone  # 시안의 밝은 삼끈
     for color, share, shift in zip(base, (1.0, 0.8, 0.5, 0.22), (0.0, 0.0, -0.12, -0.2)):
         ctx.set_source_rgb(*np.clip(color, 0, 1))
         ctx.set_line_width(wpx * share)
@@ -113,7 +113,7 @@ def rope(ctx, pts, width, tone=1.0, alpha=1.0):
         poly(ctx, pts + norm * off)
         ctx.stroke()
     # 잔털
-    for i in rng.integers(0, len(pts), size=int(len(pts) / max(1.0, wpx * 0.2))):
+    for i in rng.integers(0, len(pts), size=int(len(pts) / max(1.0, wpx * 0.6))):
         side = rng.choice([-1, 1])
         start = pts[i] + norm[i] * side * wpx * rng.uniform(0.3, 0.5)
         ang = math.atan2(tang[i][1], tang[i][0]) + side * rng.uniform(0.5, 1.4)
@@ -214,7 +214,7 @@ def main():
     """병목을 두 바퀴 감은 삼끈, 앞 오른쪽의 나비 매듭(고리 둘·꼬리 둘), 한 꼬리에 꿴 크래프트지 이름표 (2026-12-16 시안)."""
     out = np.zeros((H, W, 4), np.float32)
     hx, hy = HOLE
-    knot = (0.095, 0.034)
+    knot = (0.085, 0.024)
 
     tag_rgba, hole_local, _ = paper_tag()
     hpx = P(hx, hy)
@@ -230,21 +230,33 @@ def main():
     shadow[..., 3] = sh * 0.28
 
     kx, ky = knot
-    tail_left = bezier((kx, ky), (kx - 0.025, ky + 0.045), (kx - 0.030, ky + 0.100))
-    tail_tag = bezier((kx, ky), (kx + 0.080, ky + 0.020), (hx, hy - 0.004))
+
+    def loop(cx, cy, rx, ry, rot, start):
+        """한 바퀴 도는 고리: start 각도에서 시작해 같은 자리로 돌아온다 (매듭에서 나가 매듭으로 들어온다)."""
+        pts = []
+        for t in np.linspace(start, start + 2 * math.pi, 120):
+            x, y = rx * math.cos(t), ry * math.sin(t)
+            pts.append((cx + x * math.cos(rot) - y * math.sin(rot), cy + x * math.sin(rot) + y * math.cos(rot)))
+        return pts
+
+    # 나비 매듭 (시안): 매듭에서 오른쪽 위·왼쪽 위로 둥근 고리 둘, 아래로 꼬리 둘 (오른쪽 꼬리는 이름표 구멍으로)
+    right_loop = loop(kx + 0.058, ky - 0.020, 0.060, 0.026, -0.35, math.pi)
+    left_loop = loop(kx - 0.050, ky - 0.018, 0.051, 0.023, 0.35, 0.0)
+    tail_left = bezier((kx, ky), (kx - 0.010, ky + 0.060), (kx - 0.040, ky + 0.125))
+    tail_tag = bezier((kx, ky), (kx + 0.060, ky + 0.020), (hx, hy - 0.004))
 
     def draw_wraps(ctx, tone=1.0):
-        for cy in (0.0, 0.017):
+        for cy in (0.0, 0.015):
             rope(ctx, ellipse_pts(0.0, cy, NECK_RX, NECK_RY, math.pi, 2 * math.pi), TWINE_W, tone * 0.75, 0.38)
-        for cy in (0.0, 0.017):
-            rope(ctx, ellipse_pts(0.0, cy, NECK_RX, NECK_RY, 0, math.pi), TWINE_W, tone)
+        for cy in (0.0, 0.015):
+            rope(ctx, ellipse_pts(0.0, cy, NECK_RX, NECK_RY, -0.06, math.pi + 0.06), TWINE_W, tone)
 
     def draw_bow(ctx):
         rope(ctx, tail_tag, TWINE_W * 0.9, 0.95)
         rope(ctx, tail_left, TWINE_W * 0.9)
-        rope(ctx, bezier((kx, ky), (kx - 0.115, ky - 0.120), (kx - 0.004, ky - 0.004), 80), TWINE_W * 0.9, 0.95)
-        rope(ctx, bezier((kx, ky), (kx + 0.125, ky - 0.130), (kx + 0.004, ky - 0.002), 80), TWINE_W * 0.9)
-        rope(ctx, ellipse_pts(kx, ky, 0.012, 0.010, 0.0, 2 * math.pi, 40), TWINE_W * 1.1, 1.0)
+        rope(ctx, left_loop, TWINE_W * 0.9, 0.95)
+        rope(ctx, right_loop, TWINE_W * 0.9)
+        rope(ctx, ellipse_pts(kx, ky, 0.011, 0.009, 0.0, 2 * math.pi, 40), TWINE_W * 1.15, 1.0)
 
     wraps_surf, wctx = new_ctx()
     draw_wraps(wctx)

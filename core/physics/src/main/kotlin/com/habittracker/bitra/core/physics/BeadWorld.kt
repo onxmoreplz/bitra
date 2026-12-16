@@ -137,25 +137,25 @@ class BeadWorld(
 
         /**
          * 제품 기본 병: 넓은 입구 병 ([JarShape.vase], 2026-12-16 시안), 반지름 6.5mm 구슬 100알.
-         * 높이:가장 넓은 반지름은 병 그림과 같은 3.22:1 이고, 어느 높이에서나 이전 병보다 넓도록 크기를 정해 100알이 80% 높이쯤 찬다 (이전 85%).
-         * 이전 병은 높이 10.85cm, 반지름 3.07cm 물방울형이었다. 저장된 구슬 위치가 새 병 밖이 되지 않는다 (JarShapeTest).
+         * 높이:30% 높이 반지름은 병 그림과 같은 3.39:1 이고, 부피는 이전 물방울형 병(높이 10.85cm, 반지름 3.07cm)과 같게 해
+         * 100알이 이전처럼 85% 높이쯤 찬다. 이전 병에 저장된 구슬 위치가 새 벽에 조금 걸치면 다시 열 때 물리가 안으로 밀어 넣는다.
          */
-        const val TUMBLER_HEIGHT = 0.1029f
-        const val TUMBLER_MAX_RADIUS = 0.032f
+        const val TUMBLER_HEIGHT = 0.1039f
+        const val TUMBLER_MAX_RADIUS = 0.0307f
         const val TUMBLER_BEAD_RADIUS = 0.0065f
         const val TUMBLER_CAPACITY = 100
 
         /** 구슬 30알용 작은 병. 구슬 크기는 같고 병만 낮고 좁다 (30알이면 큰 병의 100알처럼 85~90% 높이까지 찬다). */
-        const val SMALL_TUMBLER_HEIGHT = 0.070f
-        const val SMALL_TUMBLER_MAX_RADIUS = 0.0218f
+        const val SMALL_TUMBLER_HEIGHT = 0.0708f
+        const val SMALL_TUMBLER_MAX_RADIUS = 0.0209f
         const val SMALL_TUMBLER_CAPACITY = 30
 
         /**
          * 구슬 14알용 아주 작은 병 (2026-12-09). 30알 병을 모양 그대로 줄였다(부피 비율 14/30 의 세제곱근).
          * 구슬 크기는 같아서 가장 넓은 곳에 구슬이 2.5알쯤 들어간다. 가득 찬 높이는 TinyJarTest 가 지킨다.
          */
-        const val TINY_TUMBLER_HEIGHT = 0.0544f
-        const val TINY_TUMBLER_MAX_RADIUS = 0.0169f
+        const val TINY_TUMBLER_HEIGHT = 0.0567f
+        const val TINY_TUMBLER_MAX_RADIUS = 0.0167f
         const val TINY_TUMBLER_CAPACITY = 14
 
         /**

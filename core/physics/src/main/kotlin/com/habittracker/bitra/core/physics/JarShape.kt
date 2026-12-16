@@ -48,7 +48,7 @@ class JarShape(
 
         /**
          * 입구가 살짝 벌어지고 그 아래가 잘록한(끈을 감는 목) 넓은 입구 병 (2026-12-16 시안).
-         * 바닥에서 30% 높이가 가장 넓고([maxRadius]), 바닥은 82%, 목(바닥에서 86%)은 73%, 입구는 79%다.
+         * [maxRadius] 는 바닥에서 30% 높이의 반지름이고(가장 넓은 곳은 그보다 1% 안쪽으로 넓다), 바닥은 86%, 목(바닥에서 86%)은 74%, 입구는 79%다.
          * 값은 병 그림(`scripts/jar/reshape_jar_glass.py` 의 PROFILE)에서 유리 두께를 뺀 안쪽 반지름을 잰 것이다.
          */
         fun vase(height: Float, maxRadius: Float): JarShape = JarShape(height) { y ->
@@ -60,7 +60,7 @@ class JarShape(
             0f, 0.03f, 0.08f, 0.18f, 0.30f, 0.42f, 0.55f, 0.68f, 0.78f, 0.86f, 0.92f, 0.97f, 1f,
         )
         private val VASE_RADII = floatArrayOf(
-            0.82f, 0.874f, 0.93f, 0.982f, 1f, 0.98f, 0.927f, 0.854f, 0.778f, 0.734f, 0.74f, 0.774f, 0.787f,
+            0.857f, 0.907f, 0.952f, 0.994f, 1f, 0.967f, 0.898f, 0.81f, 0.754f, 0.74f, 0.767f, 0.792f, 0.791f,
         )
 
         /** 점들을 부드럽게 잇는 Catmull-Rom 곡선의 [t] 위치 값. */

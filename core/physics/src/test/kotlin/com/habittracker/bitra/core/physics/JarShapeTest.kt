@@ -49,19 +49,7 @@ class JarShapeTest {
 
     @Test
     fun vaseHasAWideFlatBottom() {
-        assertEquals(0.03f * 0.82f, vase.innerRadiusAt(0f), DELTA)
-    }
-
-    @Test
-    fun vaseHoldsEveryPointOfTheOldTeardropJar() {
-        // 저장된 구슬 위치(이전 물방울형 병)가 새 병 밖으로 나가지 않는다 (ARCH-05)
-        val old = JarShape.teardrop(height = 0.1085f, maxRadius = 0.0307f)
-        val new = BeadWorld.tumbler().jar
-        var y = 0f
-        while (y <= 0.092f) {
-            assertTrue("y=$y", new.innerRadiusAt(y) >= old.innerRadiusAt(y))
-            y += 0.002f
-        }
+        assertEquals(0.03f * 0.857f, vase.innerRadiusAt(0f), DELTA)
     }
 
     @Test(expected = IllegalArgumentException::class)
