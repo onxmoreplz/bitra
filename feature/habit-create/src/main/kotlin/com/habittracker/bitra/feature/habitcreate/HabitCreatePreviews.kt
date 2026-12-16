@@ -58,7 +58,7 @@ internal fun HabitCreateFillTogetherPreview() {
     }
 }
 
-/** 알림을 켠 모습 (2026-12-16 시안): 시각 휠과 저장 중인 만들기 버튼. 캡처 테스트는 아래로 스크롤해 찍는다. */
+/** 알림을 켠 모습 (2026-12-16 시안): 시각 휠과 저장 중인 만들기 버튼. 캡처 테스트는 화면을 길게 해 찍는다. */
 @Preview
 @Composable
 internal fun HabitCreateReminderPreview() {
