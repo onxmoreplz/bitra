@@ -112,15 +112,21 @@ private fun DrawScope.drawStageImage(image: ImageBitmap, base: Offset, size: Siz
 }
 
 /**
- * 화분 받침 (2026-12-16 시안): 화분보다 조금 넓은 토분 접시. [front] 가 false 면 화분 뒤에 깔리는 안쪽 면,
- * true 면 화분 밑동을 가리는 앞쪽 테두리다. [floor] 는 받침 바닥 가운데이고, 화분은 [OLIVE_SAUCER_LIFT] 만큼 올려 세운다.
+ * 화분 받침 (2026-12-16 시안): 화분 밑동보다 한 둘레 넓은 토분 접시. [front] 가 false 면 화분 뒤에 깔리는 안쪽 면,
+ * true 면 화분 밑동을 가리는 앞쪽 테두리다. [floor] 는 화분을 그리는 기준(그림 가운데) 아래의 받침 바닥이고,
+ * 화분은 [OLIVE_SAUCER_LIFT] 만큼 올려 세운다.
+ * 받침의 가운데·폭은 그림에서 잰 화분 밑동에 맞춘다 (2026-12-16: 0단계 그림은 화분이 그림 가운데보다 왼쪽에 있어
+ * 그림 가운데·화분 윗지름으로 놓으면 받침이 오른쪽으로 비켜나고 너무 넓었다).
  */
-fun DrawScope.drawOliveSaucer(floor: Offset, stage: Int, front: Boolean) {
-    val width = OliveStages.potWidthDp(stage) * density * SAUCER_WIDTH
+fun DrawScope.drawOliveSaucer(image: ImageBitmap, floor: Offset, stage: Int, front: Boolean) {
+    val index = stage.coerceIn(0, POT_BOTTOM_CENTER.size - 1)
+    val imageWidth = stageSize(image, stage).width
+    val width = imageWidth * POT_BOTTOM_WIDTH[index] * SAUCER_WIDTH
+    val centerX = floor.x + imageWidth * (POT_BOTTOM_CENTER[index] - HALF)
     val depth = SAUCER_DEPTH * density
     val rim = SAUCER_RIM * density
     val rimTop = floor.y - rim
-    val left = floor.x - width / 2f
+    val left = centerX - width / 2f
     if (!front) {
         drawOval(
             StageContactShadow,
@@ -170,7 +176,18 @@ fun DrawScope.drawOliveSaucer(floor: Offset, stage: Int, front: Boolean) {
 
 /** 화분을 받침 안에 앉힐 때 화분 바닥을 받침 바닥보다 올리는 양(dp). */
 const val OLIVE_SAUCER_LIFT = 2f
-private const val SAUCER_WIDTH = 1.08f
+private const val SAUCER_WIDTH = 1.22f
+private const val HALF = 0.5f
+
+// 단계 그림마다 잰 화분 밑동(맨 아래에서 그림 높이 2% 위)의 가운데·폭, 그림 폭에 대한 비율 (scripts/olive 그림이 바뀌면 다시 잰다)
+private val POT_BOTTOM_CENTER = floatArrayOf(
+    0.447f, 0.497f, 0.497f, 0.498f, 0.498f, 0.499f, 0.498f, 0.498f, 0.498f, 0.499f, 0.499f,
+    0.499f, 0.499f, 0.499f, 0.499f, 0.499f, 0.499f, 0.499f, 0.5f, 0.499f, 0.499f, 0.499f,
+)
+private val POT_BOTTOM_WIDTH = floatArrayOf(
+    0.377f, 0.519f, 0.512f, 0.414f, 0.409f, 0.4f, 0.388f, 0.376f, 0.364f, 0.356f, 0.352f,
+    0.348f, 0.345f, 0.344f, 0.343f, 0.342f, 0.341f, 0.341f, 0.344f, 0.345f, 0.347f, 0.344f,
+)
 private const val SAUCER_DEPTH = 8f
 private const val SAUCER_RIM = 4.5f
 private const val SAUCER_LIP = 2.2f

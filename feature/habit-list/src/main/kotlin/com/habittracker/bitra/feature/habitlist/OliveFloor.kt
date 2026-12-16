@@ -42,9 +42,9 @@ internal fun OliveFloor(stage: Int, modifier: Modifier = Modifier) {
         )
         // 선반 위 화분과 같은 토분 받침 (2026-12-16 시안)
         val pot = base - Offset(0f, OLIVE_SAUCER_LIFT.dp.toPx())
-        drawOliveSaucer(base, stage, front = false)
+        drawOliveSaucer(plant, base, stage, front = false)
         drawOliveStageContactShadow(pot, stage)
         drawOliveStage(plant, pot, stage, shadow = false)
-        drawOliveSaucer(base, stage, front = true)
+        drawOliveSaucer(plant, base, stage, front = true)
     }
 }

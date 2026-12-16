@@ -5,8 +5,6 @@
 - core/designsystem/.../wall_sunlight.webp : 창으로 들어온 아침 햇살과 창살 그림자 (흰 벽 위에 얹는 옅은 회색 그늘)
 - feature/habit-list/.../jar_coaster.webp  : 병 아래 깐 둥근 황마(주트) 코스터, 비스듬히 본 모양
 - feature/habit-list/.../jar_wall_shadow.webp : 병 그림 윤곽을 흐린 벽 그림자 (빛이 왼쪽 위에서 온다)
-- feature/habit-list/.../shelf_vase.webp   : 점박이 크림색 도자기 꽃병
-- feature/habit-list/.../shelf_leaf.webp   : 선반에 떨어진 올리브 잎 한 장
 - core/designsystem/.../shelf_bracket.webp : 판자 아래 놋쇠 브래킷 (이 그림만 1dp = 8px)
 
 사용: python3 scripts/main/make_main_props.py [미리보기폴더]   (저장소 루트에서. pycairo, numpy, opencv-python, pillow)
@@ -177,76 +175,6 @@ def jar_wall_shadow():
     return out
 
 
-# ---------------------------------------------------------------- 도자기 꽃병
-def vase():
-    """크림색 무광 도자기 꽃병 (몸통 둥글고 목이 짧다), 검은 점박이 유약. 그림 34dp × 46dp, 바닥 가운데는 아래에서 3dp."""
-    W, H = 34 * PX, 46 * PX
-    cx, floor = W / 2, H - 3 * PX
-    s, c = surface(W, H)
-    # 옆모습 반폭 프로파일 (바닥 → 입구, dp). Catmull-Rom 으로 촘촘히 이어 매끈한 윤곽을 만든다
-    prof = [(0.0, 10.4), (0.07, 13.3), (0.30, 15.4), (0.50, 14.5), (0.68, 10.1), (0.79, 5.5),
-            (0.89, 4.6), (0.96, 5.2), (1.0, 5.6)]
-    height = 36 * PX
-    ts = np.linspace(0, 1, 400)
-    ks = [t for t, _ in prof]
-    ws = [w for _, w in prof]
-
-    def catmull(t):
-        i = max(0, min(len(ks) - 2, int(np.searchsorted(ks, t, side="right")) - 1))
-        p0, p1 = ws[max(i - 1, 0)], ws[i]
-        p2, p3 = ws[i + 1], ws[min(i + 2, len(ws) - 1)]
-        u = (t - ks[i]) / (ks[i + 1] - ks[i])
-        return 0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u ** 3)
-
-    dense = [(t, catmull(t)) for t in ts]
-    prof = dense
-    c.move_to(cx + dense[0][1] * PX, floor)
-    for t, w in dense:
-        c.line_to(cx + w * PX, floor - t * height)
-    for t, w in reversed(dense):
-        c.line_to(cx - w * PX, floor - t * height)
-    c.close_path()
-    c.set_source_rgb(1, 1, 1)
-    c.fill()
-    shape = to_rgba(s)[..., 3]
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    # 원통 음영: 왼쪽 위 빛
-    half = np.interp(floor - yy, [t * height for t, _ in prof], [w * PX for _, w in prof])
-    nx = np.clip((xx - cx) / np.maximum(half, 1), -1, 1)
-    nz = np.sqrt(np.clip(1 - nx * nx, 0, 1))
-    light = np.clip(0.55 * nz - 0.45 * nx + 0.25, 0, 1.2)
-    shade = 0.84 + 0.18 * light
-    shade *= 1 - 0.12 * np.clip((yy - (floor - 6 * PX)) / (6 * PX), 0, 1)  # 바닥 쪽 어둡게
-    base = np.array([0.95, 0.93, 0.88], np.float32)
-    rgb = base * shade[..., None]
-    # 부드러운 하이라이트
-    hl = np.exp(-(((xx - (cx - 6.5 * PX)) / (2.6 * PX)) ** 2 + ((yy - (floor - 13 * PX)) / (7 * PX)) ** 2))
-    rgb += 0.08 * hl[..., None]
-    # 점박이
-    spk = np.zeros((H, W), np.float32)
-    for _ in range(70):
-        x, y = RNG.uniform(cx - 15 * PX, cx + 15 * PX), RNG.uniform(floor - height, floor)
-        spk[int(y), int(x)] = float(RNG.uniform(4, 9))
-    spk = np.clip(cv2.GaussianBlur(spk, (0, 0), 0.7), 0, 0.6)
-    rgb = rgb * (1 - 0.55 * spk[..., None]) + np.array([0.33, 0.28, 0.22]) * 0.55 * spk[..., None]
-    # 입구 안쪽 어두운 타원
-    mouth_y = floor - height
-    s2, c2 = surface(W, H)
-    c2.save(); c2.translate(cx, mouth_y + 0.6 * PX); c2.scale(3.9 * PX, 1.2 * PX); c2.arc(0, 0, 1, 0, 2 * math.pi); c2.restore()
-    c2.set_source_rgb(1, 1, 1); c2.fill()
-    m = to_rgba(s2)[..., 3]
-    rgb = rgb * (1 - m[..., None]) + np.array([0.42, 0.37, 0.31]) * m[..., None]
-    noise = cv2.GaussianBlur(RNG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 0.9)
-    rgb *= (1 + 0.015 * noise)[..., None]
-    body = np.dstack([np.clip(rgb, 0, 1), shape])
-    # 닿는 그림자
-    s3, c3 = surface(W, H)
-    c3.save(); c3.translate(cx + 1.0 * PX, floor); c3.scale(11 * PX, 2.0 * PX); c3.arc(0, 0, 1, 0, 2 * math.pi); c3.restore()
-    c3.set_source_rgb(0, 0, 0); c3.fill()
-    sh = shadow_of(to_rgba(s3)[..., 3], 1.2 * PX, 0, 0, 0.45)
-    return over(sh, body)
-
-
 # ---------------------------------------------------------------- 놋쇠 브래킷
 BRACKET_PX = 8  # 브래킷 그림만 1dp = 8px (작아서 더 촘촘히)
 
@@ -306,34 +234,6 @@ def bracket():
     return over(sh, body)
 
 
-# ---------------------------------------------------------------- 올리브 잎
-def leaf():
-    """선반 위에 누운 올리브 잎 한 장 (윗면은 회녹색, 살짝 휘었다). 그림 20dp × 8dp."""
-    W, H = 20 * PX, 8 * PX
-    s, c = surface(W, H)
-    c.translate(W / 2, H / 2 + 0.5 * PX)
-    c.rotate(-0.22)
-    L, w = 8.6 * PX, 1.8 * PX
-    c.move_to(-L, 0)
-    c.curve_to(-L * 0.5, -w * 1.25, L * 0.45, -w * 1.15, L, -0.4 * PX)
-    c.curve_to(L * 0.45, w * 0.95, -L * 0.5, w * 1.05, -L, 0)
-    c.close_path()
-    g = cairo.LinearGradient(0, -w, 0, w)
-    g.add_color_stop_rgb(0, 0.58, 0.63, 0.50)
-    g.add_color_stop_rgb(1, 0.45, 0.50, 0.38)
-    c.set_source(g)
-    c.fill_preserve()
-    shape_path = c.copy_path()
-    c.set_line_width(0.6 * PX)
-    c.set_source_rgba(0.80, 0.84, 0.72, 0.55)
-    c.move_to(-L * 0.95, 0)
-    c.curve_to(-L * 0.3, -0.5 * PX, L * 0.3, -0.5 * PX, L * 0.95, -0.4 * PX)
-    c.stroke()
-    body = to_rgba(s)
-    sh = shadow_of(body[..., 3], 0.8 * PX, 0.6 * PX, 1.0 * PX, 0.35)
-    return over(sh, body)
-
-
 def preview(rgba, path, bg=(250, 249, 246)):
     im = Image.fromarray((np.clip(rgba, 0, 1) * 255).astype(np.uint8), "RGBA")
     b = Image.new("RGBA", im.size, bg + (255,))
@@ -346,8 +246,6 @@ def main():
         os.path.join(DS, "wall_sunlight.webp"): (wall_sunlight(), dict(quality=90)),
         os.path.join(HL, "jar_coaster.webp"): (coaster(), dict(quality=94)),
         os.path.join(HL, "jar_wall_shadow.webp"): (jar_wall_shadow(), dict(quality=88)),
-        os.path.join(HL, "shelf_vase.webp"): (vase(), dict(quality=94)),
-        os.path.join(HL, "shelf_leaf.webp"): (leaf(), dict(quality=94)),
         os.path.join(DS, "shelf_bracket.webp"): (bracket(), dict(quality=95)),
     }
     for path, (rgba, kw) in outs.items():
