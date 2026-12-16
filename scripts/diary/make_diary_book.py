@@ -232,41 +232,6 @@ def draw():
     c.paint()
     c.restore()
 
-    # 표지 위에 놓인 마른 들꽃 한 줄기 (2026-12-16 시안): 가는 줄기, 작은 크림색 꽃송이, 회녹색 잎 몇 장. 아래에 옅은 그림자
-    def sprig(ctx, shade):
-        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
-        stems = [
-            ((x0 + 330, yt - 5), (x0 + 270, yt - 14), (x0 + 215, yt - 18), (x0 + 180, yt - 28)),
-            ((x0 + 262, yt - 13), (x0 + 240, yt - 22), (x0 + 222, yt - 34), (x0 + 205, yt - 40)),
-            ((x0 + 240, yt - 16), (x0 + 228, yt - 20), (x0 + 200, yt - 18), (x0 + 186, yt - 14)),
-        ]
-        for i, (p0, p1, p2, p3) in enumerate(stems):
-            ctx.set_line_width(1.8 if i == 0 else 1.3)
-            ctx.set_source_rgba(0.52 * shade, 0.45 * shade, 0.30 * shade, 1)
-            ctx.move_to(*p0); ctx.curve_to(*p1, *p2, *p3); ctx.stroke()
-        for lx, ly, ang in ((x0 + 290, yt - 12, -0.5), (x0 + 252, yt - 16, 0.6), (x0 + 232, yt - 25, -0.9)):
-            ctx.save(); ctx.translate(lx, ly); ctx.rotate(ang); ctx.scale(7.5, 2.2)
-            ctx.arc(0, 0, 1, 0, 2 * math.pi); ctx.restore()
-            ctx.set_source_rgba(0.60 * shade, 0.62 * shade, 0.50 * shade, 1); ctx.fill()
-        for fx, fy, r in ((x0 + 180, yt - 28, 5.6), (x0 + 205, yt - 40, 6.0), (x0 + 186, yt - 14, 5.0),
-                          (x0 + 194, yt - 33, 4.4), (x0 + 213, yt - 46, 4.2), (x0 + 172, yt - 20, 3.8)):
-            for k in range(6):
-                a_ = k * math.pi / 3
-                ctx.save(); ctx.translate(fx + math.cos(a_) * r * 0.55, fy + math.sin(a_) * r * 0.45)
-                ctx.rotate(a_); ctx.scale(r * 0.55, r * 0.35); ctx.arc(0, 0, 1, 0, 2 * math.pi); ctx.restore()
-                ctx.set_source_rgba(0.95 * shade, 0.90 * shade, 0.78 * shade, 1); ctx.fill()
-            ctx.arc(fx, fy, r * 0.32, 0, 2 * math.pi)
-            ctx.set_source_rgba(0.80 * shade, 0.64 * shade, 0.34 * shade, 1); ctx.fill()
-
-    fl_s, fl = new_surface()
-    fl.translate(2.5, 3.5)
-    sprig(fl, 0)
-    # 꽃 그림자는 책 윗면에 얹힌 것이라 책 위에 직접 그린다
-    fl_np = cv2.GaussianBlur(to_np(fl_s)[..., 3], (0, 0), 1.6) * 0.30 / 255.0
-    sprig_surf, sc = new_surface()
-    sprig(sc, 1)
-    sprig_np = to_np(sprig_surf)
-
     img = to_np(surf)
     # 면 사이에 이음매가 보이지 않게 색만 아주 살짝 번지게 한다 (알파는 그대로 — 가장자리는 선명하게)
     soft = cv2.GaussianBlur(img[..., :3], (0, 0), 0.9)
@@ -297,13 +262,6 @@ def draw():
     out_rgb = rgb + sh_rgb * shd * (1 - alpha)
     out_a = np.clip(alpha + shd * (1 - alpha), 0, 1)
     out = np.concatenate([out_rgb, out_a * 255.0], axis=2)
-    # 책 위의 꽃 그림자와 꽃 (미리 곱한 값끼리 겹친다)
-    fa = fl_np[..., None]
-    out[..., :3] = out[..., :3] * (1 - fa)
-    out[..., 3:4] = out[..., 3:4] + fa * 255.0 * (1 - out[..., 3:4] / 255.0)
-    sa = sprig_np[..., 3:4] / 255.0
-    out[..., :3] = sprig_np[..., :3] + out[..., :3] * (1 - sa)
-    out[..., 3:4] = sprig_np[..., 3:4] + out[..., 3:4] * (1 - sa)
     a = np.maximum(out[..., 3:4] / 255.0, 1e-4)
     straight = np.concatenate([np.clip(out[..., :3] / a, 0, 255), out[..., 3:4]], axis=2)
     return straight.astype(np.uint8)
