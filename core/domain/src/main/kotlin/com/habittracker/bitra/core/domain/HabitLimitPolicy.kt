@@ -1,10 +1,11 @@
 package com.habittracker.bitra.core.domain
 
 /**
- * 만들 수 있는 습관 수와 참여할 수 있는 함께 채우는 병 수를 정한다 (2026-12-09 결정, 2026-12-15 무료 회원 직접 만들기를 2개로 변경).
+ * 만들 수 있는 습관 수와 참여할 수 있는 함께 채우는 병 수를 정한다
+ * (2026-12-09 결정, 2026-12-15 무료 회원 직접 만들기를 2개로 늘렸다가 2026-12-16 구독 전환을 위해 다시 1개로).
  *
  * - 비회원: 습관 1개. 더 만들려면 로그인.
- * - 무료 회원: 내가 직접 만든 습관 2개(함께 채우는 병을 만들어도 이 2개에 센다) + 다른 사람이 만든 병 참여 1개.
+ * - 무료 회원: 내가 직접 만든 습관 1개(함께 채우는 병을 만들어도 이 1개에 센다) + 다른 사람이 만든 병 참여 1개.
  * - 구독자(`UNLIMITED_HABITS`): 제한 없음. 구독자의 참여 한도는 아직 정하지 않아 제한을 두지 않는다.
  *
  * 비로그인 맛보기 제한과 유료 제한을 한 곳에서 다뤄서, 결제를 붙일 때 화면 코드는 바뀌지 않고 [Entitlements]만 달라지게 한다.
@@ -44,7 +45,7 @@ class HabitLimitPolicy(
         const val DEFAULT_GUEST_LIMIT = 1
 
         /** 무료 회원이 직접 만들 수 있는 습관 수. */
-        const val DEFAULT_SIGNED_IN_FREE_LIMIT: Int = 2
+        const val DEFAULT_SIGNED_IN_FREE_LIMIT: Int = 1
 
         /** 무료 회원이 참여할 수 있는 다른 사람의 함께 채우는 병 수. */
         const val DEFAULT_FREE_JOIN_LIMIT: Int = 1
