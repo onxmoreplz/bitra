@@ -26,8 +26,8 @@ BEADS = 46
 SEED = 11
 
 # core/jarscene/JarCanvas.kt 와 같은 기준점 (병 그림 픽셀)
-IMG_W, IMG_H = 639, 1000
-CX, FLOOR_Y, SILL_Y = 288.5, 935.0, 980.0
+IMG_W, IMG_H = 640, 1000
+CX, FLOOR_Y, SILL_Y = 320.0, 935.0, 980.0
 BEAD_LIFT = 34.0         # 앞쪽 구슬이 바닥 앞 모서리 위에 놓인다
 BEAD_R = 54.6
 TILT = 0.12
@@ -138,7 +138,7 @@ def pour(radius, count):
 
 
 def render_jar(glass, beads):
-    """병 그림 크기(639×1000) 위에 구슬과 병 바닥 그림자를 그리고 유리를 얹는다."""
+    """병 그림 크기(640×1000) 위에 구슬과 병 바닥 그림자를 그리고 유리를 얹는다."""
     wood = [rich_bead(load(f"bead_wood_{i}.webp")) for i in range(1, 7)]
     white = [rich_bead(load(f"bead_white_{i}.webp")) for i in range(1, 4)]
     layer = Image.new("RGBA", (IMG_W, IMG_H), (0, 0, 0, 0))

@@ -136,26 +136,26 @@ class BeadWorld(
         const val AXES = 3
 
         /**
-         * 제품 기본 병: 물방울형 화병 ([JarShape.teardrop]), 반지름 6.5mm 구슬 100알.
-         * 2026-12-09 2D 화병 그림(높이:폭 약 1.74:1)의 비율에 맞춰 낮고 넓게 바꿨다.
-         * 부피(반지름² × 높이)는 이전(높이 13cm, 반지름 2.78cm)과 거의 같아 100알이 차는 높이가 비슷하다.
+         * 제품 기본 병: 넓은 입구 병 ([JarShape.vase], 2026-12-16 시안), 반지름 6.5mm 구슬 100알.
+         * 높이:가장 넓은 반지름은 병 그림과 같은 3.22:1 이고, 어느 높이에서나 이전 병보다 넓도록 크기를 정해 100알이 80% 높이쯤 찬다 (이전 85%).
+         * 이전 병은 높이 10.85cm, 반지름 3.07cm 물방울형이었다. 저장된 구슬 위치가 새 병 밖이 되지 않는다 (JarShapeTest).
          */
-        const val TUMBLER_HEIGHT = 0.1085f
-        const val TUMBLER_MAX_RADIUS = 0.0307f
+        const val TUMBLER_HEIGHT = 0.1029f
+        const val TUMBLER_MAX_RADIUS = 0.032f
         const val TUMBLER_BEAD_RADIUS = 0.0065f
         const val TUMBLER_CAPACITY = 100
 
         /** 구슬 30알용 작은 병. 구슬 크기는 같고 병만 낮고 좁다 (30알이면 큰 병의 100알처럼 85~90% 높이까지 찬다). */
-        const val SMALL_TUMBLER_HEIGHT = 0.0735f
-        const val SMALL_TUMBLER_MAX_RADIUS = 0.021f
+        const val SMALL_TUMBLER_HEIGHT = 0.068f
+        const val SMALL_TUMBLER_MAX_RADIUS = 0.0211f
         const val SMALL_TUMBLER_CAPACITY = 30
 
         /**
          * 구슬 14알용 아주 작은 병 (2026-12-09). 30알 병을 모양 그대로 줄였다(부피 비율 14/30 의 세제곱근).
          * 구슬 크기는 같아서 가장 넓은 곳에 구슬이 2.5알쯤 들어간다. 가득 찬 높이는 TinyJarTest 가 지킨다.
          */
-        const val TINY_TUMBLER_HEIGHT = 0.0625f
-        const val TINY_TUMBLER_MAX_RADIUS = 0.0163f
+        const val TINY_TUMBLER_HEIGHT = 0.0544f
+        const val TINY_TUMBLER_MAX_RADIUS = 0.0169f
         const val TINY_TUMBLER_CAPACITY = 14
 
         /**
@@ -171,7 +171,7 @@ class BeadWorld(
                 else -> Triple(TUMBLER_HEIGHT, TUMBLER_MAX_RADIUS, TUMBLER_CAPACITY)
             }
             return BeadWorld(
-                jar = JarShape.teardrop(height = height, maxRadius = maxRadius),
+                jar = JarShape.vase(height = height, maxRadius = maxRadius),
                 beadRadius = TUMBLER_BEAD_RADIUS,
                 capacity = beads,
                 config = config,

@@ -62,7 +62,8 @@ fun BitraEmptyJar(modifier: Modifier = Modifier, fill: Color = Color.Transparent
 
 /** 입구 왼쪽에서 시작해 왼쪽 벽 → 바닥 → 오른쪽 벽 → 입구 오른쪽으로 도는 윤곽. */
 private fun jarOutline(): List<Offset> {
-    val shape = JarShape.teardrop(height = SHAPE_HEIGHT, maxRadius = SHAPE_MAX_RADIUS)
+    // 넓은 입구 병 (2026-12-16 시안, 앱의 병 그림과 같은 모양)
+    val shape = JarShape.vase(height = SHAPE_HEIGHT, maxRadius = SHAPE_MAX_RADIUS)
     val scale = MAX_HALF_WIDTH / SHAPE_MAX_RADIUS
     val left = (0..STEPS).map { i ->
         val t = i / STEPS.toFloat()
@@ -77,7 +78,7 @@ private const val VIEW_W = 136f
 private const val CENTER_X = 68f
 private const val TOP_Y = 10f
 private const val BOTTOM_Y = 180f
-private const val MOUTH = 24f
+private const val MOUTH = 37.8f
 private const val MAX_HALF_WIDTH = 48f
 private const val RIM_RY = 3.8f
 private const val FLOOR_Y = 182f
@@ -91,8 +92,8 @@ private const val LINE = 1.4f
 private const val BASE_LINE = 1.1f
 private const val STEPS = 60
 private const val HALF_TURN = 180f
-private const val SHAPE_HEIGHT = 0.13f
-private const val SHAPE_MAX_RADIUS = 0.0278f
+private const val SHAPE_HEIGHT = 0.1029f
+private const val SHAPE_MAX_RADIUS = 0.032f
 private val GlassLine = Color(0x6B2B2926)
 private val GlassBack = Color(0x4D2B2926)
 private val GlassFront = Color(0x802B2926)

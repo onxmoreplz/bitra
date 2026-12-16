@@ -64,7 +64,6 @@ import com.habittracker.bitra.core.designsystem.component.OliveStages
 import com.habittracker.bitra.core.designsystem.component.WallBackdrop
 import com.habittracker.bitra.core.designsystem.component.WallShelf
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
-import com.habittracker.bitra.core.jarscene.R as JarSceneR
 import com.habittracker.bitra.core.jarscene.JarStill
 import com.habittracker.bitra.core.jarscene.SettledPile
 import com.habittracker.bitra.core.jarscene.settledPile
@@ -159,9 +158,6 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
     // 병마다 구슬을 따로 쌓지 않도록 100알 병의 쌓인 모양을 한 번만 계산해 나눠 쓴다
     val pile by produceState<SettledPile?>(initialValue = null) { value = settledPile(SETTLED_CAPACITY) }
     val oliveStage = OliveGrowth.stage(state.activeHours)
-    val whiteBead = ImageBitmap.imageResource(JarSceneR.drawable.bead_white_1)
-    val woodBead = ImageBitmap.imageResource(JarSceneR.drawable.bead_wood_2)
-    val looseBeads = remember(whiteBead, woodBead) { LooseBeads(white = whiteBead, wood = woodBead) }
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
         contentPadding = WindowInsets.navigationBars.asPaddingValues().let {
@@ -186,8 +182,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
             )
         }
         itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "empty-$index" }) { rowIndex, row ->
-            // 첫 병 선반에는 병 사이에 구슬 두 알이 굴러 나와 있다 (2026-12-16 시안)
-            WallShelf(modifier = if (rowIndex == 0 && row.isNotEmpty()) Modifier.looseBeads(looseBeads) else Modifier) {
+            WallShelf {
                 if (row.isEmpty()) Spacer(modifier = Modifier.height(EMPTY_ROW_HEIGHT))
                 row.forEachIndexed { column, habit ->
                     // 처음 열면 병이 앞에서부터 차례로 떠오른다
@@ -275,10 +270,9 @@ private fun ShelfJar(
 ) {
     val done = habit.todayBeads > 0
     val tag = ImageBitmap.imageResource(R.drawable.jar_tag)
-    val twine = ImageBitmap.imageResource(R.drawable.jar_twine)
     val coaster = ImageBitmap.imageResource(R.drawable.jar_coaster)
     val wallShadow = ImageBitmap.imageResource(R.drawable.jar_wall_shadow)
-    val art = remember(tag, twine, coaster, wallShadow) { ShelfJarArt(tag, twine, coaster, wallShadow) }
+    val art = remember(tag, coaster, wallShadow) { ShelfJarArt(tag, coaster, wallShadow) }
     // 오늘 담았는지는 글줄 대신 병의 이름표·밝기로 보이므로, 화면 읽기에는 말로 알린다
     val todayState = if (done) {
         stringResource(R.string.habit_list_today_beads, habit.todayBeads)
@@ -292,16 +286,16 @@ private fun ShelfJar(
         animationSpec = tween(durationMillis = TAG_FADE_MILLIS),
         label = "jarTagAlpha",
     )
-    // 끈과 벽 그림자도 병이 다 나타난 뒤에 뜬다 (병보다 먼저 허공에 보이지 않게)
-    val twineAlpha by animateFloatAsState(
+    // 벽 그림자도 병이 다 나타난 뒤에 뜬다 (병보다 먼저 허공에 보이지 않게)
+    val shownAlpha by animateFloatAsState(
         targetValue = if (jarShown) 1f else 0f,
         animationSpec = tween(durationMillis = TAG_FADE_MILLIS),
-        label = "jarTwineAlpha",
+        label = "jarShownAlpha",
     )
     // 코스터와 벽 그림자는 눌림 영역(둥글게 잘리는 Column) 밖, 병 칸 전체 상자에 그린다: 안에 그리면 가장자리가 잘렸다
     Box(
         contentAlignment = Alignment.BottomCenter,
-        modifier = modifier.jarBackdrop(art = art, shown = { twineAlpha }),
+        modifier = modifier.jarBackdrop(art = art, shown = { shownAlpha }),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -320,7 +314,6 @@ private fun ShelfJar(
                 pile = pile,
                 lit = done,
                 art = art,
-                twineAlpha = { twineAlpha },
                 tagAlpha = { tagAlpha },
                 onShow = { jarShown = true },
             )
@@ -333,19 +326,17 @@ private fun ShelfJar(
 /** 선반 병 둘레에 그리는 그림들 (2026-12-16 시안). */
 private class ShelfJarArt(
     val tag: ImageBitmap,
-    val twine: ImageBitmap,
     val coaster: ImageBitmap,
     val wallShadow: ImageBitmap,
 )
 
-/** 병 그림과 구슬. 병목에는 늘 삼끈이 감겨 있고, 오늘 담은 병은 종이 이름표를 건다 (2026-12-10, 2026-12-16 시안). */
+/** 병 그림과 구슬. 오늘 담은 병만 병목에 삼끈 나비 매듭과 종이 이름표를 건다 (2026-12-10, 2026-12-16 시안). */
 @Composable
 private fun ShelfJarBody(
     habit: HabitCardUi,
     pile: SettledPile?,
     lit: Boolean,
     art: ShelfJarArt,
-    twineAlpha: () -> Float,
     tagAlpha: () -> Float,
     onShow: () -> Unit,
 ) {
@@ -354,7 +345,7 @@ private fun ShelfJarBody(
         modifier = Modifier
             .width(SHELF_JAR_WIDTH)
             .height(SHELF_JAR_VISIBLE)
-            .jarOnShelf(lit = lit, art = art, twineAlpha = twineAlpha, tagAlpha = tagAlpha),
+            .jarOnShelf(lit = lit, art = art, tagAlpha = tagAlpha),
     ) {
         // 100알 병은 미리 쌓아 둔 더미가 준비된 뒤에 그린다. 준비 전에 그리면 구슬이 하나씩 떨어지며 생긴다 (2026-12-10)
         if (habit.jarCapacity != SETTLED_CAPACITY || pile != null) {
@@ -391,7 +382,7 @@ private fun ShelfJarLoading(modifier: Modifier = Modifier) {
  * 병 칸 뒤에 까는 것 (2026-12-16 시안): 왼쪽 위 빛에 오른쪽 벽으로 지는 흐린 병 그림자와 병 밑의 황마 코스터.
  * 병 칸 상자의 아래가 병 상자의 아래와 같고(BottomCenter), 병 그림의 자리는 `JarCanvas` 의 투영과 같은 계산이다:
  * 병 그림 높이 1000px 이 [SHELF_JAR_VISIBLE] − [FLOOR_GAP] 에 맞고, 그림의 밑면(980px)이 바닥선에,
- * 그림 x 288.5px 가 가운데에 온다.
+ * 그림 x 320px 가 가운데에 온다.
  */
 private fun Modifier.jarBackdrop(art: ShelfJarArt, shown: () -> Float): Modifier = drawBehind {
     val floor = size.height - FLOOR_GAP.toPx()
@@ -426,13 +417,12 @@ private fun Modifier.jarBackdrop(art: ShelfJarArt, shown: () -> Float): Modifier
 }
 
 /**
- * 병이 코스터 위에 서 있는 느낌: 병 밑의 작은 접촉 그림자와 병목의 삼끈(오늘 담은 병은 종이 이름표까지).
+ * 병이 코스터 위에 서 있는 느낌: 병 밑의 작은 접촉 그림자, 오늘 담은 병은 병목의 끈과 이름표.
  * 안 담은 병은 조금 어둡게 눌러 둔다.
  */
 private fun Modifier.jarOnShelf(
     lit: Boolean,
     art: ShelfJarArt,
-    twineAlpha: () -> Float,
     tagAlpha: () -> Float,
 ): Modifier = this
     .drawBehind {
@@ -447,10 +437,8 @@ private fun Modifier.jarOnShelf(
     .alpha(if (lit) 1f else DIM_ALPHA)
     .drawWithContent {
         drawContent()
-        // 이름표가 서서히 뜨는 동안 끈만 있는 그림에서 이름표 달린 그림으로 넘어간다
-        val tag = tagAlpha()
-        drawJarTag(art.twine, twineAlpha() * (1f - tag))
-        drawJarTag(art.tag, tag)
+        // 오늘 담은 병만 끈과 이름표를 건다. 안 담은 병은 끈도 없다 (2026-12-16 시안)
+        drawJarTag(art.tag, tagAlpha())
     }
 
 private const val SETTLED_CAPACITY = 100
@@ -480,10 +468,10 @@ private val ContactShadow = Color(0x2E000000)
 private val COASTER_WIDTH = 57.dp
 private const val COASTER_CENTER = 5.5f / 14f
 
-// 병 그림(jar_glass.webp, 639×1000)의 기준점 — JarCanvas 와 같은 값
-private const val GLASS_IMAGE_WIDTH = 639f
+// 병 그림(jar_glass.webp, 640×1000)의 기준점 — JarCanvas 와 같은 값
+private const val GLASS_IMAGE_WIDTH = 640f
 private const val GLASS_IMAGE_HEIGHT = 1000f
-private const val GLASS_CENTER_X = 288.5f
+private const val GLASS_CENTER_X = 320f
 private const val GLASS_SILL_Y = 980f
 private val WALL_SHADOW_DX = 11.dp
 private val WALL_SHADOW_DY = 3.dp

@@ -2,7 +2,7 @@
 
 병목을 두 바퀴 감은 삼끈, 매듭, 끈에 달린 크래프트지 이름표(구멍·가장자리 두께·섬유 결·잉크로 쓴 체크)를 한 장의 투명 그림으로 만든다.
 좌표 단위는 병 칸 너비 1 이고, 원점은 병목 중심이다 (코드 `JarTag.kt` 의 상수와 같아야 한다).
-결과: feature/habit-list/src/main/res/drawable-nodpi/jar_tag.webp, jar_twine.webp (이름표 없이 끈과 나비 매듭만)
+결과: feature/habit-list/src/main/res/drawable-nodpi/jar_tag.webp (2026-12-16 시안: 나비 매듭 + 꼬리에 꿴 이름표)
 실행: python3 scripts/tag/make_jar_tag.py [미리보기.png]
 """
 import math
@@ -15,14 +15,15 @@ import numpy as np
 from PIL import Image
 
 S = 700  # 1 단위 = 700 px
-X0, X1, Y0, Y1 = -0.19, 0.50, -0.07, 0.55  # 그림이 덮는 범위 (JarTag.kt 의 ASSET_*)
+X0, X1, Y0, Y1 = -0.21, 0.52, -0.08, 0.52  # 그림이 덮는 범위 (JarTag.kt 의 ASSET_*)
 W, H = int(round((X1 - X0) * S)), int(round((Y1 - Y0) * S))
 
 # 이름표 (병 칸 단위)
-HOLE = (0.235, 0.20)
-TAG_W, TAG_H, TAG_CUT, TAG_TILT = 0.165, 0.228, 0.22, -14.0  # 음수 = 반시계(아래쪽이 오른쪽으로), 2026-12-15 시안
+HOLE = (0.215, 0.115)
+TAG_W, TAG_H, TAG_CUT, TAG_TILT = 0.16, 0.27, 0.24, -24.0  # 음수 = 반시계(아래쪽이 오른쪽으로), 2026-12-16 시안
 HOLE_FROM_TOP, HOLE_R = 0.125, 0.012
-TWINE_W = 0.0115
+TWINE_W = 0.0105
+NECK_RX, NECK_RY = 0.178, 0.030  # 병목(시안 병의 잘록한 곳)을 감는 끈 타원
 
 rng = np.random.default_rng(11)
 
@@ -175,7 +176,7 @@ def paper_tag():
     cloud /= cloud.std()
     tone = 1 + 0.018 * streak + 0.012 * grain + 0.014 * cloud
     light = 1.0 + 0.05 * (1 - (xx / lw + yy / lh))  # 왼쪽 위에서 빛
-    base = np.array([0.80, 0.66, 0.52])  # 크래프트 갈색 (2026-12-15 시안)
+    base = np.array([0.80, 0.69, 0.54])  # 크래프트 갈색 (2026-12-16 시안)
     img = base[None, None, :] * (tone * light)[..., None]
     # 가장자리 두께: 안쪽으로 살짝 어두워지는 띠 + 아주 가장자리의 밝은 단면
     edge = np.exp(-dist / (0.0045 * S))
@@ -196,110 +197,84 @@ def paper_tag():
             cv2.circle(ink, (int(round(x)), int(round(y))), max(1, int(width)), 1.0, -1, cv2.LINE_AA)
     cx, cy = pad + pw * 0.5, pad + ph * 0.62
     s = pw * 0.30
-    stroke(bezier((cx - s * 0.95, cy + s * 0.02), (cx - s * 0.62, cy + s * 0.5), (cx - s * 0.28, cy + s * 0.92), 40), 4.0, 4.8, 1.4)
-    stroke(bezier((cx - s * 0.28, cy + s * 0.92), (cx + s * 0.35, cy - s * 0.12), (cx + s * 1.18, cy - s * 0.98), 60), 5.6, 2.6, 3.0)
+    # 펜으로 가늘게 쓴 체크 (2026-12-16 시안): 짧은 첫 획 + 길게 올라가는 둘째 획
+    stroke(bezier((cx - s * 0.80, cy + s * 0.10), (cx - s * 0.55, cy + s * 0.45), (cx - s * 0.30, cy + s * 0.80), 40), 2.4, 2.9, 0.5)
+    stroke(bezier((cx - s * 0.30, cy + s * 0.80), (cx + s * 0.25, cy - s * 0.05), (cx + s * 0.85, cy - s * 0.95), 60), 3.0, 1.8, 0.8)
     ink = cv2.GaussianBlur(ink, (0, 0), 0.6)
     dry = np.clip(0.9 + 0.2 * cv2.GaussianBlur(rng.normal(size=(lh, lw)).astype(np.float32), (0, 0), 1.4) * 3, 0.88, 1.0)
     ink_a = np.clip(ink * 0.93 * dry, 0, 1)
-    inkc = np.array([0.36, 0.26, 0.17])
+    inkc = np.array([0.30, 0.21, 0.13])
     img = img * (1 - ink_a[..., None]) + inkc * ink_a[..., None] * (tone[..., None] * 0.9 + 0.1)
     rgba = np.dstack([np.clip(img, 0, 1), mask])
     rgba[..., :3] *= mask[..., None]  # premultiply
     return rgba.astype(np.float32), hole, (lw, lh)
 
 
-def build(with_tag, name):
+def main():
+    """병목을 두 바퀴 감은 삼끈, 앞 오른쪽의 나비 매듭(고리 둘·꼬리 둘), 한 꼬리에 꿴 크래프트지 이름표 (2026-12-16 시안)."""
     out = np.zeros((H, W, 4), np.float32)
     hx, hy = HOLE
-    knot = (0.105, 0.03)
+    knot = (0.095, 0.034)
 
-    # --- 그림자(끈·이름표) ---
-    tag_rgba, hole_local, (lw, lh) = paper_tag()
-    # 이름표를 HOLE 이 맞도록 회전해 배치하는 변환
+    tag_rgba, hole_local, _ = paper_tag()
     hpx = P(hx, hy)
-    M = cv2.getRotationMatrix2D(hole_local, -TAG_TILT, 1.0)  # OpenCV 양수 = 반시계 → 시계 방향은 음수
+    M = cv2.getRotationMatrix2D(hole_local, -TAG_TILT, 1.0)
     M[0, 2] += hpx[0] - hole_local[0]
     M[1, 2] += hpx[1] - hole_local[1]
-    tag_world = cv2.warpAffine(tag_rgba, M, (W, H), flags=cv2.INTER_CUBIC, borderValue=(0, 0, 0, 0))
-    tag_world = np.clip(tag_world, 0, 1)
+    tag_world = np.clip(cv2.warpAffine(tag_rgba, M, (W, H), flags=cv2.INTER_CUBIC, borderValue=(0, 0, 0, 0)), 0, 1)
     tag_alpha = tag_world[..., 3]
-    sh = cv2.GaussianBlur(tag_alpha, (0, 0), 0.007 * S)
-    sh = cv2.warpAffine(sh, np.float32([[1, 0, 0.010 * S], [0, 1, 0.016 * S]]), (W, H))
+    sh = cv2.GaussianBlur(tag_alpha, (0, 0), 0.008 * S)
+    sh = cv2.warpAffine(sh, np.float32([[1, 0, 0.012 * S], [0, 1, 0.016 * S]]), (W, H))
     shadow = np.zeros((H, W, 4), np.float32)
-    shadow[..., :3] = np.array([0.1, 0.07, 0.04]) * (sh * 0.32)[..., None]
-    shadow[..., 3] = sh * 0.32
+    shadow[..., :3] = np.array([0.1, 0.07, 0.04]) * (sh * 0.28)[..., None]
+    shadow[..., 3] = sh * 0.28
 
-    # --- 끈 경로 ---
-    def wrap(cy):
-        return ellipse_pts(0.0, cy, 0.142, 0.028, 0, 2 * math.pi)
-    hang = bezier(knot, (knot[0] + 0.12, knot[1] + 0.012), (hx - 0.004, hy - 0.012))
-    hang2 = bezier((knot[0] + 0.004, knot[1] + 0.004), (knot[0] + 0.15, knot[1] + 0.05), (hx + 0.006, hy - 0.004))
-    tail = [knot, (knot[0] - 0.02, knot[1] + 0.045), (knot[0] - 0.012, knot[1] + 0.07)]
+    kx, ky = knot
+    tail_left = bezier((kx, ky), (kx - 0.025, ky + 0.045), (kx - 0.030, ky + 0.100))
+    tail_tag = bezier((kx, ky), (kx + 0.080, ky + 0.020), (hx, hy - 0.004))
 
-    def rope_draw(ctx):
-        pass
+    def draw_wraps(ctx, tone=1.0):
+        for cy in (0.0, 0.017):
+            rope(ctx, ellipse_pts(0.0, cy, NECK_RX, NECK_RY, math.pi, 2 * math.pi), TWINE_W, tone * 0.75, 0.38)
+        for cy in (0.0, 0.017):
+            rope(ctx, ellipse_pts(0.0, cy, NECK_RX, NECK_RY, 0, math.pi), TWINE_W, tone)
 
-    def draw_ropes(ctx, tone=1.0):
-        # 병목 감은 끈: 뒤쪽 반(유리 뒤)은 어둡고 옅게, 앞쪽 반은 또렷하게
-        for cy in (0.0, 0.02):
-            rope(ctx, ellipse_pts(0.0, cy, 0.142, 0.028, math.pi, 2 * math.pi), TWINE_W, tone * 0.75, 0.38)
-        for cy in (0.0, 0.02):
-            rope(ctx, ellipse_pts(0.0, cy, 0.142, 0.028, 0, math.pi), TWINE_W, tone)
+    def draw_bow(ctx):
+        rope(ctx, tail_tag, TWINE_W * 0.9, 0.95)
+        rope(ctx, tail_left, TWINE_W * 0.9)
+        rope(ctx, bezier((kx, ky), (kx - 0.115, ky - 0.120), (kx - 0.004, ky - 0.004), 80), TWINE_W * 0.9, 0.95)
+        rope(ctx, bezier((kx, ky), (kx + 0.125, ky - 0.130), (kx + 0.004, ky - 0.002), 80), TWINE_W * 0.9)
+        rope(ctx, ellipse_pts(kx, ky, 0.012, 0.010, 0.0, 2 * math.pi, 40), TWINE_W * 1.1, 1.0)
 
-    def draw_hang(ctx):
-        if with_tag:
-            rope(ctx, hang2, TWINE_W * 0.9, 0.95)
-            rope(ctx, hang, TWINE_W)
-        else:
-            # 이름표 없는 병 (2026-12-16 시안): 매듭에서 나비 리본 고리 둘과 꼬리 둘
-            kx, ky = knot
-            rope(ctx, ellipse_pts(kx + 0.040, ky - 0.020, 0.040, 0.020, 0.0, 2 * math.pi, 80), TWINE_W * 0.9, 0.95)
-            rope(ctx, ellipse_pts(kx - 0.036, ky - 0.022, 0.036, 0.018, 0.0, 2 * math.pi, 80), TWINE_W * 0.9, 0.9)
-            rope(ctx, bezier((kx, ky), (kx + 0.03, ky + 0.04), (kx + 0.045, ky + 0.085)), TWINE_W * 0.9)
-        rope(ctx, tail, TWINE_W * 0.9)
-        # 매듭: 작은 고리 두 바퀴
-        rope(ctx, ellipse_pts(knot[0], knot[1], 0.017, 0.014, 0.4, 0.4 + 2 * math.pi * 1.35, 60), TWINE_W * 1.05, 1.0)
+    wraps_surf, wctx = new_ctx()
+    draw_wraps(wctx)
+    wraps_np = to_np(wraps_surf)
+    bow_surf, bctx = new_ctx()
+    draw_bow(bctx)
+    bow_np = to_np(bow_surf)
+    rope_shadow = shadow_layer(lambda c: (draw_wraps(c), draw_bow(c)), 0.004, 0.009, 0.0045, 0.32)
 
-    ropes_surf, rctx = new_ctx()
-    draw_ropes(rctx)
-    ropes_np = to_np(ropes_surf)
-    hang_surf, hctx = new_ctx()
-    draw_hang(hctx)
-    hang_np = to_np(hang_surf)
-
-    rope_shadow = shadow_layer(lambda c: (draw_ropes(c), draw_hang(c)), 0.004, 0.009, 0.0045, 0.34)
-
-    if with_tag:
-        out = over(out, shadow)
+    out = over(out, shadow)
     out = over(out, rope_shadow)
-    out = over(out, ropes_np)
-    if with_tag:
-        out = over(out, tag_world)
-        # 이름표 위에 지는 끈 그림자
-        hang_sh = shadow_layer(lambda c: draw_hang(c), 0.003, 0.007, 0.003, 0.4)
-        hang_sh *= tag_alpha[..., None]
-        out = over(out, hang_sh)
-    out = over(out, hang_np)
+    out = over(out, wraps_np)
+    out = over(out, tag_world)
+    bow_sh = shadow_layer(lambda c: draw_bow(c), 0.003, 0.007, 0.003, 0.4)
+    bow_sh *= tag_alpha[..., None]
+    out = over(out, bow_sh)
+    out = over(out, bow_np)
 
     rgba = np.clip(out, 0, 1)
     a = rgba[..., 3:4]
     rgb = np.where(a > 0, rgba[..., :3] / np.maximum(a, 1e-6), 0)
     img = np.dstack([np.clip(rgb, 0, 1), a])
     im = Image.fromarray((img * 255 + 0.5).astype(np.uint8), "RGBA")
-    dest = os.path.join(os.path.dirname(__file__), "..", "..", "feature", "habit-list", "src", "main", "res", "drawable-nodpi", name)
-    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    dest = os.path.join(os.path.dirname(__file__), "..", "..", "feature", "habit-list", "src", "main", "res", "drawable-nodpi", "jar_tag.webp")
     im.save(dest, "WEBP", quality=94, method=6)
     print("saved", os.path.getsize(dest) // 1024, "KB", im.size)
     if len(sys.argv) > 1:
         bg = Image.new("RGBA", im.size, (245, 241, 232, 255))
         bg.alpha_composite(im)
-        bg.convert("RGB").save(sys.argv[1].replace(".png", "_" + name.replace(".webp", ".png")))
-
-
-def main():
-    build(True, "jar_tag.webp")
-    # 오늘 아직 안 담은 병도 병목에 끈은 감겨 있다 (2026-12-16 시안): 같은 자리·크기의 끈만 있는 그림
-    build(False, "jar_twine.webp")
+        bg.convert("RGB").save(sys.argv[1])
 
 
 if __name__ == "__main__":

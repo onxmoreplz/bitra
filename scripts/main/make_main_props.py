@@ -6,8 +6,8 @@
 - feature/habit-list/.../jar_coaster.webp  : 병 아래 깐 둥근 황마(주트) 코스터, 비스듬히 본 모양
 - feature/habit-list/.../jar_wall_shadow.webp : 병 그림 윤곽을 흐린 벽 그림자 (빛이 왼쪽 위에서 온다)
 - feature/habit-list/.../shelf_vase.webp   : 점박이 크림색 도자기 꽃병
-- feature/habit-list/.../shelf_bead.webp   : 구멍 뚫린 원목 구슬 하나 (선반 위 장식)
 - feature/habit-list/.../shelf_leaf.webp   : 선반에 떨어진 올리브 잎 한 장
+- core/designsystem/.../shelf_bracket.webp : 판자 아래 놋쇠 브래킷 (이 그림만 1dp = 8px)
 
 사용: python3 scripts/main/make_main_props.py [미리보기폴더]   (저장소 루트에서. pycairo, numpy, opencv-python, pillow)
 """
@@ -159,7 +159,7 @@ def coaster():
 
 # ---------------------------------------------------------------- 병 벽 그림자
 def jar_wall_shadow():
-    """병 그림(jar_glass.webp) 윤곽을 채워 크게 흐린 그림자. 그림 범위·비율은 병 그림과 같다 (639×1000 → 절반)."""
+    """병 그림(jar_glass.webp) 윤곽을 채워 크게 흐린 그림자. 그림 범위·비율은 병 그림과 같다 (640×1000 → 절반)."""
     img = np.array(Image.open(JAR)).astype(np.float32) / 255
     a = (img[..., 3] > 0.08).astype(np.uint8)
     # 윤곽 안쪽(유리 너머 투명한 곳)까지 채운다
@@ -247,33 +247,62 @@ def vase():
     return over(sh, body)
 
 
-# ---------------------------------------------------------------- 원목 구슬
-def wood_bead():
-    """구멍 뚫린 원목 구슬 (가로 구멍이 보이게 옆으로 놓임). 그림 16dp × 16dp, 바닥은 아래에서 2dp."""
-    W = H = 16 * PX
-    cx, cy, r = W / 2, H - 2 * PX - 6 * PX, 6 * PX
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    dx, dy = (xx - cx) / r, (yy - cy) / r
-    d2 = dx * dx + dy * dy
-    inside = np.clip((1 - np.sqrt(d2)) * r / 0.8, 0, 1)
-    nz = np.sqrt(np.clip(1 - d2, 0, 1))
-    lam = np.clip(-0.45 * dx - 0.55 * dy + 0.70 * nz, 0, 1)
-    base = np.array([0.86, 0.70, 0.52], np.float32)
-    # 나뭇결: 구 표면의 세로 띠
-    grain = np.sin((dx / np.maximum(nz + 0.25, 0.25)) * 9 + np.sin(dy * 5) * 0.8)
-    tone = 0.66 + 0.40 * lam + 0.04 * grain
-    rgb = base * tone[..., None]
-    spec = np.exp(-(((dx + 0.35) / 0.22) ** 2 + ((dy + 0.42) / 0.16) ** 2)) * 0.18
-    rgb += spec[..., None]
-    # 구멍: 앞을 향한 짙은 타원
-    hole = np.clip(1 - np.sqrt(((xx - cx - 0.4 * PX) / (1.6 * PX)) ** 2 + ((yy - cy + 0.3 * PX) / (1.6 * PX)) ** 2), 0, 1)
-    hole = np.clip(hole * 6, 0, 1)
-    rgb = rgb * (1 - hole[..., None]) + np.array([0.42, 0.30, 0.19]) * hole[..., None]
-    body = np.dstack([np.clip(rgb, 0, 1), inside])
+# ---------------------------------------------------------------- 놋쇠 브래킷
+BRACKET_PX = 8  # 브래킷 그림만 1dp = 8px (작아서 더 촘촘히)
+
+
+def bracket():
+    """판자 아래에 붙은 작은 놋쇠 브래킷 (2026-12-16): 위는 판자에 붙어 각지고 아래는 둥근 납작한 판, 접시머리 나사 하나.
+    헤어라인(세로 결) 무광 놋쇠, 둥글린 모서리의 밝은 테와 어두운 테, 나사 구멍 둘레의 그늘, 오른쪽 아래 벽 그림자.
+    그림 10dp × 17dp, 판은 그림 왼쪽 1.5dp·위 0 에서 시작해 5.5dp × 12dp."""
+    P = BRACKET_PX
+    W, H = 10 * P, 17 * P
+    x0, w, h = 1.5 * P, 5.5 * P, 12 * P
+    r = w / 2
     s, c = surface(W, H)
-    c.save(); c.translate(cx + 1.2 * PX, cy + r); c.scale(5.6 * PX, 1.4 * PX); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
-    c.set_source_rgb(0, 0, 0); c.fill()
-    sh = shadow_of(to_rgba(s)[..., 3], 1.0 * PX, 0, 0, 0.5)
+    c.move_to(x0, 0)
+    c.line_to(x0 + w, 0)
+    c.line_to(x0 + w, h - r)
+    c.arc(x0 + r, h - r, r, 0, math.pi)
+    c.close_path()
+    c.set_source_rgb(1, 1, 1)
+    c.fill()
+    shape = to_rgba(s)[..., 3]
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    dist = cv2.distanceTransform((shape > 0.5).astype(np.uint8), cv2.DIST_L2, 5)
+    # 판 가운데가 살짝 볼록: 가장자리 1dp 안에서 둥글게 깎인 면
+    bevel = np.clip(dist / (1.0 * P), 0, 1)
+    gy, gx = np.gradient(cv2.GaussianBlur(bevel, (0, 0), 0.8))
+    lightdir = -(gx * 0.7 + gy * 0.7) * P  # 왼쪽 위 빛
+    base = np.array([0.80, 0.66, 0.40], np.float32)
+    u = (xx - x0) / w
+    tone = 0.78 + 0.22 * np.exp(-((u - 0.32) / 0.22) ** 2) - 0.10 * np.clip(u - 0.6, 0, 1)  # 세로 반사 띠
+    tone -= 0.10 * np.clip(yy / h, 0, 1)                                                     # 아래로 조금 어둡게
+    brush = cv2.GaussianBlur(RNG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), sigmaX=0.4, sigmaY=6)
+    tone *= 1 + 0.035 * brush
+    tone += 0.35 * np.clip(lightdir, -1, 1)
+    rgb = base * tone[..., None]
+    # 판자에 붙은 위 가장자리: 판자 그늘
+    rgb *= (1 - 0.35 * np.exp(-yy / (0.8 * P)))[..., None]
+    # 접시머리 나사: 구멍 그늘 → 둥근 머리 → 일자 홈
+    sx, sy, sr = x0 + r, h - r, 1.55 * P
+    d = np.hypot(xx - sx, yy - sy)
+    ring = np.clip(1 - np.abs(d - sr) / (0.35 * P), 0, 1)
+    rgb *= (1 - 0.45 * ring)[..., None]
+    head = d < sr * 0.92
+    hn = np.clip(d / (sr * 0.92), 0, 1)
+    head_tone = 0.95 - 0.35 * hn + 0.25 * np.clip(-((xx - sx) + (yy - sy)) / sr, -1, 1)
+    rgb = np.where(head[..., None], np.array([0.78, 0.65, 0.42]) * head_tone[..., None], rgb)
+    ang = math.radians(-35)
+    along = (xx - sx) * math.cos(ang) + (yy - sy) * math.sin(ang)
+    across = -(xx - sx) * math.sin(ang) + (yy - sy) * math.cos(ang)
+    slot = head & (np.abs(across) < 0.15 * P) & (np.abs(along) < sr * 0.8)
+    rgb = np.where(slot[..., None], np.array([0.40, 0.31, 0.18]), rgb)
+    slot_lip = head & (np.abs(across - 0.3 * P) < 0.12 * P) & (np.abs(along) < sr * 0.75)
+    rgb = np.where(slot_lip[..., None], rgb * 1.15, rgb)
+    body = np.dstack([np.clip(rgb, 0, 1), cv2.GaussianBlur(shape, (0, 0), 0.5)])
+    sh = shadow_of(shape, 1.0 * P, 1.1 * P, 1.3 * P, 0.30)
+    sh[..., 3] *= np.clip(yy / (2.5 * P), 0, 1)  # 판자 바로 아래에서는 판자 그림자와 겹치므로 서서히 시작
     return over(sh, body)
 
 
@@ -318,8 +347,8 @@ def main():
         os.path.join(HL, "jar_coaster.webp"): (coaster(), dict(quality=94)),
         os.path.join(HL, "jar_wall_shadow.webp"): (jar_wall_shadow(), dict(quality=88)),
         os.path.join(HL, "shelf_vase.webp"): (vase(), dict(quality=94)),
-        os.path.join(HL, "shelf_bead.webp"): (wood_bead(), dict(quality=94)),
         os.path.join(HL, "shelf_leaf.webp"): (leaf(), dict(quality=94)),
+        os.path.join(DS, "shelf_bracket.webp"): (bracket(), dict(quality=95)),
     }
     for path, (rgba, kw) in outs.items():
         save(rgba, path, **kw)

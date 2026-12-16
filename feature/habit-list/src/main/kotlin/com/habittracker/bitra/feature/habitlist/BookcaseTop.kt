@@ -49,9 +49,8 @@ private val TreeTopMargin = 24.dp
 internal fun BookcaseTop(oliveStage: Int, onOpenDiary: () -> Unit, modifier: Modifier = Modifier) {
     val plant = rememberOliveStage(oliveStage)
     val vase = ImageBitmap.imageResource(R.drawable.shelf_vase)
-    val bead = ImageBitmap.imageResource(R.drawable.shelf_bead)
     val leaf = ImageBitmap.imageResource(R.drawable.shelf_leaf)
-    val props = remember(vase, bead, leaf) { ShelfProps(vase, bead, leaf) }
+    val props = remember(vase, leaf) { ShelfProps(vase, leaf) }
     // 선반에 선 나무는 키에 맞춰 높이를 정하고, 바닥으로 내려간 뒤에는 선반에 설 수 있는 가장 큰 나무 높이로 고정한다 (다이어리 자리)
     val treeDp = OliveStages.heightDp(minOf(oliveStage, OliveStages.LAST_SHELF_STAGE)).dp
     val topHeight = treeDp + TreeTopMargin + PlankFront + PlankFace * OLIVE_POT_DEPTH
@@ -93,17 +92,15 @@ internal fun BookcaseTop(oliveStage: Int, onOpenDiary: () -> Unit, modifier: Mod
 private const val POT_X = 0.25f
 
 /** 맨 위 선반의 작은 소품 그림 (2026-12-16 시안, `scripts/main/make_main_props.py`). */
-private class ShelfProps(val vase: ImageBitmap, val bead: ImageBitmap, val leaf: ImageBitmap)
+private class ShelfProps(val vase: ImageBitmap, val leaf: ImageBitmap)
 
 /**
- * 화분 오른쪽에 도자기 꽃병과 원목 구슬, 화분 왼쪽 앞에 떨어진 올리브 잎 한 장 (2026-12-16 시안).
+ * 화분 오른쪽에 도자기 꽃병, 화분 왼쪽 앞에 떨어진 올리브 잎 한 장 (2026-12-16 시안. 선반 위 구슬은 뺐다).
  * 그림은 1dp = 4px 이고, 각 그림의 바닥선이 판자 윗면 위([floor] 높이)에 닿게 놓는다.
  */
 private fun DrawScope.drawShelfProps(props: ShelfProps, floor: Offset, potHalf: Float) {
     val vaseLeft = floor.x + potHalf + VASE_GAP.toPx()
     drawProp(props.vase, Offset(vaseLeft, floor.y + VASE_FOOT.toPx()))
-    val vaseWidth = props.vase.width / PROP_PX * density
-    drawProp(props.bead, Offset(vaseLeft + vaseWidth - BEAD_TUCK.toPx(), floor.y + BEAD_FOOT.toPx()))
     val leafWidth = props.leaf.width / PROP_PX * density
     drawProp(props.leaf, Offset(floor.x - potHalf - leafWidth + LEAF_TUCK.toPx(), floor.y + LEAF_FOOT.toPx()))
 }
@@ -125,8 +122,6 @@ private val VASE_GAP = 4.dp
 
 /** 꽃병 그림의 바닥선이 그림 아래에서 3dp 위라, 그만큼 내려 놓는다. */
 private val VASE_FOOT = 3.dp
-private val BEAD_TUCK = 2.dp
-private val BEAD_FOOT = 3.5.dp
 private val LEAF_TUCK = 4.dp
 private val LEAF_FOOT = 5.dp
 

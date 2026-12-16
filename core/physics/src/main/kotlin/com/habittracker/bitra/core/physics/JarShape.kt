@@ -46,6 +46,40 @@ class JarShape(
             }
         }
 
+        /**
+         * 입구가 살짝 벌어지고 그 아래가 잘록한(끈을 감는 목) 넓은 입구 병 (2026-12-16 시안).
+         * 바닥에서 30% 높이가 가장 넓고([maxRadius]), 바닥은 82%, 목(바닥에서 86%)은 73%, 입구는 79%다.
+         * 값은 병 그림(`scripts/jar/reshape_jar_glass.py` 의 PROFILE)에서 유리 두께를 뺀 안쪽 반지름을 잰 것이다.
+         */
+        fun vase(height: Float, maxRadius: Float): JarShape = JarShape(height) { y ->
+            maxRadius * catmullRom(VASE_HEIGHTS, VASE_RADII, y / height)
+        }
+
+        // 바닥(0) → 입구(1) 높이 비율과 그 높이의 안쪽 반지름 비율
+        private val VASE_HEIGHTS = floatArrayOf(
+            0f, 0.03f, 0.08f, 0.18f, 0.30f, 0.42f, 0.55f, 0.68f, 0.78f, 0.86f, 0.92f, 0.97f, 1f,
+        )
+        private val VASE_RADII = floatArrayOf(
+            0.82f, 0.874f, 0.93f, 0.982f, 1f, 0.98f, 0.927f, 0.854f, 0.778f, 0.734f, 0.74f, 0.774f, 0.787f,
+        )
+
+        /** 점들을 부드럽게 잇는 Catmull-Rom 곡선의 [t] 위치 값. */
+        private fun catmullRom(keys: FloatArray, values: FloatArray, t: Float): Float {
+            val clamped = t.coerceIn(0f, 1f)
+            var i = 0
+            while (i < keys.size - 2 && clamped >= keys[i + 1]) i++
+            val p0 = values[maxOf(i - 1, 0)]
+            val p1 = values[i]
+            val p2 = values[i + 1]
+            val p3 = values[minOf(i + 2, values.size - 1)]
+            val u = (clamped - keys[i]) / (keys[i + 1] - keys[i])
+            val a = 2f * p1
+            val b = (p2 - p0) * u
+            val c = (2f * p0 - 5f * p1 + 4f * p2 - p3) * u * u
+            val d = (3f * p1 - p0 - 3f * p2 + p3) * u * u * u
+            return (a + b + c + d) / 2f
+        }
+
         private const val HALF_PI = (PI / 2).toFloat()
     }
 }

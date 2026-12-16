@@ -17,10 +17,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -105,13 +110,14 @@ private const val BAND_SLOPE = 0.35f
  */
 @Composable
 fun WallShelf(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    val bracket = ImageBitmap.imageResource(R.drawable.shelf_bracket)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = WallShelfInset)
             .drawBehind {
                 drawCastShadow()
-                drawBrackets()
+                drawBrackets(bracket)
             },
     ) {
         WallPlank(modifier = Modifier.align(Alignment.BottomCenter))
@@ -197,75 +203,26 @@ private fun DrawScope.drawCastShadow() {
 private val ShadowStart = 10.dp
 
 /**
- * 판자 아래에 붙은 작은 놋쇠 브래킷 둘 (2026-12-16 시안): 위는 판자에 붙어 각지고 아래는 둥근 납작한 판에,
- * 아래쪽에 나사 하나. 왼쪽에서 빛을 받아 왼쪽이 밝고, 오른쪽 벽에 작은 그림자가 진다.
+ * 판자 아래에 붙은 작은 놋쇠 브래킷 둘 (2026-12-16 시안): 헤어라인 무광 놋쇠 판에 접시머리 나사 하나,
+ * 오른쪽 아래 벽 그림자까지 한 장의 그림(`shelf_bracket.webp`, `scripts/main/make_main_props.py`, 1dp = 8px)이다.
  * 판자 아래(상자 밖)에 그리므로 판자 그림자 위에 얹는다.
  */
-private fun DrawScope.drawBrackets() {
-    val width = BracketWidth.toPx()
-    val height = BracketHeight.toPx()
-    val radius = width / 2
+private fun DrawScope.drawBrackets(image: ImageBitmap) {
+    val width = image.width / BRACKET_PX * density
+    val height = image.height / BRACKET_PX * density
     BRACKET_AT.forEach { at ->
-        val left = size.width * at - width / 2
-        val top = size.height - 1.dp.toPx()
-        // 벽 그림자
-        drawRoundRect(
-            color = BracketShadow,
-            topLeft = Offset(left + BracketShadowShift.toPx(), top + BracketShadowShift.toPx()),
-            size = androidx.compose.ui.geometry.Size(width, height),
-            cornerRadius = CornerRadius(radius),
-        )
-        val plate = Path().apply {
-            moveTo(left, top)
-            lineTo(left + width, top)
-            lineTo(left + width, top + height - radius)
-            arcTo(
-                rect = androidx.compose.ui.geometry.Rect(left, top + height - width, left + width, top + height),
-                startAngleDegrees = 0f,
-                sweepAngleDegrees = HALF_TURN,
-                forceMoveTo = false,
-            )
-            close()
-        }
-        drawPath(
-            path = plate,
-            brush = Brush.horizontalGradient(
-                colors = listOf(BrassLight, BrassMid, BrassDark),
-                startX = left,
-                endX = left + width,
-            ),
-        )
-        // 위쪽 판자에 닿는 곳의 가는 그늘
-        drawRect(
-            color = BracketSeam,
-            topLeft = Offset(left, top),
-            size = androidx.compose.ui.geometry.Size(width, 1.dp.toPx()),
-        )
-        val center = Offset(left + width / 2, top + height - radius)
-        drawCircle(color = ScrewRim, radius = SCREW_RADIUS.toPx(), center = center)
-        drawCircle(color = ScrewFace, radius = SCREW_RADIUS.toPx() * SCREW_FACE, center = center)
-        drawLine(
-            color = ScrewSlot,
-            start = center - Offset(SCREW_RADIUS.toPx() * SCREW_FACE, 0f),
-            end = center + Offset(SCREW_RADIUS.toPx() * SCREW_FACE, 0f),
-            strokeWidth = ScrewSlotWidth.toPx(),
+        // 그림 왼쪽 1.5dp 뒤에서 판(5.5dp)이 시작하므로, 판 가운데가 at 에 오게 놓는다
+        val left = size.width * at - (BRACKET_PLATE_LEFT + BRACKET_PLATE_WIDTH / 2f) * density
+        drawImage(
+            image = image,
+            dstOffset = IntOffset(left.roundToInt(), (size.height - 1.dp.toPx()).roundToInt()),
+            dstSize = IntSize(width.roundToInt(), height.roundToInt()),
+            filterQuality = FilterQuality.High,
         )
     }
 }
 
 private val BRACKET_AT = listOf(0.085f, 0.915f)
-private val BracketWidth = 7.dp
-private val BracketHeight = 15.dp
-private val BracketShadowShift = 1.5.dp
-private val BracketShadow = Color(0x1F000000)
-private val BrassLight = Color(0xFFDCC292)
-private val BrassMid = Color(0xFFC6A66E)
-private val BrassDark = Color(0xFFA4834F)
-private val BracketSeam = Color(0x33000000)
-private val ScrewRim = Color(0xFF8E7142)
-private val ScrewFace = Color(0xFFCDB383)
-private val ScrewSlot = Color(0x99705530)
-private val SCREW_RADIUS = 1.9.dp
-private const val SCREW_FACE = 0.68f
-private val ScrewSlotWidth = 0.6.dp
-private const val HALF_TURN = 180f
+private const val BRACKET_PX = 8f
+private const val BRACKET_PLATE_LEFT = 1.5f
+private const val BRACKET_PLATE_WIDTH = 5.5f

@@ -9,7 +9,8 @@ import androidx.compose.ui.unit.IntSize
 import kotlin.math.roundToInt
 
 /**
- * 오늘 구슬을 담은 병의 표시: 병목에 삼끈을 두 바퀴 감고 크래프트지 이름표를 건다 (2026-12-11, 실물 사진 느낌으로 교체).
+ * 오늘 구슬을 담은 병의 표시: 병목에 삼끈을 두 바퀴 감아 앞 오른쪽에 나비 매듭을 짓고, 한 꼬리에 크래프트지 이름표를 꿴다
+ * (2026-12-11 실물 사진 느낌, 2026-12-16 시안의 넓은 입구 병·나비 매듭으로 다시 그림).
  * 그림(`jar_tag.webp`)은 `scripts/tag/make_jar_tag.py` 가 종이 섬유 결·가장자리 두께·구멍·잉크 체크·삼끈 꼬임과 그림자까지 그려 만든다.
  * 그림은 병목 중심을 원점으로 병 칸 너비(1)를 단위로 한 사각형을 덮으므로, 칸 크기가 달라도 같은 모양으로 걸린다.
  * 상수는 스크립트의 `X0, Y0, X1, Y1` 과 같아야 한다.
@@ -27,8 +28,9 @@ internal fun DrawScope.drawJarTag(tag: ImageBitmap, alpha: Float = 1f) {
     )
 }
 
-private const val NECK_Y = 0.13f
-private const val ASSET_LEFT = -0.19f
-private const val ASSET_TOP = -0.07f
-private const val ASSET_WIDTH = 0.69f
-private const val ASSET_HEIGHT = 0.62f
+/** 병 그림의 잘록한 목(그림 y 133px)이 병 상자 높이에서 차지하는 자리. */
+private const val NECK_Y = 0.1454f
+private const val ASSET_LEFT = -0.21f
+private const val ASSET_TOP = -0.08f
+private const val ASSET_WIDTH = 0.73f
+private const val ASSET_HEIGHT = 0.60f
