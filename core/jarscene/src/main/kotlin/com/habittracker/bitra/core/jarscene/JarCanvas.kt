@@ -1,5 +1,7 @@
 package com.habittracker.bitra.core.jarscene
 
+import android.content.res.Resources
+import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,14 +18,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.physics.BeadWorld
 import kotlinx.coroutines.flow.first
+import java.lang.ref.SoftReference
 import kotlin.math.roundToInt
 
 // 병 그림(jar_glass.webp, 640×1000)의 기준점. 그림 픽셀 좌표다. 2026-12-16 넓은 입구 병으로 바꿈 (scripts/jar/reshape_jar_glass.py)
@@ -107,26 +111,38 @@ internal class JarArt(
     }
 }
 
+/**
+ * 병 그림은 병마다 따로 디코딩하지 않고 한 벌을 나눠 쓴다 (2026-12-17): 병 하나가 약 10MB 의 같은 그림을 디코딩해,
+ * 목록에서 새 줄이 나타날 때마다 메인 스레드가 멈췄다. 메모리가 모자라면 시스템이 거둘 수 있게 SoftReference 로 쥔다.
+ */
+private object JarArtCache {
+    private var cached: SoftReference<JarArt>? = null
+
+    @Synchronized
+    fun get(resources: Resources): JarArt {
+        cached?.get()?.let { return it }
+        fun load(id: Int) = BitmapFactory.decodeResource(resources, id).asImageBitmap()
+        val art = JarArt(
+            glass = load(R.drawable.jar_glass),
+            glassBack = load(R.drawable.jar_glass_back),
+            glassFront = load(R.drawable.jar_glass_front),
+            cork = load(R.drawable.jar_cork),
+            wood = intArrayOf(
+                R.drawable.bead_wood_1, R.drawable.bead_wood_2, R.drawable.bead_wood_3,
+                R.drawable.bead_wood_4, R.drawable.bead_wood_5, R.drawable.bead_wood_6,
+            ).map(::load).toTypedArray(),
+            white = intArrayOf(R.drawable.bead_white_1, R.drawable.bead_white_2, R.drawable.bead_white_3)
+                .map(::load).toTypedArray(),
+        )
+        cached = SoftReference(art)
+        return art
+    }
+}
+
 @Composable
 private fun rememberJarArt(): JarArt {
-    val glass = ImageBitmap.imageResource(R.drawable.jar_glass)
-    val glassBack = ImageBitmap.imageResource(R.drawable.jar_glass_back)
-    val glassFront = ImageBitmap.imageResource(R.drawable.jar_glass_front)
-    val cork = ImageBitmap.imageResource(R.drawable.jar_cork)
-    val wood = arrayOf(
-        ImageBitmap.imageResource(R.drawable.bead_wood_1),
-        ImageBitmap.imageResource(R.drawable.bead_wood_2),
-        ImageBitmap.imageResource(R.drawable.bead_wood_3),
-        ImageBitmap.imageResource(R.drawable.bead_wood_4),
-        ImageBitmap.imageResource(R.drawable.bead_wood_5),
-        ImageBitmap.imageResource(R.drawable.bead_wood_6),
-    )
-    val white = arrayOf(
-        ImageBitmap.imageResource(R.drawable.bead_white_1),
-        ImageBitmap.imageResource(R.drawable.bead_white_2),
-        ImageBitmap.imageResource(R.drawable.bead_white_3),
-    )
-    return remember(glass) { JarArt(glass, glassBack, glassFront, cork, wood, white) }
+    val resources = LocalContext.current.applicationContext.resources
+    return remember(resources) { JarArtCache.get(resources) }
 }
 
 /** 물리 좌표(m) → 화면 좌표. 병 그림을 장면 가운데 아래쪽에 놓고 그 그림에 맞춘다. */

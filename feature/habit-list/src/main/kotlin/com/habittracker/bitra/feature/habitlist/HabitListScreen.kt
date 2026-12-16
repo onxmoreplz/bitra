@@ -41,13 +41,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.habittracker.bitra.core.designsystem.component.PlankFace
 import kotlin.math.roundToInt
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
@@ -175,6 +173,8 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
     // 병마다 구슬을 따로 쌓지 않도록 100알 병의 쌓인 모양을 한 번만 계산해 나눠 쓴다
     val pile by produceState<SettledPile?>(initialValue = null) { value = settledPile(SETTLED_CAPACITY) }
     val oliveStage = OliveGrowth.stage(state.activeHours)
+    // 병 둘레 그림은 병마다 디코딩하지 않고 목록에서 한 번만 읽어 나눠 쓴다 (2026-12-17)
+    val art = rememberShelfJarArt()
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
         contentPadding = WindowInsets.navigationBars.asPaddingValues().let {
@@ -207,6 +207,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
                     ShelfJar(
                         habit = habit,
                         pile = pile,
+                        art = art,
                         onClick = { onIntent(HabitListIntent.OpenHabit(habit.id)) },
                         modifier = Modifier.weight(1f).entrance(entrance),
                     )
@@ -293,14 +294,11 @@ private fun ListHeader(
 private fun ShelfJar(
     habit: HabitCardUi,
     pile: SettledPile?,
+    art: ShelfJarArt,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val done = habit.todayBeads > 0
-    val tag = ImageBitmap.imageResource(R.drawable.jar_tag)
-    val coaster = ImageBitmap.imageResource(R.drawable.jar_coaster)
-    val wallShadow = ImageBitmap.imageResource(R.drawable.jar_wall_shadow)
-    val art = remember(tag, coaster, wallShadow) { ShelfJarArt(tag, coaster, wallShadow) }
     // 오늘 담았는지는 글줄 대신 병의 이름표·밝기로 보이므로, 화면 읽기에는 말로 알린다
     val todayState = if (done) {
         stringResource(R.string.habit_list_today_beads, habit.todayBeads)
@@ -350,13 +348,6 @@ private fun ShelfJar(
         habit.shared?.let { SharedCountPill(it, modifier = Modifier.offset(y = SHARED_PILL_DROP)) }
     }
 }
-
-/** 선반 병 둘레에 그리는 그림들 (2026-12-16 시안). */
-private class ShelfJarArt(
-    val tag: ImageBitmap,
-    val coaster: ImageBitmap,
-    val wallShadow: ImageBitmap,
-)
 
 /** 병 그림과 구슬. 오늘 담은 병만 병목에 삼끈 나비 매듭과 종이 이름표를 건다 (2026-12-10, 2026-12-16 시안). */
 @Composable

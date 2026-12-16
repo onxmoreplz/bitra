@@ -41,10 +41,12 @@ fun JarScene(
         SideEffect { paint.colors = state.beadColors }
         val view = LocalView.current
         val haptics = remember(view) { ImpactHaptics(view) }
-        val sounds = remember(view) { ImpactSounds(view.context.assets) }
-        DisposableEffect(sounds) { onDispose { sounds.release() } }
+        // 소리가 꺼진 장면(목록의 병)은 SoundPool 을 만들지 않는다 (2026-12-17, 병마다 만들어 메인 스레드가 막혔다)
+        val sounds = remember(view, state.soundsEnabled) {
+            if (state.soundsEnabled) ImpactSounds(view.context.assets) else null
+        }
+        DisposableEffect(sounds) { onDispose { sounds?.release() } }
         // 설정이 바뀌어도 장면을 새로 만들지 않도록 최신 값만 읽는다
-        val soundsEnabled by rememberUpdatedState(state.soundsEnabled)
         val hapticsEnabled by rememberUpdatedState(state.hapticsEnabled)
         val simulation = rememberJarSimulation(
             initialBeadCount = state.beadCount,
@@ -52,7 +54,7 @@ fun JarScene(
             initialPositions = { state.restingPositions.map { it?.let { p -> Vec3(p.x, p.y, p.z) } } },
             onImpact = { impact ->
                 if (hapticsEnabled) haptics.onImpact(impact)
-                if (soundsEnabled) sounds.onImpact(impact)
+                sounds?.onImpact(impact)
             },
             onSettle = { positions -> onPileSettle(positions.map { BeadPosition(it.x, it.y, it.z) }) },
         )
