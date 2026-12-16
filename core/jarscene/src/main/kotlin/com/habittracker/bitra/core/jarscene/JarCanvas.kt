@@ -36,8 +36,10 @@ private const val IMG_FLOOR_Y = 905f
 /**
  * 구슬을 그림 위로 올리는 양 (그림 픽셀). 앞쪽 구슬이 비스듬한 시점 때문에 병 바닥 타원의 앞 가장자리 아래로
  * 내려가 유리 바닥을 뚫은 것처럼 보였다 (2026-12-09, 실기기. 20 으로 올렸다가 상세 화면에서 아직 뚫려 보여 34, 2026-12-10 맨 아래 줄이 앞쪽 유리 테두리 아래로 가려져 56).
+ * 2026-12-16 우유병의 두꺼운 바닥 유리로 안쪽 바닥(IMG_FLOOR_Y)을 30px 올린 뒤에도 56 을 그대로 둬 구슬이 바닥에서 한 알쯤 떠 보였다:
+ * 새 바닥 타원에 맞춰 8 로 내림.
  */
-private const val BEAD_LIFT = 56f
+private const val BEAD_LIFT = 8f
 
 /** 병 밑면이 창턱에 닿는 높이. 장면의 바닥선([JarSceneLayout.FLOOR_FRACTION])에 놓는다. */
 private const val IMG_SILL_Y = 980f
