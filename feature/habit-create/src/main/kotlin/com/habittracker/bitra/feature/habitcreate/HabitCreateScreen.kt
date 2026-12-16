@@ -7,7 +7,8 @@ import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraScreenIvory
 import com.habittracker.bitra.core.designsystem.component.bitraCard
 import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
-import com.habittracker.bitra.core.designsystem.component.ReminderEditor
+import com.habittracker.bitra.core.designsystem.component.ReminderWheelEditor
+import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -165,7 +166,7 @@ internal fun HabitCreateScreen(
                     perPerson = state.fillTogether,
                     onSelect = { onIntent(HabitCreateIntent.ChooseDailyLimit(it)) },
                 )
-                ReminderEditor(
+                ReminderWheelEditor(
                     settings = state.reminder,
                     onEnabledChange = { onIntent(HabitCreateIntent.TurnReminder(it)) },
                     onTimeChange = { onIntent(HabitCreateIntent.ChooseReminderTime(it)) },
@@ -173,17 +174,21 @@ internal fun HabitCreateScreen(
                     modifier = Modifier
                         .padding(bottom = 24.dp)
                         .bitraCard()
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                 )
                 HabitFields(state = state, onIntent = onIntent)
             }
-            // 만들기 버튼은 스크롤 밖에 두어 키보드 바로 위에 늘 보이게 한다
+            // 만들기 버튼은 스크롤 밖에 두어 키보드 바로 위에 늘 보이게 한다. 위에 화면 폭의 가는 선 (2026-12-16 시안)
+            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(HeaderLine))
             BitraButton(
                 text = stringResource(R.string.habit_create_submit),
                 onClick = { onIntent(HabitCreateIntent.Submit) },
                 // 저장 중에는 버튼을 흐리게 하지 않고 스피너를 또렷이 보인다 (눌리지는 않음)
                 enabled = state.canSubmit || state.isSaving,
                 loading = state.isSaving,
+                // 짙은 호두색 바탕에 흰 글자 (2026-12-16 시안, 주색 규칙의 예외)
+                containerColor = BitraWalnut,
+                contentColor = Color.White,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 16.dp),
@@ -268,20 +273,20 @@ private fun HabitFields(
     LaunchedEffect(focused) {
         if (focused) snapshotFlow { ime.getBottom(density) }.collect { requester.bringIntoView() }
     }
-    Column(
-        modifier = modifier
-            .padding(bottom = 16.dp)
-            .bitraCard()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-    ) {
+    // 이름은 다른 항목처럼 상자 밖 위에 둔다 (2026-12-16 시안)
+    Column(modifier = modifier.padding(bottom = 16.dp)) {
+        SectionLabel(stringResource(R.string.habit_create_name_label))
         BitraTextField(
             value = state.title,
             onValueChange = { onIntent(HabitCreateIntent.EditTitle(it)) },
-            label = stringResource(R.string.habit_create_name_label),
+            label = null,
             placeholder = stringResource(R.string.habit_create_name_placeholder),
             imeAction = ImeAction.Done,
             maxLength = HabitCreateState.TITLE_MAX_LENGTH,
             modifier = Modifier
+                .padding(top = 12.dp)
+                .bitraCard()
+                .padding(horizontal = 16.dp, vertical = 14.dp)
                 .bringIntoViewRequester(requester)
                 .onFocusEvent { focused = it.hasFocus },
         )
@@ -361,4 +366,4 @@ private const val SHADOW_TOP = 0.86f
 private const val SHADOW_HEIGHT = 0.12f
 private val BeadShadow = Color(0x40000000)
 private val BeadRing = Color(0xFFC9A27A)
-private val HeaderLine = Color(0xFFE6DCCB)
+private val HeaderLine = Color(0xFFEDEBE8)

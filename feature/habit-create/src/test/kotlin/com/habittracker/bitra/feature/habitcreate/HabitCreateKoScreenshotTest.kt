@@ -2,7 +2,9 @@ package com.habittracker.bitra.feature.habitcreate
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
@@ -35,10 +37,18 @@ class HabitCreateKoScreenshotTest {
     @Test
     fun habitCreateFillTogether() = capture("habit_create_fill_together") { HabitCreateFillTogetherPreview() }
 
-    private fun capture(name: String, content: @Composable () -> Unit) {
+    /** 알림 상자와 습관 칸이 보이게 아래로 스크롤해 찍는다. */
+    @Test
+    fun habitCreateReminder() = capture("habit_create_reminder", scrollToBottom = true) { HabitCreateReminderPreview() }
+
+    private fun capture(name: String, scrollToBottom: Boolean = false, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
+        if (scrollToBottom) {
+            compose.onNode(hasSetTextAction()).performScrollTo()
+            compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
+        }
         compose.onRoot().captureRoboImage("src/test/screenshots/ko/$name.png")
     }
 

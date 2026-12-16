@@ -189,7 +189,7 @@ private fun LocalTime.label(): String = remember(this) {
 }
 
 /** 지역의 한 주 시작 요일부터 (한국·미국 일요일, 유럽 월요일). */
-private fun weekInLocaleOrder(): List<DayOfWeek> {
+internal fun weekInLocaleOrder(): List<DayOfWeek> {
     val first = WeekFields.of(Locale.getDefault()).firstDayOfWeek
     return (0L until DAYS_IN_WEEK).map { first.plus(it) }
 }
