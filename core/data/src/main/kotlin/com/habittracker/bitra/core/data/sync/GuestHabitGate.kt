@@ -48,18 +48,20 @@ class GuestHabitNotice @Inject constructor() {
     }
 }
 
+/** 구독 상태는 계정 저장소를 거쳐 동기화와 서로 물려 있어(의존 순환) 쓸 때 꺼낸다 ([dagger.Lazy]). */
 internal class PolicyGuestHabitGate @Inject constructor(
-    private val subscriptionStore: SubscriptionStore,
-    private val entitlementRepository: EntitlementRepository,
+    private val subscriptionStore: dagger.Lazy<SubscriptionStore>,
+    private val entitlementRepository: dagger.Lazy<EntitlementRepository>,
     private val limitPolicy: HabitLimitPolicy,
     private val notice: GuestHabitNotice,
 ) : GuestHabitGate {
 
     override suspend fun ownedLimit(uid: String): Int? {
         // 구독자가 한도에 걸려 습관을 잃지 않게, 구매 내역을 먼저 확인한다
-        subscriptionStore.refresh()
-        check(subscriptionStore.status.value !is SubscriptionStatus.Unverified) { "subscription not verified yet" }
-        return limitPolicy.maxHabits(Account.SignedIn(uid), entitlementRepository.entitlements.first())
+        val store = subscriptionStore.get()
+        store.refresh()
+        check(store.status.value !is SubscriptionStatus.Unverified) { "subscription not verified yet" }
+        return limitPolicy.maxHabits(Account.SignedIn(uid), entitlementRepository.get().entitlements.first())
     }
 
     override fun dropped(count: Int) = notice.add(count)
