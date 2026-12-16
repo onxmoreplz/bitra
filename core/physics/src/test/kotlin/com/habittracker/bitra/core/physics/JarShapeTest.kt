@@ -42,7 +42,7 @@ class JarShapeTest {
     @Test
     fun vaseHasAStraightBodyAndAPinchedNeck() {
         assertEquals(0.03f, vase.innerRadiusAt(0.03f), DELTA)
-        assertEquals(0.03f, vase.innerRadiusAt(0.045f), DELTA)
+        assertEquals(0.03f, vase.innerRadiusAt(0.045f), 0.03f * BODY_WOBBLE)
         val neck = vase.innerRadiusAt(0.086f)
         assertTrue("neck $neck narrower than mouth", neck < vase.innerRadiusAt(0.10f))
         assertTrue("neck $neck narrower than belly", neck < vase.innerRadiusAt(0.05f))
@@ -60,5 +60,8 @@ class JarShapeTest {
 
     private companion object {
         const val DELTA = 1e-5f
+
+        /** 곧은 몸통도 곡선으로 이어 반지름이 0.2% 안에서 출렁인다. */
+        const val BODY_WOBBLE = 0.002f
     }
 }
