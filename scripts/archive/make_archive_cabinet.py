@@ -226,8 +226,8 @@ def build_front():
     cv2.ellipse(shadow, (X0 + CW // 2 + 14, floor_y + 2), (int(CW * 0.47), 13), 0, 0, 360, 0.22, -1)
     shadow = cv2.GaussianBlur(shadow, (0, 0), 7)
     wall = np.zeros((H, W), np.float32)
-    cv2.rectangle(wall, (X0 + 26, Y0 - 12), (X0 + CW + 54, int(Y0 + BH + LH * 0.5)), 0.34, -1)
-    wall = cv2.GaussianBlur(wall, (0, 0), 24)
+    cv2.rectangle(wall, (X0 + 26, Y0 - 12), (X0 + CW + 12, int(Y0 + BH + LH * 0.5)), 0.30, -1)
+    wall = cv2.GaussianBlur(wall, (0, 0), 16)
     behind = Canvas()
     behind.over(np.zeros((H, W, 3), np.float32), np.clip(wall + shadow, 0, 0.7))
     # 그림자는 장 뒤에 깐다
