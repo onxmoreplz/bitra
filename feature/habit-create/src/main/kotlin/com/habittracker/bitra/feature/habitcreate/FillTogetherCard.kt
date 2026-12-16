@@ -42,7 +42,7 @@ internal fun FillTogetherCard(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.habit_create_fill_together),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
             )
             Text(
                 text = stringResource(R.string.habit_create_fill_together_hint),
