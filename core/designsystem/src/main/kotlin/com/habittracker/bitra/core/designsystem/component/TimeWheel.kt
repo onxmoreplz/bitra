@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -53,11 +54,11 @@ internal fun TimeWheel(
     val is24Hour = remember(context) { DateFormat.is24HourFormat(context) }
     val locale = Locale.getDefault()
     val periodFirst = remember(locale) { DateFormat.getBestDateTimePattern(locale, "hm").trimStart().startsWith("a") }
-    val periods = remember(locale) { DateFormatSymbols.getInstance(locale).amPmStrings.toList() }
+    val periods = remember(locale) { WheelLabels(DateFormatSymbols.getInstance(locale).amPmStrings.toList()) }
     val hours = remember(is24Hour) {
-        if (is24Hour) (0 until HOURS_PER_DAY).map(::twoDigits) else (1..HALF_DAY).map(::twoDigits)
+        WheelLabels(if (is24Hour) (0 until HOURS_PER_DAY).map(::twoDigits) else (1..HALF_DAY).map(::twoDigits))
     }
-    val minutes = remember { (0 until MINUTES_PER_HOUR step MINUTE_STEP).map(::twoDigits) }
+    val minutes = remember { WheelLabels((0 until MINUTES_PER_HOUR step MINUTE_STEP).map(::twoDigits)) }
     val current by rememberUpdatedState(time)
     val pm = time.hour >= HALF_DAY
     val hourIndex = if (is24Hour) time.hour else (time.hour + HALF_DAY - 1) % HALF_DAY
@@ -107,14 +108,14 @@ internal fun TimeWheel(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Wheel(
-    labels: List<String>,
+    labels: WheelLabels,
     selected: Int,
     cyclic: Boolean,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     width: Dp = COLUMN_WIDTH,
 ) {
-    val size = labels.size
+    val size = labels.values.size
     val count = if (cyclic) size * CYCLES else size + 2
     // 가운데 줄 = 맨 위에 보이는 줄 + 1
     val firstFor = { value: Int -> if (cyclic) (CYCLES / 2) * size + value - 1 else value }
@@ -148,14 +149,18 @@ private fun Wheel(
         modifier = modifier
             .width(width)
             .height(ROW_HEIGHT * VISIBLE_ROWS)
-            .semantics { stateDescription = labels.getOrElse(valueAt(centerItem)) { "" } },
+            .semantics { stateDescription = labels.values.getOrElse(valueAt(centerItem)) { "" } },
     ) {
         items(count) { item ->
             val value = valueAt(item)
-            WheelRow(label = labels.getOrNull(value), isCenter = item == centerItem)
+            WheelRow(label = labels.values.getOrNull(value), isCenter = item == centerItem)
         }
     }
 }
+
+/** 바퀴 한 개의 글자 목록. 바뀌지 않음을 Compose 에 알려 쓸데없이 다시 그리지 않게 한다. */
+@Immutable
+private class WheelLabels(val values: List<String>)
 
 /** 바퀴의 한 줄. 가운데 줄만 크고 짙게, 나머지는 옅게. [label] 이 null 이면 빈 줄. */
 @Composable
