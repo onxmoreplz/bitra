@@ -176,7 +176,7 @@ fun DrawScope.drawOliveSaucer(image: ImageBitmap, floor: Offset, stage: Int, fro
 
 /** 화분을 받침 안에 앉힐 때 화분 바닥을 받침 바닥보다 올리는 양(dp). */
 const val OLIVE_SAUCER_LIFT = 2f
-private const val SAUCER_WIDTH = 1.22f
+private const val SAUCER_WIDTH = 1.4f
 private const val HALF = 0.5f
 
 // 단계 그림마다 잰 화분 밑동(맨 아래에서 그림 높이 2% 위)의 가운데·폭, 그림 폭에 대한 비율 (scripts/olive 그림이 바뀌면 다시 잰다)
