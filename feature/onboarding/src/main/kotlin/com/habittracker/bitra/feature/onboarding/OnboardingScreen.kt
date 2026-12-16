@@ -23,11 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -71,9 +66,9 @@ internal fun OnboardingScreen(
     modifier: Modifier = Modifier,
 ) {
     BackHandler(enabled = state.page > 0) { onIntent(OnboardingIntent.GoBack) }
-    // 2장의 가득 찬 병 위치는 1장을 보는 동안 미리 계산해 둔다
+    // 2장의 가득 찬 병 위치는 1장을 보는 동안 미리 계산해 두고, 2장도 화면 밖에서 미리 그려 둔다(beyondViewportPageCount).
+    // "다음"은 기다리지 않고 바로 넘긴다 (2026-12-16 요청). 계산이 아직 안 끝났으면 2장의 병은 준비되는 대로 서서히 나타난다
     val pile = rememberJarPile()
-    val jarGate = rememberJarGate(onNext = { onIntent(OnboardingIntent.Next) })
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -109,7 +104,6 @@ internal fun OnboardingScreen(
                         animationsOff = rememberAnimationsOff(),
                         pile = pile,
                         active = active,
-                        onReady = jarGate::open,
                     )
                 }
                 else -> FirstHabitPage(state = state, onIntent = onIntent, modifier = PageModifier)
@@ -118,44 +112,10 @@ internal fun OnboardingScreen(
         PageDots(page = state.page, modifier = Modifier.padding(top = 12.dp, bottom = 16.dp))
         BottomActions(
             state = state,
-            onIntent = { if (it == OnboardingIntent.Next && state.page == 0) jarGate.next() else onIntent(it) },
+            onIntent = onIntent,
             modifier = Modifier.padding(horizontal = PAGE_SIDE),
         )
     }
-}
-
-/**
- * 2장의 병이 다 그려지기 전에 넘기면 선반의 병이 깜빡이며 생긴다. 1장의 "다음"은 병이 준비된 뒤에 넘긴다.
- * 준비 신호가 오지 않아도 화면에 갇히지 않게 [JAR_WAIT_MILLIS] 가 지나면 그냥 넘어간다.
- */
-private class JarGate {
-    private var ready by mutableStateOf(false)
-    var nextRequested by mutableStateOf(false)
-        private set
-
-    fun open() {
-        ready = true
-    }
-
-    fun next() {
-        nextRequested = true
-    }
-
-    suspend fun pass(onNext: () -> Unit) {
-        withTimeoutOrNull(JAR_WAIT_MILLIS) { snapshotFlow { ready }.first { it } }
-        onNext()
-        nextRequested = false
-    }
-}
-
-@Composable
-private fun rememberJarGate(onNext: () -> Unit): JarGate {
-    val gate = remember { JarGate() }
-    val currentOnNext by rememberUpdatedState(onNext)
-    LaunchedEffect(gate.nextRequested) {
-        if (gate.nextRequested) gate.pass { currentOnNext() }
-    }
-    return gate
 }
 
 /** 기기에서 애니메이션을 끈 상태인지 (설정 > 개발자 옵션 / 접근성의 '애니메이션 제거'). 구슬 연출은 이 설정을 모른다. */
@@ -236,7 +196,6 @@ private val PAGE_SIDE = 24.dp
 private val PageModifier = Modifier.fillMaxSize().padding(horizontal = PAGE_SIDE)
 
 private const val PAGE_MILLIS = 520
-private const val JAR_WAIT_MILLIS = 3_000L
 private val DOT = 6.dp
 private val DOT_ACTIVE = 20.dp
 private val DotActive = Color(0xFFB39276)
