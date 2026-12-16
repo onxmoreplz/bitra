@@ -75,10 +75,15 @@ class JarShape(
             val u = (clamped - keys[i]) / (keys[i + 1] - keys[i])
             val a = 2f * p1
             val b = (p2 - p0) * u
-            val c = (2f * p0 - 5f * p1 + 4f * p2 - p3) * u * u
-            val d = (3f * p1 - p0 - 3f * p2 + p3) * u * u * u
+            val c = (2f * p0 - CR_FIVE * p1 + CR_FOUR * p2 - p3) * u * u
+            val d = (CR_THREE * p1 - p0 - CR_THREE * p2 + p3) * u * u * u
             return (a + b + c + d) / 2f
         }
+
+        // Catmull-Rom 계수
+        private const val CR_THREE = 3f
+        private const val CR_FOUR = 4f
+        private const val CR_FIVE = 5f
 
         private const val HALF_PI = (PI / 2).toFloat()
     }

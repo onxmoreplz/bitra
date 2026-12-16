@@ -146,8 +146,8 @@ class BeadWorld(
         const val TUMBLER_CAPACITY = 100
 
         /** 구슬 30알용 작은 병. 구슬 크기는 같고 병만 낮고 좁다 (30알이면 큰 병의 100알처럼 85~90% 높이까지 찬다). */
-        const val SMALL_TUMBLER_HEIGHT = 0.068f
-        const val SMALL_TUMBLER_MAX_RADIUS = 0.0211f
+        const val SMALL_TUMBLER_HEIGHT = 0.070f
+        const val SMALL_TUMBLER_MAX_RADIUS = 0.0218f
         const val SMALL_TUMBLER_CAPACITY = 30
 
         /**
