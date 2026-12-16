@@ -148,6 +148,7 @@ internal fun HabitListScreen(
                 // 기기 DB라 대개 금방 끝나고, 그때는 병이 나타나기 전에 책장이 뜬다 (BitraLoadingIndicator 가 늦게 나타남)
                 BitraLoadingIndicator(
                     contentDescription = stringResource(R.string.habit_list_loading),
+                    size = LIST_LOADING_SIZE,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
@@ -458,7 +459,10 @@ private fun Modifier.jarOnShelf(
 
 private const val SETTLED_CAPACITY = 100
 private const val TAG_FADE_MILLIS = 300
-private val SHELF_LOADING_SIZE = 40.dp
+private val SHELF_LOADING_SIZE = 30.dp
+
+/** 목록 전체를 불러오는 동안의 로딩 구슬 폭 (기본 64dp 보다 작게, 2026-12-16 요청). */
+private val LIST_LOADING_SIZE = 48.dp
 private val SHELF_JAR_WIDTH = 104.dp
 private const val SHELF_JAR_ASPECT = 300f / 220f
 private val SHELF_JAR_RISE =
