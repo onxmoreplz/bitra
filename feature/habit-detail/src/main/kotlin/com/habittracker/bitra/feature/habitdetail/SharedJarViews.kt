@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.toastSurface
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.JarMember
@@ -165,7 +166,7 @@ internal fun PartnerArrivalToast(arrival: PartnerArrival?, modifier: Modifier = 
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.onBackground, RoundedCornerShape(20.dp))
+                .toastSurface(MaterialTheme.colorScheme.background, RoundedCornerShape(20.dp))
                 .padding(horizontal = 16.dp, vertical = 10.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         ) {
@@ -178,7 +179,7 @@ internal fun PartnerArrivalToast(arrival: PartnerArrival?, modifier: Modifier = 
                     shown.count,
                 ),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.background,
+                color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(start = 8.dp),
             )
         }

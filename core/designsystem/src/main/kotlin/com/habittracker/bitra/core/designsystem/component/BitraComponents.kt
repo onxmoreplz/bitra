@@ -37,7 +37,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -290,6 +292,12 @@ fun BitraTextField(
     }
 }
 
+/** 모든 토스트가 같이 쓰는 바탕: 흰 판 + 옅은 그림자 (2026-12-17). [color] 는 화면 바탕색을 넘긴다. */
+fun Modifier.toastSurface(color: Color, shape: Shape): Modifier =
+    this.shadow(TOAST_SHADOW, shape).background(color, shape)
+
+private val TOAST_SHADOW = 4.dp
+
 /** 화면 아래에 잠깐 뜨는 안내 (스낵바 대신). 둥근 흰 판에 한 줄. */
 @Composable
 fun BitraNotice(
@@ -299,10 +307,10 @@ fun BitraNotice(
     Box(
         modifier = modifier
             .padding(horizontal = 24.dp)
-            .background(MaterialTheme.colorScheme.onBackground, RoundedCornerShape(16.dp))
+            .toastSurface(MaterialTheme.colorScheme.background, RoundedCornerShape(16.dp))
             .padding(horizontal = 20.dp, vertical = 14.dp),
     ) {
-        Text(text = message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.background)
+        Text(text = message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground)
     }
 }
 

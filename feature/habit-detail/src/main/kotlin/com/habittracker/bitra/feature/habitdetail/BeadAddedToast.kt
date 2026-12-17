@@ -5,7 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
+import com.habittracker.bitra.core.designsystem.component.toastSurface
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -43,14 +43,14 @@ internal fun BeadAddedToast(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.onBackground, RoundedCornerShape(20.dp))
+                .toastSurface(MaterialTheme.colorScheme.background, RoundedCornerShape(20.dp))
                 .padding(start = 16.dp, end = 4.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         ) {
             Text(
                 text = stringResource(R.string.habit_detail_dropped),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.background,
+                color = MaterialTheme.colorScheme.onBackground,
             )
             ToastAction(text = stringResource(R.string.habit_detail_add_note), onClick = onAddNote)
             ToastAction(text = stringResource(R.string.habit_detail_undo), onClick = onUndo)
@@ -63,7 +63,7 @@ private fun ToastAction(text: String, onClick: () -> Unit, modifier: Modifier = 
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.Underline),
-        color = MaterialTheme.colorScheme.background,
+        color = MaterialTheme.colorScheme.onBackground,
         modifier = modifier
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 10.dp),

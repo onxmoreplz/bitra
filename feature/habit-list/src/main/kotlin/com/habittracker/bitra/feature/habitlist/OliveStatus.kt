@@ -3,7 +3,6 @@ package com.habittracker.bitra.feature.habitlist
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -18,8 +17,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.pluralStringResource
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
 import com.habittracker.bitra.core.designsystem.component.OliveStages
+import com.habittracker.bitra.core.designsystem.component.toastSurface
 import kotlinx.coroutines.delay
 
 /** 올리브나무 둘레에 더하는 눌림 여유 (나무 그림 밖 가장자리까지 누르기 쉽게). */
@@ -87,9 +87,9 @@ internal fun OliveGrowthNotice(
         modifier = modifier,
     ) {
         Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .shadow(NOTICE_SHADOW, NoticeShape)
-                .background(PillFill, NoticeShape)
+                .toastSurface(MaterialTheme.colorScheme.background, NoticeShape)
                 .clickable(role = Role.Button, onClick = onOpen)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
@@ -133,5 +133,4 @@ internal fun OliveStatusDialog(activeHours: Int, onDismiss: () -> Unit, modifier
 
 private const val NOTICE_MILLIS = 5000L
 private const val NOTICE_FADE_MILLIS = 300L
-private val NOTICE_SHADOW = 4.dp
 private val NoticeShape = RoundedCornerShape(24.dp)
