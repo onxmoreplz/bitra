@@ -106,11 +106,7 @@ fun HabitTrackerNavHost(
             onOpenPaywall = { navController.navigateToPaywall() },
         )
         licensesScreen(onBack = { navController.popBackStack() })
-        // 보관함의 병을 누르면 그 습관 상세로 간다 (뒤로 가면 보관함)
-        archiveScreen(
-            onBack = { navController.popBackStack() },
-            onOpenHabit = { habitId -> navController.navigateToHabitDetail(habitId) },
-        )
+        archiveDestination(navController)
         diaryScreens(
             onBack = { navController.popBackStack() },
             onOpenEntry = { date -> navController.navigateToDiaryEntry(date) },
@@ -176,6 +172,14 @@ private fun NavGraphBuilder.habitListDestination(navController: NavController) {
             onRequireSignIn = { navController.navigateToSignIn() },
             onRequireUpgrade = { navController.navigateToPaywall() },
         ),
+    )
+}
+
+/** 보관함: 봉인한 병을 누르면 그 습관 상세로 간다 (뒤로 가면 보관함). */
+private fun NavGraphBuilder.archiveDestination(navController: NavController) {
+    archiveScreen(
+        onBack = { navController.popBackStack() },
+        onOpenHabit = { habitId -> navController.navigateToHabitDetail(habitId) },
     )
 }
 

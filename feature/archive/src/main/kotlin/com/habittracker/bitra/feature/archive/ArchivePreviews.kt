@@ -9,23 +9,24 @@ import java.time.ZoneId
 
 private val Zone: ZoneId = ZoneId.of("Asia/Seoul")
 
-private fun jar(habitId: String, title: String, style: BeadStyle, number: Int, first: String, last: String) =
+/** [period] 는 병을 채운 첫날과 마지막 날 (UTC 시각 글자). */
+private fun jar(habitId: String, title: String, style: BeadStyle, number: Int, period: Pair<String, String>) =
     ArchivedJarUi(
         habitId = habitId,
         title = title,
         beadStyle = style,
         capacity = 100,
         number = number,
-        firstAt = Instant.parse(first),
-        lastAt = Instant.parse(last),
+        firstAt = Instant.parse(period.first),
+        lastAt = Instant.parse(period.second),
         noteCount = 4,
     )
 
 private val Jars = listOf(
-    jar("a", "아침 스트레칭", BeadStyle.WHITE, 2, "2026-10-02T00:00:00Z", "2026-12-09T00:00:00Z"),
-    jar("b", "독서", BeadStyle.WOOD, 1, "2026-09-01T00:00:00Z", "2026-11-20T00:00:00Z"),
-    jar("a", "아침 스트레칭", BeadStyle.WHITE, 1, "2026-06-01T00:00:00Z", "2026-09-30T00:00:00Z"),
-    jar("c", "물 마시기", BeadStyle.ALTERNATING, 1, "2026-05-01T00:00:00Z", "2026-08-30T00:00:00Z"),
+    jar("a", "아침 스트레칭", BeadStyle.WHITE, 2, "2026-10-02T00:00:00Z" to "2026-12-09T00:00:00Z"),
+    jar("b", "독서", BeadStyle.WOOD, 1, "2026-09-01T00:00:00Z" to "2026-11-20T00:00:00Z"),
+    jar("a", "아침 스트레칭", BeadStyle.WHITE, 1, "2026-06-01T00:00:00Z" to "2026-09-30T00:00:00Z"),
+    jar("c", "물 마시기", BeadStyle.ALTERNATING, 1, "2026-05-01T00:00:00Z" to "2026-08-30T00:00:00Z"),
 )
 
 private fun stateOf(jars: List<ArchivedJarUi>) = ArchiveState(
