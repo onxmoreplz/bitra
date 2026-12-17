@@ -102,9 +102,10 @@ class HabitListViewModel @Inject constructor(
             HabitListIntent.OpenSettings -> sideEffects.trySend(HabitListSideEffect.NavigateToSettings)
             HabitListIntent.OpenDiary -> sideEffects.trySend(HabitListSideEffect.NavigateToDiary)
             HabitListIntent.JoinWithCode -> sideEffects.trySend(HabitListSideEffect.NavigateToJoin)
-            HabitListIntent.OpenOliveStatus -> mutableState.update(HabitListReducer::openOliveStatus)
-            HabitListIntent.DismissOliveStatus -> mutableState.update(HabitListReducer::dismissOliveStatus)
-            HabitListIntent.DismissOliveGrowthNotice -> mutableState.update(HabitListReducer::dismissOliveGrowthNotice)
+            HabitListIntent.OpenOliveStatus,
+            HabitListIntent.DismissOliveStatus,
+            HabitListIntent.DismissOliveGrowthNotice,
+            -> mutableState.update { HabitListReducer.reduceOlive(it, intent) }
             HabitListIntent.DismissDroppedGuestHabits -> habitRepository.acknowledgeDroppedGuestHabits()
             HabitListIntent.CreateHabit -> viewModelScope.launch {
                 val effect = when (habitRepository.checkCreate()) {

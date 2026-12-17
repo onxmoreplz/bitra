@@ -35,13 +35,13 @@ internal object HabitListReducer {
             },
         )
 
-    /** 올리브 현황 창을 연다. 알림을 눌러 왔어도 알림은 거둔다. */
-    fun openOliveStatus(state: HabitListState): HabitListState =
-        state.copy(oliveStatusOpen = true, oliveGrewTo = null)
-
-    fun dismissOliveStatus(state: HabitListState): HabitListState = state.copy(oliveStatusOpen = false)
-
-    fun dismissOliveGrowthNotice(state: HabitListState): HabitListState = state.copy(oliveGrewTo = null)
+    /** 올리브 알림·현황 창의 상태 전이. 현황 창을 열면 알림을 눌러 왔어도 알림은 거둔다. 올리브와 무관한 Intent 는 그대로 둔다. */
+    fun reduceOlive(state: HabitListState, intent: HabitListIntent): HabitListState = when (intent) {
+        HabitListIntent.OpenOliveStatus -> state.copy(oliveStatusOpen = true, oliveGrewTo = null)
+        HabitListIntent.DismissOliveStatus -> state.copy(oliveStatusOpen = false)
+        HabitListIntent.DismissOliveGrowthNotice -> state.copy(oliveGrewTo = null)
+        else -> state
+    }
 
     /** 함께 채우는 병마다 몫을 카드에 붙인다 (습관 id → [sharedCardOf]). 없는 카드는 개인 병이다. */
     fun withSharedCards(state: HabitListState, cards: Map<String, SharedCardUi>): HabitListState =
