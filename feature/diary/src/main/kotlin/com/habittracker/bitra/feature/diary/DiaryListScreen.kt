@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
@@ -284,8 +285,7 @@ private fun DayPanel(
         )
         // 빈 지난 날은 열 것이 없어 버튼을 두지 않는다
         if (isToday || entry != null) {
-            Box(modifier = Modifier.fillMaxWidth()) {
-                BitraButton(
+            BitraButton(
                     text = stringResource(
                         when {
                             !isToday -> R.string.diary_button_read
@@ -294,12 +294,10 @@ private fun DayPanel(
                         },
                     ),
                     onClick = { onIntent(DiaryListIntent.OpenSelected) },
-                    containerColor = ButtonTan,
-                    contentColor = WalnutInk,
+                    containerColor = BitraWalnut,
+                    contentColor = Color.White,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Sparkle(modifier = Modifier.align(Alignment.CenterEnd).padding(end = SparkleEnd, bottom = SparkleLift))
-            }
         }
     }
 }
@@ -337,15 +335,12 @@ private val TopBarHeight = 56.dp
 private val GridBottomGap = 8.dp
 private val DaySize = 34.dp
 private val DotSize = 5.dp
-private val SparkleEnd = 38.dp
-private val SparkleLift = 3.dp
 private const val DAYS_IN_WEEK = 7
 private const val CELL_RATIO = 1.2f
 private const val PREVIEW_LINES = 4
 
-// 2026-12-15 시안에서 뽑은 색: 고른 날 원, 글 있는 날 점, 아래 버튼, 버튼의 별, 오지 않은 날, 빈 안내 글.
+// 2026-12-15 시안에서 뽑은 색: 고른 날 원, 글 있는 날 점, 오지 않은 날, 빈 안내 글. 버튼 색은 앱 공용 둘 뿐이다 (2026-12-17).
 private val SelectedTan = Color(0xFFC0A082)
 private val DotInk = Color(0xFFA48F79)
-private val ButtonTan = Color(0xFFA58D75)
 private val FutureInk = Color(0xFFB3AAA0)
 private val EmptyInk = Color(0xFFB0A79E)

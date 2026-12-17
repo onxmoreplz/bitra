@@ -1,13 +1,14 @@
 package com.habittracker.bitra.feature.diary
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,13 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -74,41 +71,20 @@ internal fun GoalCard(
 }
 
 /**
- * 카드 윗변에 걸린 책갈피 (2026-12-14 실사화): 직물 끈처럼 가운데가 밝고 가장자리가 어두운 면,
- * 가는 사선 짜임, 끝의 제비꼬리 홈, 카드 위에 드리운 옅은 그림자를 그린다.
+ * 카드 윗변에 걸린 책갈피 (2026-12-17 실사화): 그림 한 장(`diary_ribbon.webp`, `scripts/diary/make_diary_ribbon.py`) —
+ * 촘촘히 짠 직물 이랑, 가장자리 올, 제비꼬리 접힘, 카드 위에 드리운 그림자까지 담았다.
+ * 그림은 리본 둘레에 그림자 여백(왼쪽 2dp, 오른쪽 3dp, 아래 4dp)이 있어 그만큼 비켜 놓는다.
  */
 @Composable
 private fun Ribbon(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.size(width = RibbonWidth, height = RibbonHeight)) {
-        val notch = size.height * NOTCH_RATIO
-        val path = Path().apply {
-            moveTo(0f, 0f)
-            lineTo(size.width, 0f)
-            lineTo(size.width, size.height)
-            lineTo(size.width / 2f, size.height - notch)
-            lineTo(0f, size.height)
-            close()
-        }
-        translate(left = SHADOW_SHIFT, top = SHADOW_SHIFT) { drawPath(path, RibbonShadow) }
-        drawPath(
-            path,
-            Brush.horizontalGradient(listOf(RibbonEdge, RibbonLight, RibbonEdge), startX = 0f, endX = size.width),
-        )
-        clipPath(path) {
-            // 양옆 가장자리를 따라 가는 박음질 (2026-12-15 시안)
-            val dashes = PathEffect.dashPathEffect(floatArrayOf(STITCH_DASH, STITCH_GAP))
-            val inset = size.width * STITCH_INSET
-            for (x in listOf(inset, size.width - inset)) {
-                drawLine(RibbonStitch, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f, pathEffect = dashes)
-            }
-            var y = -size.width
-            while (y < size.height) {
-                drawLine(RibbonThread, Offset(0f, y + size.width), Offset(size.width, y), strokeWidth = 1f)
-                y += TWILL_STEP
-            }
-            drawRect(Brush.verticalGradient(listOf(RibbonFold, Color.Transparent), endY = size.height * FOLD_RATIO))
-        }
-    }
+    Image(
+        painter = painterResource(R.drawable.diary_ribbon),
+        contentDescription = null,
+        contentScale = ContentScale.FillBounds,
+        modifier = modifier
+            .offset(x = RibbonShadowLeft)
+            .size(width = RibbonImageWidth, height = RibbonImageHeight),
+    )
 }
 
 @Composable
@@ -157,24 +133,12 @@ private val CardElevation = 3.dp
 private val RowPadding = 16.dp
 private val CardPadding = 20.dp
 private val TextEnd = 64.dp
-private val RibbonWidth = 22.dp
-private val RibbonHeight = 34.dp
 private val RibbonEnd = 20.dp
+private val RibbonShadowLeft = (-2).dp
+private val RibbonImageWidth = 27.dp
+private val RibbonImageHeight = 38.dp
 private val DialogCorner = 20.dp
 private val DialogPadding = 20.dp
-private const val NOTCH_RATIO = 0.25f
-private val RibbonLight = Color(0xFF9E7556)
-private val RibbonEdge = Color(0xFF6B4A33)
-private val RibbonShadow = Color(0x33000000)
-private val RibbonThread = Color(0x24FFFFFF)
-private val RibbonFold = Color(0x40000000)
 private val PaperCream = Color(0xFFFCF6ED)
 private val PaperEdge = Color(0xFFF2EBDD)
-private val HintInk = Color(0xFF6B5F55)
-private val RibbonStitch = Color(0x66FFF1DC)
-private const val STITCH_DASH = 3f
-private const val STITCH_GAP = 3f
-private const val STITCH_INSET = 0.14f
-private const val SHADOW_SHIFT = 2f
-private const val TWILL_STEP = 3f
-private const val FOLD_RATIO = 0.18f
+private val HintInk = Color(0xFF978879)
