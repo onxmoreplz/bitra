@@ -51,11 +51,15 @@ def oak(h, w, vertical, seed, tone=0.0):
     fine = fine / (np.abs(fine).max() + 1e-6)
     pores = (cv2.GaussianBlur(np.random.default_rng(seed + 4).normal(0, 1, (h, w)).astype(np.float32), (0, 0), sigmaX=7, sigmaY=0.5) > 1.15 * 0.08).astype(np.float32)
     pores = cv2.GaussianBlur(pores, (0, 0), 0.6)
-    t = np.clip(0.30 * rings ** 1.6 + 0.35 * streak + 0.22 * fine + 0.10 * pores + tone, 0, 1)[..., None]
-    light = np.array([0.88, 0.74, 0.53], np.float32)
-    dark = np.array([0.66, 0.48, 0.28], np.float32)
+    t = np.clip(0.16 * rings ** 1.6 + 0.30 * streak + 0.22 * fine + 0.05 * pores + tone, 0, 1)[..., None]
+    light = np.array([0.87, 0.73, 0.54], np.float32)
+    dark = np.array([0.73, 0.56, 0.36], np.float32)
     tex = light * (1 - t) + dark * t
-    tex = tex * (1 - 0.10 * pores[..., None])
+    tex = tex * (1 - 0.05 * pores[..., None])
+    # 넓게 번지는 은은한 반사(새틴 마감): 부품마다 위치가 다른 완만한 밝기 변화
+    sat = cv2.GaussianBlur(np.random.default_rng(seed + 9).normal(0, 1, (h, w)).astype(np.float32), (0, 0), sigmaX=90, sigmaY=14)
+    sat = sat / (np.abs(sat).max() + 1e-6)
+    tex = tex * (1.0 + 0.05 * sat[..., None])
     return np.rot90(tex).copy() if vertical else tex
 
 
@@ -187,12 +191,17 @@ def build_front():
     prof = np.cos(ph * 2 * math.pi)                       # -1..1 : 줄마다 볼록 렌즈
     rib_dark = np.clip(-prof, 0, 1) ** 1.3 * 0.15
     rib_lit = np.clip(prof, 0, 1) ** 3 * 0.22
-    tint = 0.06
-    gl_rgb = np.ones((H, W, 3), np.float32) * np.array([0.93, 0.89, 0.80], np.float32)
+    tint = 0.05
+    gl_rgb = np.ones((H, W, 3), np.float32) * np.array([0.88, 0.92, 0.90], np.float32)
     gl_a = (tint + rib_dark[None, :]) * hole
     lit_a = (rib_lit[None, :]) * hole
     cv.over(gl_rgb * 0.30, gl_a)                           # 그늘진 골
     cv.over(np.ones((H, W, 3), np.float32), lit_a)         # 밝은 능선
+    # 줄 사이 골에 생기는 가는 하이라이트 선 (유리 단면이 빛을 받는 모양)
+    seam_hi = np.exp(-(((ph - 0.5) / 0.045) ** 2)) * 0.30
+    cv.over(np.ones((H, W, 3), np.float32), seam_hi[None, :] * hole)
+    frost = cv2.GaussianBlur(np.random.default_rng(5).normal(0, 1, (H, W)).astype(np.float32), (0, 0), 1.2)
+    cv.over(np.ones((H, W, 3), np.float32), np.clip(frost * 0.35, 0, 1) * 0.05 * hole)
     # 비스듬한 빛 띠 두 줄 + 위쪽 안쪽 그림자 + 왼쪽 안쪽 그림자
     sheen = np.zeros((H, W), np.float32)
     for sx, wd, aa in ((GX + GW * 0.16, 90, 0.20), (GX + GW * 0.30, 26, 0.14), (GX + GW * 0.68, 40, 0.07)):
@@ -221,10 +230,17 @@ def build_front():
     # --- 바닥 접촉 그림자 + 벽 그림자 ---
     shadow = np.zeros((H, W), np.float32)
     floor_y = Y0 + BH + LH
-    for lx, lw in ((X0 + 44, 34), (X0 + CW - 44 - 34, 34)):
-        cv2.ellipse(shadow, (int(lx + lw / 2), floor_y + 2), (int(lw * 0.8), 9), 0, 0, 360, 0.55, -1)
-    cv2.ellipse(shadow, (X0 + CW // 2 + 14, floor_y + 2), (int(CW * 0.47), 13), 0, 0, 360, 0.22, -1)
-    shadow = cv2.GaussianBlur(shadow, (0, 0), 7)
+    # 다리 밑 접지 그림자(ambient occlusion): 다리 끝에 바짝 붙은 짙고 좁은 그림자 + 장 아래로 넓게 퍼지는 옅은 그림자
+    tight = np.zeros((H, W), np.float32)
+    for lx, lw in ((X0 + 44, 20), (X0 + CW - 44 - 34, 20)):
+        cv2.ellipse(tight, (int(lx + 17), floor_y + 1), (int(lw * 1.1), 6), 0, 0, 360, 0.85, -1)
+    for lx, lw in ((X0 + 74, 17), (X0 + CW - 74 - 26, 17)):
+        cv2.ellipse(tight, (int(lx + 13), int(Y0 + BH + LH * 0.74) + 1), (int(lw * 1.0), 4), 0, 0, 360, 0.45, -1)
+    tight = cv2.GaussianBlur(tight, (0, 0), 3.2)
+    soft = np.zeros((H, W), np.float32)
+    cv2.ellipse(soft, (X0 + CW // 2 + 10, floor_y - 4), (int(CW * 0.46), 20), 0, 0, 360, 0.30, -1)
+    soft = cv2.GaussianBlur(soft, (0, 0), 12)
+    shadow = np.clip(tight + soft, 0, 0.9)
     wall = np.zeros((H, W), np.float32)
     cv2.rectangle(wall, (X0 + 26, Y0 - 12), (X0 + CW + 12, int(Y0 + BH + LH * 0.5)), 0.30, -1)
     wall = cv2.GaussianBlur(wall, (0, 0), 16)

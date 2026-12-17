@@ -34,10 +34,10 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /**
- * 목록 맨 아래의 방 바닥 (2026-12-17 시안): 벽 아래 걸레받이, 쉐브론 원목 마루, 그 위에 놓인 러그.
+ * 목록 맨 아래의 방 바닥 (2026-12-17 시안): 벽 아래 걸레받이, 곧은 가로 판 밝은 오크 마루, 그 위에 놓인 러그.
  * 보관함·새 습관 버튼·(선반에 못 올라간) 올리브나무는 모두 이 마루 위에 선다. 바닥은 목록과 함께 스크롤한다.
  * [floorTop] 은 걸레받이 아래 끝(= 마루가 시작하는 줄)의 위치다. 보관함이 있으면 보관함 다리 중간에 맞춘다.
- * 그림은 `scripts/main/make_floor.py` 가 만든다 (마루 한 칸 120×160dp, 러그 330×105dp).
+ * 그림은 `scripts/main/make_floor.py` 가 만든다 (마루 한 칸 120×80dp, 러그 330×105dp).
  */
 @Composable
 internal fun FloorScene(
@@ -45,7 +45,7 @@ internal fun FloorScene(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val tile = ImageBitmap.imageResource(R.drawable.floor_chevron)
+    val tile = ImageBitmap.imageResource(R.drawable.floor_oak)
     Box(modifier = modifier.fillMaxWidth()) {
         Canvas(modifier = Modifier.matchParentSize().clipToBounds()) { drawRoom(tile, floorTop.toPx()) }
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
@@ -120,25 +120,28 @@ private fun DrawScope.drawLightBand(top: Float, height: Float, fromX: Float, toX
     drawPath(path, Color.White.copy(alpha = alpha))
 }
 
-/** 쉐브론 마루: 한 칸 그림을 이어 깔고, 걸레받이 아래 그늘과 창에서 비스듬히 들어온 빛을 얹는다. */
+/** 곧은 오크 마루: 한 칸 그림을 원근에 맞게 늘려 이어 깔고, 걸레받이 아래 그늘과 창에서 비스듬히 들어온 빛을 얹는다. */
 private fun DrawScope.drawFloor(tile: ImageBitmap, top: Float) {
     val tileW = TILE_WIDTH.toPx()
     val tileH = TILE_HEIGHT.toPx()
-    val columns = ceil(size.width / tileW).toInt() + 1
-    val rows = ceil((size.height - top) / tileH).toInt() + 1
+    val columns = ceil(size.width / tileW).toInt()
     val w = tileW.roundToInt()
-    val h = tileH.roundToInt()
-    // 한가운데 마름모(V 꼭짓점)가 화면 가운데에 놓이도록 가로로 반 칸 비켜 깐다
-    val startX = (size.width / 2f - tileW / 2f) % tileW - tileW
-    for (row in 0 until rows) {
-        for (col in 0..columns) {
+    // 정면에서 본 원근: 걸레받이 쪽(먼 곳)은 판자 줄이 촘촘하고 앞으로 올수록 넓어진다
+    var y = top
+    var row = 0
+    while (y < size.height) {
+        val scale = minOf(PERSPECTIVE_NEAR, PERSPECTIVE_FAR + PERSPECTIVE_STEP * row)
+        val h = (tileH * scale).roundToInt()
+        for (col in 0 until columns) {
             drawImage(
                 image = tile,
-                dstOffset = IntOffset((startX + col * tileW).roundToInt(), (top + row * tileH).roundToInt()),
+                dstOffset = IntOffset((col * tileW).roundToInt(), y.roundToInt()),
                 dstSize = IntSize(w, h),
                 filterQuality = FilterQuality.Medium,
             )
         }
+        y += h
+        row++
     }
     val bottom = size.height
     // 마루 위로 가장 먼 곳(걸레받이 아래)의 그늘
@@ -188,7 +191,10 @@ private fun DrawScope.drawFloorLight(top: Float, reach: Float, fromX: Float, toX
 
 /** 마루 그림 한 칸의 크기 (dp). 120 × 160. */
 private val TILE_WIDTH = 120.dp
-private val TILE_HEIGHT = 160.dp
+private val TILE_HEIGHT = 80.dp
+private const val PERSPECTIVE_FAR = 0.55f
+private const val PERSPECTIVE_STEP = 0.12f
+private const val PERSPECTIVE_NEAR = 1.5f
 
 /** 걸레받이 높이와, 윗단(캡)이 차지하는 비율. */
 internal val BASEBOARD_HEIGHT = 24.dp

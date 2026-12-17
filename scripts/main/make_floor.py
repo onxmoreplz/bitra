@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""메인 화면 맨 아래 바닥 그림 두 장을 만든다 (2026-12-17 시안 "보관함 + 러그").
+"""메인 화면 맨 아래 바닥 그림 두 장을 만든다 (2026-12-17 시안 "보관함 + 러그", 같은 날 마루는 곧은 오크·러그는 무지로 바꿈).
 
-  floor_chevron.webp  이어 붙여 쓰는 쉐브론(V 무늬) 원목 마루 한 칸: 가로 480px × 세로 640px (4px = 1dp, 120×160dp).
-                      판자마다 색·결이 다르고 이음선·모따기가 있다. 가로·세로 모두 이어 붙으면 끊김이 없다.
-  floor_rug.webp      술 달린 아이보리 러그: 굵은 실로 짠 바탕, 세로 띠(테라코타·베이지 점무늬), 양끝 술, 바닥에 닿는 그림자.
+  floor_oak.webp      이어 붙여 쓰는 곧은 가로 판 밝은 내추럴 오크 마루 한 칸: 480×320px (4px = 1dp, 120×80dp). 은은한 결, 줄마다 다른 이음새.
+  floor_rug.webp      술 달린 무지 베이지 직물 러그: 양끝에 얇은 줄만 있고, 바닥에 닿는 그림자.
                       1320×420px (330×105dp). 위쪽이 아래보다 조금 좁은 원근.
 
 사용: python3 scripts/main/make_floor.py [미리보기폴더]   (저장소 루트에서. cairocffi, numpy, opencv-python 필요)
@@ -33,55 +32,31 @@ def value_noise(shape, cell, seed):
     return np.clip(big[oy:oy + h, ox:ox + w], 0, 1)
 
 
-def chevron():
-    P, D, ROWS = 480, 80, 8          # 가로 한 주기, 판자 한 줄 간격(세로), 세로 줄 수
+def planks():
+    """가로로 곧게 깔린 밝은 내추럴 오크 마루 한 칸 (480×320px = 120×80dp). 판자 8줄, 줄마다 이음새 위치가 다르다."""
+    P, D, ROWS = 480, 40, 8
     Q = D * ROWS
     yy, xx = np.mgrid[0:Q, 0:P].astype(np.float32)
-    m = P / 2
-    xm = np.abs(xx - m)                # 가운데(0)에서 바깥(320)까지의 거리
-    arm = (xx >= m).astype(np.int32)
-    diag = xm + yy                     # 판자 띠 방향에 수직인 좌표
-    s = np.floor(diag / D).astype(np.int32)
-    t = (diag / D) - np.floor(diag / D)           # 판자 폭 방향 0..1
-
-    # 판자마다 고정된 난수(세로 주기 ROWS 로 이어 붙음)
-    tbl = np.random.default_rng(5).random((ROWS, 2, 4)).astype(np.float32)
-    idx = np.mod(s, ROWS)
-    rnd = tbl[idx, arm]
-    tone = 0.90 + 0.18 * rnd[..., 0]
-    warm = rnd[..., 1] - 0.5
-
-    base = np.array([222, 178, 128], np.float32)   # RGB 밝은 오크
-    col = base[None, None, :] * tone[..., None]
-    col[..., 0] += warm * 10
-    col[..., 2] -= warm * 8
-
-    # 결: 판자 길이 방향으로 길게 늘어선 잡음 + 가는 줄무늬
-    coarse = value_noise((Q, P), 20, 3)
-    fine = value_noise((Q, P), 5, 4)
-    stretch = np.sin((t * 9.0 + rnd[..., 2] * 6.0) * np.pi + coarse * 5.0)
-    grain = 0.55 * (coarse - 0.5) + 0.25 * (fine - 0.5) + 0.16 * stretch
-    # 길이 방향 변화(옹이 같은 얼룩)
-    blotch = value_noise((Q, P), 80, 8) - 0.5
-    col *= (1.0 + 0.20 * grain + 0.10 * blotch)[..., None]
-    # 이어 붙을 때 끊기지 않도록 한 주기(P, Q)에 정수 번 도는 주파수만 쓴다
-    wave = np.sin(2 * np.pi * (30.0 * xm / P - 40.0 * yy / Q) + rnd[..., 3] * 20.0)
-    col *= (1.0 + 0.05 * wave)[..., None]
-
-    # 이음선: 판자 사이(대각선)와 쉐브론 접합선(세로)
-    edge = np.minimum(t, 1 - t) * D                       # 가장자리까지 px
-    seam_x = np.minimum(np.abs(xx - m), np.minimum(xx, P - xx))
-    seam = np.minimum(edge, seam_x)
-    gap = np.exp(-(seam / 1.6) ** 2)                      # 어두운 홈
-    bevel = np.exp(-((seam - 3.2) / 2.0) ** 2)            # 홈 바로 옆의 밝은 모따기
-    col *= (1.0 - 0.55 * gap)[..., None]
-    col += (bevel * 7.0)[..., None]
-    # 판자 한쪽(위)만 살짝 밝게: 윗면에 빛이 비침
-    col *= (1.0 + 0.04 * (0.5 - t))[..., None]
-
-    # 아주 옅은 광택 얼룩
-    sheen = value_noise((Q, P), 160, 9)
-    col *= (0.985 + 0.03 * sheen)[..., None]
+    row = (yy // D).astype(np.int32)
+    t = (yy % D) / D
+    r = np.random.default_rng(11)
+    tone = (0.96 + 0.07 * r.random(ROWS)).astype(np.float32)
+    joint = (r.random(ROWS) * P).astype(np.float32)            # 줄마다 판자 끝 이음새 위치
+    # 이음새를 기준으로 좌우 판자의 톤을 달리한다 (가로로 이어 붙어도 끊기지 않게 한 주기 안에서 두 번 바뀜)
+    side = (((xx - joint[row]) % P) < P * 0.5).astype(np.float32)
+    base = np.array([228, 200, 160], np.float32)
+    col = base[None, None, :] * (tone[row] * (0.985 + 0.03 * side))[..., None]
+    streak = cv2.resize(value_noise((Q, P // 24), 2, 44), (P, Q), interpolation=cv2.INTER_CUBIC) - 0.5
+    grain = 0.5 * (value_noise((Q, P), 4, 41) - 0.5) + 1.2 * streak
+    long = cv2.resize(value_noise((Q // 8, P // 48), 2, 42), (P, Q), interpolation=cv2.INTER_CUBIC) - 0.5
+    col *= (1.0 + 0.07 * grain + 0.07 * long)[..., None]
+    # 이음선: 판자 사이 가는 홈 + 아래쪽 모따기 빛, 판자 끝 이음 홈
+    gap = np.exp(-((np.minimum(t, 1 - t) * D) / 1.0) ** 2)
+    col *= (1.0 - 0.15 * gap)[..., None]
+    col += (np.exp(-(((t * D) - 2.5) / 1.4) ** 2) * 6.0)[..., None]
+    dx = np.minimum(np.abs(((xx - joint[row]) + P / 2) % P - P / 2), 99)
+    col *= (1.0 - 0.14 * np.exp(-(dx / 1.0) ** 2))[..., None]
+    col *= (0.99 + 0.02 * value_noise((Q, P), 160, 43))[..., None]
     return np.clip(col, 0, 255).astype(np.uint8)
 
 
@@ -107,27 +82,19 @@ def rug():
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     u = (xx - FR) / BW
-    # 바탕: 굵은 실로 짠 아이보리 (가로 이랑 + 불규칙한 실 뭉치)
-    cream = np.array([236, 228, 212], np.float32)
-    col = np.tile(cream, (H, W, 1))
-    rows = np.sin(yy / 5.5 * np.pi)
-    knots = value_noise((H, W), 7, 21) - 0.5
-    cols = value_noise((H, W), 3, 22) - 0.5
-    col *= (1.0 + 0.045 * rows[..., None] + 0.20 * knots[..., None] + 0.10 * cols[..., None])
-    # 세로 띠: 테라코타 점무늬 띠 둘씩 두 곳, 가는 베이지 줄
-    def band(center, width):
-        return np.clip(1.0 - np.abs(u - center) / width, 0, 1)
-
-    terra = np.array([196, 128, 98], np.float32)
-    sand = np.array([214, 190, 160], np.float32)
-    for center in (0.20, 0.80):
-        b = (np.abs(u - center) < 0.052)
-        dots = (np.sin(xx / 7.0) * np.sin(yy / 7.0) > -0.2)
-        mixc = np.where(dots[..., None], terra, sand * 0.97)
-        col = np.where(b[..., None], mixc * (1.0 + 0.12 * knots[..., None]), col)
-        for off in (-0.075, 0.075):
-            line = (np.abs(u - (center + off)) < 0.006)
-            col = np.where(line[..., None], sand, col)
+    # 바탕: 따뜻한 베이지 직물 (가는 이랑 + 아주 옅은 실 뭉치). 패턴 없이 양끝에 얇은 줄만 둔다
+    beige = np.array([222, 208, 184], np.float32)
+    col = np.tile(beige, (H, W, 1))
+    rows = np.sin(yy / 4.0 * np.pi)
+    knots = value_noise((H, W), 6, 21) - 0.5
+    cols = value_noise((H, W), 2, 22) - 0.5
+    col *= (1.0 + 0.020 * rows[..., None] + 0.07 * knots[..., None] + 0.04 * cols[..., None])
+    stripe = np.array([196, 176, 148], np.float32)
+    for center in (0.085, 0.915):
+        for off, wd in ((0.0, 0.007), (0.026, 0.0035)):
+            for sg in (-1, 1):
+                line = np.abs(u - (center + sg * off * (1 if off else 0))) < wd
+                col = np.where(line[..., None], stripe * (1.0 + 0.04 * knots[..., None]), col)
     # 가장자리 단: 두툼한 테
     edge = np.minimum(np.minimum(xx - FR, FR + BW - xx), 1e9)
     top_dist = yy - 6
@@ -184,17 +151,17 @@ def rug():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    tile = chevron()
-    cv2.imwrite(os.path.join(OUT, "floor_chevron.webp"), cv2.cvtColor(tile, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_WEBP_QUALITY, 90])
+    tile = planks()
+    cv2.imwrite(os.path.join(OUT, "floor_oak.webp"), cv2.cvtColor(tile, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_WEBP_QUALITY, 90])
     r = rug()
     cv2.imwrite(os.path.join(OUT, "floor_rug.webp"), r, [cv2.IMWRITE_WEBP_QUALITY, 92])
-    for name in ("floor_chevron.webp", "floor_rug.webp"):
+    for name in ("floor_oak.webp", "floor_rug.webp"):
         print(name, os.path.getsize(os.path.join(OUT, name)) // 1024, "KB")
     if len(sys.argv) > 1:
         d = sys.argv[1]
         os.makedirs(d, exist_ok=True)
         big = np.tile(tile, (2, 3, 1))
-        cv2.imwrite(os.path.join(d, "chevron_tiled.png"), cv2.cvtColor(big, cv2.COLOR_RGB2BGR))
+        cv2.imwrite(os.path.join(d, "oak_tiled.png"), cv2.cvtColor(big, cv2.COLOR_RGB2BGR))
         bg = np.full((r.shape[0], r.shape[1], 3), (150, 190, 225), np.uint8)
         a = r[..., 3:4] / 255.0
         cv2.imwrite(os.path.join(d, "rug_preview.png"), (bg * (1 - a) + r[..., :3] * a).astype(np.uint8))

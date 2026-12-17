@@ -2,7 +2,7 @@
 <resources>
     <string name="habit_list_empty">Every habit starts with a single bead</string>
     <string name="habit_list_create_first">Start your first jar</string>
-    <string name="habit_list_create">+ Add a new habit</string>
+    <string name="habit_list_create">+ Create a new habit</string>
     <string name="habit_list_archive_label">Sealed jars · %1$d</string>
     <string name="habit_list_archive_description">Cabinet of sealed jars, %1$d</string>
     <string name="habit_list_today_progress">Today’s habits %1$d / %2$d done</string>

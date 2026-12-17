@@ -3,7 +3,7 @@
 <resources>
     <string name="habit_list_empty">모든 습관은 구슬 한 알에서 시작해요</string>
     <string name="habit_list_create_first">첫 병 시작하기</string>
-    <string name="habit_list_create">+ 새 습관 추가하기</string>
+    <string name="habit_list_create">+ 새 습관 만들기</string>
     <string name="habit_list_archive_label">완성한 병 보관함 · %1$d</string>
     <string name="habit_list_archive_description">완성한 병을 모아 둔 보관함, %1$d개</string>
     <string name="habit_list_today_progress">오늘의 습관 %1$d / %2$d 완료</string>
