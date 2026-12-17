@@ -190,18 +190,18 @@ internal fun SignOutDialog(onIntent: (SettingsIntent) -> Unit, modifier: Modifie
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 12.dp),
                 )
-                BitraButton(
-                    text = stringResource(R.string.settings_sign_out_confirm),
-                    onClick = { onIntent(SettingsIntent.ConfirmSignOut) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 24.dp),
-                )
-                BitraSecondaryButton(
-                    text = stringResource(R.string.settings_sign_out_cancel),
-                    onClick = { onIntent(SettingsIntent.CancelSignOut) },
-                    modifier = Modifier.padding(top = 12.dp),
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 24.dp)) {
+                    BitraSecondaryButton(
+                        text = stringResource(R.string.settings_sign_out_cancel),
+                        onClick = { onIntent(SettingsIntent.CancelSignOut) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    BitraButton(
+                        text = stringResource(R.string.settings_sign_out_confirm),
+                        onClick = { onIntent(SettingsIntent.ConfirmSignOut) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }

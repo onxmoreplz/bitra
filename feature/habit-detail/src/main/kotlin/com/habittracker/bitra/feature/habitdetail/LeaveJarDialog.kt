@@ -1,6 +1,8 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -63,18 +65,20 @@ internal fun LeaveJarDialog(
                         modifier = Modifier.padding(top = 12.dp),
                     )
                 }
-                BitraDestructiveButton(
-                    text = stringResource(
-                        if (leaving) R.string.habit_detail_leave_leaving else R.string.habit_detail_leave_confirm,
-                    ),
-                    onClick = { onIntent(HabitDetailSharedIntent.ConfirmLeave) },
-                    modifier = Modifier.padding(top = 24.dp),
-                )
-                if (!leaving) {
-                    BitraSecondaryButton(
-                        text = stringResource(R.string.habit_detail_delete_cancel),
-                        onClick = { onIntent(HabitDetailSharedIntent.CancelLeave) },
-                        modifier = Modifier.padding(top = 12.dp),
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 24.dp)) {
+                    if (!leaving) {
+                        BitraSecondaryButton(
+                            text = stringResource(R.string.habit_detail_delete_cancel),
+                            onClick = { onIntent(HabitDetailSharedIntent.CancelLeave) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    BitraDestructiveButton(
+                        text = stringResource(
+                            if (leaving) R.string.habit_detail_leave_leaving else R.string.habit_detail_leave_confirm,
+                        ),
+                        onClick = { onIntent(HabitDetailSharedIntent.ConfirmLeave) },
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }

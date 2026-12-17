@@ -58,7 +58,7 @@ private val ControlCorner = 14.dp
 private val ControlBorder = 1.5.dp
 private val OnDestructive = Color(0xFFFFFFFF)
 
-/** 보조 행동 (1년 기록 보기, 취소). 원목색으로 채운 둥근 사각형이고 폭을 꽉 채워 쓴다. 버튼 색은 이것과 호두색 둘 뿐이다 (2026-12-17). */
+/** 보조 행동 (취소 등). 바탕 없이 외곽선만 있는 둥근 사각형이다 (2026-12-17). 두 버튼 얼럿에서는 왼쪽에 둔다. */
 @Composable
 fun BitraSecondaryButton(
     text: String,
@@ -74,7 +74,7 @@ fun BitraSecondaryButton(
             .fillMaxWidth()
             .height(BUTTON_HEIGHT)
             .pressFeedback(feedback)
-            .background(WoodFill, RoundedCornerShape(ControlCorner))
+            .border(OUTLINE_WIDTH, WoodDeep.copy(alpha = OUTLINE_ALPHA), RoundedCornerShape(ControlCorner))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -306,3 +306,6 @@ internal fun BitraControlsPreview() {
         }
     }
 }
+
+private val OUTLINE_WIDTH = 1.dp
+private const val OUTLINE_ALPHA = 0.55f

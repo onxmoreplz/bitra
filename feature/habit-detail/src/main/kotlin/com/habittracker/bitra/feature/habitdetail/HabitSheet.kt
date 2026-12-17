@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
@@ -89,7 +90,9 @@ private fun SheetHeader(
         Row {
             Text(
                 text = state.title,
-                style = MaterialTheme.typography.headlineMedium,
+                style = titleStyleFor(state.title.length),
+                maxLines = TITLE_MAX_LINES,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).alignByBaseline(),
             )
             BeadCount(state = state, style = countStyle, modifier = Modifier.alignBy { countBaseline })
@@ -124,6 +127,18 @@ private fun SheetHeader(
             )
         }
     }
+}
+
+/** 이름이 길면 글자를 줄여 윗부분이 넘치지 않게 한다 (2026-12-17). 글자 수 구간별로 한 단계씩 줄이고 두 줄까지 보인다. */
+@Composable
+private fun titleStyleFor(length: Int): TextStyle {
+    val base = MaterialTheme.typography.headlineMedium
+    val scale = when {
+        length <= TITLE_SHORT -> 1f
+        length <= TITLE_MEDIUM -> TITLE_MEDIUM_SCALE
+        else -> TITLE_LONG_SCALE
+    }
+    return if (scale == 1f) base else base.copy(fontSize = base.fontSize * scale, lineHeight = base.lineHeight * scale)
 }
 
 /** "86" 은 진하게, "/100" 은 옅게 (시안). 구슬을 담을 때마다 "86" 이 위로 밀려 오르고 새 숫자가 올라온다 (되돌리면 반대로). */
@@ -261,6 +276,11 @@ private fun HeaderCase(title: String, totalBeads: Int) {
 
 /** 하단 버튼 바탕 (2026-12-15 시안). */
 
+private const val TITLE_SHORT = 8
+private const val TITLE_MEDIUM = 14
+private const val TITLE_MEDIUM_SCALE = 0.8f
+private const val TITLE_LONG_SCALE = 0.64f
+private const val TITLE_MAX_LINES = 2
 private val CountSize = 52.sp
 
 /** "/100" 은 앞의 담은 수보다 작게. */

@@ -181,17 +181,21 @@ private fun DeleteActions(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
-        BitraDestructiveButton(
-            text = stringResource(
-                if (state.isDeleting) R.string.account_delete_progress else R.string.account_delete_confirm,
-            ),
-            onClick = { onIntent(DeleteAccountIntent.ConfirmDelete) },
-        )
-        BitraSecondaryButton(
-            text = stringResource(R.string.account_delete_cancel),
-            onClick = { onIntent(DeleteAccountIntent.Cancel) },
-            enabled = !state.isDeleting,
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+            BitraSecondaryButton(
+                text = stringResource(R.string.account_delete_cancel),
+                onClick = { onIntent(DeleteAccountIntent.Cancel) },
+                enabled = !state.isDeleting,
+                modifier = Modifier.weight(1f),
+            )
+            BitraDestructiveButton(
+                text = stringResource(
+                    if (state.isDeleting) R.string.account_delete_progress else R.string.account_delete_confirm,
+                ),
+                onClick = { onIntent(DeleteAccountIntent.ConfirmDelete) },
+                modifier = Modifier.weight(1f),
+            )
+        }
         WebDeletionLink(onClick = { onIntent(DeleteAccountIntent.OpenWebDeletion) })
     }
 }
