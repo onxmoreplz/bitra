@@ -61,6 +61,16 @@ internal fun DiaryEditorScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    DiaryTypography { DiaryEditorContent(state, onIntent, onBack, modifier) }
+}
+
+@Composable
+private fun DiaryEditorContent(
+    state: DiaryEditorState,
+    onIntent: (DiaryEditorIntent) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.safeDrawingPadding().imePadding()) {
             BitraScreenHeader(
