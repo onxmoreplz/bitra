@@ -23,12 +23,12 @@ data class HabitListState(
     /** 오늘 아직 구슬을 안 담은 첫 병. 모두 담았거나 병이 없으면 null. "다음 구슬 채우기"가 연다. */
     val nextHabitToFill: HabitCardUi? get() = habits.firstOrNull { it.todayBeads == 0 }
 
-    /** 완성해 봉인한 병의 총수. 목록 맨 아래 보관함에 쓴다 (2026-12-17). */
-    val sealedJarCount: Int get() = habits.sumOf { it.completedJars }
+    /** 완성해 봉인한 병의 총수. 목록 맨 아래 보관함에 쓴다 (2026-12-17). 가득 찼지만 봉인 전인 병은 세지 않는다. */
+    val sealedJarCount: Int get() = habits.sumOf { it.sealedJars }
 
     /** 보관함 유리 안에 보이는 병의 구슬 모양. 완성한 병이 있는 습관 순서대로 최대 [ARCHIVE_VISIBLE_JARS] 개. */
     val archiveJarStyles: List<BeadStyle>
-        get() = habits.filter { it.completedJars > 0 }.take(ARCHIVE_VISIBLE_JARS).map { it.beadStyle }
+        get() = habits.filter { it.sealedJars > 0 }.take(ARCHIVE_VISIBLE_JARS).map { it.beadStyle }
 }
 
 /** 보관함 유리 안에 서는 병 수 (그림에 자리가 둘이다). */
@@ -46,6 +46,8 @@ data class HabitCardUi(
     val jarCapacity: Int = 100,
     /** 함께 채우는 병이면 두 색 비율과 몫 줄. 개인 병이면 null. */
     val shared: SharedCardUi? = null,
+    /** 봉인해 선반에 올린 병 수. [completedJars] 에서 가득 찼지만 아직 봉인 전인 병은 뺀다. */
+    val sealedJars: Int = completedJars,
 ) {
     /** 지금 병의 원목색 구슬 비율. 개인 병이나 빈 병은 null ([beadStyle] 로 그린다). */
     val woodShare: Float? get() = shared?.woodShare
@@ -71,6 +73,9 @@ sealed interface HabitListIntent {
 
     /** 책장 위의 다이어리를 눌렀다. */
     data object OpenDiary : HabitListIntent
+
+    /** 바닥의 "보관함 보러가기"(완성한 병 보관함)를 눌렀다 (2026-12-17). */
+    data object OpenArchive : HabitListIntent
 
     /** 선반 아래 "다음 구슬 채우기": 오늘 아직 안 담은 첫 병을 연다. */
     data object OpenNextHabit : HabitListIntent
@@ -98,6 +103,8 @@ sealed interface HabitListSideEffect {
     data object NavigateToSettings : HabitListSideEffect
 
     data object NavigateToDiary : HabitListSideEffect
+
+    data object NavigateToArchive : HabitListSideEffect
 
     data object NavigateToJoin : HabitListSideEffect
 

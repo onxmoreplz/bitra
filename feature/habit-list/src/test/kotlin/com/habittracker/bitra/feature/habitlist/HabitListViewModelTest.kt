@@ -150,6 +150,12 @@ class HabitListViewModelTest {
     }
 
     @Test
+    fun openArchiveNavigatesToTheCabinet() = runTest {
+        viewModel.onIntent(HabitListIntent.OpenArchive)
+        assertEquals(HabitListSideEffect.NavigateToArchive, viewModel.sideEffect.first())
+    }
+
+    @Test
     fun openNextHabitOpensTheFirstJarNotFilledToday() = runTest {
         val t0 = Instant.parse("2026-12-01T00:00:00Z")
         fun habit(id: String) = Habit(

@@ -22,6 +22,8 @@ internal object HabitListReducer {
             today = today,
             habits = habits.map { habit ->
                 val progress = JarProgress(beadCounts[habit.id] ?: 0, habit.jarSize.beads)
+                // 가득 찼지만 아직 봉인하지 않은 병은 선반(보관함)에 올라가기 전이다
+                val awaitsSeal = progress.isJarJustFilled && !progress.isSealed(habit.sealedAtBeads)
                 HabitCardUi(
                     id = habit.id,
                     title = habit.title,
@@ -30,6 +32,7 @@ internal object HabitListReducer {
                     beadsInCurrentJar = progress.beadsInCurrentJar,
                     jarCapacity = habit.jarSize.beads,
                     completedJars = progress.completedJars,
+                    sealedJars = progress.completedJars - if (awaitsSeal) 1 else 0,
                     todayBeads = todayCounts[habit.id] ?: 0,
                 )
             },

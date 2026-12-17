@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.habitlist
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
@@ -17,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -26,23 +28,28 @@ import com.habittracker.bitra.core.model.BeadStyle
 /**
  * 완성한 병 보관함 (2026-12-17 시안): 목록 맨 아래, 새 습관 버튼 위에 바닥에 놓인 줄무늬 유리문 오크 장.
  * 그림은 `scripts/archive/make_archive_cabinet.py` 가 만든 같은 크기의 겹 — 뒤판, 병(자리마다), 앞틀·유리.
- * 병은 완성한 병이 있는 습관의 구슬 모양대로 최대 [ARCHIVE_VISIBLE_JARS] 개 보인다. 열어보기 화면은 아직 없어
- * 누르는 동작은 두지 않았다 (결정 전).
+ * 병은 완성한 병이 있는 습관의 구슬 모양대로 최대 [ARCHIVE_VISIBLE_JARS] 개 보인다.
+ * 글줄과 장 어디를 눌러도 보관함 화면(`feature:archive`)으로 간다 (2026-12-17).
  */
 @Composable
 internal fun ArchiveCabinet(
     sealedJars: Int,
     firstJar: BeadStyle,
     secondJar: BeadStyle?,
+    onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val description = stringResource(R.string.habit_list_archive_description, sealedJars)
+    val label = stringResource(R.string.habit_list_archive_label)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.fillMaxWidth().padding(top = ArchiveTop),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = ArchiveTop)
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onOpen),
     ) {
         Text(
-            text = stringResource(R.string.habit_list_archive_label),
+            text = label,
             style = MaterialTheme.typography.labelLarge,
             color = BookInk,
         )

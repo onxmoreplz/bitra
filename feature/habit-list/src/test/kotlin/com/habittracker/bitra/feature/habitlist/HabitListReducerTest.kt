@@ -23,6 +23,29 @@ class HabitListReducerTest {
     }
 
     @Test
+    fun aFullJarAwaitingTheSealIsNotInTheCabinetYet() {
+        // 100알이 딱 찼다: 봉인하기 전에는 선반(보관함)에 없고, 봉인하면(sealedAtBeads) 올라간다
+        val waiting = HabitListReducer.reduce(HabitListState(), listOf(habit("a")), mapOf("a" to 100))
+        assertEquals(listOf(1), waiting.habits.map { it.completedJars })
+        assertEquals(listOf(0), waiting.habits.map { it.sealedJars })
+        assertEquals(0, waiting.sealedJarCount)
+        assertEquals(emptyList<BeadStyle>(), waiting.archiveJarStyles)
+
+        val sealedHabit = habit("a").copy(sealedAtBeads = 100)
+        val sealed = HabitListReducer.reduce(HabitListState(), listOf(sealedHabit), mapOf("a" to 100))
+        assertEquals(listOf(1), sealed.habits.map { it.sealedJars })
+        assertEquals(1, sealed.sealedJarCount)
+        assertEquals(listOf(BeadStyle.WHITE), sealed.archiveJarStyles)
+    }
+
+    @Test
+    fun earlierJarsAreSealedWhileTheNextOneIsStillFilling() {
+        // 134알: 첫 병은 봉인해 선반에 있고 둘째 병은 채우는 중이다
+        val state = HabitListReducer.reduce(HabitListState(), listOf(habit("a")), mapOf("a" to 134))
+        assertEquals(listOf(1), state.habits.map { it.sealedJars })
+    }
+
+    @Test
     fun noHabitsIsAnEmptyLoadedList() {
         val state = HabitListReducer.reduce(HabitListState(), emptyList(), emptyMap())
         assertFalse(state.isLoading)

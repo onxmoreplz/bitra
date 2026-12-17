@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="archive_title">Cabinet</string>
+    <string name="archive_back">Back</string>
+    <plurals name="archive_summary">
+        <item quantity="one">%1$d completed jar</item>
+        <item quantity="other">%1$d completed jars</item>
+    </plurals>
+    <string name="archive_range">%1$s – %2$s</string>
+    <string name="archive_jar_description">%1$s, jar %2$d, %3$s</string>
+    <string name="archive_jar_open">Open this habit</string>
+    <string name="archive_empty_title">No sealed jars yet</string>
+    <string name="archive_empty_hint">Fill a jar and seal it, and it will be kept here.</string>
+</resources>

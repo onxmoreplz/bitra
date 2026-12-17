@@ -22,6 +22,8 @@ import com.habittracker.bitra.feature.account.navigation.deleteAccountScreen
 import com.habittracker.bitra.feature.account.navigation.navigateToDeleteAccount
 import com.habittracker.bitra.feature.account.navigation.navigateToSignIn
 import com.habittracker.bitra.feature.account.navigation.signInSheet
+import com.habittracker.bitra.feature.archive.navigation.archiveScreen
+import com.habittracker.bitra.feature.archive.navigation.navigateToArchive
 import com.habittracker.bitra.feature.habitcreate.navigation.HABIT_CREATE_ROUTE
 import com.habittracker.bitra.feature.habitcreate.navigation.habitCreateScreen
 import com.habittracker.bitra.feature.habitcreate.navigation.navigateToHabitCreate
@@ -104,6 +106,11 @@ fun HabitTrackerNavHost(
             onOpenPaywall = { navController.navigateToPaywall() },
         )
         licensesScreen(onBack = { navController.popBackStack() })
+        // 보관함의 병을 누르면 그 습관 상세로 간다 (뒤로 가면 보관함)
+        archiveScreen(
+            onBack = { navController.popBackStack() },
+            onOpenHabit = { habitId -> navController.navigateToHabitDetail(habitId) },
+        )
         diaryScreens(
             onBack = { navController.popBackStack() },
             onOpenEntry = { date -> navController.navigateToDiaryEntry(date) },
@@ -162,6 +169,7 @@ private fun NavGraphBuilder.habitListDestination(navController: NavController) {
         shortcuts = HabitListShortcuts(
             onOpenSettings = { navController.navigateToSettings() },
             onOpenDiary = { navController.navigateToDiary() },
+            onOpenArchive = { navController.navigateToArchive() },
         ),
         onJoinWithCode = { navController.navigateToJoinJar() },
         limits = HabitLimitDestinations(

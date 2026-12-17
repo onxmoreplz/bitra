@@ -1,0 +1,56 @@
+package com.habittracker.bitra.feature.archive
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
+import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.model.BeadStyle
+import java.time.Instant
+import java.time.ZoneId
+
+private val Zone: ZoneId = ZoneId.of("Asia/Seoul")
+
+private fun jar(habitId: String, title: String, style: BeadStyle, number: Int, first: String, last: String) =
+    ArchivedJarUi(
+        habitId = habitId,
+        title = title,
+        beadStyle = style,
+        capacity = 100,
+        number = number,
+        firstAt = Instant.parse(first),
+        lastAt = Instant.parse(last),
+        noteCount = 4,
+    )
+
+private val Jars = listOf(
+    jar("a", "아침 스트레칭", BeadStyle.WHITE, 2, "2026-10-02T00:00:00Z", "2026-12-09T00:00:00Z"),
+    jar("b", "독서", BeadStyle.WOOD, 1, "2026-09-01T00:00:00Z", "2026-11-20T00:00:00Z"),
+    jar("a", "아침 스트레칭", BeadStyle.WHITE, 1, "2026-06-01T00:00:00Z", "2026-09-30T00:00:00Z"),
+    jar("c", "물 마시기", BeadStyle.ALTERNATING, 1, "2026-05-01T00:00:00Z", "2026-08-30T00:00:00Z"),
+)
+
+private fun stateOf(jars: List<ArchivedJarUi>) = ArchiveState(
+    isLoading = false,
+    zone = Zone,
+    shelves = jars.chunked(JARS_PER_SHELF).mapIndexed { index, row -> ArchiveShelf("row-$index", row) },
+)
+
+/** 병이 네 개: 첫 줄은 가득, 둘째 줄은 하나. (병 그림은 물리 더미가 준비돼야 그려져 캡처에는 선반만 보인다) */
+@Preview
+@Composable
+internal fun ArchivePreview() {
+    HabitTrackerTheme { ArchiveScreen(state = stateOf(Jars), pile = null, onIntent = {}, onBack = {}) }
+}
+
+/** 병이 하나뿐일 때. */
+@Preview
+@Composable
+internal fun ArchiveSinglePreview() {
+    HabitTrackerTheme { ArchiveScreen(state = stateOf(Jars.take(1)), pile = null, onIntent = {}, onBack = {}) }
+}
+
+/** 봉인한 병이 없을 때. */
+@Preview
+@Composable
+internal fun ArchiveEmptyPreview() {
+    HabitTrackerTheme { ArchiveScreen(state = stateOf(emptyList()), pile = null, onIntent = {}, onBack = {}) }
+}

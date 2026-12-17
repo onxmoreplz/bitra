@@ -1,0 +1,75 @@
+package com.habittracker.bitra.feature.archive
+
+import com.habittracker.bitra.core.data.time.TimeSource
+import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.Habit
+import com.habittracker.bitra.core.model.JarSize
+import com.habittracker.bitra.core.testing.MainDispatcherRule
+import com.habittracker.bitra.core.testing.repository.TestBeadRepository
+import com.habittracker.bitra.core.testing.repository.TestHabitRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+class ArchiveViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val habits = TestHabitRepository()
+    private val beads = TestBeadRepository()
+    private lateinit var viewModel: ArchiveViewModel
+
+    // 필드 초기화로 만들면 MainDispatcherRule이 적용되기 전에 init의 viewModelScope(Main)가 실행된다 (TEST-03)
+    @Before
+    fun setUp() {
+        val clock = Clock.fixed(Instant.parse("2026-12-17T12:00:00Z"), ZoneOffset.UTC)
+        viewModel = ArchiveViewModel(habits, beads, TimeSource(clock))
+    }
+
+    private fun tinyHabit(sealedAtBeads: Int?): Habit {
+        val t = Instant.parse("2026-12-01T00:00:00Z")
+        return Habit(
+            id = "a",
+            title = "습관",
+            subtitle = null,
+            startDate = LocalDate.of(2026, 12, 1),
+            beadStyle = BeadStyle.WHITE,
+            createdAt = t,
+            updatedAt = t,
+            jarSize = JarSize.TINY,
+            sealedAtBeads = sealedAtBeads,
+        )
+    }
+
+    @Test
+    fun withoutHabitsTheCabinetIsLoadedAndEmpty() = runTest {
+        val state = viewModel.state.value
+        assertFalse(state.isLoading)
+        assertEquals(0, state.jarCount)
+    }
+
+    @Test
+    fun sealingAFullJarPutsItInTheCabinet() = runTest {
+        habits.habits.value = listOf(tinyHabit(sealedAtBeads = null))
+        repeat(JarSize.TINY.beads) { beads.drop("a") }
+        assertEquals(0, viewModel.state.value.jarCount)
+
+        habits.habits.value = listOf(tinyHabit(sealedAtBeads = JarSize.TINY.beads))
+        assertEquals(1, viewModel.state.value.jarCount)
+    }
+
+    @Test
+    fun openJarNavigatesToItsHabit() = runTest {
+        viewModel.onIntent(ArchiveIntent.OpenJar("a"))
+        assertEquals(ArchiveSideEffect.NavigateToHabit("a"), viewModel.sideEffect.first())
+    }
+}

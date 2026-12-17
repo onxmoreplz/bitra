@@ -1,0 +1,16 @@
+package com.habittracker.bitra.feature.archive.navigation
+
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.composable
+import com.habittracker.bitra.feature.archive.ArchiveRoute
+
+const val ARCHIVE_ROUTE = "archive"
+
+fun NavController.navigateToArchive() = navigate(ARCHIVE_ROUTE)
+
+fun NavGraphBuilder.archiveScreen(onBack: () -> Unit, onOpenHabit: (String) -> Unit) {
+    composable(route = ARCHIVE_ROUTE) {
+        ArchiveRoute(onBack = onBack, onOpenHabit = onOpenHabit)
+    }
+}

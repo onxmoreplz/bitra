@@ -1,0 +1,270 @@
+package com.habittracker.bitra.feature.archive
+
+import android.text.format.DateFormat
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.habittracker.bitra.core.designsystem.component.BitraIcon
+import com.habittracker.bitra.core.designsystem.component.BitraIconButton
+import com.habittracker.bitra.core.designsystem.component.WallBackdrop
+import com.habittracker.bitra.core.designsystem.component.WallShelf
+import com.habittracker.bitra.core.jarscene.JarSceneLayout
+import com.habittracker.bitra.core.jarscene.JarStill
+import com.habittracker.bitra.core.jarscene.SettledPile
+import com.habittracker.bitra.core.jarscene.settledPile
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+@Composable
+internal fun ArchiveRoute(
+    onBack: () -> Unit,
+    onOpenHabit: (String) -> Unit,
+    viewModel: ArchiveViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    // 100알 병은 미리 쌓은 더미를 나눠 쓴다 (메인 화면 선반과 같다). 준비되기 전에는 병을 그리지 않는다
+    val pile by produceState<SettledPile?>(initialValue = null) { value = settledPile(SETTLED_CAPACITY) }
+    val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
+    LaunchedEffect(viewModel) {
+        viewModel.sideEffect.collect { effect ->
+            when (effect) {
+                is ArchiveSideEffect.NavigateToHabit -> currentOnOpenHabit(effect.habitId)
+            }
+        }
+    }
+    ArchiveScreen(state = state, pile = pile, onIntent = viewModel::onIntent, onBack = onBack)
+}
+
+/** 보관함 (2026-12-17): 메인 화면과 같은 벽 선반에 봉인한 병이 3개씩 놓인다. 병을 누르면 그 습관을 연다. */
+@Composable
+internal fun ArchiveScreen(
+    state: ArchiveState,
+    pile: SettledPile?,
+    onIntent: (ArchiveIntent) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.fillMaxSize()) {
+        WallBackdrop(modifier = Modifier.matchParentSize(), bright = true)
+        Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            ArchiveTopBar(onBack = onBack)
+            when {
+                state.isLoading -> Unit
+                state.shelves.isEmpty() -> EmptyArchive()
+                else -> ShelfList(state = state, pile = pile, onIntent = onIntent)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ArchiveTopBar(onBack: () -> Unit) {
+    Box(modifier = Modifier.fillMaxWidth().height(TOP_BAR_HEIGHT).padding(horizontal = TOP_BAR_PADDING)) {
+        BitraIconButton(
+            icon = BitraIcon.Back,
+            contentDescription = stringResource(R.string.archive_back),
+            onClick = onBack,
+            modifier = Modifier.align(Alignment.CenterStart),
+        )
+        Text(
+            text = stringResource(R.string.archive_title),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.align(Alignment.Center),
+        )
+    }
+}
+
+@Composable
+private fun EmptyArchive() {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier.fillMaxSize().padding(horizontal = EMPTY_PADDING),
+    ) {
+        Text(
+            text = stringResource(R.string.archive_empty_title),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = stringResource(R.string.archive_empty_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = EMPTY_GAP),
+        )
+    }
+}
+
+@Composable
+private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (ArchiveIntent) -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    val dateFormat = remember(locale) {
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DATE_SKELETON), locale)
+    }
+    LazyColumn(contentPadding = PaddingValues(bottom = LIST_BOTTOM_PADDING), modifier = Modifier.fillMaxSize()) {
+        item(key = "summary") {
+            Text(
+                text = pluralStringResource(R.plurals.archive_summary, state.jarCount, state.jarCount),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = SIDE_PADDING, bottom = SUMMARY_GAP),
+            )
+        }
+        items(state.shelves, key = { it.key }) { shelf ->
+            ShelfWithCaptions(
+                shelf = shelf,
+                pile = pile,
+                zone = state.zone,
+                dateFormat = dateFormat,
+                onOpen = { habitId -> onIntent(ArchiveIntent.OpenJar(habitId)) },
+            )
+        }
+    }
+}
+
+/** 선반 한 줄과, 그 아래 벽에 적은 병마다의 이름·기간. */
+@Composable
+private fun ShelfWithCaptions(
+    shelf: ArchiveShelf,
+    pile: SettledPile?,
+    zone: ZoneId,
+    dateFormat: DateTimeFormatter,
+    onOpen: (String) -> Unit,
+) {
+    val empty = JARS_PER_SHELF - shelf.jars.size
+    Column(modifier = Modifier.padding(bottom = SHELF_GAP)) {
+        WallShelf {
+            shelf.jars.forEach { jar ->
+                Box(contentAlignment = Alignment.BottomCenter, modifier = Modifier.weight(1f)) {
+                    JarArt(jar = jar, pile = pile)
+                }
+            }
+            repeat(empty) { Spacer(modifier = Modifier.weight(1f)) }
+        }
+        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = CAPTION_SIDE, vertical = CAPTION_TOP)) {
+            shelf.jars.forEach { jar ->
+                JarCaption(
+                    jar = jar,
+                    range = rangeText(jar, zone, dateFormat),
+                    onClick = { onOpen(jar.habitId) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            repeat(empty) { Spacer(modifier = Modifier.weight(1f)) }
+        }
+    }
+}
+
+/** 봉인한 병 그림. 선반 병과 같은 크기이고 코르크 마개를 닫았다. */
+@Composable
+private fun JarArt(jar: ArchivedJarUi, pile: SettledPile?) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.width(JAR_WIDTH).height(JAR_VISIBLE),
+    ) {
+        // 100알 병은 미리 쌓아 둔 더미가 준비된 뒤에 그린다. 준비 전에 그리면 구슬이 하나씩 떨어지며 생긴다
+        if (jar.capacity != SETTLED_CAPACITY || pile != null) {
+            JarStill(
+                beadCount = jar.capacity,
+                beadStyle = jar.beadStyle,
+                capacity = jar.capacity,
+                sealed = true,
+                pile = pile.takeIf { jar.capacity == SETTLED_CAPACITY },
+                modifier = Modifier
+                    .wrapContentSize(Alignment.TopCenter, unbounded = true)
+                    .width(JAR_WIDTH)
+                    .offset(y = -JAR_RISE),
+            )
+        }
+    }
+}
+
+@Composable
+private fun JarCaption(jar: ArchivedJarUi, range: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.archive_jar_description, jar.title, jar.number, range)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .clickable(onClickLabel = stringResource(R.string.archive_jar_open), role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description }
+            .padding(horizontal = CAPTION_INNER),
+    ) {
+        Text(
+            text = jar.title,
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = range,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** "10월 2일 – 1월 9일", 하루에 다 채웠으면 그날 하나만. 날짜는 기기 언어 형식이다. */
+@Composable
+private fun rangeText(jar: ArchivedJarUi, zone: ZoneId, dateFormat: DateTimeFormatter): String {
+    val first = dateFormat.format(jar.firstAt.atZone(zone))
+    val last = dateFormat.format(jar.lastAt.atZone(zone))
+    return if (first == last) first else stringResource(R.string.archive_range, first, last)
+}
+
+private const val SETTLED_CAPACITY = 100
+private const val DATE_SKELETON = "MMMd"
+private val TOP_BAR_HEIGHT = 56.dp
+private val TOP_BAR_PADDING = 12.dp
+private val SIDE_PADDING = 24.dp
+private val SUMMARY_GAP = 12.dp
+private val SHELF_GAP = 8.dp
+private val LIST_BOTTOM_PADDING = 32.dp
+private val CAPTION_SIDE = 26.dp
+private val CAPTION_TOP = 6.dp
+private val CAPTION_INNER = 4.dp
+private val EMPTY_PADDING = 40.dp
+private val EMPTY_GAP = 8.dp
+
+/** 메인 화면 선반 병과 같은 크기 (그림 가로 104dp, 가로:세로 = 220:300). */
+private val JAR_WIDTH = 104.dp
+private const val JAR_ASPECT = 300f / 220f
+private val JAR_RISE = JAR_WIDTH * JAR_ASPECT * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION)
+private val JAR_VISIBLE = JAR_WIDTH * JAR_ASPECT * JarSceneLayout.JAR_HEIGHT_FRACTION + 4.dp

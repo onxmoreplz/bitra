@@ -30,7 +30,12 @@ internal fun HabitListFooter(
     val floorTop = if (hasCabinet) ArchiveFloorLine else BARE_FLOOR_TOP
     FloorScene(floorTop = floorTop, modifier = modifier) {
         if (hasCabinet) {
-            ArchiveCabinet(sealedJars = state.sealedJarCount, firstJar = jars[0], secondJar = jars.getOrNull(1))
+            ArchiveCabinet(
+                sealedJars = state.sealedJarCount,
+                firstJar = jars[0],
+                secondJar = jars.getOrNull(1),
+                onOpen = { onIntent(HabitListIntent.OpenArchive) },
+            )
         } else {
             Spacer(modifier = Modifier.height(BARE_FLOOR_TOP))
         }

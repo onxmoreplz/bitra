@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="archive_title">보관함</string>
+    <string name="archive_back">뒤로</string>
+    <plurals name="archive_summary">
+        <item quantity="other">완성한 병 %1$d개</item>
+    </plurals>
+    <string name="archive_range">%1$s – %2$s</string>
+    <string name="archive_jar_description">%1$s, %2$d번째 병, %3$s</string>
+    <string name="archive_jar_open">이 습관 열기</string>
+    <string name="archive_empty_title">아직 봉인한 병이 없어요</string>
+    <string name="archive_empty_hint">병을 가득 채워 봉인하면 이곳에 보관돼요.</string>
+</resources>

@@ -81,6 +81,7 @@ internal fun HabitListRoute(
     onCreateHabit: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenDiary: () -> Unit,
+    onOpenArchive: () -> Unit,
     onJoinWithCode: () -> Unit,
     onRequireSignIn: () -> Unit,
     onRequireUpgrade: () -> Unit,
@@ -92,6 +93,7 @@ internal fun HabitListRoute(
     val currentOnCreateHabit by rememberUpdatedState(onCreateHabit)
     val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
     val currentOnOpenDiary by rememberUpdatedState(onOpenDiary)
+    val currentOnOpenArchive by rememberUpdatedState(onOpenArchive)
     val currentOnJoinWithCode by rememberUpdatedState(onJoinWithCode)
     val currentOnRequireSignIn by rememberUpdatedState(onRequireSignIn)
     val currentOnRequireUpgrade by rememberUpdatedState(onRequireUpgrade)
@@ -103,6 +105,7 @@ internal fun HabitListRoute(
                 HabitListSideEffect.NavigateToCreate -> currentOnCreateHabit()
                 HabitListSideEffect.NavigateToSettings -> currentOnOpenSettings()
                 HabitListSideEffect.NavigateToDiary -> currentOnOpenDiary()
+                HabitListSideEffect.NavigateToArchive -> currentOnOpenArchive()
                 HabitListSideEffect.NavigateToJoin -> currentOnJoinWithCode()
                 // 두 번째 병은 로그인이 필요하다: 로그인 시트를 연다
                 HabitListSideEffect.ShowSignInRequired -> currentOnRequireSignIn()
