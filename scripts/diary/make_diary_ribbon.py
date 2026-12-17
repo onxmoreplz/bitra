@@ -18,7 +18,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "feature/diary/src/main/res/drawable-nodpi/diary_ribbon.webp")
 
 PX = 8                      # 1dp = 8px
-RW, RH = 22 * PX, 34 * PX   # 리본 몸통
+TOP = 7 * PX                # 카드 윗변 위로 넘어온 부분 (2026-12-17: 위가 잘려 보이던 것을 고침)
+RW, RH = 22 * PX, 34 * PX + TOP   # 리본 몸통 (넘어온 부분 포함)
 PAD_L, PAD_R, PAD_B = 2 * PX, 3 * PX, 4 * PX
 W, H = PAD_L + RW + PAD_R, RH + PAD_B
 NOTCH = int(RH * 0.22)
@@ -29,8 +30,11 @@ def ribbon_mask():
     """리본 모양(제비꼬리) 안티앨리어싱 알파, W×H, 0~1."""
     surf = cairo.ImageSurface(cairo.FORMAT_A8, W, H)
     c = cairo.Context(surf)
-    c.move_to(PAD_L, 0)
-    c.line_to(PAD_L + RW, 0)
+    r = TOP * 0.9   # 카드 모서리를 넘어가며 둥글게 접힌 윗부분
+    c.move_to(PAD_L, r)
+    c.curve_to(PAD_L, r * 0.35, PAD_L + r * 0.35, 0, PAD_L + r, 0)
+    c.line_to(PAD_L + RW - r, 0)
+    c.curve_to(PAD_L + RW - r * 0.35, 0, PAD_L + RW, r * 0.35, PAD_L + RW, r)
     c.line_to(PAD_L + RW, RH)
     c.line_to(PAD_L + RW / 2, RH - NOTCH)
     c.line_to(PAD_L, RH)
@@ -79,8 +83,14 @@ def main():
     col += selvage[..., None] * np.array([22, 18, 14], np.float32)
     col *= (1.0 - 0.18 * np.exp(-edge_in / 2.5))[..., None]
 
-    # 위쪽: 카드 윗변 뒤로 들어가 그늘진다
-    col *= (1.0 - 0.55 * np.exp(-yy / 18.0))[..., None]
+    # 위쪽: 카드 윗변을 넘어 뒤로 감기는 부분. 둥근 접힘 위는 빛을 받아 밝고, 윗변(접힌 선) 바로 아래는 그늘이 진다
+    over = yy < TOP
+    roll = np.clip(1.0 - yy / TOP, 0, 1)
+    col = np.where(over[..., None], col * (1.05 + 0.12 * np.sin(roll * np.pi))[..., None], col)
+    crease = np.exp(-((yy - TOP) ** 2) / 10.0)                 # 접힌 선: 가는 밝은 선 + 바로 아래 그늘
+    col += (np.exp(-((yy - TOP + 2.5) ** 2) / 2.0) * 30)[..., None]
+    col *= (1.0 - 0.30 * crease * (yy >= TOP))[..., None]
+    col *= (1.0 - 0.22 * np.exp(-np.clip(yy - TOP, 0, None) / 14.0) * (yy >= TOP))[..., None]
 
     # 제비꼬리 안쪽 접힌 그늘: 홈 가장자리 따라 어둡게
     cx = PAD_L + RW / 2
@@ -95,7 +105,7 @@ def main():
     # 그림자: 리본 모양을 오른쪽 아래로 밀어 번지게 (카드 위에 드리운 그림자)
     shadow = np.roll(np.roll(alpha, 5, axis=1), 9, axis=0)
     shadow = cv2.GaussianBlur(shadow, (0, 0), 6.0) * 0.38
-    shadow *= (yy > 6)  # 카드 윗변 위로는 그림자가 없다
+    shadow *= (yy > TOP + 6)  # 카드 윗변 위로는 그림자가 없다 (카드 밖)
 
     out_a = alpha + shadow * (1 - alpha)
     # 그림자는 검정, 리본은 위 색. 합성(미리곱셈 없이 straight alpha)

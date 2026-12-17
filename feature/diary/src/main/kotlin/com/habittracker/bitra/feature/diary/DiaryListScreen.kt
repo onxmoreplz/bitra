@@ -44,12 +44,9 @@ import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
 import java.time.DayOfWeek
-import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
@@ -75,6 +72,16 @@ internal fun DiaryListRoute(
 /** 다이어리 목록 (2026-12-13 시안, 2026-12-15 시안으로 다시 맞춤): 위쪽 줄, 월 달력, 고른 날의 글과 아래 버튼. */
 @Composable
 internal fun DiaryListScreen(
+    state: DiaryListState,
+    onIntent: (DiaryListIntent) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DiaryTypography { DiaryListBody(state, onIntent, onBack, modifier) }
+}
+
+@Composable
+private fun DiaryListBody(
     state: DiaryListState,
     onIntent: (DiaryListIntent) -> Unit,
     onBack: () -> Unit,
@@ -307,25 +314,6 @@ internal fun monthWeeks(month: YearMonth, firstDay: DayOfWeek): List<List<LocalD
     val lead = (month.atDay(1).dayOfWeek.value - firstDay.value + DAYS_IN_WEEK) % DAYS_IN_WEEK
     val cells = List(lead) { null } + (1..month.lengthOfMonth()).map { month.atDay(it) }
     return cells.chunked(DAYS_IN_WEEK).map { week -> week + List(DAYS_IN_WEEK - week.size) { null } }
-}
-
-/** 기기 언어에 맞는 긴 날짜: "12월 12일 토요일" / "Saturday, December 12". */
-@Composable
-internal fun rememberLongDate(date: LocalDate): String {
-    val locale = Locale.getDefault()
-    return remember(date, locale) {
-        val pattern = DateFormat.getBestDateTimePattern(locale, "MMMMdEEEE")
-        date.format(DateTimeFormatter.ofPattern(pattern, locale))
-    }
-}
-
-@Composable
-private fun rememberTimeOfDay(instant: Instant): String {
-    val locale = Locale.getDefault()
-    return remember(instant, locale) {
-        val formatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
-        formatter.format(instant.atZone(ZoneId.systemDefault()))
-    }
 }
 
 private val ScreenPadding = 20.dp
