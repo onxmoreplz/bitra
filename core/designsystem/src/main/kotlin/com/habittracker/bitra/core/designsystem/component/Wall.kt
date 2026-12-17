@@ -5,9 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -47,7 +49,11 @@ private val BrightWallBottom = Color(0xFFFFFFFF)
 private val LightBand = Color(0x2EFFFFFF)
 private val ShadeBand = Color(0x066E503D)
 // 위쪽 두 모서리는 벽에 닿는 쪽이라 각지게 두고, 앞쪽 아래 모서리만 살짝 둥글린다 (2026-12-15)
-private val PlankShape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomEnd = 4.dp, bottomStart = 4.dp)
+private val PlankShape = RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp, bottomEnd = 5.dp, bottomStart = 5.dp)
+
+/** 판자 양끝의 마구리(잘린 면)가 보이는 폭. 끝으로 갈수록 그늘져 모서리가 둥글게 접혀 보인다 (2026-12-17). */
+private val PlankEndWidth = 7.dp
+private val PlankEndShade = Color(0x33000000)
 private val PlankBackShade = Color(0x1F785A3C)
 private val PlankTopWash = Color(0x59FFF8EC)
 private val PlankFrontLight = Color(0x40FFFFFF)
@@ -158,6 +164,21 @@ private fun WallPlank(modifier: Modifier = Modifier) {
             OakShelfFrontImage(modifier = Modifier.matchParentSize().alpha(PLANK_FRONT_GRAIN))
             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(PlankFrontEdgeLight))
         }
+        // 양끝 마구리: 왼쪽은 빛이 닿는 쪽이라 옅게, 오른쪽은 그늘져 조금 더 짙게. 판자를 네모로 잘라 낸 느낌을 줄인다
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .width(PlankEndWidth)
+                .fillMaxHeight()
+                .background(Brush.horizontalGradient(listOf(PlankEndShade.copy(alpha = 0.14f), Color.Transparent))),
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .width(PlankEndWidth)
+                .fillMaxHeight()
+                .background(Brush.horizontalGradient(listOf(Color.Transparent, PlankEndShade))),
+        )
     }
 }
 

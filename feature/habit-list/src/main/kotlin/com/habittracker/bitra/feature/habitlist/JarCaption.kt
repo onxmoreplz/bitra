@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -32,9 +33,10 @@ import com.habittracker.bitra.core.designsystem.component.BeadDot
 
 internal val BookInk = Color(0xFF3A2E24)
 internal val BookInkSoft = Color(0xFF7A6652)
-private val NAME_SIZE = 13.sp
-private val COUNT_SIZE = 12.sp
-private val NAME_LINE = 20.sp
+private val NAME_SIZE = 12.sp
+private val COUNT_SIZE = 10.sp
+private val NAME_LINE = 18.sp
+private val COUNT_LINE = 14.sp
 private val CAPTION_GAP = 6.dp
 private const val SEPARATOR = " · "
 
@@ -56,14 +58,14 @@ internal fun JarCaption(habit: HabitCardUi) {
         ) {
             Text(
                 text = habit.beadsInCurrentJar.toString(),
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = NAME_SIZE, lineHeight = NAME_LINE),
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = COUNT_SIZE, lineHeight = COUNT_LINE),
                 color = BookInk,
             )
             Text(
                 text = stringResource(R.string.habit_list_of_jar, habit.jarCapacity),
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = COUNT_SIZE, lineHeight = NAME_LINE),
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = COUNT_SIZE, lineHeight = COUNT_LINE),
                 color = BookInkSoft,
-                modifier = Modifier.padding(start = 3.dp),
+                modifier = Modifier.padding(start = 2.dp),
             )
         }
         Spacer(modifier = Modifier.height(CAPTION_GAP))
@@ -76,7 +78,11 @@ private fun NameRow(habit: HabitCardUi, modifier: Modifier = Modifier) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.padding(horizontal = 4.dp)) {
         Text(
             text = habit.title,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = NAME_SIZE, lineHeight = NAME_LINE),
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = NAME_SIZE,
+                lineHeight = NAME_LINE,
+                fontWeight = FontWeight.Bold,
+            ),
             color = BookInk,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
