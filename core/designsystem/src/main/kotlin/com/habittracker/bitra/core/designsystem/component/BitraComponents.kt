@@ -313,7 +313,11 @@ fun BitraNotice(
             .toastSurface(RoundedCornerShape(16.dp))
             .padding(horizontal = 20.dp, vertical = 14.dp),
     ) {
-        Text(text = message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground)
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
     }
 }
 

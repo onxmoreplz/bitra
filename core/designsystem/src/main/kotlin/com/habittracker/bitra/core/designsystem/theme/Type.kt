@@ -34,8 +34,18 @@ val Fraunces = FontFamily(Font(R.font.fraunces_light, FontWeight.Light))
 
 val Typography = Typography(
     // 쓰지 않는 크기도 기기 기본 글꼴로 떨어지지 않게 앱 글꼴로 채운다 (2026-12-17)
-    displayLarge = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.Light, fontSize = 57.sp, lineHeight = 64.sp),
-    displayMedium = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.Light, fontSize = 45.sp, lineHeight = 52.sp),
+    displayLarge = TextStyle(
+        fontFamily = Fraunces,
+        fontWeight = FontWeight.Light,
+        fontSize = 57.sp,
+        lineHeight = 64.sp,
+    ),
+    displayMedium = TextStyle(
+        fontFamily = Fraunces,
+        fontWeight = FontWeight.Light,
+        fontSize = 45.sp,
+        lineHeight = 52.sp,
+    ),
     headlineLarge = TextStyle(
         fontFamily = MaruBuri,
         fontWeight = FontWeight.SemiBold,

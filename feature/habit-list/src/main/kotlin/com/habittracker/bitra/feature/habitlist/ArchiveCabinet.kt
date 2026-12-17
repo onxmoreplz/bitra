@@ -111,7 +111,8 @@ private val CabinetWidth = 280.dp
  * 보관함 그림 위에서 걸레받이 아래 끝(마루가 시작하는 줄)이 오는 높이: 몸통 아래 끝에서 다리의 40% 쯤 (그림 616px 지점).
  * 보관함 블록(위 여백 + 글줄 + 간격) 위쪽부터의 거리이며, [FloorScene] 이 이 줄에 마루를 맞춘다.
  */
-internal val ArchiveFloorLine: Dp = ArchiveTop + LabelHeight + LabelGap + CabinetWidth * (FLOOR_LINE_PX / CABINET_PX_WIDTH)
+internal val ArchiveFloorLine: Dp =
+    ArchiveTop + LabelHeight + LabelGap + CabinetWidth * (FLOOR_LINE_PX / CABINET_PX_WIDTH)
 
 private const val FLOOR_LINE_PX = 616f
 private const val CABINET_PX_WIDTH = 1100f

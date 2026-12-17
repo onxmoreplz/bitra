@@ -144,7 +144,11 @@ private fun DrawScope.drawFloor(tile: ImageBitmap, top: Float) {
     // 마루 위로 가장 먼 곳(걸레받이 아래)의 그늘
     drawRect(
         Brush.verticalGradient(
-            colorStops = arrayOf(0f to ContactShade, CONTACT_MID_AT to ContactShade.copy(alpha = CONTACT_MID_ALPHA), 1f to Color.Transparent),
+            colorStops = arrayOf(
+                0f to ContactShade,
+                CONTACT_MID_AT to ContactShade.copy(alpha = CONTACT_MID_ALPHA),
+                1f to Color.Transparent,
+            ),
             startY = top,
             endY = top + CONTACT_DEPTH.toPx(),
         ),
