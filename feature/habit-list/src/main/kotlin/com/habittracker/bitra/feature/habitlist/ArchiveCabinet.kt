@@ -19,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.model.BeadStyle
 
@@ -103,7 +104,17 @@ internal fun archiveJar(style: BeadStyle, slot: JarSlot): Int = when (style) {
 
 private val ArchiveTop = 36.dp
 private val LabelGap = 14.dp
+private val LabelHeight = 20.dp
 private val CabinetWidth = 280.dp
+
+/**
+ * 보관함 그림 위에서 걸레받이 아래 끝(마루가 시작하는 줄)이 오는 높이: 몸통 아래 끝에서 다리의 40% 쯤 (그림 616px 지점).
+ * 보관함 블록(위 여백 + 글줄 + 간격) 위쪽부터의 거리이며, [FloorScene] 이 이 줄에 마루를 맞춘다.
+ */
+internal val ArchiveFloorLine: Dp = ArchiveTop + LabelHeight + LabelGap + CabinetWidth * (FLOOR_LINE_PX / CABINET_PX_WIDTH)
+
+private const val FLOOR_LINE_PX = 616f
+private const val CABINET_PX_WIDTH = 1100f
 
 /** 그림 한 장의 가로:세로 (1100 × 696 px). */
 private const val CABINET_ASPECT = 1100f / 696f

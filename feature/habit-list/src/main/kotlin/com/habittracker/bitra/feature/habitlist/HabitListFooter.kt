@@ -1,16 +1,16 @@
 package com.habittracker.bitra.feature.habitlist
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 
 /**
  * 선반 아래 끝맺음: 완성한 병이 있으면 바닥의 보관함, 그 아래 "새 습관 추가하기" 버튼.
@@ -20,25 +20,34 @@ import com.habittracker.bitra.core.designsystem.component.BitraButton
 internal fun HabitListFooter(
     state: HabitListState,
     onIntent: (HabitListIntent) -> Unit,
+    oliveStage: Int?,
+    onOpenOlive: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.fillMaxWidth().padding(top = 12.dp),
-    ) {
-        val jars = state.archiveJarStyles
-        if (state.sealedJarCount > 0 && jars.isNotEmpty()) {
+    val jars = state.archiveJarStyles
+    val hasCabinet = state.sealedJarCount > 0 && jars.isNotEmpty()
+    // 보관함이 있으면 걸레받이가 보관함 다리 뒤를 지나고, 없으면 마지막 선반 아래 벽을 조금 두고 시작한다
+    val floorTop = if (hasCabinet) ArchiveFloorLine else BARE_FLOOR_TOP
+    FloorScene(floorTop = floorTop, modifier = modifier) {
+        if (hasCabinet) {
             ArchiveCabinet(sealedJars = state.sealedJarCount, firstJar = jars[0], secondJar = jars.getOrNull(1))
+        } else {
+            Spacer(modifier = Modifier.height(BARE_FLOOR_TOP))
         }
+        FloorRug(modifier = Modifier.padding(top = RUG_TOP))
         BitraButton(
             text = stringResource(R.string.habit_list_create),
             onClick = { onIntent(HabitListIntent.CreateHabit) },
-            containerColor = AddButtonBrown,
+            containerColor = BitraWalnut,
             contentColor = Color.White,
-            modifier = Modifier.padding(top = 28.dp).width(ADD_BUTTON_WIDTH),
+            modifier = Modifier.padding(top = BUTTON_TOP).width(ADD_BUTTON_WIDTH),
         )
+        // 선반에 못 올라갈 만큼 자란 올리브나무는 마루 위에 선다
+        if (oliveStage != null) OliveFloor(oliveStage, onOpen = onOpenOlive)
     }
 }
 
 private val ADD_BUTTON_WIDTH = 280.dp
-private val AddButtonBrown = Color(0xFF9C6E52)
+private val BARE_FLOOR_TOP = 56.dp
+private val RUG_TOP = 8.dp
+private val BUTTON_TOP = 20.dp

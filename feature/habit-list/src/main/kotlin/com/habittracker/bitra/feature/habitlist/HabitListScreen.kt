@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -195,9 +193,8 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
     val art = rememberShelfJarArt()
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
-        contentPadding = WindowInsets.navigationBars.asPaddingValues().let {
-            PaddingValues(top = 8.dp, bottom = it.calculateBottomPadding() + 48.dp)
-        },
+        // 아래쪽 여백은 푸터의 마루가 내비게이션 바 뒤까지 이어지며 맡는다 (2026-12-17)
+        contentPadding = PaddingValues(top = 8.dp),
     ) {
         if (state.habits.isEmpty()) {
             item(key = "empty") {
@@ -234,10 +231,14 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
                 repeat(SLOTS_PER_ROW - row.size) { Spacer(modifier = Modifier.weight(1f)) }
             }
         }
-        item(key = "footer") { HabitListFooter(state = state, onIntent = onIntent) }
-        // 선반에 못 올라갈 만큼 자란 올리브나무는 마지막 선반 아래 바닥에 선다
-        if (!OliveStages.isOnShelf(oliveStage)) item(key = "olive-floor") {
-            OliveFloor(oliveStage, onOpen = { onIntent(HabitListIntent.OpenOliveStatus) })
+        item(key = "footer") {
+            // 선반에 못 올라갈 만큼 자란 올리브나무는 푸터의 마루 위에 선다
+            HabitListFooter(
+                state = state,
+                onIntent = onIntent,
+                oliveStage = oliveStage.takeIf { !OliveStages.isOnShelf(it) },
+                onOpenOlive = { onIntent(HabitListIntent.OpenOliveStatus) },
+            )
         }
     }
 }
