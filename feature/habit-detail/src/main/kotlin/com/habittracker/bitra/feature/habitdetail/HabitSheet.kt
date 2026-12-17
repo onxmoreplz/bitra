@@ -186,8 +186,6 @@ private fun SheetActions(
                 onIntent(if (state.isJarFullPending) HabitDetailIntent.SealJar else HabitDetailIntent.DropBead)
             },
             enabled = state.canDropBead || (state.isJarFullPending && !state.isSealing),
-            containerColor = BeadWoodLight,
-            contentColor = OnBeadWoodLight,
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -262,8 +260,6 @@ private fun HeaderCase(title: String, totalBeads: Int) {
 }
 
 /** 하단 버튼 바탕 (2026-12-15 시안). */
-private val BeadWoodLight = Color(0xFFC2B4A1)
-private val OnBeadWoodLight = Color(0xFF4A3828)
 
 private val CountSize = 52.sp
 

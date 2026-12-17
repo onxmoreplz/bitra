@@ -56,10 +56,9 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 // Material 기본 부품(보라색 선택 칩, 라디오, 드롭다운) 대신 쓰는 앱 전용 선택·메뉴 부품들.
 private val ControlCorner = 14.dp
 private val ControlBorder = 1.5.dp
-private val DestructiveFill = Color(0xFF9A4A3C)
 private val OnDestructive = Color(0xFFFFFFFF)
 
-/** 보조 행동 (1년 기록 보기, 취소). 원목색 테두리만 있는 둥근 사각형이고 폭을 꽉 채워 쓴다. */
+/** 보조 행동 (1년 기록 보기, 취소). 원목색으로 채운 둥근 사각형이고 폭을 꽉 채워 쓴다. 버튼 색은 이것과 호두색 둘 뿐이다 (2026-12-17). */
 @Composable
 fun BitraSecondaryButton(
     text: String,
@@ -75,7 +74,7 @@ fun BitraSecondaryButton(
             .fillMaxWidth()
             .height(BUTTON_HEIGHT)
             .pressFeedback(feedback)
-            .border(BorderStroke(ControlBorder, WoodDeep), RoundedCornerShape(ControlCorner))
+            .background(WoodFill, RoundedCornerShape(ControlCorner))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -88,7 +87,7 @@ fun BitraSecondaryButton(
     }
 }
 
-/** 되돌릴 수 없는 행동 (삭제 확인). 붉은 갈색으로 채운 폭 꽉 찬 버튼. */
+/** 되돌릴 수 없는 행동 (삭제 확인). 호두색으로 채운 폭 꽉 찬 버튼 (붉은색을 따로 두지 않기로 함, 2026-12-17). */
 @Composable
 fun BitraDestructiveButton(
     text: String,
@@ -103,7 +102,7 @@ fun BitraDestructiveButton(
             .fillMaxWidth()
             .height(BUTTON_HEIGHT)
             .pressFeedback(feedback)
-            .background(DestructiveFill, RoundedCornerShape(ControlCorner))
+            .background(BitraWalnut, RoundedCornerShape(ControlCorner))
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge, color = OnDestructive)

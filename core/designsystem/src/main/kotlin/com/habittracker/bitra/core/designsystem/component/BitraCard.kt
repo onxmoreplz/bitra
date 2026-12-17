@@ -26,4 +26,4 @@ val BitraScreenIvory = Color(0xFFFFFFFF)
  * 짙은 호두색 (2026-12-16 새 병 화면 시안): 만들기 버튼·스위치·고른 라디오에 쓴다.
  * 주색(#E2D3BF) 규칙의 예외 — 시안대로.
  */
-val BitraWalnut = Color(0xFF8F6147)
+val BitraWalnut = Color(0xFF9C6E52)
