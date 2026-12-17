@@ -6,6 +6,8 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -82,8 +84,10 @@ fun HabitTrackerTheme(
             LocalDensity provides fixedDensity,
             LocalIndication provides NoIndication,
             LocalRippleConfiguration provides null,
-            content = content,
-        )
+        ) {
+            // 글꼴을 따로 정하지 않은 글자도 기기 기본 글꼴이 아니라 앱 글꼴(Pretendard)로 그린다 (2026-12-17)
+            ProvideTextStyle(TextStyle(fontFamily = Pretendard), content = content)
+        }
     }
 }
 

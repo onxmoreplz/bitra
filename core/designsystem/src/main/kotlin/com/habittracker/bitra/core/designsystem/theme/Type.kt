@@ -9,7 +9,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /** 제목·습관 이름용 세리프 (마루부리 SemiBold, 필요한 글자만 남긴 것 — scripts/fonts/subset_fonts.py). */
-val MaruBuri = FontFamily(Font(R.font.maruburi_semibold, FontWeight.SemiBold))
+val MaruBuri = FontFamily(
+    Font(R.font.maruburi_semibold, FontWeight.SemiBold),
+    Font(R.font.maruburi_bold, FontWeight.Bold),
+)
 
 /** 화면 글, 숫자, 짧은 안내용 고딕 (Pretendard). 숫자 폭은 `tnum` 으로 맞춘다. */
 val Pretendard = FontFamily(
@@ -30,6 +33,15 @@ val GowunDodum = FontFamily(Font(R.font.gowun_dodum_regular, FontWeight.Normal))
 val Fraunces = FontFamily(Font(R.font.fraunces_light, FontWeight.Light))
 
 val Typography = Typography(
+    // 쓰지 않는 크기도 기기 기본 글꼴로 떨어지지 않게 앱 글꼴로 채운다 (2026-12-17)
+    displayLarge = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.Light, fontSize = 57.sp, lineHeight = 64.sp),
+    displayMedium = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.Light, fontSize = 45.sp, lineHeight = 52.sp),
+    headlineLarge = TextStyle(
+        fontFamily = MaruBuri,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 32.sp,
+        lineHeight = 40.sp,
+    ),
     headlineMedium = TextStyle(
         fontFamily = MaruBuri,
         fontWeight = FontWeight.SemiBold,

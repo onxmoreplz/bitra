@@ -16,6 +16,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import com.habittracker.bitra.core.designsystem.theme.Pretendard
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
@@ -74,7 +75,12 @@ private fun DrawScope.drawBevel(corner: CornerRadius, unit: Float) {
 /** 판에 새긴 글자: 아래쪽에 밝은 턱을 먼저 그리고 그 위에 어두운 글자를 얹는다. */
 internal fun DrawScope.drawLabels(textMeasurer: TextMeasurer, unit: Float) {
     val locale = Locale.getDefault()
-    val monthStyle = TextStyle(color = Engraving, fontSize = MONTH_LABEL_SP.sp, fontWeight = FontWeight.SemiBold)
+    val monthStyle = TextStyle(
+        fontFamily = Pretendard,
+        color = Engraving,
+        fontSize = MONTH_LABEL_SP.sp,
+        fontWeight = FontWeight.SemiBold,
+    )
     val dayStyle = monthStyle.copy(fontSize = DAY_LABEL_SP.sp)
     // 기기 언어의 짧은 월 이름: 영어 Jan…Dec, 한국어 1월…12월
     Month.entries.forEachIndexed { index, month ->
