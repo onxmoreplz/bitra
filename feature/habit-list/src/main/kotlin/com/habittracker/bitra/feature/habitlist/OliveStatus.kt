@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
+import com.habittracker.bitra.core.designsystem.component.BitraIcon
+import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.designsystem.component.OliveStages
 import com.habittracker.bitra.core.designsystem.component.toastSurface
 import kotlinx.coroutines.delay
@@ -98,11 +100,11 @@ internal fun OliveGrowthNotice(
                 style = MaterialTheme.typography.labelLarge,
                 color = BookInk,
             )
-            Text(
-                text = "›",
-                style = MaterialTheme.typography.labelLarge,
-                color = BookInkSoft,
-                modifier = Modifier.padding(start = 8.dp),
+            BitraIconImage(
+                icon = BitraIcon.Chevron,
+                tint = BookInkSoft,
+                size = 14.dp,
+                modifier = Modifier.padding(start = 4.dp),
             )
         }
     }
