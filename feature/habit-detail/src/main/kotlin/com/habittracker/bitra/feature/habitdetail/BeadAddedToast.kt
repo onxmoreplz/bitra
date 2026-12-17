@@ -43,7 +43,7 @@ internal fun BeadAddedToast(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .toastSurface(MaterialTheme.colorScheme.background, RoundedCornerShape(20.dp))
+                .toastSurface(RoundedCornerShape(20.dp))
                 .padding(start = 16.dp, end = 4.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         ) {

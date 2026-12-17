@@ -292,9 +292,12 @@ fun BitraTextField(
     }
 }
 
-/** 모든 토스트가 같이 쓰는 바탕: 흰 판 + 옅은 그림자 (2026-12-17). [color] 는 화면 바탕색을 넘긴다. */
-fun Modifier.toastSurface(color: Color, shape: Shape): Modifier =
-    this.shadow(TOAST_SHADOW, shape).background(color, shape)
+/** 모든 토스트가 같이 쓰는 바탕: 따뜻한 크림색 판 + 옅은 그림자 (2026-12-17, 흰색은 흰 벽에 겹쳐 따뜻한 색으로 바꿈). */
+fun Modifier.toastSurface(shape: Shape): Modifier =
+    this.shadow(TOAST_SHADOW, shape).background(ToastFill, shape)
+
+/** 토스트 바탕. 흰 벽·유리병과 겹쳐 보이지 않게 크림색으로 둔다. */
+val ToastFill = Color(0xFFF2E8D7)
 
 private val TOAST_SHADOW = 4.dp
 
@@ -307,7 +310,7 @@ fun BitraNotice(
     Box(
         modifier = modifier
             .padding(horizontal = 24.dp)
-            .toastSurface(MaterialTheme.colorScheme.background, RoundedCornerShape(16.dp))
+            .toastSurface(RoundedCornerShape(16.dp))
             .padding(horizontal = 20.dp, vertical = 14.dp),
     ) {
         Text(text = message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground)

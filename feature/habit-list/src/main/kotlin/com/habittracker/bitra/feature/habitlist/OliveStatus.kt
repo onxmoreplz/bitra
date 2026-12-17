@@ -91,7 +91,7 @@ internal fun OliveGrowthNotice(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .toastSurface(MaterialTheme.colorScheme.background, NoticeShape)
+                .toastSurface(NoticeShape)
                 .clickable(role = Role.Button, onClick = onOpen)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {

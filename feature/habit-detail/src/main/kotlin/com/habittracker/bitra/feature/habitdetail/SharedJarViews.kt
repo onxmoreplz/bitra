@@ -166,7 +166,7 @@ internal fun PartnerArrivalToast(arrival: PartnerArrival?, modifier: Modifier = 
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .toastSurface(MaterialTheme.colorScheme.background, RoundedCornerShape(20.dp))
+                .toastSurface(RoundedCornerShape(20.dp))
                 .padding(horizontal = 16.dp, vertical = 10.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         ) {
