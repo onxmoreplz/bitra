@@ -156,6 +156,24 @@ internal fun HabitListScreen(
                 Bookcase(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
             }
         }
+        // 앱을 열었더니 올리브나무가 자랐으면 머리줄 아래에 잠깐 알린다 (2026-12-17)
+        state.oliveGrewTo?.let { stage ->
+            OliveGrowthNotice(
+                stage = stage,
+                onOpen = { onIntent(HabitListIntent.OpenOliveStatus) },
+                onDismiss = { onIntent(HabitListIntent.DismissOliveGrowthNotice) },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(top = OLIVE_NOTICE_TOP),
+            )
+        }
+        if (state.oliveStatusOpen) {
+            OliveStatusDialog(
+                activeHours = state.activeHours,
+                onDismiss = { onIntent(HabitListIntent.DismissOliveStatus) },
+            )
+        }
     }
 }
 
@@ -196,6 +214,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
             BookcaseTop(
                 oliveStage = oliveStage,
                 onOpenDiary = { onIntent(HabitListIntent.OpenDiary) },
+                onOpenOlive = { onIntent(HabitListIntent.OpenOliveStatus) },
             )
         }
         itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "empty-$index" }) { rowIndex, row ->
@@ -217,7 +236,9 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
         }
         item(key = "footer") { HabitListFooter(state = state, onIntent = onIntent) }
         // 선반에 못 올라갈 만큼 자란 올리브나무는 마지막 선반 아래 바닥에 선다
-        if (!OliveStages.isOnShelf(oliveStage)) item(key = "olive-floor") { OliveFloor(oliveStage) }
+        if (!OliveStages.isOnShelf(oliveStage)) item(key = "olive-floor") {
+            OliveFloor(oliveStage, onOpen = { onIntent(HabitListIntent.OpenOliveStatus) })
+        }
     }
 }
 
@@ -460,6 +481,8 @@ private fun Modifier.jarOnShelf(
         drawJarTag(art.tag, tagAlpha())
     }
 
+/** 머리줄(상태 바 아래 12+44+12dp) 바로 아래. */
+private val OLIVE_NOTICE_TOP = 72.dp
 private const val SETTLED_CAPACITY = 100
 private const val TAG_FADE_MILLIS = 300
 private val SHELF_LOADING_SIZE = 30.dp

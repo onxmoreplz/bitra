@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -39,7 +40,12 @@ private val TreeTopMargin = 24.dp
  * 오른쪽에는 가죽 다이어리가 놓여 있고(2026-12-12), 누르면 다이어리가 열린다.
  */
 @Composable
-internal fun BookcaseTop(oliveStage: Int, onOpenDiary: () -> Unit, modifier: Modifier = Modifier) {
+internal fun BookcaseTop(
+    oliveStage: Int,
+    onOpenDiary: () -> Unit,
+    onOpenOlive: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val plant = rememberOliveStage(oliveStage)
     // 선반에 선 나무는 키에 맞춰 높이를 정하고, 바닥으로 내려간 뒤에는 선반에 설 수 있는 가장 큰 나무 높이로 고정한다 (다이어리 자리)
     val treeDp = OliveStages.heightDp(minOf(oliveStage, OliveStages.LAST_SHELF_STAGE)).dp
@@ -47,7 +53,27 @@ internal fun BookcaseTop(oliveStage: Int, onOpenDiary: () -> Unit, modifier: Mod
     Box(modifier = modifier.fillMaxWidth().height(topHeight)) {
         WallShelf(modifier = Modifier.align(Alignment.BottomCenter)) {}
         // 화분은 판자 뒤에 그리지 않고 위에 그려, 밑동이 판자에 가려지지 않게 한다 (2026-12-09)
-        Canvas(modifier = Modifier.fillMaxWidth().height(topHeight)) {
+        val oliveDescription = oliveDescription(oliveStage)
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(topHeight)
+                .oliveTappable(
+                    key = oliveStage,
+                    description = oliveDescription,
+                    bounds = { size ->
+                        // 선반에 못 올라가는 큰 나무는 목록 끝 바닥에 서므로 여기서는 누르지 않는다
+                        if (!OliveStages.isOnShelf(oliveStage)) return@oliveTappable Rect.Zero
+                        val tree = OliveStages.heightDp(oliveStage).dp.toPx()
+                        val floorY = size.height - PlankFront.toPx() - PlankFace.toPx() * OLIVE_POT_DEPTH
+                        val half = tree * plant.width / plant.height / 2f
+                        val centerX = size.width * POT_X
+                        val margin = OliveTapMargin.toPx()
+                        Rect(centerX - half - margin, floorY - tree - margin, centerX + half + margin, floorY + margin)
+                    },
+                    onOpen = onOpenOlive,
+                ),
+        ) {
             val potDepth = PlankFront.toPx() + PlankFace.toPx() * OLIVE_POT_DEPTH
             val floor = Offset(size.width * POT_X, size.height - potDepth)
             // 선반에 못 올라가는 큰 나무는 목록 끝 바닥에 선다 (OliveFloor)

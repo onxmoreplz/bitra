@@ -10,4 +10,12 @@ interface AppEntryRepository {
 
     /** 앱을 연 서로 다른 시간대의 수. */
     fun activeHours(): Int
+
+    /**
+     * 마지막으로 보여 준(또는 처음 본) 올리브 단계. 한 번도 없으면 null (처음 켠 사람·업데이트한 사람에게는 알리지 않는다).
+     * 단계 계산은 화면의 몫이라 여기서는 숫자만 맡는다 (2026-12-17).
+     */
+    fun seenGrowthStage(): Int?
+
+    fun markGrowthStageSeen(stage: Int)
 }

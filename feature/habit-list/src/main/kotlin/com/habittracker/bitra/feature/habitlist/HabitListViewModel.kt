@@ -47,7 +47,14 @@ class HabitListViewModel @Inject constructor(
 
     init {
         // 화면에 들어올 때 한 번만 읽는다. 보는 동안에는 자라지 않는다
-        mutableState.update { it.copy(activeHours = appEntryRepository.activeHours()) }
+        val hours = appEntryRepository.activeHours()
+        val stage = OliveGrowth.stage(hours)
+        val seen = appEntryRepository.seenGrowthStage()
+        // 처음 켠 사람은 알리지 않고 지금 단계만 기억한다. 이전에 본 단계보다 자랐을 때만 알린다 (2026-12-17)
+        if (seen != stage) appEntryRepository.markGrowthStageSeen(stage)
+        mutableState.update {
+            it.copy(activeHours = hours, oliveGrewTo = stage.takeIf { seen != null && stage > seen })
+        }
         // 자정을 넘겨 화면을 켜 두면 "오늘"이 갱신되지 않는다. 화면에 다시 들어오면 새로 만든다
         val today = timeSource.today()
         val startOfToday = today.atStartOfDay(timeSource.zone()).toInstant()
@@ -95,6 +102,9 @@ class HabitListViewModel @Inject constructor(
             HabitListIntent.OpenSettings -> sideEffects.trySend(HabitListSideEffect.NavigateToSettings)
             HabitListIntent.OpenDiary -> sideEffects.trySend(HabitListSideEffect.NavigateToDiary)
             HabitListIntent.JoinWithCode -> sideEffects.trySend(HabitListSideEffect.NavigateToJoin)
+            HabitListIntent.OpenOliveStatus -> mutableState.update(HabitListReducer::openOliveStatus)
+            HabitListIntent.DismissOliveStatus -> mutableState.update(HabitListReducer::dismissOliveStatus)
+            HabitListIntent.DismissOliveGrowthNotice -> mutableState.update(HabitListReducer::dismissOliveGrowthNotice)
             HabitListIntent.DismissDroppedGuestHabits -> habitRepository.acknowledgeDroppedGuestHabits()
             HabitListIntent.CreateHabit -> viewModelScope.launch {
                 val effect = when (habitRepository.checkCreate()) {

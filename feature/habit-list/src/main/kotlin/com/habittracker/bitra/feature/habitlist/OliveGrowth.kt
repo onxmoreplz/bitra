@@ -11,4 +11,14 @@ internal object OliveGrowth {
     const val MAX_HOURS = 1000
 
     fun stage(hours: Int): Int = hours.coerceIn(0, MAX_HOURS) * (OliveStages.COUNT - 1) / MAX_HOURS
+
+    /** 다음 단계까지 더 열어야 하는 서로 다른 시간대 수. 다 자랐으면 null (2026-12-17, 눌러 보는 현황에 쓴다). */
+    fun hoursToNext(hours: Int): Int? {
+        val current = hours.coerceIn(0, MAX_HOURS)
+        val stage = stage(current)
+        if (stage >= OliveStages.COUNT - 1) return null
+        val steps = OliveStages.COUNT - 1
+        val needed = ((stage + 1) * MAX_HOURS + steps - 1) / steps
+        return needed - current
+    }
 }

@@ -4,7 +4,7 @@ import com.habittracker.bitra.core.data.repository.AppEntryRepository
 import com.habittracker.bitra.core.domain.ActiveHours
 
 /** 메모리에만 세는 앱 진입 시간 수. */
-class TestAppEntryRepository(var hours: Int = 0) : AppEntryRepository {
+class TestAppEntryRepository(var hours: Int = 0, var seenStage: Int? = null) : AppEntryRepository {
     private var lastHour: Long? = null
 
     override fun recordEntry(nowMillis: Long) {
@@ -14,4 +14,10 @@ class TestAppEntryRepository(var hours: Int = 0) : AppEntryRepository {
     }
 
     override fun activeHours(): Int = hours
+
+    override fun seenGrowthStage(): Int? = seenStage
+
+    override fun markGrowthStageSeen(stage: Int) {
+        seenStage = stage
+    }
 }

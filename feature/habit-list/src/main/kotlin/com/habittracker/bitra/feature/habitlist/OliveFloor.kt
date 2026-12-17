@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -28,9 +29,27 @@ private const val FLOOR_X = 0.33f
  * 목록과 함께 스크롤한다. 바닥은 옅은 선과 화분 아래 그림자로만 나타낸다.
  */
 @Composable
-internal fun OliveFloor(stage: Int, modifier: Modifier = Modifier) {
+internal fun OliveFloor(stage: Int, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val plant = rememberOliveStage(stage)
-    Canvas(modifier = modifier.fillMaxWidth().height(OliveStages.heightDp(stage).dp + FloorTop + FloorBottom)) {
+    val description = oliveDescription(stage)
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(OliveStages.heightDp(stage).dp + FloorTop + FloorBottom)
+            .oliveTappable(
+                key = stage,
+                description = description,
+                bounds = { size ->
+                    val tree = OliveStages.heightDp(stage).dp.toPx()
+                    val half = tree * plant.width / plant.height / 2f
+                    val margin = OliveTapMargin.toPx()
+                    val centerX = maxOf(size.width * FLOOR_X, half + FloorMargin.toPx())
+                    val baseY = size.height - FloorBottom.toPx()
+                    Rect(centerX - half - margin, baseY - tree - margin, centerX + half + margin, baseY + margin)
+                },
+                onOpen = onOpen,
+            ),
+    ) {
         val halfWidth = OliveStages.heightDp(stage).dp.toPx() * plant.width / plant.height / 2f
         val centerX = maxOf(size.width * FLOOR_X, halfWidth + FloorMargin.toPx())
         val base = Offset(centerX, size.height - FloorBottom.toPx())

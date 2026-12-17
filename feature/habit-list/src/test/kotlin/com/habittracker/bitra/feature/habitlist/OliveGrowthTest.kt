@@ -58,6 +58,22 @@ class OliveGrowthTest {
         assertTrue(OliveStages.heightDp(OliveStages.LAST_SHELF_STAGE) <= SHELF_TOP_ROOM_DP)
     }
 
+    @Test
+    fun hoursToNextCountsTheHoursUntilTheNextStage() {
+        repeat(OliveGrowth.MAX_HOURS) { hours ->
+            val remaining = checkNotNull(OliveGrowth.hoursToNext(hours))
+            assertTrue(remaining >= 1)
+            assertEquals(OliveGrowth.stage(hours) + 1, OliveGrowth.stage(hours + remaining))
+            assertEquals(OliveGrowth.stage(hours), OliveGrowth.stage(hours + remaining - 1))
+        }
+    }
+
+    @Test
+    fun nothingIsLeftToGrowAtTheLimit() {
+        assertEquals(null, OliveGrowth.hoursToNext(OliveGrowth.MAX_HOURS))
+        assertEquals(null, OliveGrowth.hoursToNext(10_000))
+    }
+
     private companion object {
         const val MIN_STEP_RATIO = 1.03f
         const val SHELF_TOP_ROOM_DP = 190f

@@ -22,9 +22,17 @@ internal class PreferencesAppEntryRepository @Inject constructor(
 
     override fun activeHours(): Int = preferences.getInt(KEY_HOURS, 0)
 
+    override fun seenGrowthStage(): Int? =
+        if (preferences.contains(KEY_SEEN_STAGE)) preferences.getInt(KEY_SEEN_STAGE, 0) else null
+
+    override fun markGrowthStageSeen(stage: Int) {
+        preferences.edit().putInt(KEY_SEEN_STAGE, stage).apply()
+    }
+
     private companion object {
         const val FILE = "bitra_app"
         const val KEY_HOURS = "app_active_hours"
         const val KEY_LAST_HOUR = "app_last_hour"
+        const val KEY_SEEN_STAGE = "app_seen_growth_stage"
     }
 }

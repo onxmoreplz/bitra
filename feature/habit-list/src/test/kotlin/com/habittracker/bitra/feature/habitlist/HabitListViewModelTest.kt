@@ -58,6 +58,56 @@ class HabitListViewModelTest {
         assertEquals(activeHours, viewModel.state.value.activeHours)
     }
 
+    private fun viewModelWith(entry: TestAppEntryRepository) = HabitListViewModel(
+        habits,
+        beads,
+        sharedJars,
+        account,
+        entry,
+        TimeSource(Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC)),
+    )
+
+    @Test
+    fun noGrowthNoticeOnTheFirstEverOpen() = runTest {
+        val entry = TestAppEntryRepository(hours = 300, seenStage = null)
+        val state = viewModelWith(entry).state.value
+        assertEquals(null, state.oliveGrewTo)
+        assertEquals(OliveGrowth.stage(300), entry.seenStage)
+    }
+
+    @Test
+    fun growthNoticeNamesTheNewStageWhenTheTreeGrew() = runTest {
+        val entry = TestAppEntryRepository(hours = 100, seenStage = 1)
+        val state = viewModelWith(entry).state.value
+        assertEquals(OliveGrowth.stage(100), state.oliveGrewTo)
+        assertEquals(OliveGrowth.stage(100), entry.seenStage)
+    }
+
+    @Test
+    fun noGrowthNoticeWhenTheStageIsTheSame() = runTest {
+        val stage = OliveGrowth.stage(100)
+        val model = viewModelWith(TestAppEntryRepository(hours = 100, seenStage = stage))
+        assertEquals(null, model.state.value.oliveGrewTo)
+    }
+
+    @Test
+    fun openingTheOliveStatusShowsItAndClearsTheNotice() = runTest {
+        val model = viewModelWith(TestAppEntryRepository(hours = 100, seenStage = 0))
+        model.onIntent(HabitListIntent.OpenOliveStatus)
+        assertEquals(true, model.state.value.oliveStatusOpen)
+        assertEquals(null, model.state.value.oliveGrewTo)
+
+        model.onIntent(HabitListIntent.DismissOliveStatus)
+        assertEquals(false, model.state.value.oliveStatusOpen)
+    }
+
+    @Test
+    fun theGrowthNoticeCanBeDismissedByItself() = runTest {
+        val model = viewModelWith(TestAppEntryRepository(hours = 100, seenStage = 0))
+        model.onIntent(HabitListIntent.DismissOliveGrowthNotice)
+        assertEquals(null, model.state.value.oliveGrewTo)
+    }
+
     @Test
     fun openHabitNavigatesToItsDetail() = runTest {
         viewModel.onIntent(HabitListIntent.OpenHabit("h1"))

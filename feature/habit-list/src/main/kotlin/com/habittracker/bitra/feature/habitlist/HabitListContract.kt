@@ -12,6 +12,10 @@ data class HabitListState(
     val activeHours: Int = 0,
     /** 로그인하며 계정 한도를 넘어 옮기지 못한 비회원 습관 수. 0 보다 크면 안내 창을 한 번 띄운다 (2026-12-16). */
     val droppedGuestHabits: Int = 0,
+    /** 이번에 앱을 열었더니 올리브나무가 이 단계로 자랐다. 알림을 보일 때만 값이 있다 (2026-12-17). */
+    val oliveGrewTo: Int? = null,
+    /** 올리브나무를 눌러 성장 현황 창을 열어 두었다. */
+    val oliveStatusOpen: Boolean = false,
 ) {
     /** 오늘 한 알이라도 담은 병 수. 머리말 "오늘 N병 중 M병에 담았어요"에 쓴다. */
     val habitsDoneToday: Int get() = habits.count { it.todayBeads > 0 }
@@ -73,6 +77,14 @@ sealed interface HabitListIntent {
 
     /** "Join with a code": 받은 초대 코드로 함께 채우는 병에 참여한다. */
     data object JoinWithCode : HabitListIntent
+
+    /** 올리브나무나 "자랐어요" 알림을 눌러 성장 현황을 열었다. */
+    data object OpenOliveStatus : HabitListIntent
+
+    data object DismissOliveStatus : HabitListIntent
+
+    /** "자랐어요" 알림이 저절로 사라졌다. */
+    data object DismissOliveGrowthNotice : HabitListIntent
 
     /** 옮기지 못한 비회원 습관 안내를 읽고 닫았다. */
     data object DismissDroppedGuestHabits : HabitListIntent

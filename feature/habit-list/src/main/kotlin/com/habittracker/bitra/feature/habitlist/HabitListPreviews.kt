@@ -81,4 +81,17 @@ internal fun HabitListScreenOliveFloorPreview() {
     }
 }
 
+/** 앱을 열었더니 올리브나무가 자라 알림이 뜬 모습 (2026-12-17). */
+@Preview
+@Composable
+internal fun HabitListScreenOliveGrewPreview() {
+    HabitTrackerTheme {
+        HabitListScreen(
+            state = HabitListState(isLoading = false, activeHours = GREW_PREVIEW_HOURS, oliveGrewTo = 3),
+            onIntent = {},
+        )
+    }
+}
+
 private const val SHELF_PREVIEW_HOURS = 500
+private const val GREW_PREVIEW_HOURS = 100
