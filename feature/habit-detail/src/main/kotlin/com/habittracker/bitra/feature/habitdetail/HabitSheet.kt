@@ -262,9 +262,7 @@ private fun HeaderCase(title: String, totalBeads: Int) {
     }
 }
 
-/** 하단 버튼 바탕 (2026-12-15 시안). */
-
-private const val private val CountSize = 52.sp
+private val CountSize = 52.sp
 
 /** "/100" 은 앞의 담은 수보다 작게. */
 private val TotalSize = 30.sp
