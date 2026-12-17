@@ -5,7 +5,6 @@
 - core/designsystem/.../wall_sunlight.webp : 창으로 들어온 아침 햇살과 창살 그림자 (흰 벽 위에 얹는 옅은 회색 그늘)
 - feature/habit-list/.../jar_coaster.webp  : 병 아래 깐 둥근 황마(주트) 코스터, 비스듬히 본 모양
 - feature/habit-list/.../jar_wall_shadow.webp : 병 그림 윤곽을 흐린 벽 그림자 (빛이 왼쪽 위에서 온다)
-- core/designsystem/.../shelf_bracket.webp : 판자 아래 놋쇠 브래킷 (이 그림만 1dp = 8px)
 
 사용: python3 scripts/main/make_main_props.py [미리보기폴더]   (저장소 루트에서. pycairo, numpy, opencv-python, pillow)
 """
@@ -246,7 +245,6 @@ def main():
         os.path.join(DS, "wall_sunlight.webp"): (wall_sunlight(), dict(quality=90)),
         os.path.join(HL, "jar_coaster.webp"): (coaster(), dict(quality=94)),
         os.path.join(HL, "jar_wall_shadow.webp"): (jar_wall_shadow(), dict(quality=88)),
-        os.path.join(DS, "shelf_bracket.webp"): (bracket(), dict(quality=95)),
     }
     for path, (rgba, kw) in outs.items():
         save(rgba, path, **kw)
