@@ -42,7 +42,7 @@ internal fun ArchiveCabinet(
         modifier = modifier.fillMaxWidth().padding(top = ArchiveTop),
     ) {
         Text(
-            text = stringResource(R.string.habit_list_archive_label, sealedJars),
+            text = stringResource(R.string.habit_list_archive_label),
             style = MaterialTheme.typography.labelLarge,
             color = BookInk,
         )
@@ -108,13 +108,14 @@ private val LabelHeight = 20.dp
 private val CabinetWidth = 280.dp
 
 /**
- * 보관함 그림 위에서 걸레받이 아래 끝(마루가 시작하는 줄)이 오는 높이: 몸통 아래 끝에서 다리의 40% 쯤 (그림 616px 지점).
+ * 걸레받이 아래 끝(마루가 시작하는 줄)이 오는 높이: 뒤쪽 다리 끝(그림 585px 지점).
+ * 뒤 다리도 마루 위에 서고 걸레받이는 다리 사이로 보인다.
  * 보관함 블록(위 여백 + 글줄 + 간격) 위쪽부터의 거리이며, [FloorScene] 이 이 줄에 마루를 맞춘다.
  */
 internal val ArchiveFloorLine: Dp =
     ArchiveTop + LabelHeight + LabelGap + CabinetWidth * (FLOOR_LINE_PX / CABINET_PX_WIDTH)
 
-private const val FLOOR_LINE_PX = 616f
+private const val FLOOR_LINE_PX = 585f
 private const val CABINET_PX_WIDTH = 1100f
 
 /** 그림 한 장의 가로:세로 (1100 × 696 px). */

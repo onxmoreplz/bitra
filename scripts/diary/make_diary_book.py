@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """메인 화면 선반 위에 놓는 다이어리 그림 `diary_book.webp` 를 만든다 (2026-12-12, 2026-12-16 시안: 가죽 → 리넨 천 표지).
 
-눕혀 놓은 책을 책등이 보이게 그린다: 앞면이 베이지 리넨 천 책등(눌러 찍은 "2026"), 위쪽에 표지 윗면과 그 위에 놓인 마른 들꽃 한 줄기,
+눕혀 놓은 책을 책등이 보이게 그린다: 앞면이 고동색 리넨 천 책등(눌러 찍은 "2026"), 위쪽에 표지 윗면과 그 위에 놓인 마른 들꽃 한 줄기,
 오른쪽 끝에 쪽 단면과 가죽 끈.
 그림자까지 한 장에 담는다 (책등 아래 가장자리가 선반에 닿는 자리).
 
@@ -127,8 +127,8 @@ def draw():
     c.curve_to(bl[0], bl[1], bl[0], bl[1], bl[0] + ux * rr, bl[1] + uy * rr)
     c.close_path()
     g = cairo.LinearGradient(0, yt + dy, 0, yt)
-    g.add_color_stop_rgb(0, 0.85, 0.80, 0.71)
-    g.add_color_stop_rgb(1, 0.89, 0.85, 0.77)
+    g.add_color_stop_rgb(0, 0.33, 0.21, 0.13)
+    g.add_color_stop_rgb(1, 0.42, 0.28, 0.18)
     c.set_source(g)
     c.fill()
     # 윗면의 바깥 가장자리에 아주 옅은 빛 (모서리가 둥글게 닳은 가죽)
@@ -147,10 +147,10 @@ def draw():
     c.curve_to(x0, yt + 8, x0 + 2, yt, x0 + rl, yt)
     c.close_path()
     g = cairo.LinearGradient(0, yt, 0, yb)
-    g.add_color_stop_rgb(0.0, 0.89, 0.85, 0.77)
-    g.add_color_stop_rgb(0.3, 0.88, 0.84, 0.76)
-    g.add_color_stop_rgb(0.8, 0.83, 0.78, 0.69)
-    g.add_color_stop_rgb(1.0, 0.77, 0.72, 0.63)
+    g.add_color_stop_rgb(0.0, 0.43, 0.29, 0.19)
+    g.add_color_stop_rgb(0.3, 0.41, 0.28, 0.18)
+    g.add_color_stop_rgb(0.8, 0.36, 0.24, 0.15)
+    g.add_color_stop_rgb(1.0, 0.30, 0.19, 0.12)
     c.set_source(g)
     c.fill_preserve()
     g = cairo.LinearGradient(x0, 0, x0 + 40, 0)
@@ -183,8 +183,8 @@ def draw():
         c.fill()
         c.restore()
 
-    emblem(cairo.SolidPattern(1, 0.98, 0.93, 0.55), 0.6, 1.0)        # 눌린 홈 아래 가장자리의 빛
-    emblem(cairo.SolidPattern(0.50, 0.43, 0.34, 0.85), 0, 0)
+    emblem(cairo.SolidPattern(0.12, 0.07, 0.04, 0.55), 0.6, 1.0)     # 눌린 홈의 그늘
+    emblem(cairo.SolidPattern(0.80, 0.66, 0.48, 0.88), 0, 0)         # 고동색 천 위의 옅은 황갈색 글자
 
     # 책등과 윗면 사이의 접힌 선
     c.set_line_width(0.8)
@@ -243,7 +243,8 @@ def draw():
     bottom_line = yb + dy * (xs_ - x1) / dx
     end = (xs_ >= x1 - 0.5) & (ys_ >= top_line + lip) & (ys_ <= bottom_line - lip)
     red = img[..., 2]
-    cloth = ((img[..., 3] > 250) & ~end & (red > 150)).astype(np.float32)
+    # 고동색 천(빨강 값 40~125)에만 결을 얹는다: 더 밝은 가름끈·글자와 종이 단면은 제외
+    cloth = ((img[..., 3] > 250) & ~end & (red > 40) & (red < 125)).astype(np.float32)
     cloth = cv2.GaussianBlur(cloth, (0, 0), 0.7)
     warp_ = cv2.GaussianBlur(RNG.normal(0, 1, (1, W)).astype(np.float32), (0, 0), 0.6)
     weft = cv2.GaussianBlur(RNG.normal(0, 1, (H, 1)).astype(np.float32), (0, 0), 0.6)
