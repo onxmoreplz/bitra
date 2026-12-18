@@ -49,7 +49,7 @@ class JarSceneScreenshotTest {
             val paint = androidx.compose.runtime.remember {
                 BeadPaint(List(FULL) { if (it % 2 == 0) BeadColor.WOOD else BeadColor.WHITE })
             }
-            val callout = Callout("현재 35알 · 35%", TextStyle(fontSize = 11.sp), rememberTextMeasurer())
+            val callout = Callout("35번째 구슬", TextStyle(fontSize = 11.sp), rememberTextMeasurer())
             SceneBox {
                 JarSceneView(
                     simulation,

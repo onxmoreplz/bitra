@@ -268,11 +268,8 @@ private fun JarSceneArea(
                 soundsEnabled = state.feedback.soundsEnabled,
                 hapticsEnabled = state.feedback.hapticsEnabled,
                 // 병 오른쪽 지시선 옆 글줄과 방금 담은 구슬의 빛 (2026-12-18 시안). 봉인하는 동안은 뺀다
-                calloutLabel = stringResource(
-                    R.string.habit_detail_callout,
-                    beads,
-                    beads * PERCENT / state.jarSize.beads,
-                ).takeIf { beads > 0 && !state.isSealing },
+                calloutLabel = stringResource(R.string.habit_detail_callout, beads)
+                    .takeIf { beads > 0 && !state.isSealing },
                 highlightLatest = true,
             ),
             calloutStyle = MaterialTheme.typography.bodySmall.copy(fontSize = CALLOUT_TEXT_SIZE),
@@ -389,7 +386,6 @@ private val DateInk = Color(0xFF2D2926)
 private const val UNDO_VISIBLE_MILLIS = 4_000L
 // 선반을 시트에 넣으려고 560 → 500 (2026-12-03)
 private val SCENE_HEIGHT = 500.dp
-private const val PERCENT = 100
 private val CALLOUT_TEXT_SIZE = 11.sp
 private val SHEET_OVERLAP = 64.dp
 private val LOADING_JAR_WIDTH = 72.dp

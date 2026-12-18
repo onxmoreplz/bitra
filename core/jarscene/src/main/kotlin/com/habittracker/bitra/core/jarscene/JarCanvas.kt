@@ -81,8 +81,9 @@ private const val GLOW_ALPHA = 0.7f
 private const val RING_RADIUS = 1.05f
 private const val RING_WIDTH = 0.1f
 private const val RING_ALPHA = 0.9f
-private val GlowColor = Color(0xFFFFE7B0)
-private val RingColor = Color(0xFFFFF6DC)
+private val GlowColor = Color(0xFFFFDC96)
+private val RingLight = Color(0xFFFFFAE6)
+private val RingWarm = Color(0xFFF0B964)
 
 /** 더미 윗면 지시선: 병 안쪽 벽의 점에서 오른쪽으로 뻗고 끝에 글줄을 놓는다. */
 private val CalloutColor = Color(0xFF3A332D)
@@ -353,10 +354,15 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             filterQuality = FilterQuality.Medium,
         )
         if (glow) {
+            // 왼쪽 위(빛 오는 쪽)는 밝은 크림, 오른쪽 아래로 갈수록 따뜻한 호박빛인 테
             drawCircle(
-                RingColor.copy(alpha = RING_ALPHA),
-                r * RING_RADIUS,
-                center,
+                brush = Brush.linearGradient(
+                    listOf(RingLight.copy(alpha = RING_ALPHA), RingWarm.copy(alpha = RING_ALPHA)),
+                    start = Offset(center.x - r, center.y - r),
+                    end = Offset(center.x + r, center.y + r),
+                ),
+                radius = r * RING_RADIUS,
+                center = center,
                 style = Stroke(width = r * RING_WIDTH),
             )
         }
