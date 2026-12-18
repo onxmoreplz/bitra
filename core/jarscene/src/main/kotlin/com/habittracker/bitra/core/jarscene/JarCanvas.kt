@@ -14,14 +14,20 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.habittracker.bitra.core.model.BeadColor
@@ -69,6 +75,23 @@ private const val SHADOW_DY = 0.16f
 private const val VARIANT_STEP = 7
 private const val HALF = 0.5f
 
+/** 방금 담은 구슬의 빛: 뒤에 번지는 따뜻한 빛과 구슬 둘레의 옅은 테 (2026-12-18). */
+private const val GLOW_RADIUS = 1.9f
+private const val GLOW_ALPHA = 0.7f
+private const val RING_RADIUS = 1.05f
+private const val RING_WIDTH = 0.1f
+private const val RING_ALPHA = 0.9f
+private val GlowColor = Color(0xFFFFE7B0)
+private val RingColor = Color(0xFFFFF6DC)
+
+/** 더미 윗면 지시선: 병 안쪽 벽의 점에서 오른쪽으로 뻗고 끝에 글줄을 놓는다. */
+private val CalloutColor = Color(0xFF3A332D)
+private val CalloutLine = 22.dp
+private val CalloutGap = 6.dp
+private val CalloutEdge = 12.dp
+private val CalloutDot = 2.5.dp
+private val CalloutStroke = 1.dp
+
 /**
  * 코르크 마개 그림(`jar_cork.webp`, `scripts/cork/make_cork.py`)은 병 그림 픽셀의 2배로 그려져 있다.
  * 윗판 아래 타원의 가운데(그림에서 108px)가 병 입구 테두리 타원의 가운데에 오게 놓는다.
@@ -95,6 +118,9 @@ private const val SHADOW_FLATTEN = 0.16f
 
 /** 그림자 타원 가운데를 병 밑면 높이보다 올려, 병 바닥 둘레에 맞게 한다. */
 private const val SILL_SHADOW_RISE = 8f
+
+/** 더미 윗면 지시선 옆에 쓸 글줄과 글 모양. */
+internal class Callout(val text: String, val style: TextStyle, val measurer: TextMeasurer)
 
 /** 병 그림과 구슬 그림(나무 6장, 흰색 3장). 구슬은 빛이 왼쪽 위에서 오는 그림이라 돌리거나 뒤집지 않는다. */
 internal class JarArt(
@@ -176,19 +202,53 @@ private class JarProjection {
 }
 
 /**
+ * 더미 윗면(가장 높은 구슬)의 높이에서 병 안쪽 벽에 점을 찍고, 오른쪽으로 가는 선 끝에 [callout] 글줄을 쓴다.
+ * 장면 오른쪽이 모자라면 선을 줄이고, 그래도 안 들어가면 그리지 않는다. 구슬 위치는 직전에 [JarPainter.drawBeads] 가 채운 [positions] 다.
+ */
+private fun DrawScope.drawCallout(
+    projection: JarProjection,
+    world: BeadWorld,
+    positions: FloatArray,
+    callout: Callout,
+) {
+    var top = 0f
+    for (i in 0 until world.beadCount) top = maxOf(top, positions[i * BeadWorld.AXES + 1])
+    val dotX = projection.screenX(world.jar.innerRadiusAt(top))
+    val dotY = projection.screenY(top, 0f)
+    val layout = callout.measurer.measure(callout.text, callout.style, maxLines = 1)
+    val gap = CalloutGap.toPx()
+    val edge = CalloutEdge.toPx()
+    val line = minOf(CalloutLine.toPx(), size.width - edge - dotX - gap - layout.size.width)
+    if (line < gap) return
+    val endX = dotX + line
+    drawLine(CalloutColor, Offset(dotX, dotY), Offset(endX, dotY), CalloutStroke.toPx())
+    drawCircle(CalloutColor, CalloutDot.toPx(), Offset(dotX, dotY))
+    drawText(layout, color = CalloutColor, topLeft = Offset(endX + gap, dotY - layout.size.height * HALF))
+}
+
+/**
  * 병 그림 위에 구슬을 얹어 그린다. 구슬 위치는 3D 물리([JarSimulation.world])를 그대로 쓰고,
  * 뒤(z-)에 있는 것부터 그려 앞 구슬이 가리게 한다. 멀리 있는 구슬은 조금 어둡다.
  * 유리는 맨 위에 그려 구슬이 병 안에 있는 것처럼 보이게 한다.
  */
 internal class JarPainter(private val art: JarArt, capacity: Int) {
     private val projection = JarProjection()
+
+    /** 이번 프레임에 빛을 줄 구슬 번호 (없으면 -1). [draw] 가 채운다. */
+    private var highlighted = -1
     private val order = IntArray(capacity)
     private val tints = Array(TINT_LEVELS) { level ->
         val b = FAR_BRIGHTNESS + (1f - FAR_BRIGHTNESS) * level / (TINT_LEVELS - 1)
         ColorFilter.tint(Color(b, b, b), BlendMode.Modulate)
     }
 
-    fun draw(scope: DrawScope, simulation: JarSimulation, paint: BeadPaint) {
+    fun draw(
+        scope: DrawScope,
+        simulation: JarSimulation,
+        paint: BeadPaint,
+        callout: Callout? = null,
+        highlightLatest: Boolean = false,
+    ) {
         // 프레임 번호와 색 버전을 그리기 단계에서 읽어, 바뀔 때마다 다시 그려지게 한다 (CMP-03)
         if (simulation.frame < 0L || paint.version < 0) return
         val world = simulation.world
@@ -196,8 +256,12 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
         with(scope) {
             drawSillShadow()
             drawGlassBack(world.beadCount)
+            highlighted = if (highlightLatest) simulation.latestDropped else -1
             drawBeads(world, simulation.positions, paint, simulation.previousPositions, simulation.renderAlpha)
             drawGlassFront(world.beadCount)
+            if (callout != null && simulation.settled && world.beadCount > 0) {
+                drawCallout(projection, world, simulation.positions, callout)
+            }
             if (simulation.lidShown) drawLid(simulation.lidProgress)
         }
     }
@@ -257,12 +321,24 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
                     projection.screenY(positions[i * BeadWorld.AXES + 1], z),
                 ),
                 tints[level],
+                glow = i == highlighted,
             )
         }
     }
 
-    private fun DrawScope.drawBead(image: ImageBitmap, center: Offset, tint: ColorFilter) {
+    private fun DrawScope.drawBead(image: ImageBitmap, center: Offset, tint: ColorFilter, glow: Boolean = false) {
         val r = projection.beadRadius
+        if (glow) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(GlowColor.copy(alpha = GLOW_ALPHA), GlowColor.copy(alpha = 0f)),
+                    center = center,
+                    radius = r * GLOW_RADIUS,
+                ),
+                radius = r * GLOW_RADIUS,
+                center = center,
+            )
+        }
         drawCircle(
             Color.Black.copy(alpha = SHADOW_ALPHA),
             r * SHADOW_SCALE,
@@ -276,6 +352,14 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             colorFilter = tint,
             filterQuality = FilterQuality.Medium,
         )
+        if (glow) {
+            drawCircle(
+                RingColor.copy(alpha = RING_ALPHA),
+                r * RING_RADIUS,
+                center,
+                style = Stroke(width = r * RING_WIDTH),
+            )
+        }
     }
 
     /** z가 작은(뒤쪽) 구슬이 앞에 오도록 [order] 를 정렬한다. 삽입 정렬이면 100알도 한 프레임에 충분하다. */
@@ -348,8 +432,11 @@ internal fun JarSceneView(
     paint: BeadPaint,
     modifier: Modifier = Modifier,
     onFirstFrame: () -> Unit = {},
+    callout: Callout? = null,
+    highlightLatest: Boolean = false,
 ) {
     val art = rememberJarArt()
+    val currentCallout by rememberUpdatedState(callout)
     val painter = remember(art, simulation) { JarPainter(art, simulation.world.capacity) }
     val currentOnFirstFrame by rememberUpdatedState(onFirstFrame)
     LaunchedEffect(simulation) {
@@ -358,7 +445,8 @@ internal fun JarSceneView(
         currentOnFirstFrame()
     }
     // 이 모듈은 foundation 없이 ui 만 쓰므로 Canvas 대신 크기만 차지하는 Layout 에 그린다
-    Layout(modifier = modifier.drawBehind { painter.draw(this, simulation, paint) }) { _, constraints ->
+    val drawn = modifier.drawBehind { painter.draw(this, simulation, paint, currentCallout, highlightLatest) }
+    Layout(modifier = drawn) { _, constraints ->
         layout(constraints.maxWidth, constraints.maxHeight) {}
     }
 }

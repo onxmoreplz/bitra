@@ -27,4 +27,11 @@ data class JarSceneState(
     val soundsEnabled: Boolean = true,
     /** 구슬이 부딪힐 때 진동을 줄지 (설정 화면). */
     val hapticsEnabled: Boolean = true,
+    /**
+     * 구슬 더미 윗면에서 병 오른쪽으로 뻗는 지시선 옆 글줄 (예: "현재 35알 · 35%"). null 이면 그리지 않는다.
+     * 더미가 멈춘 뒤에만 보인다 (2026-12-18, 상세 화면 시안).
+     */
+    val calloutLabel: String? = null,
+    /** 이 화면에서 방금 담은 구슬을 은은한 빛으로 도드라지게 한다. 되돌리거나 새로 담으면 그 구슬로 옮겨 간다. */
+    val highlightLatest: Boolean = false,
 )

@@ -121,6 +121,13 @@ internal class JarSimulation(
         frame++
     }
 
+    /**
+     * 이 화면에서 방금 담은(위에서 떨어뜨린) 구슬의 번호. 없으면 -1. 처음 쌓아 둔 구슬은 해당하지 않는다.
+     * 렌더러가 그리기 단계에서 읽고, 바뀔 때는 프레임이 함께 오른다.
+     */
+    var latestDropped: Int = -1
+        private set
+
     /** 지금 보이려는 구슬 수. 떨어지는 중인 구슬까지 포함한다. */
     val targetBeadCount: Int get() = target
 
@@ -173,6 +180,7 @@ internal class JarSimulation(
         } else {
             while (world.beadCount > target) world.removeLastBead()
         }
+        if (latestDropped >= world.beadCount) latestDropped = -1
         refreshCounters()
         frame++
     }
@@ -226,6 +234,7 @@ internal class JarSimulation(
             return
         }
         world.addBead(spawnPoint(world), Vec3(0f, DROP_SPEED, 0f))
+        latestDropped = world.beadCount - 1
         feedback.onDrop()
         stepsUntilNextDrop = STEPS_BETWEEN_QUEUED_DROPS
     }

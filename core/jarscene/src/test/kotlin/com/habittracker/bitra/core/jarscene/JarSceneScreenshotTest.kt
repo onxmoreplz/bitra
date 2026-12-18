@@ -8,7 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.habittracker.bitra.core.model.BeadColor
@@ -37,6 +40,33 @@ class JarSceneScreenshotTest {
     @Test
     fun sealedJar() = capture("jar_scene_sealed", beads = FULL, lid = true)
 
+    /** 방금 담은 구슬의 빛과 더미 윗면 지시선 (2026-12-18). 34알 위에 한 알을 떨어뜨려 멈춘 뒤 찍는다. */
+    @Test
+    fun calloutAndHighlight() {
+        lateinit var simulation: JarSimulation
+        compose.setContent {
+            simulation = rememberJarSimulation(initialBeadCount = BEADS_BEFORE, capacity = FULL, onImpact = {})
+            val paint = androidx.compose.runtime.remember {
+                BeadPaint(List(FULL) { if (it % 2 == 0) BeadColor.WOOD else BeadColor.WHITE })
+            }
+            val callout = Callout("현재 35알 · 35%", TextStyle(fontSize = 11.sp), rememberTextMeasurer())
+            SceneBox {
+                JarSceneView(
+                    simulation,
+                    paint,
+                    Modifier.fillMaxSize(),
+                    callout = callout,
+                    highlightLatest = true,
+                )
+            }
+        }
+        compose.waitUntil(WAIT_MILLIS) { simulation.frame > 0L }
+        simulation.showBeads(BEADS_BEFORE + 1)
+        compose.waitUntil(WAIT_MILLIS) { simulation.beadCount == BEADS_BEFORE + 1 && simulation.settled }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("src/test/screenshots/jar_scene_callout.png")
+    }
+
     private fun capture(name: String, beads: Int, lid: Boolean) {
         lateinit var simulation: JarSimulation
         compose.setContent {
@@ -62,6 +92,7 @@ class JarSceneScreenshotTest {
 
     private companion object {
         const val BEADS = 60
+        const val BEADS_BEFORE = 34
         const val FULL = 100
         const val WAIT_MILLIS = 30_000L
         val SCENE_WIDTH = 393.dp

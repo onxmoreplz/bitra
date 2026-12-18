@@ -11,6 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.filament.Filament
 import com.habittracker.bitra.core.model.BeadPosition
@@ -33,12 +35,14 @@ fun JarScene(
     modifier: Modifier = Modifier,
     onPileSettle: (List<BeadPosition>) -> Unit = {},
     onFirstFrame: () -> Unit = {},
+    calloutStyle: TextStyle = TextStyle.Default,
 ) {
     val currentOnFirstFrame by rememberUpdatedState(onFirstFrame)
     // 병 크기는 습관마다 고정이라, 바뀌면 장면을 새로 만든다. 색은 장면을 그대로 두고 다시 칠한다
     key(state.beadCapacity) {
         val paint = remember { BeadPaint(state.beadColors) }
         SideEffect { paint.colors = state.beadColors }
+        val measurer = rememberTextMeasurer()
         val view = LocalView.current
         val haptics = remember(view) { ImpactHaptics(view) }
         // 소리가 꺼진 장면(목록의 병)은 SoundPool 을 만들지 않는다 (2026-12-17, 병마다 만들어 메인 스레드가 막혔다)
@@ -70,6 +74,8 @@ fun JarScene(
             paint = paint,
             onFirstFrame = { currentOnFirstFrame() },
             modifier = modifier,
+            callout = state.calloutLabel?.let { Callout(it, calloutStyle, measurer) },
+            highlightLatest = state.highlightLatest,
         )
     }
 }
