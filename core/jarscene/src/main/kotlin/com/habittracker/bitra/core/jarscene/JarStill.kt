@@ -39,6 +39,11 @@ fun JarStill(
     loading: (@Composable () -> Unit)? = null,
     /** 병이 다 나타난 뒤 한 번 알린다. 병이 준비된 뒤에 화면을 넘기려는 곳에서 쓴다. */
     onShow: () -> Unit = {},
+    /**
+     * 이미 한 번 나타난 병이라 로딩과 서서히 나타나는 연출 없이 바로 보인다 (2026-12-18).
+     * 목록에서 스크롤로 화면 밖에 나갔다 돌아온 병이 매번 로딩을 다시 보이던 것을 막는다.
+     */
+    skipIntro: Boolean = false,
 ) {
     val state = remember(beadCount, beadStyle, capacity, sealed, pile) {
         JarSceneState(
@@ -51,8 +56,8 @@ fun JarStill(
             hapticsEnabled = false,
         )
     }
-    var ready by remember(capacity) { mutableStateOf(false) }
-    val fade = rememberFade(visible = ready)
+    var ready by remember(capacity) { mutableStateOf(skipIntro) }
+    val fade = rememberFade(visible = ready, startVisible = skipIntro)
     val currentOnShown by rememberUpdatedState(onShow)
     LaunchedEffect(fade) {
         snapshotFlow { fade.value }.first { it >= 1f }
@@ -71,8 +76,8 @@ fun JarStill(
 }
 
 /** 0에서 1(또는 반대)로 [FADE_MILLIS] 동안 부드럽게 바뀌는 값. 그리기 단계에서만 읽는다 (CMP-03). */
-private class Fade {
-    private var current by mutableFloatStateOf(0f)
+private class Fade(initial: Float) {
+    private var current by mutableFloatStateOf(initial)
     val value: Float get() = current
 
     suspend fun animateTo(target: Float) {
@@ -90,8 +95,8 @@ private class Fade {
 }
 
 @Composable
-private fun rememberFade(visible: Boolean): Fade {
-    val fade = remember { Fade() }
+private fun rememberFade(visible: Boolean, startVisible: Boolean): Fade {
+    val fade = remember { Fade(if (startVisible) 1f else 0f) }
     LaunchedEffect(visible) { fade.animateTo(if (visible) 1f else 0f) }
     return fade
 }

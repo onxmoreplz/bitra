@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -331,7 +332,9 @@ private fun ShelfJar(
         stringResource(R.string.habit_list_today_none)
     }
     // 이름표는 병이 다 나타난 뒤에 서서히 뜬다 (2026-12-15, 병이 로딩 중일 때 체크만 먼저 보이던 것을 고침)
-    var jarShown by remember(habit.id, habit.jarCapacity) { mutableStateOf(false) }
+    // 스크롤로 화면 밖에 나갔다 돌아와도 기억해, 로딩과 서서히 나타나는 연출을 되풀이하지 않는다 (2026-12-18)
+    var jarShown by rememberSaveable(habit.id, habit.jarCapacity) { mutableStateOf(false) }
+    val shownBefore = remember(habit.id, habit.jarCapacity) { jarShown }
     val tagAlpha by animateFloatAsState(
         targetValue = if (done && jarShown) 1f else 0f,
         animationSpec = tween(durationMillis = TAG_FADE_MILLIS),
@@ -366,6 +369,7 @@ private fun ShelfJar(
                 lit = done,
                 art = art,
                 tagAlpha = { tagAlpha },
+                shownBefore = shownBefore,
                 onShow = { jarShown = true },
             )
         }
@@ -382,6 +386,7 @@ private fun ShelfJarBody(
     lit: Boolean,
     art: ShelfJarArt,
     tagAlpha: () -> Float,
+    shownBefore: Boolean,
     onShow: () -> Unit,
 ) {
     Box(
@@ -401,6 +406,7 @@ private fun ShelfJarBody(
                 pile = pile.takeIf { habit.jarCapacity == SETTLED_CAPACITY },
                 loading = { ShelfJarLoading() },
                 onShow = onShow,
+                skipIntro = shownBefore,
                 modifier = Modifier
                     .wrapContentSize(Alignment.TopCenter, unbounded = true)
                     .width(SHELF_JAR_WIDTH)

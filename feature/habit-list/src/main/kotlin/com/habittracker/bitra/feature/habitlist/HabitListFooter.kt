@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.habitlist
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -39,7 +40,8 @@ internal fun HabitListFooter(
         } else {
             Spacer(modifier = Modifier.height(BARE_FLOOR_TOP))
         }
-        FloorRug(modifier = Modifier.padding(top = RUG_TOP))
+        // 러그를 장 그림 아래쪽 여백 안으로 조금 올려, 다리가 러그에 가까이 서게 한다 (2026-12-18)
+        FloorRug(modifier = Modifier.offset(y = -RUG_LIFT))
         BitraButton(
             text = stringResource(R.string.habit_list_create),
             onClick = { onIntent(HabitListIntent.CreateHabit) },
@@ -54,5 +56,5 @@ internal fun HabitListFooter(
 
 private val ADD_BUTTON_WIDTH = 280.dp
 private val BARE_FLOOR_TOP = 56.dp
-private val RUG_TOP = 8.dp
+private val RUG_LIFT = 8.dp
 private val BUTTON_TOP = 20.dp

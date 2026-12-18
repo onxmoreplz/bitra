@@ -210,8 +210,9 @@ private class JarProjection {
 }
 
 /**
- * 더미 윗면(가장 높은 구슬)의 높이에서 병 안쪽 벽에 점을 찍고, 오른쪽으로 가는 선 끝에 [callout] 글줄을 쓴다.
- * 장면 오른쪽이 모자라면 선을 줄이고, 그래도 안 들어가면 그리지 않는다. 구슬 위치는 직전에 [JarPainter.drawBeads] 가 채운 [positions] 다.
+ * 가장 나중에 담은 구슬(번호 = 구슬 수)의 한가운데에 점을 찍고, 병 벽 밖 오른쪽으로 가는 선 끝에 [callout] 글줄을 쓴다.
+ * 장면 오른쪽이 모자라면 선을 줄이고, 구슬 가장자리까지도 못 뻗으면 그리지 않는다.
+ * 구슬 위치는 직전에 [JarPainter.drawBeads] 가 채운 [positions] 다.
  */
 private fun DrawScope.drawCallout(
     projection: JarProjection,
@@ -220,16 +221,16 @@ private fun DrawScope.drawCallout(
     callout: Callout,
     alpha: Float,
 ) {
-    var top = 0f
-    for (i in 0 until world.beadCount) top = maxOf(top, positions[i * BeadWorld.AXES + 1])
-    val dotX = projection.screenX(world.jar.innerRadiusAt(top))
-    val dotY = projection.screenY(top, 0f)
+    val latest = (world.beadCount - 1) * BeadWorld.AXES
+    val y = positions[latest + 1]
+    val dotX = projection.screenX(positions[latest])
+    val dotY = projection.screenY(y, positions[latest + 2])
+    val wallX = projection.screenX(world.jar.innerRadiusAt(y))
     val layout = callout.measurer.measure(callout.text, callout.style, maxLines = 1)
     val gap = CalloutGap.toPx()
-    val edge = CalloutEdge.toPx()
-    val line = minOf(CalloutLine.toPx(), size.width - edge - dotX - gap - layout.size.width)
-    if (line < gap) return
-    val endX = dotX + line
+    val room = size.width - CalloutEdge.toPx() - gap - layout.size.width
+    val endX = minOf(maxOf(wallX, dotX + projection.beadRadius) + CalloutLine.toPx(), room)
+    if (endX < dotX + projection.beadRadius + gap) return
     val ink = CalloutColor.copy(alpha = alpha)
     drawLine(ink, Offset(dotX, dotY), Offset(endX, dotY), CalloutStroke.toPx())
     drawCircle(ink, CalloutDot.toPx(), Offset(dotX, dotY))
@@ -272,7 +273,8 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             highlighted = if (highlightLatest) simulation.latestDropped else -1
             drawBeads(world, simulation.positions, paint, simulation.previousPositions, simulation.renderAlpha)
             drawGlassFront(world.beadCount)
-            if (callout != null && overlayAlpha > 0f && simulation.settled && world.beadCount > 0) {
+            val calloutReady = overlayAlpha > 0f && simulation.settled
+            if (callout != null && calloutReady && world.beadCount > 0) {
                 drawCallout(projection, world, simulation.positions, callout, overlayAlpha)
             }
             if (simulation.lidShown) drawLid(simulation.lidProgress)

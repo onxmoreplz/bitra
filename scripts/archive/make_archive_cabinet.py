@@ -233,12 +233,12 @@ def build_front():
     # 다리 밑 접지 그림자(ambient occlusion): 다리 끝에 바짝 붙은 짙고 좁은 그림자 + 장 아래로 넓게 퍼지는 옅은 그림자
     tight = np.zeros((H, W), np.float32)
     for lx, lw in ((X0 + 44, 20), (X0 + CW - 44 - 34, 20)):
-        cv2.ellipse(tight, (int(lx + 17), floor_y + 1), (int(lw * 1.1), 6), 0, 0, 360, 0.85, -1)
+        cv2.ellipse(tight, (int(lx + 17), floor_y + 1), (int(lw * 1.1), 6), 0, 0, 360, 0.45, -1)
     for lx, lw in ((X0 + 74, 17), (X0 + CW - 74 - 26, 17)):
-        cv2.ellipse(tight, (int(lx + 13), int(Y0 + BH + LH * 0.74) + 1), (int(lw * 1.0), 4), 0, 0, 360, 0.45, -1)
+        cv2.ellipse(tight, (int(lx + 13), int(Y0 + BH + LH * 0.74) + 1), (int(lw * 1.0), 4), 0, 0, 360, 0.25, -1)
     tight = cv2.GaussianBlur(tight, (0, 0), 3.2)
     soft = np.zeros((H, W), np.float32)
-    cv2.ellipse(soft, (X0 + CW // 2 + 10, floor_y - 4), (int(CW * 0.46), 20), 0, 0, 360, 0.30, -1)
+    cv2.ellipse(soft, (X0 + CW // 2 + 10, floor_y - 4), (int(CW * 0.46), 20), 0, 0, 360, 0.18, -1)
     soft = cv2.GaussianBlur(soft, (0, 0), 12)
     shadow = np.clip(tight + soft, 0, 0.9)
     wall = np.zeros((H, W), np.float32)

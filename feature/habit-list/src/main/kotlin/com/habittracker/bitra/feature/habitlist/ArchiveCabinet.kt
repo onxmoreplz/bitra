@@ -7,9 +7,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +26,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.BitraIcon
+import com.habittracker.bitra.core.designsystem.component.BitraIconImage
+import com.habittracker.bitra.core.designsystem.component.toastSurface
 import com.habittracker.bitra.core.model.BeadStyle
 
 /**
@@ -48,11 +54,7 @@ internal fun ArchiveCabinet(
             .padding(top = ArchiveTop)
             .clickable(role = Role.Button, onClickLabel = label, onClick = onOpen),
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = BookInk,
-        )
+        ArchivePill(label)
         Box(
             modifier = Modifier
                 .padding(top = LabelGap)
@@ -70,6 +72,30 @@ internal fun ArchiveCabinet(
             }
             CabinetLayer(R.drawable.archive_cabinet_front)
         }
+    }
+}
+
+/** 보관함 위의 알약 (2026-12-18): 글자만 덩그러니 있던 것을 토스트와 같은 크림 바탕 알약에 꺾쇠를 붙여 눌리는 것으로 보이게 한다. */
+@Composable
+private fun ArchivePill(label: String, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .height(LabelHeight)
+            .toastSurface(CircleShape)
+            .padding(start = 18.dp, end = 14.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = BookInk,
+        )
+        BitraIconImage(
+            icon = BitraIcon.Chevron,
+            tint = BookInkSoft,
+            size = 14.dp,
+            modifier = Modifier.padding(start = 4.dp),
+        )
     }
 }
 
@@ -111,18 +137,18 @@ internal fun archiveJar(style: BeadStyle, slot: JarSlot): Int = when (style) {
 
 private val ArchiveTop = 36.dp
 private val LabelGap = 14.dp
-private val LabelHeight = 20.dp
+private val LabelHeight = 40.dp
 private val CabinetWidth = 280.dp
 
 /**
- * 걸레받이 아래 끝(마루가 시작하는 줄)이 오는 높이: 뒤쪽 다리 끝(그림 585px 지점).
- * 뒤 다리도 마루 위에 서고 걸레받이는 다리 사이로 보인다.
+ * 걸레받이 아래 끝(마루가 시작하는 줄)이 오는 높이: 장 몸통 아래쪽(그림 520px 지점)이라 뒤쪽 다리 끝(585px)보다 위다.
+ * 2026-12-18: 장이 벽 가까이 떠 보여 마루를 더 위에서 시작해, 다리가 마루 안쪽에 서게 했다.
  * 보관함 블록(위 여백 + 글줄 + 간격) 위쪽부터의 거리이며, [FloorScene] 이 이 줄에 마루를 맞춘다.
  */
 internal val ArchiveFloorLine: Dp =
     ArchiveTop + LabelHeight + LabelGap + CabinetWidth * (FLOOR_LINE_PX / CABINET_PX_WIDTH)
 
-private const val FLOOR_LINE_PX = 585f
+private const val FLOOR_LINE_PX = 520f
 private const val CABINET_PX_WIDTH = 1100f
 
 /** 그림 한 장의 가로:세로 (1100 × 696 px). */
