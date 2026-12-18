@@ -77,7 +77,7 @@ internal fun DrawScope.drawChipDisc(tone: ChipTone, seed: Int) {
     )
     clipPath(Path().apply { addOval(Rect(center, radius)) }) {
         drawGrain(tone, seed, radius)
-        drawSheen(radius)
+        drawSheen(radius, if (tone == ChipTone.Walnut) GLOSS_ALPHA else SHEEN_ALPHA)
         drawEdgeShade(radius)
     }
     drawRim(tone, radius)
@@ -101,11 +101,11 @@ private fun DrawScope.drawGrain(tone: ChipTone, seed: Int, radius: Float) {
     }
 }
 
-private fun DrawScope.drawSheen(radius: Float) {
+private fun DrawScope.drawSheen(radius: Float, alpha: Float) {
     val spot = Offset(center.x - radius * SHEEN_SHIFT_X, center.y - radius * SHEEN_SHIFT_Y)
     drawCircle(
         brush = Brush.radialGradient(
-            listOf(Color.White.copy(alpha = SHEEN_ALPHA), Color.Transparent),
+            listOf(Color.White.copy(alpha = alpha), Color.Transparent),
             center = spot,
             radius = radius * SHEEN_REACH,
         ),
@@ -191,6 +191,7 @@ private const val SHEEN_SHIFT_X = 0.32f
 private const val SHEEN_SHIFT_Y = 0.42f
 private const val SHEEN_REACH = 0.85f
 private const val SHEEN_ALPHA = 0.24f
+private const val GLOSS_ALPHA = 0.42f
 private const val EDGE_FROM = 0.78f
 private const val RIM_LIGHT = 0.45f
 private const val PEG_DARKEN = 0.3f
@@ -215,7 +216,7 @@ internal fun DrawScope.drawSelectionArea() {
 }
 
 private val SELECTION_CORNER = 14.dp
-private val SelectionArea = Color(0x2E8B6A50)
+private val SelectionArea = Color(0x3A8B6A50)
 private val BOARD_THICKNESS = 1.5f.dp
 internal val ShadowInk = Color(0xFF2A1C10)
 private val PegShadow = Color(0xFF2A1C10).copy(alpha = 0.35f)

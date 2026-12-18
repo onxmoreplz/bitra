@@ -90,13 +90,22 @@ internal fun DayChip(
 }
 
 /** 칩 그림자·원판·나무 못. 아직 오지 않은 날에는 쓰지 않는다. */
-private fun Modifier.chipLook(tone: ChipTone, seed: Int): Modifier = this
-    .shadow(CHIP_ELEVATION, CircleShape, clip = false, ambientColor = ShadowInk, spotColor = ShadowInk)
-    .drawWithContent {
-        drawChipDisc(tone, seed)
-        drawChipPeg(tone)
-        drawContent()
-    }
+private fun Modifier.chipLook(tone: ChipTone, seed: Int): Modifier {
+    // 담은 날은 못이 박힌 도톰한 광택 칩, 담지 않은 날은 못 없는 납작한 칩에 점선 고리 (2026-12-18 시안, 한눈에 구분).
+    val done = tone == ChipTone.Walnut
+    val elevation = if (done) CHIP_ELEVATION else FLAT_ELEVATION
+    return this
+        .shadow(elevation, CircleShape, clip = false, ambientColor = ShadowInk, spotColor = ShadowInk)
+        .drawWithContent {
+            if (done) {
+                drawChipDisc(tone, seed)
+                drawChipPeg(tone)
+            } else {
+                drawFlatChip(tone)
+            }
+            drawContent()
+        }
+}
 
 @Composable
 private fun dayDescription(day: LocalDate, beads: Int): String {
@@ -123,6 +132,7 @@ private const val CHIP_SHARE = 0.80f
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
 private val NUMBER_SIZE = 18.sp
 private val CHIP_ELEVATION = 3.dp
+private val FLAT_ELEVATION = 1.5f.dp
 private val WalnutInk = Color(0xFFF1E4CB)
 private val MapleInk = Color(0xFF3A2E25)
-private val FadedInk = Color(0xFFCDBE9F)
+private val FadedInk = Color(0xFFAE9F86)
