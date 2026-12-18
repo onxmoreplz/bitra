@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.BitraButtonInk
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.designsystem.component.toastSurface
@@ -88,7 +89,7 @@ private fun ArchivePill(label: String, modifier: Modifier = Modifier) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            color = BookInk,
+            color = BitraButtonInk,
         )
         BitraIconImage(
             icon = BitraIcon.Chevron,

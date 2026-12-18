@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarStill
 import com.habittracker.bitra.core.jarscene.SettledPile
+import com.habittracker.bitra.core.jarscene.cachedSettledPile
 import com.habittracker.bitra.core.jarscene.settledPile
 import com.habittracker.bitra.core.model.BeadStyle
 
@@ -75,7 +76,7 @@ internal fun ShelfRow(
         pluralStringResource(R.plurals.habit_detail_shelf_label, jars, jars)
     }
     // 병마다 물리를 돌리지 않도록 미리 쌓아 둔 더미를 함께 쓴다
-    val pile by produceState<SettledPile?>(initialValue = null, capacity) {
+    val pile by produceState(initialValue = cachedSettledPile(capacity, capacity), capacity) {
         value = settledPile(capacity, capacity)
     }
     Column(modifier = modifier.fillMaxWidth().semantics { contentDescription = label }) {

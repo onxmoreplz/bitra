@@ -30,6 +30,13 @@ internal class SleepDetector(
         captureAnchor()
     }
 
+    /** 이미 멈춰 있던 더미를 복원했을 때, 다시 계산하지 않고 바로 재운다. */
+    fun restNow() {
+        captureAnchor()
+        stepsSinceAnchor = 0
+        asleep = true
+    }
+
     /** 한 스텝이 끝날 때마다 호출한다. 이번 호출로 잠들었으면 true. */
     fun afterStep(): Boolean {
         stepsAwake++

@@ -46,7 +46,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.habittracker.bitra.core.designsystem.motion.pressFeedback
@@ -247,7 +246,7 @@ fun BitraMenuItem(
         icon?.let { BitraIconImage(icon = it, tint = tint) }
         Text(
             text = text,
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = MENU_TEXT_SIZE),
+            style = MaterialTheme.typography.labelLarge,
             color = tint,
         )
     }
@@ -288,7 +287,6 @@ private val MENU_WIDTH = 176.dp
 private val MENU_CORNER = 16.dp
 private val MENU_SHADOW = 6.dp
 private val MENU_ITEM_HEIGHT = 46.dp
-private val MENU_TEXT_SIZE = 14.sp
 
 @Preview(showBackground = true)
 @Composable

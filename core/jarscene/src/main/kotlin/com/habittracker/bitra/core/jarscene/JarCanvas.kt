@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -93,12 +94,14 @@ private val RingLight = Color(0xFFFFFAE6)
 private val RingWarm = Color(0xFFF0B964)
 
 /** 더미 윗면 지시선: 병 안쪽 벽의 점에서 오른쪽으로 뻗고 끝에 글줄을 놓는다. */
-private val CalloutColor = Color(0xFF3A332D)
+private val CalloutColor = Color(0xFF8E8780)
 private val CalloutLine = 22.dp
 private val CalloutGap = 6.dp
 private val CalloutEdge = 12.dp
 private val CalloutDot = 2.5.dp
 private val CalloutStroke = 1.dp
+private val CalloutDash = 3.dp
+private val CalloutDashGap = 3.dp
 
 /**
  * 코르크 마개 그림(`jar_cork.webp`, `scripts/cork/make_cork.py`)은 병 그림 픽셀의 2배로 그려져 있다.
@@ -232,7 +235,13 @@ private fun DrawScope.drawCallout(
     val endX = minOf(maxOf(wallX, dotX + projection.beadRadius) + CalloutLine.toPx(), room)
     if (endX < dotX + projection.beadRadius + gap) return
     val ink = CalloutColor.copy(alpha = alpha)
-    drawLine(ink, Offset(dotX, dotY), Offset(endX, dotY), CalloutStroke.toPx())
+    drawLine(
+        ink,
+        Offset(dotX, dotY),
+        Offset(endX, dotY),
+        CalloutStroke.toPx(),
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(CalloutDash.toPx(), CalloutDashGap.toPx())),
+    )
     drawCircle(ink, CalloutDot.toPx(), Offset(dotX, dotY))
     drawText(layout, color = ink, topLeft = Offset(endX + gap, dotY - layout.size.height * HALF))
 }

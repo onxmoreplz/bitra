@@ -17,6 +17,7 @@ import com.habittracker.bitra.core.physics.BeadWorld
 import com.habittracker.bitra.core.physics.ImpactEvent
 import com.habittracker.bitra.core.physics.PhysicsConfig
 import com.habittracker.bitra.core.physics.Vec3
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withContext
@@ -164,9 +165,11 @@ internal class JarSimulation(
     private suspend fun prefill() {
         val count = target
         if (count == 0) return
-        val filled = withContext(Dispatchers.Default) {
-            settledWorld(config, capacity, count, initialPositions, random)
-        }
+        // 같은 더미를 이미 한 번 계산했으면 물리를 다시 돌리지 않고 바로 놓는다 (2026-12-18)
+        val filled = SettledWorlds.restore(config, capacity, count, initialPositions)
+            ?: withContext(Dispatchers.Default) {
+                SettledWorlds.compute(config, capacity, count, initialPositions, random)
+            }
         world = filled
         refreshCounters()
         frame++
@@ -289,13 +292,49 @@ private fun spawnPointIn(into: BeadWorld, random: Random): Vec3 {
  * 앞쪽 N알은 아래에 깔린 구슬이라 N알짜리 병에도 그대로 쓸 수 있다.
  */
 suspend fun settledPile(beadCount: Int, capacity: Int = BeadWorld.TUMBLER_CAPACITY): SettledPile =
-    withContext(Dispatchers.Default) {
-        SettledPile(
-            settledWorld(PhysicsConfig(), capacity, beadCount, emptyList(), Random(RANDOM_SEED))
-                .positions()
-                .map { BeadPosition(it.x, it.y, it.z) },
-        )
+    cachedSettledPile(beadCount, capacity)
+        ?: withContext(Dispatchers.Default) {
+            val world = SettledWorlds.compute(PhysicsConfig(), capacity, beadCount, emptyList(), Random(RANDOM_SEED))
+            SettledPile(world.positions().map { BeadPosition(it.x, it.y, it.z) })
+        }
+
+/**
+ * 이미 계산해 둔 더미가 있으면 바로 돌려준다 (없으면 null). 화면이 다시 만들어질 때(2단계 화면에서 돌아오기 등)
+ * 처음 값으로 써서, 구슬이 준비될 때까지의 로딩을 없앤다 (2026-12-18).
+ */
+fun cachedSettledPile(beadCount: Int, capacity: Int = BeadWorld.TUMBLER_CAPACITY): SettledPile? =
+    SettledWorlds.positions(PhysicsConfig(), capacity, beadCount, emptyList())
+        ?.let { found -> SettledPile(found.map { BeadPosition(it.x, it.y, it.z) }) }
+
+/**
+ * 쌓여 멈춘 더미의 위치를 (병 크기, 구슬 수, 저장된 위치)별로 기억한다. 계산은 고정 시드라 같은 입력이면 늘 같은 결과이고,
+ * 병마다 물리를 멈출 때까지 돌리던 일(목록을 스크롤할 때마다 새 병이 나타나며 CPU 를 쓰던 것)을 한 번으로 줄인다.
+ */
+private object SettledWorlds {
+    private const val MAX_ENTRIES = 48
+    private val cache = ConcurrentHashMap<Key, List<Vec3>>()
+
+    private data class Key(val config: PhysicsConfig, val capacity: Int, val count: Int, val saved: List<Vec3?>)
+
+    fun positions(config: PhysicsConfig, capacity: Int, count: Int, saved: List<Vec3?>): List<Vec3>? =
+        cache[Key(config, capacity, count, saved)]
+
+    /** 기억해 둔 더미를 이미 잠든 병으로 되살린다. 없으면 null. */
+    fun restore(config: PhysicsConfig, capacity: Int, count: Int, saved: List<Vec3?>): BeadWorld? =
+        positions(config, capacity, count, saved)?.let { found ->
+            BeadWorld.tumbler(config, capacity).also { world ->
+                found.forEach { world.addBead(it) }
+                world.restAtCurrentPositions()
+            }
+        }
+
+    fun compute(config: PhysicsConfig, capacity: Int, count: Int, saved: List<Vec3?>, random: Random): BeadWorld {
+        val world = settledWorld(config, capacity, count, saved, random)
+        if (cache.size >= MAX_ENTRIES) cache.clear()
+        cache[Key(config, capacity, count, saved)] = world.positions()
+        return world
     }
+}
 
 @Composable
 internal fun rememberJarSimulation(

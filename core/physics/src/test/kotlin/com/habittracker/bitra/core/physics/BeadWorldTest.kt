@@ -103,6 +103,22 @@ class BeadWorldTest {
     }
 
     @Test
+    fun restoredPileCanBePutToSleepAtOnce() {
+        val source = BeadWorld.tumbler()
+        dropBeads(source, count = 5)
+        settle(source)
+        val saved = source.positions()
+        val restored = BeadWorld.tumbler()
+        saved.forEach { restored.addBead(it) }
+        restored.restAtCurrentPositions()
+        assertTrue(restored.isSettled())
+        restored.step()
+        assertEquals(saved, restored.positions())
+        restored.addBead(spawnPoint(restored, Random(1)))
+        assertFalse(restored.isSettled())
+    }
+
+    @Test
     fun removeLastBeadDropsOnlyTheNewestBead() {
         val world = BeadWorld.tumbler()
         dropBeads(world, count = 3)

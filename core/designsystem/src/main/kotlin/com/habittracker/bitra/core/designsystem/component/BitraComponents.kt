@@ -62,6 +62,9 @@ internal val WoodFill = Color(0xFFE2D3BF)
 // 원목 채움 위 글자: 검정 대신 같은 나무의 진한 결 색 (5.5:1)
 internal val OnWood = Color(0xFF4A3828)
 
+/** 버튼·알약 글자색: 원목색 바탕·외곽선·알약 모두 같은 진한 결 색을 쓴다 (호두색 바탕만 흰색, 2026-12-18). */
+val BitraButtonInk = OnWood
+
 // 흰 바탕 위 원목색 글자·테두리 (보조 버튼, 라디오). OnWood 와 같은 색으로 버튼끼리 맞춘다 (7.3:1)
 internal val WoodDeep = OnWood
 

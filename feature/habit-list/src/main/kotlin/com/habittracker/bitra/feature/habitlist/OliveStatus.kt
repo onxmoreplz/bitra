@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
+import com.habittracker.bitra.core.designsystem.component.BitraButtonInk
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.designsystem.component.OliveStages
 import com.habittracker.bitra.core.designsystem.component.toastSurface
@@ -98,7 +99,7 @@ internal fun OliveGrowthNotice(
             Text(
                 text = stringResource(R.string.habit_list_olive_grew),
                 style = MaterialTheme.typography.labelLarge,
-                color = BookInk,
+                color = BitraButtonInk,
             )
             BitraIconImage(
                 icon = BitraIcon.Chevron,

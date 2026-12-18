@@ -65,6 +65,7 @@ import com.habittracker.bitra.core.designsystem.component.WallShelf
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarStill
 import com.habittracker.bitra.core.jarscene.SettledPile
+import com.habittracker.bitra.core.jarscene.cachedSettledPile
 import com.habittracker.bitra.core.jarscene.settledPile
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.wrapContentSize
@@ -191,7 +192,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
         filled + List((MIN_ROWS - filled.size).coerceAtLeast(0)) { emptyList() }
     }
     // 병마다 구슬을 따로 쌓지 않도록 100알 병의 쌓인 모양을 한 번만 계산해 나눠 쓴다
-    val pile by produceState<SettledPile?>(initialValue = null) { value = settledPile(SETTLED_CAPACITY) }
+    val pile by produceState(initialValue = cachedSettledPile(SETTLED_CAPACITY)) { value = settledPile(SETTLED_CAPACITY) }
     val oliveStage = OliveGrowth.stage(state.activeHours)
     // 병 둘레 그림은 병마다 디코딩하지 않고 목록에서 한 번만 읽어 나눠 쓴다 (2026-12-17)
     val art = rememberShelfJarArt()

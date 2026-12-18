@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.jarscene.SettledPile
+import com.habittracker.bitra.core.jarscene.cachedSettledPile
 import com.habittracker.bitra.core.jarscene.settledPile
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
@@ -138,7 +139,7 @@ private fun SlipList(state: HabitDetailState, locale: Locale, modifier: Modifier
 /** 봉인한 병 그림. 선반에 놓인 병과 같은 그림이라 "이 병의 기록"임이 바로 보인다. */
 @Composable
 private fun SealedJar(capacity: Int, beadStyle: BeadStyle, modifier: Modifier = Modifier) {
-    val pile by produceState<SettledPile?>(initialValue = null, capacity) {
+    val pile by produceState(initialValue = cachedSettledPile(capacity, capacity), capacity) {
         value = settledPile(capacity, capacity)
     }
     SealedJarSlot(capacity = capacity, beadStyle = beadStyle, pile = pile, modifier = modifier)

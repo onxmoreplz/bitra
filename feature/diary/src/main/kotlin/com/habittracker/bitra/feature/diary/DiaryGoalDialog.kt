@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraButtonInk
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.model.DiaryGoals
 import java.time.format.TextStyle
@@ -143,7 +144,7 @@ private fun GoalActions(onSave: () -> Unit, onDismiss: () -> Unit, modifier: Mod
         Text(
             text = stringResource(R.string.diary_goal_cancel),
             style = MaterialTheme.typography.labelLarge,
-            color = HintInk,
+            color = BitraButtonInk,
             modifier = Modifier
                 .weight(1f)
                 .clickable(role = Role.Button, onClick = onDismiss)

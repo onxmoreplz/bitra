@@ -50,6 +50,15 @@ class BeadWorld(
         i
     }
 
+    /**
+     * 구슬들이 이미 멈춰 있던 자리라고 알고 있을 때(저장·계산해 둔 정지 위치를 복원한 뒤) 바로 재운다 (PHY-04).
+     * 멈출 때까지 다시 스텝을 돌리는 비용을 아낀다. 구슬을 넣거나 빼면 다시 깨어난다.
+     */
+    fun restAtCurrentPositions() {
+        state.freezeVelocities()
+        sleep.restNow()
+    }
+
     /** 가장 최근에 추가한 구슬을 제거한다 (되돌리기). */
     fun removeLastBead() {
         check(state.count > 0) { "jar is empty" }
