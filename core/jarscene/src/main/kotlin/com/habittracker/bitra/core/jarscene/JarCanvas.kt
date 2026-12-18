@@ -5,6 +5,8 @@ import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
@@ -32,6 +34,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.physics.BeadWorld
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import java.lang.ref.SoftReference
 import kotlin.math.roundToInt
@@ -74,6 +77,10 @@ private const val SHADOW_DX = 0.12f
 private const val SHADOW_DY = 0.16f
 private const val VARIANT_STEP = 7
 private const val HALF = 0.5f
+
+/** 구슬이 다 멈춘 뒤 빛과 지시선이 나타나는 시간. 떨어지는 동안에는 그리지 않아 프레임 비용을 늘리지 않는다 (2026-12-18). */
+private const val OVERLAY_FADE_MILLIS = 400f
+private const val OVERLAY_NANOS_PER_MILLI = 1_000_000f
 
 /** 방금 담은 구슬의 빛: 뒤에 번지는 따뜻한 빛과 구슬 둘레의 옅은 테 (2026-12-18). */
 private const val GLOW_RADIUS = 1.9f
@@ -211,6 +218,7 @@ private fun DrawScope.drawCallout(
     world: BeadWorld,
     positions: FloatArray,
     callout: Callout,
+    alpha: Float,
 ) {
     var top = 0f
     for (i in 0 until world.beadCount) top = maxOf(top, positions[i * BeadWorld.AXES + 1])
@@ -222,9 +230,10 @@ private fun DrawScope.drawCallout(
     val line = minOf(CalloutLine.toPx(), size.width - edge - dotX - gap - layout.size.width)
     if (line < gap) return
     val endX = dotX + line
-    drawLine(CalloutColor, Offset(dotX, dotY), Offset(endX, dotY), CalloutStroke.toPx())
-    drawCircle(CalloutColor, CalloutDot.toPx(), Offset(dotX, dotY))
-    drawText(layout, color = CalloutColor, topLeft = Offset(endX + gap, dotY - layout.size.height * HALF))
+    val ink = CalloutColor.copy(alpha = alpha)
+    drawLine(ink, Offset(dotX, dotY), Offset(endX, dotY), CalloutStroke.toPx())
+    drawCircle(ink, CalloutDot.toPx(), Offset(dotX, dotY))
+    drawText(layout, color = ink, topLeft = Offset(endX + gap, dotY - layout.size.height * HALF))
 }
 
 /**
@@ -237,6 +246,9 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
 
     /** 이번 프레임에 빛을 줄 구슬 번호 (없으면 -1). [draw] 가 채운다. */
     private var highlighted = -1
+
+    /** 빛과 지시선이 보이는 정도 (0~1). [JarSceneView] 가 구슬이 멈춘 뒤 서서히 올린다. */
+    var overlayAlpha = 0f
     private val order = IntArray(capacity)
     private val tints = Array(TINT_LEVELS) { level ->
         val b = FAR_BRIGHTNESS + (1f - FAR_BRIGHTNESS) * level / (TINT_LEVELS - 1)
@@ -260,8 +272,8 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             highlighted = if (highlightLatest) simulation.latestDropped else -1
             drawBeads(world, simulation.positions, paint, simulation.previousPositions, simulation.renderAlpha)
             drawGlassFront(world.beadCount)
-            if (callout != null && simulation.settled && world.beadCount > 0) {
-                drawCallout(projection, world, simulation.positions, callout)
+            if (callout != null && overlayAlpha > 0f && simulation.settled && world.beadCount > 0) {
+                drawCallout(projection, world, simulation.positions, callout, overlayAlpha)
             }
             if (simulation.lidShown) drawLid(simulation.lidProgress)
         }
@@ -322,17 +334,17 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
                     projection.screenY(positions[i * BeadWorld.AXES + 1], z),
                 ),
                 tints[level],
-                glow = i == highlighted,
+                glow = if (i == highlighted) overlayAlpha else 0f,
             )
         }
     }
 
-    private fun DrawScope.drawBead(image: ImageBitmap, center: Offset, tint: ColorFilter, glow: Boolean = false) {
+    private fun DrawScope.drawBead(image: ImageBitmap, center: Offset, tint: ColorFilter, glow: Float = 0f) {
         val r = projection.beadRadius
-        if (glow) {
+        if (glow > 0f) {
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(GlowColor.copy(alpha = GLOW_ALPHA), GlowColor.copy(alpha = 0f)),
+                    listOf(GlowColor.copy(alpha = GLOW_ALPHA * glow), GlowColor.copy(alpha = 0f)),
                     center = center,
                     radius = r * GLOW_RADIUS,
                 ),
@@ -353,11 +365,11 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             colorFilter = tint,
             filterQuality = FilterQuality.Medium,
         )
-        if (glow) {
+        if (glow > 0f) {
             // 왼쪽 위(빛 오는 쪽)는 밝은 크림, 오른쪽 아래로 갈수록 따뜻한 호박빛인 테
             drawCircle(
                 brush = Brush.linearGradient(
-                    listOf(RingLight.copy(alpha = RING_ALPHA), RingWarm.copy(alpha = RING_ALPHA)),
+                    listOf(RingLight.copy(alpha = RING_ALPHA * glow), RingWarm.copy(alpha = RING_ALPHA * glow)),
                     start = Offset(center.x - r, center.y - r),
                     end = Offset(center.x + r, center.y + r),
                 ),
@@ -443,6 +455,22 @@ internal fun JarSceneView(
 ) {
     val art = rememberJarArt()
     val currentCallout by rememberUpdatedState(callout)
+    var overlay by remember { mutableFloatStateOf(0f) }
+    val wantsOverlay = callout != null || highlightLatest
+    // 구슬이 다 멈춘 뒤에만 빛과 지시선을 서서히 띄운다. 다시 움직이면 바로 거둔다
+    LaunchedEffect(simulation, wantsOverlay) {
+        if (!wantsOverlay) return@LaunchedEffect
+        snapshotFlow { simulation.settled }.collectLatest { settled ->
+            overlay = 0f
+            if (!settled) return@collectLatest
+            var start = -1L
+            while (overlay < 1f) {
+                val now = withFrameNanos { it }
+                if (start < 0L) start = now
+                overlay = ((now - start) / OVERLAY_NANOS_PER_MILLI / OVERLAY_FADE_MILLIS).coerceIn(0f, 1f)
+            }
+        }
+    }
     val painter = remember(art, simulation) { JarPainter(art, simulation.world.capacity) }
     val currentOnFirstFrame by rememberUpdatedState(onFirstFrame)
     LaunchedEffect(simulation) {
@@ -451,7 +479,10 @@ internal fun JarSceneView(
         currentOnFirstFrame()
     }
     // 이 모듈은 foundation 없이 ui 만 쓰므로 Canvas 대신 크기만 차지하는 Layout 에 그린다
-    val drawn = modifier.drawBehind { painter.draw(this, simulation, paint, currentCallout, highlightLatest) }
+    val drawn = modifier.drawBehind {
+        painter.overlayAlpha = overlay
+        painter.draw(this, simulation, paint, currentCallout, highlightLatest)
+    }
     Layout(modifier = drawn) { _, constraints ->
         layout(constraints.maxWidth, constraints.maxHeight) {}
     }
