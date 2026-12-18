@@ -31,11 +31,9 @@ internal fun MonthLegend(modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth().clearAndSetSemantics {},
     ) {
-        LegendDot(filled = true)
-        LegendText(stringResource(R.string.habit_detail_legend_done))
+        LegendDot(filled = true, label = stringResource(R.string.habit_detail_legend_done))
         LegendSeparator()
-        LegendDot(filled = false)
-        LegendText(stringResource(R.string.habit_detail_legend_missed))
+        LegendDot(filled = false, label = stringResource(R.string.habit_detail_legend_missed))
         LegendSeparator()
         Text(text = sample, style = LegendStyle, color = LegendFaded)
         Spacer(Modifier.width(LEGEND_TEXT_GAP))
@@ -44,17 +42,20 @@ internal fun MonthLegend(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LegendDot(filled: Boolean) {
-    Canvas(Modifier.size(DOT_SIZE)) {
-        val stroke = 1.dp.toPx()
-        if (filled) {
-            drawCircle(DotWalnut)
-        } else {
-            drawCircle(DotMaple)
-            drawCircle(DotMapleEdge, radius = size.minDimension / 2 - stroke / 2, style = Stroke(stroke))
+private fun LegendDot(filled: Boolean, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(DOT_SIZE)) {
+            val stroke = 1.dp.toPx()
+            if (filled) {
+                drawCircle(DotWalnut)
+            } else {
+                drawCircle(DotMaple)
+                drawCircle(DotMapleEdge, radius = size.minDimension / 2 - stroke / 2, style = Stroke(stroke))
+            }
         }
+        Spacer(Modifier.width(LEGEND_TEXT_GAP))
+        LegendText(label)
     }
-    Spacer(Modifier.width(LEGEND_TEXT_GAP))
 }
 
 @Composable
@@ -64,7 +65,13 @@ private fun LegendText(text: String) {
 
 @Composable
 private fun LegendSeparator() {
-    Text(text = SEPARATOR, style = LegendStyle, color = LegendFaded, textAlign = TextAlign.Center, modifier = Modifier.width(SEPARATOR_WIDTH))
+    Text(
+        text = SEPARATOR,
+        style = LegendStyle,
+        color = LegendFaded,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.width(SEPARATOR_WIDTH),
+    )
 }
 
 private const val SAMPLE_DAY = 19
