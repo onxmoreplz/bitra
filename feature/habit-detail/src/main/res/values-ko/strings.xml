@@ -59,7 +59,13 @@
         <item quantity="other">구슬 %1$d알</item>
     </plurals>
     <string name="habit_detail_board_hint">막대를 누르면 그날 담은 시각이 나와요.</string>
-    <string name="habit_detail_callout">%1$d번째 구슬</string>
+    <string name="habit_detail_callout">%1$s번째 구슬</string>
+    <string-array name="habit_detail_ordinal_suffixes">
+        <item></item>
+        <item></item>
+        <item></item>
+        <item></item>
+    </string-array>
     <string name="habit_detail_loading">불러오는 중</string>
     <string name="habit_detail_add_note">메모 남기기</string>
     <string name="habit_detail_note_title">메모 남기기</string>
@@ -105,7 +111,7 @@
     <string name="habit_detail_board_previous_month">이전 달</string>
     <string name="habit_detail_board_next_month">다음 달</string>
     <string name="habit_detail_month_hint">구슬을 담은 날을 누르면 그날 담은 시각이 나와요.</string>
-    <string name="habit_detail_slip_footer">bitra · %1$d번째 구슬</string>
+    <string name="habit_detail_slip_footer">bitra · %1$s번째 구슬</string>
     <string name="habit_detail_missing_body">지워졌거나 아직 이 기기에 없는 병이에요.</string>
     <string name="habit_detail_missing_back">돌아가기</string>
     <string name="habit_detail_menu_stats">기록 요약</string>

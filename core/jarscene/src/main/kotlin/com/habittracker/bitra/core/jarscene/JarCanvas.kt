@@ -78,7 +78,7 @@ private const val SHADOW_DY = 0.16f
 private const val VARIANT_STEP = 7
 private const val HALF = 0.5f
 
-/** 구슬이 다 멈춘 뒤 빛과 지시선이 나타나는 시간. 떨어지는 동안에는 그리지 않아 프레임 비용을 늘리지 않는다 (2026-12-18). */
+/** 구슬이 다 멈춘 뒤 지시선이 나타나는 시간. 떨어지는 동안에는 그리지 않는다 (2026-12-18). */
 private const val OVERLAY_FADE_MILLIS = 400f
 private const val OVERLAY_NANOS_PER_MILLI = 1_000_000f
 
@@ -247,7 +247,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
     /** 이번 프레임에 빛을 줄 구슬 번호 (없으면 -1). [draw] 가 채운다. */
     private var highlighted = -1
 
-    /** 빛과 지시선이 보이는 정도 (0~1). [JarSceneView] 가 구슬이 멈춘 뒤 서서히 올린다. */
+    /** 지시선이 보이는 정도 (0~1). [JarSceneView] 가 구슬이 멈춘 뒤 서서히 올린다. 빛은 떨어지는 때부터 켠다. */
     var overlayAlpha = 0f
     private val order = IntArray(capacity)
     private val tints = Array(TINT_LEVELS) { level ->
@@ -334,7 +334,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
                     projection.screenY(positions[i * BeadWorld.AXES + 1], z),
                 ),
                 tints[level],
-                glow = if (i == highlighted) overlayAlpha else 0f,
+                glow = if (i == highlighted) 1f else 0f,
             )
         }
     }
@@ -456,8 +456,8 @@ internal fun JarSceneView(
     val art = rememberJarArt()
     val currentCallout by rememberUpdatedState(callout)
     var overlay by remember { mutableFloatStateOf(0f) }
-    val wantsOverlay = callout != null || highlightLatest
-    // 구슬이 다 멈춘 뒤에만 빛과 지시선을 서서히 띄운다. 다시 움직이면 바로 거둔다
+    val wantsOverlay = callout != null
+    // 지시선은 구슬이 다 멈춘 뒤에만 서서히 띄운다 (빛은 떨어지는 때부터). 다시 움직이면 바로 거둔다
     LaunchedEffect(simulation, wantsOverlay) {
         if (!wantsOverlay) return@LaunchedEffect
         snapshotFlow { simulation.settled }.collectLatest { settled ->

@@ -67,7 +67,13 @@
         <item quantity="other">%1$d beads</item>
     </plurals>
     <string name="habit_detail_board_hint">Tap a peg to see when you added that day’s beads.</string>
-    <string name="habit_detail_callout">Bead #%1$d</string>
+    <string name="habit_detail_callout">%1$s bead</string>
+    <string-array name="habit_detail_ordinal_suffixes">
+        <item>th</item>
+        <item>st</item>
+        <item>nd</item>
+        <item>rd</item>
+    </string-array>
     <string name="habit_detail_loading">Loading</string>
     <string name="habit_detail_count_total" translatable="false">/%1$d</string>
     <string name="habit_detail_add_note">Add a note</string>
@@ -116,7 +122,7 @@
     <string name="habit_detail_board_previous_month">Previous month</string>
     <string name="habit_detail_board_next_month">Next month</string>
     <string name="habit_detail_month_hint">Tap a day with a bead to see when you added it.</string>
-    <string name="habit_detail_slip_footer">bitra · Bead #%1$d</string>
+    <string name="habit_detail_slip_footer">bitra · %1$s bead</string>
     <string name="habit_detail_missing_body">It may have been deleted, or it isn’t on this device yet.</string>
     <string name="habit_detail_missing_back">Go back</string>
     <string name="habit_detail_menu_stats">Summary</string>

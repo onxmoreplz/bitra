@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -258,6 +259,7 @@ private fun JarSceneArea(
             .height(SCENE_HEIGHT),
     ) {
         val beads = state.beadsInJar
+        val suffixes = stringArrayResource(R.array.habit_detail_ordinal_suffixes)
         JarScene(
             state = JarSceneState(
                 beadCount = state.beadsInJar,
@@ -268,8 +270,10 @@ private fun JarSceneArea(
                 soundsEnabled = state.feedback.soundsEnabled,
                 hapticsEnabled = state.feedback.hapticsEnabled,
                 // 병 오른쪽 지시선 옆 글줄과 방금 담은 구슬의 빛 (2026-12-18 시안). 봉인하는 동안은 뺀다
-                calloutLabel = stringResource(R.string.habit_detail_callout, beads)
-                    .takeIf { beads > 0 && !state.isSealing },
+                calloutLabel = stringResource(
+                    R.string.habit_detail_callout,
+                    "$beads${suffixes[ordinalSuffixIndex(beads)]}",
+                ).takeIf { beads > 0 && !state.isSealing },
                 highlightLatest = true,
             ),
             calloutStyle = MaterialTheme.typography.bodySmall.copy(fontSize = CALLOUT_TEXT_SIZE),
