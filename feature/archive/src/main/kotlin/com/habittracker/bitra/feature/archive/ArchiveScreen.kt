@@ -59,7 +59,9 @@ internal fun ArchiveRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // 100알 병은 미리 쌓은 더미를 나눠 쓴다 (메인 화면 선반과 같다). 준비되기 전에는 병을 그리지 않는다
-    val pile by produceState(initialValue = cachedSettledPile(SETTLED_CAPACITY)) { value = settledPile(SETTLED_CAPACITY) }
+    val pile by produceState(initialValue = cachedSettledPile(SETTLED_CAPACITY)) {
+        value = settledPile(SETTLED_CAPACITY)
+    }
     val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->

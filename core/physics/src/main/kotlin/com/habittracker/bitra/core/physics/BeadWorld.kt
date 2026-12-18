@@ -1,6 +1,5 @@
 package com.habittracker.bitra.core.physics
 
-import kotlin.math.sqrt
 
 /**
  * 병 하나 안의 구슬 시뮬레이션.
@@ -109,15 +108,6 @@ class BeadWorld(
             out[i * AXES + 1] = y[i]
             out[i * AXES + 2] = z[i]
         }
-    }
-
-    /** 구슬 [index]의 현재 속력 (m/s). */
-    fun speedOf(index: Int): Float = with(state) {
-        require(index in 0 until count) { "index out of range: $index" }
-        val vx = x[index] - prevX[index]
-        val vy = y[index] - prevY[index]
-        val vz = z[index] - prevZ[index]
-        sqrt(vx * vx + vy * vy + vz * vz) / config.subStep
     }
 
     private fun integrate() = with(state) {
