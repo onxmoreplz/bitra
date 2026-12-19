@@ -253,16 +253,48 @@ def build_front():
     return final
 
 
+
+def draw_books(cv, shelf_top):
+    """선반 양끝에 세워 둔 책들 (리넨 톤 표지, 책등 띠). 가운데는 병 자리라 비운다 (2026-12-19 사진 시안)."""
+    groups = (
+        (GX + 22, [(30, 0.80, (0.80, 0.74, 0.64)), (24, 0.70, (0.46, 0.50, 0.44)), (34, 0.86, (0.62, 0.45, 0.34)), (22, 0.64, (0.86, 0.82, 0.72))]),
+        (GX + GW - 22 - 104, [(26, 0.66, (0.72, 0.64, 0.52)), (32, 0.78, (0.40, 0.34, 0.28)), (28, 0.70, (0.82, 0.77, 0.66))]),
+    )
+    maxh = shelf_top - GY - 40
+    for x, items in groups:
+        for (bw, hr, col) in items:
+            bh = int(maxh * hr)
+            top = shelf_top + 6 - bh
+            m = mask_of(rect(x, top, bw, bh, 2))
+            tex = np.ones((H, W, 3), np.float32) * np.array(col, np.float32)
+            xs_ = np.arange(W, dtype=np.float32)[None, :]
+            cyl = 0.86 + 0.16 * np.clip((xs_ - x) / bw, 0, 1)            # 왼쪽(빛 쪽)이 밝은 책등
+            tex = tex * cyl[..., None]
+            lin = np.random.default_rng(int(x) + bw).normal(0, 1, (H, W)).astype(np.float32)
+            lin = cv2.GaussianBlur(lin, (0, 0), sigmaX=0.7, sigmaY=2.4)
+            tex = tex * (1 + 0.05 * lin / (np.abs(lin).max() + 1e-6) * 4)[..., None]
+            cv.paint(m, np.clip(tex, 0, 1))
+            for fy in (0.16, 0.22, 0.78):
+                band = mask_of(rect(x, top + int(bh * fy), bw, 3))
+                cv.shade(band, (0.22, 0.17, 0.12), 0.45)
+            lit, dark = edge_light(m, 1, 1, 1, 0.9)
+            cv.shade(lit, (1, 0.97, 0.9), 0.35); cv.shade(dark, (0.1, 0.07, 0.04), 0.4)
+            x += bw
+        sh = np.zeros((H, W), np.float32)
+        cv2.rectangle(sh, (int(items and (x - sum(i[0] for i in items))) , shelf_top - 2), (x + 4, shelf_top + 8), 0.5, -1)
+        cv.shade(cv2.GaussianBlur(sh, (0, 0), 5), (0.1, 0.06, 0.02), 0.5)
+
+
 def build_back():
     cv = Canvas()
     inner = mask_of(rect(GX, GY, GW, GH))
     tex = full_tex(GX, GY, GW, GH, True, 81, -0.02) * 0.93
     ys = np.arange(H, dtype=np.float32)[:, None]
     xs = np.arange(W, dtype=np.float32)[None, :]
-    grad = (1.02 - 0.20 * np.clip((ys - GY) / GH, 0, 1))[..., None]
+    grad = (1.12 - 0.16 * np.clip((ys - GY) / GH, 0, 1))[..., None]
     tex = tex * grad
     # 가운데 은은한 빛, 가장자리 어두움
-    vig = 1 - 0.35 * np.clip(np.abs(xs - (GX + GW / 2)) / (GW / 2), 0, 1) ** 2
+    vig = 1 - 0.22 * np.clip(np.abs(xs - (GX + GW / 2)) / (GW / 2), 0, 1) ** 2
     tex = tex * vig[..., None]
     cv.paint(inner, tex)
     # 안쪽 바닥판 (앞이 밝은 윗면)
@@ -273,8 +305,9 @@ def build_back():
     cv.shade(front_edge, (0.35, 0.24, 0.12), 0.35)
     line = mask_of(rect(GX, shelf_top, GW, 3))
     cv.shade(line, (0.15, 0.08, 0.02), 0.5)
+    draw_books(cv, shelf_top)
     # 윗쪽 안쪽 그림자 · 옆 그림자
-    topsh = np.clip(1 - (ys - GY) / 70.0, 0, 1) ** 1.6 * inner * 0.45
+    topsh = np.clip(1 - (ys - GY) / 70.0, 0, 1) ** 1.6 * inner * 0.30
     cv.shade(topsh, (0.1, 0.06, 0.02), 1.0)
     sides = (np.clip(1 - (xs - GX) / 60.0, 0, 1) + np.clip(1 - (GX + GW - xs) / 60.0, 0, 1)) * inner * 0.28
     cv.shade(sides, (0.1, 0.06, 0.02), 1.0)
@@ -316,6 +349,26 @@ def jar_layer(style, side, shelf_top):
     out_a = a + region[..., 3] * (1 - a)
     region[..., :3] = np.where(out_a[..., None] > 1e-6, rgb * a[..., None] / np.maximum(out_a[..., None], 1e-6), 0)
     region[..., 3] = out_a
+    # 병목에 감은 삼끈과 크래프트 꼬리표 (2026-12-19 사진 시안)
+    ny = py + int(src.shape[0] * 0.17)
+    nx0, nx1 = px + int(jw * 0.34), px + int(jw * 0.66)
+    surf, cc = new_surface()
+    cc.set_source_rgba(0.80, 0.68, 0.46, 1); cc.set_line_width(3)
+    cc.move_to(nx0, ny); cc.curve_to(nx0 + 14, ny + 7, nx1 - 14, ny + 7, nx1, ny); cc.stroke()
+    cc.save(); cc.translate(nx1 + 6, ny + 20); cc.rotate(0.22)
+    cc.rectangle(-17, 0, 34, 46); cc.set_source_rgba(0.74, 0.58, 0.38, 1); cc.fill()
+    cc.arc(0, 8, 3.2, 0, 2 * math.pi); cc.set_source_rgba(0.2, 0.14, 0.08, 1); cc.fill()
+    cc.set_source_rgba(0.35, 0.25, 0.14, 0.9); cc.set_line_width(2.2)
+    cc.move_to(-7, 28); cc.line_to(-2, 35); cc.line_to(9, 21); cc.stroke()
+    cc.restore()
+    cc.set_source_rgba(0.74, 0.58, 0.38, 1); cc.set_line_width(2)
+    cc.move_to(nx1, ny); cc.line_to(nx1 + 5, ny + 20); cc.stroke()
+    surf.flush()
+    tg = np.frombuffer(surf.get_data(), np.uint8).reshape(H, W, 4).astype(np.float32) / 255
+    ta = tg[..., 3]; trgb = tg[..., [2, 1, 0]] / np.maximum(ta[..., None], 1e-6)
+    out_a = ta + layer[..., 3] * (1 - ta)
+    layer[..., :3] = np.where(out_a[..., None] > 1e-6, (trgb * ta[..., None] + layer[..., :3] * layer[..., 3:4] * (1 - ta[..., None])) / np.maximum(out_a[..., None], 1e-6), 0)
+    layer[..., 3] = out_a
     # 유리 뒤라 한 단계 어둡고 따뜻하게
     layer[..., :3] = np.clip(layer[..., :3] * np.array([1.0, 0.97, 0.92], np.float32), 0, 1)
     layer = refract(layer, 0)
