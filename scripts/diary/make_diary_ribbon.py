@@ -83,14 +83,8 @@ def main():
     col += selvage[..., None] * np.array([22, 18, 14], np.float32)
     col *= (1.0 - 0.18 * np.exp(-edge_in / 2.5))[..., None]
 
-    # 위쪽: 카드 윗변을 넘어 뒤로 감기는 부분. 둥근 접힘 위는 빛을 받아 밝고, 윗변(접힌 선) 바로 아래는 그늘이 진다
-    over = yy < TOP
-    roll = np.clip(1.0 - yy / TOP, 0, 1)
-    col = np.where(over[..., None], col * (1.05 + 0.12 * np.sin(roll * np.pi))[..., None], col)
-    crease = np.exp(-((yy - TOP) ** 2) / 10.0)                 # 접힌 선: 가는 밝은 선 + 바로 아래 그늘
-    col += (np.exp(-((yy - TOP + 2.5) ** 2) / 2.0) * 30)[..., None]
-    col *= (1.0 - 0.30 * crease * (yy >= TOP))[..., None]
-    col *= (1.0 - 0.22 * np.exp(-np.clip(yy - TOP, 0, None) / 14.0) * (yy >= TOP))[..., None]
+    # 위쪽: 카드 윗변을 넘어 뒤로 감기는 부분도 몸통과 같은 색으로 이어 둔다.
+    # (2026-12-19: 윗부분만 밝게 하고 윗변에 접힌 선·그늘을 넣었더니 리본이 두 동강으로 끊겨 보였다)
 
     # 제비꼬리 안쪽 접힌 그늘: 홈 가장자리 따라 어둡게
     cx = PAD_L + RW / 2

@@ -1,7 +1,9 @@
 package com.habittracker.bitra.core.designsystem.theme
 
 import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.LocalOverscrollConfiguration
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalRippleConfiguration
@@ -63,7 +65,7 @@ private val DarkColors = darkColorScheme(
  * 다크 디자인이 정해지기 전까지 기본은 라이트로 고정한다. 3D 장면(흰 바닥)은 다크를 모르기 때문에,
  * 시스템을 따르면 시트만 검게 바뀌어 화면이 둘로 갈라져 보인다 (2026-12-01 실기기 확인).
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun HabitTrackerTheme(
     darkTheme: Boolean = false,
@@ -84,6 +86,8 @@ fun HabitTrackerTheme(
             LocalDensity provides fixedDensity,
             LocalIndication provides NoIndication,
             LocalRippleConfiguration provides null,
+            // 끝까지 스크롤한 뒤 늘어나거나 번지는 효과(overscroll)를 모든 화면에서 끈다 (2026-12-19)
+            LocalOverscrollConfiguration provides null,
         ) {
             // 글꼴을 따로 정하지 않은 글자도 기기 기본 글꼴이 아니라 앱 글꼴(Pretendard)로 그린다 (2026-12-17)
             ProvideTextStyle(TextStyle(fontFamily = Pretendard), content = content)
