@@ -26,12 +26,12 @@ internal enum class ChipTone(
 
 private const val PEG_SHADE_MIX = 0.16f
 
-private val WalnutTop = Color(0xFF9C7659)
-private val WalnutBottom = Color(0xFF86624A)
-private val WalnutEdge = Color(0xFF6A4B37)
-private val WalnutSide = Color(0xFF5A402F)
-private val WalnutGrain = Color(0xFF5B3F2C)
-private val WalnutPeg = Color(0xFFCDB08A)
+private val WalnutTop = Color(0xFFA06F4D)
+private val WalnutBottom = Color(0xFF7A4A30)
+private val WalnutEdge = Color(0xFF5C3822)
+private val WalnutSide = Color(0xFF472C1C)
+private val WalnutGrain = Color(0xFF4B2D1B)
+private val WalnutPeg = Color(0xFFD8BC92)
 
 private val MapleTop = Color(0xFFF6EAD3)
 private val MapleBottom = Color(0xFFEBD8B8)
