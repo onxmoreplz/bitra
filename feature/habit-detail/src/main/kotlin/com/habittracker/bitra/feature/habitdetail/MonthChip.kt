@@ -34,7 +34,7 @@ import java.time.format.DateTimeFormatter
 
 /**
  * 달력 칸 하나: 날짜 칩 (2026-12-14 시안, 2026-12-15 개정). 담은 날은 호두색 칩에 밝은 숫자(누르면 그날 카드),
- * 지나간 담지 않은 날은 단풍나무색 칩, 시작 전 날은 한 단계 흐린 칩이다.
+ * 지나간 담지 않은 날(생성일 이전 포함)은 납작한 크림색 칩이다.
  * **아직 오지 않은 날은 칩을 걸지 않고 흐린 숫자만 쓴다.** 오늘 표시는 없다(2026-12-15).
  * 지금 보는 날은 칸 뒤에 깔리는 은은한 영역(연 보기와 같은 표현). 칸 전체가 누르는 자리이고 칩은 그 안에서 조금 작게 그린다.
  */
@@ -43,21 +43,17 @@ internal fun DayChip(
     day: LocalDate,
     beads: Int,
     isFuture: Boolean,
-    isBeforeStart: Boolean,
     selected: Boolean,
     onSelect: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val done = beads > 0
     val chipless = isFuture && !done
-    val tone = when {
-        done -> ChipTone.Walnut
-        isBeforeStart -> ChipTone.Future
-        else -> ChipTone.Maple
-    }
+    // 생성일 이전 날짜도 담지 않은 날과 같은 칩이다 (2026-12-19).
+    val tone = if (done) ChipTone.Walnut else ChipTone.Maple
     val ink = when {
         done -> WalnutInk
-        chipless || isBeforeStart -> FadedInk
+        chipless -> FadedInk
         else -> MapleInk
     }
     val description = dayDescription(day, beads)

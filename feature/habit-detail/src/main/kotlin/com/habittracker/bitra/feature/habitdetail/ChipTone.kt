@@ -16,7 +16,6 @@ internal enum class ChipTone(
     val peg: Color,
 ) {
     Walnut(WalnutTop, WalnutBottom, WalnutEdge, WalnutSide, WalnutGrain, WalnutPeg),
-    Future(FutureTop, FutureBottom, FutureEdge, FutureSide, FutureGrain, FuturePeg),
     Maple(MapleTop, MapleBottom, MapleEdge, MapleSide, MapleGrain, MaplePeg),
     ;
 
@@ -40,9 +39,3 @@ private val MapleSide = Color(0xFFB99E74)
 private val MapleGrain = Color(0xFFB08F5E)
 private val MaplePeg = Color(0xFFDCC49C)
 
-private val FutureTop = Color(0xFFF1E8D7)
-private val FutureBottom = Color(0xFFE6DAC3)
-private val FutureEdge = Color(0xFFD9CCB2)
-private val FutureSide = Color(0xFFCDBFA3)
-private val FutureGrain = Color(0xFFCDBB98)
-private val FuturePeg = Color(0xFFE2D1AF)

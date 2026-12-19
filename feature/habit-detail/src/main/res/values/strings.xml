@@ -62,9 +62,6 @@
         <item quantity="other">%1$d days with beads in %2$d</item>
     </plurals>
     <string name="habit_detail_day_empty">No beads</string>
-    <string name="habit_detail_legend_done">Done</string>
-    <string name="habit_detail_legend_missed">Missed</string>
-    <string name="habit_detail_legend_upcoming">Not yet</string>
     <plurals name="habit_detail_day_beads">
         <item quantity="one">%1$d bead</item>
         <item quantity="other">%1$d beads</item>

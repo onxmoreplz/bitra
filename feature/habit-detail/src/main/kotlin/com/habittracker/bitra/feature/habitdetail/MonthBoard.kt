@@ -38,9 +38,8 @@ import java.util.Locale
 /**
  * 달 단위 달력 (2026-12-14 시안 "월별 조회", 담백하게 덜어냄): 화면 너비의 92% 쯤 되는 세로 결 오크 판에 요일 머리줄과
  * 날짜 칩이 걸려 있다. 판 아래 선반은 없고 판은 둥근 모서리와 부드러운 그림자만 가진다.
- * 판 위쪽에 범례 한 줄(수행한 날·놓친 날·도래하지 않은 날, 2026-12-18)이 있다.
  * - 구슬을 담은 날: 못이 박힌 광택 호두색 칩 (누르면 아래 시트가 그날로 바뀐다).
- * - 담지 않은 날: 못 없는 납작한 크림색 칩에 점선 고리. 시작 전·앞으로 올 날은 숫자만 흐리게. 오늘은 숫자 아래 점, 지금 보는 날은 칸 뒤 은은한 영역.
+ * - 담지 않은 날: 못 없는 납작한 크림색 칩에 점선 고리. 생성일 이전도 같은 칩이다. 앞으로 올 날은 숫자만 흐리게. 오늘은 숫자 아래 점, 지금 보는 날은 칸 뒤 은은한 영역.
  * 한 주의 첫 요일은 기기 지역 설정을 따른다.
  */
 @Composable
@@ -48,7 +47,6 @@ internal fun MonthBoard(
     month: YearMonth,
     beadCounts: BeadCounts,
     today: LocalDate,
-    startDate: LocalDate?,
     selectedDay: LocalDate?,
     onSelectDay: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
@@ -75,14 +73,12 @@ internal fun MonthBoard(
                 modifier = Modifier.matchParentSize(),
             )
             Column(modifier = Modifier.padding(BOARD_SIDE, BOARD_TOP, BOARD_SIDE, BOARD_BOTTOM)) {
-                MonthLegend(modifier = Modifier.padding(bottom = LEGEND_GAP))
                 WeekdayHeader(firstDayOfWeek = firstDayOfWeek, locale = locale)
                 weeks.forEach { week ->
                     WeekRow(
                         week = week,
                         beadCounts = beadCounts,
                         today = today,
-                        startDate = startDate,
                         selectedDay = selectedDay,
                         onSelectDay = onSelectDay,
                     )
@@ -97,7 +93,6 @@ private fun WeekRow(
     week: MonthWeek,
     beadCounts: BeadCounts,
     today: LocalDate,
-    startDate: LocalDate?,
     selectedDay: LocalDate?,
     onSelectDay: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
@@ -112,7 +107,6 @@ private fun WeekRow(
                     day = day,
                     beads = beadCounts[day],
                     isFuture = day.isAfter(today),
-                    isBeforeStart = startDate != null && day.isBefore(startDate),
                     selected = day == selectedDay,
                     onSelect = onSelectDay,
                     modifier = cell,
@@ -163,13 +157,10 @@ private val BOARD_TOP = 18.dp
 private val BOARD_BOTTOM = 12.dp
 private val HEADER_HEIGHT = 24.dp
 private val HEADER_GAP = 17.dp
-private val LEGEND_HEIGHT = 18.dp
-private val LEGEND_GAP = 14.dp
 private val EngraveInk = Color(0xFF4A3424)
 
 /** 판 하나가 차지하는 높이: [width] 는 판을 놓을 칸의 너비, [weeks] 는 그 달의 주 수. 화면이 낮은지 가늠하는 데 쓴다. */
 internal fun monthBoardHeight(width: Dp, weeks: Int): Dp {
     val cellWidth = (width * BOARD_SHARE - BOARD_SIDE * 2) / DAYS_IN_WEEK
-    val head = BOARD_TOP + LEGEND_HEIGHT + LEGEND_GAP + HEADER_HEIGHT + HEADER_GAP
-    return head + cellWidth / CELL_ASPECT * weeks + BOARD_BOTTOM
+    return BOARD_TOP + HEADER_HEIGHT + HEADER_GAP + cellWidth / CELL_ASPECT * weeks + BOARD_BOTTOM
 }
