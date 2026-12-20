@@ -3,11 +3,8 @@ package com.habittracker.bitra.feature.settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -27,7 +24,6 @@ import androidx.compose.ui.unit.dp
  * 두 묶음(문의하기 | 버전 / 개인정보처리방침 | 이용약관 | 오픈소스 라이선스)을 가는 구분선으로 나누고 묶음 안은 세로선으로 나눈다 (2026-12-20).
  * 글자는 작아도 누르는 영역은 위아래 여백으로 넉넉히 잡는다.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AboutFooter(
     version: String,
@@ -48,10 +44,7 @@ internal fun AboutFooter(
         }
         Divider()
         // 묶음 2: 개인정보처리방침 | 이용약관 | 오픈소스 라이선스
-        FlowRow(
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(top = 4.dp),
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
             FooterLink(R.string.settings_privacy, onClick = { onIntent(SettingsIntent.OpenPrivacyPolicy) })
             FooterSeparator()
             FooterLink(R.string.settings_terms, onClick = { onIntent(SettingsIntent.OpenTerms) })
