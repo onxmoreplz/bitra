@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
-    <string name="settings_section_feel">Feel</string>
+    <string name="settings_section_feel">Sound &amp; Haptics</string>
     <string name="settings_sounds">Sounds</string>
     <string name="settings_sounds_detail">Glass and bead clinks</string>
     <string name="settings_haptics">Haptics</string>
