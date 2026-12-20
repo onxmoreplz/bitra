@@ -19,6 +19,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -138,6 +139,8 @@ private const val LARGE_SCREEN_MIN_DP = 600
 private const val ALWAYS_SHOW_ONBOARDING_IN_DEBUG = true
 private const val MIN_SPLASH_DURATION_MS = 1_000L
 private const val SPLASH_EXIT_FADE_MS = 200
+// Match AOSP Android 12+ SplashScreenView: its branding slot has a fixed 60dp bottom margin.
+private const val SPLASH_BRANDING_BOTTOM_MARGIN_DP = 60
 
 @Composable
 private fun ComposeSplashCover(shouldFade: Boolean, onFadeFinished: () -> Unit) {
@@ -165,6 +168,7 @@ private fun ComposeSplashCover(shouldFade: Boolean, onFadeFinished: () -> Unit) 
                 contentDescription = null,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .padding(bottom = SPLASH_BRANDING_BOTTOM_MARGIN_DP.dp)
                     .size(width = 200.dp, height = 80.dp),
             )
         }
