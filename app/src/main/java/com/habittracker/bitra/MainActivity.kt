@@ -7,13 +7,28 @@ import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.habittracker.bitra.core.data.repository.AppEntryRepository
@@ -41,12 +56,23 @@ class MainActivity : ComponentActivity() {
 
     /** 위젯의 병이나 초대 링크처럼 앱 밖에서 열라고 한 화면. 화면이 그곳으로 이동하면 비운다. */
     private var pending by mutableStateOf<PendingDestination?>(null)
+    private var showComposeSplash by mutableStateOf(false)
+    private var fadeComposeSplash by mutableStateOf(false)
 
     // reason: 폰(최소 폭 600dp 미만)만 세로로 고정한다. 태블릿·폴드 펼친 화면은 시스템 방향을 따른다 (2026-12-14)
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        showComposeSplash = savedInstanceState == null
+        val splashStartedAt = SystemClock.uptimeMillis()
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        splashScreen.setKeepOnScreenCondition {
+            SystemClock.uptimeMillis() - splashStartedAt < MIN_SPLASH_DURATION_MS
+        }
+        splashScreen.setOnExitAnimationListener { provider ->
+            provider.remove()
+            fadeComposeSplash = true
+        }
         if (resources.configuration.smallestScreenWidthDp < LARGE_SCREEN_MIN_DP) {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
@@ -80,14 +106,22 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             HabitTrackerTheme {
-                // 넓은 화면(태블릿·폴드 펼침·가로)에서는 폰 폭의 화면을 가운데에 둔다
-                LargeScreenFrame { frame ->
-                    HabitTrackerNavHost(
-                        showOnboarding = showOnboarding,
-                        pendingDestination = pending,
-                        onPendingConsume = { pending = null },
-                        modifier = frame,
-                    )
+                Box(Modifier.fillMaxSize()) {
+                    // 넓은 화면(태블릿·폴드 펼침·가로)에서는 폰 폭의 화면을 가운데에 둔다
+                    LargeScreenFrame { frame ->
+                        HabitTrackerNavHost(
+                            showOnboarding = showOnboarding,
+                            pendingDestination = pending,
+                            onPendingConsume = { pending = null },
+                            modifier = frame,
+                        )
+                    }
+                    if (showComposeSplash) {
+                        ComposeSplashCover(
+                            shouldFade = fadeComposeSplash,
+                            onFadeFinished = { showComposeSplash = false },
+                        )
+                    }
                 }
             }
         }
@@ -102,3 +136,37 @@ class MainActivity : ComponentActivity() {
 
 private const val LARGE_SCREEN_MIN_DP = 600
 private const val ALWAYS_SHOW_ONBOARDING_IN_DEBUG = true
+private const val MIN_SPLASH_DURATION_MS = 1_000L
+private const val SPLASH_EXIT_FADE_MS = 200
+
+@Composable
+private fun ComposeSplashCover(shouldFade: Boolean, onFadeFinished: () -> Unit) {
+    val alpha by animateFloatAsState(
+        targetValue = if (shouldFade) 0f else 1f,
+        animationSpec = tween(durationMillis = SPLASH_EXIT_FADE_MS, easing = LinearEasing),
+        finishedListener = { if (shouldFade && it == 0f) onFadeFinished() },
+        label = "splash-cover",
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer { this.alpha = alpha }
+            .background(androidx.compose.ui.graphics.Color.White),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(com.habittracker.bitra.R.drawable.ic_splash_jar),
+            contentDescription = null,
+            modifier = Modifier.size(288.dp),
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            Image(
+                painter = painterResource(com.habittracker.bitra.R.drawable.ic_splash_branding),
+                contentDescription = null,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .size(width = 200.dp, height = 80.dp),
+            )
+        }
+    }
+}
