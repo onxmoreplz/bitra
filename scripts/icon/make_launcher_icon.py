@@ -63,10 +63,12 @@ def rich_bead(sprite):
 
 
 def shrink(image, px):
-    """한 번에 줄인 뒤 윤곽만 살짝 세운다. 투명한 가장자리에 검은 테가 생기지 않게 알파를 곱한 채로 처리한다."""
+    """무손실 축소 후 작은 크기에서도 유리와 구슬이 읽히도록 색·윤곽을 보강한다."""
     small = image.convert("RGBA").convert("RGBa").resize((px, px), Image.LANCZOS)
     sharp = small.convert("RGBA")
-    rgb = sharp.convert("RGB").filter(ImageFilter.UnsharpMask(radius=0.6, percent=70, threshold=1))
+    rgb = ImageEnhance.Contrast(sharp.convert("RGB")).enhance(1.045)
+    rgb = ImageEnhance.Color(rgb).enhance(1.04)
+    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=1.25, percent=55, threshold=1))
     rgb.putalpha(sharp.getchannel("A"))
     return rgb if image.mode == "RGBA" else rgb.convert("RGB")
 
