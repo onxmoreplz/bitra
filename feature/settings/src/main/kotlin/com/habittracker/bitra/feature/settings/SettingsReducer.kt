@@ -11,7 +11,8 @@ object SettingsReducer {
         is SettingsIntent.TurnHaptics -> state.copy(hapticsEnabled = intent.on)
         is SettingsIntent.TurnAnalytics -> state.copy(analyticsEnabled = intent.on)
         SettingsIntent.SignOut -> if (state.signingOut) state else state.copy(confirmingSignOut = true)
-        SettingsIntent.ConfirmSignOut -> state.copy(confirmingSignOut = false, signOutBlocked = false, signingOut = true)
+        SettingsIntent.ConfirmSignOut ->
+            state.copy(confirmingSignOut = false, signOutBlocked = false, signingOut = true)
         SettingsIntent.ForceSignOut -> state.copy(signOutBlocked = false, signingOut = true)
         SettingsIntent.DismissSignOutBlocked -> state.copy(signOutBlocked = false)
         SettingsIntent.CancelSignOut -> state.copy(confirmingSignOut = false)
