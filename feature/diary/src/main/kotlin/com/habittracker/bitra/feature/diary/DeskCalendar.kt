@@ -19,7 +19,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,12 +45,8 @@ import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
 
-/** 글이 있는 날들. 컴포즈가 안정된 값으로 보도록 감싼다. */
-@Immutable
-internal class WrittenDays(val dates: Set<LocalDate>)
-
 /** 달력 카드가 달력 받침(그림 폭 대비)에 꽂혀 보이도록 받침 위로 올리는 정도: 받침 그림 폭의 이 비율. */
-private const val STAND_OVERLAP = 0.052f
+private const val STAND_OVERLAP = 0.088f
 
 /** 받침 그림은 카드보다 좁아서, 카드 폭의 이 비율로 그린다 (그림 안 나무토막은 그림 폭의 약 87%). */
 private const val STAND_WIDTH = 0.9f

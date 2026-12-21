@@ -149,7 +149,7 @@ private fun DayNotebook(
     val isToday = selected == today
     val canOpen = isToday || entry != null
     val open = { onIntent(DiaryListIntent.OpenSelected) }
-    Column(modifier = Modifier.padding(horizontal = ScreenPadding).padding(top = SectionGap, bottom = SectionGap)) {
+    Column(modifier = Modifier.padding(horizontal = ScreenPadding).padding(bottom = SectionGap)) {
         DiaryNotebook(modifier = if (canOpen) Modifier.clickable(role = Role.Button, onClick = open) else Modifier) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(

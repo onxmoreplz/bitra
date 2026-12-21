@@ -143,7 +143,7 @@ private fun Paper(state: DiaryEditorState, onIntent: (DiaryEditorIntent) -> Unit
         lineHeight = LineHeightSp,
         color = MaterialTheme.colorScheme.onBackground,
     )
-    Column(modifier = Modifier.padding(horizontal = SidePadding).padding(top = SectionGap, bottom = SidePadding)) {
+    Column(modifier = Modifier.padding(horizontal = SidePadding).padding(bottom = SidePadding)) {
         DiaryNotebook {
             Text(
                 text = rememberLongDate(state.date),
