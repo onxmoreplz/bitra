@@ -56,7 +56,12 @@ internal fun GoalPaperDialog(
     val locale = Locale.getDefault()
     val monthName = remember(edit.month, locale) { edit.month.month.getDisplayName(TextStyle.FULL, locale) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(modifier = Modifier.widthIn(max = MAX_CONTENT_WIDTH_DP.dp).fillMaxWidth().padding(horizontal = DialogSide)) {
+        Box(
+            modifier = Modifier
+                .widthIn(max = MAX_CONTENT_WIDTH_DP.dp)
+                .fillMaxWidth()
+                .padding(horizontal = DialogSide),
+        ) {
             Surface(
                 shape = PaperShape,
                 color = PaperCream,
