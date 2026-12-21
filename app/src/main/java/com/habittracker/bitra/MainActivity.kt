@@ -3,7 +3,6 @@ package com.habittracker.bitra
 import android.content.Intent
 import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
-import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -89,10 +88,7 @@ class MainActivity : ComponentActivity() {
         // 3버튼 내비게이션에 시스템이 얹는 반투명 회색 막을 끈다
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
         // 시작 화면은 처음 한 번만 정한다 (회전 등으로 다시 만들어져도 온보딩 도중이면 NavHost 가 상태를 되살린다)
-        // TODO(onboarding): 온보딩 확인용 임시 설정. debug 빌드에서는 켤 때마다 온보딩을 띄운다 (2026-12-03 요청).
-        //  확인이 끝나면 ALWAYS_SHOW_ONBOARDING_IN_DEBUG 를 false 로 되돌린다. release 빌드에는 영향 없음
-        val isDebuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        val showOnboarding = (ALWAYS_SHOW_ONBOARDING_IN_DEBUG && isDebuggable) || !onboardingRepository.isCompleted()
+        val showOnboarding = !onboardingRepository.isCompleted()
         // 회전 등으로 다시 만들어질 때는 이미 그곳으로 이동했으므로 다시 이동하지 않는다
         if (savedInstanceState == null) {
             // 화면(ViewModel)이 읽기 전에 센다
@@ -136,7 +132,6 @@ class MainActivity : ComponentActivity() {
 }
 
 private const val LARGE_SCREEN_MIN_DP = 600
-private const val ALWAYS_SHOW_ONBOARDING_IN_DEBUG = true
 private const val MIN_SPLASH_DURATION_MS = 1_000L
 private const val SPLASH_EXIT_FADE_MS = 200
 // Match AOSP Android 12+ SplashScreenView: its branding slot has a fixed 60dp bottom margin.

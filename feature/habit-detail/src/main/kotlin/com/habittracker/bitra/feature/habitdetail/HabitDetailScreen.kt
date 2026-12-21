@@ -10,6 +10,9 @@ import com.habittracker.bitra.core.designsystem.component.needsNotificationPermi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import com.habittracker.bitra.core.model.BeadColor
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,6 +45,7 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -135,7 +139,7 @@ internal fun HabitDetailScreen(
     // 3D 장면은 투명하게 지워지므로 그 뒤를 화면 바탕색으로 칠한다 (안 칠하면 창 기본 배경 #FAFAFA 가 비친다)
     Box(modifier = modifier.fillMaxSize().background(Ivory)) {
         // 벽과 선반 배경. 봉인 연출에서 병만 움직이도록 장면 밖에 둔다
-        DetailWall(Modifier.fillMaxWidth().height(SCENE_HEIGHT))
+        DetailWall(Modifier.fillMaxWidth().height(sceneHeight()))
         SceneWithLoading(
             state = state,
             onIntent = onIntent,
@@ -149,7 +153,7 @@ internal fun HabitDetailScreen(
             // 아래 영역이 장면 아래쪽을 살짝 덮고 화면 끝까지 차도록 위쪽 여백으로 위치를 잡는다
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = SCENE_HEIGHT - SHEET_OVERLAP),
+                .padding(top = sceneHeight() - SHEET_OVERLAP),
         ) {
             when {
                 // 불러오는 동안은 위쪽 병 자리에 로딩 병을 띄우고 시트는 비워 둔다
@@ -229,7 +233,7 @@ private fun SceneWithLoading(
                 size = LOADING_JAR_WIDTH,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(SCENE_HEIGHT - SHEET_OVERLAP),
+                    .height(sceneHeight() - SHEET_OVERLAP),
             )
         }
     }
@@ -249,7 +253,7 @@ private fun JarSceneArea(
         onFinish = { onIntent(HabitDetailIntent.SealingFinished) },
         modifier = modifier
             .fillMaxWidth()
-            .height(SCENE_HEIGHT),
+            .height(sceneHeight()),
     ) {
         val beads = state.beadsInJar
         val suffixes = stringArrayResource(R.array.habit_detail_ordinal_suffixes)
@@ -389,6 +393,17 @@ private const val UNDO_VISIBLE_MILLIS = 4_000L
 // 선반을 시트에 넣으려고 560 → 500 (2026-12-03)
 private val SCENE_HEIGHT = 500.dp
 private val CALLOUT_TEXT_SIZE = 11.sp
+
+/** 기준 상태 바 높이. 이보다 높은 기기에서는 장면을 그만큼 늘려 날짜와 병 사이가 좁아지지 않게 한다 (2026-12-21, Android 16). */
+private val BASE_STATUS_BAR = 24.dp
+private val MAX_EXTRA_STATUS_BAR = 32.dp
+
+/** 상태 바가 기준보다 높으면 그 차이만큼 더한 장면 높이. 날짜 줄이 상태 바 아래에 놓여 같이 내려가기 때문이다. */
+@Composable
+private fun sceneHeight(): Dp {
+    val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    return SCENE_HEIGHT + (statusBar - BASE_STATUS_BAR).coerceIn(0.dp, MAX_EXTRA_STATUS_BAR)
+}
 private val SHEET_OVERLAP = 64.dp
 private val LOADING_JAR_WIDTH = 72.dp
 private const val SCENE_FADE_MILLIS = 300

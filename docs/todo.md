@@ -5,7 +5,6 @@
 ## 0. 출시 전 되돌릴 임시 설정 (2026-12-14, 상세는 release-checklist.md 0번)
 
 - [ ] `PlayEntitlementRepository` 디버그 한도 우회 제거
-- [ ] `MainActivity` `ALWAYS_SHOW_ONBOARDING_IN_DEBUG` 를 false 로
 
 ## A. 콘솔·계정 작업 (코드로 못 한다, 사람이 직접)
 
@@ -47,7 +46,6 @@
 
 ## E. 기타
 
-- [ ] `MainActivity` 의 `ALWAYS_SHOW_ONBOARDING_IN_DEBUG = true` 임시 설정을 확인 뒤 false 로 (release 에는 영향 없음)
 - [ ] AGENTS.md "한 해 보기에 월 단위 달력" 항목을 최종 디자인(납작·무광, 모든 날 조각)에 맞게 고친다
 - [ ] 월 달력 실사화: 조각에 나뭇결 보이기, 못 구멍·깊이, 판 조명·두께, 눌린 조각 표현 (코드로 한계가 있으면 사진 에셋)
 - [ ] 월 달력: 이전 달 화살표와 뒤로가기 화살표가 가까움 → 월 화살표를 제목 아래로 옮길지

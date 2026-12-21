@@ -234,7 +234,6 @@ release APK(R8)로 확인한다. CI Artifacts 의 `app-release.apk` 를 설치�
 - [ ] **알림**: 시각에 맞춰 오는지(몇 분 오차 허용), 그날 이미 담았으면 안 오는지, 재부팅 뒤에도 예약되는지. 제조사 절전 기능이 강한 기기(삼성·샤오미 등)에서 시험한다.
 - [ ] **다양한 기기**: 작은 화면, 큰 글자(글꼴 크기 최대), 태블릿·폴더블(targetSdk 36 에서는 큰 화면에서 세로 고정이 무시될 수 있다 — `docs/todo.md` D), Google Play 서비스 없는 기기.
 - [ ] 16KB 페이지 정렬은 CI 가 매번 확인한다 (`scripts/check-16kb-alignment.py`).
-- [ ] `MainActivity` 의 `ALWAYS_SHOW_ONBOARDING_IN_DEBUG` 를 `false` 로 되돌린다 (release 에는 영향 없지만 정리한다).
 - [ ] 설정 → 오픈소스 라이선스 목록(`LicensesScreen.kt`)이 실제 의존성과 맞는지.
 - [ ] 올리브 화분 이미지(`olive_plant.webp`)의 **사용 권한**을 확인한다. 시안 이미지에서 오려 낸 것이라 스토어 출시 전에 권한이 없으면 직접 그리거나 라이선스 있는 그림으로 바꾼다.
 

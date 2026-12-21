@@ -61,7 +61,7 @@
   물리·데이터는 렌더러와 분리해 유지한다 (ARCH-02, ARCH-03, ARCH-05, PHY-01).
   구슬 그림은 물리 좌표보다 `BEAD_LIFT`(그림 픽셀 8 — 우유병의 올라간 안쪽 바닥에 맞춰 2026-12-16 56 에서 내림) 만큼 위에 그린다 (2026-12-09, 앞쪽 구슬이 병 바닥 타원의 앞 가장자리 아래로 내려가 유리 바닥을 뚫어 보였음).
 
-- **디버그 한도 우회 (2026-12-14, 출시 전 제거 — docs/release-checklist.md 0번)**: debuggable 빌드에서는 `PlayEntitlementRepository` 가 구독 없이도 `UNLIMITED_HABITS` 를 준다. release 빌드에는 영향이 없다. 온보딩 매번 표시(`ALWAYS_SHOW_ONBOARDING_IN_DEBUG`)도 같은 목록에 있다.
+- **디버그 한도 우회 (2026-12-14, 출시 전 제거 — docs/release-checklist.md 0번)**: debuggable 빌드에서는 `PlayEntitlementRepository` 가 구독 없이도 `UNLIMITED_HABITS` 를 준다. release 빌드에는 영향이 없다. (온보딩 매번 표시 설정은 2026-12-21 에 없앴다.)
 - **결제 시트가 요금제를 못 불러오면** (`OffersResult.Unavailable`) 이유(요금제·가격은 Play 가 준다)와 무료 계정 한도를 안내하고 "다시 시도"는 보조 버튼으로 둔다. 가격·요금제는 앱에 적지 않는다.
 - **다이어리 (2026-12-12)**: 메인 화면 맨 위 선반 오른쪽에 다이어리 그림(`diary_book.webp`, `scripts/diary/make_diary_book.py` — 2026-12-16 가죽에서 리넨 표지(2026-12-17 고동색)·눌러 찍은 "2026"·가죽 끈으로 바꿈, 위에 놓았던 마른 들꽃은 같은 날 사용자 요청으로 뺐다)을 놓고, 누르면 `feature:diary` 로 간다. 머리줄 오른쪽 편지·설정 아이콘은 가는 선(`BitraIcon.Mail`/`Settings`, #373029)이다: 여섯 톱니바퀴와 봉인 없는 봉투 (2026-12-14 시안).
   - 하루에 한 편(`DiaryEntry`, id = 날짜), **2026-01-01(`DiaryEntry.FIRST_DATE`, 표지가 2026) 부터 오늘까지 쓰고 고친다**(`DiaryEntry.canEdit`, 2026-12-21: 이전엔 오늘만). 오지 않은 날은 못 쓰고 시작일 이전은 읽기만. 목록 달력도 2026년 1월까지 넘긴다(글이 없는 달 포함). 최대 5000자, 비우면 지운 것으로 본다(소프트 삭제, ARCH-05 와 같은 이유).

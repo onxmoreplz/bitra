@@ -6,7 +6,6 @@
 ## 0. 출시 전에 꼭 되돌릴 임시 설정 (2026-12-14)
 
 - [ ] **디버그 한도 우회 제거**: `PlayEntitlementRepository` 의 `bypass` (debuggable 빌드에서 구독 없이 `UNLIMITED_HABITS` 를 준다). 지운 뒤 로그인한 무료 계정으로 두 번째 병을 만들 때 결제 시트가 뜨는지 확인한다.
-- [ ] **온보딩 매번 표시 제거**: `MainActivity` 의 `ALWAYS_SHOW_ONBOARDING_IN_DEBUG` 를 `false` 로 (debug 빌드에서 켤 때마다 온보딩이 뜬다). 첫 실행에만 뜨는지 확인한다.
 - [ ] 위 둘을 지운 빌드로, 비회원 1개 제한 → 로그인 → 무료 회원 1개 제한 → 결제 시트 흐름을 처음부터 다시 본다.
 
 ## 0-1. 오늘 바로 시작 (시간이 오래 걸리는 것)
@@ -99,4 +98,3 @@ firebase deploy --only hosting
 - [ ] 두 기기(또는 삭제 후 재설치)로 로그인해 기록이 합쳐지고, 로그아웃·계정 삭제 뒤 콘솔에 기록이 남지 않는지.
 - [ ] 이번 변경: 구슬이 유리 바닥을 뚫어 보이는지(`BEAD_LIFT` 34), 안내 2장 선반 날아가기, 메인 책장 병(실제 병 그림)과 오늘 담은 병 뚜껑.
 - [ ] 16KB 페이지 정렬은 CI 가 매번 확인한다 (`scripts/check-16kb-alignment.py`).
-- [ ] 출시 직전 `MainActivity` 의 `ALWAYS_SHOW_ONBOARDING_IN_DEBUG` 를 `false` 로 (release 에는 영향 없음).

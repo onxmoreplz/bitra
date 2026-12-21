@@ -5,6 +5,8 @@
     <style name="Theme.HabitTracker.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/white</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_jar</item>
+        <!-- Android 12+ 가 아이콘을 원형 마스크에 넣을 때 시스템이 고른 색(노란 테두리)이 비치지 않게 바탕과 같은 흰색으로 고정한다 (2026-12-21) -->
+        <item name="windowSplashScreenIconBackgroundColor">@color/white</item>
         <item name="android:windowSplashScreenBrandingImage">@drawable/ic_splash_branding</item>
         <item name="postSplashScreenTheme">@style/Theme.HabitTracker</item>
     </style>
