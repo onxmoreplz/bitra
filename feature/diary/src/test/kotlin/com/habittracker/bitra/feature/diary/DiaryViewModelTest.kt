@@ -154,13 +154,11 @@ class DiaryViewModelTest {
     }
 
     @Test
-    fun openSelectedOnAnEmptyPastDayDoesNothing() = runTest {
+    fun openSelectedOnAnEmptyPastDayOpensItForWriting() = runTest {
         val viewModel = list()
         viewModel.onIntent(DiaryListIntent.SelectDate(yesterday))
         viewModel.onIntent(DiaryListIntent.OpenSelected)
-        viewModel.onIntent(DiaryListIntent.OpenToday)
-        // 먼저 도착하는 것은 오늘 열기뿐이다
-        assertEquals(DiaryListSideEffect.NavigateToEntry(today), viewModel.sideEffect.first())
+        assertEquals(DiaryListSideEffect.NavigateToEntry(yesterday), viewModel.sideEffect.first())
     }
 
     @Test
