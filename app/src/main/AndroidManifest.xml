@@ -32,6 +32,10 @@
         <meta-data
             android:name="google_analytics_default_allow_ad_personalization_signals"
             android:value="false" />
+        <!-- 크래시 보고서는 자동으로 켜지 않는다. 이용 통계 스위치 값을 FirebaseAnalyticsTracker 가 만들어질 때 SDK 에 건다(값은 SDK 가 기억한다) -->
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
 
         <activity
             android:name=".MainActivity"

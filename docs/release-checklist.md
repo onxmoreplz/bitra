@@ -22,6 +22,7 @@
 - [ ] **데이터 보관 기간을 14개월로** 둔다 (Analytics 관리 › 데이터 설정 › 데이터 보관). 처리방침에 "14개월이 지나면 자동 삭제"라고 적었다. 기본값은 이보다 짧을 수 있다.
 - [ ] Analytics 의 **데이터 공유 설정**(Google 신호 포함)을 끈다. 광고 개인화는 앱에서도 꺼 두었다.
 - [ ] **실기기로 도착 확인**: `adb shell setprop debug.firebase.analytics.app com.habittracker.bitra` 후 Firebase 콘솔 DebugView 에서 `habit_created`·`bead_dropped`·`jar_sealed`·`paywall_shown` 이 오는지 본다. 설정 › 개인정보 › 이용 통계를 끄면 더는 오지 않는지도 본다 (ANALYTICS-02).
+- [ ] **크래시 보고 확인 (ANALYTICS-03)**: 앱을 켠 뒤 Firebase 콘솔 Crashlytics 가 앱을 인식하는지 본다(첫 크래시 후 표시). 이용 통계를 끈 채 일부러 낸 크래시는 올라오지 않아야 한다. 릴리스 빌드 mapping 파일이 올라가는지(스택이 읽히는지)도 본다.
 - [ ] 처리방침이 바뀌었으니 4단계의 Hosting deploy 를 다시 한다.
 - [ ] Play 데이터 보안 양식을 `docs/release.md` 의 표대로 고친다 (기기 ID·앱 상호작용·대략적 위치).
 - [ ] **법률 검토가 필요한 것 (제가 정할 수 없다)**: 이용 통계를 "기본 켬 + 설정에서 끄기"로 두었다. 한국 개인정보 보호법상 처리 근거(동의가 필요한지, 정당한 이익으로 충분한지)와, 출시 국가에 유럽(EEA)을 넣으면 첫 실행 동의 화면이 필요한지는 검토한다. 필요하면 기본값을 "끔"으로 바꾸거나 동의 화면을 더한다 (`FirebaseAnalyticsTracker` 의 기본값 한 곳).

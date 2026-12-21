@@ -9,7 +9,7 @@
     <string name="settings_haptics_detail">A light tap when a bead lands</string>
     <string name="settings_section_privacy">Privacy</string>
     <string name="settings_analytics">Usage statistics</string>
-    <string name="settings_analytics_detail">Sends how often features are used, never what you write</string>
+    <string name="settings_analytics_detail">Sends how often features are used and crash reports, never what you write</string>
     <string name="settings_section_account">Account</string>
     <string name="settings_sign_in">Sign in with Google</string>
     <string name="settings_sign_in_detail">Keep more jars and back up your beads</string>

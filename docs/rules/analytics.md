@@ -11,3 +11,9 @@
 - Why: 처리방침이 "끄면 이후 전송되지 않는다"고 약속한다. 사건만 막고 SDK 가 자동으로 재는 값(첫 실행·세션)을 남기면 약속이 틀린다.
 - Verified by: `OfflineFirstHabitRepositoryTest.nothingIsSentWhileAnalyticsIsOff`, `SettingsViewModelTest` (스위치가 `AnalyticsTracker` 에 닿음). SDK 스위치는 실기기 DebugView 로 확인 (`docs/release-checklist.md`)
 - Origin: 2026-12-15 이용 통계 도입
+
+### ANALYTICS-03 크래시 보고서는 이용 통계와 같은 스위치로 켜고 끄며, 식별값·사용자 정의 키를 넣지 않는다
+- Rule: Crashlytics 는 매니페스트에서 자동 수집을 끄고(`firebase_crashlytics_collection_enabled=false`), `FirebaseAnalyticsTracker` 가 이용 통계 스위치 값을 `setCrashlyticsCollectionEnabled` 로 건다. `setUserId`·`setCustomKey`·`log`·`recordException` 으로 습관 이름·메모·일기·이름·이메일·uid 를 싣지 않는다. 예외 메시지에도 사용자가 쓴 글을 넣지 않는다.
+- Why: 처리방침이 "끄면 이후 전송되지 않는다"고 약속한다. 크래시 보고서에는 스택 트레이스와 기기 정보가 담기므로, 스위치와 따로 켜 두면 약속이 틀린다. 예외 메시지는 스택과 함께 올라가므로 사용자 글이 섞이면 이용 통계의 "내용은 보내지 않는다"가 깨진다.
+- Verified by: 매니페스트 기본값은 리뷰. 스위치가 SDK 에 닿는 것은 실기기에서 확인한다 (`docs/release-checklist.md`)
+- Origin: 2026-12-21 크래시 로그 수집 도입 (사용자 요청)

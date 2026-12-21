@@ -37,6 +37,7 @@ splashscreen = "1.0.1"
 # BoM 34.x 는 2025-07 이후 릴리스라 더 새 Kotlin 메타데이터일 수 있어, 올리기 전 빌드로 확인한다
 firebaseBom = "33.7.0"
 googleServices = "4.4.2"
+crashlyticsPlugin = "3.0.2"
 # Credential Manager(Google 계정 선택 창). 1.5+ 는 compileSdk 35·새 Kotlin 을 요구할 수 있어 확인 후 올린다
 credentials = "1.3.0"
 # WF-03: Play Billing 8 (7은 2026-08-31 이후 새 앱·업데이트에 못 씀). billing-ktx 8.3.0 은 Kotlin 2.2 메타데이터라 2.0.21 에서 빌드되지 않는다 → Java 본체(billing)만 쓰고 코루틴 래퍼는 직접 둔다
@@ -81,6 +82,7 @@ androidx-datastore-preferences-core = { group = "androidx.datastore", name = "da
 lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie" }
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
+firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics" }
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
 firebase-functions = { group = "com.google.firebase", name = "firebase-functions" }
@@ -114,6 +116,7 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
+firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "crashlyticsPlugin" }
 
 # Convention plugins (build-logic)
 habittracker-android-application = { id = "habittracker.android.application" }

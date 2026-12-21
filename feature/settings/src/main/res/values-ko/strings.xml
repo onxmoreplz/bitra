@@ -10,7 +10,7 @@
     <string name="settings_haptics_detail">구슬이 닿을 때 가볍게 톡</string>
     <string name="settings_section_privacy">개인정보</string>
     <string name="settings_analytics">이용 통계</string>
-    <string name="settings_analytics_detail">기능을 얼마나 쓰는지만 보내며, 쓴 내용은 보내지 않습니다</string>
+    <string name="settings_analytics_detail">기능을 얼마나 쓰는지와 앱 오류 기록만 보내며, 쓴 내용은 보내지 않습니다</string>
     <string name="settings_section_account">계정</string>
     <string name="settings_sign_in">Google로 로그인</string>
     <string name="settings_sign_in_detail">병을 더 두고 구슬을 백업할 수 있어요</string>
