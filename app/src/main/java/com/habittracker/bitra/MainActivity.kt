@@ -120,7 +120,7 @@ class MainActivity : ComponentActivity() {
                     if (showComposeSplash) {
                         ComposeSplashCover(
                             shouldFade = fadeComposeSplash,
-                            onFadeFinished = { showComposeSplash = false },
+                            onFadeEnd = { showComposeSplash = false },
                         )
                     }
                 }
@@ -143,11 +143,11 @@ private const val SPLASH_EXIT_FADE_MS = 200
 private const val SPLASH_BRANDING_BOTTOM_MARGIN_DP = 60
 
 @Composable
-private fun ComposeSplashCover(shouldFade: Boolean, onFadeFinished: () -> Unit) {
+private fun ComposeSplashCover(shouldFade: Boolean, onFadeEnd: () -> Unit) {
     val alpha by animateFloatAsState(
         targetValue = if (shouldFade) 0f else 1f,
         animationSpec = tween(durationMillis = SPLASH_EXIT_FADE_MS, easing = LinearEasing),
-        finishedListener = { if (shouldFade && it == 0f) onFadeFinished() },
+        finishedListener = { if (shouldFade && it == 0f) onFadeEnd() },
         label = "splash-cover",
     )
     Box(
