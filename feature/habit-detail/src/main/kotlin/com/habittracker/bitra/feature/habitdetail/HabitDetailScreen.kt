@@ -9,8 +9,6 @@ import com.habittracker.bitra.core.designsystem.component.NotificationPermission
 import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.navigationBarsPadding
 import com.habittracker.bitra.core.model.BeadColor
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -161,7 +159,6 @@ internal fun HabitDetailScreen(
                 else -> HabitSheet(state = state, onIntent = onIntent, onShelfSlotPlace = { shelfSlot = it })
             }
         }
-        BeadSnackbarHost(state = state, onIntent = onIntent)
         if (state.isMissing) {
             // 위젯·알림에서 지워진 병으로 들어온 경우 (2026-12-10): 막다른 화면 대신 안내하고 이전(메인)으로 보낸다
             BitraAlertDialog(
@@ -324,12 +321,24 @@ private fun SceneTopBar(
             today = state.today,
             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = DATE_TOP_PADDING),
         )
+        // 구슬을 담은 직후 날짜 아래에서 위→아래로 내려오는 스낵바 (2026-12-21)
+        BeadAddedSnackbar(
+            visible = state.showUndo && state.beadsInJar > 0 && !state.isSealing && !state.isMissing,
+            color = state.jarBeadColors.lastOrNull() ?: BeadColor.WOOD,
+            onAddNote = { onIntent(HabitDetailNoteIntent.AddNoteToLastBead) },
+            onUndo = { onIntent(HabitDetailIntent.UndoLastBead) },
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(top = TOAST_TOP_PADDING),
+        )
+        // 스낵바가 떠 있으면 상대 도착 안내는 그 아래로 내린다
         PartnerArrivalToast(
             arrival = state.arrival,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(top = TOAST_TOP_PADDING),
+                .padding(top = if (state.showUndo) TOAST_TOP_PADDING + SNACKBAR_STACK_OFFSET else TOAST_TOP_PADDING),
         )
         if (!state.isLoading && !state.isMissing) {
             HabitMenu(
@@ -365,6 +374,9 @@ private fun BackButton(
 
 
 private val DATE_TOP_PADDING = 20.dp
+
+/** 스낵바 높이(약 48)와 간격. 도착 안내가 스낵바 아래로 내려가는 거리. */
+private val SNACKBAR_STACK_OFFSET = 56.dp
 
 /** 담기·도착 안내가 상태 바 아래에서 떨어지는 거리 (2026-12-14, 12dp → 28dp: 너무 붙어 보임) */
 /** 날짜 줄(위 20dp + 글줄 약 24dp) 아래로 띄운다. */
@@ -402,28 +414,3 @@ internal fun HabitDetailScreenPreview() {
         )
     }
 }
-
-
-/** 구슬을 담은 직후 아래 "구슬 담기" 버튼 위에 뜨는 스낵바 (2026-12-21). 봉인 중·불러오는 중에는 뺀다. */
-@Composable
-private fun BoxScope.BeadSnackbarHost(state: HabitDetailState, onIntent: (HabitDetailIntent) -> Unit) {
-    val beads = state.beadsInJar
-    // 하루 한도 안내 글줄이 버튼 위에 있으면 그만큼 더 띄운다
-    val limitNoticeShown = state.isDailyLimitReached && !state.isJarFullPending
-    BeadAddedSnackbar(
-        visible = state.showUndo && beads > 0 && !state.isSealing && !state.isLoading && !state.isMissing,
-        color = state.jarBeadColors.lastOrNull() ?: BeadColor.WOOD,
-        onAddNote = { onIntent(HabitDetailNoteIntent.AddNoteToLastBead) },
-        onUndo = { onIntent(HabitDetailIntent.UndoLastBead) },
-        modifier = Modifier
-            .align(Alignment.BottomCenter)
-            .navigationBarsPadding()
-            .padding(bottom = if (limitNoticeShown) SNACKBAR_BOTTOM_WITH_NOTICE else SNACKBAR_BOTTOM),
-    )
-}
-
-/** 시트 아래 여백 16 + 버튼 56 + 간격 12. */
-private val SNACKBAR_BOTTOM = 84.dp
-
-/** 위에 하루 한도 안내 글줄(약 20 + 12)이 있을 때. */
-private val SNACKBAR_BOTTOM_WITH_NOTICE = 120.dp
