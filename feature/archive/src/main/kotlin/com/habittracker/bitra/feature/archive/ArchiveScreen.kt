@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.habittracker.bitra.core.designsystem.component.shelfSlotsPerRow
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.WallBackdrop
@@ -140,6 +141,13 @@ private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (Archiv
     val dateFormat = remember(locale) {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DATE_SKELETON), locale)
     }
+    // 선반 한 줄의 병 수는 화면 폭에 따라 다르다(넓은 단말기는 5개). 줄을 화면에서 다시 나눈다 (2026-12-21)
+    val slots = shelfSlotsPerRow()
+    val shelves = remember(state.shelves, slots) {
+        state.shelves.flatMap { it.jars }.chunked(slots).map { row ->
+            ArchiveShelf(key = "row-${row.first().habitId}-${row.first().number}", jars = row)
+        }
+    }
     LazyColumn(contentPadding = PaddingValues(bottom = LIST_BOTTOM_PADDING), modifier = Modifier.fillMaxSize()) {
         item(key = "summary") {
             Text(
@@ -149,9 +157,10 @@ private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (Archiv
                 modifier = Modifier.padding(start = SIDE_PADDING, bottom = SUMMARY_GAP),
             )
         }
-        items(state.shelves, key = { it.key }) { shelf ->
+        items(shelves, key = { it.key }) { shelf ->
             ShelfWithCaptions(
                 shelf = shelf,
+                slots = slots,
                 pile = pile,
                 zone = state.zone,
                 dateFormat = dateFormat,
@@ -165,12 +174,13 @@ private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (Archiv
 @Composable
 private fun ShelfWithCaptions(
     shelf: ArchiveShelf,
+    slots: Int,
     pile: SettledPile?,
     zone: ZoneId,
     dateFormat: DateTimeFormatter,
     onOpen: (String) -> Unit,
 ) {
-    val empty = JARS_PER_SHELF - shelf.jars.size
+    val empty = slots - shelf.jars.size
     Column(modifier = Modifier.padding(bottom = SHELF_GAP)) {
         WallShelf {
             shelf.jars.forEach { jar ->

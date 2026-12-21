@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import com.habittracker.bitra.core.designsystem.component.shelfSlotsPerRow
 import com.habittracker.bitra.core.designsystem.component.PlankFace
 import kotlin.math.roundToInt
 import androidx.compose.ui.res.pluralStringResource
@@ -183,14 +184,15 @@ internal fun HabitListScreen(
 }
 
 /**
- * 벽 선반: 맨 위 선반에 화분, 아래로 선반 줄(한 줄에 병 [SLOTS_PER_ROW]개, 최소 [MIN_ROWS] 줄).
+ * 벽 선반: 맨 위 선반에 화분, 아래로 선반 줄(한 줄에 병 3개, 넓은 화면은 5개, 최소 [MIN_ROWS] 줄).
  * 맨 아래 "새 습관/병 추가하기" 버튼이 새 병을 만든다. 병이 많으면 세로로 스크롤한다.
  */
 @Composable
 private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit, modifier: Modifier = Modifier) {
     // 처음 쓰는 사람에게 책장이 비어 보이지 않도록 선반은 최소 [MIN_ROWS] 줄을 둔다
-    val rows = remember(state.habits) {
-        val filled = state.habits.chunked(SLOTS_PER_ROW)
+    val slots = shelfSlotsPerRow()
+    val rows = remember(state.habits, slots) {
+        val filled = state.habits.chunked(slots)
         filled + List((MIN_ROWS - filled.size).coerceAtLeast(0)) { emptyList() }
     }
     // 병마다 구슬을 따로 쌓지 않도록 100알 병의 쌓인 모양을 한 번만 계산해 나눠 쓴다
@@ -231,7 +233,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
                 if (row.isEmpty()) Spacer(modifier = Modifier.height(EMPTY_ROW_HEIGHT))
                 row.forEachIndexed { column, habit ->
                     // 처음 열면 병이 앞에서부터 차례로 떠오른다
-                    val entrance = rememberEntrance(key = habit.id, order = rowIndex * SLOTS_PER_ROW + column)
+                    val entrance = rememberEntrance(key = habit.id, order = rowIndex * slots + column)
                     ShelfJar(
                         habit = habit,
                         pile = pile,
@@ -240,7 +242,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
                         modifier = Modifier.weight(1f).entrance(entrance),
                     )
                 }
-                repeat(SLOTS_PER_ROW - row.size) { Spacer(modifier = Modifier.weight(1f)) }
+                repeat(slots - row.size) { Spacer(modifier = Modifier.weight(1f)) }
             }
         }
         item(key = "footer") {
@@ -531,7 +533,6 @@ private val SHELF_JAR_RISE =
     SHELF_JAR_WIDTH * SHELF_JAR_ASPECT * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION)
 private val SHELF_JAR_VISIBLE = SHELF_JAR_WIDTH * SHELF_JAR_ASPECT * JarSceneLayout.JAR_HEIGHT_FRACTION + 4.dp
 private val SHARED_PILL_DROP = 17.dp
-private const val SLOTS_PER_ROW = 3
 private const val MIN_ROWS = 2
 
 /** 병이 없는 빈 선반 줄의 높이: 병이 선 줄과 비슷하게 맞춘다. */

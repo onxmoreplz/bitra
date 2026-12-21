@@ -40,7 +40,6 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.habittracker.bitra.core.data.repository.AppEntryRepository
 import com.habittracker.bitra.core.data.repository.OnboardingRepository
-import com.habittracker.bitra.core.designsystem.component.LargeScreenFrame
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.navigation.HabitTrackerNavHost
 import com.habittracker.bitra.navigation.PendingDestination
@@ -111,18 +110,17 @@ class MainActivity : ComponentActivity() {
         setContent {
             HabitTrackerTheme {
                 Box(Modifier.fillMaxSize()) {
-                    // 넓은 화면(태블릿·폴드 펼침·가로)에서는 폰 폭의 화면을 가운데에 둔다
-                    LargeScreenFrame { frame ->
-                        HabitTrackerNavHost(
-                            showOnboarding = showOnboarding,
-                            pendingDestination = pending,
-                            onPendingConsume = { pending = null },
-                            // 가로 화면의 컷아웃(노치)·옆 시스템 바 자리를 모든 화면에서 비운다. 이미 비운 화면은 소비돼 두 번 들어가지 않는다 (2026-12-21)
-                            modifier = frame.windowInsetsPadding(
-                                WindowInsets.displayCutout.union(WindowInsets.navigationBars).only(WindowInsetsSides.Horizontal),
-                            ),
-                        )
-                    }
+                    // 넓은 화면(태블릿·폴드 펼침·가로)에서 화면을 가운데에 두는 틀은 NavHost 안에 있다
+                    HabitTrackerNavHost(
+                        showOnboarding = showOnboarding,
+                        pendingDestination = pending,
+                        onPendingConsume = { pending = null },
+                        // 가로 화면의 컷아웃(노치)·옆 시스템 바 자리를 모든 화면에서 비운다. 이미 비운 화면은 소비돼 두 번 들어가지 않는다 (2026-12-21)
+                        modifier = Modifier.windowInsetsPadding(
+                            WindowInsets.displayCutout.union(WindowInsets.navigationBars)
+                                .only(WindowInsetsSides.Horizontal),
+                        ),
+                    )
                     if (showComposeSplash) {
                         ComposeSplashCover(
                             shouldFade = fadeComposeSplash,

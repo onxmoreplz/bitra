@@ -10,6 +10,18 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.navigation.compose.DialogNavigator
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.habittracker.bitra.core.designsystem.component.LargeScreenFrame
+import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
+import com.habittracker.bitra.core.designsystem.component.WIDE_SHELF_WIDTH_DP
+import com.habittracker.bitra.feature.archive.navigation.ARCHIVE_ROUTE
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavBackStackEntry
@@ -81,62 +93,83 @@ fun HabitTrackerNavHost(
     val navController = rememberNavController()
     OpenPendingDestination(navController, pendingDestination, onPendingConsume)
     val start = if (showOnboarding) ONBOARDING_ROUTE else HABIT_LIST_ROUTE
-    NavHost(
-        navController = navController,
-        startDestination = start,
-        modifier = modifier,
-        enterTransition = PushEnter,
-        exitTransition = PushExit,
-        popEnterTransition = PopEnter,
-        popExitTransition = PopExit,
-    ) {
-        // 온보딩을 마치면 뒤로 가기로 돌아오지 않게 지우고 목록으로 간다 (첫 병은 목록의 선반에 있다)
-        onboardingScreen(
-            onOpenHabitList = {
-                navController.navigate(HABIT_LIST_ROUTE) { popUpTo(ONBOARDING_ROUTE) { inclusive = true } }
-            },
-        )
-        habitListDestination(navController)
-        joinJarDestination(navController)
-        settingsScreen(
-            onBack = { navController.popBackStack() },
-            onOpenSignIn = { navController.navigateToSignIn() },
-            onOpenDeleteAccount = { navController.navigateToDeleteAccount() },
-            onOpenLicenses = { navController.navigateToLicenses() },
-            onOpenPaywall = { navController.navigateToPaywall() },
-        )
-        licensesScreen(onBack = { navController.popBackStack() })
-        archiveDestination(navController)
-        diaryScreens(
-            onBack = { navController.popBackStack() },
-            onOpenEntry = { date -> navController.navigateToDiaryEntry(date) },
-        )
-        signInSheet(onClose = { navController.popBackStack() })
-        paywallSheet(
-            onClose = { navController.popBackStack() },
-            onRequireSignIn = { navController.navigateToSignIn() },
-        )
-        deleteAccountScreen(
-            onClose = { navController.popBackStack() },
-            // 계정을 지우면 쌓인 화면을 모두 비우고 빈 목록 위에 새 병 만들기를 연다
-            onStartNewJar = {
-                navController.navigate(HABIT_LIST_ROUTE) { popUpTo(navController.graph.id) { inclusive = true } }
-                navController.navigateToHabitCreate()
-            },
-        )
-        habitCreateScreen(
-            onBack = { navController.popBackStack() },
-            onOpenCreatedHabit = { habitId, openInvite ->
-                // 만들고 나면 뒤로 가기 시 만들기 화면이 아니라 목록으로 돌아가게 한다
-                navController.navigateToHabitDetail(habitId, openInvite) {
-                    popUpTo(HABIT_CREATE_ROUTE) { inclusive = true }
-                }
-            },
-            onRequireSignIn = { navController.navigateToSignIn() },
-            onRequireUpgrade = { navController.navigateToPaywall() },
-        )
-        habitDetailDestination(navController)
+    // 넓은 화면(태블릿·폴드 펼침·가로)에서는 화면을 가운데에 둔다
+    LargeScreenFrame(maxWidth = rememberFrameWidth(navController)) { frame ->
+        NavHost(
+            navController = navController,
+            startDestination = start,
+            modifier = frame.then(modifier),
+            enterTransition = PushEnter,
+            exitTransition = PushExit,
+            popEnterTransition = PopEnter,
+            popExitTransition = PopExit,
+        ) {
+            // 온보딩을 마치면 뒤로 가기로 돌아오지 않게 지우고 목록으로 간다 (첫 병은 목록의 선반에 있다)
+            onboardingScreen(
+                onOpenHabitList = {
+                    navController.navigate(HABIT_LIST_ROUTE) { popUpTo(ONBOARDING_ROUTE) { inclusive = true } }
+                },
+            )
+            habitListDestination(navController)
+            joinJarDestination(navController)
+            settingsScreen(
+                onBack = { navController.popBackStack() },
+                onOpenSignIn = { navController.navigateToSignIn() },
+                onOpenDeleteAccount = { navController.navigateToDeleteAccount() },
+                onOpenLicenses = { navController.navigateToLicenses() },
+                onOpenPaywall = { navController.navigateToPaywall() },
+            )
+            licensesScreen(onBack = { navController.popBackStack() })
+            archiveDestination(navController)
+            diaryScreens(
+                onBack = { navController.popBackStack() },
+                onOpenEntry = { date -> navController.navigateToDiaryEntry(date) },
+            )
+            signInSheet(onClose = { navController.popBackStack() })
+            paywallSheet(
+                onClose = { navController.popBackStack() },
+                onRequireSignIn = { navController.navigateToSignIn() },
+            )
+            deleteAccountScreen(
+                onClose = { navController.popBackStack() },
+                // 계정을 지우면 쌓인 화면을 모두 비우고 빈 목록 위에 새 병 만들기를 연다
+                onStartNewJar = {
+                    navController.navigate(HABIT_LIST_ROUTE) { popUpTo(navController.graph.id) { inclusive = true } }
+                    navController.navigateToHabitCreate()
+                },
+            )
+            habitCreateScreen(
+                onBack = { navController.popBackStack() },
+                onOpenCreatedHabit = { habitId, openInvite ->
+                    // 만들고 나면 뒤로 가기 시 만들기 화면이 아니라 목록으로 돌아가게 한다
+                    navController.navigateToHabitDetail(habitId, openInvite) {
+                        popUpTo(HABIT_CREATE_ROUTE) { inclusive = true }
+                    }
+                },
+                onRequireSignIn = { navController.navigateToSignIn() },
+                onRequireUpgrade = { navController.navigateToPaywall() },
+            )
+            habitDetailDestination(navController)
+        }
     }
+}
+
+/**
+ * 화면 틀의 최대 폭. 선반 화면(목록·보관함)만 넓은 화면에서 더 넓게 쓰고, 그 위에 뜨는 시트(대화상자)는
+ * 아래 화면의 폭을 바꾸지 않는다 (2026-12-21).
+ */
+@Composable
+private fun rememberFrameWidth(navController: NavController): Dp {
+    val destination = navController.currentBackStackEntryAsState().value?.destination
+    var wideShelf by remember { mutableStateOf(false) }
+    if (destination != null && destination !is DialogNavigator.Destination) {
+        wideShelf = destination.route == HABIT_LIST_ROUTE || destination.route == ARCHIVE_ROUTE
+    }
+    val width by animateDpAsState(
+        targetValue = (if (wideShelf) WIDE_SHELF_WIDTH_DP else MAX_CONTENT_WIDTH_DP).dp,
+        label = "frameWidth",
+    )
+    return width
 }
 
 /** 위젯의 병이나 초대 링크로 이동한다. 지금 화면 위에 쌓으므로 뒤로 가기로 원래 화면에 돌아온다. */
