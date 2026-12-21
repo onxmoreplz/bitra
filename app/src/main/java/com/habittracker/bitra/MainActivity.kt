@@ -17,6 +17,13 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -110,7 +117,10 @@ class MainActivity : ComponentActivity() {
                             showOnboarding = showOnboarding,
                             pendingDestination = pending,
                             onPendingConsume = { pending = null },
-                            modifier = frame,
+                            // 가로 화면의 컷아웃(노치)·옆 시스템 바 자리를 모든 화면에서 비운다. 이미 비운 화면은 소비돼 두 번 들어가지 않는다 (2026-12-21)
+                            modifier = frame.windowInsetsPadding(
+                                WindowInsets.displayCutout.union(WindowInsets.navigationBars).only(WindowInsetsSides.Horizontal),
+                            ),
                         )
                     }
                     if (showComposeSplash) {
