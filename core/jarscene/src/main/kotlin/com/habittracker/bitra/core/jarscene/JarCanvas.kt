@@ -3,6 +3,7 @@ package com.habittracker.bitra.core.jarscene
 import android.content.res.Resources
 import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -198,7 +199,7 @@ private fun rememberJarArt(): JarArt {
 }
 
 /** 물리 좌표(m) → 화면 좌표. 병 그림을 장면 가운데 아래쪽에 놓고 그 그림에 맞춘다. */
-private class JarProjection {
+internal class JarProjection {
     private var left = 0f
     private var top = 0f
     var scale = 1f
@@ -525,40 +526,43 @@ internal fun JarSceneView(
         painter.overlayAlpha = overlay
         painter.draw(this, simulation, paint, currentCallout, highlightLatest)
     }
-    val currentAction by rememberUpdatedState(onCalloutAction)
-    val actionLabels = callout?.actions.orEmpty()
-    val tappable = drawn
-        .pointerInput(painter) {
-            // 지시선 아래 글만 누른다: 눌렀다 뗀 곳이 같은 글이면 실행하고, 그 밖의 터치는 건드리지 않는다
-            awaitPointerEventScope {
-                var pressed = -1
-                while (true) {
-                    val event = awaitPointerEvent()
-                    val change = event.changes.firstOrNull() ?: continue
-                    val index = painter.actionHits.indexOfFirst { it.contains(change.position) }
-                    when (event.type) {
-                        PointerEventType.Press -> pressed = index
-                        PointerEventType.Release -> {
-                            if (pressed >= 0 && pressed == index) {
-                                change.consume()
-                                currentAction(index)
-                            }
-                            pressed = -1
-                        }
-                        else -> Unit
-                    }
-                }
-            }
-        }
-        .semantics {
-            customActions = actionLabels.mapIndexed { index, label ->
-                CustomAccessibilityAction(label) {
-                    currentAction(index)
-                    true
-                }
-            }
-        }
+    val currentAction = rememberUpdatedState(onCalloutAction)
+    val tappable = drawn.calloutActions(painter, callout?.actions.orEmpty(), currentAction)
     Layout(modifier = tappable) { _, constraints ->
         layout(constraints.maxWidth, constraints.maxHeight) {}
     }
 }
+
+/**
+ * 지시선 아래 글([labels])을 누를 수 있게 한다. 눌렀다 뗀 곳이 같은 글이면 [action] 에 순서를 알리고,
+ * 그 밖의 터치는 건드리지 않는다. 눌림 영역은 [painter] 가 그릴 때 채운다. 같은 동작을 접근성 동작으로도 준다.
+ */
+private fun Modifier.calloutActions(painter: JarPainter, labels: List<String>, action: State<(Int) -> Unit>): Modifier =
+    pointerInput(painter) {
+        awaitPointerEventScope {
+            var pressed = -1
+            while (true) {
+                val event = awaitPointerEvent()
+                val change = event.changes.firstOrNull() ?: continue
+                val index = painter.actionHits.indexOfFirst { it.contains(change.position) }
+                when (event.type) {
+                    PointerEventType.Press -> pressed = index
+                    PointerEventType.Release -> {
+                        if (pressed >= 0 && pressed == index) {
+                            change.consume()
+                            action.value(index)
+                        }
+                        pressed = -1
+                    }
+                    else -> Unit
+                }
+            }
+        }
+    }.semantics {
+        customActions = labels.mapIndexed { index, label ->
+            CustomAccessibilityAction(label) {
+                action.value(index)
+                true
+            }
+        }
+    }
