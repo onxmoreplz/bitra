@@ -109,7 +109,7 @@ private fun BeadDot(color: BeadColor, modifier: Modifier = Modifier) {
 private fun SnackbarAction(text: String, color: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.labelLarge.copy(fontSize = SnackbarActionSize),
         color = color,
         modifier = modifier
             .clickable(role = Role.Button, onClick = onClick)
@@ -119,10 +119,11 @@ private fun SnackbarAction(text: String, color: Color, onClick: () -> Unit, modi
 
 private val SnackbarSideMargin = 16.dp
 private val SnackbarTextSize = 13.sp
+private val SnackbarActionSize = 13.sp
 private val SnackbarCorner = 16.dp
 private val SnackbarDivider = Color(0xFFD9CDBA)
 private val SnackbarSubInk = Color(0xFF94806C)
-private val BeadDotSize = 20.dp
+private val BeadDotSize = 10.dp
 
 @Preview(widthDp = 360, heightDp = 120)
 @Composable
