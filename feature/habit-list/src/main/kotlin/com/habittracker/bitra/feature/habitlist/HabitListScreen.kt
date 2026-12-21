@@ -16,6 +16,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -198,7 +204,10 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
     val oliveStage = OliveGrowth.stage(state.activeHours)
     // 병 둘레 그림은 병마다 디코딩하지 않고 목록에서 한 번만 읽어 나눠 쓴다 (2026-12-17)
     val art = rememberShelfJarArt()
+    val listState = rememberLazyListState()
+    val footerMinHeight = rememberFooterMinHeight(listState)
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxWidth(),
         // 아래쪽 여백은 푸터의 마루가 내비게이션 바 뒤까지 이어지며 맡는다 (2026-12-17)
         contentPadding = PaddingValues(top = 8.dp),
@@ -245,9 +254,28 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
                 onIntent = onIntent,
                 oliveStage = oliveStage.takeIf { !OliveStages.isOnShelf(it) },
                 onOpenOlive = { onIntent(HabitListIntent.OpenOliveStatus) },
+                modifier = Modifier.heightIn(min = footerMinHeight),
             )
         }
     }
+}
+
+/**
+ * 습관이 적어 목록이 화면보다 짧을 때, 푸터(마루)가 화면 맨 아래(내비게이션 바 뒤)까지 닿게 하는 푸터의 최소 높이.
+ * 마루 아래가 흰 벽으로 비어 보이던 것을 막는다 (2026-12-21, 키가 큰 화면에서 확인).
+ * 목록이 화면보다 길면 푸터 아래 끝이 이미 화면 끝이거나 그 밖이라 값이 푸터 높이 이하가 되어 아무 일도 하지 않는다.
+ */
+@Composable
+private fun rememberFooterMinHeight(listState: LazyListState): Dp {
+    val density = LocalDensity.current
+    val minHeightPx by remember(listState) {
+        derivedStateOf {
+            val info = listState.layoutInfo
+            val footer = info.visibleItemsInfo.lastOrNull { it.key == "footer" }
+            if (footer == null) 0 else (info.viewportEndOffset - footer.offset).coerceAtLeast(0)
+        }
+    }
+    return with(density) { minHeightPx.toDp() }
 }
 
 /** 머리줄 아래 작은 글줄 "오늘의 습관 3 / 8 완료" (2026-12-17, 아래쪽 알약에서 옮김). 알림용이라 누르지 않는다. */
