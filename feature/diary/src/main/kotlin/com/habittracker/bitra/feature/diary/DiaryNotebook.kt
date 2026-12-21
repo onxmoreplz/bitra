@@ -18,9 +18,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -54,7 +52,6 @@ internal fun DiaryNotebook(
                 .clip(PageShape)
                 .background(Brush.verticalGradient(listOf(PageTop, PageBottom)))
                 .drawBehind {
-                    drawDots()
                     drawSpine()
                 }
                 .padding(start = SpineWidth + TextStart, end = TextEnd, top = TextTop, bottom = TextBottom),
@@ -71,21 +68,6 @@ internal fun DrawScope.dashedRules(lineHeight: Float, lift: Float) {
         drawLine(RuleDash, Offset(0f, y), Offset(size.width, y), strokeWidth = density, pathEffect = dash)
         y += lineHeight
     }
-}
-
-private fun DrawScope.drawDots() {
-    val step = DotStep.toPx()
-    val points = ArrayList<Offset>()
-    var y = step
-    while (y < size.height) {
-        var x = SpineWidth.toPx() + step
-        while (x < size.width - step) {
-            points += Offset(x, y)
-            x += step
-        }
-        y += step
-    }
-    drawPoints(points, PointMode.Points, DotInk, strokeWidth = DotRadius.toPx() * 2, cap = StrokeCap.Round)
 }
 
 /** 왼쪽 제본 띠: 안쪽으로 갈수록 어두워지는 접힘, 홈, 위쪽에 걸린 고무줄. */
@@ -118,17 +100,15 @@ private fun DrawScope.drawSpine() {
 
 private val NotebookShape = RoundedCornerShape(topStart = 3.dp, topEnd = 16.dp, bottomStart = 3.dp, bottomEnd = 16.dp)
 private val PageShape = RoundedCornerShape(topStart = 3.dp, topEnd = 12.dp, bottomStart = 3.dp, bottomEnd = 12.dp)
-private val NotebookElevation = 14.dp
-private val NotebookAmbient = Color(0x38000000)
-private val NotebookSpot = Color(0x4D000000)
-private val CoverEdge = 5.dp
+private val NotebookElevation = 4.dp
+private val NotebookAmbient = Color(0x1F000000)
+private val NotebookSpot = Color(0x2E000000)
+private val CoverEdge = 2.dp
 private val SpineWidth: Dp = 30.dp
 private val TextStart = 10.dp
 private val TextEnd = 22.dp
 private val TextTop = 22.dp
 private val TextBottom = 14.dp
-private val DotStep = 7.dp
-private val DotRadius = 0.6.dp
 private val BandTop = 34.dp
 private val BandHeight = 64.dp
 private val BandWidth = 4.dp
@@ -141,7 +121,6 @@ private val PageTop = Color(0xFFFCFAF4)
 private val PageBottom = Color(0xFFF6F1E5)
 private val CoverLight = Color(0xFFD8CFC2)
 private val CoverDark = Color(0xFFBDB3A5)
-private val DotInk = Color(0xFFD9D1C2)
 private val RuleDash = Color(0xFFD6CCBB)
 private val SpineEdge = Color(0xFFD7CCBC)
 private val SpineMid = Color(0xFFEAE2D3)

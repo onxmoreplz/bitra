@@ -23,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -123,17 +122,6 @@ private fun CalendarCard(
             )
             .clip(CardShape)
             .background(Brush.verticalGradient(listOf(PaperTop, PaperBottom)))
-            // 받침에 꽂힌 곳은 받침 쪽으로 갈수록 살짝 어두워진다
-            .drawWithContent {
-                drawContent()
-                drawRect(
-                    Brush.verticalGradient(
-                        listOf(Color.Transparent, SlotShadeColor),
-                        startY = size.height - SlotShade.toPx(),
-                        endY = size.height,
-                    ),
-                )
-            }
             .padding(start = CardSide, end = CardSide, top = CardTop, bottom = CardBottom),
     ) {
         CalendarHeader(month = month, nav = nav)
@@ -280,20 +268,18 @@ private fun CardDay(
 private const val CARD_FRACTION = 0.84f
 private const val DAYS_IN_WEEK = 7
 private val CardShape = RoundedCornerShape(2.dp)
-private val CardElevation = 12.dp
+private val CardElevation = 5.dp
 private val CardSide = 18.dp
 private val CardTop = 14.dp
 private val CardBottom = 26.dp
-private val SlotShade = 30.dp
 private val HeaderGap = 4.dp
 private val RowHeight = 40.dp
 private val DayTouch = 40.dp
 private val DayCircle = 32.dp
 private val DotSize = 6.dp
 private val SelectedLift = 3.dp
-private val CardAmbient = Color(0x40000000)
-private val CardSpot = Color(0x59000000)
-private val SlotShadeColor = Color(0x14000000)
+private val CardAmbient = Color(0x1F000000)
+private val CardSpot = Color(0x2E000000)
 private val PaperTop = Color(0xFFFFFEFC)
 private val PaperBottom = Color(0xFFF7F5F0)
 private val YearInk = Color(0xFF9A9186)

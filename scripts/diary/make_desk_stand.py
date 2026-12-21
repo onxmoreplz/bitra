@@ -72,11 +72,11 @@ def main():
     # --- 그림자 (블록보다 먼저, 알파만) ---
     shadow = np.zeros((H, W), np.float32)
     contact = np.zeros((H, W), np.uint8)
-    cv2.rectangle(contact, (BLOCK_X0 + 6, FRONT_Y1 - 6), (BLOCK_X1 - 2, FRONT_Y1 + 10), 255, -1)
-    shadow += cv2.GaussianBlur(contact, (0, 0), 5).astype(np.float32) / 255.0 * 0.55
+    cv2.rectangle(contact, (BLOCK_X0 + 8, FRONT_Y1 - 4), (BLOCK_X1 - 8, FRONT_Y1 + 6), 255, -1)
+    shadow += cv2.GaussianBlur(contact, (0, 0), 4).astype(np.float32) / 255.0 * 0.40
     wide = np.zeros((H, W), np.uint8)
-    cv2.rectangle(wide, (BLOCK_X0 + 40, FRONT_Y1 - 10), (BLOCK_X1 + 24, FRONT_Y1 + 26), 255, -1)
-    shadow += cv2.GaussianBlur(wide, (0, 0), 16).astype(np.float32) / 255.0 * 0.30
+    cv2.rectangle(wide, (BLOCK_X0 + 20, FRONT_Y1 - 8), (BLOCK_X1 - 20, FRONT_Y1 + 22), 255, -1)
+    shadow += cv2.GaussianBlur(wide, (0, 0), 14).astype(np.float32) / 255.0 * 0.22
     shadow = np.clip(shadow, 0, 0.8) * (1 - block)
     canvas[..., 3] = shadow
     canvas[..., :3] = np.array([40.0, 28.0, 18.0])
