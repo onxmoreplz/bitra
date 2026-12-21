@@ -1,23 +1,27 @@
 package com.habittracker.bitra.feature.habitlist
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.pointerInput
@@ -31,13 +35,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
-import com.habittracker.bitra.core.designsystem.component.BitraIcon
-import com.habittracker.bitra.core.designsystem.component.BitraButtonInk
-import com.habittracker.bitra.core.designsystem.component.BitraIconImage
+import androidx.compose.ui.window.Dialog
+import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.OliveStages
-import com.habittracker.bitra.core.designsystem.component.toastSurface
-import kotlinx.coroutines.delay
+import com.habittracker.bitra.core.designsystem.component.rememberOliveStage
 
 /** 올리브나무 둘레에 더하는 눌림 여유 (나무 그림 밖 가장자리까지 누르기 쉽게). */
 internal val OliveTapMargin = 12.dp
@@ -63,54 +64,6 @@ internal fun Modifier.oliveTappable(
 internal fun oliveDescription(stage: Int): String =
     stringResource(R.string.habit_list_olive_description, stage + 1, OliveStages.COUNT)
 
-/**
- * 앱을 열었더니 올리브나무가 자랐을 때 머리줄 아래에 잠깐 뜨는 알림 (2026-12-17). 누르면 성장 현황을 연다.
- * 몇 초 뒤 저절로 사라진다.
- */
-@Composable
-internal fun OliveGrowthNotice(
-    stage: Int,
-    onOpen: () -> Unit,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var shown by remember(stage) { mutableStateOf(false) }
-    val currentOnDismiss by rememberUpdatedState(onDismiss)
-    LaunchedEffect(stage) {
-        shown = true
-        delay(NOTICE_MILLIS)
-        shown = false
-        delay(NOTICE_FADE_MILLIS)
-        currentOnDismiss()
-    }
-    AnimatedVisibility(
-        visible = shown,
-        enter = fadeIn(),
-        exit = fadeOut(),
-        modifier = modifier,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .toastSurface(NoticeShape)
-                .clickable(role = Role.Button, onClick = onOpen)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.habit_list_olive_grew),
-                style = MaterialTheme.typography.labelLarge,
-                color = BitraButtonInk,
-            )
-            BitraIconImage(
-                icon = BitraIcon.Chevron,
-                tint = BookInkSoft,
-                size = 14.dp,
-                modifier = Modifier.padding(start = 4.dp),
-            )
-        }
-    }
-}
-
 /** 올리브나무 성장 현황: 지금 단계와 다음 단계까지 남은 시간대 수, 자라는 규칙. */
 @Composable
 internal fun OliveStatusDialog(activeHours: Int, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
@@ -121,19 +74,89 @@ internal fun OliveStatusDialog(activeHours: Int, onDismiss: () -> Unit, modifier
     } else {
         pluralStringResource(R.plurals.habit_list_olive_next, remaining, remaining)
     }
-    BitraAlertDialog(
-        title = stringResource(R.string.habit_list_olive_title),
-        message = listOf(
-            stringResource(R.string.habit_list_olive_stage, stage + 1, OliveStages.COUNT),
-            next,
-            stringResource(R.string.habit_list_olive_how),
-        ).joinToString(separator = "\n\n"),
-        confirmText = stringResource(R.string.habit_list_olive_ok),
-        onConfirm = onDismiss,
-        modifier = modifier,
-    )
+    val plant = rememberOliveStage(stage)
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            modifier = modifier.fillMaxWidth(),
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 22.dp),
+            ) {
+                Image(
+                    bitmap = plant,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.height(140.dp).fillMaxWidth(),
+                )
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = OliveTrack,
+                    modifier = Modifier.padding(top = 10.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.habit_list_olive_stage, stage + 1, OliveStages.COUNT),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = OliveInk,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
+                BoxWithConstraints(
+                    modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 18.dp),
+                ) {
+                    val progressWidth = maxWidth * ((stage + 1f) / OliveStages.COUNT)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(3.dp)
+                            .clip(CircleShape)
+                            .background(OliveTrack),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .width(progressWidth)
+                            .height(3.dp)
+                            .clip(CircleShape)
+                            .background(OliveProgress),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .offset(x = progressWidth - 3.dp, y = (-1.5).dp)
+                            .size(6.dp)
+                            .background(OliveProgress, CircleShape),
+                    )
+                }
+                Text(
+                    text = next,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = OliveInk,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+                BitraButton(
+                    text = stringResource(R.string.habit_list_olive_ok),
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
+                )
+            }
+        }
+    }
 }
 
-private const val NOTICE_MILLIS = 5000L
-private const val NOTICE_FADE_MILLIS = 300L
-private val NoticeShape = RoundedCornerShape(24.dp)
+/** 성장 시안의 구간 이름. [stage] 는 0부터다. */
+private val STAGE_NAMES = listOf(
+    0 to R.string.habit_list_olive_name_sapling,
+    3 to R.string.habit_list_olive_name_branching,
+    6 to R.string.habit_list_olive_name_young,
+    9 to R.string.habit_list_olive_name_lush,
+    12 to R.string.habit_list_olive_name_fruit,
+    16 to R.string.habit_list_olive_name_mature,
+    20 to R.string.habit_list_olive_name_complete,
+)
+
+internal fun oliveStageName(stage: Int): Int = STAGE_NAMES.last { stage >= it.first }.second
+
+private val OliveInk = Color(0xFF302923)
+private val OliveProgress = Color(0xFF98745C)
+private val OliveTrack = Color(0xFFECE6DE)

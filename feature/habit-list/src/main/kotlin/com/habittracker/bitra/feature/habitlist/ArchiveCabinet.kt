@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -45,13 +44,14 @@ internal fun ArchiveCabinet(
     secondJar: BeadStyle?,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
+    width: Dp = CabinetWidth,
 ) {
     val description = stringResource(R.string.habit_list_archive_description, sealedJars)
     val label = stringResource(R.string.habit_list_archive_label)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .fillMaxWidth()
+            .width(width)
             .padding(top = ArchiveTop)
             .clickable(role = Role.Button, onClickLabel = label, onClick = onOpen),
     ) {
@@ -59,7 +59,7 @@ internal fun ArchiveCabinet(
         Box(
             modifier = Modifier
                 .padding(top = LabelGap)
-                .width(CabinetWidth)
+                .width(width)
                 .aspectRatio(CABINET_ASPECT)
                 .semantics { contentDescription = description },
         ) {
@@ -139,15 +139,18 @@ internal fun archiveJar(style: BeadStyle, slot: JarSlot): Int = when (style) {
 private val ArchiveTop = 36.dp
 private val LabelGap = 14.dp
 private val LabelHeight = 40.dp
-private val CabinetWidth = 280.dp
+internal val CabinetWidth = 280.dp
+
+/** 올리브나무가 옆에 설 때의 장 너비. 조금 줄여 나무 자리를 낸다. */
+internal val CabinetBesideTreeWidth = 232.dp
 
 /**
  * 걸레받이 아래 끝(마루가 시작하는 줄)이 오는 높이: 장 몸통 아래쪽(그림 520px 지점)이라 뒤쪽 다리 끝(585px)보다 위다.
  * 2026-12-18: 장이 벽 가까이 떠 보여 마루를 더 위에서 시작해, 다리가 마루 안쪽에 서게 했다.
  * 보관함 블록(위 여백 + 글줄 + 간격) 위쪽부터의 거리이며, [FloorScene] 이 이 줄에 마루를 맞춘다.
  */
-internal val ArchiveFloorLine: Dp =
-    ArchiveTop + LabelHeight + LabelGap + CabinetWidth * (FLOOR_LINE_PX / CABINET_PX_WIDTH)
+internal fun archiveFloorLine(width: Dp): Dp =
+    ArchiveTop + LabelHeight + LabelGap + width * (FLOOR_LINE_PX / CABINET_PX_WIDTH)
 
 private const val FLOOR_LINE_PX = 520f
 private const val CABINET_PX_WIDTH = 1100f

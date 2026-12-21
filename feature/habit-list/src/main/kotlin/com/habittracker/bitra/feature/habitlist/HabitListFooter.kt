@@ -1,11 +1,14 @@
 package com.habittracker.bitra.feature.habitlist
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -28,17 +31,37 @@ internal fun HabitListFooter(
     val jars = state.archiveJarStyles
     val hasCabinet = state.sealedJarCount > 0 && jars.isNotEmpty()
     // 보관함이 있으면 걸레받이가 보관함 다리 뒤를 지나고, 없으면 마지막 선반 아래 벽을 조금 두고 시작한다
-    val floorTop = if (hasCabinet) ArchiveFloorLine else BARE_FLOOR_TOP
+    val cabinetWidth = if (oliveStage == null) CabinetWidth else CabinetBesideTreeWidth
+    val cabinetFloorLine = if (hasCabinet) archiveFloorLine(cabinetWidth) else BARE_FLOOR_TOP
+    // 큰 올리브나무가 옆에 서면 나무 키만큼 벽이 필요하다. 모자라는 만큼 보관함과 마루를 함께 내린다
+    val floorTop = if (oliveStage == null) cabinetFloorLine else maxOf(cabinetFloorLine, oliveWallNeeded(oliveStage))
+    val wallExtra = floorTop - cabinetFloorLine
     FloorScene(floorTop = floorTop, modifier = modifier) {
-        if (hasCabinet) {
-            ArchiveCabinet(
-                sealedJars = state.sealedJarCount,
-                firstJar = jars[0],
-                secondJar = jars.getOrNull(1),
-                onOpen = { onIntent(HabitListIntent.OpenArchive) },
-            )
-        } else {
-            Spacer(modifier = Modifier.height(BARE_FLOOR_TOP))
+        Box(modifier = Modifier.fillMaxWidth()) {
+            if (hasCabinet) {
+                ArchiveCabinet(
+                    sealedJars = state.sealedJarCount,
+                    firstJar = jars[0],
+                    secondJar = jars.getOrNull(1),
+                    onOpen = { onIntent(HabitListIntent.OpenArchive) },
+                    width = cabinetWidth,
+                    // 나무가 왼쪽에 서면 장은 오른쪽으로 비켜선다
+                    modifier = Modifier
+                        .padding(top = wallExtra, end = if (oliveStage == null) 0.dp else CABINET_END)
+                        .align(if (oliveStage == null) Alignment.TopCenter else Alignment.TopEnd),
+                )
+            } else {
+                Spacer(modifier = Modifier.height(floorTop))
+            }
+            // 선반에 못 올라갈 만큼 자란 올리브나무는 장 왼쪽 앞 마루에 선다 (장보다 뒤에 그려 앞에 보인다)
+            if (oliveStage != null) {
+                OliveFloor(
+                    stage = oliveStage,
+                    floorTop = floorTop,
+                    onOpen = onOpenOlive,
+                    modifier = Modifier.align(Alignment.TopStart),
+                )
+            }
         }
         // 러그를 장 그림 아래쪽 여백 안으로 조금 올려, 다리가 러그에 가까이 서게 한다 (2026-12-18)
         FloorRug(modifier = Modifier.offset(y = -RUG_LIFT))
@@ -49,8 +72,6 @@ internal fun HabitListFooter(
             contentColor = Color.White,
             modifier = Modifier.padding(top = BUTTON_TOP).width(ADD_BUTTON_WIDTH),
         )
-        // 선반에 못 올라갈 만큼 자란 올리브나무는 마루 위에 선다
-        if (oliveStage != null) OliveFloor(oliveStage, onOpen = onOpenOlive)
     }
 }
 
@@ -58,3 +79,4 @@ private val ADD_BUTTON_WIDTH = 280.dp
 private val BARE_FLOOR_TOP = 56.dp
 private val RUG_LIFT = 8.dp
 private val BUTTON_TOP = 20.dp
+private val CABINET_END = 4.dp

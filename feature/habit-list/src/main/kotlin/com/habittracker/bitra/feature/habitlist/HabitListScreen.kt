@@ -165,16 +165,12 @@ internal fun HabitListScreen(
                 Bookcase(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
             }
         }
-        // 앱을 열었더니 올리브나무가 자랐으면 머리줄 아래에 잠깐 알린다 (2026-12-17)
+        // 앱을 열었더니 올리브나무가 자랐으면 축하 팝업을 띄운다 (2026-12-21)
         state.oliveGrewTo?.let { stage ->
-            OliveGrowthNotice(
+            OliveGrowthDialog(
                 stage = stage,
-                onOpen = { onIntent(HabitListIntent.OpenOliveStatus) },
+                onOpenStatus = { onIntent(HabitListIntent.OpenOliveStatus) },
                 onDismiss = { onIntent(HabitListIntent.DismissOliveGrowthNotice) },
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .windowInsetsPadding(WindowInsets.statusBars)
-                    .padding(top = OLIVE_NOTICE_TOP),
             )
         }
         if (state.oliveStatusOpen) {
@@ -523,7 +519,6 @@ private fun Modifier.jarOnShelf(
     }
 
 /** 머리줄(상태 바 아래 12+44+12dp) 바로 아래. */
-private val OLIVE_NOTICE_TOP = 72.dp
 private const val SETTLED_CAPACITY = 100
 private const val TAG_FADE_MILLIS = 300
 private val SHELF_LOADING_SIZE = 30.dp

@@ -16,30 +16,31 @@ import com.habittracker.bitra.core.designsystem.R
 import kotlin.math.roundToInt
 
 /**
- * 메인 화면 올리브나무의 성장 22단계 (2026-12-14, 앱을 연 시간 수로 자람 — `OliveGrowth`).
- * 0단계는 안내 2장의 올리브(`olive_plant.webp`)를 그대로 쓰고, 나머지는 `scripts/olive/make_olive_giant_mock.py --emit` 가 만든다.
- * 그림 위쪽의 투명 여백은 잘라 두었으므로 그림 높이가 곧 나무 높이이고, 화면에서는 나무 위에 24dp 만 남긴다.
- * 처음 [LAST_SHELF_STAGE] 단계까지는 맨 위 선반에 서고, 그보다 큰 나무는 선반 높이를 넘어서 목록 끝 바닥에 선다.
+ * 메인 화면 올리브나무의 성장 21단계 (앱을 연 시간 수로 자람 — `OliveGrowth`). 코드의 단계 0~20 이 화면의 1~21단계다.
+ * 그림은 `scripts/olive/make_olive_stages_from_sheet.py` 가 성장 시안(2026-12-21)에서 만든다. 1·4·7·10·13·17·21단계는
+ * 시안 그대로이고 사이 단계는 잎·꽃·열매를 조금씩 더한다. 잎 양은 앞 단계보다 줄지 않게 맞춘다. 화분 밑동은 그림 가로 가운데에 있다.
+ * 그림 높이가 곧 나무 높이이고, 화면에서는 나무 위에 24dp 만 남긴다.
+ * 처음 [LAST_SHELF_STAGE] 단계까지는 맨 위 선반에 서고, 그보다 큰 나무는 목록 끝 바닥에 선다.
  * 높이·화분 폭(dp)은 그림 생성 스크립트가 출력한 표를 그대로 옮긴 값이다.
  */
 object OliveStages {
-    const val COUNT = 22
+    const val COUNT = 21
 
     /** 이 단계까지는 선반 위에 선다 (높이 190dp 이하 — 이전 선반 윗공간 한계와 같다). */
     const val LAST_SHELF_STAGE = 2
 
     private val heights = floatArrayOf(
-        163.0f, 169.6f, 178.2f, 201.1f, 211.6f, 224.4f,
-        238.4f, 254.5f, 270.0f, 284.6f, 300.4f, 317.1f,
-        336.4f, 358.8f, 382.9f, 410.9f, 440.7f, 471.7f,
-        500.9f, 529.2f, 553.2f, 572.0f,
+        165.5f, 177.0f, 188.5f, 200.0f, 217.8f, 235.7f,
+        253.5f, 273.3f, 293.2f, 313.0f, 333.3f, 353.7f,
+        374.0f, 393.5f, 413.0f, 432.5f, 452.0f, 474.8f,
+        497.5f, 520.2f, 543.0f,
     )
 
     private val potWidths = floatArrayOf(
-        56.0f, 80.3f, 82.1f, 84.2f, 86.5f, 89.0f,
-        91.7f, 94.6f, 97.7f, 101.0f, 104.4f, 108.0f,
-        112.0f, 116.7f, 122.0f, 127.7f, 133.6f, 139.6f,
-        145.3f, 150.6f, 155.1f, 158.7f,
+        47.5f, 51.0f, 54.5f, 56.5f, 61.5f, 66.5f,
+        65.0f, 70.0f, 75.5f, 79.0f, 84.0f, 89.0f,
+        89.0f, 94.0f, 98.0f, 103.0f, 96.5f, 101.4f,
+        106.0f, 111.6f, 101.5f,
     )
 
     private val drawables = intArrayOf(
@@ -48,7 +49,7 @@ object OliveStages {
         R.drawable.olive_stage_08, R.drawable.olive_stage_09, R.drawable.olive_stage_10, R.drawable.olive_stage_11, 
         R.drawable.olive_stage_12, R.drawable.olive_stage_13, R.drawable.olive_stage_14, R.drawable.olive_stage_15, 
         R.drawable.olive_stage_16, R.drawable.olive_stage_17, R.drawable.olive_stage_18, R.drawable.olive_stage_19, 
-        R.drawable.olive_stage_20, R.drawable.olive_stage_21,
+        R.drawable.olive_stage_20,
     )
 
     fun heightDp(stage: Int): Float = heights[clamp(stage)]
@@ -115,8 +116,7 @@ private fun DrawScope.drawStageImage(image: ImageBitmap, base: Offset, size: Siz
  * 화분 받침 (2026-12-16 시안): 화분 밑동보다 한 둘레 넓은 토분 접시. [front] 가 false 면 화분 뒤에 깔리는 안쪽 면,
  * true 면 화분 밑동을 가리는 앞쪽 테두리다. [floor] 는 화분을 그리는 기준(그림 가운데) 아래의 받침 바닥이고,
  * 화분은 [OLIVE_SAUCER_LIFT] 만큼 올려 세운다.
- * 받침의 가운데·폭은 그림에서 잰 화분 밑동에 맞춘다 (2026-12-16: 0단계 그림은 화분이 그림 가운데보다 왼쪽에 있어
- * 그림 가운데·화분 윗지름으로 놓으면 받침이 오른쪽으로 비켜나고 너무 넓었다).
+ * 받침의 가운데·폭은 그림에서 잰 화분 밑동에 맞춘다.
  */
 fun DrawScope.drawOliveSaucer(image: ImageBitmap, floor: Offset, stage: Int, front: Boolean) {
     val index = stage.coerceIn(0, POT_BOTTOM_CENTER.size - 1)
@@ -181,12 +181,12 @@ private const val HALF = 0.5f
 
 // 단계 그림마다 잰 화분 밑동(맨 아래에서 그림 높이 2% 위)의 가운데·폭, 그림 폭에 대한 비율 (scripts/olive 그림이 바뀌면 다시 잰다)
 private val POT_BOTTOM_CENTER = floatArrayOf(
-    0.447f, 0.497f, 0.497f, 0.498f, 0.498f, 0.499f, 0.498f, 0.498f, 0.498f, 0.499f, 0.499f,
-    0.499f, 0.499f, 0.499f, 0.499f, 0.499f, 0.499f, 0.499f, 0.5f, 0.499f, 0.499f, 0.499f,
+    0.500f, 0.500f, 0.498f, 0.500f, 0.498f, 0.500f, 0.498f, 0.500f, 0.498f, 0.499f, 0.500f,
+    0.501f, 0.499f, 0.499f, 0.501f, 0.500f, 0.499f, 0.501f, 0.499f, 0.500f, 0.501f,
 )
 private val POT_BOTTOM_WIDTH = floatArrayOf(
-    0.377f, 0.519f, 0.512f, 0.414f, 0.409f, 0.4f, 0.388f, 0.376f, 0.364f, 0.356f, 0.352f,
-    0.348f, 0.345f, 0.344f, 0.343f, 0.342f, 0.341f, 0.341f, 0.344f, 0.345f, 0.347f, 0.344f,
+    0.283f, 0.289f, 0.264f, 0.362f, 0.352f, 0.371f, 0.335f, 0.320f, 0.326f, 0.298f, 0.280f,
+    0.296f, 0.334f, 0.334f, 0.334f, 0.309f, 0.300f, 0.299f, 0.298f, 0.290f, 0.337f,
 )
 private const val SAUCER_DEPTH = 8f
 private const val SAUCER_RIM = 4.5f

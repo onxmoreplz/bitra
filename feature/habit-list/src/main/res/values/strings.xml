@@ -26,14 +26,24 @@
     </plurals>
     <string name="habit_list_guest_dropped_ok">OK</string>
     <string name="habit_list_olive_grew">Your olive tree grew</string>
+    <string name="habit_list_olive_congrats">Congratulations!</string>
+    <string name="habit_list_olive_grew_complete">Your olive tree is fully grown</string>
+    <string name="habit_list_olive_see_status">See how it grows</string>
     <string name="habit_list_olive_title">Olive tree</string>
     <string name="habit_list_olive_description">Olive tree, stage %1$d of %2$d. Tap to see how it grows</string>
     <string name="habit_list_olive_stage">Stage %1$d of %2$d</string>
     <plurals name="habit_list_olive_next">
-        <item quantity="one">It grows again after you open the app in 1 more different hour.</item>
-        <item quantity="other">It grows again after you open the app in %1$d more different hours.</item>
+        <item quantity="one">Open the app at one more different time to reach the next stage.</item>
+        <item quantity="other">Open the app at %1$d more different times to reach the next stage.</item>
     </plurals>
     <string name="habit_list_olive_full">It is fully grown.</string>
     <string name="habit_list_olive_how">The tree grows each time you open the app in an hour of the day you haven\'t opened it in before.</string>
+    <string name="habit_list_olive_name_sapling">Sapling</string>
+    <string name="habit_list_olive_name_branching">Branching out</string>
+    <string name="habit_list_olive_name_young">Young tree</string>
+    <string name="habit_list_olive_name_lush">Fuller branches</string>
+    <string name="habit_list_olive_name_fruit">First fruit</string>
+    <string name="habit_list_olive_name_mature">Mature tree</string>
+    <string name="habit_list_olive_name_complete">Fully grown</string>
     <string name="habit_list_olive_ok">OK</string>
 </resources>
