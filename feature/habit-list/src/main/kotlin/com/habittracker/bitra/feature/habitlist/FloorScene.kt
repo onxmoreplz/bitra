@@ -120,27 +120,37 @@ private fun DrawScope.drawLightBand(top: Float, height: Float, fromX: Float, toX
     drawPath(path, Color.White.copy(alpha = alpha))
 }
 
-/** 곧은 오크 마루: 한 칸 그림을 원근에 맞게 늘려 이어 깔고, 걸레받이 아래 그늘과 창에서 비스듬히 들어온 빛을 얹는다. */
+/**
+ * 곧은 오크 마루: 한 칸 그림(판자 [TILE_ROWS]줄)을 판자 한 줄씩 원근에 맞게 늘려 깐다 (2026-12-22, 한 칸씩 깔던 것을 줄 단위로 바꿔
+ * 판자 폭이 줄마다 부드럽게 넓어지고 같은 판자 무늬가 반복돼 보이지 않는다). 걸레받이 아래 그늘과 창에서 비스듬히 들어온 빛을 얹는다.
+ */
 private fun DrawScope.drawFloor(tile: ImageBitmap, top: Float) {
     val tileW = TILE_WIDTH.toPx()
-    val tileH = TILE_HEIGHT.toPx()
     val columns = ceil(size.width / tileW).toInt()
     val w = tileW.roundToInt()
+    val srcRowH = tile.height / TILE_ROWS
+    val plank = PLANK_HEIGHT.toPx()
     // 정면에서 본 원근: 걸레받이 쪽(먼 곳)은 판자 줄이 촘촘하고 앞으로 올수록 넓어진다
     var y = top
     var row = 0
     while (y < size.height) {
         val scale = minOf(PERSPECTIVE_NEAR, PERSPECTIVE_FAR + PERSPECTIVE_STEP * row)
-        val h = (tileH * scale).roundToInt()
+        val nextY = y + plank * scale
+        val dstTop = y.roundToInt()
+        val dstH = (nextY.roundToInt() - dstTop).coerceAtLeast(1)
+        // 3 은 8 과 서로소라 8줄을 모두 거치되 이웃한 줄이 같은 무늬가 되지 않는다
+        val srcRow = (row * SOURCE_ROW_STRIDE) % TILE_ROWS
         for (col in 0 until columns) {
             drawImage(
                 image = tile,
-                dstOffset = IntOffset((col * tileW).roundToInt(), y.roundToInt()),
-                dstSize = IntSize(w, h),
+                srcOffset = IntOffset(0, srcRow * srcRowH),
+                srcSize = IntSize(tile.width, srcRowH),
+                dstOffset = IntOffset((col * tileW).roundToInt(), dstTop),
+                dstSize = IntSize(w, dstH),
                 filterQuality = FilterQuality.Medium,
             )
         }
-        y += h
+        y = nextY
         row++
     }
     val bottom = size.height
@@ -189,11 +199,13 @@ private fun DrawScope.drawFloorLight(top: Float, reach: Float, fromX: Float, toX
     )
 }
 
-/** 마루 그림 한 칸의 크기 (dp). 120 × 160. */
-private val TILE_WIDTH = 120.dp
-private val TILE_HEIGHT = 80.dp
+/** 마루 그림 한 칸의 가로 (dp). 360 × 128 (판자 8줄, 줄당 [PLANK_HEIGHT]). */
+private val TILE_WIDTH = 360.dp
+private val PLANK_HEIGHT = 16.dp
+private const val TILE_ROWS = 8
+private const val SOURCE_ROW_STRIDE = 3
 private const val PERSPECTIVE_FAR = 0.55f
-private const val PERSPECTIVE_STEP = 0.12f
+private const val PERSPECTIVE_STEP = 0.025f
 private const val PERSPECTIVE_NEAR = 1.5f
 
 /** 걸레받이 높이와, 윗단(캡)이 차지하는 비율. */

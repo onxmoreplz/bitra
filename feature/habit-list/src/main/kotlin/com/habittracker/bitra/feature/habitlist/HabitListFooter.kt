@@ -1,10 +1,9 @@
 package com.habittracker.bitra.feature.habitlist
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -37,7 +36,8 @@ internal fun HabitListFooter(
     val floorTop = if (oliveStage == null) cabinetFloorLine else maxOf(cabinetFloorLine, oliveWallNeeded(oliveStage))
     val wallExtra = floorTop - cabinetFloorLine
     FloorScene(floorTop = floorTop, modifier = modifier) {
-        Box(modifier = Modifier.fillMaxWidth()) {
+        // 러그 자리는 늘 같다: 마루가 시작하는 줄 아래 [RUG_BELOW_FLOOR] 에 놓이고, 보관함·나무 유무와 장 너비에 따라 움직이지 않는다 (2026-12-22)
+        Box(modifier = Modifier.fillMaxWidth().height(floorTop + RUG_BELOW_FLOOR)) {
             if (hasCabinet) {
                 ArchiveCabinet(
                     sealedJars = state.sealedJarCount,
@@ -47,11 +47,10 @@ internal fun HabitListFooter(
                     width = cabinetWidth,
                     // 나무가 왼쪽에 서면 장은 오른쪽으로 비켜선다
                     modifier = Modifier
+                        .wrapContentHeight(align = Alignment.Top, unbounded = true)
                         .padding(top = wallExtra, end = if (oliveStage == null) 0.dp else CABINET_END)
                         .align(if (oliveStage == null) Alignment.TopCenter else Alignment.TopEnd),
                 )
-            } else {
-                Spacer(modifier = Modifier.height(floorTop))
             }
             // 선반에 못 올라갈 만큼 자란 올리브나무는 장 왼쪽 앞 마루에 선다 (장보다 뒤에 그려 앞에 보인다)
             if (oliveStage != null) {
@@ -63,8 +62,7 @@ internal fun HabitListFooter(
                 )
             }
         }
-        // 러그를 장 그림 아래쪽 여백 안으로 조금 올려, 다리가 러그에 가까이 서게 한다 (2026-12-18)
-        FloorRug(modifier = Modifier.offset(y = -RUG_LIFT))
+        FloorRug()
         BitraButton(
             text = stringResource(R.string.habit_list_create),
             onClick = { onIntent(HabitListIntent.CreateHabit) },
@@ -77,6 +75,6 @@ internal fun HabitListFooter(
 
 private val ADD_BUTTON_WIDTH = 280.dp
 private val BARE_FLOOR_TOP = 56.dp
-private val RUG_LIFT = 8.dp
+private val RUG_BELOW_FLOOR = 40.dp
 private val BUTTON_TOP = 20.dp
 private val CABINET_END = 4.dp

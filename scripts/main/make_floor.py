@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """메인 화면 맨 아래 바닥 그림 두 장을 만든다 (2026-12-17 시안 "보관함 + 러그", 같은 날 마루는 곧은 오크·러그는 무지로 바꿈).
 
-  floor_oak.webp      이어 붙여 쓰는 곧은 가로 판 밝은 내추럴 오크 마루 한 칸: 480×320px (4px = 1dp, 120×80dp). 은은한 결, 줄마다 다른 이음새.
+  floor_oak.webp      이어 붙여 쓰는 긴 곧은 판 내추럴 오크 마루 한 칸: 1440×512px (4px = 1dp, 360×128dp, 판자 8줄). 긴 결·옹이·모따기 홈, 줄마다 다른 이음새.
   floor_rug.webp      술 달린 무지 베이지 직물 러그: 양끝에 얇은 줄만 있고, 바닥에 닿는 그림자.
                       1320×420px (330×105dp). 위쪽이 아래보다 조금 좁은 원근.
 
@@ -32,51 +32,111 @@ def value_noise(shape, cell, seed):
     return np.clip(big[oy:oy + h, ox:ox + w], 0, 1)
 
 
-def planks():
-    """가로로 곧게 깔린 따뜻한 꿀색 오크 마루 한 칸 (480×320px = 120×80dp). 판자 5줄(줄당 16dp), 줄마다 이음새가 다르다.
+def wrap_blur(img, sx, sy):
+    """가로·세로로 감싸 이어지는 가우시안 블러 (OpenCV 에는 감싸기 경계가 없어 복사해 붙인 뒤 자른다)."""
+    py, px = int(sy * 4) + 2, int(sx * 4) + 2
+    h, w = img.shape
+    big = np.tile(img, (3, 3))
+    py, px = min(py, h), min(px, w)
+    big = cv2.GaussianBlur(big, (0, 0), sigmaX=sx, sigmaY=sy)
+    return big[h:2 * h, w:2 * w]
 
-    2026-12-19 사진 시안: 판자를 넓히고(줄 8→5), 판자마다 색조가 확연히 다르며, 긴 결·잔 무늬·드문 옹이, 판자 사이 모따기 홈.
+
+def planks():
+    """긴 곧은 판 밝은 내추럴 오크 마루 한 칸 (1440×512px = 360×128dp). 판자 8줄(줄당 16dp), 판자 길이 175~330dp, 줄마다 이음새가 엇갈린다.
+
+    2026-12-22 사진 시안 "실사화": 판자를 길게(한 칸 안에 줄당 판자 1~2장), 판자마다 색조·밝기·붉은기가 다르고,
+    긴 결 + 잔 숨구멍 + 산 모양(cathedral) 무늬 + 옹이(고리 무늬), 판자 사이 좁은 홈과 윗면 모따기 빛, 판자 폭 방향 은은한 광택.
+    가로·세로로 이어 붙어도 이음새가 보이지 않는다(모든 잡음이 감싸 이어짐).
     """
-    P, D, ROWS = 480, 64, 5
+    P, D, ROWS = 1440, 64, 8
     Q = D * ROWS
     yy, xx = np.mgrid[0:Q, 0:P].astype(np.float32)
+    r = np.random.default_rng(22)
     row = (yy // D).astype(np.int32)
     t = (yy % D) / D
-    r = np.random.default_rng(19)
-    tone = (0.93 + 0.12 * r.random(ROWS)).astype(np.float32)
-    hue = (r.random(ROWS) - 0.5).astype(np.float32)                      # 판자마다 붉은기·노란기 차이
-    joint = (r.random(ROWS) * P).astype(np.float32)
-    side = (((xx - joint[row]) % P) < P * 0.5).astype(np.float32)
-    base = np.array([214, 176, 128], np.float32)
-    warm = np.array([10, -2, -12], np.float32)
-    col = base[None, None, :] + warm[None, None, :] * hue[row][..., None]
-    col = col * (tone[row] * (0.97 + 0.06 * side))[..., None]
-    # 이음새 양쪽 판자는 결 위치가 다르다: 판자마다 가로 결 잡음을 따로 만든다
-    plank_id = row * 2 + side.astype(np.int32)
-    grain = np.zeros((Q, P), np.float32)
-    for k in range(ROWS * 2):
-        g = np.random.default_rng(100 + k).normal(0, 1, (Q, P)).astype(np.float32)
-        g = cv2.GaussianBlur(g, (0, 0), sigmaX=46, sigmaY=0.9)
-        g /= (np.abs(g).max() + 1e-6)
-        grain = np.where(plank_id == k, g, grain)
-    fine = cv2.GaussianBlur(np.random.default_rng(55).normal(0, 1, (Q, P)).astype(np.float32), (0, 0), sigmaX=14, sigmaY=0.6)
-    fine /= (np.abs(fine).max() + 1e-6)
-    cathedral = np.sin((yy * 0.35 + 14 * cv2.GaussianBlur(np.random.default_rng(56).normal(0, 1, (Q, P)).astype(np.float32), (0, 0), 40)) * 0.5)
-    col *= (1.0 + 0.16 * grain + 0.08 * fine + 0.025 * cathedral)[..., None]
-    # 드문 옹이
-    for (kx, ky) in ((90, 100), (350, 230), (230, 290)):
-        d2 = ((xx - kx) / 11.0) ** 2 + ((yy - ky) / 5.5) ** 2
-        col *= (1.0 - 0.28 * np.exp(-d2))[..., None]
-        ring = np.exp(-((np.sqrt(d2) - 1.8) ** 2) / 0.5)
-        col *= (1.0 - 0.10 * ring)[..., None]
-    # 판자 사이 홈(어둡고 좁게)과 윗면 모따기 빛, 판자 끝 이음 홈
+
+    # 줄마다 판자 이음새 위치 (한 줄에 2~3장, 이음새 간격이 줄마다 다르다)
+    joints = []
+    for k in range(ROWS):
+        n = 2 if k % 3 else 3
+        cuts = np.sort(r.random(n) * P)
+        while np.min(np.diff(np.r_[cuts, cuts[0] + P])) < P * 0.22:
+            cuts = np.sort(r.random(n) * P)
+        joints.append(cuts)
+    plank_id = np.zeros((Q, P), np.int32)
+    dist_joint = np.full((Q, P), 1e6, np.float32)
+    pid = 0
+    plank_meta = []
+    for k in range(ROWS):
+        cuts = joints[k]
+        ys = slice(k * D, (k + 1) * D)
+        xs = np.arange(P, dtype=np.float32)
+        which = np.searchsorted(cuts, xs, side="right") - 1          # -1 이면 마지막 판자 이어짐
+        which = np.where(which < 0, len(cuts) - 1, which)
+        plank_id[ys] = (pid + which)[None, :]
+        d = np.min(np.abs(((xs[None, :] - cuts[:, None]) + P / 2) % P - P / 2), axis=0)
+        dist_joint[ys] = d[None, :]
+        for j in range(len(cuts)):
+            plank_meta.append(j)
+        pid += len(cuts)
+    N = pid
+    tone = (0.90 + 0.17 * r.random(N)).astype(np.float32)
+    hue = ((r.random(N) - 0.5) * 0.55 + 0.1).astype(np.float32)
+    base = np.array([218, 182, 134], np.float32)
+    warm = np.array([14, 1, -16], np.float32)
+    col = base[None, None, :] + warm[None, None, :] * hue[plank_id][..., None]
+    col *= tone[plank_id][..., None]
+
+    # 긴 결: 한 장의 잡음을 판자마다 다른 위치로 읽어 판자마다 결이 다르게 한다 (긴 줄 + 가는 줄)
+    g_long = wrap_blur(np.random.default_rng(300).normal(0, 1, (Q, P)).astype(np.float32), 120, 1.3)
+    g_long /= np.abs(g_long).max() + 1e-6
+    g_fine = wrap_blur(np.random.default_rng(700).normal(0, 1, (Q, P)).astype(np.float32), 22, 0.55)
+    g_fine /= np.abs(g_fine).max() + 1e-6
+    sh_x = (r.random(N) * P).astype(np.int32)
+    sh_y = (r.random(N) * Q).astype(np.int32)
+    iy = ((yy.astype(np.int32) + sh_y[plank_id]) % Q)
+    ix = ((xx.astype(np.int32) + sh_x[plank_id]) % P)
+    grain_l = g_long[iy, ix]
+    grain_f = g_fine[iy, ix]
+    pores = wrap_blur(np.random.default_rng(9).normal(0, 1, (Q, P)).astype(np.float32), 3.0, 0.45)
+    pores /= np.abs(pores).max() + 1e-6
+    # 산 모양 무늬: 판자 안쪽에서 완만하게 굽는 결 (flat-sawn cathedral)
+    warp = wrap_blur(np.random.default_rng(11).normal(0, 1, (Q, P)).astype(np.float32), 90, 9)
+    warp /= np.abs(warp).max() + 1e-6
+    local_y = (yy % D)
+    arch = np.sin((local_y * 0.62 + warp * 26.0) * 0.5)
+    arch2 = np.sin((local_y * 1.15 + warp * 40.0 + plank_id * 3.1) * 0.5)
+    col *= (1.0 + 0.11 * grain_l + 0.06 * grain_f + 0.035 * pores + 0.05 * arch + 0.025 * arch2)[..., None]
+    # 결을 따라 아주 옅은 어두운 줄 (겨울 나이테)
+    streak = np.clip(wrap_blur(np.random.default_rng(13).normal(0, 1, (Q, P)).astype(np.float32), 160, 0.35) * 5, -1, 1)
+    col *= (1.0 - 0.045 * np.clip(streak, 0, 1))[..., None]
+
+    # 옹이: 타원 + 고리 + 주변으로 휘는 결
+    knots = ((250, 52), (980, 180), (620, 300), (1250, 420), (420, 480), (80, 380))
+    for (kx, ky) in knots:
+        for ox in (-P, 0, P):
+            dx = (xx - (kx + ox)) / 20.0
+            dy = (yy - ky) / 7.5
+            d2 = dx * dx + dy * dy
+            col *= (1.0 - 0.34 * np.exp(-d2 * 1.4))[..., None]
+            ring = np.exp(-((np.sqrt(d2) - 1.7) ** 2) / 0.22) + 0.6 * np.exp(-((np.sqrt(d2) - 2.8) ** 2) / 0.35)
+            col *= (1.0 - 0.10 * ring)[..., None]
+            col *= (1.0 + 0.05 * np.exp(-((np.sqrt(d2) - 3.6) ** 2) / 0.6))[..., None]
+
+    # 판자 폭 방향의 은은한 광택 (가운데가 밝고 가장자리로 갈수록 어둡다)
+    col *= (1.0 + 0.035 * np.cos((t - 0.5) * np.pi))[..., None]
+    # 판자 사이 홈 + 윗면 모따기 빛
     edge = np.minimum(t, 1 - t) * D
-    col *= (1.0 - 0.30 * np.exp(-(edge / 1.1) ** 2))[..., None]
-    col += (np.exp(-(((t * D) - 3.0) / 1.6) ** 2) * 9.0)[..., None]
-    dx = np.minimum(np.abs(((xx - joint[row]) + P / 2) % P - P / 2), np.abs(((xx - joint[row] - P / 2) + P / 2) % P - P / 2))
-    col *= (1.0 - 0.26 * np.exp(-(dx / 1.0) ** 2))[..., None]
-    col += (np.exp(-(((dx - 2.2) / 1.3) ** 2)) * 5.0)[..., None]
-    col *= (0.985 + 0.03 * value_noise((Q, P), 160, 43))[..., None]
+    col *= (1.0 - 0.34 * np.exp(-(edge / 0.95) ** 2))[..., None]
+    col += (np.exp(-(((t * D) - 2.6) / 1.2) ** 2) * 11.0)[..., None]
+    col -= (np.exp(-((((1 - t) * D) - 2.4) / 1.4) ** 2) * 6.0)[..., None]
+    # 판자 끝 이음 홈
+    dj = dist_joint
+    col *= (1.0 - 0.30 * np.exp(-(dj / 0.9) ** 2))[..., None]
+    col += (np.exp(-(((dj - 2.0) / 1.1) ** 2)) * 5.0)[..., None]
+    # 큰 얼룩: 마루 전체의 부드러운 명암 (이어 붙인 자리가 반복돼 보이지 않게)
+    col *= (0.975 + 0.05 * value_noise((Q, P), 220, 43))[..., None]
     return np.clip(col, 0, 255).astype(np.uint8)
 
 
