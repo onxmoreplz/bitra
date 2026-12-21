@@ -24,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -94,7 +95,7 @@ private fun DiaryEditorContent(
                         month = YearMonth.from(state.date),
                         today = state.today,
                         selected = state.date,
-                        written = state.dotted,
+                        written = remember(state.dotted) { WrittenDays(state.dotted) },
                         modifier = Modifier.padding(top = SectionGap),
                     )
                     Paper(state = state, onIntent = onIntent)

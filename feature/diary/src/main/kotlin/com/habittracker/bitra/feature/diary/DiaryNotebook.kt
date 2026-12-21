@@ -40,8 +40,8 @@ internal fun DiaryNotebook(
             .shadow(
                 elevation = NotebookElevation,
                 shape = NotebookShape,
-                ambientColor = Color(0x38000000),
-                spotColor = Color(0x4D000000),
+                ambientColor = NotebookAmbient,
+                spotColor = NotebookSpot,
             )
             .clip(NotebookShape)
             // 표지(오른쪽·아래로 얇게 보임)
@@ -112,12 +112,15 @@ private fun DrawScope.drawSpine() {
         size = Size(BandWidth.toPx(), bandHeight),
         cornerRadius = CornerRadius(BandWidth.toPx() / 2),
     )
-    drawLine(BandShine, Offset(bandX + density, bandTop + density), Offset(bandX + density, bandTop + bandHeight - density), density)
+    val shineX = bandX + density
+    drawLine(BandShine, Offset(shineX, bandTop + density), Offset(shineX, bandTop + bandHeight - density), density)
 }
 
 private val NotebookShape = RoundedCornerShape(topStart = 3.dp, topEnd = 16.dp, bottomStart = 3.dp, bottomEnd = 16.dp)
 private val PageShape = RoundedCornerShape(topStart = 3.dp, topEnd = 12.dp, bottomStart = 3.dp, bottomEnd = 12.dp)
 private val NotebookElevation = 14.dp
+private val NotebookAmbient = Color(0x38000000)
+private val NotebookSpot = Color(0x4D000000)
 private val CoverEdge = 5.dp
 private val SpineWidth: Dp = 30.dp
 private val TextStart = 10.dp

@@ -19,6 +19,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +46,10 @@ import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
 
+/** 글이 있는 날들. 컴포즈가 안정된 값으로 보도록 감싼다. */
+@Immutable
+internal class WrittenDays(val dates: Set<LocalDate>)
+
 /** 달력 카드가 달력 받침(그림 폭 대비)에 꽂혀 보이도록 받침 위로 올리는 정도: 받침 그림 폭의 이 비율. */
 private const val STAND_OVERLAP = 0.052f
 
@@ -62,7 +67,7 @@ internal fun DeskCalendar(
     month: YearMonth,
     today: LocalDate,
     selected: LocalDate,
-    written: Set<LocalDate>,
+    written: WrittenDays,
     modifier: Modifier = Modifier,
     onSelect: ((LocalDate) -> Unit)? = null,
     onPrevious: (() -> Unit)? = null,
@@ -108,7 +113,7 @@ private fun CalendarCard(
     month: YearMonth,
     today: LocalDate,
     selected: LocalDate,
-    written: Set<LocalDate>,
+    written: WrittenDays,
     onSelect: ((LocalDate) -> Unit)?,
     nav: MonthNav,
 ) {
@@ -118,8 +123,8 @@ private fun CalendarCard(
             .shadow(
                 elevation = CardElevation,
                 shape = CardShape,
-                ambientColor = Color(0x40000000),
-                spotColor = Color(0x59000000),
+                ambientColor = CardAmbient,
+                spotColor = CardSpot,
             )
             .clip(CardShape)
             .background(Brush.verticalGradient(listOf(PaperTop, PaperBottom)))
@@ -128,7 +133,7 @@ private fun CalendarCard(
                 drawContent()
                 drawRect(
                     Brush.verticalGradient(
-                        listOf(Color.Transparent, Color(0x14000000)),
+                        listOf(Color.Transparent, SlotShadeColor),
                         startY = size.height - SlotShade.toPx(),
                         endY = size.height,
                     ),
@@ -191,7 +196,7 @@ private fun CalendarWeeks(
     month: YearMonth,
     today: LocalDate,
     selected: LocalDate,
-    written: Set<LocalDate>,
+    written: WrittenDays,
     onSelect: ((LocalDate) -> Unit)?,
 ) {
     val locale = Locale.getDefault()
@@ -219,7 +224,7 @@ private fun CalendarWeeks(
                             isSelected = date == selected,
                             isToday = date == today,
                             isFuture = date > today,
-                            hasEntry = date in written,
+                            hasEntry = date in written.dates,
                             onClick = onSelect?.let { select -> { select(date) } },
                         )
                     }
@@ -244,12 +249,13 @@ private fun CardDay(
     } else {
         Modifier
     }
+    val selectedCircle = Modifier.shadow(SelectedLift, CircleShape).background(BitraWalnut, CircleShape)
     Box(contentAlignment = Alignment.Center, modifier = clickable.size(DayTouch)) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(DayCircle)
-                .then(if (isSelected) Modifier.shadow(3.dp, CircleShape).background(BitraWalnut, CircleShape) else Modifier),
+                .then(if (isSelected) selectedCircle else Modifier),
         ) {
             Text(
                 text = date.dayOfMonth.toString(),
@@ -289,6 +295,10 @@ private val RowHeight = 40.dp
 private val DayTouch = 40.dp
 private val DayCircle = 32.dp
 private val DotSize = 6.dp
+private val SelectedLift = 3.dp
+private val CardAmbient = Color(0x40000000)
+private val CardSpot = Color(0x59000000)
+private val SlotShadeColor = Color(0x14000000)
 private val PaperTop = Color(0xFFFFFEFC)
 private val PaperBottom = Color(0xFFF7F5F0)
 private val YearInk = Color(0xFF9A9186)
