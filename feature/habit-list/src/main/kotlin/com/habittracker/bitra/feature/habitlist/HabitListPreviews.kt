@@ -93,5 +93,5 @@ internal fun HabitListScreenOliveGrewPreview() {
     }
 }
 
-private const val SHELF_PREVIEW_HOURS = 500
+private const val SHELF_PREVIEW_HOURS = 50
 private const val GREW_PREVIEW_HOURS = 100

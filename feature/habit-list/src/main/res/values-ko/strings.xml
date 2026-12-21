@@ -24,13 +24,23 @@
     </plurals>
     <string name="habit_list_guest_dropped_ok">확인</string>
     <string name="habit_list_olive_grew">올리브나무가 자랐어요</string>
+    <string name="habit_list_olive_congrats">축하해요!</string>
+    <string name="habit_list_olive_grew_complete">올리브나무가 다 자랐어요</string>
+    <string name="habit_list_olive_see_status">성장 현황 보기</string>
     <string name="habit_list_olive_title">올리브나무</string>
     <string name="habit_list_olive_description">올리브나무, %2$d단계 중 %1$d단계. 눌러서 성장 현황 보기</string>
     <string name="habit_list_olive_stage">%1$d / %2$d단계</string>
     <plurals name="habit_list_olive_next">
-        <item quantity="other">앱을 서로 다른 시간대에 %1$d번 더 열면 다시 자라요.</item>
+        <item quantity="other">다음 단계까지 앱을 다른 시간에 %1$d번 더 열어주세요.</item>
     </plurals>
     <string name="habit_list_olive_full">다 자랐어요.</string>
     <string name="habit_list_olive_how">하루 중 아직 열지 않은 시간대(1시간 단위)에 앱을 열 때마다 자라요.</string>
+    <string name="habit_list_olive_name_sapling">유목</string>
+    <string name="habit_list_olive_name_branching">가지 뻗기</string>
+    <string name="habit_list_olive_name_young">어린 나무</string>
+    <string name="habit_list_olive_name_lush">풍성해지는 가지</string>
+    <string name="habit_list_olive_name_fruit">첫 열매</string>
+    <string name="habit_list_olive_name_mature">성목</string>
+    <string name="habit_list_olive_name_complete">완성</string>
     <string name="habit_list_olive_ok">확인</string>
 </resources>
