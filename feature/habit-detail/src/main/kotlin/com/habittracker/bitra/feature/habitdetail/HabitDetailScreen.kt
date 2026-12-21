@@ -67,14 +67,6 @@ internal fun HabitDetailRoute(
     // 자정을 넘기고 돌아왔을 때 "오늘" 이 어제로 남지 않게 한다
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onIntent(HabitDetailIntent.AppResumed) }
 
-    // 되돌리기 안내는 잠시 보였다가 사라진다. 시간 흐름은 UI가 소유한다 (MVI-05)
-    LaunchedEffect(state.showUndo, state.totalBeads) {
-        if (state.showUndo) {
-            delay(UNDO_VISIBLE_MILLIS)
-            viewModel.onIntent(HabitDetailIntent.DismissUndo)
-        }
-    }
-
     // 되살린 옛 메모 조각도 잠시 보였다가 사라진다
     LaunchedEffect(state.resurfaced) {
         if (state.resurfaced != null) {
@@ -274,9 +266,25 @@ private fun JarSceneArea(
                     R.string.habit_detail_callout,
                     "$beads${suffixes[ordinalSuffixIndex(beads)]}",
                 ).takeIf { beads > 0 && !state.isSealing },
+                // 방금 담은 구슬이면 글줄 아래에 메모·되돌리기가 붙는다. 다시 담거나 화면을 떠날 때까지 남는다 (2026-12-21)
+                calloutActions = if (state.showUndo) {
+                    listOf(
+                        stringResource(R.string.habit_detail_add_note),
+                        stringResource(R.string.habit_detail_undo),
+                    )
+                } else {
+                    emptyList()
+                },
                 highlightLatest = true,
             ),
             calloutStyle = MaterialTheme.typography.bodySmall.copy(fontSize = CALLOUT_TEXT_SIZE),
+            onCalloutAction = { index ->
+                val intent: HabitDetailIntent = when (index) {
+                    CALLOUT_NOTE -> HabitDetailNoteIntent.AddNoteToLastBead
+                    else -> HabitDetailIntent.UndoLastBead
+                }
+                onIntent(intent)
+            },
             onPileSettle = { onIntent(HabitDetailIntent.PileSettled(it)) },
             onFirstFrame = onFirstFrame,
             modifier = Modifier.fillMaxSize(),
@@ -303,6 +311,9 @@ private fun TopBarDate(visible: Boolean, today: LocalDate?, modifier: Modifier =
 
 private const val DATE_SKELETON = "MMMMdEEEE"
 
+/** 지시선 아래 글의 순서: 메모 남기기, 되돌리기. */
+private const val CALLOUT_NOTE = 0
+
 /** 장면 위쪽 줄: 뒤로, 담기 알림, ⋯ 메뉴. 상태 바 뒤로는 창가 사진이 보인다. */
 @Composable
 private fun SceneTopBar(
@@ -313,15 +324,6 @@ private fun SceneTopBar(
 ) {
     Box(modifier = modifier.fillMaxWidth()) {
         BackButton(onBack = onBack)
-        BeadAddedToast(
-            visible = state.showUndo,
-            onAddNote = { onIntent(HabitDetailNoteIntent.AddNoteToLastBead) },
-            onUndo = { onIntent(HabitDetailIntent.UndoLastBead) },
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(top = TOAST_TOP_PADDING),
-        )
         ResurfacedNoteSlip(
             note = state.resurfaced,
             ordinal = state.drops.indexOfFirst { it.id == state.resurfaced?.beadId } + 1,
@@ -337,9 +339,8 @@ private fun SceneTopBar(
             today = state.today,
             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = DATE_TOP_PADDING),
         )
-        // 내 담기 안내가 떠 있지 않을 때만 상대 도착 안내를 같은 자리에 띄운다
         PartnerArrivalToast(
-            arrival = state.arrival.takeIf { !state.showUndo },
+            arrival = state.arrival,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()

@@ -6,14 +6,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -25,20 +26,26 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.physics.BeadWorld
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.first
 import java.lang.ref.SoftReference
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 
 // 병 그림(jar_glass.webp, 640×1000)의 기준점. 그림 픽셀 좌표다. 2026-12-16 넓은 입구 병으로 바꿈 (scripts/jar/reshape_jar_glass.py)
 private const val IMG_HEIGHT = 1000f
@@ -102,6 +109,9 @@ private val CalloutDot = 2.5.dp
 private val CalloutStroke = 1.dp
 private val CalloutDash = 3.dp
 private val CalloutDashGap = 3.dp
+private val CalloutActionGap = 12.dp
+private val CalloutActionRowGap = 2.dp
+private val CalloutActionTouch = 14.dp
 
 /**
  * 코르크 마개 그림(`jar_cork.webp`, `scripts/cork/make_cork.py`)은 병 그림 픽셀의 2배로 그려져 있다.
@@ -131,7 +141,12 @@ private const val SHADOW_FLATTEN = 0.16f
 private const val SILL_SHADOW_RISE = 8f
 
 /** 더미 윗면 지시선 옆에 쓸 글줄과 글 모양. */
-internal class Callout(val text: String, val style: TextStyle, val measurer: TextMeasurer)
+internal class Callout(
+    val text: String,
+    val style: TextStyle,
+    val measurer: TextMeasurer,
+    val actions: List<String> = emptyList(),
+)
 
 /** 병 그림과 구슬 그림(나무 6장, 흰색 3장). 구슬은 빛이 왼쪽 위에서 오는 그림이라 돌리거나 뒤집지 않는다. */
 internal class JarArt(
@@ -215,23 +230,24 @@ private class JarProjection {
 /**
  * 가장 나중에 담은 구슬(번호 = 구슬 수)의 한가운데에 점을 찍고, 병 벽 밖 오른쪽으로 가는 선 끝에 [callout] 글줄을 쓴다.
  * 장면 오른쪽이 모자라면 선을 줄이고, 구슬 가장자리까지도 못 뻗으면 그리지 않는다.
- * 구슬 위치는 직전에 [JarPainter.drawBeads] 가 채운 [positions] 다.
+ * 구슬 위치는 직전에 [JarPainter] 의 구슬 그리기 가 채운 [positions] 다.
  */
-private fun DrawScope.drawCallout(
-    projection: JarProjection,
-    world: BeadWorld,
-    positions: FloatArray,
-    callout: Callout,
-    alpha: Float,
-) {
+private fun DrawScope.drawCallout(painter: JarPainter, world: BeadWorld, positions: FloatArray, callout: Callout) {
+    val projection = painter.projection
+    val alpha = painter.overlayAlpha
+    val hits = painter.actionHits
     val latest = (world.beadCount - 1) * BeadWorld.AXES
     val y = positions[latest + 1]
     val dotX = projection.screenX(positions[latest])
     val dotY = projection.screenY(y, positions[latest + 2])
     val wallX = projection.screenX(world.jar.innerRadiusAt(y))
     val layout = callout.measurer.measure(callout.text, callout.style, maxLines = 1)
+    val actionStyle = callout.style.copy(textDecoration = TextDecoration.Underline)
+    val actions = callout.actions.map { callout.measurer.measure(it, actionStyle, maxLines = 1) }
+    val actionGap = CalloutActionGap.toPx()
+    val actionsWidth = if (actions.isEmpty()) 0f else actions.sumOf { it.size.width } + actionGap * (actions.size - 1)
     val gap = CalloutGap.toPx()
-    val room = size.width - CalloutEdge.toPx() - gap - layout.size.width
+    val room = size.width - CalloutEdge.toPx() - gap - maxOf(layout.size.width.toFloat(), actionsWidth)
     val endX = minOf(maxOf(wallX, dotX + projection.beadRadius) + CalloutLine.toPx(), room)
     if (endX < dotX + projection.beadRadius + gap) return
     val ink = CalloutColor.copy(alpha = alpha)
@@ -243,7 +259,17 @@ private fun DrawScope.drawCallout(
         pathEffect = PathEffect.dashPathEffect(floatArrayOf(CalloutDash.toPx(), CalloutDashGap.toPx())),
     )
     drawCircle(ink, CalloutDot.toPx(), Offset(dotX, dotY))
-    drawText(layout, color = ink, topLeft = Offset(endX + gap, dotY - layout.size.height * HALF))
+    val textX = endX + gap
+    drawText(layout, color = ink, topLeft = Offset(textX, dotY - layout.size.height * HALF))
+    // 글줄 아래의 누를 수 있는 글. 눌림 영역은 글보다 넉넉하게 잡아 기록해 둔다
+    var x = textX
+    val rowTop = dotY + layout.size.height * HALF + CalloutActionRowGap.toPx()
+    val touch = CalloutActionTouch.toPx()
+    actions.forEach { action ->
+        drawText(action, color = ink, topLeft = Offset(x, rowTop))
+        hits += Rect(x - touch, rowTop - touch, x + action.size.width + touch, rowTop + action.size.height + touch)
+        x += action.size.width + actionGap
+    }
 }
 
 /**
@@ -252,10 +278,13 @@ private fun DrawScope.drawCallout(
  * 유리는 맨 위에 그려 구슬이 병 안에 있는 것처럼 보이게 한다.
  */
 internal class JarPainter(private val art: JarArt, capacity: Int) {
-    private val projection = JarProjection()
+    internal val projection = JarProjection()
 
     /** 이번 프레임에 빛을 줄 구슬 번호 (없으면 -1). [draw] 가 채운다. */
     private var highlighted = -1
+
+    /** 이번 프레임에 그려진 지시선 아래 글의 눌림 영역 (순서는 [Callout.actions]). [draw] 가 채운다. 안 보이면 비어 있다. */
+    val actionHits = ArrayList<Rect>(2)
 
     /** 지시선이 보이는 정도 (0~1). [JarSceneView] 가 구슬이 멈춘 뒤 서서히 올린다. 빛은 떨어지는 때부터 켠다. */
     var overlayAlpha = 0f
@@ -276,6 +305,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
         if (simulation.frame < 0L || paint.version < 0) return
         val world = simulation.world
         projection.update(scope.size, world)
+        actionHits.clear()
         with(scope) {
             drawSillShadow()
             drawGlassBack(world.beadCount)
@@ -284,7 +314,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             drawGlassFront(world.beadCount)
             val calloutReady = overlayAlpha > 0f && simulation.settled
             if (callout != null && calloutReady && world.beadCount > 0) {
-                drawCallout(projection, world, simulation.positions, callout, overlayAlpha)
+                drawCallout(this@JarPainter, world, simulation.positions, callout)
             }
             if (simulation.lidShown) drawLid(simulation.lidProgress)
         }
@@ -463,6 +493,7 @@ internal fun JarSceneView(
     onFirstFrame: () -> Unit = {},
     callout: Callout? = null,
     highlightLatest: Boolean = false,
+    onCalloutAction: (Int) -> Unit = {},
 ) {
     val art = rememberJarArt()
     val currentCallout by rememberUpdatedState(callout)
@@ -494,7 +525,40 @@ internal fun JarSceneView(
         painter.overlayAlpha = overlay
         painter.draw(this, simulation, paint, currentCallout, highlightLatest)
     }
-    Layout(modifier = drawn) { _, constraints ->
+    val currentAction by rememberUpdatedState(onCalloutAction)
+    val actionLabels = callout?.actions.orEmpty()
+    val tappable = drawn
+        .pointerInput(painter) {
+            // 지시선 아래 글만 누른다: 눌렀다 뗀 곳이 같은 글이면 실행하고, 그 밖의 터치는 건드리지 않는다
+            awaitPointerEventScope {
+                var pressed = -1
+                while (true) {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.firstOrNull() ?: continue
+                    val index = painter.actionHits.indexOfFirst { it.contains(change.position) }
+                    when (event.type) {
+                        PointerEventType.Press -> pressed = index
+                        PointerEventType.Release -> {
+                            if (pressed >= 0 && pressed == index) {
+                                change.consume()
+                                currentAction(index)
+                            }
+                            pressed = -1
+                        }
+                        else -> Unit
+                    }
+                }
+            }
+        }
+        .semantics {
+            customActions = actionLabels.mapIndexed { index, label ->
+                CustomAccessibilityAction(label) {
+                    currentAction(index)
+                    true
+                }
+            }
+        }
+    Layout(modifier = tappable) { _, constraints ->
         layout(constraints.maxWidth, constraints.maxHeight) {}
     }
 }

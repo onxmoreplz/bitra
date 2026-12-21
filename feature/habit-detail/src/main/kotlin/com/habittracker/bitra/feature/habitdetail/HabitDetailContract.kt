@@ -39,6 +39,7 @@ data class HabitDetailState(
     val todayBeads: Int = 0,
     /** 마지막으로 병을 봉인한 시점의 구슬 수 ([com.habittracker.bitra.core.model.Habit.sealedAtBeads]). */
     val acknowledgedFullAt: Int? = null,
+    /** 방금 담은 구슬을 되돌리거나 메모할 수 있다. 지시선 글줄 아래에 보이고 다시 담거나 화면을 떠날 때까지 남는다. */
     val showUndo: Boolean = false,
     /** 구슬을 담을 때 되살려 보여주는 옛 메모 한 장. 잠시 보이다 사라진다. null이면 없다. */
     val resurfaced: ResurfacedNote? = null,

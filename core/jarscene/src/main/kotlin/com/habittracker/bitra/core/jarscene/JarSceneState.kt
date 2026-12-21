@@ -32,6 +32,11 @@ data class JarSceneState(
      * 더미가 멈춘 뒤에만 보인다 (2026-12-18, 상세 화면 시안).
      */
     val calloutLabel: String? = null,
+    /**
+     * 지시선 글줄 바로 아래에 밑줄로 쓰는 누를 수 있는 글 (예: "메모 남기기", "되돌리기", 2026-12-21).
+     * 글줄과 같이 더미가 멈춘 뒤에만 보이고 눌린다. 눌리면 [JarScene] 의 `onCalloutAction` 에 순서가 온다.
+     */
+    val calloutActions: List<String> = emptyList(),
     /** 이 화면에서 방금 담은 구슬을 은은한 빛으로 도드라지게 한다. 되돌리거나 새로 담으면 그 구슬로 옮겨 간다. */
     val highlightLatest: Boolean = false,
 )
