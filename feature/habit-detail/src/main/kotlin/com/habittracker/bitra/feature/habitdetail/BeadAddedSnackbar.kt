@@ -30,7 +30,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.designsystem.component.toastSurface
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
@@ -61,17 +63,17 @@ internal fun BeadAddedSnackbar(
                 .fillMaxWidth()
                 .padding(horizontal = SnackbarSideMargin)
                 .toastSurface(RoundedCornerShape(SnackbarCorner))
-                .padding(start = 18.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
+                .padding(start = 16.dp, end = 2.dp, top = 4.dp, bottom = 4.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         ) {
             BeadDot(color = color)
             Text(
                 text = stringResource(R.string.habit_detail_added_snackbar),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = SnackbarTextSize),
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
-                softWrap = false,
-                modifier = Modifier.weight(1f).padding(start = 10.dp, end = 4.dp),
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(start = 8.dp, end = 2.dp),
             )
             SnackbarAction(
                 text = stringResource(R.string.habit_detail_add_note),
@@ -111,11 +113,12 @@ private fun SnackbarAction(text: String, color: Color, onClick: () -> Unit, modi
         color = color,
         modifier = modifier
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .padding(horizontal = 8.dp, vertical = 12.dp),
     )
 }
 
-private val SnackbarSideMargin = 20.dp
+private val SnackbarSideMargin = 16.dp
+private val SnackbarTextSize = 13.sp
 private val SnackbarCorner = 16.dp
 private val SnackbarDivider = Color(0xFFD9CDBA)
 private val SnackbarSubInk = Color(0xFF94806C)
