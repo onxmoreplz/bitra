@@ -197,9 +197,9 @@ def paper_tag():
             cv2.circle(ink, (int(round(x)), int(round(y))), max(1, int(width)), 1.0, -1, cv2.LINE_AA)
     cx, cy = pad + pw * 0.5, pad + ph * 0.62
     s = pw * 0.30
-    # 펜으로 가늘게 쓴 체크 (2026-12-16 시안): 짧은 첫 획 + 길게 올라가는 둘째 획
-    stroke(bezier((cx - s * 0.80, cy + s * 0.10), (cx - s * 0.55, cy + s * 0.45), (cx - s * 0.30, cy + s * 0.80), 40), 2.4, 2.9, 0.5)
-    stroke(bezier((cx - s * 0.30, cy + s * 0.80), (cx + s * 0.25, cy - s * 0.05), (cx + s * 0.85, cy - s * 0.95), 60), 3.0, 1.8, 0.8)
+    # 펜으로 쓴 체크 (2026-12-16 시안, 2026-12-21 너무 얇아 굵게: 획 반지름 약 1.6배): 짧은 첫 획 + 길게 올라가는 둘째 획
+    stroke(bezier((cx - s * 0.80, cy + s * 0.10), (cx - s * 0.55, cy + s * 0.45), (cx - s * 0.30, cy + s * 0.80), 40), 4.0, 4.6, 0.6)
+    stroke(bezier((cx - s * 0.30, cy + s * 0.80), (cx + s * 0.25, cy - s * 0.05), (cx + s * 0.85, cy - s * 0.95), 60), 4.8, 3.2, 0.9)
     ink = cv2.GaussianBlur(ink, (0, 0), 0.6)
     dry = np.clip(0.9 + 0.2 * cv2.GaussianBlur(rng.normal(size=(lh, lw)).astype(np.float32), (0, 0), 1.4) * 3, 0.88, 1.0)
     ink_a = np.clip(ink * 0.93 * dry, 0, 1)
