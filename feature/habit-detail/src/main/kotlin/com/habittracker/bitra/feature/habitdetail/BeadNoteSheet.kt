@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.model.BeadDrop
@@ -64,6 +66,7 @@ private fun BeadNoteContent(
     LaunchedEffect(Unit) { if (!form.isEditing) focusRequester.requestFocus() }
     Box(
         modifier = modifier
+            .widthIn(max = MAX_CONTENT_WIDTH_DP.dp)
             .fillMaxWidth()
             .padding(horizontal = PaperMargin)
             .drawBehind { drawPaper(seed = PAPER_SEED, white = true) },

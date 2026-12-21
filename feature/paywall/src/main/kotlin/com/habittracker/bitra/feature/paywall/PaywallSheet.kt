@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -42,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.data.repository.BillingPeriod
 import com.habittracker.bitra.core.data.repository.SubscriptionOffer
 import com.habittracker.bitra.core.designsystem.component.BitraDialogSystemBars
+import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import kotlinx.coroutines.delay
@@ -132,6 +134,8 @@ internal fun SheetContent(
 ) {
     Column(
         modifier = modifier
+            // 태블릿·폴드 펼침에서는 시트도 폰 폭으로 가운데에 둔다 (2026-12-21)
+            .widthIn(max = MAX_CONTENT_WIDTH_DP.dp)
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             // 시트 안을 눌러도 닫히지 않게 바깥 클릭을 막는다

@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
+import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 
 /**
  * 초대 시트 (시안 26). 링크를 공유하는 것이 기본이고, 코드는 직접 넣을 때를 위해 크게 보여준다.
@@ -42,6 +43,7 @@ internal fun InviteSheetView(
     modifier: Modifier = Modifier,
 ) {
     ModalBottomSheet(
+        sheetMaxWidth = MAX_CONTENT_WIDTH_DP.dp,
         onDismissRequest = { onIntent(HabitDetailSharedIntent.CloseInvite) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Color.White,

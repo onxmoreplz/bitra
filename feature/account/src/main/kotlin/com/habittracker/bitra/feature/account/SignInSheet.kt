@@ -1,6 +1,7 @@
 package com.habittracker.bitra.feature.account
 
 import com.habittracker.bitra.core.designsystem.component.BitraDialogSystemBars
+import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -41,6 +42,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -159,6 +161,8 @@ private fun SheetContent(
 ) {
     Column(
         modifier = modifier
+            // 태블릿·폴드 펼침에서는 시트도 폰 폭으로 가운데에 둔다 (2026-12-21)
+            .widthIn(max = MAX_CONTENT_WIDTH_DP.dp)
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             // 시트 안을 눌러도 닫히지 않게 바깥 클릭을 막는다

@@ -36,6 +36,7 @@ import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 
 /**
  * 선반의 완성 병을 눌렀을 때: 그 병에 남긴 메모를 포춘쿠키 속 종이 조각처럼 한 장씩 꺼내 본다 (2026-12-09).
@@ -50,6 +51,7 @@ internal fun FortuneSlipsSheet(
     modifier: Modifier = Modifier,
 ) {
     ModalBottomSheet(
+        sheetMaxWidth = MAX_CONTENT_WIDTH_DP.dp,
         onDismissRequest = { onIntent(HabitDetailShelfIntent.CloseShelfJar) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Color.White,
