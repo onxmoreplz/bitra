@@ -7,7 +7,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -35,13 +35,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
+import com.habittracker.bitra.core.designsystem.component.ToastFill
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadColor
 
 /**
  * 구슬을 담은 직후 화면 아래에 뜨는 스낵바 "N번째 구슬이 추가되었습니다 | 메모 남기기 | 되돌리기" (2026-12-21 시안).
  * 자동으로 닫히지 않는다: 닫히면 메모도 되돌리기도 못 하기 때문이다. 다시 담거나 되돌리거나 메모 창을 열거나 화면을 떠나면 사라진다.
- * 흰 바탕에 얇은 윤곽선만 두고 그림자는 없다(2026-12-21 사용자 요청). 시트 안에 두면 선반을 밀어 시트가 스크롤되므로(2026-12-03) 시트 위에 띄운다.
+ * 토스트와 같은 크림 바탕(`ToastFill`)에 투명도를 살짝 주고(92%), 좌우 여백은 아래 버튼과 같다(2026-12-21). 시트 안에 두면 선반을 밀어 시트가 스크롤되므로(2026-12-03) 시트 위에 띄운다.
  */
 @Composable
 internal fun BeadAddedSnackbar(
@@ -62,8 +63,8 @@ internal fun BeadAddedSnackbar(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = SnackbarSideMargin)
-                .background(Color.White, RoundedCornerShape(SnackbarCorner))
-                .border(1.dp, SnackbarOutline, RoundedCornerShape(SnackbarCorner))
+                .shadow(SnackbarShadow, RoundedCornerShape(SnackbarCorner))
+                .background(ToastFill.copy(alpha = SnackbarFillAlpha), RoundedCornerShape(SnackbarCorner))
                 .padding(start = 16.dp, end = 2.dp, top = 4.dp, bottom = 4.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         ) {
@@ -118,11 +119,13 @@ private fun SnackbarAction(text: String, color: Color, onClick: () -> Unit, modi
     )
 }
 
-private val SnackbarSideMargin = 16.dp
+/** 아래 "구슬 담기" 버튼과 같은 좌우 여백(시트 24dp). */
+private val SnackbarSideMargin = 24.dp
 private val SnackbarTextSize = 13.sp
 private val SnackbarActionSize = 13.sp
 private val SnackbarCorner = 16.dp
-private val SnackbarOutline = Color(0xFFE0DBD3)
+private val SnackbarShadow = 4.dp
+private const val SnackbarFillAlpha = 0.92f
 private val SnackbarDivider = Color(0xFFD9CDBA)
 private val SnackbarSubInk = Color(0xFF94806C)
 private val BeadDotSize = 10.dp
