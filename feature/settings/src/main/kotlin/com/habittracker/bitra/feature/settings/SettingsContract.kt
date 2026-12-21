@@ -15,6 +15,8 @@ data class SettingsState(
     val confirmingSignOut: Boolean = false,
     /** 로그아웃 중인지. 남은 기록을 올리느라 길게는 십수 초가 걸릴 수 있어 그동안 줄을 잠그고 진행을 보인다. */
     val signingOut: Boolean = false,
+    /** 올리지 못한 기록 때문에 로그아웃이 멈췄는지. 다시 시도하거나, 기록이 사라지는 것을 알고 그대로 로그아웃할 수 있다. */
+    val signOutBlocked: Boolean = false,
 )
 
 sealed interface SettingsIntent {
@@ -31,6 +33,12 @@ sealed interface SettingsIntent {
     data object ConfirmSignOut : SettingsIntent
 
     data object CancelSignOut : SettingsIntent
+
+    /** 올리지 못한 기록이 사라지는 것을 알고도 로그아웃한다. */
+    data object ForceSignOut : SettingsIntent
+
+    /** 멈춘 로그아웃 안내를 닫는다 (계정은 그대로). */
+    data object DismissSignOutBlocked : SettingsIntent
 
     data object DeleteAccount : SettingsIntent
 
@@ -60,7 +68,4 @@ sealed interface SettingsSideEffect {
 
     /** 메일 앱을 받는 사람이 채워진 채로 연다. */
     data class WriteEmail(val address: String) : SettingsSideEffect
-
-    /** 아직 서버에 올리지 못한 기록이 있어 로그아웃하지 않았다 (지우면 사라지므로). */
-    data object SignOutBlockedNotBackedUp : SettingsSideEffect
 }

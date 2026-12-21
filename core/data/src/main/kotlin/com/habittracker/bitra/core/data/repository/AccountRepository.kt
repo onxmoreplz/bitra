@@ -20,8 +20,9 @@ interface AccountRepository {
     /**
      * 로그아웃. 기록은 서버 백업에 남고, 이 기기에서는 지운다 (다음 사람이 보지 않게).
      * 아직 올리지 못한 기록이 있으면(오프라인 등) 지우면 사라지므로 로그아웃하지 않고 [SignOutResult.NOT_BACKED_UP] 을 돌려준다.
+     * [force] 는 사용자가 "올리지 못한 기록이 사라진다"는 것을 알고 고른 경우다: 동기화 없이 바로 로그아웃한다.
      */
-    suspend fun signOut(): SignOutResult
+    suspend fun signOut(force: Boolean = false): SignOutResult
 
     /**
      * 계정과 서버 백업, 이 기기의 기록을 모두 지운다. 되돌릴 수 없다.

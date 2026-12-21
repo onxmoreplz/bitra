@@ -86,10 +86,30 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun signOutThatCannotBackUpKeepsTheAccountAndSaysWhy() = runTest {
+    fun signOutThatCannotBackUpKeepsTheAccountAndOffersAWayOut() {
         account.nextSignOut = SignOutResult.NOT_BACKED_UP
         viewModel.onIntent(SettingsIntent.ConfirmSignOut)
-        assertEquals(SettingsSideEffect.SignOutBlockedNotBackedUp, viewModel.sideEffect.first())
+        assertTrue(viewModel.state.value.signOutBlocked)
+        assertFalse(viewModel.state.value.signingOut)
+        assertTrue(viewModel.state.value.account is Account.SignedIn)
+    }
+
+    @Test
+    fun forceSignOutSignsOutEvenWhenRecordsCannotBeBackedUp() {
+        account.nextSignOut = SignOutResult.NOT_BACKED_UP
+        viewModel.onIntent(SettingsIntent.ConfirmSignOut)
+        viewModel.onIntent(SettingsIntent.ForceSignOut)
+        assertTrue(account.lastSignOutForced)
+        assertFalse(viewModel.state.value.signOutBlocked)
+        assertEquals(Account.Guest, viewModel.state.value.account)
+    }
+
+    @Test
+    fun dismissingTheBlockedNoticeKeepsTheAccount() {
+        account.nextSignOut = SignOutResult.NOT_BACKED_UP
+        viewModel.onIntent(SettingsIntent.ConfirmSignOut)
+        viewModel.onIntent(SettingsIntent.DismissSignOutBlocked)
+        assertFalse(viewModel.state.value.signOutBlocked)
         assertTrue(viewModel.state.value.account is Account.SignedIn)
     }
 
@@ -161,10 +181,9 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun aBlockedSignOutReopensTheRow() = runTest {
+    fun aBlockedSignOutReopensTheRow() {
         account.nextSignOut = SignOutResult.NOT_BACKED_UP
         viewModel.onIntent(SettingsIntent.ConfirmSignOut)
-        assertEquals(SettingsSideEffect.SignOutBlockedNotBackedUp, viewModel.sideEffect.first())
         assertFalse(viewModel.state.value.signingOut)
     }
 

@@ -207,5 +207,40 @@ internal fun SignOutDialog(onIntent: (SettingsIntent) -> Unit, modifier: Modifie
     }
 }
 
+/**
+ * 올리지 못한 기록이 있어 로그아웃이 멈췄다 (토스트만 뜨고 영영 못 나가던 문제, 2026-12-21).
+ * 다시 시도하거나, 그 기록이 사라지는 것을 알고 그대로 로그아웃할 수 있다.
+ */
+@Composable
+internal fun SignOutBlockedDialog(onIntent: (SettingsIntent) -> Unit, modifier: Modifier = Modifier) {
+    Dialog(onDismissRequest = { onIntent(SettingsIntent.DismissSignOutBlocked) }) {
+        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, modifier = modifier) {
+            Column(modifier = Modifier.padding(24.dp)) {
+                Text(
+                    text = stringResource(R.string.settings_sign_out_blocked_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(R.string.settings_sign_out_blocked_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 24.dp)) {
+                    BitraSecondaryButton(
+                        text = stringResource(R.string.settings_sign_out_retry),
+                        onClick = { onIntent(SettingsIntent.ConfirmSignOut) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    BitraButton(
+                        text = stringResource(R.string.settings_sign_out_force),
+                        onClick = { onIntent(SettingsIntent.ForceSignOut) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
+}
+
 private val Destructive = Color(0xFF9A4A3C)
 private const val DISABLED_ALPHA = 0.38f

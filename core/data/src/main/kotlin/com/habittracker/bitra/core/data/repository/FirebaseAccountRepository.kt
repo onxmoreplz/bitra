@@ -60,12 +60,16 @@ internal class FirebaseAccountRepository @Inject constructor(
             },
         )
 
-    override suspend fun signOut(): SignOutResult = synchronizer.whilePaused { syncNow ->
+    override suspend fun signOut(force: Boolean): SignOutResult = synchronizer.whilePaused { syncNow ->
         val uid = auth.currentUser?.uid
-        // 지우기 전에 남은 기록을 올린다. 못 올렸으면 지우지 않는다 (지우면 그 기록은 어디에도 남지 않는다)
-        val synced = uid == null ||
-            attempt { withTimeoutOrNull(SIGN_OUT_SYNC_MILLIS) { syncNow(uid) } }.getOrNull() != null
-        if (synced && !device.hasUnsentChanges()) {
+        // 지우기 전에 남은 기록을 올린다. 동기화가 중간에 실패해도(함께 채우는 병·목표 등) 그것만으로 막지 않고,
+        // 실제로 올리지 못한 기록이 남았는지로 판단한다. 못 올린 기록이 있으면 지우지 않는다 (지우면 어디에도 남지 않는다)
+        if (uid != null && !force) {
+            val synced = attempt { withTimeoutOrNull(SIGN_OUT_SYNC_MILLIS) { syncNow(uid) } }
+            if (synced.isFailure) Log.w(TAG, "sync before sign-out failed", synced.exceptionOrNull())
+        }
+        // force: 사용자가 못 올린 기록이 사라지는 것을 알고 직접 고른 경우
+        if (force || !device.hasUnsentRecords()) {
             auth.signOut()
             forgetThisDevice()
             SignOutResult.SIGNED_OUT

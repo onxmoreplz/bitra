@@ -94,6 +94,7 @@
   **알림 채널은 중요도 높음이다 (2026-12-15)**: 기본 중요도에서는 상단바에만 조용히 쌓여 놓쳤다. 채널 중요도는 만든 뒤 앱이 못 올리므로 새 채널 ID(`habit_reminders_high`)로 만들고 옛 채널(`habit_reminders`)은 지운다. 방해 금지 모드에서는 시스템이 헤드업을 막는다.
 - 계정을 만들 수 있으므로 **앱 내 계정 삭제 + 웹 삭제 요청 링크가 출시 필수**다 (Google Play 사용자 데이터 정책).
 - **로그아웃하면 이 기기의 기록을 지운다** (2026-12-03, 에이전트 제안 — 사람 확인 대기). 기록은 서버 백업에 남고 다시 로그인하면 돌아온다. 다음에 쓰는 사람이 보지 않게 하고, 비로그인 1개 제한과 어긋나지 않게 하려는 것.
+  - **로그아웃이 막히지 않는다 (2026-12-21)**: 전에는 동기화가 한 곳이라도 실패하면(월 목표 서버 규칙 미게시, 함께 채우는 병 오류, 오프라인) 토스트만 뜨고 영영 못 나갔다. 이제 동기화 실패 자체는 막지 않고(로그만 남김) **올리지 못한 기록이 실제로 남았는지**(`DeviceSyncState.hasUnsentRecords`, 월 목표는 제외)로만 판단한다. 막히면 토스트 대신 대화상자(`SignOutBlockedDialog`)로 "다시 시도 / 그래도 로그아웃"을 주고, 후자는 `signOut(force = true)` 로 동기화 없이 로그아웃한다(그 기록은 사라진다고 안내).
 - **계정·동기화 구현 (2026-12-06)**: `FirebaseAccountRepository`(Firebase Auth) + `CredentialManagerGoogleRequester`(Google 계정 선택 창). 동기화는 `core:data` 의 `sync` 패키지가 맡는다.
   - 서버 경로: `users/{uid}/habits/{id}`, `users/{uid}/beads/{id}`. 보안 규칙 정본은 `firebase/firestore.rules` (콘솔에 붙여 넣어 게시).
   - 저장소가 바꾼 기록을 변경 목록(`SyncOutbox`)에 남기고, `SyncManager` 가 로그인한 동안 앱 시작·변경 시(2초 모아서) `Synchronizer` 로 받기 → 합치기(`SyncMerger`) → 올리기를 한다. 실패하면 간격을 늘려 다시 시도한다.

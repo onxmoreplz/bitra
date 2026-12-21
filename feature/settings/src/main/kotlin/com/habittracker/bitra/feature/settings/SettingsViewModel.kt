@@ -63,7 +63,8 @@ class SettingsViewModel @Inject constructor(
             is SettingsIntent.TurnHaptics -> viewModelScope.launch { settingsRepository.setHapticsEnabled(intent.on) }
             is SettingsIntent.TurnAnalytics -> analytics.setEnabled(intent.on)
             SettingsIntent.SignIn -> effects.trySend(SettingsSideEffect.OpenSignIn)
-            SettingsIntent.ConfirmSignOut -> if (!signingOut) signOut()
+            SettingsIntent.ConfirmSignOut -> if (!signingOut) signOut(force = false)
+            SettingsIntent.ForceSignOut -> if (!signingOut) signOut(force = true)
             SettingsIntent.DeleteAccount -> if (!signingOut) effects.trySend(SettingsSideEffect.OpenDeleteAccount)
             SettingsIntent.OpenSubscription -> effects.trySend(subscriptionEffect())
             SettingsIntent.OpenPrivacyPolicy,
@@ -71,7 +72,10 @@ class SettingsViewModel @Inject constructor(
             SettingsIntent.OpenLicenses,
             SettingsIntent.ContactUs,
             -> effects.trySend(aboutEffect(intent))
-            SettingsIntent.SignOut, SettingsIntent.CancelSignOut -> Unit
+            SettingsIntent.SignOut,
+            SettingsIntent.CancelSignOut,
+            SettingsIntent.DismissSignOutBlocked,
+            -> Unit
         }
     }
 
@@ -90,14 +94,13 @@ class SettingsViewModel @Inject constructor(
         else -> SettingsSideEffect.OpenPaywall
     }
 
-    private fun signOut() {
+    private fun signOut(force: Boolean) {
         viewModelScope.launch {
+            var blocked = false
             try {
-                if (accountRepository.signOut() == SignOutResult.NOT_BACKED_UP) {
-                    effects.send(SettingsSideEffect.SignOutBlockedNotBackedUp)
-                }
+                blocked = accountRepository.signOut(force) == SignOutResult.NOT_BACKED_UP
             } finally {
-                mutableState.update { SettingsReducer.signOutFinished(it) }
+                mutableState.update { SettingsReducer.signOutFinished(it, blocked) }
             }
         }
     }

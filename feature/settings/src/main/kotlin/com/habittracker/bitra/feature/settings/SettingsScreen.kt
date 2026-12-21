@@ -69,8 +69,6 @@ internal fun SettingsRoute(
                 SettingsSideEffect.OpenPaywall -> currentOnOpenPaywall()
                 is SettingsSideEffect.OpenLink -> runCatching { uriHandler.openUri(effect.url) }
                 is SettingsSideEffect.WriteEmail -> context.writeEmail(effect.address)
-                SettingsSideEffect.SignOutBlockedNotBackedUp ->
-                    Toast.makeText(context, R.string.settings_sign_out_not_backed_up, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -121,6 +119,7 @@ internal fun SettingsScreen(
         PreferenceSections(state = state, onIntent = onIntent)
         AboutFooter(version = version, onIntent = onIntent)
         if (state.confirmingSignOut) SignOutDialog(onIntent = onIntent)
+        if (state.signOutBlocked) SignOutBlockedDialog(onIntent = onIntent)
     }
 }
 
