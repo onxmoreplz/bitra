@@ -44,7 +44,14 @@ internal class OfflineFirstBeadRepository @Inject constructor(
 
     override suspend fun drop(habitId: String): BeadDrop {
         val owner = owners.ownerFor(habitId)
-        val drop = BeadActions.drop(habitId, idGenerator.newId(), timeSource.now(), owner.uid)
+        // 개인 병은 시계가 뒤로 돌아가도 새 구슬이 앞선 구슬보다 앞서지 않게 한다 (병 안의 순서는 담은 시각 순이다).
+        // 함께 채우는 병은 상대 기기의 시계에 끌려가지 않도록 그대로 둔다
+        val dropTime = if (owner.shared) {
+            timeSource.now()
+        } else {
+            beadDropDao.latestActive(habitId)?.let { timeSource.after(it.asModel().droppedAt) } ?: timeSource.now()
+        }
+        val drop = BeadActions.drop(habitId, idGenerator.newId(), dropTime, owner.uid)
         beadDropDao.upsert(drop.asEntity())
         record(drop, owner)
         analytics.log(AnalyticsEvent.BeadDropped(shared = owner.shared))
@@ -53,11 +60,10 @@ internal class OfflineFirstBeadRepository @Inject constructor(
 
     override suspend fun saveRestingPositions(positions: Map<String, BeadPosition>) {
         if (positions.isEmpty()) return
-        val now = timeSource.now()
         val updates = beadDropDao.getByIds(positions.keys.toList())
             .map { it.asModel() }
             .filter { it.restingPosition == null }
-            .mapNotNull { drop -> positions[drop.id]?.let { drop.settledAt(it, now) } }
+            .mapNotNull { drop -> positions[drop.id]?.let { drop.settledAt(it, timeSource.after(drop.updatedAt)) } }
         if (updates.isEmpty()) return
         beadDropDao.upsertAll(updates.map { it.asEntity() })
         val ownerByHabit = updates.map { it.habitId }.distinct().associateWith { owners.ownerFor(it) }
@@ -78,7 +84,7 @@ internal class OfflineFirstBeadRepository @Inject constructor(
         // 함께 채우는 병에서 상대 구슬의 메모는 볼 수만 있다
         val notMine = owner.shared && drop.ownerUid != owner.uid
         if (notMine || drop.note == BeadDrop.normalizeNote(note)) return
-        val noted = drop.withNote(note, timeSource.now())
+        val noted = drop.withNote(note, timeSource.after(drop.updatedAt))
         beadDropDao.upsert(noted.asEntity())
         record(noted, owner)
     }
@@ -90,7 +96,9 @@ internal class OfflineFirstBeadRepository @Inject constructor(
         } else {
             beadDropDao.latestActive(habitId)
         }?.asModel()
-        val undone = latest?.let { BeadActions.undoLast(listOf(it), habitId, timeSource.now(), owner.uid) }
+        val undone = latest?.let {
+            BeadActions.undoLast(listOf(it), habitId, timeSource.after(it.updatedAt), owner.uid)
+        }
         undone?.let {
             beadDropDao.upsert(it.asEntity())
             record(it, owner)

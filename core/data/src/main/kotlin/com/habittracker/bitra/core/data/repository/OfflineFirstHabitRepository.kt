@@ -79,7 +79,7 @@ internal class OfflineFirstHabitRepository @Inject constructor(
                 title = edit.title.trim().takeIf(String::isNotEmpty) ?: habit.title,
                 jarCapacity = if (grown) edit.jarSize.beads else habit.jarCapacity,
                 dailyLimit = edit.dailyLimit,
-                updatedAt = timeSource.now().toEpochMilli(),
+                updatedAt = nextUpdate(habit),
             ),
         )
     }
@@ -87,7 +87,7 @@ internal class OfflineFirstHabitRepository @Inject constructor(
     override suspend fun sealJar(id: String, totalBeads: Int) {
         val habit = habitDao.observe(id).first()?.takeIf { it.deletedAt == null } ?: return
         if (habit.sealedAtBeads == totalBeads) return
-        save(habit.copy(sealedAtBeads = totalBeads, updatedAt = timeSource.now().toEpochMilli()))
+        save(habit.copy(sealedAtBeads = totalBeads, updatedAt = nextUpdate(habit)))
         analytics.log(AnalyticsEvent.JarSealed(jarBeads = habit.jarCapacity))
     }
 
@@ -95,7 +95,7 @@ internal class OfflineFirstHabitRepository @Inject constructor(
         val habit = habitDao.observe(id).first() ?: return
         // 함께 채우는 병은 지우지 않고 떠나기만 한다 (한 사람이 지우면 상대 기록까지 사라지므로)
         if (habit.deletedAt != null || habit.sharedJarId != null) return
-        val now = timeSource.now().toEpochMilli()
+        val now = nextUpdate(habit)
         save(habit.copy(deletedAt = now, updatedAt = now))
     }
 
@@ -107,6 +107,10 @@ internal class OfflineFirstHabitRepository @Inject constructor(
             HabitCreation.NeedsUpgrade -> analytics.log(AnalyticsEvent.HabitLimitUpgrade)
         }
     }
+
+    /** 이 습관을 다시 고칠 때의 updatedAt (밀리초). 시계가 되감겨도 이전 값보다 늦다 ([TimeSource.after]). */
+    private fun nextUpdate(habit: HabitEntity): Long =
+        timeSource.after(Instant.ofEpochMilli(habit.updatedAt)).toEpochMilli()
 
     private suspend fun save(habit: HabitEntity) {
         habitDao.upsert(habit)

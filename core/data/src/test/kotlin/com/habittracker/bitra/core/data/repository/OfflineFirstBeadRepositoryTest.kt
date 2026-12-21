@@ -23,6 +23,10 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.habittracker.bitra.core.data.time.TimeSource
+import java.time.Clock
+import java.time.ZoneId
+import java.time.ZoneOffset
 
 class OfflineFirstBeadRepositoryTest {
 
@@ -167,5 +171,31 @@ class OfflineFirstBeadRepositoryTest {
         repository.drop("h")
         repository.undoLast("h")
         assertEquals(listOf(AnalyticsEvent.BeadDropped(false), AnalyticsEvent.BeadDropped(false)), analytics.events)
+    }
+
+    /** 기기 시계를 손으로 돌릴 수 있는 시계. */
+    private class SettableClock(var now: Instant) : Clock() {
+        override fun getZone(): ZoneId = ZoneOffset.UTC
+        override fun withZone(zone: ZoneId): Clock = this
+        override fun instant(): Instant = now
+    }
+
+    @Test
+    fun editsAfterTheClockMovesBackStillBeatTheOlderCopy() = runBlocking {
+        val clock = SettableClock(Instant.parse("2026-12-10T00:00:00Z"))
+        val rewound = OfflineFirstBeadRepository(
+            beadDropDao = dao,
+            owners = BeadOwners(habitDao, account),
+            timeSource = TimeSource(clock),
+            idGenerator = SequentialIds("rw"),
+            outbox = outbox,
+            analytics = analytics,
+        )
+        val first = rewound.drop("h")
+        clock.now = Instant.parse("2026-12-01T00:00:00Z") // 사용자가 날짜를 뒤로 돌렸다
+        val second = rewound.drop("h")
+        assertTrue("새 구슬이 앞선 구슬보다 앞서지 않는다", second.droppedAt > first.droppedAt)
+        val undone = checkNotNull(rewound.undoLast("h"))
+        assertTrue("되돌리기가 서버의 옛 사본보다 늦은 시각이다", undone.updatedAt > second.updatedAt)
     }
 }

@@ -36,12 +36,11 @@ internal class OfflineFirstDiaryRepository @Inject constructor(
     /** 저장할 새 버전. 오늘이 아니거나 바뀐 게 없으면 null. */
     private suspend fun nextVersion(date: LocalDate, text: String): DiaryEntry? {
         if (!DiaryEntry.canEdit(date, timeSource.today())) return null
-        val now = timeSource.now()
         val existing = diaryDao.get(DiaryEntry.idFor(date))?.asModel()
         return when {
-            existing == null -> DiaryEntry.create(date, text, now).takeIf { it.isActive }
+            existing == null -> DiaryEntry.create(date, text, timeSource.now()).takeIf { it.isActive }
             existing.body == DiaryEntry.normalize(text) -> null
-            else -> existing.rewritten(text, now)
+            else -> existing.rewritten(text, timeSource.after(existing.updatedAt))
         }
     }
 }

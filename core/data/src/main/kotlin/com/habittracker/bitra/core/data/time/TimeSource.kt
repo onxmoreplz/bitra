@@ -17,6 +17,12 @@ import javax.inject.Inject
 class TimeSource @Inject constructor(private val clock: Clock) {
     fun now(): Instant = Instant.now(clock).truncatedTo(ChronoUnit.MILLIS)
 
+    /**
+     * 같은 기록을 다시 고칠 때 쓰는 시각. 기기 시계가 뒤로 돌아가도 이전 [previous] 보다 항상 늦다.
+     * 동기화는 updatedAt 이 늦은 쪽이 이기므로(SyncMerger), 시계가 되감긴 기기의 새 수정이 서버의 옛 사본에 지는 것을 막는다.
+     */
+    fun after(previous: Instant): Instant = maxOf(now(), previous.plusMillis(1))
+
     fun today(): LocalDate = LocalDate.now(clock)
 
     /** "오늘 담은 수"처럼 날짜 경계를 정할 때 쓰는 시간대. */
