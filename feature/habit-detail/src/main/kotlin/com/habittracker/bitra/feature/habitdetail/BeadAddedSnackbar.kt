@@ -42,7 +42,8 @@ import com.habittracker.bitra.core.model.BeadColor
 /**
  * 구슬을 담은 직후 날짜 아래에서 위→아래로 내려오는 스낵바 "N번째 구슬이 추가되었습니다 | 메모 남기기 | 되돌리기" (2026-12-21 시안).
  * 자동으로 닫히지 않는다: 닫히면 메모도 되돌리기도 못 하기 때문이다. 다시 담거나 되돌리거나 메모 창을 열거나 화면을 떠나면 사라진다.
- * 토스트와 같은 크림 바탕(`ToastFill`)에 투명도를 살짝 주고(92%), 좌우 여백은 아래 버튼과 같다(2026-12-21). 시트 안에 두면 선반을 밀어 시트가 스크롤되므로(2026-12-03) 시트 위에 띄운다.
+ * 토스트와 같은 크림 바탕(`ToastFill`)에 투명도를 살짝 주고(92%), 좌우 여백은 아래 버튼과 같다(2026-12-21).
+ * 시트 안에 두면 선반을 밀어 시트가 스크롤되므로(2026-12-03) 시트 위에 띄운다.
  */
 @Composable
 internal fun BeadAddedSnackbar(
@@ -64,7 +65,7 @@ internal fun BeadAddedSnackbar(
                 .fillMaxWidth()
                 .padding(horizontal = SnackbarSideMargin)
                 .shadow(SnackbarShadow, RoundedCornerShape(SnackbarCorner))
-                .background(ToastFill.copy(alpha = SnackbarFillAlpha), RoundedCornerShape(SnackbarCorner))
+                .background(ToastFill.copy(alpha = SNACKBAR_FILL_ALPHA), RoundedCornerShape(SnackbarCorner))
                 .padding(start = 16.dp, end = 2.dp, top = 4.dp, bottom = 4.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         ) {
@@ -125,7 +126,7 @@ private val SnackbarTextSize = 13.sp
 private val SnackbarActionSize = 13.sp
 private val SnackbarCorner = 16.dp
 private val SnackbarShadow = 4.dp
-private const val SnackbarFillAlpha = 0.92f
+private const val SNACKBAR_FILL_ALPHA = 0.92f
 private val SnackbarDivider = Color(0xFFD9CDBA)
 private val SnackbarSubInk = Color(0xFF94806C)
 private val BeadDotSize = 10.dp
