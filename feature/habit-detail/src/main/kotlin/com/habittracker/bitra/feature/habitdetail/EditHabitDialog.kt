@@ -33,7 +33,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.habittracker.bitra.core.designsystem.component.BitraButton
-import com.habittracker.bitra.core.designsystem.component.ReminderEditor
+import com.habittracker.bitra.core.designsystem.component.ReminderWheelEditor
 import com.habittracker.bitra.core.designsystem.component.BitraChip
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.component.BitraTextField
@@ -43,7 +43,7 @@ import com.habittracker.bitra.core.model.JarSize
 
 private val NameRequiredInk = Color(0xFFB5483B)
 
-/** 습관 수정: 이름, 병 크기(키우기만 가능)·하루 한도 상자, 알림. */
+/** 습관 수정: 이름, 병 크기(키우기만 가능)·하루 한도 상자, 알림(만들기 화면과 같은 시각 휠). */
 @Composable
 internal fun EditHabitDialog(
     form: HabitEditForm,
@@ -81,12 +81,15 @@ internal fun EditHabitDialog(
                     )
                 }
                 LimitsCard(form = form, onIntent = onIntent, modifier = Modifier.padding(top = 20.dp))
-                ReminderEditor(
+                ReminderWheelEditor(
                     settings = form.reminder,
                     onEnabledChange = { onIntent(HabitDetailIntent.TurnEditReminder(it)) },
                     onTimeChange = { onIntent(HabitDetailIntent.ChooseEditReminderTime(it)) },
                     onDayToggle = { onIntent(HabitDetailIntent.ToggleEditReminderDay(it)) },
-                    modifier = Modifier.padding(top = 16.dp),
+                    modifier = Modifier
+                        .padding(top = 16.dp)
+                        .bitraCard()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                 )
                 EditButtons(
                     onCancel = { onIntent(HabitDetailIntent.CancelEditHabit) },

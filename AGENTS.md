@@ -146,7 +146,7 @@
 - **글꼴 (2026-12-09, 시안 "Font Pairing & Typography Spec")**: 제목·습관 이름은 마루부리 SemiBold(세리프), 화면 글·숫자·짧은 안내는 Pretendard(`tnum` 숫자 폭 고정). 둘 다 `scripts/fonts/subset_fonts.py` 로 영문+KS X 1001 한글만 남긴 파일이 `core/designsystem/res/font/` 에 있다. 영문 제목용 Newreader 는 이 환경에서 원본을 받지 못해 담지 못했다 (큰 숫자는 기존 Fraunces 유지). Hahmlet 은 뺐다. 색 시안: #F7F4EE · #EFECE6 · #CBB193 · #C07E5C · #2D2926.
 - **새 병 만들기 화면 (2026-12-10 시안)**: 아이보리 바탕, 머리줄 한 줄 제목 + 가로선, 입력은 아이보리 상자(`bitraCard`)로 묶는다. 구슬 색은 빛 받는 구슬 모양, 병 크기는 한 상자 안 구분선 목록.
   - **2026-12-16 시안**: 호두색(`BitraWalnut` #9C6E52, 주색 규칙의 예외 — 시안대로)을 만들기 버튼(흰 글자)·스위치·고른 병 크기 라디오에 쓴다. 고른 병 크기 줄은 굵은 글자. 하루 최대 구슬은 동그라미(고른 것은 원목색 바탕·흰 글자·그림자). 습관 이름은 다른 항목처럼 상자 밖 위에 이름을 두고, 글자 수는 상자 안. 만들기 버튼 위에 화면 폭의 가는 선.
-  - 알림은 `ReminderWheelEditor`: 켜면 가는 선 아래 "알림 시간"과 **돌려서 고르는 시각 휠**(`TimeWheel`: 오전·오후 | 시 : 분, 가운데 줄에 옅은 띠, 분은 10분 단위, 24시간 기기는 0~23시, 오전·오후 위치는 기기 언어)이 펼쳐진다. 시안에 없는 요일 고르기는 기능이라 휠 아래에 남겼다. 습관 고치기 창은 높이가 좁아 기존 `ReminderEditor`(시각 창)를 그대로 쓴다.
+  - 알림은 `ReminderWheelEditor`: 켜면 가는 선 아래 "알림 시간"과 **돌려서 고르는 시각 휠**(`TimeWheel`: 오전·오후 | 시 : 분, 가운데 줄에 옅은 띠, 분은 10분 단위, 24시간 기기는 0~23시, 오전·오후 위치는 기기 언어)이 펼쳐진다. 시안에 없는 요일 고르기는 기능이라 휠 아래에 남겼다. **습관 고치기 창도 같은 휠 편집기를 흰 카드(`bitraCard`)에 담아 쓴다 (2026-12-22)** — 옛 `ReminderEditor`(시각을 누르면 뜨는 시계 창 `ReminderTimeDialog`)와 그 문구는 없앴다. 창이 길어지면 창 안에서 스크롤한다. 기기에서 보지는 못했다.
 - **상세 화면 시안 (2026-12-10, 밤 시안으로 개편)**: 바탕은 크림색 벽(`WallBackdrop`) 위에 벽에 걸린 오크 선반 하나(`DetailWall`, 병 바닥이 선반 윗면 가운데에 옴). 선반은 밝고 가는 가로 결의 오크 그림(`oak_shelf_top/front`, `scripts/shelf/make_shelf_textures.py`)이고 명암은 아주 약하게만 덮는다. 예전 창턱 사진은 상세 화면에서 쓰지 않는다(안내 화면은 `JarSceneBackdrop` 유지).
   시트(바탕 `#F9F7F2`)는 왼쪽에 이름(·한 줄 다짐), 오른쪽에 "52 / 100" 과 그 아래 "기록 보기 ›" 글자 링크, 그 아래 선반(`ShelfRow`: "선반 · N병" 글줄·시작일 정보 줄·구분선은 없앴다), 맨 아래 넓은 "구슬 담기" 버튼 하나.
   **선반이 비어 있으면** 첫 병 자리에 병의 옅은 잔상(`GHOST_ALPHA`)을, 선반 가운데에 "100알을 모으면 이곳에 보관됩니다" 글줄(병 크기에 맞춰 14/30/100)을 둔다. 버튼 바탕은 원목 구슬 중 가장 밝은 구슬의 평균색(주색 #E2D3BF, 2026-12-13 에 한 단계씩 두 번 밝게), 글자는 짙은 갈색(`BitraButton` 의 `containerColor`/`contentColor`).
@@ -178,7 +178,7 @@
 | `feature:settings` | 같음 | 설정: 계정(로그인·로그아웃·계정 삭제로 이동), 구독 상태, 소리·진동·이용 통계 켜고 끄기, 앱 버전. 값은 `SettingsRepository`(SharedPreferences), 상세 화면이 `JarSceneState` 로 장면에 넘긴다 |
 | `feature:paywall` | 같음 | 결제 시트 (MVI): 요금제 고르기·구독·구매 복원·구독 관리 링크. 가격 글자는 Play 가 준 것. 비회원이면 로그인 시트로 보낸다 |
 | `feature:widget` | 같음 | 홈 화면 병 위젯 (Glance): 습관 하나를 골라 2D 병 그림·숫자·"구슬 담기" 버튼. 담기·되돌리기는 위젯에서 바로 한다 (2026-12-06 A안). 저장소는 Hilt 진입점(`WidgetEntryPoint`)으로 꺼내고, 앱에서 기록이 바뀌면 `WidgetRefresher` 가 다시 그린다 |
-| `feature:reminder` | `habittracker.android.library`, `habittracker.hilt` | 습관 알림: `ReminderCoordinator` 가 설정·습관 변경을 지켜보며 AlarmManager 로 예약(`setAndAllowWhileIdle`, 정확한 시각 아님), 시각이 되면 `ReminderReceiver` 가 보낼지 판단해 알림을 띄우고 다음 알림을 예약. 재부팅·시각 변경 때 다시 예약. 화면 쪽 설정 UI 는 `core:designsystem` 의 `ReminderEditor` |
+| `feature:reminder` | `habittracker.android.library`, `habittracker.hilt` | 습관 알림: `ReminderCoordinator` 가 설정·습관 변경을 지켜보며 AlarmManager 로 예약(`setAndAllowWhileIdle`, 정확한 시각 아님), 시각이 되면 `ReminderReceiver` 가 보낼지 판단해 알림을 띄우고 다음 알림을 예약. 재부팅·시각 변경 때 다시 예약. 화면 쪽 설정 UI 는 `core:designsystem` 의 `ReminderWheelEditor` |
 | `feature:join-jar` | `habittracker.android.library(.compose)`, `habittracker.hilt` | 함께 채우는 병 참여 (MVI, 시안 27~29): 코드 입력, 초대 확인(만료·이미 씀·자리 없음·내 병·오프라인), 참여. 링크(`join?code=`)로 열리면 바로 확인한다. 목록의 "Join with a code" 로도 연다 |
 | `feature:archive` | 같음 | 보관함 (MVI, 2026-12-17): 봉인한 병을 벽 선반에 모아 보여 주는 화면. 습관·구슬 기록에서 병 목록을 만든다(`ArchiveReducer`). 병을 누르면 `app` 이 습관 상세로 보낸다 (ARCH-01) |
 | `feature:diary` | 같음 | 다이어리 (MVI): 목록(오늘 카드·달별 지난 글)과 글 화면(오늘만 편집, 자동 저장). 저장은 `DiaryRepository`(Room + 로그인 시 동기화) |
@@ -256,7 +256,7 @@ android studio render-compose-preview ...   # UI 변경 시 프리뷰를 렌더�
 - **배경은 흰색이다 (2026-12-14)**: 누런 아이보리·크림을 쓰지 않는다. 벽(`WallBackdrop`, 상세 화면 포함)·입력 화면 바탕(`BitraScreenIvory`)·입력 상자(`bitraCard`)·상세 화면·위젯 바탕이 모두 흰색(#FFFFFF)이고, 구분은 가는 선(#E7E5E2)과 옅은 그림자로 한다. 벽의 빛줄기 띠만 아주 옅게 남긴다. 예외: 메인 화면 벽은 2026-12-16 시안대로 창 햇살 그늘(옅은 회색)을 얹는다.
 - **담기·도착 안내(토스트)는 상세 화면 가운데 날짜 글줄 아래(상태 바 아래 60dp)** 에 뜨고, 날짜는 토스트가 떠도 계속 보인다 (2026-12-14). 병 수정 창은 아래 버튼을 가로로(취소 · 저장) 두고, 이름이 빈 채 저장을 누르면 이름 칸 아래에 짧은 안내를 보인다.
 - **실사화 (2026-12-14)**: 다이어리 그림(`diary_book.webp`)은 가죽 결·책등 광택·눌러 찍은 금박·직물 가름끈으로(2026-12-16 리넨 표지로 바뀜, 2026-12-17 고동색으로), 목표 카드 책갈피(`Ribbon`)는 2026-12-17 부터 그림 한 장(`diary_ribbon.webp`, `scripts/diary/make_diary_ribbon.py`: 촘촘한 직물 이랑·가장자리 올·제비꼬리 접힘·그림자)이다. 목표 힌트 글은 #978879, 일기 쓰기 버튼의 별 장식은 없앴다. 습관 만들기의 구슬 색 고르기는 병 안에서 쓰는 구슬 사진(`bead_pick_*.webp`)에 닿는 그림자를 깐다.
-- **위젯 병 고르기·알림 시각 창은 앱 화면 결로 다시 만들었다 (2026-12-14)**: 흰 바탕·세리프 제목·흰 카드 / 흰 카드 창에 나무색 시계 바늘·버튼(`ReminderTimeDialog`).
+- **위젯 병 고르기·알림 시각 창은 앱 화면 결로 다시 만들었다 (2026-12-14)**: 흰 바탕·세리프 제목·흰 카드 / 흰 카드 창에 나무색 시계 바늘·버튼(`ReminderTimeDialog`). 알림 시각 창은 2026-12-22 에 없앴다(휠로 대체).
 - 포춘 메모 시트의 진입 경로: 상세 화면 시트의 선반에서 완성된 병을 누른다 (`ShelfRow` → `OpenShelfJar`).
 
 - **두 버튼 얼럿 (2026-12-17)**: 버튼 둘이 있는 얼럿(삭제·병 떠나기·로그아웃·계정 삭제)은 좌우로 나란히 놓고 취소는 왼쪽, 확인은 오른쪽이다. 취소(`BitraSecondaryButton`)는 바탕 없이 외곽선만 둔다.

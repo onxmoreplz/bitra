@@ -32,11 +32,12 @@ import com.habittracker.bitra.core.model.ReminderSettings
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.TextStyle
+import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
  * 새 병 화면의 알림 설정 (2026-12-16 시안): 켜면 가는 선 아래 "알림 시간" 과 돌려서 고르는 시각 휠이 펼쳐진다.
- * 시각 창을 따로 띄우지 않는다. 습관 고치기 창은 높이가 좁아 [ReminderEditor] 를 그대로 쓴다.
+ * 시각 창을 따로 띄우지 않는다. 습관 만들기 화면과 습관 고치기 창이 같이 쓴다 (2026-12-22, 고치기 창도 휠로 바꿈).
  * 요일 고르기는 시안에 없지만 기능이라 휠 아래에 남겼다.
  */
 @Composable
@@ -113,4 +114,11 @@ private fun WheelSchedule(
     }
 }
 
+/** 지역의 한 주 시작 요일부터 (한국·미국 일요일, 유럽 월요일). */
+internal fun weekInLocaleOrder(): List<DayOfWeek> {
+    val first = WeekFields.of(Locale.getDefault()).firstDayOfWeek
+    return (0L until DAYS_IN_WEEK).map { first.plus(it) }
+}
+
+private const val DAYS_IN_WEEK = 7L
 private val WheelDivider = Color(0xFFF0EEEB)
