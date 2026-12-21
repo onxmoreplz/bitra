@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -21,9 +22,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -44,7 +44,6 @@ import com.habittracker.bitra.core.model.BeadColor
 @Composable
 internal fun BeadAddedSnackbar(
     visible: Boolean,
-    ordinal: String,
     color: BeadColor,
     onAddNote: () -> Unit,
     onUndo: () -> Unit,
@@ -62,15 +61,17 @@ internal fun BeadAddedSnackbar(
                 .fillMaxWidth()
                 .padding(horizontal = SnackbarSideMargin)
                 .toastSurface(RoundedCornerShape(SnackbarCorner))
-                .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
+                .padding(start = 18.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         ) {
             BeadDot(color = color)
             Text(
-                text = stringResource(R.string.habit_detail_added_snackbar, ordinal),
+                text = stringResource(R.string.habit_detail_added_snackbar),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.weight(1f).padding(start = 14.dp, end = 8.dp),
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.weight(1f).padding(start = 10.dp, end = 4.dp),
             )
             SnackbarAction(
                 text = stringResource(R.string.habit_detail_add_note),
@@ -94,18 +95,11 @@ internal fun BeadAddedSnackbar(
 
 @Composable
 private fun BeadDot(color: BeadColor, modifier: Modifier = Modifier) {
-    val (light, dark) = if (color == BeadColor.WOOD) WoodDot else WhiteDot
-    Spacer(
-        modifier = modifier
-            .size(BeadDotSize)
-            .background(
-                Brush.radialGradient(
-                    colors = listOf(light, dark),
-                    center = Offset(x = BEAD_DOT_HIGHLIGHT, y = BEAD_DOT_HIGHLIGHT),
-                    radius = BEAD_DOT_RADIUS,
-                ),
-                CircleShape,
-            ),
+    val image = if (color == BeadColor.WOOD) R.drawable.snackbar_bead_wood else R.drawable.snackbar_bead_white
+    Image(
+        painter = painterResource(image),
+        contentDescription = null,
+        modifier = modifier.size(BeadDotSize),
     )
 }
 
@@ -125,11 +119,7 @@ private val SnackbarSideMargin = 20.dp
 private val SnackbarCorner = 16.dp
 private val SnackbarDivider = Color(0xFFD9CDBA)
 private val SnackbarSubInk = Color(0xFF94806C)
-private val BeadDotSize = 32.dp
-private const val BEAD_DOT_HIGHLIGHT = 38f
-private const val BEAD_DOT_RADIUS = 70f
-private val WoodDot = Color(0xFFE6CDAA) to Color(0xFFB08A60)
-private val WhiteDot = Color(0xFFFFFFFF) to Color(0xFFD8D1C4)
+private val BeadDotSize = 20.dp
 
 @Preview(widthDp = 360, heightDp = 120)
 @Composable
@@ -137,7 +127,6 @@ internal fun BeadAddedSnackbarPreview() {
     HabitTrackerTheme {
         BeadAddedSnackbar(
             visible = true,
-            ordinal = "21st",
             color = BeadColor.WOOD,
             onAddNote = {},
             onUndo = {},

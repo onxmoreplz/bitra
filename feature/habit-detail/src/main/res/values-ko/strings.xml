@@ -58,7 +58,7 @@
         <item quantity="other">구슬 %1$d알</item>
     </plurals>
     <string name="habit_detail_board_hint">막대를 누르면 그날 담은 시각이 나와요.</string>
-    <string name="habit_detail_added_snackbar">%1$s번째 구슬이 추가되었습니다</string>
+    <string name="habit_detail_added_snackbar">구슬이 추가되었습니다.</string>
     <string name="habit_detail_callout">%1$s번째 구슬</string>
     <string-array name="habit_detail_ordinal_suffixes">
         <item></item>

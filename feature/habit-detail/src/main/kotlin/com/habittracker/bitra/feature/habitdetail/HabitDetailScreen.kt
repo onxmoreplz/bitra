@@ -408,12 +408,10 @@ internal fun HabitDetailScreenPreview() {
 @Composable
 private fun BoxScope.BeadSnackbarHost(state: HabitDetailState, onIntent: (HabitDetailIntent) -> Unit) {
     val beads = state.beadsInJar
-    val suffixes = stringArrayResource(R.array.habit_detail_ordinal_suffixes)
     // 하루 한도 안내 글줄이 버튼 위에 있으면 그만큼 더 띄운다
     val limitNoticeShown = state.isDailyLimitReached && !state.isJarFullPending
     BeadAddedSnackbar(
         visible = state.showUndo && beads > 0 && !state.isSealing && !state.isLoading && !state.isMissing,
-        ordinal = "$beads${suffixes[ordinalSuffixIndex(beads)]}",
         color = state.jarBeadColors.lastOrNull() ?: BeadColor.WOOD,
         onAddNote = { onIntent(HabitDetailNoteIntent.AddNoteToLastBead) },
         onUndo = { onIntent(HabitDetailIntent.UndoLastBead) },
