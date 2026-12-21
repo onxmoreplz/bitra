@@ -71,7 +71,6 @@ import com.habittracker.bitra.core.designsystem.component.WallBackdrop
 import com.habittracker.bitra.core.designsystem.component.WallShelf
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarStill
-import com.habittracker.bitra.core.jarscene.SettledPile
 import com.habittracker.bitra.core.jarscene.cachedSettledPile
 import com.habittracker.bitra.core.jarscene.settledPile
 import androidx.compose.foundation.layout.offset
@@ -195,10 +194,6 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
         val filled = state.habits.chunked(slots)
         filled + List((MIN_ROWS - filled.size).coerceAtLeast(0)) { emptyList() }
     }
-    // 병마다 구슬을 따로 쌓지 않도록 100알 병의 쌓인 모양을 한 번만 계산해 나눠 쓴다
-    val pile by produceState(initialValue = cachedSettledPile(SETTLED_CAPACITY)) {
-        value = settledPile(SETTLED_CAPACITY)
-    }
     val oliveStage = OliveGrowth.stage(state.activeHours)
     // 병 둘레 그림은 병마다 디코딩하지 않고 목록에서 한 번만 읽어 나눠 쓴다 (2026-12-17)
     val art = rememberShelfJarArt()
@@ -236,7 +231,6 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
                     val entrance = rememberEntrance(key = habit.id, order = rowIndex * slots + column)
                     ShelfJar(
                         habit = habit,
-                        pile = pile,
                         art = art,
                         onClick = { onIntent(HabitListIntent.OpenHabit(habit.id)) },
                         modifier = Modifier.weight(1f).entrance(entrance),
@@ -348,7 +342,6 @@ private fun ListHeader(
 @Composable
 private fun ShelfJar(
     habit: HabitCardUi,
-    pile: SettledPile?,
     art: ShelfJarArt,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -394,7 +387,6 @@ private fun ShelfJar(
             JarCaption(habit = habit)
             ShelfJarBody(
                 habit = habit,
-                pile = pile,
                 lit = done,
                 art = art,
                 tagAlpha = { tagAlpha },
@@ -411,13 +403,21 @@ private fun ShelfJar(
 @Composable
 private fun ShelfJarBody(
     habit: HabitCardUi,
-    pile: SettledPile?,
     lit: Boolean,
     art: ShelfJarArt,
     tagAlpha: () -> Float,
     shownBefore: Boolean,
     onShow: () -> Unit,
 ) {
+    // 100알 병은 실제 구슬 수만큼 쌓은 더미를 쓴다. 100알 더미의 앞쪽 N알을 잘라 쓰면 상세 화면과 모양이 달랐다.
+    // 같은 수의 더미는 캐시를 나눠 쓴다 (2026-12-22)
+    val count = habit.beadsInCurrentJar
+    val needsPile = habit.jarCapacity == SETTLED_CAPACITY && count > 0
+    val pile by produceState(
+        initialValue = cachedSettledPile(count).takeIf { needsPile },
+        key1 = count,
+        key2 = needsPile,
+    ) { value = if (needsPile) settledPile(count) else null }
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -426,13 +426,13 @@ private fun ShelfJarBody(
             .jarOnShelf(lit = lit, art = art, tagAlpha = tagAlpha),
     ) {
         // 100알 병은 미리 쌓아 둔 더미가 준비된 뒤에 그린다. 준비 전에 그리면 구슬이 하나씩 떨어지며 생긴다 (2026-12-10)
-        if (habit.jarCapacity != SETTLED_CAPACITY || pile != null) {
+        if (!needsPile || pile != null) {
             JarStill(
                 beadCount = habit.beadsInCurrentJar,
                 beadStyle = habit.beadStyle,
                 capacity = habit.jarCapacity,
                 sealed = false,
-                pile = pile.takeIf { habit.jarCapacity == SETTLED_CAPACITY },
+                pile = pile,
                 loading = { ShelfJarLoading() },
                 onShow = onShow,
                 skipIntro = shownBefore,
