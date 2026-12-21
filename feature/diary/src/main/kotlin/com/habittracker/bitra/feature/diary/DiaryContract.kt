@@ -27,9 +27,10 @@ data class DiaryListState(
 
     val selectedEntry: DiaryEntry? get() = selected?.let(::entryOn)
 
-    /** 넘길 수 있는 가장 이른 달: 첫 글의 달, 글이 없으면 이번 달. */
-    private val firstMonth: YearMonth? get() = today?.let { now ->
-        entries.minOfOrNull { it.date }?.let { YearMonth.from(minOf(it, now)) } ?: YearMonth.from(now)
+    /** 넘길 수 있는 가장 이른 달: 다이어리 시작일(2026-01-01)의 달. 그보다 앞선 글이 있으면 그 글의 달. */
+    private val firstMonth: YearMonth? get() = today?.let {
+        val first = entries.minOfOrNull { entry -> entry.date }?.let { oldest -> minOf(oldest, DiaryEntry.FIRST_DATE) }
+        YearMonth.from(first ?: DiaryEntry.FIRST_DATE)
     }
 
     val canGoPrevious: Boolean get() = month != null && firstMonth?.let { month > it } == true

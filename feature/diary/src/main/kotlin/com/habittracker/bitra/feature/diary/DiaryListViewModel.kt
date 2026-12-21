@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.DiaryGoalRepository
 import com.habittracker.bitra.core.data.repository.DiaryRepository
+import com.habittracker.bitra.core.model.DiaryEntry
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -43,9 +44,10 @@ class DiaryListViewModel @Inject constructor(
         when (intent) {
             DiaryListIntent.OpenToday -> effects.trySend(DiaryListSideEffect.NavigateToEntry(repository.today()))
             DiaryListIntent.OpenSelected -> mutableState.value.let { state ->
-                // 쓸 수 있는 오늘이거나 글이 있는 날만 열린다 (빈 지난 날·오지 않은 날은 열 것이 없다)
+                // 쓸 수 있는 날(시작일~오늘)이거나 글이 있는 날만 열린다
+                val today = state.today
                 state.selected
-                    ?.takeIf { it == state.today || state.entryOn(it) != null }
+                    ?.takeIf { (today != null && DiaryEntry.canEdit(it, today)) || state.entryOn(it) != null }
                     ?.let { effects.trySend(DiaryListSideEffect.NavigateToEntry(it)) }
             }
             DiaryListIntent.SaveGoal -> {

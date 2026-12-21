@@ -8,7 +8,7 @@ import java.time.LocalDate
  *
  * id 는 날짜(`2026-12-11`)다. 두 기기에서 같은 날 쓴 글이 둘로 갈라지지 않고 한 편으로 합쳐지게 하려는 것이다
  * (병합은 늦게 고친 쪽이 이긴다 — `SyncMerger`). 글을 모두 지우면 물리 삭제하지 않고 [deletedAt] 을 찍는다 (ARCH-05 와 같은 이유).
- * 쓸 수 있는 날은 오늘뿐이고, 지난 글은 읽기만 한다 ([canEdit]).
+ * 쓸 수 있는 날은 [FIRST_DATE](다이어리 표지의 해 첫날)부터 오늘까지다. 오지 않은 날은 쓰지 못한다 ([canEdit]).
  */
 data class DiaryEntry(
     val date: LocalDate,
@@ -35,8 +35,11 @@ data class DiaryEntry(
 
         fun dateOf(id: String): LocalDate? = runCatching { LocalDate.parse(id) }.getOrNull()
 
-        /** 오늘 글만 쓸 수 있다. 지난 날(그리고 아직 오지 않은 날)은 읽기 전용이다. */
-        fun canEdit(date: LocalDate, today: LocalDate): Boolean = date == today
+        /** 다이어리가 시작하는 날. 표지가 2026 이라 2026-01-01 부터 보고 쓴다 (2026-12-21). */
+        val FIRST_DATE: LocalDate = LocalDate.of(2026, 1, 1)
+
+        /** [FIRST_DATE] 부터 오늘까지의 날에 쓰고 고칠 수 있다. 아직 오지 않은 날과 그 이전은 쓰지 못한다. */
+        fun canEdit(date: LocalDate, today: LocalDate): Boolean = date >= FIRST_DATE && date <= today
 
         /** 저장할 글: 줄 끝 공백과 끝의 빈 줄을 지우고 [MAX_LENGTH] 자로 자른다 (이모지를 반만 남기지 않는다). */
         fun normalize(text: String): String = clip(text.lines().joinToString("\n") { it.trimEnd() }.trimEnd())

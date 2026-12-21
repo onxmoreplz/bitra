@@ -4,6 +4,7 @@ import com.habittracker.bitra.core.data.sync.SyncKind
 import com.habittracker.bitra.core.data.testdouble.FakeDiaryDao
 import com.habittracker.bitra.core.data.testdouble.FakeSyncOutbox
 import com.habittracker.bitra.core.data.testdouble.timeSourceAt
+import com.habittracker.bitra.core.model.DiaryEntry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -28,11 +29,12 @@ class OfflineFirstDiaryRepositoryTest {
     }
 
     @Test
-    fun otherDaysCannotBeWritten() = runBlocking {
-        assertFalse(repository.save(today.minusDays(1), "어제 글"))
+    fun pastDaysCanBeWrittenButFutureAndPreStartDaysCannot() = runBlocking {
+        assertTrue(repository.save(today.minusDays(1), "어제 글"))
         assertFalse(repository.save(today.plusDays(1), "내일 글"))
-        assertTrue(repository.observeEntries().first().isEmpty())
-        assertTrue(outbox.isEmpty())
+        assertFalse(repository.save(DiaryEntry.FIRST_DATE.minusDays(1), "2025 글"))
+        assertEquals(listOf("어제 글"), repository.observeEntries().first().map { it.body })
+        assertEquals(setOf("2026-12-10"), outbox.pending(SyncKind.DIARY).keys)
     }
 
     @Test

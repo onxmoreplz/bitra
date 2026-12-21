@@ -22,9 +22,11 @@ class DiaryEntryTest {
     }
 
     @Test
-    fun onlyTodayCanBeEdited() {
+    fun daysFromJanuaryFirstUpToTodayCanBeEdited() {
         assertTrue(DiaryEntry.canEdit(day, day))
-        assertFalse(DiaryEntry.canEdit(day.minusDays(1), day))
+        assertTrue(DiaryEntry.canEdit(day.minusDays(1), day))
+        assertTrue(DiaryEntry.canEdit(DiaryEntry.FIRST_DATE, day))
+        assertFalse(DiaryEntry.canEdit(DiaryEntry.FIRST_DATE.minusDays(1), day))
         assertFalse(DiaryEntry.canEdit(day.plusDays(1), day))
     }
 

@@ -64,7 +64,7 @@ class DiaryViewModelTest {
     }
 
     @Test
-    fun monthNavigationStopsAtFirstEntryAndThisMonth() {
+    fun monthNavigationStopsAtJanuary2026AndThisMonth() {
         repository.entries.value = listOf(entry(today.minusMonths(1), "지난달"))
         val viewModel = list()
         assertFalse(viewModel.state.value.canGoNext)
@@ -74,8 +74,12 @@ class DiaryViewModelTest {
         assertEquals(YearMonth.from(today.minusMonths(1)), viewModel.state.value.month)
         // 지난달로 넘기면 그 달의 마지막 글이 골라진다
         assertEquals(today.minusMonths(1), viewModel.state.value.selected)
+        // 시작일(2026-01)까지는 글이 없는 달도 넘긴다
+        repeat(MONTHS_BACK_TO_JANUARY) { viewModel.onIntent(DiaryListIntent.PreviousMonth) }
+        assertEquals(YearMonth.of(2026, 1), viewModel.state.value.month)
+        assertFalse(viewModel.state.value.canGoPrevious)
         viewModel.onIntent(DiaryListIntent.PreviousMonth)
-        assertEquals(YearMonth.from(today.minusMonths(1)), viewModel.state.value.month)
+        assertEquals(YearMonth.of(2026, 1), viewModel.state.value.month)
     }
 
     @Test
@@ -179,13 +183,21 @@ class DiaryViewModelTest {
     }
 
     @Test
-    fun pastEntriesAreReadOnlyAndIgnoreTyping() {
+    fun pastDaysCanBeWrittenAndSaved() = runTest {
         repository.entries.value = listOf(entry(yesterday, "어제 글"))
         val viewModel = editor(yesterday)
+        assertTrue(viewModel.state.value.canEdit)
         viewModel.onIntent(DiaryEditorIntent.ChangeText("고쳐 쓰기"))
         viewModel.onIntent(DiaryEditorIntent.Flush)
+        assertEquals(listOf(yesterday to "고쳐 쓰기"), repository.saved)
+    }
+
+    @Test
+    fun daysBeforeTheDiaryStartAreReadOnlyAndIgnoreTyping() {
+        val viewModel = editor(DiaryEntry.FIRST_DATE.minusDays(1))
+        viewModel.onIntent(DiaryEditorIntent.ChangeText("쓰기"))
+        viewModel.onIntent(DiaryEditorIntent.Flush)
         assertFalse(viewModel.state.value.canEdit)
-        assertEquals("어제 글", viewModel.state.value.text)
         assertTrue(repository.saved.isEmpty())
     }
 
@@ -210,5 +222,10 @@ class DiaryViewModelTest {
     fun anotherDayOpenedFromAnOldLinkIsReadOnlyEvenIfItIsInTheFuture() {
         val viewModel = editor(today.plusDays(1))
         assertFalse(viewModel.state.value.canEdit)
+    }
+
+    private companion object {
+        /** 2026-12 에서 2026-01 까지 넘기는 횟수보다 넉넉한 값 */
+        const val MONTHS_BACK_TO_JANUARY = 20
     }
 }

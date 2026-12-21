@@ -16,7 +16,7 @@
     <string name="diary_editor_hint">오늘 하루는 어땠나요?</string>
     <string name="diary_editor_saved">저장됨</string>
     <string name="diary_editor_saving">저장 중…</string>
-    <string name="diary_editor_read_only">지난 날의 글은 읽기만 할 수 있어요.</string>
+    <string name="diary_editor_read_only">이 날은 읽기만 할 수 있어요.</string>
     <string name="diary_editor_count">%1$d / %2$d</string>
     <string name="diary_goal_dialog_sub">한 줄이면 충분해요. 한 달 동안 지킬 수 있는 만큼만.</string>
     <string name="diary_goal_cancel">닫기</string>

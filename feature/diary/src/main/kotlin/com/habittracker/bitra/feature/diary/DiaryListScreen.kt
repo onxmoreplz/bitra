@@ -43,6 +43,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
+import com.habittracker.bitra.core.model.DiaryEntry
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -290,12 +291,13 @@ private fun DayPanel(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = CardGap).weight(1f),
         )
-        // 빈 지난 날은 열 것이 없어 버튼을 두지 않는다
-        if (isToday || entry != null) {
+        // 쓸 수 있는 날이면 쓰기·수정, 쓸 수 없는 날은 글이 있을 때만 보기 버튼을 둔다
+        val canWrite = DiaryEntry.canEdit(selected, today)
+        if (canWrite || entry != null) {
             BitraButton(
                     text = stringResource(
                         when {
-                            !isToday -> R.string.diary_button_read
+                            !canWrite -> R.string.diary_button_read
                             entry == null -> R.string.diary_button_write
                             else -> R.string.diary_button_edit
                         },
