@@ -3,6 +3,7 @@ package com.habittracker.bitra
 import android.app.Application
 import com.habittracker.bitra.core.data.repository.SubscriptionStore
 import com.habittracker.bitra.core.data.sync.SyncManager
+import com.habittracker.bitra.core.data.time.TrustedClockSync
 import com.habittracker.bitra.feature.reminder.ReminderCoordinator
 import com.habittracker.bitra.feature.widget.WidgetRefresher
 import dagger.hilt.android.HiltAndroidApp
@@ -15,6 +16,9 @@ class HabitTrackerApplication : Application() {
     lateinit var syncManager: SyncManager
 
     @Inject
+    lateinit var trustedClockSync: TrustedClockSync
+
+    @Inject
     lateinit var subscriptionStore: SubscriptionStore
 
     @Inject
@@ -25,6 +29,8 @@ class HabitTrackerApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // 서버 시각을 받아 시계의 기준으로 삼는다 (기기 날짜를 바꿔도 하루 한도·일기 날짜가 안 속도록)
+        trustedClockSync.start()
         // 로그인한 동안 기기 기록과 서버 백업을 맞춘다 (비로그인이면 아무것도 하지 않는다)
         syncManager.start()
         // 로그인한 동안 Play 구매 내역을 확인해 구독 권한을 맞춘다

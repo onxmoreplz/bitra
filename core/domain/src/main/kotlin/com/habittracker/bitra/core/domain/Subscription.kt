@@ -38,10 +38,12 @@ data class ServerClock(
     val anchorElapsedMillis: Long,
     val anchorBootCount: Int,
 ) {
-    fun now(elapsedMillis: Long, bootCount: Int): Instant {
-        val sameBoot = bootCount == anchorBootCount && elapsedMillis >= anchorElapsedMillis
-        return if (sameBoot) anchor.plusMillis(elapsedMillis - anchorElapsedMillis) else anchor
-    }
+    /** 기준점을 받은 뒤 다시 부팅하지 않았다. 이때만 단조 시계로 지난 시간을 알 수 있다. */
+    fun isSameBoot(elapsedMillis: Long, bootCount: Int): Boolean =
+        bootCount == anchorBootCount && elapsedMillis >= anchorElapsedMillis
+
+    fun now(elapsedMillis: Long, bootCount: Int): Instant =
+        if (isSameBoot(elapsedMillis, bootCount)) anchor.plusMillis(elapsedMillis - anchorElapsedMillis) else anchor
 }
 
 object SubscriptionJudge {

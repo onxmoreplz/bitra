@@ -20,12 +20,19 @@ import com.habittracker.bitra.core.data.repository.PreferencesReminderRepository
 import com.habittracker.bitra.core.data.repository.PreferencesSettingsRepository
 import com.habittracker.bitra.core.data.repository.ReminderRepository
 import com.habittracker.bitra.core.data.repository.SettingsRepository
+import android.content.Context
+import com.habittracker.bitra.core.data.time.DeviceUptime
 import com.habittracker.bitra.core.data.time.IdGenerator
+import com.habittracker.bitra.core.data.time.PreferencesTimeAnchorStore
+import com.habittracker.bitra.core.data.time.TimeAnchorStore
+import com.habittracker.bitra.core.data.time.TrustedClock
+import com.habittracker.bitra.core.data.time.Uptime
 import com.habittracker.bitra.core.domain.HabitLimitPolicy
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.time.Clock
 import javax.inject.Singleton
@@ -71,7 +78,19 @@ internal abstract class DataModule {
 
     companion object {
         @Provides
-        fun provideClock(): Clock = Clock.systemDefaultZone()
+        @Singleton
+        fun provideTimeAnchorStore(@ApplicationContext context: Context): TimeAnchorStore =
+            PreferencesTimeAnchorStore(context)
+
+        @Provides
+        @Singleton
+        fun provideUptime(@ApplicationContext context: Context): Uptime = DeviceUptime(context)
+
+        /** 기기 날짜를 바꿔도 영향받지 않는 시계 (서버 시각 기준, [TrustedClock]). */
+        @Provides
+        @Singleton
+        fun provideClock(anchors: TimeAnchorStore, uptime: Uptime): Clock =
+            TrustedClock(Clock.systemDefaultZone(), anchors, uptime)
 
         @Provides
         fun provideIdGenerator(): IdGenerator = IdGenerator.Uuid

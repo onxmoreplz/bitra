@@ -45,7 +45,7 @@
   </table>
   <p><strong>함께 채우는 병에서 상대에게 보이는 정보.</strong> 함께 채우는 병은 두 사람이 같은 병을 보는 기능이라, 그 병의 다른 멤버는 내 이름(Google 표시 이름), 내가 그 병에 구슬을 담은 시각, 그 구슬에 남긴 메모를 볼 수 있습니다. 이메일 주소는 보이지 않습니다. 이 공유는 이용자가 직접 초대 링크를 보내거나 받은 초대로 참여해야만 일어나며, 이용자는 언제든 병에서 나갈 수 있습니다. 초대 링크를 받은 사람은 참여 전에도 병 이름, 초대한 사람의 이름, 지금 담긴 구슬 수를 볼 수 있습니다.</p>
   <p><strong>구독 확인.</strong> 앱은 유료 구독이 있는지 확인하려고 Google Play가 준 구매 토큰과 상품 ID를 로그인한 계정 정보와 함께 운영자의 서버(Google Cloud Functions, 서울 리전)로 보냅니다. 서버는 이 토큰으로 Google Play에 구독이 유효한지 묻기만 하고, 구매 토큰을 데이터베이스에 저장하지 않습니다. 확인 결과(만료 시각, 자동 갱신 여부)는 오프라인에서도 판단할 수 있도록 휴대폰에만 보관합니다. 카드 번호 등 결제 수단 정보는 Google Play가 처리하며 운영자는 받지 않습니다. 구매 내역은 Google Play(Google LLC)에도 남으며, 그 처리는 Google의 개인정보 처리방침에 따릅니다.</p>
-  <p>로그인하지 않고 쓰는 동안의 기록과 앱 설정(소리·진동 등), 그리고 습관 알림 설정(시각·요일)은 로그인 여부와 관계없이 휴대폰에만 저장되며 운영자에게 전송되지 않습니다. 알림은 휴대폰 안에서 예약해 보내며, 서버를 거치는 푸시 알림은 쓰지 않습니다. 서비스는 광고 식별자, GPS 같은 위치 정보, 연락처, 사진을 수집하지 않습니다. 이용 통계와 앱 오류 기록(위 표)은 로그인 여부와 관계없이 보내지만, 습관 이름·메모·다이어리·이름·이메일 같은 내용은 담지 않습니다.</p>
+  <p>로그인하지 않고 쓰는 동안의 기록과 앱 설정(소리·진동 등), 그리고 습관 알림 설정(시각·요일)은 로그인 여부와 관계없이 휴대폰에만 저장되며 운영자에게 전송되지 않습니다. 알림은 휴대폰 안에서 예약해 보내며, 서버를 거치는 푸시 알림은 쓰지 않습니다. 서비스는 광고 식별자, GPS 같은 위치 정보, 연락처, 사진을 수집하지 않습니다. 이용 통계와 앱 오류 기록(위 표)은 로그인 여부와 관계없이 보내지만, 습관 이름·메모·다이어리·이름·이메일 같은 내용은 담지 않습니다. 또한 앱은 정확한 시각을 확인하려고 운영 사이트(bitra-e7025.web.app)에 본문 없는 시각 확인 요청을 보냅니다. 이 요청에는 기록이나 계정 정보가 담기지 않으며, 접속 IP 같은 일반적인 접속 기록만 호스팅에 남을 수 있습니다.</p>
 
   <h2>2. 보유 및 이용 기간</h2>
   <ul>
@@ -140,7 +140,7 @@
     <li><strong>When you contact us:</strong> your email address and message.</li>
   </ul>
   <p><strong>What the other person in a shared jar sees.</strong> The other member of a shared jar sees your name (your Google display name), when you added each bead to that jar, and any note on those beads. They do not see your email address. This only happens when you send an invite or join one, and you can leave at any time. Someone who opens your invite link sees the jar's name, your name and how many beads it holds before joining.</p>
-  <p>We do not use ads, advertising IDs, GPS location, contacts or photos, and we do not sell or share your data with third parties. Usage statistics are never used for advertising, and ad personalization is switched off.</p>
+  <p>We do not use ads, advertising IDs, GPS location, contacts or photos, and we do not sell or share your data with third parties. Usage statistics are never used for advertising, and ad personalization is switched off. To confirm the correct time, the app also sends a request with no content to our site (bitra-e7025.web.app) and reads the time from the response. It carries no records or account data; only ordinary access logs such as the IP address may remain with the hosting provider.</p>
 
   <h2>Why</h2>
   <p>To back up your records and sync them across your devices, to show your account in the app, to answer your requests, and to understand how the app is used so we can improve it.</p>
