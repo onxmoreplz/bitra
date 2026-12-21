@@ -9,6 +9,9 @@ import com.habittracker.bitra.core.designsystem.component.NotificationPermission
 import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.navigationBarsPadding
+import com.habittracker.bitra.core.model.BeadColor
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -158,6 +161,7 @@ internal fun HabitDetailScreen(
                 else -> HabitSheet(state = state, onIntent = onIntent, onShelfSlotPlace = { shelfSlot = it })
             }
         }
+        BeadSnackbarHost(state = state, onIntent = onIntent)
         if (state.isMissing) {
             // 위젯·알림에서 지워진 병으로 들어온 경우 (2026-12-10): 막다른 화면 대신 안내하고 이전(메인)으로 보낸다
             BitraAlertDialog(
@@ -266,25 +270,9 @@ private fun JarSceneArea(
                     R.string.habit_detail_callout,
                     "$beads${suffixes[ordinalSuffixIndex(beads)]}",
                 ).takeIf { beads > 0 && !state.isSealing },
-                // 방금 담은 구슬이면 글줄 아래에 메모·되돌리기가 붙는다. 다시 담거나 화면을 떠날 때까지 남는다 (2026-12-21)
-                calloutActions = if (state.showUndo) {
-                    listOf(
-                        stringResource(R.string.habit_detail_add_note),
-                        stringResource(R.string.habit_detail_undo),
-                    )
-                } else {
-                    emptyList()
-                },
                 highlightLatest = true,
             ),
             calloutStyle = MaterialTheme.typography.bodySmall.copy(fontSize = CALLOUT_TEXT_SIZE),
-            onCalloutAction = { index ->
-                val intent: HabitDetailIntent = when (index) {
-                    CALLOUT_NOTE -> HabitDetailNoteIntent.AddNoteToLastBead
-                    else -> HabitDetailIntent.UndoLastBead
-                }
-                onIntent(intent)
-            },
             onPileSettle = { onIntent(HabitDetailIntent.PileSettled(it)) },
             onFirstFrame = onFirstFrame,
             modifier = Modifier.fillMaxSize(),
@@ -310,9 +298,6 @@ private fun TopBarDate(visible: Boolean, today: LocalDate?, modifier: Modifier =
 }
 
 private const val DATE_SKELETON = "MMMMdEEEE"
-
-/** 지시선 아래 글의 순서: 메모 남기기, 되돌리기. */
-private const val CALLOUT_NOTE = 0
 
 /** 장면 위쪽 줄: 뒤로, 담기 알림, ⋯ 메뉴. 상태 바 뒤로는 창가 사진이 보인다. */
 @Composable
@@ -418,3 +403,29 @@ internal fun HabitDetailScreenPreview() {
     }
 }
 
+
+/** 구슬을 담은 직후 아래 "구슬 담기" 버튼 위에 뜨는 스낵바 (2026-12-21). 봉인 중·불러오는 중에는 뺀다. */
+@Composable
+private fun BoxScope.BeadSnackbarHost(state: HabitDetailState, onIntent: (HabitDetailIntent) -> Unit) {
+    val beads = state.beadsInJar
+    val suffixes = stringArrayResource(R.array.habit_detail_ordinal_suffixes)
+    // 하루 한도 안내 글줄이 버튼 위에 있으면 그만큼 더 띄운다
+    val limitNoticeShown = state.isDailyLimitReached && !state.isJarFullPending
+    BeadAddedSnackbar(
+        visible = state.showUndo && beads > 0 && !state.isSealing && !state.isLoading && !state.isMissing,
+        ordinal = "$beads${suffixes[ordinalSuffixIndex(beads)]}",
+        color = state.jarBeadColors.lastOrNull() ?: BeadColor.WOOD,
+        onAddNote = { onIntent(HabitDetailNoteIntent.AddNoteToLastBead) },
+        onUndo = { onIntent(HabitDetailIntent.UndoLastBead) },
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .navigationBarsPadding()
+            .padding(bottom = if (limitNoticeShown) SNACKBAR_BOTTOM_WITH_NOTICE else SNACKBAR_BOTTOM),
+    )
+}
+
+/** 시트 아래 여백 16 + 버튼 56 + 간격 12. */
+private val SNACKBAR_BOTTOM = 84.dp
+
+/** 위에 하루 한도 안내 글줄(약 20 + 12)이 있을 때. */
+private val SNACKBAR_BOTTOM_WITH_NOTICE = 120.dp

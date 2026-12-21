@@ -49,6 +49,9 @@ class HabitDetailScreenshotTest {
     fun habitDetail() = capture("habit_detail") { HabitDetailScreenPreview() }
 
     @Test
+    fun beadAddedSnackbar() = capture("bead_added_snackbar") { BeadAddedSnackbarPreview() }
+
+    @Test
     fun habitSheet() = capture("habit_sheet") { HabitSheetPreview() }
 
     @Test

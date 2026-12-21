@@ -2,7 +2,6 @@
 <resources>
     <string name="habit_detail_back_description">Back</string>
     <string name="habit_detail_missing">This jar couldn’t be found.</string>
-    <string name="habit_detail_dropped">Bead added</string>
     <string name="habit_detail_undo">Undo</string>
     <plurals name="habit_detail_resurfaced_ago">
         <item quantity="one">%1$d day ago</item>
@@ -67,6 +66,7 @@
         <item quantity="other">%1$d beads</item>
     </plurals>
     <string name="habit_detail_board_hint">Tap a peg to see when you added that day’s beads.</string>
+    <string name="habit_detail_added_snackbar">%1$s bead added</string>
     <string name="habit_detail_callout">%1$s bead</string>
     <string-array name="habit_detail_ordinal_suffixes">
         <item>th</item>

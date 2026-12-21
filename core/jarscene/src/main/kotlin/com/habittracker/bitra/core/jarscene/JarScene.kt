@@ -36,7 +36,6 @@ fun JarScene(
     onPileSettle: (List<BeadPosition>) -> Unit = {},
     onFirstFrame: () -> Unit = {},
     calloutStyle: TextStyle = TextStyle.Default,
-    onCalloutAction: (Int) -> Unit = {},
 ) {
     val currentOnFirstFrame by rememberUpdatedState(onFirstFrame)
     // 병 크기는 습관마다 고정이라, 바뀌면 장면을 새로 만든다. 색은 장면을 그대로 두고 다시 칠한다
@@ -75,9 +74,8 @@ fun JarScene(
             paint = paint,
             onFirstFrame = { currentOnFirstFrame() },
             modifier = modifier,
-            callout = state.calloutLabel?.let { Callout(it, calloutStyle, measurer, state.calloutActions) },
+            callout = state.calloutLabel?.let { Callout(it, calloutStyle, measurer) },
             highlightLatest = state.highlightLatest,
-            onCalloutAction = onCalloutAction,
         )
     }
 }
