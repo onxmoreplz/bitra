@@ -211,4 +211,15 @@ class DiaryViewModelTest {
         val viewModel = editor(today.plusDays(1))
         assertFalse(viewModel.state.value.canEdit)
     }
+
+    @Test
+    fun editorKnowsWhichDaysHaveEntriesForTheCalendarDots() {
+        repository.entries.value = listOf(entry(yesterday, "어제 글"))
+        val viewModel = editor(today)
+        assertEquals(setOf(yesterday), viewModel.state.value.written)
+        assertEquals(today, viewModel.state.value.today)
+        // 글을 쓰기 시작하면 오늘에도 점이 찍힌다
+        viewModel.onIntent(DiaryEditorIntent.ChangeText("오늘 글"))
+        assertEquals(setOf(yesterday, today), viewModel.state.value.dotted)
+    }
 }

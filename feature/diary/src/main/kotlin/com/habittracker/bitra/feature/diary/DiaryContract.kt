@@ -27,6 +27,9 @@ data class DiaryListState(
 
     val selectedEntry: DiaryEntry? get() = selected?.let(::entryOn)
 
+    /** 탁상 달력에 점을 찍을, 글이 있는 날. */
+    val writtenDates: Set<LocalDate> get() = entries.mapTo(HashSet()) { it.date }
+
     /** 넘길 수 있는 가장 이른 달: 첫 글의 달, 글이 없으면 이번 달. */
     private val firstMonth: YearMonth? get() = today?.let { now ->
         entries.minOfOrNull { it.date }?.let { YearMonth.from(minOf(it, now)) } ?: YearMonth.from(now)
@@ -77,7 +80,14 @@ data class DiaryEditorState(
     val canEdit: Boolean = false,
     /** 화면의 글이 저장된 글과 같은지. */
     val saved: Boolean = true,
-)
+    /** 탁상 달력에 점을 찍을, 글이 있는 날 (처음에 한 번 읽는다). */
+    val written: Set<LocalDate> = emptySet(),
+    /** 오늘. 달력에서 오지 않은 날을 흐리게 보이려고 쓴다. */
+    val today: LocalDate = date,
+) {
+    /** 달력에 점을 찍을 날: 저장된 글이 있는 날, 그리고 지금 쓰고 있는 날. */
+    val dotted: Set<LocalDate> get() = if (text.isBlank()) written - date else written + date
+}
 
 sealed interface DiaryEditorIntent {
     data class ChangeText(val text: String) : DiaryEditorIntent

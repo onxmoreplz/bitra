@@ -56,7 +56,11 @@ internal object DiaryEditorReducer {
             text = entry?.body.orEmpty(),
             canEdit = DiaryEntry.canEdit(state.date, today),
             saved = true,
+            today = today,
         )
+
+    /** 글이 있는 날들을 불러왔다 (달력의 점). */
+    fun withWritten(state: DiaryEditorState, dates: Set<LocalDate>): DiaryEditorState = state.copy(written = dates)
 
     fun reduce(state: DiaryEditorState, intent: DiaryEditorIntent): DiaryEditorState = when (intent) {
         is DiaryEditorIntent.ChangeText ->

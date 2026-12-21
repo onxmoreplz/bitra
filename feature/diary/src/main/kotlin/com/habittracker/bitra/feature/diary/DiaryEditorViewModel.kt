@@ -41,6 +41,10 @@ class DiaryEditorViewModel @Inject constructor(
             val entry = repository.observe(date).first()
             mutableState.update { DiaryEditorReducer.loaded(it, entry, repository.today()) }
         }
+        viewModelScope.launch {
+            val dates = repository.observeEntries().first().map { it.date }.toSet()
+            mutableState.update { DiaryEditorReducer.withWritten(it, dates) }
+        }
     }
 
     fun onIntent(intent: DiaryEditorIntent) {

@@ -21,4 +21,7 @@
     <string name="diary_goal_dialog_sub">한 줄이면 충분해요. 한 달 동안 지킬 수 있는 만큼만.</string>
     <string name="diary_goal_cancel">닫기</string>
     <string name="diary_goal_count">%1$d / %2$d</string>
+    <string name="diary_editor_title_write">일기 작성</string>
+    <string name="diary_editor_done">완료</string>
+    <string name="diary_editor_chars">%1$d자</string>
 </resources>

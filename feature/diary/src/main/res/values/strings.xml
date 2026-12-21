@@ -21,4 +21,7 @@
     <string name="diary_goal_dialog_sub">One line is enough. Pick something you can keep all month.</string>
     <string name="diary_goal_cancel">Close</string>
     <string name="diary_goal_count">%1$d / %2$d</string>
+    <string name="diary_editor_title_write">Write entry</string>
+    <string name="diary_editor_done">Done</string>
+    <string name="diary_editor_chars">%1$d chars</string>
 </resources>
