@@ -101,8 +101,8 @@ private fun BeadDot(color: BeadColor, modifier: Modifier = Modifier) {
             .background(
                 Brush.radialGradient(
                     colors = listOf(light, dark),
-                    center = Offset(x = BeadDotHighlight, y = BeadDotHighlight),
-                    radius = BeadDotRadius,
+                    center = Offset(x = BEAD_DOT_HIGHLIGHT, y = BEAD_DOT_HIGHLIGHT),
+                    radius = BEAD_DOT_RADIUS,
                 ),
                 CircleShape,
             ),
@@ -126,8 +126,8 @@ private val SnackbarCorner = 16.dp
 private val SnackbarDivider = Color(0xFFD9CDBA)
 private val SnackbarSubInk = Color(0xFF94806C)
 private val BeadDotSize = 32.dp
-private const val BeadDotHighlight = 38f
-private const val BeadDotRadius = 70f
+private const val BEAD_DOT_HIGHLIGHT = 38f
+private const val BEAD_DOT_RADIUS = 70f
 private val WoodDot = Color(0xFFE6CDAA) to Color(0xFFB08A60)
 private val WhiteDot = Color(0xFFFFFFFF) to Color(0xFFD8D1C4)
 
