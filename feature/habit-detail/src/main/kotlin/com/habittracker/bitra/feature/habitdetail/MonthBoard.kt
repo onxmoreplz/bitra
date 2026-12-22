@@ -1,6 +1,5 @@
 package com.habittracker.bitra.feature.habitdetail
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,21 +7,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -36,10 +32,10 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
- * 달 단위 달력 (2026-12-14 시안 "월별 조회", 담백하게 덜어냄): 화면 너비의 92% 쯤 되는 세로 결 오크 판에 요일 머리줄과
- * 날짜 칩이 걸려 있다. 판 아래 선반은 없고 판은 둥근 모서리와 부드러운 그림자만 가진다.
- * - 구슬을 담은 날: 못이 박힌 광택 호두색 칩 (누르면 아래 시트가 그날로 바뀐다).
- * - 담지 않은 날: 못 없는 납작한 크림색 칩에 점선 고리. 생성일 이전도 같은 칩이다. 앞으로 올 날은 숫자만 흐리게. 오늘은 숫자 아래 점, 지금 보는 날은 칸 뒤 은은한 영역.
+ * 달 단위 달력 (2026-12-14 시안 "월별 조회", 2026-12-22 실사 렌더링): 화면 너비의 92% 쯤 되는 세로 결 오크 판에
+ * 요일 머리줄과 날짜 칩이 걸려 있다. 판 아래 선반은 없다.
+ * - 구슬을 담은 날: 나무 못에 걸린 호두나무 원판 (누르면 아래 시트가 그날로 바뀐다).
+ * - 담지 않은 날: 못 없는 얇은 단풍나무 원판에 새긴 점선 고리. 생성일 이전도 같은 칩이다. 앞으로 올 날은 숫자만 흐리게. 오늘은 숫자 아래 점, 지금 보는 날은 칸 뒤 은은한 영역.
  * 한 주의 첫 요일은 기기 지역 설정을 따른다.
  */
 @Composable
@@ -54,29 +50,16 @@ internal fun MonthBoard(
     val locale = LocalConfiguration.current.locales[0]
     val firstDayOfWeek = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val weeks = remember(month, firstDayOfWeek) { monthWeeks(month, firstDayOfWeek).map(::MonthWeek) }
+    val board = rememberRecordBoard()
+    val chips = rememberChipArt()
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxWidth()) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(BOARD_SHARE)
-                .shadow(BOARD_ELEVATION, BoardShape, clip = false)
-                .boardThickness(BOARD_CORNER)
-                .clip(BoardShape)
-                .drawWithContent {
-                    drawContent()
-                    drawBoardShade()
-                },
-        ) {
-            Image(
-                painter = painterResource(R.drawable.month_oak_board),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize(),
-            )
+        Box(modifier = Modifier.fillMaxWidth(BOARD_SHARE).drawBehind { drawRecordBoard(board) }) {
             Column(modifier = Modifier.padding(BOARD_SIDE, BOARD_TOP, BOARD_SIDE, BOARD_BOTTOM)) {
                 WeekdayHeader(firstDayOfWeek = firstDayOfWeek, locale = locale)
                 weeks.forEach { week ->
                     WeekRow(
                         week = week,
+                        chips = chips,
                         beadCounts = beadCounts,
                         today = today,
                         selectedDay = selectedDay,
@@ -91,6 +74,7 @@ internal fun MonthBoard(
 @Composable
 private fun WeekRow(
     week: MonthWeek,
+    chips: ChipArt,
     beadCounts: BeadCounts,
     today: LocalDate,
     selectedDay: LocalDate?,
@@ -105,6 +89,7 @@ private fun WeekRow(
             } else {
                 DayChip(
                     day = day,
+                    chips = chips,
                     beads = beadCounts[day],
                     isFuture = day.isAfter(today),
                     selected = day == selectedDay,
@@ -123,7 +108,7 @@ private fun WeekdayHeader(firstDayOfWeek: DayOfWeek, locale: Locale, modifier: M
         for (offset in 0 until DAYS_IN_WEEK) {
             Text(
                 text = firstDayOfWeek.plus(offset.toLong()).getDisplayName(TextStyle.SHORT, locale),
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.copy(shadow = EngraveLight),
                 fontWeight = FontWeight.Medium,
                 color = EngraveInk,
                 textAlign = TextAlign.Center,
@@ -149,15 +134,15 @@ internal fun monthWeeks(month: YearMonth, firstDayOfWeek: DayOfWeek): List<List<
 private const val DAYS_IN_WEEK = 7
 private const val BOARD_SHARE = 0.92f
 private const val CELL_ASPECT = 0.72f
-private val BOARD_CORNER = 10.dp
-private val BoardShape = RoundedCornerShape(BOARD_CORNER)
-private val BOARD_ELEVATION = 12.dp
 private val BOARD_SIDE = 9.dp
 private val BOARD_TOP = 18.dp
 private val BOARD_BOTTOM = 12.dp
 private val HEADER_HEIGHT = 24.dp
 private val HEADER_GAP = 17.dp
 private val EngraveInk = Color(0xFF4A3424)
+
+/** 판에 새긴 글자: 글자 아래 턱이 받는 가는 빛. */
+internal val EngraveLight = Shadow(Color(0x73FFF3DC), Offset(0f, 2f), blurRadius = 0.5f)
 
 /** 판 하나가 차지하는 높이: [width] 는 판을 놓을 칸의 너비, [weeks] 는 그 달의 주 수. 화면이 낮은지 가늠하는 데 쓴다. */
 internal fun monthBoardHeight(width: Dp, weeks: Int): Dp {

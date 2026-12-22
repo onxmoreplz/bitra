@@ -6,22 +6,15 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,7 +40,7 @@ internal class BeadCounts(private val counts: Map<LocalDate, Int>) {
 
 /**
  * 세로로 긴 나무 기록판: 위에 달(1~12월), 왼쪽에 날짜(1~31일). 없는 날짜(2월 30일 등)에는 구멍이 없다.
- * 담은 날엔 너도밤나무 막대가 꽂히고, 지나간 날은 모두 오목한 홈이고, 앞으로 올 날은 작은 점만 찍는다.
+ * 지나간 날은 모두 뚫은 홈이고 담은 날엔 흰 원목 구슬이 앉는다. 앞으로 올 날은 작은 송곳 자국만 있다 (2026-12-22 실사 렌더링).
  * 날짜를 누르면 [onSelectDay] 로 알린다 (앞으로 올 날은 알리지 않는다).
  */
 @Composable
@@ -67,40 +60,31 @@ internal fun YearBoard(
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val widthPx = with(LocalDensity.current) { maxWidth.toPx() }
         val unit = widthPx / YearBoardGrid.WIDTH
-        // 막대 그림은 판 크기가 바뀔 때만 다시 만든다
-        val pegs = remember(unit) { PegSprite.createSet(unit) }
-        val wood = ImageBitmap.imageResource(R.drawable.year_ash_board)
+        val art = rememberYearArt()
+        val board = rememberRecordBoard()
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(YearBoardGrid.WIDTH / YearBoardGrid.HEIGHT)
-                .shadow(BOARD_ELEVATION, RoundedCornerShape(BOARD_CORNER_DP), clip = false)
-                .boardThickness(BOARD_CORNER_DP)
                 .semantics { contentDescription = description }
                 .pointerInput(year, beadDays) {
                     detectTapGestures { tap ->
-                        // 막대가 꽂힌 날만 누를 수 있다
+                        // 구슬이 앉은 날만 누를 수 있다
                         YearBoardGrid.dayAt(tap / unit, year)
                             ?.takeIf { it in beadDays }
                             ?.let(currentOnSelectDay)
                     }
                 },
         ) {
-            drawBoardBase(wood, unit)
+            drawRecordBoard(board)
             drawLabels(textMeasurer, unit)
             drawGroupLines(unit)
-            // 고른 날: 칸 뒤에 은은한 원목색 판을 깔아 막대가 그 위에 서 있게 한다 (테두리 원은 막대와 겹쳐 어색해서 쓰지 않는다)
+            // 고른 날: 판을 얕게 깎아 낸 자리에 구슬이 놓인다
             selectedDay?.takeIf { it.year == year }?.let { day ->
                 val center = YearBoardGrid.center(day.monthValue, day.dayOfMonth) * unit
-                val half = Offset(SELECTION_HALF_W, SELECTION_HALF_H) * unit
-                drawRoundRect(
-                    SelectionFill,
-                    topLeft = center - half,
-                    size = Size(half.x * 2, half.y * 2),
-                    cornerRadius = CornerRadius(SELECTION_CORNER * unit),
-                )
+                drawCentered(art.recess, center, Size(RECESS_WIDTH, RECESS_HEIGHT) * unit)
             }
-            drawDays(year, beadDays, today, pegs, unit)
+            drawDays(year, beadDays, today, art, unit)
         }
     }
 }
@@ -137,12 +121,9 @@ internal object YearBoardGrid {
     }
 }
 
-private val BOARD_CORNER_DP = 24.dp
-private val BOARD_ELEVATION = 12.dp
-private const val SELECTION_HALF_W = 12f
-private const val SELECTION_HALF_H = 10.5f
-private const val SELECTION_CORNER = 6f
-private val SelectionFill = Color(0x2E8B6A50)
+/** 파인 자리 그림의 크기 (판 단위): 칸 24×21 + 턱의 빛이 지는 여백. */
+private const val RECESS_WIDTH = 27f
+private const val RECESS_HEIGHT = 24f
 
 @Preview(widthDp = 360)
 @Composable

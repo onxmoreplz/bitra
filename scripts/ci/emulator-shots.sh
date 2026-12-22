@@ -18,8 +18,11 @@ tap() {
   local at
   at=$(python3 - "$1" <<'PY'
 import re, sys
-for node in re.findall(r"<node [^>]*>", open("/tmp/ui.xml", encoding="utf-8").read()):
-    if sys.argv[1] in "".join(re.findall(r'(?:text|content-desc)="([^"]*)"', node)):
+nodes = re.findall(r"<node [^>]*>", open("/tmp/ui.xml", encoding="utf-8").read())
+label = lambda node: "".join(re.findall(r'(?:text|content-desc)="([^"]*)"', node))
+# 글자가 똑같은 것을 먼저, 없으면 들어 있는 것을 찾는다
+for node in sorted(nodes, key=lambda n: label(n) != sys.argv[1]):
+    if sys.argv[1] in label(node):
         a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node).groups())
         print((a + c) // 2, (b + d) // 2)
         break
@@ -91,6 +94,10 @@ shot 05_main_room_cabinet
 adb shell am force-stop "$PKG"
 start 30
 tap "책 읽기" && sleep 30 && shot 06_detail || true
+tap "기록 보기" && sleep 12 && shot 09_record_month || true
+tap "연" && sleep 12 && shot 10_record_year || true
+adb wait-for-device
+adb logcat -d -b crash > "$OUT/crash.txt" || true
 adb shell am force-stop "$PKG"
 # 카메라 구멍이 커서 상태 바가 높은 기기 (겹침·간격 확인용)
 adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall || true
