@@ -1,7 +1,9 @@
 package com.habittracker.bitra.feature.habitlist
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -18,7 +20,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,7 +43,7 @@ import kotlin.random.Random
 
 /**
  * 앱을 열었더니 올리브나무가 자랐을 때 띄우는 축하 팝업 (2026-12-21). 머리줄 아래 잠깐 뜨던 알림을 대신한다.
- * 색종이는 한 번만 내리고 멈춘다. 확인·바깥 누르기·뒤로 가기는 [onDismiss], 성장 현황 보기는 [onOpenStatus] 다.
+ * 색종이는 놓치지 않게 [CONFETTI_CYCLE_MILLIS] 마다 다시 내린다. 확인·바깥 누르기·뒤로 가기는 [onDismiss], 성장 현황 보기는 [onOpenStatus] 다.
  */
 @Composable
 internal fun OliveGrowthDialog(
@@ -51,8 +53,13 @@ internal fun OliveGrowthDialog(
     modifier: Modifier = Modifier,
 ) {
     val complete = stage == OliveStages.COUNT - 1
-    val fall = remember(stage) { Animatable(0f) }
-    LaunchedEffect(stage) { fall.animateTo(1f, tween(CONFETTI_MILLIS, easing = LinearEasing)) }
+    // InfiniteTransition 은 UI 테스트가 끝없는 애니메이션을 기다리다 멈추지 않게 해 준다
+    val elapsed by rememberInfiniteTransition(label = "confetti").animateFloat(
+        initialValue = 0f,
+        targetValue = CONFETTI_CYCLE_MILLIS.toFloat(),
+        animationSpec = infiniteRepeatable(tween(CONFETTI_CYCLE_MILLIS, easing = LinearEasing)),
+        label = "confettiElapsed",
+    )
     val confetti = remember(stage) { confettiPieces(stage) }
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -96,7 +103,7 @@ internal fun OliveGrowthDialog(
                         )
                     }
                 }
-                Canvas(modifier = Modifier.matchParentSize()) { drawConfetti(confetti, fall.value) }
+                Canvas(modifier = Modifier.matchParentSize()) { drawConfetti(confetti, elapsed / CONFETTI_MILLIS) }
             }
         }
     }
@@ -151,4 +158,7 @@ private fun DrawScope.drawConfetti(pieces: List<Confetti>, progress: Float) {
 private val ConfettiColors = listOf(Color(0xFF8A9A5B), Color(0xFFD9A441), Color(0xFFC0745A), Color(0xFFB9C4A0))
 private const val CONFETTI_COUNT = 48
 private const val CONFETTI_MILLIS = 2600
+
+/** 한 번 내리는 시간과 쉬는 시간을 더한 반복 주기. */
+private const val CONFETTI_CYCLE_MILLIS = 4000
 private const val CONFETTI_SPREAD = 0.35f
