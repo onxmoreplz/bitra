@@ -15,6 +15,7 @@ internal fun HabitListScreenPreview() {
             state = HabitListState(
                 isLoading = false,
                 today = LocalDate.of(2026, 12, 2),
+                calendar = CalendarSample,
                 habits = listOf(
                     HabitCardUi(
                         "1",
@@ -57,19 +58,7 @@ internal fun HabitListScreenEmptyPreview() {
     }
 }
 
-/** 선반 위에 설 수 있는 가장 큰 올리브나무 (마지막 선반 단계). */
-@Preview
-@Composable
-internal fun HabitListScreenOliveShelfPreview() {
-    HabitTrackerTheme {
-        HabitListScreen(
-            state = HabitListState(isLoading = false, activeHours = SHELF_PREVIEW_HOURS),
-            onIntent = {},
-        )
-    }
-}
-
-/** 선반에 못 올라가 목록 끝 바닥에 서는 마지막 단계의 올리브나무. */
+/** 목록 끝 바닥에 선 마지막 단계의 올리브나무. */
 @Preview
 @Composable
 internal fun HabitListScreenOliveFloorPreview() {
@@ -86,7 +75,7 @@ internal fun HabitListScreenOliveFloorPreview() {
 @Composable
 internal fun HabitListScreenRoomPreview() = RoomPreview(activeHours = OliveGrowth.MAX_HOURS, secondJar = true)
 
-/** 나무가 아직 선반에 있으면 보관함은 가운데 선다. 완성한 병이 하나면 오른쪽 칸 가운데. */
+/** 첫 단계의 묘목도 보관함 왼쪽 마루에 선다. 완성한 병이 하나면 오른쪽 칸 가운데. */
 @Preview
 @Composable
 internal fun HabitListScreenRoomCabinetPreview() = RoomPreview(activeHours = 0, secondJar = false)
@@ -98,6 +87,7 @@ private fun RoomPreview(activeHours: Int, secondJar: Boolean) {
             state = HabitListState(
                 isLoading = false,
                 today = LocalDate.parse("2026-12-02"),
+                calendar = CalendarSample,
                 activeHours = activeHours,
                 habits = listOf(
                     HabitCardUi("1", "Morning stretch", null, BeadStyle.WOOD, WOOD_PREVIEW_BEADS, 1),
@@ -121,7 +111,10 @@ internal fun HabitListScreenOliveGrewPreview() {
     }
 }
 
-private const val SHELF_PREVIEW_HOURS = 50
+private val CalendarSample = ShelfCalendarUi(
+    today = LocalDate.of(2026, 12, 2),
+    scheduledDays = setOf(4, 15, 24, 31).mapTo(HashSet()) { LocalDate.of(2026, 12, it) },
+)
 private const val GREW_PREVIEW_HOURS = 100
 private const val WOOD_PREVIEW_BEADS = 34
 private const val WHITE_PREVIEW_BEADS = 7

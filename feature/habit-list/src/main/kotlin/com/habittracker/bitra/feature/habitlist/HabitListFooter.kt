@@ -29,45 +29,41 @@ import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 internal fun HabitListFooter(
     state: HabitListState,
     onIntent: (HabitListIntent) -> Unit,
-    oliveStage: Int?,
+    oliveStage: Int,
     onOpenOlive: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val jars = state.archiveJarStyles
     val hasCabinet = state.sealedJarCount > 0 && jars.isNotEmpty()
     // 보관함이 있으면 걸레받이가 보관함 다리 뒤를 지나고, 없으면 마지막 선반 아래 벽을 조금 두고 시작한다
-    val cabinetWidth = if (oliveStage == null) CabinetWidth else CabinetBesideTreeWidth
-    val cabinetFloorLine = if (hasCabinet) archiveFloorLine(cabinetWidth) else BARE_FLOOR_TOP
-    // 큰 올리브나무가 옆에 서면 나무 키만큼 벽이 필요하다. 모자라는 만큼 보관함과 마루를 함께 내린다
-    val floorTop = if (oliveStage == null) cabinetFloorLine else maxOf(cabinetFloorLine, oliveWallNeeded(oliveStage))
+    val cabinetFloorLine = if (hasCabinet) archiveFloorLine(CabinetWidth) else BARE_FLOOR_TOP
+    // 왼쪽에 선 올리브나무의 키만큼 벽이 필요하다. 모자라는 만큼 보관함과 마루를 함께 내린다
+    val floorTop = maxOf(cabinetFloorLine, oliveWallNeeded(oliveStage))
     val wallExtra = floorTop - cabinetFloorLine
     FloorScene(floorTop = floorTop, modifier = modifier) {
-        // 러그 자리는 늘 같다: 마루가 시작하는 줄 아래 [RUG_BELOW_FLOOR] 에 놓이고, 보관함·나무 유무와 장 너비에 따라 움직이지 않는다 (2026-12-22)
+        // 러그 자리는 늘 같다: 마루가 시작하는 줄 아래 [RUG_BELOW_FLOOR] 에 놓이고, 보관함·나무 크기에 따라 움직이지 않는다 (2026-12-22)
         Box(modifier = Modifier.fillMaxWidth().height(floorTop + RUG_BELOW_FLOOR)) {
-            if (oliveStage != null) OliveWallShadow(stage = oliveStage, floorTop = floorTop)
+            OliveWallShadow(stage = oliveStage, floorTop = floorTop)
             if (hasCabinet) {
                 ArchiveCabinet(
                     sealedJars = state.sealedJarCount,
                     firstJar = jars[0],
                     secondJar = jars.getOrNull(1),
                     onOpen = { onIntent(HabitListIntent.OpenArchive) },
-                    width = cabinetWidth,
-                    // 나무가 왼쪽에 서면 장은 오른쪽으로 비켜선다
+                    // 왼쪽은 나무 자리라 장은 오른쪽에 선다
                     modifier = Modifier
                         .wrapContentHeight(align = Alignment.Top, unbounded = true)
-                        .padding(top = wallExtra, end = if (oliveStage == null) 0.dp else CABINET_END)
-                        .align(if (oliveStage == null) Alignment.TopCenter else Alignment.TopEnd),
+                        .padding(top = wallExtra, end = CABINET_END)
+                        .align(Alignment.TopEnd),
                 )
             }
-            // 선반에 못 올라갈 만큼 자란 올리브나무는 장 왼쪽 앞 마루에 선다 (장보다 뒤에 그려 앞에 보인다)
-            if (oliveStage != null) {
-                OliveFloor(
-                    stage = oliveStage,
-                    floorTop = floorTop,
-                    onOpen = onOpenOlive,
-                    modifier = Modifier.align(Alignment.TopStart),
-                )
-            }
+            // 올리브나무는 늘 장 왼쪽 앞 마루에 선다 (장보다 뒤에 그려 앞에 보인다)
+            OliveFloor(
+                stage = oliveStage,
+                floorTop = floorTop,
+                onOpen = onOpenOlive,
+                modifier = Modifier.align(Alignment.TopStart),
+            )
         }
         FloorRug()
         BitraButton(

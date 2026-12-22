@@ -4,7 +4,7 @@ rules_version = '2';
 // 저장소의 이 파일이 정본이다. 콘솔에서 고쳤으면 이 파일도 같이 고친다.
 //
 // 원칙
-// - 로그인한 사람은 users/{자기 uid}/habits, beads, diaries, goals 만 읽고 쓰고 지울 수 있다.
+// - 로그인한 사람은 users/{자기 uid}/habits, beads, diaries, goals, schedules 만 읽고 쓰고 지울 수 있다.
 // - 함께 채우는 병(jars/{jarId})은 멤버만 읽고, 구슬은 자기 것만 쓴다. 초대(invites/{code})는 코드를 아는 사람만 읽는다.
 // - 그 밖의 경로는 모두 막는다 (규칙에 없는 경로는 기본 거부).
 // - 쓰는 문서의 id 필드는 문서 id 와 같아야 하고, syncedAt 은 서버 시각이어야 한다.
@@ -69,6 +69,17 @@ service cloud.firestore {
         && validWrite(month)
         && request.resource.data.text is string
         && request.resource.data.text.size() <= 60;
+    }
+
+    // 달력 일정 (2026-12-22): 이름은 앱과 같은 60자까지 (Schedule.MAX_LENGTH), 시각이 없으면 하루 종일
+    match /users/{uid}/schedules/{scheduleId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && validWrite(scheduleId)
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 60
+        && request.resource.data.epochDay is int
+        && optionalInt('secondOfDay');
     }
 
     // ---------- 함께 채우는 병 (2026-12-07) ----------

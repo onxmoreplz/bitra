@@ -23,6 +23,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.WoodBoard
+import com.habittracker.bitra.core.designsystem.component.drawPickedArea
+import com.habittracker.bitra.core.designsystem.component.drawWoodBoard
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlin.math.floor
@@ -34,11 +37,8 @@ internal class BeadDays(private val days: Set<LocalDate>) {
     fun countIn(year: Int) = days.count { it.year == year }
 }
 
-/** 날짜별 담은 구슬 수. Compose 가 안정적으로 다루도록 감싼다. */
-@Immutable
-internal class BeadCounts(private val counts: Map<LocalDate, Int>) {
-    operator fun get(day: LocalDate): Int = counts[day] ?: 0
-}
+/** 모서리가 둥근 기록판 그림(`record_board.webp`)의 치수. */
+private val RecordBoard = WoodBoard(width = 360f, side = 20f, top = 14f, below = 40f, capBottom = 60f)
 
 /**
  * 세로로 긴 나무 기록판: 위에 달(1~12월), 왼쪽에 날짜(1~31일). 없는 날짜(2월 30일 등)에는 구멍이 없다.
@@ -63,7 +63,7 @@ internal fun YearBoard(
         val widthPx = with(LocalDensity.current) { maxWidth.toPx() }
         val unit = widthPx / YearBoardGrid.WIDTH
         val art = rememberYearArt()
-        val board = ImageBitmap.imageResource(RecordBoard.Year.image)
+        val board = ImageBitmap.imageResource(R.drawable.record_board)
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
@@ -78,7 +78,7 @@ internal fun YearBoard(
                     }
                 },
         ) {
-            drawRecordBoard(RecordBoard.Year, board)
+            drawWoodBoard(RecordBoard, board)
             drawLabels(textMeasurer, unit)
             drawGroupLines(unit)
             // 고른 날: 칸 뒤에 옅은 그림자색 바탕을 깐다

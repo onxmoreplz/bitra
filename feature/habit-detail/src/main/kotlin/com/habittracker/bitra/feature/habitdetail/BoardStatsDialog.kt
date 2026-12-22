@@ -19,8 +19,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 
 /**
- * 기록 요약 네 칸(구슬·담은 날·지금 연속·가장 긴 연속). 연 보기·월 보기의 ⋯ 메뉴에서 연다 (2026-12-11).
- * 연 보기를 보고 있으면 그 해, 월 보기를 보고 있으면 그 달의 값이다 (`HabitDetailState.boardStats`).
+ * 기록 요약 네 칸(구슬·담은 날·지금 연속·가장 긴 연속). 한 해 보기의 ⋯ 메뉴에서 연다 (2026-12-11).
+ * 보고 있는 해의 값이다 (`HabitDetailState.boardStats`).
  */
 @Composable
 internal fun BoardStatsDialog(stats: YearStats, onDismiss: () -> Unit, modifier: Modifier = Modifier) {

@@ -3,10 +3,12 @@ package com.habittracker.bitra.core.data.testdouble
 import com.habittracker.bitra.core.database.dao.BeadDropDao
 import com.habittracker.bitra.core.database.dao.DiaryDao
 import com.habittracker.bitra.core.database.dao.HabitDao
+import com.habittracker.bitra.core.database.dao.ScheduleDao
 import com.habittracker.bitra.core.database.model.BeadDropEntity
 import com.habittracker.bitra.core.database.model.DiaryEntryEntity
 import com.habittracker.bitra.core.database.model.HabitBeadCount
 import com.habittracker.bitra.core.database.model.HabitEntity
+import com.habittracker.bitra.core.database.model.ScheduleEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -116,5 +118,21 @@ class FakeDiaryDao : DiaryDao {
 
     override suspend fun upsertAll(entries: List<DiaryEntryEntity>) {
         rows.value = rows.value + entries.associateBy { it.id }
+    }
+}
+
+/** 일정 DAO 의 메모리 구현. */
+class FakeScheduleDao : ScheduleDao {
+    private val rows = MutableStateFlow<Map<String, ScheduleEntity>>(emptyMap())
+
+    override fun observeActive(): Flow<List<ScheduleEntity>> =
+        rows.map { all -> all.values.filter { it.deletedAt == null } }
+
+    override suspend fun getByIds(ids: List<String>): List<ScheduleEntity> = ids.mapNotNull { rows.value[it] }
+
+    override suspend fun getAll(): List<ScheduleEntity> = rows.value.values.toList()
+
+    override suspend fun upsertAll(schedules: List<ScheduleEntity>) {
+        rows.value = rows.value + schedules.associateBy { it.id }
     }
 }

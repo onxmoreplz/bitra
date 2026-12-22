@@ -39,6 +39,11 @@ for back, body in ((0, "아침에 일어나 스트레칭을 하고 책을 조금
     key = (datetime.date(1970, 1, 1) + datetime.timedelta(day)).isoformat()
     at = now - back * DAY
     db.execute("INSERT OR REPLACE INTO diary_entries (id,date_epoch_day,body,created_at,updated_at) VALUES (?,?,?,?,?)", (key, day, body, at, at))
+for i, (ahead, minute, title) in enumerate(((-18, 870, "치과 예약"), (-7, 720, "팀 점심"), (0, None, "케이크 사기"), (2, None, "휴가"), (2, 1140, "민아랑 저녁"), (6, 1200, "송년회"))):
+    db.execute(
+        "INSERT OR REPLACE INTO schedules (id,date_epoch_day,minute_of_day,title,created_at,updated_at) VALUES (?,?,?,?,?,?)",
+        (f"s{i}", today + ahead, minute, title, now, now),
+    )
 db.commit()
 db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 db.close()

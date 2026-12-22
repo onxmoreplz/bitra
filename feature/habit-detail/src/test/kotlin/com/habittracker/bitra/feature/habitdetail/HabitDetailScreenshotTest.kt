@@ -31,21 +31,6 @@ class HabitDetailScreenshotTest {
     fun yearBoardPage() = capture("year_board_page") { YearBoardPagePreview() }
 
     @Test
-    fun monthBoardPage() = capture("month_board_page") { MonthBoardPagePreview() }
-
-    @Test
-    fun monthBoardTwoBeads() = capture("month_board_two_beads") { MonthBoardTwoBeadsPreview() }
-
-    @Test
-    fun monthBoardCurrent() = capture("month_board_current") { MonthBoardCurrentPreview() }
-
-    @Test
-    fun monthBoardManyBeads() = capture("month_board_many_beads") { MonthBoardManyBeadsPreview() }
-
-    @Test
-    fun monthBoardSixWeeks() = capture("month_board_six_weeks") { MonthBoardSixWeeksPreview() }
-
-    @Test
     fun habitDetail() = capture("habit_detail") { HabitDetailScreenPreview() }
 
     @Test

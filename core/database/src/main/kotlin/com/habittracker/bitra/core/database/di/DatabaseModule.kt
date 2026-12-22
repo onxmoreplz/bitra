@@ -8,6 +8,7 @@ import com.habittracker.bitra.core.database.dao.BeadDropDao
 import com.habittracker.bitra.core.database.dao.DiaryDao
 import com.habittracker.bitra.core.database.dao.HabitDao
 import com.habittracker.bitra.core.database.dao.JarMemberDao
+import com.habittracker.bitra.core.database.dao.ScheduleDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -39,4 +40,7 @@ internal object DatabaseModule {
 
     @Provides
     fun provideDiaryDao(database: HabitTrackerDatabase): DiaryDao = database.diaryDao()
+
+    @Provides
+    fun provideScheduleDao(database: HabitTrackerDatabase): ScheduleDao = database.scheduleDao()
 }

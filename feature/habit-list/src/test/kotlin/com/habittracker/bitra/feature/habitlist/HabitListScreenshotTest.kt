@@ -32,9 +32,6 @@ class HabitListScreenshotTest {
     fun habitListEmpty() = capture("habit_list_empty") { HabitListScreenEmptyPreview() }
 
     @Test
-    fun habitListOliveShelf() = capture("habit_list_olive_shelf") { HabitListScreenOliveShelfPreview() }
-
-    @Test
     fun habitListOliveFloor() = capture("habit_list_olive_floor") { HabitListScreenOliveFloorPreview() }
 
     @Test

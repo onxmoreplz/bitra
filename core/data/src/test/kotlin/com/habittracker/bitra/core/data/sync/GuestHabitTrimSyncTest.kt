@@ -1,6 +1,8 @@
 package com.habittracker.bitra.core.data.sync
 
 import com.habittracker.bitra.core.data.testdouble.FakeLocalGoalSync
+import com.habittracker.bitra.core.data.testdouble.FakeLocalScheduleSync
+import com.habittracker.bitra.core.data.testdouble.FakeRemoteScheduleStore
 import com.habittracker.bitra.core.data.testdouble.FakeLocalSyncStore
 import com.habittracker.bitra.core.data.testdouble.FakeRemoteGoalStore
 import com.habittracker.bitra.core.data.testdouble.FakeRemoteSyncStore
@@ -35,6 +37,7 @@ class GuestHabitTrimSyncTest {
         SyncFollowers(
             SharedJarSynchronizer(local, FakeSharedJarRemote(), outbox, cursors, timeSourceAt("2026-12-16T09:00:00Z")),
             GoalSynchronizer(FakeLocalGoalSync(), FakeRemoteGoalStore(), outbox, cursors),
+            ScheduleSynchronizer(FakeLocalScheduleSync(), FakeRemoteScheduleStore(), outbox, cursors),
         ),
         gate,
     )

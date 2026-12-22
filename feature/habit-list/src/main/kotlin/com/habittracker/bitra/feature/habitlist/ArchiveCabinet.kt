@@ -152,10 +152,7 @@ internal fun archiveJar(style: BeadStyle, slot: JarSlot): Int = when (style) {
 private val ArchiveTop = 36.dp
 private val LabelGap = 14.dp
 private val LabelHeight = 40.dp
-internal val CabinetWidth = 280.dp
-
-/** 올리브나무가 옆에 설 때의 장 너비. 조금 줄여 나무 자리를 낸다. */
-internal val CabinetBesideTreeWidth = 232.dp
+internal val CabinetWidth = 232.dp
 
 /**
  * 걸레받이 아래 끝(마루가 시작하는 줄)이 오는 높이: 장 그림을 렌더링한 방의 벽 모서리(그림 568px)라, 다리가 마루에 원근대로 선다.

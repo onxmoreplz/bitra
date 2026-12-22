@@ -45,7 +45,7 @@ import kotlin.math.abs
  * 분은 [MINUTE_STEP] 분 단위다. 바퀴가 멈췄을 때만 [onTimeChange] 를 부른다.
  */
 @Composable
-internal fun TimeWheel(
+fun TimeWheel(
     time: LocalTime,
     onTimeChange: (LocalTime) -> Unit,
     modifier: Modifier = Modifier,

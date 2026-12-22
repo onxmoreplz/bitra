@@ -34,6 +34,7 @@ class Synchronizer @Inject constructor(
 ) {
     private val shared = followers.sharedJars
     private val goals = followers.goals
+    private val schedules = followers.schedules
     private val mutex = Mutex()
 
     /** 이 프로세스에서 한 번이라도 동기화를 끝낸 계정. 습관을 만들기 전에 서버 기록을 받았는지 볼 때 쓴다 ([hasSynced]). */
@@ -93,8 +94,9 @@ class Synchronizer @Inject constructor(
         // 함께 채우는 병은 개인 기록과 다른 경로(jars/{jarId})라 따로 맞춘다. 개인 병을 먼저 끝내서,
         // 함께 채우는 병 쪽이 실패해도(오프라인, 이미 떠난 병 등) 개인 기록의 백업은 막히지 않게 한다
         shared.sync(uid)
-        // 월 목표는 맨 뒤: 실패해도(서버 규칙을 아직 게시하지 않은 경우 등) 위의 기록은 올라가 있다
-        goals.sync(uid)
+        // 일정과 월 목표는 맨 뒤: 실패해도(서버 규칙을 아직 게시하지 않은 경우 등) 위의 기록은 올라가 있고,
+        // 한쪽이 막혀도 다른 쪽은 맞춘다
+        listOf(attempt { schedules.sync(uid) }, attempt { goals.sync(uid) }).forEach { it.getOrThrow() }
         syncedUids += uid
     }
 
@@ -173,8 +175,9 @@ class Synchronizer @Inject constructor(
 /** (계정 uid, 이 기기 기록, 서버 기록) → 옮기지 않고 지운 이 기기 기록 id. */
 private typealias FirstMergeTrim<T> = suspend (uid: String, local: List<T>, server: List<T>) -> Set<String>
 
-/** 개인 기록 다음에 맞추는 것들: 함께 채우는 병과 월 목표. 묶어서 [Synchronizer] 생성자를 짧게 둔다. */
+/** 개인 기록 다음에 맞추는 것들: 함께 채우는 병, 월 목표, 달력 일정. 묶어서 [Synchronizer] 생성자를 짧게 둔다. */
 class SyncFollowers @Inject constructor(
     val sharedJars: SharedJarSynchronizer,
     val goals: GoalSynchronizer,
+    val schedules: ScheduleSynchronizer,
 )

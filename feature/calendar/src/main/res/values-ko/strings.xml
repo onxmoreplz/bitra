@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_title">달력</string>
+    <string name="calendar_back">뒤로</string>
+    <string name="calendar_add">일정 추가</string>
+    <string name="calendar_previous_month">이전 달</string>
+    <string name="calendar_next_month">다음 달</string>
+    <string name="calendar_today">오늘</string>
+    <string name="calendar_day_empty">일정 없음</string>
+    <string name="calendar_empty">일정이 없어요. 눌러서 추가해 보세요.</string>
+    <string name="calendar_all_day">하루 종일</string>
+    <string name="calendar_form_new">새 일정</string>
+    <string name="calendar_form_edit">일정 수정</string>
+    <string name="calendar_form_hint">어떤 일정인가요?</string>
+    <string name="calendar_form_time">시간 정하기</string>
+    <string name="calendar_form_cancel">취소</string>
+    <string name="calendar_form_save">저장</string>
+    <string name="calendar_form_delete">일정 삭제</string>
+    <string name="calendar_form_day_before">하루 앞으로</string>
+    <string name="calendar_form_day_after">하루 뒤로</string>
+    <plurals name="calendar_day_schedules">
+        <item quantity="other">일정 %1$d개</item>
+    </plurals>
+</resources>

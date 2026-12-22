@@ -61,7 +61,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
-import com.habittracker.bitra.core.designsystem.component.OliveStages
 import com.habittracker.bitra.core.designsystem.component.WallBackdrop
 import com.habittracker.bitra.core.designsystem.component.WallShelf
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
@@ -71,7 +70,6 @@ import com.habittracker.bitra.core.jarscene.settledPile
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.getValue
 import com.habittracker.bitra.core.designsystem.motion.entrance
 import com.habittracker.bitra.core.designsystem.motion.rememberEntrance
 import java.time.format.DateTimeFormatter
@@ -83,6 +81,7 @@ internal fun HabitListRoute(
     onOpenHabit: (String) -> Unit,
     onCreateHabit: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenCalendar: () -> Unit,
     onOpenDiary: () -> Unit,
     onOpenArchive: () -> Unit,
     onJoinWithCode: () -> Unit,
@@ -95,6 +94,7 @@ internal fun HabitListRoute(
     val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
     val currentOnCreateHabit by rememberUpdatedState(onCreateHabit)
     val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
+    val currentOnOpenCalendar by rememberUpdatedState(onOpenCalendar)
     val currentOnOpenDiary by rememberUpdatedState(onOpenDiary)
     val currentOnOpenArchive by rememberUpdatedState(onOpenArchive)
     val currentOnJoinWithCode by rememberUpdatedState(onJoinWithCode)
@@ -107,6 +107,7 @@ internal fun HabitListRoute(
                 is HabitListSideEffect.NavigateToDetail -> currentOnOpenHabit(effect.habitId)
                 HabitListSideEffect.NavigateToCreate -> currentOnCreateHabit()
                 HabitListSideEffect.NavigateToSettings -> currentOnOpenSettings()
+                HabitListSideEffect.NavigateToCalendar -> currentOnOpenCalendar()
                 HabitListSideEffect.NavigateToDiary -> currentOnOpenDiary()
                 HabitListSideEffect.NavigateToArchive -> currentOnOpenArchive()
                 HabitListSideEffect.NavigateToJoin -> currentOnJoinWithCode()
@@ -178,7 +179,7 @@ internal fun HabitListScreen(
 }
 
 /**
- * 벽 선반: 맨 위 선반에 화분, 아래로 선반 줄(한 줄에 병 3개, 넓은 화면은 5개, 최소 [MIN_ROWS] 줄).
+ * 벽 선반: 맨 위 선반에 탁상 달력과 다이어리, 아래로 선반 줄(한 줄에 병 3개, 넓은 화면은 5개, 최소 [MIN_ROWS] 줄).
  * 맨 아래 "새 습관/병 추가하기" 버튼이 새 병을 만든다. 병이 많으면 세로로 스크롤한다.
  */
 @Composable
@@ -207,9 +208,9 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
         }
         item(key = "top") {
             BookcaseTop(
-                oliveStage = oliveStage,
+                calendar = state.calendar,
+                onOpenCalendar = { onIntent(HabitListIntent.OpenCalendar) },
                 onOpenDiary = { onIntent(HabitListIntent.OpenDiary) },
-                onOpenOlive = { onIntent(HabitListIntent.OpenOliveStatus) },
             )
         }
         itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "empty-$index" }) { rowIndex, row ->
@@ -229,11 +230,10 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
             }
         }
         item(key = "footer") {
-            // 선반에 못 올라갈 만큼 자란 올리브나무는 푸터의 마루 위에 선다
             HabitListFooter(
                 state = state,
                 onIntent = onIntent,
-                oliveStage = oliveStage.takeIf { !OliveStages.isOnShelf(it) },
+                oliveStage = oliveStage,
                 onOpenOlive = { onIntent(HabitListIntent.OpenOliveStatus) },
                 modifier = Modifier.heightIn(min = footerMinHeight),
             )

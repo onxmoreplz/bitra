@@ -13,7 +13,9 @@ import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestAppEntryRepository
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
+import com.habittracker.bitra.core.testing.repository.TestScheduleRepository
 import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
+import com.habittracker.bitra.core.data.repository.ScheduleDraft
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -36,6 +38,7 @@ class HabitListViewModelTest {
     private val beads = TestBeadRepository()
     private val sharedJars = TestSharedJarRepository()
     private val account = TestAccountRepository(Account.SignedIn("me"))
+    private val schedules = TestScheduleRepository()
     private val activeHours = 7
     private lateinit var viewModel: HabitListViewModel
 
@@ -48,7 +51,7 @@ class HabitListViewModelTest {
             beads,
             sharedJars,
             account,
-            TestAppEntryRepository(activeHours),
+            HabitListServices(TestAppEntryRepository(activeHours), schedules),
             TimeSource(clock),
         )
     }
@@ -58,12 +61,25 @@ class HabitListViewModelTest {
         assertEquals(activeHours, viewModel.state.value.activeHours)
     }
 
+    @Test
+    fun theShelfCalendarMarksDaysWithSchedules() = runTest {
+        val day = LocalDate.of(2026, 12, 24)
+        schedules.save(ScheduleDraft(null, day, null, "휴가"))
+        assertEquals(ShelfCalendarUi(LocalDate.of(2026, 12, 1), setOf(day)), viewModel.state.value.calendar)
+    }
+
+    @Test
+    fun tappingTheShelfCalendarOpensTheCalendar() = runTest {
+        viewModel.onIntent(HabitListIntent.OpenCalendar)
+        assertEquals(HabitListSideEffect.NavigateToCalendar, viewModel.sideEffect.first())
+    }
+
     private fun viewModelWith(entry: TestAppEntryRepository) = HabitListViewModel(
         habits,
         beads,
         sharedJars,
         account,
-        entry,
+        HabitListServices(entry, schedules),
         TimeSource(Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC)),
     )
 

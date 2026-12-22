@@ -3,10 +3,10 @@
   wall_shelf.webp       메인 벽 선반 (판자 363×20dp + 둘레 그림자). 왼쪽 위 빛
   detail_shelf.webp     상세 화면 큰 선반 (378×48dp + 그림자)
   detail_ledge.webp     상세 화면 아래 보관 선반 (363×18dp + 그림자)
+  shelf_calendar.webp   탁상 달력(달력 화면의 판을 줄인 것)      shelf_calendar_tag.webp   그 위의 작은 나무 조각
   diary_book.webp       리넨 다이어리      jar_coaster.webp  황마 코스터
   jar_tag.webp          삼끈 나비 매듭과 이름표      shelf_mini_jar.webp  코르크 병
   baseboard.webp        걸레받이 단면 (가로로 늘여 쓴다)
-  olive_saucer_*.webp   올리브 화분 받침 (화분 뒤에 까는 전체, 화분 앞을 가리는 앞 테두리)
 
 사진·AI 그림은 쓰지 않는다.
 사용: python scripts/main/render_props.py <임시폴더> [이름 ...] [--quick]   (저장소 루트에서)
@@ -196,6 +196,61 @@ def diary(tmp):
         daylight()
         layers.append(shoot(sc, f"{tmp}/diary_{int(cast)}.png", 128 if not cast else 64))
     save(LIST, "diary_book.webp", over(layers[0], shade_only(layers[1], 0.75, 0.12, (10, 6))), 93)
+
+
+# ---------------------------------------------------------------- 탁상 달력
+
+def calendar(tmp):
+    """달력 화면의 나무판(받침 선반이 달린 판)을 줄여 세운 탁상 달력. 글자와 조각은 앱이 얹는다 (ShelfCalendar.kt).
+
+    그림은 다이어리와 같은 카메라라 옆에 나란히 서도 눈높이가 같다. 판 앞면은 카메라를 마주 봐 반듯한 네모다.
+    """
+    s = 5.0
+    left, right, top, bottom = 6, 26, 6, 10                     # 둘레 여백 dp
+    W, H, foot, deep, back, slab = 42.0, 40.0, 2.2, 13.0, 10.0, 1.8     # cm
+    dist, height = 640, 172
+    front = W * CM * (dist + back) / dist                       # 받침 폭: 판 앞면이 화면에서 W·CM dp 가 되게
+    near = dist / (dist + back)
+    lift = lambda z, y: CM * (dist * height / dist - dist * (height - z) / (dist + y))      # 바닥 앞 모서리에서 위로 몇 dp 인가
+    tall = lift(foot + H / near, back)
+    wdp, hdp = left + front + right, top + tall + bottom
+    w, h = round(wdp * s), round(hdp * s)
+    layers = []
+    for cast in (False, True):
+        sc = reset()
+        camera(sc, w, h, s * CM, dist, height, h - bottom * s, x=(right - left) / 2 / CM)
+        real = W / near
+        panel = box("panel", (-real / 2, back, foot - 0.3), (real / 2, back + slab, foot + H / near), oak("panel", "z", 47, -0.10), 0.22)
+        ledge = box("ledge", (-real / 2, 0, 0), (real / 2, deep, foot), oak("ledge", "x", 11, -0.10), 0.22)
+        for ob in (panel, ledge):
+            ob.modifiers["b"].segments = 4
+        if cast:
+            catcher((-70, -1.2, -1), (90, 17, 0))
+            catcher((-70, 17, 0), (90, 18, 90))
+        daylight()
+        layers.append(shoot(sc, f"{tmp}/calendar_{int(cast)}.png", 128 if not cast else 96))
+    # 빛이 왼쪽 위에서 오므로 벽 그림자는 판 오른쪽에만, 받침 앞에는 판자에 닿는 짙은 그늘을 남긴다
+    shade = shade_only(layers[1], 0.62, 0.12, (90, 8)).astype(np.float32)
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    shade[..., 3] *= np.clip((xs - (left + front / 2) * s) / (front / 2 * s), 0, 1) * np.clip((ys - top * s) / (30 * s), 0, 1)
+    foot_y = h - bottom * s
+    inside = np.clip((xs - (left - 1) * s) / (3 * s), 0, 1) * np.clip(((left + front + 3) * s - xs) / (5 * s), 0, 1)
+    contact = np.exp(-np.maximum(ys - foot_y, 0) / (0.9 * s)) * (ys > foot_y - 2 * s) * inside * 165
+    shade[..., 3] = np.maximum(shade[..., 3], contact)
+    save(LIST, "shelf_calendar.webp", over(layers[0], shade.astype(np.uint8)), 93)
+    x = left + (front - W * CM) / 2
+    y = top
+    print("판 앞면 (dp): x %.1f y %.1f 폭 %.1f 높이 %.1f, 그림 %.1f x %.1f, 바닥 앞 모서리까지 %.1f" % (
+        x, y, W * CM, tall - lift(foot, back), wdp, hdp, top + tall), flush=True)
+    # 조각: 달력 화면의 조각에서 원판만 잘라 줄인다
+    tag_art = cv2.imread(os.path.join(ROOT, "feature/calendar/src/main/res/drawable-nodpi/month_tag_1.webp"), cv2.IMREAD_UNCHANGED)
+    k = tag_art.shape[1] / 60
+    cx, cy, r = 30 * k, 49.65 * k, 18.8 * k
+    disc = tag_art[round(cy - r):round(cy + r), round(cx - r):round(cx + r)].copy()
+    ys, xs = np.mgrid[0:disc.shape[0], 0:disc.shape[1]].astype(np.float32)
+    away = np.hypot(xs - disc.shape[1] / 2, ys - disc.shape[0] / 2)
+    disc[..., 3] = (disc[..., 3] * np.clip(r - away, 0, 1)).astype(np.uint8)
+    save(LIST, "shelf_calendar_tag.webp", cv2.resize(disc, (64, 64), interpolation=cv2.INTER_AREA), 93)
 
 
 # ---------------------------------------------------------------- 코스터
@@ -421,50 +476,6 @@ def mini_jar(tmp):
     save(DETAIL, "shelf_mini_jar.webp", over(jar.astype(np.uint8), shade), 93)
 
 
-def saucer(tmp):
-    """토분 받침 48dp(지름) × 4.5dp(높이). 그림 60×22dp 의 (30, 14)dp 가 밑면 가운데."""
-    s = 5.0
-    w, h = round(60 * s), round(22 * s)
-    shots = {}
-    for part in ("all", "cast", "front"):
-        sc = reset()
-        cam = bpy.data.cameras.new("c")
-        cam.type, cam.ortho_scale = "ORTHO", 60.0
-        tilt = math.asin(8 / 48)
-        ob = bpy.data.objects.new("c", cam)
-        up = Vector((0, math.sin(tilt), math.cos(tilt)))
-        centre = up * 3.0
-        ob.location = centre + Vector((0, -math.cos(tilt), math.sin(tilt))) * 200
-        ob.rotation_euler = (centre - ob.location).to_track_quat("-Z", "Y").to_euler()
-        bpy.context.collection.objects.link(ob)
-        sc.camera = ob
-        sc.render.resolution_x, sc.render.resolution_y = w, h
-        m, nt, out = material("terracotta")
-        co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
-        big = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 0.16, "Detail": 6.0, "Roughness": 0.65}).outputs[0]
-        fine = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 1.6, "Detail": 4.0}).outputs[0]
-        b = add(nt, "ShaderNodeBsdfPrincipled", {
-            "Base Color": ramp(nt, big, [(0.34, (0.50, 0.235, 0.125)), (0.54, (0.60, 0.305, 0.175)), (0.70, (0.68, 0.43, 0.30))]),
-            "Roughness": 0.92, "Specular IOR Level": 0.15,
-            "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.35, "Distance": 0.25, "Height": fine}).outputs[0]})
-        nt.links.new(b.outputs[0], out.inputs[0])
-        lathe("saucer", rounded([(0.01, 0), (21.2, 0), (23.2, 3.6), (24, 3.9), (24, 4.7), (22.4, 4.9), (21.6, 4.2), (20.0, 1.5), (0.01, 1.3)], 0.4, 4), m, 160)
-        if part == "front":
-            # 접시 안쪽을 메워 앞 테두리와 바깥 벽만 남긴다 (안쪽 면은 화분 밑동이 보일 자리)
-            plug = lathe("plug", [(0.01, 4.3), (22.3, 4.3), (22.3, 4.75), (0.01, 4.75)], m, 160)
-            plug.is_holdout = True
-        if part == "cast":
-            catcher((-200, -200, -2), (200, 200, 0))
-        world(0.85)
-        light("AREA", (-120, -150, 170), (0, 0, 0), 105000, 55)
-        shots[part] = shoot(sc, f"{tmp}/saucer_{part}.png", 160 if part != "cast" else 64)
-    save(CORE, "olive_saucer_back.webp", over(shots["all"], shade_only(shots["cast"], 0.7, 0.12, (12, 6))), 92)
-    front = shots["front"]
-    rim = (14 - 4.7) * s
-    front[..., 3] = (front[..., 3] * np.clip((np.arange(h) - rim) / 12, 0, 1)[:, None]).astype(np.uint8)
-    save(CORE, "olive_saucer_front.webp", front, 92)
-
-
 def baseboard(tmp):
     """걸레받이 단면: 위 6dp 는 벽에 지는 그늘, 아래 24dp 가 몰딩. 가로는 한결같아 8px 만 남긴다."""
     s = 6
@@ -504,8 +515,8 @@ def baseboard(tmp):
     save(LIST, "baseboard.webp", out_img.astype(np.uint8), 101)
 
 
-ALL = {"wall_shelf": wall_shelf, "detail_shelf": detail_shelf, "detail_ledge": detail_ledge, "diary": diary, "coaster": coaster,
-       "tag": tag, "saucer": saucer, "mini_jar": mini_jar, "baseboard": baseboard}
+ALL = {"wall_shelf": wall_shelf, "detail_shelf": detail_shelf, "detail_ledge": detail_ledge, "diary": diary, "calendar": calendar, "coaster": coaster,
+       "tag": tag, "mini_jar": mini_jar, "baseboard": baseboard}
 
 if __name__ == "__main__":
     folder = sys.argv[1]

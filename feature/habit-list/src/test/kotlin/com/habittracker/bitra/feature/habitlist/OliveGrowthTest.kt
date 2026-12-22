@@ -2,7 +2,6 @@ package com.habittracker.bitra.feature.habitlist
 
 import com.habittracker.bitra.core.designsystem.component.OliveStages
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -46,16 +45,9 @@ class OliveGrowthTest {
     }
 
     @Test
-    fun smallTreesStandOnTheShelfAndBigOnesOnTheFloor() {
-        assertTrue(OliveStages.isOnShelf(0))
-        assertTrue(OliveStages.isOnShelf(OliveStages.LAST_SHELF_STAGE))
-        assertFalse(OliveStages.isOnShelf(OliveStages.LAST_SHELF_STAGE + 1))
-        assertFalse(OliveStages.isOnShelf(OliveStages.COUNT - 1))
-    }
-
-    @Test
-    fun theBiggestShelfTreeFitsTheShelfTop() {
-        assertTrue(OliveStages.heightDp(OliveStages.LAST_SHELF_STAGE) <= SHELF_TOP_ROOM_DP)
+    fun theTreeOnTheFloorKeepsGettingTaller() {
+        val floor = (0 until OliveStages.COUNT).map { oliveFloorHeight(it).value }
+        assertEquals(floor.sorted().distinct(), floor)
     }
 
     @Test
@@ -76,6 +68,5 @@ class OliveGrowthTest {
 
     private companion object {
         const val MIN_STEP_RATIO = 1.03f
-        const val SHELF_TOP_ROOM_DP = 190f
     }
 }

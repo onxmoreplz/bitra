@@ -58,6 +58,7 @@ internal class FirestoreSyncStore @Inject constructor(
             FirestoreDocuments.BEADS,
             FirestoreDiaryDocuments.DIARIES,
             FirestoreGoalStore.GOALS,
+            FirestoreScheduleStore.SCHEDULES,
         )
         val refs = names.flatMap { name ->
             collection(uid, name).get(Source.SERVER).await().documents.map { it.reference }

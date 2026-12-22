@@ -1,0 +1,69 @@
+package com.habittracker.bitra.core.data.repository
+
+import com.habittracker.bitra.core.data.sync.SyncKind
+import com.habittracker.bitra.core.data.testdouble.FakeScheduleDao
+import com.habittracker.bitra.core.data.testdouble.FakeSyncOutbox
+import com.habittracker.bitra.core.data.testdouble.SequentialIds
+import com.habittracker.bitra.core.data.testdouble.timeSourceAt
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalTime
+
+class OfflineFirstScheduleRepositoryTest {
+
+    private val dao = FakeScheduleDao()
+    private val outbox = FakeSyncOutbox()
+    private val repository =
+        OfflineFirstScheduleRepository(dao, timeSourceAt("2026-12-22T09:00:00Z"), SequentialIds(), outbox)
+    private val day = LocalDate.of(2026, 12, 24)
+
+    private suspend fun all() = repository.observeAll().first()
+
+    @Test
+    fun aNewScheduleKeepsItsTimeAndIsLeftForTheServer() = runBlocking {
+        repository.save(ScheduleDraft(null, day, LocalTime.of(19, 30), "저녁 약속"))
+        val saved = all().single()
+        assertEquals(LocalTime.of(19, 30), saved.time)
+        assertEquals(setOf(saved.id), outbox.pending(SyncKind.SCHEDULE).keys)
+    }
+
+    @Test
+    fun editingKeepsTheSameRecordAndMovesItsTimeForward() = runBlocking {
+        repository.save(ScheduleDraft(null, day, null, "휴가"))
+        val before = all().single()
+        repository.save(ScheduleDraft(before.id, day.plusDays(1), null, "휴가"))
+        val after = all().single()
+        assertEquals(before.id, after.id)
+        assertEquals(day.plusDays(1), after.date)
+        assertTrue(after.updatedAt > before.updatedAt)
+    }
+
+    @Test
+    fun savingWithoutAChangeWritesNothing() = runBlocking {
+        repository.save(ScheduleDraft(null, day, null, "휴가"))
+        val before = all().single()
+        repository.save(ScheduleDraft(before.id, day, null, " 휴가 "))
+        assertEquals(before, all().single())
+    }
+
+    @Test
+    fun aBlankTitleIsIgnored() = runBlocking {
+        repository.save(ScheduleDraft(null, day, null, "  "))
+        assertTrue(all().isEmpty())
+        assertTrue(outbox.isEmpty())
+    }
+
+    @Test
+    fun deletingLeavesATraceForOtherDevices() = runBlocking {
+        repository.save(ScheduleDraft(null, day, null, "취소된 약속"))
+        val id = all().single().id
+        repository.delete(id)
+        assertTrue(all().isEmpty())
+        assertTrue(dao.getAll().single().deletedAt != null)
+        assertEquals(setOf(id), outbox.pending(SyncKind.SCHEDULE).keys)
+    }
+}

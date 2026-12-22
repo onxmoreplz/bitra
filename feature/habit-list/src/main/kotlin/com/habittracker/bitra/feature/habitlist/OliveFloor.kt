@@ -26,9 +26,10 @@ import com.habittracker.bitra.core.designsystem.component.rememberOliveStage
 /**
  * 바닥에 선 나무의 화면 키. 그림 표의 키(최대 543dp)를 그대로 쓰면 장(약 150dp)의 세 배가 넘어 방처럼 보이지 않아,
  * 실내 화분과 장의 비율에 맞게 [FLOOR_TREE_MIN]..[FLOOR_TREE_MAX] 로 눌러 옮긴다. 단계가 오르면 키는 계속 커진다.
+ * 첫 단계의 묘목도 바닥에 선다 (2026-12-22, 전에는 3단계까지 맨 위 선반에 있었다).
  */
 internal fun oliveFloorHeight(stage: Int): Dp {
-    val first = OliveStages.heightDp(OliveStages.LAST_SHELF_STAGE + 1)
+    val first = OliveStages.heightDp(0)
     val last = OliveStages.heightDp(OliveStages.COUNT - 1)
     val progress = ((OliveStages.heightDp(stage) - first) / (last - first)).coerceIn(0f, 1f)
     return FLOOR_TREE_MIN + (FLOOR_TREE_MAX - FLOOR_TREE_MIN) * progress
@@ -38,7 +39,7 @@ internal fun oliveFloorHeight(stage: Int): Dp {
 internal fun oliveWallNeeded(stage: Int): Dp = oliveFloorHeight(stage) - POT_DEPTH + HEAD_ROOM
 
 /**
- * 선반에 못 올라갈 만큼 자란 올리브나무. 벽 모서리([floorTop])보다 [POT_DEPTH] 앞쪽 마루에 서고,
+ * 보관함 왼쪽 앞 마루에 선 올리브나무. 벽 모서리([floorTop])보다 [POT_DEPTH] 앞쪽 마루에 서고,
  * 창(왼쪽 위)에서 들어온 빛에 맞춰 마루에 오른쪽으로 그림자를 드리운다. 벽 그림자는 [OliveWallShadow] 가 따로 그린다.
  */
 @Composable
@@ -107,7 +108,7 @@ private fun DrawScope.drawFloorShadow(base: Offset, potWidth: Float) {
     )
 }
 
-private val FLOOR_TREE_MIN = 196.dp
+private val FLOOR_TREE_MIN = 156.dp
 private val FLOOR_TREE_MAX = 300.dp
 
 /** 벽과 마루가 만나는 줄에서 화분 바닥까지. 장 다리(약 14dp)보다 앞이라 나무가 장 앞에 선다. */

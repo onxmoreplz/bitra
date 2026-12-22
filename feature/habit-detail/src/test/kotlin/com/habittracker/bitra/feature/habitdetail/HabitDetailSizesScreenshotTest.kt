@@ -43,22 +43,6 @@ class HabitDetailSizesScreenshotTest {
 
     @Test
     @Config(sdk = [34], qualifiers = SMALL)
-    fun monthBoardSmall() = capture("month_board_page_small") { MonthBoardPagePreview() }
-
-    @Test
-    @Config(sdk = [34], qualifiers = FOLD_OPEN)
-    fun monthBoardFoldOpen() = capture("month_board_page_foldopen") { MonthBoardPagePreview() }
-
-    @Test
-    @Config(sdk = [34], qualifiers = TABLET)
-    fun monthBoardTablet() = capture("month_board_page_tablet") { MonthBoardPagePreview() }
-
-    @Test
-    @Config(sdk = [34], qualifiers = LANDSCAPE)
-    fun monthBoardLandscape() = capture("month_board_page_landscape") { MonthBoardPagePreview() }
-
-    @Test
-    @Config(sdk = [34], qualifiers = SMALL)
     fun yearBoardSmall() = capture("year_board_page_small") { YearBoardPagePreview() }
 
     @Test

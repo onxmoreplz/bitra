@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_back">Back</string>
+    <string name="calendar_add">Add an event</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_day_empty">no events</string>
+    <string name="calendar_empty">Nothing planned. Tap to add an event.</string>
+    <string name="calendar_all_day">All day</string>
+    <string name="calendar_form_new">New event</string>
+    <string name="calendar_form_edit">Edit event</string>
+    <string name="calendar_form_hint">What’s happening?</string>
+    <string name="calendar_form_time">Set a time</string>
+    <string name="calendar_form_cancel">Cancel</string>
+    <string name="calendar_form_save">Save</string>
+    <string name="calendar_form_delete">Delete event</string>
+    <string name="calendar_form_day_before">One day earlier</string>
+    <string name="calendar_form_day_after">One day later</string>
+    <plurals name="calendar_day_schedules">
+        <item quantity="one">%1$d event</item>
+        <item quantity="other">%1$d events</item>
+    </plurals>
+</resources>

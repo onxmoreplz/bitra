@@ -36,6 +36,8 @@ import com.habittracker.bitra.feature.account.navigation.navigateToSignIn
 import com.habittracker.bitra.feature.account.navigation.signInSheet
 import com.habittracker.bitra.feature.archive.navigation.archiveScreen
 import com.habittracker.bitra.feature.archive.navigation.navigateToArchive
+import com.habittracker.bitra.feature.calendar.navigation.calendarScreen
+import com.habittracker.bitra.feature.calendar.navigation.navigateToCalendar
 import com.habittracker.bitra.feature.habitcreate.navigation.HABIT_CREATE_ROUTE
 import com.habittracker.bitra.feature.habitcreate.navigation.habitCreateScreen
 import com.habittracker.bitra.feature.habitcreate.navigation.navigateToHabitCreate
@@ -118,6 +120,7 @@ fun HabitTrackerNavHost(
             )
             licensesScreen(onBack = { navController.popBackStack() })
             archiveDestination(navController)
+            calendarScreen(onBack = { navController.popBackStack() })
             diaryScreens(
                 onBack = { navController.popBackStack() },
                 onOpenEntry = { date -> navController.navigateToDiaryEntry(date) },
@@ -206,6 +209,7 @@ private fun NavGraphBuilder.habitListDestination(navController: NavController) {
         onCreateHabit = { navController.navigateToHabitCreate() },
         shortcuts = HabitListShortcuts(
             onOpenSettings = { navController.navigateToSettings() },
+            onOpenCalendar = { navController.navigateToCalendar() },
             onOpenDiary = { navController.navigateToDiary() },
             onOpenArchive = { navController.navigateToArchive() },
         ),

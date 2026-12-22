@@ -1,7 +1,7 @@
-"""월·연 기록 화면의 나무판과 칩·구슬을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22).
+"""연 기록 화면과 달력의 나무판과 칩·구슬을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22).
 
-  month_board.webp         월 보기: 받침 선반이 달린 세로 결 오크 판 (345×445dp + 둘레 그림자). 가운데를 세로로 늘여 쓴다
-  month_tag_1..3.webp      월 보기, 담은 날: 나무 못에 가죽끈으로 건 흰 나무 조각      month_peg.webp   빈 나무 못 (그림자 포함)
+  month_board.webp         달력: 받침 선반이 달린 세로 결 오크 판 (345×445dp + 둘레 그림자). 가운데를 세로로 늘여 쓴다
+  month_tag_1..3.webp      달력, 일정이 있는 날: 나무 못에 가죽끈으로 건 흰 나무 조각      month_peg.webp   빈 나무 못 (그림자 포함)
   month_tag_shadow.webp    조각과 못의 그림자
   record_board.webp        연 보기 판 (360×600dp + 둘레 그림자)
   year_hole.webp           판에 뚫은 홈       year_bead_1..4.webp   홈에 앉은 흰 원목 구슬       year_today_ring.webp   오늘: 박아 넣은 호두나무 고리
@@ -25,6 +25,7 @@ from render_props import CM, DETAIL, camera as level_camera, resample, save, sha
 from render_room import (  # noqa: E402
     add, box, catcher, lathe, light, material, math_node, mesh_object, mix, oak, over, plain, ramp, reset, rounded, shoot, world, Tubes)
 
+CALENDAR = "feature/calendar/src/main/res/drawable-nodpi"
 TILT = math.radians(6)       # 살짝 아래에서 본다: 판·칩의 아래 옆면(두께)이 얇게 보인다
 
 
@@ -127,7 +128,7 @@ def month_board(tmp):
         world(0.78)
         light("AREA", (-560, -620, 980), (0, deep, 170), 5.4e6, 380)
         layers.append(shoot(sc, f"{tmp}/month_board_{int(cast)}.png", 96 if not cast else 64))
-    save(DETAIL, "month_board.webp", over(layers[0], shade_only(layers[1], 0.60, 0.14, (14 * s, 20))), 90)
+    save(CALENDAR, "month_board.webp", over(layers[0], shade_only(layers[1], 0.60, 0.14, (14 * s, 20))), 90)
 
 
 # 월 보기 한 칸 (칸 폭 = 46): 못은 위에서 15, 조각 가운데는 43.5. 그림은 60×78 이고 칸 가운데에 맞춘다
@@ -164,9 +165,9 @@ def tags(tmp):
             light("AREA", (-88, -118, 112), (0, 0, -20), 98000, 36)
             layers.append(shoot(sc, f"{tmp}/{name}_{int(cast)}.png", 200 if not cast else 96))
         shade = shade_only(layers[1], 0.74, 0.08, (36, 30))
-        save(DETAIL, f"{name}.webp", layers[0] if i else over(layers[0], shade), 93)
+        save(CALENDAR, f"{name}.webp", layers[0] if i else over(layers[0], shade), 93)
         if i == 1:
-            save(DETAIL, "month_tag_shadow.webp", shade, 90)
+            save(CALENDAR, "month_tag_shadow.webp", shade, 90)
 
 
 def hang(i):

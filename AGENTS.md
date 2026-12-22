@@ -195,6 +195,7 @@
 | `feature:reminder` | `habittracker.android.library`, `habittracker.hilt` | 습관 알림: `ReminderCoordinator` 가 설정·습관 변경을 지켜보며 AlarmManager 로 예약(`setAndAllowWhileIdle`, 정확한 시각 아님), 시각이 되면 `ReminderReceiver` 가 보낼지 판단해 알림을 띄우고 다음 알림을 예약. 재부팅·시각 변경 때 다시 예약. 화면 쪽 설정 UI 는 `core:designsystem` 의 `ReminderWheelEditor` |
 | `feature:join-jar` | `habittracker.android.library(.compose)`, `habittracker.hilt` | 함께 채우는 병 참여 (MVI, 시안 27~29): 코드 입력, 초대 확인(만료·이미 씀·자리 없음·내 병·오프라인), 참여. 링크(`join?code=`)로 열리면 바로 확인한다. 목록의 "Join with a code" 로도 연다 |
 | `feature:archive` | 같음 | 보관함 (MVI, 2026-12-17): 봉인한 병을 벽 선반에 모아 보여 주는 화면. 습관·구슬 기록에서 병 목록을 만든다(`ArchiveReducer`). 병을 누르면 `app` 이 습관 상세로 보낸다 (ARCH-01) |
+| `feature:calendar` | 같음 | 달력 (MVI, 2026-12-22): 나무판 한 달 달력과 일정 적기·고치기·지우기. 저장은 `ScheduleRepository`(Room + 로그인 시 동기화) |
 | `feature:diary` | 같음 | 다이어리 (MVI): 목록(오늘 카드·달별 지난 글)과 글 화면(오늘만 편집, 자동 저장). 저장은 `DiaryRepository`(Room + 로그인 시 동기화) |
 | `feature:account` | 같음 | 로그인 시트(대화상자 목적지), 계정 삭제·삭제 완료 화면 (MVI). Google 계정 선택 창은 Activity가 필요해 Route가 `GoogleCredentialRequester` 로 띄운다 |
 | `core:designsystem` | `habittracker.android.library(.compose)` | 테마, 공용 UI 컴포넌트 (메인 화면·안내 화면이 함께 쓰는 벽 선반 `WallShelf`과 올리브 화분 그리기 포함) |
@@ -268,14 +269,18 @@ android studio render-compose-preview ...   # UI 변경 시 프리뷰를 렌더�
   - 선반은 판자·모따기·벽 그림자가 한 장이다: `wall_shelf.webp`(메인·안내·보관함), `detail_shelf.webp`·`detail_ledge.webp`(상세). `drawPlankImage` 가 양 끝은 그대로 두고 가운데만 결을 따라 늘인다. 치수(`PlankFace` 등)와 병·화분 자리는 그대로다.
   - 구슬 그림자는 딱딱한 원 대신 부드러운 그림(`bead_shadow.webp`)을 이미 그린 구슬·유리 위에만 얹는다(`BlendMode.SrcAtop`, 장면은 Offscreen 층). 올리브 벽 그림자는 윤곽을 작게 줄여 흐린 한 장이다(`OliveWallShadow.kt`).
   - 유리병도 렌더링해 비교했으나 사진 결의 기존 그림이 더 자연스러워 그대로 두고, 각진 밑 모서리만 둥글렸다(`scripts/jar/round_jar_foot.py`). 앱 아이콘·스플래시는 이전 병 그대로다.
-- **월·연 기록 화면도 3D 실사 렌더링이다 (2026-12-22)**: 오크 판 그림을 깔고(`drawRecordBoard`, 위아래는 그대로 두고 가운데만 세로 결을 따라 늘인다), 조각·홈·구슬 그림을 그 위에 얹는다(`scripts/record/render_record_boards.py`). 위 항목들의 코드로 그린 판·칩·구슬(`drawChipDisc`, `PegSprite`, `boardThickness`, `ChipTone` 등) 설명은 지난 기록이다.
-  - 월 (같은 날 시안으로 다시 바꿈): 받침 선반이 달린 판(`month_board.webp`)에 1일 앞 빈 칸부터 말일까지 나무 못이 박혀 있다. **담은 날은 못에 가죽끈으로 건 흰 나무 조각**, **담지 않은 날은 숫자만**(생성일 이전 포함), **오지 않은 날은 연한 숫자만**. 고른 날은 칸 뒤에 옅은 그림자색 바탕만 깐다(`drawPickedArea`, 연 보기와 같은 표현. 후광과 파인 음영은 써 보고 뺐다). 월 보기는 판을 따로 쓰고, `record_board.webp` 는 연 보기만 쓴다. 두 판의 나무색은 같게 맞춘다(재질 톤 -0.10).
+- **연 기록 화면과 달력도 3D 실사 렌더링이다 (2026-12-22)**: 오크 판 그림을 깔고(`drawWoodBoard`, 위아래는 그대로 두고 가운데만 세로 결을 따라 늘인다), 조각·홈·구슬 그림을 그 위에 얹는다(`scripts/record/render_record_boards.py`). 위 항목들의 코드로 그린 판·칩·구슬(`drawChipDisc`, `PegSprite`, `boardThickness`, `ChipTone` 등) 설명은 지난 기록이다.
+  - 월 (지금은 달력 화면의 판): 받침 선반이 달린 판(`month_board.webp`)에 1일 앞 빈 칸부터 말일까지 나무 못이 박혀 있다. **담은 날은 못에 가죽끈으로 건 흰 나무 조각**, **담지 않은 날은 숫자만**(생성일 이전 포함), **오지 않은 날은 연한 숫자만**. 고른 날은 칸 뒤에 옅은 그림자색 바탕만 깐다(`drawPickedArea`, 연 보기와 같은 표현. 후광과 파인 음영은 써 보고 뺐다). 월 보기는 판을 따로 쓰고, `record_board.webp` 는 연 보기만 쓴다. 두 판의 나무색은 같게 맞춘다(재질 톤 -0.10).
   - 연: 지나간 날은 뚫은 홈, 담은 날은 홈에 앉은 흰 원목 구슬, 오늘은 박아 넣은 호두나무 고리, 오지 않은 날은 작은 송곳 자국.
   - 연 보기 판에서 그러데이션 붓은 `drawLine` 대신 `drawRect` 로 칠한다. 글자를 그린 뒤 그러데이션 가는 선을 그으면 Android 16 에뮬레이터(소프트웨어 GPU)가 통째로 굳었다(2026-12-22, 실기기에서는 재현하지 못함).
-  - **받침 선반의 소품 (2026-12-22, 사용자 요청)**: 월 보기 선반 오른쪽에 회원마다 다른 작은 소품 하나를 놓는다(`ShelfObjects`: 조약돌·버섯·집·새·선인장·꽃병·양초·고래 8모양 × 3색 = 24가지, `scripts/record/render_shelf_objects.py`). uid 해시로 정해 저장하지 않으며 기기를 바꿔도 같다. 비로그인은 모두 조약돌이다. 24가지뿐이라 회원끼리 겹칠 수 있다. 고르거나 바꾸는 기능은 없다.
-  - 월 보기 시트의 구슬 줄은 12dp 구슬을 담은 순서대로 가는 끈에 꿴 모양으로 잇는다(한 알이면 끈 없음). 22dp 는 너무 커서 줄였다.
   - 구슬 줄 앞의 동그라미(`BeadDot`)는 병 안에서 쓰는 구슬 사진이다 (참여 화면·담기 안내도 같다).
-- **"기록 보기"는 월 보기로 먼저 연다 (2026-12-22, 사용자 요청)**: 이번 달을 보여 주고, 담은 날이 있으면 그 마지막 날을 골라 둔다(`BoardMonthReducer.open`). 옛 메모 쪽지를 누르면 여는 화면은 전처럼 연 보기다.
+- **기록 보기는 연도만 보여 준다 (2026-12-22, 사용자 요청)**: 월 보기와 "연 | 월" 전환을 없앴다(위 월 보기 설명은 지난 기록). 올해를 펴고 마지막으로 담은 날을 골라 둔다. 월 보기에 쓰던 나무판은 아래 달력 화면으로 옮겼다.
+- **달력 (2026-12-22, 사용자 요청, `feature:calendar`)**: 일정을 적는 달력. 습관 기록은 보이지 않는다.
+  - 들어가는 곳: 메인 맨 위 선반 왼쪽에 **늘 세워 둔 탁상 달력**(`ShelfCalendar`). 달력 화면의 판을 줄인 렌더링(`shelf_calendar.webp`, `scripts/main/render_props.py calendar`) 위에 이번 달 날짜를 새기고, 일정이 있는 날에 작은 조각을 건다. 오늘은 옅은 그림자색 바탕. 글자가 작아 읽는 용도가 아니며, 누르면 달력 화면이 열린다.
+  - 화면: 받침 선반이 달린 나무판(`MonthBoard`), **일정이 있는 날에 나무 조각**, 오늘은 숫자 둘레의 가는 고리, 고른 날은 옅은 그림자색 바탕. 모든 날을 누를 수 있고 달은 앞뒤로 제한 없이 넘긴다. 아래 시트에 고른 날의 일정이 하루 종일 → 이른 시각 순으로 보인다.
+  - 일정(`Schedule`)은 이름(60자, 필수)·날짜·시각(없으면 하루 종일)뿐이다. **반복·알림·여러 날에 걸친 일정은 없다**(요청에 없어 만들지 않음, 필요하면 정한다).
+  - 저장은 다이어리와 같다: Room(`schedules`, DB 8)에 두고 로그인하면 `users/{uid}/schedules/{id}` 와 맞춘다(`ScheduleSynchronizer`, 소프트 삭제). **서버 규칙(`firestore.rules`)을 게시해야 동기화된다.** 게시 전에는 이 기기에만 남고, 로그아웃할 때 못 올린 기록이 있다고 안내한다. 처리방침과 Play 데이터 보안 표에 적었다. 휴대폰 캘린더 앱과는 잇지 않는다.
+- **올리브나무는 늘 보관함 왼쪽 마루에 선다 (2026-12-22, 사용자 요청)**: 첫 단계 묘목부터 바닥에 서고(화면 키 156~300dp), 맨 위 선반에는 달력과 다이어리만 있다. 보관함은 늘 너비 232dp 로 오른쪽에 선다. 화분 받침 그림과 선반용 코드는 지웠다. 안내 2장의 선반 위 화분은 그대로다.
 - **쓰지 않는 것을 지웠다 (2026-12-22, 사용자 승인)**: Filament 3D 렌더러(라이브러리·재질·IBL·배경 사진·OpenGL ES 3.0 기기 제한), 옛 작은 병 그림(`JarThumbnail`, `jarThumbnailBitmap`), `OakWood`, 쓰지 않는 공용 컴포넌트(`BitraTextLink`, `BitraRadioRow`, `BitraTextSwap`)와 문구·색, 라이선스 화면의 Filament·Lottie 줄. 지운 코드만 검사하던 테스트도 함께 지웠다.
 - **에뮬레이터 화면 확인 (2026-12-22)**: 커밋 메시지에 `[emulator shots]` 를 넣어 푸시하면 CI 가 Android 16 에뮬레이터에 debug 앱을 설치하고 시험 기록을 넣어 메인·보관함·상세를 찍는다 (`.github/workflows/emulator-shots.yml`, `scripts/ci/emulator-shots.sh`). 결과는 Artifacts 와 임시 브랜치 `emulator-shots-output`. 캡처 테스트(Robolectric)에는 시스템 바가 없어 못 보는 문제를 여기서 본다. 첫 실행에서 두 가지를 찾았다: 스플래시가 끝나며 상태 바 아이콘이 흰색으로 바뀌던 것(테마의 `windowLightStatusBar` 로 고침), 상태 바가 높으면 상세 화면의 병과 날짜가 붙던 것(`sceneTop` 만큼 장면을 내림).
 - **버튼 색은 둘뿐이다 (2026-12-17)**: 호두색 `BitraWalnut`(#9C6E52, 흰 글자 — 메인 하단 버튼·새 습관 만들기·일기 쓰기·삭제 확인·스위치·라디오)와 원목색 `WoodFill`(#E2D3BF, 짙은 글자 — 얼럿·구슬 담기·보조 버튼, 올리브 현황 창의 버튼). 테두리만 있던 보조 버튼과 붉은 삭제 버튼, 일기 탄색, 구슬 담기의 밝은 변형은 없앴다. 삭제 확인이 붉은색이 아니라 호두색이다 (사용자 요청 "모든 버튼 2색", 위험 표시는 글로만).

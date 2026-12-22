@@ -45,6 +45,7 @@
     <string name="habit_detail_delete_message">“%1$s”와 모든 구슬이 지워져요. 되돌릴 수 없어요.</string>
     <string name="habit_detail_delete_cancel">취소</string>
     <string name="habit_detail_delete_confirm">삭제</string>
+    <string name="habit_detail_board_title">기록</string>
     <string name="habit_detail_board_previous">이전 해</string>
     <string name="habit_detail_board_next">다음 해</string>
     <plurals name="habit_detail_count_description">
@@ -52,10 +53,6 @@
     </plurals>
     <plurals name="habit_detail_board_description">
         <item quantity="other">%2$d년에 구슬을 담은 날 %1$d일</item>
-    </plurals>
-    <string name="habit_detail_day_empty">담은 구슬 없음</string>
-    <plurals name="habit_detail_day_beads">
-        <item quantity="other">구슬 %1$d알</item>
     </plurals>
     <string name="habit_detail_board_hint">막대를 누르면 그날 담은 시각이 나와요.</string>
     <string name="habit_detail_added_snackbar">구슬이 추가되었습니다.</string>
@@ -106,11 +103,6 @@
     <string name="habit_detail_leave_leaving">나가는 중…</string>
     <string name="habit_detail_leave_failed">나가지 못했어요. 연결을 확인하고 다시 해 주세요.</string>
     <string name="habit_detail_shared_today">오늘 나 %1$d · %2$s %3$d</string>
-    <string name="habit_detail_board_view_year">연</string>
-    <string name="habit_detail_board_view_month">월</string>
-    <string name="habit_detail_board_previous_month">이전 달</string>
-    <string name="habit_detail_board_next_month">다음 달</string>
-    <string name="habit_detail_month_hint">구슬을 담은 날을 누르면 그날 담은 시각이 나와요.</string>
     <string name="habit_detail_slip_footer">bitra · %1$s번째 구슬</string>
     <string name="habit_detail_missing_body">지워졌거나 아직 이 기기에 없는 병이에요.</string>
     <string name="habit_detail_missing_back">돌아가기</string>

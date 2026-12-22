@@ -1,5 +1,6 @@
 package com.habittracker.bitra.feature.habitlist
 
+import androidx.compose.runtime.Immutable
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
 import java.time.LocalDate
@@ -8,7 +9,9 @@ data class HabitListState(
     val isLoading: Boolean = true,
     val today: LocalDate? = null,
     val habits: List<HabitCardUi> = emptyList(),
-    /** 앱을 연 횟수. 책장 위 올리브나무가 [OliveGrowth] 로 아주 조금씩 자라는 데만 쓴다. */
+    /** 맨 위 선반의 탁상 달력. 아직 오늘을 모르면 null (빈 판). */
+    val calendar: ShelfCalendarUi? = null,
+    /** 앱을 연 횟수. 올리브나무가 [OliveGrowth] 로 아주 조금씩 자라는 데만 쓴다. */
     val activeHours: Int = 0,
     /** 로그인하며 계정 한도를 넘어 옮기지 못한 비회원 습관 수. 0 보다 크면 안내 창을 한 번 띄운다 (2026-12-16). */
     val droppedGuestHabits: Int = 0,
@@ -27,6 +30,10 @@ data class HabitListState(
     val archiveJarStyles: List<BeadStyle>
         get() = habits.filter { it.sealedJars > 0 }.take(ARCHIVE_VISIBLE_JARS).map { it.beadStyle }
 }
+
+/** 탁상 달력에 새길 것: 오늘과 일정이 있는 날. */
+@Immutable
+data class ShelfCalendarUi(val today: LocalDate, val scheduledDays: Set<LocalDate> = emptySet())
 
 /** 보관함 유리 안에 서는 병 수 (그림에 자리가 둘이다). */
 internal const val ARCHIVE_VISIBLE_JARS = 2
@@ -71,6 +78,9 @@ sealed interface HabitListIntent {
     /** 책장 위의 다이어리를 눌렀다. */
     data object OpenDiary : HabitListIntent
 
+    /** 맨 위 선반의 탁상 달력을 눌렀다 (2026-12-22). */
+    data object OpenCalendar : HabitListIntent
+
     /** 바닥의 "보관함 보러가기"(완성한 병 보관함)를 눌렀다 (2026-12-17). */
     data object OpenArchive : HabitListIntent
 
@@ -97,6 +107,8 @@ sealed interface HabitListSideEffect {
     data object NavigateToSettings : HabitListSideEffect
 
     data object NavigateToDiary : HabitListSideEffect
+
+    data object NavigateToCalendar : HabitListSideEffect
 
     data object NavigateToArchive : HabitListSideEffect
 

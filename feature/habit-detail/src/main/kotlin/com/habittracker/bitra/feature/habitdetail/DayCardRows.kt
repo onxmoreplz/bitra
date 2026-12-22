@@ -28,7 +28,7 @@ import com.habittracker.bitra.core.model.JarMember
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-// 한 해 보기 아래 날짜 카드(월 보기에서는 시트)의 구슬 목록 줄.
+// 한 해 보기 아래 날짜 카드의 구슬 목록 줄.
 
 /**
  * 고른 날에 담은 구슬을 담은 순서대로 한 줄씩. 함께 채우는 병이면 누가 담았는지 붙이고, 상대 구슬의 메모는 볼 수만 있다.
@@ -62,7 +62,7 @@ internal fun DayBeadList(
 }
 
 @Composable
-internal fun RowDivider(modifier: Modifier = Modifier) {
+private fun RowDivider(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()

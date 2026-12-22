@@ -3,7 +3,6 @@ package com.habittracker.bitra.feature.habitlist
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.AccountRepository
-import com.habittracker.bitra.core.data.repository.AppEntryRepository
 import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.data.repository.HabitRepository
 import com.habittracker.bitra.core.data.repository.SharedJarRepository
@@ -35,7 +34,7 @@ class HabitListViewModel @Inject constructor(
     private val beadRepository: BeadRepository,
     private val sharedJarRepository: SharedJarRepository,
     private val accountRepository: AccountRepository,
-    appEntryRepository: AppEntryRepository,
+    services: HabitListServices,
     timeSource: TimeSource,
 ) : ViewModel() {
 
@@ -47,6 +46,7 @@ class HabitListViewModel @Inject constructor(
 
     init {
         // 화면에 들어올 때 한 번만 읽는다. 보는 동안에는 자라지 않는다
+        val appEntryRepository = services.appEntry
         val hours = appEntryRepository.activeHours()
         val stage = OliveGrowth.stage(hours)
         val seen = appEntryRepository.seenGrowthStage()
@@ -69,6 +69,10 @@ class HabitListViewModel @Inject constructor(
                 HabitListReducer.withSharedCards(cards, sharedCards)
             }
         }.launchIn(viewModelScope)
+        services.schedules.observeAll()
+            .map { schedules -> ShelfCalendarUi(today, schedules.mapTo(HashSet()) { it.date }) }
+            .onEach { calendar -> mutableState.update { it.copy(calendar = calendar) } }
+            .launchIn(viewModelScope)
         habitRepository.droppedGuestHabits
             .onEach { count -> mutableState.update { it.copy(droppedGuestHabits = count) } }
             .launchIn(viewModelScope)
@@ -97,6 +101,7 @@ class HabitListViewModel @Inject constructor(
         when (intent) {
             is HabitListIntent.OpenHabit -> sideEffects.trySend(HabitListSideEffect.NavigateToDetail(intent.habitId))
             HabitListIntent.OpenSettings -> sideEffects.trySend(HabitListSideEffect.NavigateToSettings)
+            HabitListIntent.OpenCalendar -> sideEffects.trySend(HabitListSideEffect.NavigateToCalendar)
             HabitListIntent.OpenDiary -> sideEffects.trySend(HabitListSideEffect.NavigateToDiary)
             HabitListIntent.OpenArchive -> sideEffects.trySend(HabitListSideEffect.NavigateToArchive)
             HabitListIntent.JoinWithCode -> sideEffects.trySend(HabitListSideEffect.NavigateToJoin)

@@ -72,12 +72,6 @@ class HabitDetailViewModel @Inject constructor(
             .distinctUntilChanged()
             .onEach { reminder -> mutableState.update { DeviceSettingsReducer.withReminder(it, reminder) } }
             .launchIn(viewModelScope)
-        services.account.account
-            .onEach { account ->
-                val index = ShelfObjects.indexFor((account as? Account.SignedIn)?.uid)
-                mutableState.update { it.copy(shelfObject = index) }
-            }
-            .launchIn(viewModelScope)
         observeSharedJar()
         // 함께 채우는 병을 막 만들었으면 초대 시트를 바로 연다
         if (savedStateHandle.get<Boolean>(OPEN_INVITE_ARG) == true) {
@@ -191,9 +185,6 @@ class HabitDetailViewModel @Inject constructor(
             HabitDetailIntent.CloseYearBoard,
             HabitDetailIntent.ShowPreviousYear,
             HabitDetailIntent.ShowNextYear,
-            is HabitDetailIntent.ChooseBoardView,
-            HabitDetailIntent.ShowPreviousMonth,
-            HabitDetailIntent.ShowNextMonth,
             is HabitDetailIntent.SelectBoardDay,
             HabitDetailIntent.AskDeleteHabit,
             HabitDetailIntent.CancelDeleteHabit,

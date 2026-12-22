@@ -7,7 +7,7 @@ internal object ResurfacedReducer {
         when (intent) {
             HabitDetailResurfaceIntent.DismissResurfaced -> state.copy(resurfaced = null)
             HabitDetailResurfaceIntent.OpenResurfacedDay -> state.resurfaced?.let {
-                state.copy(boardYear = it.date.year, boardMonth = null, selectedBoardDay = it.date, resurfaced = null)
+                state.copy(boardYear = it.date.year, selectedBoardDay = it.date, resurfaced = null)
             } ?: state
         }
 }

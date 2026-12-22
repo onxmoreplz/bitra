@@ -59,6 +59,7 @@ class MigrationTest {
                 assertNull("v$version: 구슬 주인 없음", drops.first().ownerUid)
                 assertEquals("v$version: 멤버 없음", 0, database.jarMemberDao().getAll().size)
                 assertEquals("v$version: 다이어리 없음", 0, database.diaryDao().getAll().size)
+                assertEquals("v$version: 일정 없음", 0, database.scheduleDao().getAll().size)
             } finally {
                 database.close()
             }

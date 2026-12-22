@@ -17,6 +17,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import com.habittracker.bitra.core.designsystem.theme.Pretendard
 import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.component.drawCentered
 import java.time.LocalDate
 import java.time.Month
 import java.time.YearMonth
@@ -25,7 +26,7 @@ import java.util.Locale
 
 /*
  * 한 해 보기 판 그리기 (2026-12-11 시안 "연 보기", 2026-12-22 실사 렌더링).
- * 오크 판([drawRecordBoard]) → 새긴 글자 → 5줄마다 가는 줄 → 칸마다 뚫은 홈 → 담은 날의 구슬. 단위는 판 단위([YearBoardGrid]).
+ * 오크 판([drawWoodBoard]) → 새긴 글자 → 5줄마다 가는 줄 → 칸마다 뚫은 홈 → 담은 날의 구슬. 단위는 판 단위([YearBoardGrid]).
  */
 
 /** 판에 새긴 글자: 아래쪽에 밝은 턱을 먼저 그리고 그 위에 어두운 글자를 얹는다. */

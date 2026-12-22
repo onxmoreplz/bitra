@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import com.habittracker.bitra.core.data.repository.HabitDraft
 import com.habittracker.bitra.core.data.repository.HabitEdit
 import com.habittracker.bitra.core.data.time.TimeSource
-import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.JarSize
@@ -64,13 +63,6 @@ class HabitDetailViewModelTest {
         viewModel.onIntent(HabitDetailIntent.DropBead)
         assertEquals(1, viewModel.state.value.totalBeads)
         assertTrue(viewModel.state.value.showUndo)
-    }
-
-    @Test
-    fun signingInChangesTheShelfObjectToTheMembersOwn() = runTest {
-        assertEquals(ShelfObjects.GUEST, viewModel.state.value.shelfObject)
-        account.account.value = Account.SignedIn("member-7", "Mina", "mina@example.com")
-        assertEquals(ShelfObjects.indexFor("member-7"), viewModel.state.value.shelfObject)
     }
 
     @Test

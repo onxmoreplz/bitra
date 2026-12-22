@@ -43,11 +43,10 @@ internal object HabitDetailReducer {
 
     private fun reduceBoard(state: HabitDetailState, intent: HabitDetailBoardIntent): HabitDetailState =
         when (intent) {
-            HabitDetailIntent.OpenYearBoard -> BoardMonthReducer.open(state)
-            HabitDetailIntent.CloseYearBoard -> state.copy(boardYear = null, boardMonth = null, selectedBoardDay = null)
-            is HabitDetailIntent.ChooseBoardView -> BoardMonthReducer.chooseView(state, intent.monthly)
-            HabitDetailIntent.ShowPreviousMonth -> BoardMonthReducer.move(state, -1)
-            HabitDetailIntent.ShowNextMonth -> BoardMonthReducer.move(state, +1)
+            // 올해를 펴고 마지막으로 담은 날을 골라 카드를 채운다
+            HabitDetailIntent.OpenYearBoard ->
+                state.copy(boardYear = state.today?.year, selectedBoardDay = state.latestBeadDayIn(state.today?.year))
+            HabitDetailIntent.CloseYearBoard -> state.copy(boardYear = null, selectedBoardDay = null)
             HabitDetailIntent.ShowPreviousYear -> state.moveBoardYear(-1)
             HabitDetailIntent.ShowNextYear -> state.moveBoardYear(+1)
             is HabitDetailIntent.SelectBoardDay -> {

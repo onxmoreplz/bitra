@@ -17,7 +17,6 @@ import com.habittracker.bitra.core.model.SharedJar
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.YearMonth
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
@@ -47,12 +46,8 @@ data class HabitDetailState(
     val beadsByDay: Map<LocalDate, Int> = emptyMap(),
     /** 연간 기록판에 보여주는 해. null이면 판이 닫혀 있다. */
     val boardYear: Int? = null,
-    /** 한 해 보기 안에서 달 단위로 보고 있는 달(1~12). null 이면 연 단위로 보는 중이다. */
-    val boardMonth: Int? = null,
     /** 한 해 보기에서 고른 날. 그날 담은 시각을 카드로 보여준다. null이면 고른 날이 없다. */
     val selectedBoardDay: LocalDate? = null,
-    /** 월 보기 받침 선반에 놓는 소품 번호. 회원마다 다르다 ([ShelfObjects]). */
-    val shelfObject: Int = ShelfObjects.GUEST,
     val zone: ZoneId = ZoneId.systemDefault(),
     /** 구슬 소리·진동 (기기 설정). */
     val feedback: FeedbackSettings = FeedbackSettings(),
@@ -138,16 +133,11 @@ data class HabitDetailState(
     val firstBoardYear: Int?
         get() = listOfNotNull(startDate?.year, beadsByDay.keys.minOrNull()?.year).minOrNull()
 
-    /** 달 단위로 넘겨볼 수 있는 가장 이른 달: 시작한 날과 첫 구슬 중 이른 쪽의 달. */
-    val firstBoardMonth: YearMonth?
-        get() = listOfNotNull(startDate, beadsByDay.keys.minOrNull()).minOrNull()?.let(YearMonth::from)
-
-    /** 한 해 보기 위쪽 요약: 그 해(달 단위면 그 달) 담은 구슬·담은 날·가장 긴 연속, 그리고 오늘까지 이어진 연속. */
+    /** 한 해 보기 위쪽 요약: 그 해 담은 구슬·담은 날·가장 긴 연속, 그리고 오늘까지 이어진 연속. */
     val boardStats: YearStats
         get() {
             val year = boardYear ?: return YearStats()
-            val month = boardMonth
-            val days = beadsByDay.filterKeys { it.year == year && (month == null || it.monthValue == month) }
+            val days = beadsByDay.filterKeys { it.year == year }
             return YearStats(
                 beads = days.values.sum(),
                 days = days.size,
@@ -249,13 +239,6 @@ sealed interface HabitDetailIntent {
     data object ShowPreviousYear : HabitDetailBoardIntent
 
     data object ShowNextYear : HabitDetailBoardIntent
-
-    /** 한 해 보기 위쪽의 "연 / 월" 전환. 달로 바꾸면 고른 날이 있는 달(없으면 마지막으로 담은 달)을 보여준다. */
-    data class ChooseBoardView(val monthly: Boolean) : HabitDetailBoardIntent
-
-    data object ShowPreviousMonth : HabitDetailBoardIntent
-
-    data object ShowNextMonth : HabitDetailBoardIntent
 
     /** 한 해 보기 판에서 날짜를 눌렀다. 앞으로 올 날은 고를 수 없다. */
     data class SelectBoardDay(val date: LocalDate) : HabitDetailBoardIntent

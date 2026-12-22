@@ -1,11 +1,13 @@
 package com.habittracker.bitra.core.data.testdouble
 
 import com.habittracker.bitra.core.data.sync.LocalGoalSync
+import com.habittracker.bitra.core.data.sync.LocalScheduleSync
 import com.habittracker.bitra.core.data.sync.LocalSyncStore
 import com.habittracker.bitra.core.data.sync.MonthlyGoal
 import com.habittracker.bitra.core.data.sync.Pulled
 import com.habittracker.bitra.core.data.sync.RemoteGoalStore
 import com.habittracker.bitra.core.data.sync.RemoteJar
+import com.habittracker.bitra.core.data.sync.RemoteScheduleStore
 import com.habittracker.bitra.core.data.sync.RemoteSyncStore
 import com.habittracker.bitra.core.data.sync.SharedJarRemote
 import com.habittracker.bitra.core.data.sync.SyncCursors
@@ -15,6 +17,7 @@ import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
+import com.habittracker.bitra.core.model.Schedule
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import java.time.Duration
@@ -215,4 +218,29 @@ class FakeRemoteGoalStore : RemoteGoalStore {
     override suspend fun pushGoals(uid: String, goals: List<MonthlyGoal>) {
         goals.forEach { this.goals.getOrPut(uid) { mutableMapOf() }[it.syncId] = it }
     }
+}
+
+class FakeLocalScheduleSync : LocalScheduleSync {
+    val schedules = mutableMapOf<String, Schedule>()
+
+    override suspend fun allSchedules(): List<Schedule> = schedules.values.toList()
+
+    override suspend fun schedules(ids: Collection<String>): List<Schedule> = ids.mapNotNull { schedules[it] }
+
+    override suspend fun saveSchedules(schedules: List<Schedule>) = schedules.forEach { this.schedules[it.id] = it }
+}
+
+class FakeRemoteScheduleStore : RemoteScheduleStore {
+    val schedules = mutableMapOf<String, Schedule>()
+
+    /** 서버 규칙을 아직 게시하지 않은 것처럼 거절한다. */
+    var refuses = false
+
+    override suspend fun pullSchedules(uid: String, after: Instant?): Pulled<Schedule> {
+        check(!refuses) { "permission denied" }
+        return Pulled(schedules.values.toList(), latestSyncedAt = null)
+    }
+
+    override suspend fun pushSchedules(uid: String, schedules: List<Schedule>) =
+        schedules.forEach { this.schedules[it.id] = it }
 }

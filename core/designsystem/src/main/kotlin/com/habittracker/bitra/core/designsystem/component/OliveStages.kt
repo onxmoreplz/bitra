@@ -18,14 +18,11 @@ import kotlin.math.roundToInt
  * 그림은 `scripts/olive/render_olive_stages.py` 가 3D 로 만들어 실사 렌더링한다 (2026-12-22). 같은 뼈대에 곁가지와 잎이 늘어
  * 한 그루로 이어지고, 8~12단계는 꽃, 12단계부터 초록 열매, 14단계부터 검은 열매, 17단계부터 석분이다. 화분 밑동은 그림 가로 가운데에 있다.
  * 그림 높이가 곧 나무 높이이고, 화면에서는 나무 위에 24dp 만 남긴다.
- * 처음 [LAST_SHELF_STAGE] 단계까지는 맨 위 선반에 서고, 그보다 큰 나무는 목록 끝 바닥에 선다.
- * 화분 폭(dp)과 밑동 표는 `scripts/olive/pack_olive_stages.py` 가 그림을 재어 고친다.
+ * 나무는 늘 목록 끝 보관함 왼쪽 마루에 선다 (2026-12-22).
+ * 화분 폭(dp) 표는 `scripts/olive/pack_olive_stages.py` 가 그림을 재어 고친다.
  */
 object OliveStages {
     const val COUNT = 21
-
-    /** 이 단계까지는 선반 위에 선다 (높이 190dp 이하 — 이전 선반 윗공간 한계와 같다). */
-    const val LAST_SHELF_STAGE = 2
 
     private val heights = floatArrayOf(
         165.5f, 177.0f, 188.5f, 200.0f, 217.8f, 235.7f,
@@ -50,8 +47,6 @@ object OliveStages {
     )
 
     fun heightDp(stage: Int): Float = heights[clamp(stage)]
-
-    fun isOnShelf(stage: Int): Boolean = clamp(stage) <= LAST_SHELF_STAGE
 
     /** 화분 윗폭(dp). 바닥 접촉 그림자 크기를 정한다. */
     fun potWidthDp(stage: Int): Float = potWidths[clamp(stage)]
