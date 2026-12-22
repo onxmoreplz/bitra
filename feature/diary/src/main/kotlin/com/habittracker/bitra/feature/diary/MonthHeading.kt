@@ -1,11 +1,16 @@
 package com.habittracker.bitra.feature.diary
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,33 +29,46 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.util.Locale
 
 /**
- * 화면 제목 자리의 "2026년 12월" 과 양옆의 달 넘기기 (2026-12-22 요청). 맨 왼쪽의 뒤로 가기(선으로 그린 꺾쇠)와 헷갈리지 않게
- * 달 넘기기는 제목에 바로 붙인 옅은 동그라미 안의 채운 세모로 그린다.
+ * 종이 맨 위에 눌러 찍은 해와 달, 양옆의 달 넘기기 (2026-12-22: 화면 제목으로 옮겼다가 종이에 있는 편이 낫다는 요청으로 되돌림).
+ * 화면 왼쪽 위의 뒤로 가기(선으로 그린 꺾쇠)와 헷갈리지 않게 달 넘기기는 옅은 동그라미 안의 채운 세모로 그린다.
  */
 @Composable
-internal fun MonthTitle(
+internal fun MonthHeading(
     month: YearMonth,
     state: DiaryListState,
     onIntent: (DiaryListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val locale = Locale.getDefault()
-    val label = remember(month, locale) {
-        month.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "yMMMM"), locale))
-    }
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+        modifier = modifier.fillMaxWidth().padding(top = HeadingTop).height(HeadingHeight),
+    ) {
         MonthStep(
             forward = false,
             description = stringResource(R.string.diary_previous_month),
             enabled = state.canGoPrevious,
             onClick = { onIntent(DiaryListIntent.PreviousMonth) },
         )
-        Text(text = label, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(HeadingWidth)) {
+            Text(
+                text = month.year.toString(),
+                style = MaterialTheme.typography.labelMedium.copy(shadow = Pressed, letterSpacing = YearSpacing),
+                color = PressSoft,
+            )
+            Text(
+                text = month.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault()),
+                style = MaterialTheme.typography.titleLarge.copy(shadow = Pressed),
+                color = PressInk,
+                maxLines = 1,
+            )
+        }
         MonthStep(
             forward = true,
             description = stringResource(R.string.diary_next_month),
@@ -94,9 +112,13 @@ private fun DrawScope.drawStep(forward: Boolean) {
     drawPath(path, WalnutInk, style = Stroke(width = TriangleRound.toPx(), join = StrokeJoin.Round))
 }
 
+private val HeadingTop = 12.dp
+private val HeadingHeight = 54.dp
+private val HeadingWidth = 136.dp
+private val YearSpacing = 1.5.sp
 private val StepTouch = 48.dp
 private val StepRadius = 13.dp
-private val StepFill = Color(0xFFF2EEE8)
+private val StepFill = Color(0x14523A22)
 private val TriangleHalf = 3.6.dp
 private val TriangleRound = 1.6.dp
 private const val TRIANGLE_DEPTH = 0.75f

@@ -39,7 +39,7 @@ import java.util.Locale
 
 /**
  * 목록 화면 위쪽의 탁상 달력 (2026-12-22 사진 시안): 나무 받침에 기대 세운 종이에
- * 요일과 날짜를 눌러 찍었다. 해·달은 화면 제목([MonthTitle])이 맡는다. 이 달의 목표는 화면에서 뺐다 (사용자 요청, 저장·동기화 코드는 남아 있다).
+ * 해·달([MonthHeading])과 날짜를 눌러 찍었다. 이 달의 목표는 화면에서 뺐다 (사용자 요청, 저장·동기화 코드는 남아 있다).
  */
 @Composable
 internal fun DeskCalendar(
@@ -56,7 +56,8 @@ internal fun DeskCalendar(
         modifier = modifier,
         fit = fit,
     ) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = PaperSide).padding(top = PaperHead)) {
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = PaperSide)) {
+            MonthHeading(month = month, state = state, onIntent = onIntent)
             WeekdayRow()
             MonthDays(month = month, state = state, onIntent = onIntent)
         }
@@ -155,14 +156,13 @@ internal fun monthWeeks(month: YearMonth, firstDay: DayOfWeek): List<List<LocalD
 
 internal val MonthDesk = DeskSize(
     width = 410.7.dp,
-    height = 374.2.dp,
+    height = 430.2.dp,
     paperLeft = 55.2.dp,
     paperTop = 14.dp,
     paperWidth = 300.3.dp,
-    paperHeight = 264.dp,
+    paperHeight = 320.dp,
 )
 private val PaperSide = 12.dp
-private val PaperHead = 16.dp
 private val WeekdayHeight = 22.dp
 private val DayHeight = 36.dp
 private val DigitLift = 5.dp

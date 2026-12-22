@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -87,15 +86,12 @@ private fun DiaryEditorContent(
                 EditorTopBar(canEdit = state.canEdit, isLoading = state.isLoading, onBack = onBack)
                 AnimatedVisibility(visible = roomForCalendar) { DayCalendar(date = state.date) }
                 if (!state.isLoading) {
-                    BookPage(modifier = Modifier.weight(1f), scrolled = { scroll.value }) {
-                        Text(
-                            text = rememberLongDate(state.date),
-                            style = PageText,
-                            color = PressInk,
-                            textAlign = TextAlign.End,
-                            maxLines = 1,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                    BookPage(
+                        modifier = Modifier.weight(1f),
+                        scrolled = { scroll.value },
+                        footer = FooterHeight,
+                    ) {
+                        PageDate(date = state.date)
                         Page(state = state, scroll = scroll, onIntent = onIntent, modifier = Modifier.weight(1f))
                         PageFooter(state = state)
                     }
@@ -188,5 +184,6 @@ private fun PageFooter(state: DiaryEditorState) {
 
 private val TopBarHeight = 56.dp
 private val BarPadding = 10.dp
+private val FooterHeight = 28.dp
 private val FooterGap = 8.dp
 private val CalendarMinHeight = 560.dp
