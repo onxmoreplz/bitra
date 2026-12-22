@@ -9,6 +9,9 @@ interface DiaryRepository {
     /** 지운 글을 뺀 모든 글, 최근 날짜부터. */
     fun observeEntries(): Flow<List<DiaryEntry>>
 
+    /** 지운 글을 뺀 최근 글 [limit] 편, 최근 날짜부터. 글이 바뀌면 다시 흘려보낸다. */
+    fun observeLatest(limit: Int): Flow<List<DiaryEntry>>
+
     /** 그날의 글. 없거나 지웠으면 null. */
     fun observe(date: LocalDate): Flow<DiaryEntry?>
 

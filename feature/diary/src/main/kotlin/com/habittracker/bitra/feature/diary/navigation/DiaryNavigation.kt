@@ -6,6 +6,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.habittracker.bitra.feature.diary.DiaryEditorRoute
+import com.habittracker.bitra.feature.diary.DiaryFeedRoute
 import com.habittracker.bitra.feature.diary.DiaryListRoute
 import java.time.LocalDate
 
@@ -13,13 +14,25 @@ const val DIARY_ROUTE = "diary"
 internal const val DATE_ARG = "date"
 const val DIARY_ENTRY_ROUTE = "diary/{$DATE_ARG}"
 
+/** 모아보기. "diary/{date}" 와 겹치지 않는 주소를 쓴다. */
+const val DIARY_FEED_ROUTE = "diary-feed"
+
 fun NavController.navigateToDiary() = navigate(DIARY_ROUTE)
 
 fun NavController.navigateToDiaryEntry(date: LocalDate) = navigate("diary/$date")
 
-fun NavGraphBuilder.diaryScreens(onBack: () -> Unit, onOpenEntry: (LocalDate) -> Unit) {
+fun NavController.navigateToDiaryFeed() = navigate(DIARY_FEED_ROUTE)
+
+fun NavGraphBuilder.diaryScreens(
+    onBack: () -> Unit,
+    onOpenEntry: (LocalDate) -> Unit,
+    onOpenFeed: () -> Unit,
+) {
     composable(route = DIARY_ROUTE) {
-        DiaryListRoute(onBack = onBack, onOpenEntry = onOpenEntry)
+        DiaryListRoute(onBack = onBack, onOpenEntry = onOpenEntry, onOpenFeed = onOpenFeed)
+    }
+    composable(route = DIARY_FEED_ROUTE) {
+        DiaryFeedRoute(onBack = onBack, onOpenEntry = onOpenEntry)
     }
     composable(
         route = DIARY_ENTRY_ROUTE,

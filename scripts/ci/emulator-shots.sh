@@ -87,6 +87,7 @@ tap "보관함 보러가기" && sleep 25 && shot 03_archive || true
 adb shell am force-stop "$PKG"
 start 30
 tap "다이어리 열기" && sleep 12 && shot 11_diary_list || true
+tap "모아보기" && sleep 6 && shot 14_diary_feed && adb shell input keyevent 4 && sleep 5 || true
 tap "일기 보기" && sleep 8 && shot 12_diary_editor || true
 tap "수정" && sleep 6 || true
 shot 13_diary_editor_keyboard

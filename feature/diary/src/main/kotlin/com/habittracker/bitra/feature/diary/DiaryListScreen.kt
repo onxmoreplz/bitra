@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.diary
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -42,14 +44,17 @@ import java.time.LocalDate
 internal fun DiaryListRoute(
     onBack: () -> Unit,
     onOpenEntry: (LocalDate) -> Unit,
+    onOpenFeed: () -> Unit,
     viewModel: DiaryListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val currentOnOpenEntry by rememberUpdatedState(onOpenEntry)
+    val currentOnOpenFeed by rememberUpdatedState(onOpenFeed)
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 is DiaryListSideEffect.NavigateToEntry -> currentOnOpenEntry(effect.date)
+                DiaryListSideEffect.NavigateToFeed -> currentOnOpenFeed()
             }
         }
     }
@@ -112,7 +117,31 @@ private fun DiaryListBody(
                 onClick = onBack,
                 modifier = Modifier.padding(start = BackStart, top = BackTop),
             )
+            if (state.entries.isNotEmpty()) {
+                FeedLink(
+                    onClick = { onIntent(DiaryListIntent.OpenFeed) },
+                    modifier = Modifier.align(Alignment.TopEnd).padding(end = BackStart, top = BackTop),
+                )
+            }
         }
+    }
+}
+
+/** 종이 오른쪽의 빈 벽에 놓인 작은 글자: 지난 글을 한 줄로 이어 보는 화면으로 간다. */
+@Composable
+private fun FeedLink(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .height(LinkHeight)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = LinkPadding),
+    ) {
+        Text(
+            text = stringResource(R.string.diary_feed_open),
+            style = MaterialTheme.typography.labelMedium,
+            color = WalnutInk,
+        )
     }
 }
 
@@ -192,6 +221,8 @@ private val ScreenPadding = 20.dp
 /** 뒤로 가기는 종이 왼쪽의 빈 벽에 놓인다. 제목 줄을 따로 두지 않는다. */
 private val BackStart = 4.dp
 private val BackTop = 4.dp
+private val LinkHeight = 48.dp
+private val LinkPadding = 6.dp
 private val SceneTop = 8.dp
 private val PageMinHeight = 250.dp
 private val ButtonBottom = 12.dp

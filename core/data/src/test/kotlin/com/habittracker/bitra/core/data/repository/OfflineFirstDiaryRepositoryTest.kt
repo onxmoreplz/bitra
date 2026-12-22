@@ -62,6 +62,14 @@ class OfflineFirstDiaryRepositoryTest {
     }
 
     @Test
+    fun latestEntriesComeNewestFirstUpToTheLimit() = runBlocking {
+        repository.save(today.minusDays(2), "그제")
+        repository.save(today, "오늘")
+        repository.save(today.minusDays(1), "어제")
+        assertEquals(listOf("오늘", "어제"), repository.observeLatest(2).first().map { it.body })
+    }
+
+    @Test
     fun aBlankFirstEntryIsNotStored() = runBlocking {
         assertFalse(repository.save(today, "   "))
         assertTrue(outbox.isEmpty())

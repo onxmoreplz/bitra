@@ -21,6 +21,9 @@ internal class OfflineFirstDiaryRepository @Inject constructor(
     override fun observeEntries(): Flow<List<DiaryEntry>> =
         diaryDao.observeActive().map { entries -> entries.map { it.asModel() } }
 
+    override fun observeLatest(limit: Int): Flow<List<DiaryEntry>> =
+        diaryDao.observeLatest(limit).map { entries -> entries.map { it.asModel() } }
+
     override fun observe(date: LocalDate): Flow<DiaryEntry?> =
         diaryDao.observeActiveById(DiaryEntry.idFor(date)).map { it?.asModel() }
 

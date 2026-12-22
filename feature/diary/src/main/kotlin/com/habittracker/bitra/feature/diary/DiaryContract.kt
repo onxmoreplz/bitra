@@ -60,10 +60,15 @@ sealed interface DiaryListIntent {
 
     /** 아래 버튼(하나뿐이다): 고른 날의 글을 쓰거나 고치거나 읽는다. 처음에는 오늘이 골라져 있어 바로 누르면 오늘 글이 열린다. */
     data object OpenSelected : DiaryListIntent
+
+    /** 오른쪽 위 "모아보기". */
+    data object OpenFeed : DiaryListIntent
 }
 
 sealed interface DiaryListSideEffect {
     data class NavigateToEntry(val date: LocalDate) : DiaryListSideEffect
+
+    data object NavigateToFeed : DiaryListSideEffect
 }
 
 /** 글 한 편 화면. 이미 쓴 글은 읽기 모드로 열리고, 쓸 수 있는 날(시작일~오늘)이면 편집 모드로 바꿔 쓴다. */

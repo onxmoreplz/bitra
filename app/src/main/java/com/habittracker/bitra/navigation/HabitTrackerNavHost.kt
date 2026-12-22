@@ -60,6 +60,7 @@ import com.habittracker.bitra.feature.diary.navigation.DIARY_ROUTE
 import com.habittracker.bitra.feature.diary.navigation.diaryScreens
 import com.habittracker.bitra.feature.diary.navigation.navigateToDiary
 import com.habittracker.bitra.feature.diary.navigation.navigateToDiaryEntry
+import com.habittracker.bitra.feature.diary.navigation.navigateToDiaryFeed
 import com.habittracker.bitra.feature.settings.navigation.licensesScreen
 import com.habittracker.bitra.feature.settings.navigation.navigateToLicenses
 import com.habittracker.bitra.feature.settings.navigation.navigateToSettings
@@ -121,10 +122,7 @@ fun HabitTrackerNavHost(
             licensesScreen(onBack = { navController.popBackStack() })
             archiveDestination(navController)
             calendarScreen(onBack = { navController.popBackStack() })
-            diaryScreens(
-                onBack = { navController.popBackStack() },
-                onOpenEntry = { date -> navController.navigateToDiaryEntry(date) },
-            )
+            diaryDestination(navController)
             signInSheet(onClose = { navController.popBackStack() })
             paywallSheet(
                 onClose = { navController.popBackStack() },
@@ -218,6 +216,14 @@ private fun NavGraphBuilder.habitListDestination(navController: NavController) {
             onRequireSignIn = { navController.navigateToSignIn() },
             onRequireUpgrade = { navController.navigateToPaywall() },
         ),
+    )
+}
+
+private fun NavGraphBuilder.diaryDestination(navController: NavController) {
+    diaryScreens(
+        onBack = { navController.popBackStack() },
+        onOpenEntry = { date -> navController.navigateToDiaryEntry(date) },
+        onOpenFeed = { navController.navigateToDiaryFeed() },
     )
 }
 

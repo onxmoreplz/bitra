@@ -22,7 +22,7 @@ internal const val SAMPLE_PAST = "조축 리그 마지막 날이었다. 4주간 
     "끝나고 다 같이 국밥을 먹었는데 다들 아쉬워했다. 내년에도 같은 팀으로 나가기로 했다. " +
     "돌아오는 길에 하늘이 맑아서 한 정거장 먼저 내려 걸었다."
 
-private val Entries = listOf(
+internal val PreviewEntries = listOf(
     entry(PreviewToday, SAMPLE_TODAY),
     entry(PreviewToday.minusDays(1), SAMPLE_PAST),
     entry(PreviewToday.minusDays(3), "점심에 오래 걸었다. 날씨가 좋았다."),
@@ -44,7 +44,7 @@ private fun listState(entries: List<DiaryEntry>, selected: LocalDate = PreviewTo
 @Preview
 @Composable
 internal fun DiaryListPreview() {
-    HabitTrackerTheme { DiaryListScreen(state = listState(Entries), onIntent = {}, onBack = {}) }
+    HabitTrackerTheme { DiaryListScreen(state = listState(PreviewEntries), onIntent = {}, onBack = {}) }
 }
 
 /** 시안 Case 1: 오늘 글이 없다. */
@@ -61,7 +61,11 @@ internal fun DiaryListEmptyPreview() {
 @Composable
 internal fun DiaryListPastPreview() {
     HabitTrackerTheme {
-        DiaryListScreen(state = listState(Entries, selected = PreviewToday.minusDays(1)), onIntent = {}, onBack = {})
+        DiaryListScreen(
+            state = listState(PreviewEntries, selected = PreviewToday.minusDays(1)),
+            onIntent = {},
+            onBack = {},
+        )
     }
 }
 
@@ -72,7 +76,7 @@ internal fun DiaryListSixWeeksPreview() {
     val august = LocalDate.parse("2026-08-15")
     HabitTrackerTheme {
         DiaryListScreen(
-            state = listState(Entries, selected = august),
+            state = listState(PreviewEntries, selected = august),
             onIntent = {},
             onBack = {},
             modifier = Modifier.size(width = 360.dp, height = 740.dp),

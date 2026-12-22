@@ -28,7 +28,7 @@ internal object DiaryListReducer {
             state.copy(goalEdit = state.goalEdit?.copy(text = intent.text.take(DiaryGoals.MAX_LENGTH)))
         // 저장은 ViewModel 이 저장소에 쓴 뒤 부른다. 상태로는 창만 닫는다
         DiaryListIntent.SaveGoal, DiaryListIntent.DismissGoalEdit -> state.copy(goalEdit = null)
-        DiaryListIntent.OpenSelected -> state
+        DiaryListIntent.OpenSelected, DiaryListIntent.OpenFeed -> state
     }
 
     private fun startGoalEdit(state: DiaryListState): DiaryListState {
