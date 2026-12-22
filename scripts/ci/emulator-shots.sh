@@ -94,8 +94,12 @@ tap "책 읽기" && sleep 30 && shot 06_detail || true
 adb shell am force-stop "$PKG"
 # 카메라 구멍이 커서 상태 바가 높은 기기 (겹침·간격 확인용)
 adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall || true
-sleep 15
-adb shell dumpsys window | grep -m3 -iE "statusBars.*frame|mDisplayCutout" || true
+# 이미 떠 있는 시스템은 상태 바 높이를 바로 바꾸지 않아, 안드로이드 화면 계층을 다시 띄운다
+adb shell stop; adb shell setprop sys.boot_completed 0; adb shell start
+until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 3; done
+sleep 30
+adb shell input keyevent 82
+adb shell dumpsys window | grep -m2 "type=statusBars frame" || true
 start 45
 shot 07_main_tall_status_bar
 tap "책 읽기" && sleep 30 && shot 08_detail_tall_status_bar || true
