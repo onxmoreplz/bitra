@@ -184,8 +184,8 @@ private fun DrawScope.drawPageRules(unit: Float) {
 /** 책에 쓴 글: 고운돋움. 줄 높이가 일정해 종이의 줄과 맞는다. */
 internal val PageText = TextStyle(
     fontFamily = GowunDodum,
-    fontSize = 16.sp,
-    lineHeight = 30.sp,
+    fontSize = 14.sp,
+    lineHeight = 25.sp,
     lineBreak = LineBreak.Simple,
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
 )
