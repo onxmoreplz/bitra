@@ -18,7 +18,7 @@ import kotlin.math.roundToInt
 
 /**
  * 메인 책장과 안내 2장이 함께 쓰는 올리브나무 화분 그림 (2026-12-10).
- * 그림(`olive_plant.webp`)은 성장 1단계와 같은 그림이다 (`scripts/olive/make_olive_stages_from_sheet.py`, 2026-12-21).
+ * 그림(`olive_plant.webp`)은 성장 1단계와 같은 그림이다 (`scripts/olive/render_olive_stages.py`, 2026-12-22).
  */
 @Composable
 fun rememberOlivePlant(): ImageBitmap = ImageBitmap.imageResource(R.drawable.olive_plant)

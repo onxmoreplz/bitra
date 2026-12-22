@@ -81,6 +81,34 @@ internal fun HabitListScreenOliveFloorPreview() {
     }
 }
 
+/** 목록 맨 아래의 방: 바닥에 선 나무 왼쪽, 보관함(병 두 개) 오른쪽 (2026-12-22). */
+@Preview
+@Composable
+internal fun HabitListScreenRoomPreview() = RoomPreview(activeHours = OliveGrowth.MAX_HOURS, sealed = listOf(1, 1))
+
+/** 나무가 아직 선반에 있으면 보관함은 가운데 선다. 완성한 병이 하나면 오른쪽 칸 가운데. */
+@Preview
+@Composable
+internal fun HabitListScreenRoomCabinetPreview() = RoomPreview(activeHours = 0, sealed = listOf(1, 0))
+
+@Composable
+private fun RoomPreview(activeHours: Int, sealed: List<Int>) {
+    HabitTrackerTheme {
+        HabitListScreen(
+            state = HabitListState(
+                isLoading = false,
+                today = LocalDate.of(2026, 12, 2),
+                activeHours = activeHours,
+                habits = listOf(
+                    HabitCardUi("1", "Morning stretch", null, BeadStyle.WOOD, 34, sealed[0]),
+                    HabitCardUi("2", "Reading", null, BeadStyle.WHITE, 7, sealed[1]),
+                ),
+            ),
+            onIntent = {},
+        )
+    }
+}
+
 /** 앱을 열었더니 올리브나무가 자라 알림이 뜬 모습 (2026-12-17). */
 @Preview
 @Composable

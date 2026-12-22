@@ -73,6 +73,15 @@ class HabitListSizesScreenshotTest {
     @Config(sdk = [34], qualifiers = LANDSCAPE)
     fun oliveLandscape() = capture("habit_list_olive_floor_landscape") { HabitListScreenOliveFloorPreview() }
 
+    // 목록 맨 아래의 방(마루·러그·보관함·나무)이 스크롤 없이 다 보이게 세로로 긴 화면에서 찍는다 (2026-12-22)
+    @Test
+    @Config(sdk = [34], qualifiers = TALL)
+    fun roomWithTree() = capture("habit_list_room_tree") { HabitListScreenRoomPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = TALL)
+    fun roomWithoutTree() = capture("habit_list_room_cabinet") { HabitListScreenRoomCabinetPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme { LargeScreenFrame { frame -> Box(frame) { content() } } } }
@@ -83,6 +92,7 @@ class HabitListSizesScreenshotTest {
     private companion object {
         // 병이 나타난 뒤 끈·이름표·벽 그림자가 0.3초 더 뜬다: 구슬 더미가 늦게 준비되어도 다 뜬 뒤에 찍도록 넉넉히 기다린다
         const val SETTLE_MILLIS = 1500L
+        const val TALL = "w411dp-h1400dp-xxhdpi"
         const val SMALL = "w320dp-h568dp-xhdpi"
         const val FOLD_OPEN = "w673dp-h841dp-xxhdpi"
         const val TABLET = "w800dp-h1280dp-xhdpi"

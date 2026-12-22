@@ -33,7 +33,7 @@ import com.habittracker.bitra.core.model.BeadStyle
 
 /**
  * 완성한 병 보관함 (2026-12-17 시안): 목록 맨 아래, 새 습관 버튼 위에 바닥에 놓인 줄무늬 유리문 오크 장.
- * 그림은 `scripts/archive/make_archive_cabinet.py` 가 만든 같은 크기의 겹 — 뒤판, 병(자리마다), 앞틀·유리.
+ * 그림은 `scripts/main/render_room.py` 가 3D 로 렌더링한 같은 크기의 겹 — 장(왼쪽 칸에 다이어리), 오른쪽 칸에 비친 병(자리마다).
  * 병은 완성한 병이 있는 습관의 구슬 모양대로 최대 [ARCHIVE_VISIBLE_JARS] 개 보인다.
  * 글줄과 장 어디를 눌러도 보관함 화면(`feature:archive`)으로 간다 (2026-12-17).
  */
@@ -63,15 +63,14 @@ internal fun ArchiveCabinet(
                 .aspectRatio(CABINET_ASPECT)
                 .semantics { contentDescription = description },
         ) {
-            CabinetLayer(R.drawable.archive_cabinet_back)
-            // 병이 하나면 가운데, 둘이면 왼쪽·오른쪽 (List 를 인자로 받으면 Compose 가 안정성을 못 안다)
+            CabinetLayer(R.drawable.archive_cabinet)
+            // 병은 오른쪽 칸에만 선다. 하나면 칸 가운데, 둘이면 나란히 (List 를 인자로 받으면 Compose 가 안정성을 못 안다)
             if (secondJar == null) {
                 CabinetLayer(archiveJar(firstJar, JarSlot.CENTER))
             } else {
                 CabinetLayer(archiveJar(firstJar, JarSlot.LEFT))
                 CabinetLayer(archiveJar(secondJar, JarSlot.RIGHT))
             }
-            CabinetLayer(R.drawable.archive_cabinet_front)
         }
     }
 }
@@ -110,7 +109,7 @@ private fun CabinetLayer(@DrawableRes id: Int) {
     )
 }
 
-/** 유리 안 병 자리. 한 병이면 가운데, 두 병이면 왼쪽·오른쪽. */
+/** 오른쪽 칸 안의 병 자리. 한 병이면 가운데, 두 병이면 왼쪽·오른쪽. */
 internal enum class JarSlot {
     LEFT,
     RIGHT,
@@ -145,14 +144,13 @@ internal val CabinetWidth = 280.dp
 internal val CabinetBesideTreeWidth = 232.dp
 
 /**
- * 걸레받이 아래 끝(마루가 시작하는 줄)이 오는 높이: 장 몸통 아래쪽(그림 520px 지점)이라 뒤쪽 다리 끝(585px)보다 위다.
- * 2026-12-18: 장이 벽 가까이 떠 보여 마루를 더 위에서 시작해, 다리가 마루 안쪽에 서게 했다.
+ * 걸레받이 아래 끝(마루가 시작하는 줄)이 오는 높이: 장 그림을 렌더링한 방의 벽 모서리(그림 568px)라, 다리가 마루에 원근대로 선다.
  * 보관함 블록(위 여백 + 글줄 + 간격) 위쪽부터의 거리이며, [FloorScene] 이 이 줄에 마루를 맞춘다.
  */
 internal fun archiveFloorLine(width: Dp): Dp =
     ArchiveTop + LabelHeight + LabelGap + width * (FLOOR_LINE_PX / CABINET_PX_WIDTH)
 
-private const val FLOOR_LINE_PX = 520f
+private const val FLOOR_LINE_PX = 568f
 private const val CABINET_PX_WIDTH = 1100f
 
 /** 그림 한 장의 가로:세로 (1100 × 696 px). */
