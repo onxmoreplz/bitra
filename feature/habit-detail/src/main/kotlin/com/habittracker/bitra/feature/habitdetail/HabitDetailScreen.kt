@@ -139,13 +139,13 @@ internal fun HabitDetailScreen(
     // 3D 장면은 투명하게 지워지므로 그 뒤를 화면 바탕색으로 칠한다 (안 칠하면 창 기본 배경 #FAFAFA 가 비친다)
     Box(modifier = modifier.fillMaxSize().background(Ivory)) {
         // 벽과 선반 배경. 봉인 연출에서 병만 움직이도록 장면 밖에 둔다
-        DetailWall(Modifier.fillMaxWidth().height(sceneHeight()))
+        DetailWall(Modifier.padding(top = sceneTop()).fillMaxWidth().height(SCENE_HEIGHT))
         SceneWithLoading(
             state = state,
             onIntent = onIntent,
             shelfSlot = { shelfSlot },
             // 봉인하며 선반(시트) 쪽으로 내려가는 동안은 시트 위에 그린다 (zIndex는 형제끼리만 통한다)
-            modifier = Modifier.zIndex(if (state.isSealing) 1f else 0f),
+            modifier = Modifier.padding(top = sceneTop()).zIndex(if (state.isSealing) 1f else 0f),
         )
         SceneTopBar(state = state, onIntent = onIntent, onBack = onBack)
         Surface(
@@ -153,7 +153,7 @@ internal fun HabitDetailScreen(
             // 아래 영역이 장면 아래쪽을 살짝 덮고 화면 끝까지 차도록 위쪽 여백으로 위치를 잡는다
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = sceneHeight() - SHEET_OVERLAP),
+                .padding(top = sceneTop() + SCENE_HEIGHT - SHEET_OVERLAP),
         ) {
             when {
                 // 불러오는 동안은 위쪽 병 자리에 로딩 병을 띄우고 시트는 비워 둔다
@@ -233,7 +233,7 @@ private fun SceneWithLoading(
                 size = LOADING_JAR_WIDTH,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(sceneHeight() - SHEET_OVERLAP),
+                    .height(SCENE_HEIGHT - SHEET_OVERLAP),
             )
         }
     }
@@ -253,7 +253,7 @@ private fun JarSceneArea(
         onFinish = { onIntent(HabitDetailIntent.SealingFinished) },
         modifier = modifier
             .fillMaxWidth()
-            .height(sceneHeight()),
+            .height(SCENE_HEIGHT),
     ) {
         val beads = state.beadsInJar
         val suffixes = stringArrayResource(R.array.habit_detail_ordinal_suffixes)
@@ -394,16 +394,20 @@ private const val UNDO_VISIBLE_MILLIS = 4_000L
 private val SCENE_HEIGHT = 500.dp
 private val CALLOUT_TEXT_SIZE = 11.sp
 
-/** 기준 상태 바 높이. 이보다 높은 기기에서는 장면을 그만큼 늘려 날짜와 병 사이가 좁아지지 않게 한다 (2026-12-21, Android 16). */
+/** 기준 상태 바 높이. 장면(병·벽·선반)과 시트의 자리는 이 높이에 맞춰 정했다. */
 private val BASE_STATUS_BAR = 24.dp
-private val MAX_EXTRA_STATUS_BAR = 32.dp
+private val MAX_SCENE_TOP = 32.dp
 
-/** 상태 바가 기준보다 높으면 그 차이만큼 더한 장면 높이. 날짜 줄이 상태 바 아래에 놓여 같이 내려가기 때문이다. */
+/**
+ * 장면을 내리는 거리: 상태 바가 기준보다 높은 만큼. 날짜 줄이 상태 바 아래에 놓여 같이 내려가므로, 병도 그만큼 내려야 둘 사이가 그대로다.
+ * 장면 높이를 늘리면 병도 비율대로 커져 간격이 거의 벌어지지 않는다 (2026-12-22, 에뮬레이터 Android 16 에서 확인).
+ */
 @Composable
-private fun sceneHeight(): Dp {
+private fun sceneTop(): Dp {
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    return SCENE_HEIGHT + (statusBar - BASE_STATUS_BAR).coerceIn(0.dp, MAX_EXTRA_STATUS_BAR)
+    return (statusBar - BASE_STATUS_BAR).coerceIn(0.dp, MAX_SCENE_TOP)
 }
+
 private val SHEET_OVERLAP = 64.dp
 private val LOADING_JAR_WIDTH = 72.dp
 private const val SCENE_FADE_MILLIS = 300
