@@ -44,6 +44,7 @@ internal fun HabitListFooter(
     FloorScene(floorTop = floorTop, modifier = modifier) {
         // 러그 자리는 늘 같다: 마루가 시작하는 줄 아래 [RUG_BELOW_FLOOR] 에 놓이고, 보관함·나무 유무와 장 너비에 따라 움직이지 않는다 (2026-12-22)
         Box(modifier = Modifier.fillMaxWidth().height(floorTop + RUG_BELOW_FLOOR)) {
+            if (oliveStage != null) OliveWallShadow(stage = oliveStage, floorTop = floorTop)
             if (hasCabinet) {
                 ArchiveCabinet(
                     sealedJars = state.sealedJarCount,

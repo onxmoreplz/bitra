@@ -37,7 +37,7 @@ internal fun oliveWallNeeded(stage: Int): Dp = oliveFloorHeight(stage) - POT_DEP
 
 /**
  * 선반에 못 올라갈 만큼 자란 올리브나무. 벽 모서리([floorTop])보다 [POT_DEPTH] 앞쪽 마루에 서고,
- * 창(왼쪽 위)에서 들어온 빛에 맞춰 벽과 마루에 오른쪽으로 그림자를 드리운다.
+ * 창(왼쪽 위)에서 들어온 빛에 맞춰 마루에 오른쪽으로 그림자를 드리운다. 벽 그림자는 [OliveWallShadow] 가 따로 그린다.
  */
 @Composable
 internal fun OliveFloor(stage: Int, floorTop: Dp, onOpen: () -> Unit, modifier: Modifier = Modifier) {
@@ -60,14 +60,31 @@ internal fun OliveFloor(stage: Int, floorTop: Dp, onOpen: () -> Unit, modifier: 
         // 그림 표의 크기로 그린 뒤 바닥 가운데를 기준으로 줄인다
         val shrink = tree / OliveStages.heightDp(stage).dp
         val base = Offset(size.width / 2f, size.height)
-        val wallLine = size.height - POT_DEPTH.toPx()
-        clipRect(left = 0f, top = -size.height, right = size.width * 2f, bottom = wallLine) {
-            scale(shrink, pivot = base) { drawOliveStage(plant, base, stage, shadow = true) }
-        }
         scale(shrink, pivot = base) {
             drawFloorShadow(base, OliveStages.potWidthDp(stage).dp.toPx())
             drawOliveStageContactShadow(base, stage)
             drawOliveStage(plant, base, stage, shadow = false)
+        }
+    }
+}
+
+/** 바닥에 선 나무가 벽에 드리우는 그림자. 보관함과 그 위 알약보다 먼저 깔아 그 뒤로 지나가게 한다 (2026-12-22). */
+@Composable
+internal fun OliveWallShadow(stage: Int, floorTop: Dp, modifier: Modifier = Modifier) {
+    val plant = rememberOliveStage(stage)
+    val tree = oliveFloorHeight(stage)
+    Canvas(
+        modifier = modifier
+            .offset(x = SIDE_MARGIN, y = floorTop + POT_DEPTH - tree)
+            .width(tree * (plant.width.toFloat() / plant.height))
+            .height(tree),
+    ) {
+        val base = Offset(size.width / 2f, size.height)
+        val wallLine = size.height - POT_DEPTH.toPx()
+        clipRect(left = 0f, top = -size.height, right = size.width * 2f, bottom = wallLine) {
+            scale(tree / OliveStages.heightDp(stage).dp, pivot = base) {
+                drawOliveStage(plant, base, stage, shadow = true)
+            }
         }
     }
 }
