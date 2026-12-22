@@ -19,7 +19,9 @@ import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 /** 작성 완료를 묻는 창 (2026-12-22 요청). 글은 쓰는 동안 이미 자동 저장되므로 "계속 쓰기"를 눌러도 잃는 것이 없다. */
 @Composable
 internal fun DiaryFinishDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss) { DiaryFinishCard(onConfirm = onConfirm, onDismiss = onDismiss) }
+    Dialog(onDismissRequest = onDismiss) {
+        FixedFontScale { DiaryFinishCard(onConfirm = onConfirm, onDismiss = onDismiss) }
+    }
 }
 
 @Composable

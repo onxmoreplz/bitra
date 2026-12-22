@@ -66,4 +66,4 @@ private val DateStyle = TextStyle(
 )
 private val DayInk = Color(0xFFA98B72)
 private val DaySize = 10.sp
-private val AboveRule = 6.dp
+private val AboveRule = 5.dp

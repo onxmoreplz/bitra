@@ -122,8 +122,7 @@ private fun PageHeader(state: DiaryEditorState, onIntent: (DiaryEditorIntent) ->
             color = PressSoft,
             modifier = Modifier.align(Alignment.Center),
         )
-        // 아무것도 쓰지 않은 새 글에는 끝낼 것이 없다
-        if (state.canEdit && !(state.isEditing && state.text.isBlank() && !state.hasChanges)) {
+        if (state.hasAction) {
             HeaderAction(
                 text = stringResource(if (state.isEditing) R.string.diary_done else R.string.diary_edit),
                 onClick = {

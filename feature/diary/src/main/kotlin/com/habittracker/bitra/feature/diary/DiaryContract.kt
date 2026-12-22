@@ -84,6 +84,10 @@ data class DiaryEditorState(
 ) {
     val hasChanges: Boolean
         get() = isEditing && DiaryEntry.normalize(text) != DiaryEntry.normalize(startedFrom)
+
+    /** 오른쪽 위에 "수정"이나 "완료"를 둘지. 아무것도 쓰지 않은 새 글에는 끝낼 것이 없다. */
+    val hasAction: Boolean
+        get() = canEdit && (!isEditing || text.isNotBlank() || hasChanges)
 }
 
 /** 작성 완료를 확인한 뒤: 읽기 모드로 바꾸거나([Read]) 화면을 닫는다([Close]). */

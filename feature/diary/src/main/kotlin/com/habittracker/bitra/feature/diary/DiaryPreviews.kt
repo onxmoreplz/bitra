@@ -12,31 +12,31 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 
-private val Today: LocalDate = LocalDate.parse("2026-12-12")
+internal val PreviewToday: LocalDate = LocalDate.parse("2026-12-12")
 private val Created: Instant = Instant.parse("2026-12-12T09:00:00Z")
 
 private fun entry(date: LocalDate, body: String) = DiaryEntry(date = date, body = body, createdAt = Created)
 
-private const val SAMPLE_TODAY = "아침에 일어나 스트레칭을 하고 책을 조금 읽었다.\n저녁에는 와이프와 근처 공원을 걸었다."
-private const val SAMPLE_PAST = "조축 리그 마지막 날이었다. 4주간 정말 열심히 몰두해서 매경기를 임했다. " +
+internal const val SAMPLE_TODAY = "아침에 일어나 스트레칭을 하고 책을 조금 읽었다.\n저녁에는 와이프와 근처 공원을 걸었다."
+internal const val SAMPLE_PAST = "조축 리그 마지막 날이었다. 4주간 정말 열심히 몰두해서 매경기를 임했다. " +
     "끝나고 다 같이 국밥을 먹었는데 다들 아쉬워했다. 내년에도 같은 팀으로 나가기로 했다. " +
     "돌아오는 길에 하늘이 맑아서 한 정거장 먼저 내려 걸었다."
 
 private val Entries = listOf(
-    entry(Today, SAMPLE_TODAY),
-    entry(Today.minusDays(1), SAMPLE_PAST),
-    entry(Today.minusDays(3), "점심에 오래 걸었다. 날씨가 좋았다."),
-    entry(Today.minusDays(20), "11월의 마지막 주말, 집 정리를 했다."),
+    entry(PreviewToday, SAMPLE_TODAY),
+    entry(PreviewToday.minusDays(1), SAMPLE_PAST),
+    entry(PreviewToday.minusDays(3), "점심에 오래 걸었다. 날씨가 좋았다."),
+    entry(PreviewToday.minusDays(20), "11월의 마지막 주말, 집 정리를 했다."),
 )
 
-private fun listState(entries: List<DiaryEntry>, selected: LocalDate = Today) = DiaryListState(
+private fun listState(entries: List<DiaryEntry>, selected: LocalDate = PreviewToday) = DiaryListState(
     isLoading = false,
-    today = Today,
+    today = PreviewToday,
     entries = entries,
     month = YearMonth.from(selected),
     selected = selected,
     goals = DiaryGoals(
-        monthly = mapOf(YearMonth.from(Today) to "한 달 동안 하루도 빠짐없이 일기 쓰기"),
+        monthly = mapOf(YearMonth.from(PreviewToday) to "한 달 동안 하루도 빠짐없이 일기 쓰기"),
     ),
 )
 
@@ -61,40 +61,7 @@ internal fun DiaryListEmptyPreview() {
 @Composable
 internal fun DiaryListPastPreview() {
     HabitTrackerTheme {
-        DiaryListScreen(state = listState(Entries, selected = Today.minusDays(1)), onIntent = {}, onBack = {})
-    }
-}
-
-@Preview
-@Composable
-internal fun DiaryEditorPreview() {
-    HabitTrackerTheme {
-        DiaryEditorScreen(
-            state = DiaryEditorState(date = Today, isLoading = false, text = SAMPLE_TODAY, canEdit = true),
-            onIntent = {},
-        )
-    }
-}
-
-@Preview
-@Composable
-internal fun DiaryEditorEmptyPreview() {
-    HabitTrackerTheme {
-        DiaryEditorScreen(
-            state = DiaryEditorState(date = Today, isLoading = false, canEdit = true, isEditing = true),
-            onIntent = {},
-        )
-    }
-}
-
-@Preview
-@Composable
-internal fun DiaryReadOnlyPreview() {
-    HabitTrackerTheme {
-        DiaryEditorScreen(
-            state = DiaryEditorState(date = Today.minusDays(1), isLoading = false, text = SAMPLE_PAST),
-            onIntent = {},
-        )
+        DiaryListScreen(state = listState(Entries, selected = PreviewToday.minusDays(1)), onIntent = {}, onBack = {})
     }
 }
 
@@ -111,30 +78,4 @@ internal fun DiaryListSixWeeksPreview() {
             modifier = Modifier.size(width = 360.dp, height = 740.dp),
         )
     }
-}
-
-/** 편집 모드, 낮은 화면. */
-@Preview
-@Composable
-internal fun DiaryEditorKeyboardPreview() {
-    HabitTrackerTheme {
-        DiaryEditorScreen(
-            state = DiaryEditorState(
-                date = Today,
-                isLoading = false,
-                text = SAMPLE_TODAY,
-                canEdit = true,
-                isEditing = true,
-                saved = false,
-            ),
-            onIntent = {},
-            modifier = Modifier.size(width = 411.dp, height = 500.dp),
-        )
-    }
-}
-
-@Preview
-@Composable
-internal fun DiaryFinishPreview() {
-    HabitTrackerTheme { DiaryFinishCard(onConfirm = {}, onDismiss = {}) }
 }

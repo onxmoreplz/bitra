@@ -53,7 +53,7 @@ internal data class DeskSize(
 
 /**
  * 나무 받침에 꽂힌 종이. [content] 는 종이 위에 놓인다. 그림과 글자가 어긋나지 않게 장면 전체를 한 배율로 줄이고
- * (폭이 좁은 기기, 높이가 모자라면 [fit] 만큼 더), 종이 크기가 정해져 있어 글자 확대는 [MAX_PAPER_FONT_SCALE] 까지만 받는다.
+ * (폭이 좁은 기기, 높이가 모자라면 [fit] 만큼 더).
  */
 @Composable
 internal fun PaperOnStand(
@@ -67,7 +67,7 @@ internal fun PaperOnStand(
     BoxWithConstraints(contentAlignment = Alignment.TopCenter, modifier = modifier.fillMaxWidth()) {
         val scale = (maxWidth / desk.width).coerceAtMost(1f) * fit
         val base = LocalDensity.current
-        val density = Density(base.density * scale, base.fontScale.coerceAtMost(MAX_PAPER_FONT_SCALE))
+        val density = Density(base.density * scale, base.fontScale)
         CompositionLocalProvider(LocalDensity provides density) {
             Box(
                 modifier = Modifier
@@ -97,5 +97,3 @@ private fun DrawScope.drawAt(image: ImageBitmap, top: Float, unit: Float) =
         dstSize = IntSize((image.width * unit).roundToInt(), (image.height * unit).roundToInt()),
         filterQuality = FilterQuality.Medium,
     )
-
-internal const val MAX_PAPER_FONT_SCALE = 1.1f
