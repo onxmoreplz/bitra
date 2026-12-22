@@ -111,7 +111,8 @@ private fun DrawScope.drawPageRules(unit: Float, scrolled: Int, footer: Float) {
     }
     rule(top + line * RULE_IN_LINE)
     val last = size.height - PageBottom.toPx() * unit - footer
-    clipRect(top = top + line, bottom = last) {
+    // 위로 넘어간 줄만 자른다. 아래를 자르면 책등 쪽으로 휜 마지막 줄이 끊긴다
+    clipRect(top = top + line) {
         var y = top + line * (1 + RULE_IN_LINE) - scrolled % line
         while (y < last) {
             rule(y)
