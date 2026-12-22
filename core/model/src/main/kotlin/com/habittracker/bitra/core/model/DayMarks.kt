@@ -3,7 +3,7 @@ package com.habittracker.bitra.core.model
 import java.time.LocalDate
 import java.time.YearMonth
 
-/** 달력의 하루에 표시할 것. 달력 화면과 선반 위 작은 달력이 같은 규칙으로 그린다. */
+/** 달력의 하루에 표시할 것. 달력 판과 날짜 창이 같은 규칙으로 그린다. */
 data class DayMarks(
     val schedules: List<Schedule> = emptyList(),
     val holidays: List<Holiday> = emptyList(),

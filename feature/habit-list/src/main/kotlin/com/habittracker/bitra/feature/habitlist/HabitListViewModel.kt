@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.habitlist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.habittracker.bitra.core.data.repository.AppEntryRepository
 import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.data.repository.HabitRepository
@@ -9,7 +10,6 @@ import com.habittracker.bitra.core.data.repository.SharedJarRepository
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.HabitCreation
-import com.habittracker.bitra.core.model.DayMarks
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.YearMonth
 import javax.inject.Inject
 
 @HiltViewModel
@@ -36,7 +35,7 @@ class HabitListViewModel @Inject constructor(
     private val beadRepository: BeadRepository,
     private val sharedJarRepository: SharedJarRepository,
     private val accountRepository: AccountRepository,
-    services: HabitListServices,
+    appEntryRepository: AppEntryRepository,
     timeSource: TimeSource,
 ) : ViewModel() {
 
@@ -48,7 +47,6 @@ class HabitListViewModel @Inject constructor(
 
     init {
         // 화면에 들어올 때 한 번만 읽는다. 보는 동안에는 자라지 않는다
-        val appEntryRepository = services.appEntry
         val hours = appEntryRepository.activeHours()
         val stage = OliveGrowth.stage(hours)
         val seen = appEntryRepository.seenGrowthStage()
@@ -70,10 +68,6 @@ class HabitListViewModel @Inject constructor(
                 val cards = HabitListReducer.reduce(it, habits, counts, todayCounts, today)
                 HabitListReducer.withSharedCards(cards, sharedCards)
             }
-        }.launchIn(viewModelScope)
-        combine(services.schedules.observeAll(), services.holidays.observe()) { schedules, holidays ->
-            val marks = DayMarks.of(YearMonth.from(today), schedules, holidays.holidays)
-            mutableState.update { it.copy(calendar = ShelfCalendarUi(today, marks)) }
         }.launchIn(viewModelScope)
         habitRepository.droppedGuestHabits
             .onEach { count -> mutableState.update { it.copy(droppedGuestHabits = count) } }

@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
 /**
  * 도자기 달력의 하루 (2026-12-23 사진 시안): 숫자가 눌려 찍힌 백유 타일을 황동 못에 건다. 오늘은 청자 타일,
  * 특별한 날은 못에 붉은 흙 고리를 함께 건다. 내가 붙인 조각은 타일 오른쪽 위, 명절 조각은 오른쪽 아래, 아이콘 없는 일정은 왼쪽 위의 흙 구슬.
- * 달력 화면과 메인 벽의 작은 달력이 같은 그림·같은 규칙으로 그린다. 그림은 `scripts/calendar/render_ceramic_calendar.py`.
+ * 달력 판과 날짜 창이 같은 그림·같은 규칙으로 그린다. 그림은 `scripts/calendar/render_ceramic_calendar.py`.
  */
 @Immutable
 class CalendarDayArt internal constructor(
@@ -45,15 +45,13 @@ class CalendarDayArt internal constructor(
 /** 날짜 하나를 어떻게 그릴지 정하는 것. */
 data class DayLook(val day: LocalDate, val isToday: Boolean, val marks: DayMarks)
 
-/** [small] 은 메인 벽의 작은 달력용: 타일 그림을 절반 크기로 읽는다 (펼친 메모리가 1/4). */
 @Composable
-fun rememberCalendarDayArt(small: Boolean = false): CalendarDayArt {
+fun rememberCalendarDayArt(): CalendarDayArt {
     val resources = LocalContext.current.resources
-    return remember(resources, small) {
-        val sample = if (small) 2 else 1
+    return remember(resources) {
         CalendarDayArt(
-            tiles = resources.loadArt(R.drawable.day_tiles, sample),
-            ink = resources.loadArt(R.drawable.day_tile_ink, sample),
+            tiles = resources.loadArt(R.drawable.day_tiles),
+            ink = resources.loadArt(R.drawable.day_tile_ink),
             pin = resources.loadArt(R.drawable.day_pin),
             hoop = resources.loadArt(R.drawable.day_hoop),
             bud = resources.loadArt(R.drawable.day_bud),
@@ -63,11 +61,8 @@ fun rememberCalendarDayArt(small: Boolean = false): CalendarDayArt {
 }
 
 /** 몇 배로 줄여 그리는 그림이라 밉맵을 켜 자글거리지 않게 한다. */
-private fun Resources.loadArt(@DrawableRes id: Int, sample: Int = 1): ImageBitmap {
-    val options = BitmapFactory.Options().apply {
-        inScaled = false
-        inSampleSize = sample
-    }
+private fun Resources.loadArt(@DrawableRes id: Int): ImageBitmap {
+    val options = BitmapFactory.Options().apply { inScaled = false }
     return BitmapFactory.decodeResource(this, id, options).apply { setHasMipMap(true) }.asImageBitmap()
 }
 

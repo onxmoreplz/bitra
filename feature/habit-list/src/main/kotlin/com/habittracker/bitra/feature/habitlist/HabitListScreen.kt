@@ -179,7 +179,7 @@ internal fun HabitListScreen(
 }
 
 /**
- * 벽 선반: 맨 위에 벽걸이 달력과 다이어리가 놓인 선반, 아래로 선반 줄(한 줄에 병 3개, 넓은 화면은 5개, 최소 [MIN_ROWS] 줄).
+ * 벽 선반: 맨 위에 달항아리와 다이어리가 놓인 선반, 아래로 선반 줄(한 줄에 병 3개, 넓은 화면은 5개, 최소 [MIN_ROWS] 줄).
  * 맨 아래 "새 습관/병 추가하기" 버튼이 새 병을 만든다. 병이 많으면 세로로 스크롤한다.
  */
 @Composable
@@ -208,8 +208,6 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
         }
         item(key = "top") {
             BookcaseTop(
-                calendar = state.calendar,
-                onOpenCalendar = { onIntent(HabitListIntent.OpenCalendar) },
                 onOpenDiary = { onIntent(HabitListIntent.OpenDiary) },
             )
         }
@@ -286,6 +284,14 @@ private fun ListHeader(
                 )
             }
         }
+        // 달력은 화면을 채우지 않게 아이콘으로만 둔다 (2026-12-23, 벽에 걸었던 작은 달력을 옮김)
+        BitraIconButton(
+            icon = BitraIcon.Calendar,
+            contentDescription = stringResource(R.string.habit_list_calendar),
+            onClick = { onIntent(HabitListIntent.OpenCalendar) },
+            tint = HeaderIconInk,
+            modifier = Modifier.offset(y = HeaderIconDrop),
+        )
         // 초대 코드로 참여: 예전의 아래쪽 버튼을 머리줄 아이콘으로 옮겼다
         BitraIconButton(
             icon = BitraIcon.Mail,

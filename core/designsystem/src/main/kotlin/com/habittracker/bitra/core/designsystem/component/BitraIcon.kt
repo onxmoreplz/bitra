@@ -65,6 +65,9 @@ enum class BitraIcon(internal val viewBox: Float, internal val strokeWidth: Floa
     /** 편지 봉투 (20×20). 초대 코드로 참여. */
     Mail(viewBox = 20f, strokeWidth = 1.1f, defaultSize = 24.dp),
 
+    /** 달력 (20×20). 고리 둘과 머리 줄, 날짜 하나. */
+    Calendar(viewBox = 20f, strokeWidth = 1.1f, defaultSize = 24.dp),
+
     /** 닫기 X (20×20). 창 오른쪽 위. */
     Close(viewBox = 20f, strokeWidth = 1.6f, defaultSize = 18.dp),
 }
@@ -88,6 +91,7 @@ private fun DrawScope.drawIcon(icon: BitraIcon, unit: Float, tint: Color, stroke
         BitraIcon.Settings -> drawSettings(unit, tint, stroke)
         BitraIcon.Person -> drawPerson(unit, tint, stroke)
         BitraIcon.Mail -> drawMail(unit, tint, stroke)
+        BitraIcon.Calendar -> drawCalendar(unit, tint, stroke)
         else -> iconLines(icon).forEach { drawPolyline(unit, tint, stroke, it) }
     }
 }
@@ -102,7 +106,7 @@ private fun iconLines(icon: BitraIcon): List<List<Offset>> = when (icon) {
     BitraIcon.Trash -> TrashLines
     BitraIcon.Plus -> PlusLines
     BitraIcon.Close -> CloseLines
-    BitraIcon.Settings, BitraIcon.Person, BitraIcon.Mail -> emptyList()
+    BitraIcon.Settings, BitraIcon.Person, BitraIcon.Mail, BitraIcon.Calendar -> emptyList()
 }
 
 /** 설정: 이 끝이 평평한 여섯 톱니와 큰 가운데 원 (2026-12-14 시안). */
@@ -199,6 +203,29 @@ private fun DrawScope.drawMail(unit: Float, tint: Color, stroke: Stroke) {
     }
     drawPath(flap, tint, style = stroke)
 }
+
+/** 달력: 봉투와 같은 폭·모서리의 네모, 위의 고리 둘, 머리 줄, 오른쪽 아래 날짜 한 점. */
+private fun DrawScope.drawCalendar(unit: Float, tint: Color, stroke: Stroke) {
+    drawRoundRect(
+        color = tint,
+        topLeft = CalendarBodyTopLeft * unit,
+        size = Size(CALENDAR_SIDE * unit, CALENDAR_SIDE * unit),
+        cornerRadius = CornerRadius(MAIL_CORNER * unit),
+        style = stroke,
+    )
+    CalendarLines.forEach { drawPolyline(unit, tint, stroke, it) }
+    drawCircle(tint, radius = CALENDAR_DOT * unit, center = CalendarDot * unit)
+}
+
+private const val CALENDAR_SIDE = 14.4f
+private const val CALENDAR_DOT = 1.05f
+private val CalendarBodyTopLeft = Offset(2.8f, 3.5f)
+private val CalendarDot = Offset(13.3f, 13.9f)
+private val CalendarLines = listOf(
+    listOf(Offset(2.8f, 7.9f), Offset(17.2f, 7.9f)),
+    listOf(Offset(6.7f, 1.9f), Offset(6.7f, 5.1f)),
+    listOf(Offset(13.3f, 1.9f), Offset(13.3f, 5.1f)),
+)
 
 private const val MAIL_FLAP_FIRST_PART = 3
 private const val MAIL_WIDTH = 16.48f

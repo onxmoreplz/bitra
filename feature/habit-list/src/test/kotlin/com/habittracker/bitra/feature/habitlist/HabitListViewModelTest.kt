@@ -13,10 +13,7 @@ import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestAppEntryRepository
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
-import com.habittracker.bitra.core.testing.repository.TestHolidayRepository
-import com.habittracker.bitra.core.testing.repository.TestScheduleRepository
 import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
-import com.habittracker.bitra.core.data.repository.ScheduleDraft
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -39,7 +36,6 @@ class HabitListViewModelTest {
     private val beads = TestBeadRepository()
     private val sharedJars = TestSharedJarRepository()
     private val account = TestAccountRepository(Account.SignedIn("me"))
-    private val schedules = TestScheduleRepository()
     private val activeHours = 7
     private lateinit var viewModel: HabitListViewModel
 
@@ -52,7 +48,7 @@ class HabitListViewModelTest {
             beads,
             sharedJars,
             account,
-            HabitListServices(TestAppEntryRepository(activeHours), schedules, TestHolidayRepository()),
+            TestAppEntryRepository(activeHours),
             TimeSource(clock),
         )
     }
@@ -63,16 +59,7 @@ class HabitListViewModelTest {
     }
 
     @Test
-    fun theShelfCalendarMarksDaysWithSchedules() = runTest {
-        val day = LocalDate.of(2026, 12, 24)
-        schedules.save(ScheduleDraft(null, day, null, "휴가"))
-        val calendar = checkNotNull(viewModel.state.value.calendar)
-        assertEquals(LocalDate.of(2026, 12, 1), calendar.today)
-        assertEquals(setOf(day), calendar.marks.keys)
-    }
-
-    @Test
-    fun tappingTheShelfCalendarOpensTheCalendar() = runTest {
+    fun tappingTheCalendarIconOpensTheCalendar() = runTest {
         viewModel.onIntent(HabitListIntent.OpenCalendar)
         assertEquals(HabitListSideEffect.NavigateToCalendar, viewModel.sideEffect.first())
     }
@@ -82,7 +69,7 @@ class HabitListViewModelTest {
         beads,
         sharedJars,
         account,
-        HabitListServices(entry, schedules, TestHolidayRepository()),
+        entry,
         TimeSource(Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC)),
     )
 

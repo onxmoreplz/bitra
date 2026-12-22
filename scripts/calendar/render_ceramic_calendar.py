@@ -1,7 +1,6 @@
 """도자기 벽걸이 달력을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-23 사진 시안).
 
   calendar_board.webp        유약 바른 도자기 판 + 오크 막대 + 삼끈 + 황동 못 42개 (달력 화면)
-  wall_calendar.webp         같은 그림을 줄인 것 (메인 벽)
   day_tiles.webp             1~31 이 눌려 찍힌 도자기 타일 (7×5 칸)      day_tile_ink.webp  그 홈에 스민 안료 (앱이 색을 입힌다)
   day_pin / day_hoop / day_bud.webp   타일을 건 황동 못 · 특별한 날의 붉은 흙 고리 · 일정이 있는 날의 흙 구슬
   month_plaque_<1~12>.webp   월 명패 (영어 / drawable-ko 는 한국어)       weekday_stamps.webp   판에 찍은 요일 (월~일)
@@ -31,7 +30,6 @@ from render_room import (  # noqa: E402
 CORE = "core/designsystem/src/main/res/drawable-nodpi"
 CORE_KO = "core/designsystem/src/main/res/drawable-ko-nodpi"
 CALENDAR = "feature/calendar/src/main/res/drawable-nodpi"
-LIST = "feature/habit-list/src/main/res/drawable-nodpi"
 LATIN, HANGUL = (os.path.join(HERE, "fonts", f) for f in ("cutive_stamp.ttf", "hahmlet_stamp.ttf"))
 
 # ---------------------------------------------------------------- 치수 (CalendarDayArt.kt · CeramicBoard.kt 와 같은 값)
@@ -302,8 +300,7 @@ def board(tmp):
         layers.append(shoot(sc, f"{tmp}/board_{int(cast)}.png", 72 if not cast else 48))
     art = over(layers[0], shade_only(layers[1], 0.60, 0.10, (16 * s, 14 * s)))
     save(CALENDAR, "calendar_board.webp", art, 90)
-    small = 1.12
-    save(LIST, "wall_calendar.webp", cv2.resize(art, (round(ART_W * small), round(ART_H * small)), interpolation=cv2.INTER_AREA), 92)
+
 
 
 def inked(mat, press, w, h, at, strength=1.22):
