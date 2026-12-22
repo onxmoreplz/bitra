@@ -19,12 +19,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.BitraNumberCircle
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.designsystem.component.bitraCard
 import com.habittracker.bitra.core.model.JarSize
@@ -124,48 +124,13 @@ internal fun DailyLimitSelector(
                 .selectableGroup(),
         ) {
             HabitCreateState.DAILY_LIMIT_OPTIONS.forEach { limit ->
-                LimitCircle(value = limit, selected = selected == limit, onClick = { onSelect(limit) })
+                BitraNumberCircle(value = limit, selected = selected == limit, onClick = { onSelect(limit) })
             }
         }
     }
 }
 
-/** 하루 최대 구슬 동그라미 (2026-12-16 시안): 고른 것은 원목색 바탕·흰 글자·그림자, 나머지는 흰 바탕·옅은 테. */
-@Composable
-private fun LimitCircle(
-    value: Int,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val base = modifier.size(LIMIT_SIZE)
-    val look = if (selected) {
-        Modifier.shadow(4.dp, CircleShape, ambientColor = LimitShadow, spotColor = LimitShadow)
-            .background(LimitPicked, CircleShape)
-    } else {
-        Modifier.background(Color.White, CircleShape).border(1.dp, LimitEdge, CircleShape)
-    }
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = base
-            .then(look)
-            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
-    ) {
-        Text(
-            text = value.toString(),
-            style = MaterialTheme.typography.bodyLarge.copy(
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            ),
-            color = if (selected) Color.White else MaterialTheme.colorScheme.onBackground,
-        )
-    }
-}
-
 private val RADIO_SIZE = 20.dp
 private val RADIO_DOT = 10.dp
-private val LIMIT_SIZE = 44.dp
 private val RowLine = Color(0xFFF0EEEB)
 private val RadioIdle = Color(0xFF8B8A86)
-private val LimitPicked = Color(0xFFC2A383)
-private val LimitEdge = Color(0xFFE5E2DE)
-private val LimitShadow = Color(0x668F6147)

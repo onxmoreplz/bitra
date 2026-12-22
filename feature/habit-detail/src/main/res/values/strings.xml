@@ -40,10 +40,11 @@
     <string name="habit_detail_edit_name">Name</string>
     <string name="habit_detail_edit_name_placeholder">What will you keep doing?</string>
     <string name="habit_detail_edit_size">Jar size</string>
-    <string name="habit_detail_edit_size_hint">Can only grow</string>
-    <string name="habit_detail_edit_size_beads">%1$d</string>
-    <string name="habit_detail_edit_daily_limit">Max per day</string>
-    <string name="habit_detail_edit_cancel">Cancel</string>
+    <string name="habit_detail_edit_size_hint">It can only grow</string>
+    <string name="habit_detail_edit_size_beads">%1$d beads</string>
+    <string name="habit_detail_edit_size_largest">This is the largest jar</string>
+    <string name="habit_detail_edit_daily_limit">Max beads per day</string>
+    <string name="habit_detail_edit_daily_limit_per_person">Max beads per day · per person</string>
     <string name="habit_detail_edit_save">Save</string>
     <string name="habit_detail_delete_title">Delete this jar?</string>
     <string name="habit_detail_delete_message">“%1$s” and all of its beads will be removed. This can’t be undone.</string>

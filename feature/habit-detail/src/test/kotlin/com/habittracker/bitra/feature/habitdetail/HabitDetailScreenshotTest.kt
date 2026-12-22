@@ -80,6 +80,15 @@ class HabitDetailScreenshotTest {
     @Test
     fun resurfacedNoteSlip() = capture("resurfaced_note_slip") { ResurfacedNoteSlipPreview() }
 
+    @Test
+    fun editHabit() = capture("edit_habit") { EditHabitPagePreview() }
+
+    @Test
+    fun editHabitReminder() = capture("edit_habit_reminder") { EditHabitPageReminderPreview() }
+
+    @Test
+    fun editHabitNameMissing() = capture("edit_habit_name_missing") { EditHabitPageNameMissingPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }

@@ -172,7 +172,6 @@ internal fun HabitDetailScreen(
                 onConfirm = onBack,
             )
         }
-        state.edit?.let { form -> EditHabitDialog(form = form, onIntent = onIntent) }
         state.noteEditor?.let { form -> BeadNoteSheet(form = form, onIntent = onIntent) }
         state.openShelfJar?.let { FortuneSlipsSheet(state = state, jarIndex = it, onIntent = onIntent) }
         state.invite?.let { sheet -> InviteSheetView(sheet = sheet, onIntent = onIntent) }
@@ -189,6 +188,7 @@ internal fun HabitDetailScreen(
                 modifier = Modifier.zIndex(2f),
             )
         }
+        EditHabitOverlay(state = state, onIntent = onIntent, modifier = Modifier.zIndex(2f))
     }
 }
 

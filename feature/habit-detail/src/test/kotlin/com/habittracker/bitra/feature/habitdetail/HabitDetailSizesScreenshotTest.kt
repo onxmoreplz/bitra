@@ -57,6 +57,18 @@ class HabitDetailSizesScreenshotTest {
     @Config(sdk = [34], qualifiers = LANDSCAPE)
     fun yearBoardLandscape() = capture("year_board_page_landscape") { YearBoardPagePreview() }
 
+    @Test
+    @Config(sdk = [34], qualifiers = SMALL)
+    fun editHabitSmall() = capture("edit_habit_small") { EditHabitPagePreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = SMALL_TALL)
+    fun editHabitReminderSmall() = capture("edit_habit_reminder_small") { EditHabitPageReminderPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun editHabitFoldOpen() = capture("edit_habit_foldopen") { EditHabitPagePreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme { LargeScreenFrame { frame -> Box(frame) { content() } } } }
@@ -67,6 +79,9 @@ class HabitDetailSizesScreenshotTest {
     private companion object {
         const val SETTLE_MILLIS = 700L
         const val SMALL = "w320dp-h568dp-xhdpi"
+
+        /** 좁은 폭에서 아래쪽까지 한 장에 담으려고 높이만 늘린 것. */
+        const val SMALL_TALL = "w320dp-h1000dp-xhdpi"
         const val FOLD_OPEN = "w673dp-h841dp-xxhdpi"
         const val TABLET = "w800dp-h1280dp-xhdpi"
         const val LANDSCAPE = "w915dp-h412dp-land-xxhdpi"
