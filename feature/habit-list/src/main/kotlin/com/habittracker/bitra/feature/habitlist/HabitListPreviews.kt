@@ -84,24 +84,24 @@ internal fun HabitListScreenOliveFloorPreview() {
 /** 목록 맨 아래의 방: 바닥에 선 나무 왼쪽, 보관함(병 두 개) 오른쪽 (2026-12-22). */
 @Preview
 @Composable
-internal fun HabitListScreenRoomPreview() = RoomPreview(activeHours = OliveGrowth.MAX_HOURS, sealed = listOf(1, 1))
+internal fun HabitListScreenRoomPreview() = RoomPreview(activeHours = OliveGrowth.MAX_HOURS, secondJar = true)
 
 /** 나무가 아직 선반에 있으면 보관함은 가운데 선다. 완성한 병이 하나면 오른쪽 칸 가운데. */
 @Preview
 @Composable
-internal fun HabitListScreenRoomCabinetPreview() = RoomPreview(activeHours = 0, sealed = listOf(1, 0))
+internal fun HabitListScreenRoomCabinetPreview() = RoomPreview(activeHours = 0, secondJar = false)
 
 @Composable
-private fun RoomPreview(activeHours: Int, sealed: List<Int>) {
+private fun RoomPreview(activeHours: Int, secondJar: Boolean) {
     HabitTrackerTheme {
         HabitListScreen(
             state = HabitListState(
                 isLoading = false,
-                today = LocalDate.of(2026, 12, 2),
+                today = LocalDate.parse("2026-12-02"),
                 activeHours = activeHours,
                 habits = listOf(
-                    HabitCardUi("1", "Morning stretch", null, BeadStyle.WOOD, 34, sealed[0]),
-                    HabitCardUi("2", "Reading", null, BeadStyle.WHITE, 7, sealed[1]),
+                    HabitCardUi("1", "Morning stretch", null, BeadStyle.WOOD, WOOD_PREVIEW_BEADS, 1),
+                    HabitCardUi("2", "Reading", null, BeadStyle.WHITE, WHITE_PREVIEW_BEADS, if (secondJar) 1 else 0),
                 ),
             ),
             onIntent = {},
@@ -123,3 +123,5 @@ internal fun HabitListScreenOliveGrewPreview() {
 
 private const val SHELF_PREVIEW_HOURS = 50
 private const val GREW_PREVIEW_HOURS = 100
+private const val WOOD_PREVIEW_BEADS = 34
+private const val WHITE_PREVIEW_BEADS = 7

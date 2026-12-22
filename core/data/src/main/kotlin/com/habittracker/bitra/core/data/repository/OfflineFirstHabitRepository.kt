@@ -48,7 +48,7 @@ internal class OfflineFirstHabitRepository @Inject constructor(
     override fun observeHabit(id: String): Flow<Habit?> =
         habitDao.observe(id).map { it?.asModel()?.takeIf(Habit::isActive) }
 
-    override suspend fun checkCreate(): HabitCreation = creationRules.check().also { logLimitHit(it) }
+    override suspend fun checkCreate(): HabitCreation = creationRules.check().also { analytics.logLimitHit(it) }
 
     override suspend fun createHabit(draft: HabitDraft): CreateHabitResult = createMutex.withLock {
         val check = checkCreate()
@@ -99,15 +99,6 @@ internal class OfflineFirstHabitRepository @Inject constructor(
         save(habit.copy(deletedAt = now, updatedAt = now))
     }
 
-    /** 한도에 닿아 로그인·결제를 요구받은 것만 센다 (허용된 확인은 사건이 아니다). */
-    private fun logLimitHit(check: HabitCreation) {
-        when (check) {
-            HabitCreation.Allowed -> Unit
-            HabitCreation.NeedsSignIn -> analytics.log(AnalyticsEvent.HabitLimitSignIn)
-            HabitCreation.NeedsUpgrade -> analytics.log(AnalyticsEvent.HabitLimitUpgrade)
-        }
-    }
-
     /** 이 습관을 다시 고칠 때의 updatedAt (밀리초). 시계가 되감겨도 이전 값보다 늦다 ([TimeSource.after]). */
     private fun nextUpdate(habit: HabitEntity): Long =
         timeSource.after(Instant.ofEpochMilli(habit.updatedAt)).toEpochMilli()
@@ -115,5 +106,14 @@ internal class OfflineFirstHabitRepository @Inject constructor(
     private suspend fun save(habit: HabitEntity) {
         habitDao.upsert(habit)
         outbox.record(SyncKind.forHabit(habit.sharedJarId != null), habit.id, Instant.ofEpochMilli(habit.updatedAt))
+    }
+}
+
+/** 한도에 닿아 로그인·결제를 요구받은 것만 센다 (허용된 확인은 사건이 아니다). */
+private fun AnalyticsTracker.logLimitHit(check: HabitCreation) {
+    when (check) {
+        HabitCreation.Allowed -> Unit
+        HabitCreation.NeedsSignIn -> log(AnalyticsEvent.HabitLimitSignIn)
+        HabitCreation.NeedsUpgrade -> log(AnalyticsEvent.HabitLimitUpgrade)
     }
 }
