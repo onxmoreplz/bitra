@@ -9,4 +9,14 @@
     <string name="reminder_permission_continue">계속</string>
     <string name="reminder_permission_not_now">나중에</string>
     <string name="reminder_permission_denied">Bitra 알림이 꺼져 있어요. 휴대폰 설정에서 켤 수 있어요.</string>
+    <!-- 새 병·병 수정 화면이 같이 쓰는 항목 -->
+    <string name="jar_form_name">이름</string>
+    <string name="jar_form_name_placeholder">무엇을 꾸준히 할까요?</string>
+    <string name="jar_form_name_required">병 이름을 적어야 저장할 수 있어요.</string>
+    <string name="jar_form_size">병 크기</string>
+    <string name="jar_form_size_grow_only">키우기만 할 수 있어요</string>
+    <string name="jar_form_size_largest">지금이 가장 큰 병이에요</string>
+    <string name="jar_form_size_beads">%1$d알</string>
+    <string name="jar_form_daily_limit">하루 최대 구슬</string>
+    <string name="jar_form_daily_limit_per_person">하루 최대 구슬 · 사람마다</string>
 </resources>

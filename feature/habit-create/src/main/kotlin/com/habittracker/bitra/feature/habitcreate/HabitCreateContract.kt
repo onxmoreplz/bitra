@@ -1,7 +1,6 @@
 package com.habittracker.bitra.feature.habitcreate
 
 import com.habittracker.bitra.core.model.BeadStyle
-import com.habittracker.bitra.core.model.DailyLimits
 import com.habittracker.bitra.core.model.JarSize
 import com.habittracker.bitra.core.model.ReminderSettings
 import java.time.DayOfWeek
@@ -30,9 +29,6 @@ data class HabitCreateState(
 
     companion object {
         const val TITLE_MAX_LENGTH = 30
-
-        /** 고를 수 있는 하루 한도. */
-        val DAILY_LIMIT_OPTIONS: List<Int> = DailyLimits.OPTIONS
     }
 }
 

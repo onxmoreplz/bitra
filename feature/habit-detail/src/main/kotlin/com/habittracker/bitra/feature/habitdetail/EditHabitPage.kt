@@ -2,32 +2,15 @@ package com.habittracker.bitra.feature.habitdetail
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,23 +19,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.BitraButton
-import com.habittracker.bitra.core.designsystem.component.BitraNumberCircle
-import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
-import com.habittracker.bitra.core.designsystem.component.BitraScreenIvory
-import com.habittracker.bitra.core.designsystem.component.BitraTextField
-import com.habittracker.bitra.core.designsystem.component.BitraWalnut
-import com.habittracker.bitra.core.designsystem.component.ReminderWheelEditor
+import com.habittracker.bitra.core.designsystem.component.DailyLimitPicker
+import com.habittracker.bitra.core.designsystem.component.JarFormScaffold
+import com.habittracker.bitra.core.designsystem.component.JarNameField
+import com.habittracker.bitra.core.designsystem.component.JarReminderSection
+import com.habittracker.bitra.core.designsystem.component.JarSizePicker
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
 import com.habittracker.bitra.core.model.BeadStyle
-import com.habittracker.bitra.core.model.DailyLimits
 import kotlinx.coroutines.launch
 
 /**
@@ -98,7 +72,7 @@ internal fun EditHabitOverlay(
     }
 }
 
-/** 위에서부터 이름 → 병 크기 → 하루 최대 구슬 → 알림. 상자 없이 여백으로만 나누고, 저장은 늘 화면 아래에 있다. */
+/** 위에서부터 이름 → 병 크기 → 하루 최대 구슬 → 알림. 틀과 항목은 새 병 화면과 같은 부품이다 ([JarFormScaffold]). */
 @Composable
 internal fun EditHabitPage(
     form: HabitEditForm,
@@ -113,163 +87,49 @@ internal fun EditHabitPage(
     var nameMissing by rememberSaveable { mutableStateOf(startNameMissing) }
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
-    Surface(modifier = modifier.fillMaxSize(), color = BitraScreenIvory) {
-        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            EditHeader(onBack = { onIntent(HabitDetailIntent.CancelEditHabit) })
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(scroll)
-                    .padding(horizontal = 24.dp)
-                    .padding(top = 24.dp, bottom = 16.dp),
-            ) {
-                NameField(
-                    title = form.title,
-                    missing = nameMissing && !form.canSave,
-                    onChange = {
-                        nameMissing = false
-                        onIntent(HabitDetailIntent.EditHabitTitle(it))
-                    },
-                )
-                EditJarSizePicker(
-                    form = form,
-                    beadStyle = beadStyle,
-                    onSelect = { onIntent(HabitDetailIntent.ChooseEditJarSize(it)) },
-                    modifier = Modifier.padding(top = SECTION_GAP),
-                )
-                DailyLimitPicker(
-                    selected = form.dailyLimit,
-                    perPerson = perPerson,
-                    onSelect = { onIntent(HabitDetailIntent.ChooseEditDailyLimit(it)) },
-                    modifier = Modifier.padding(top = SECTION_GAP),
-                )
-                Hairline(modifier = Modifier.padding(top = SECTION_GAP, bottom = 8.dp))
-                ReminderWheelEditor(
-                    settings = form.reminder,
-                    onEnabledChange = { onIntent(HabitDetailIntent.TurnEditReminder(it)) },
-                    onTimeChange = { onIntent(HabitDetailIntent.ChooseEditReminderTime(it)) },
-                    onDayToggle = { onIntent(HabitDetailIntent.ToggleEditReminderDay(it)) },
-                )
+    JarFormScaffold(
+        title = stringResource(R.string.habit_detail_edit_title),
+        backDescription = stringResource(R.string.habit_detail_back_description),
+        onBack = { onIntent(HabitDetailIntent.CancelEditHabit) },
+        submitText = stringResource(R.string.habit_detail_edit_save),
+        onSubmit = {
+            if (form.canSave) {
+                onIntent(HabitDetailIntent.SaveEditHabit)
+            } else {
+                nameMissing = true
+                scope.launch { scroll.animateScrollTo(0) }
             }
-            SaveBar(
-                onSave = {
-                    if (form.canSave) {
-                        onIntent(HabitDetailIntent.SaveEditHabit)
-                    } else {
-                        nameMissing = true
-                        scope.launch { scroll.animateScrollTo(0) }
-                    }
-                },
-            )
-        }
-    }
-}
-
-/** 맨 위 줄: 뒤로 아이콘·제목과 화면 폭의 가는 선 (새 병 화면과 같다). */
-@Composable
-private fun EditHeader(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        BitraScreenHeader(
-            backDescription = stringResource(R.string.habit_detail_back_description),
-            onBack = onBack,
-            title = stringResource(R.string.habit_detail_edit_title),
-            modifier = Modifier.padding(start = 24.dp, top = 8.dp, bottom = 8.dp),
-        )
-        Hairline()
-    }
-}
-
-@Composable
-private fun NameField(
-    title: String,
-    missing: Boolean,
-    onChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier) {
-        EditLabel(stringResource(R.string.habit_detail_edit_name))
-        BitraTextField(
-            value = title,
-            onValueChange = onChange,
-            label = null,
-            placeholder = stringResource(R.string.habit_detail_edit_name_placeholder),
-            imeAction = ImeAction.Done,
-            maxLength = HabitEditForm.TITLE_MAX_LENGTH,
-        )
-        AnimatedVisibility(visible = missing) {
-            Text(
-                text = stringResource(R.string.habit_detail_edit_name_required),
-                style = MaterialTheme.typography.labelMedium,
-                color = NameRequiredInk,
-                modifier = Modifier.padding(top = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
-            )
-        }
-    }
-}
-
-@Composable
-private fun DailyLimitPicker(
-    selected: Int,
-    perPerson: Boolean,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier) {
-        // 함께 채우는 병은 한도를 사람마다 따로 센다
-        EditLabel(
-            stringResource(
-                if (perPerson) {
-                    R.string.habit_detail_edit_daily_limit_per_person
-                } else {
-                    R.string.habit_detail_edit_daily_limit
-                },
-            ),
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.padding(top = 12.dp).selectableGroup(),
-        ) {
-            DailyLimits.OPTIONS.forEach { limit ->
-                BitraNumberCircle(value = limit, selected = selected == limit, onClick = { onSelect(limit) })
-            }
-        }
-    }
-}
-
-/** 저장 버튼은 스크롤 밖에 두어 키보드 바로 위에 늘 보이게 한다. 위에 화면 폭의 가는 선 (새 병 화면과 같다). */
-@Composable
-private fun SaveBar(onSave: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Hairline()
-        BitraButton(
-            text = stringResource(R.string.habit_detail_edit_save),
-            onClick = onSave,
-            containerColor = BitraWalnut,
-            contentColor = Color.White,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 16.dp),
-        )
-    }
-}
-
-/** 항목 위의 작은 회색 이름. */
-@Composable
-internal fun EditLabel(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        },
+        scrollState = scroll,
         modifier = modifier,
-    )
-}
-
-@Composable
-private fun Hairline(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxWidth().height(1.dp).background(HairlineColor))
+    ) {
+        JarNameField(
+            title = form.title,
+            onTitleChange = {
+                nameMissing = false
+                onIntent(HabitDetailIntent.EditHabitTitle(it))
+            },
+            maxLength = HabitEditForm.TITLE_MAX_LENGTH,
+            missing = nameMissing && !form.canSave,
+        )
+        JarSizePicker(
+            selected = form.jarSize,
+            beadStyle = beadStyle,
+            onSelect = { onIntent(HabitDetailIntent.ChooseEditJarSize(it)) },
+            smallest = form.originalJarSize,
+        )
+        DailyLimitPicker(
+            selected = form.dailyLimit,
+            perPerson = perPerson,
+            onSelect = { onIntent(HabitDetailIntent.ChooseEditDailyLimit(it)) },
+        )
+        JarReminderSection(
+            settings = form.reminder,
+            onEnabledChange = { onIntent(HabitDetailIntent.TurnEditReminder(it)) },
+            onTimeChange = { onIntent(HabitDetailIntent.ChooseEditReminderTime(it)) },
+            onDayToggle = { onIntent(HabitDetailIntent.ToggleEditReminderDay(it)) },
+        )
+    }
 }
 
 private const val SLIDE_FRACTION = 12
-private val SECTION_GAP = 32.dp
-private val HairlineColor = Color(0xFFEDEBE8)
-private val NameRequiredInk = Color(0xFFB5483B)

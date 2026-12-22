@@ -9,4 +9,14 @@
     <string name="reminder_permission_continue">Continue</string>
     <string name="reminder_permission_not_now">Not now</string>
     <string name="reminder_permission_denied">Notifications are off for Bitra. You can turn them on in your phone’s settings.</string>
+    <!-- 새 병·병 수정 화면이 같이 쓰는 항목 -->
+    <string name="jar_form_name">Name</string>
+    <string name="jar_form_name_placeholder">What will you keep doing?</string>
+    <string name="jar_form_name_required">Give your jar a name to save.</string>
+    <string name="jar_form_size">Jar size</string>
+    <string name="jar_form_size_grow_only">It can only grow</string>
+    <string name="jar_form_size_largest">This is the largest jar</string>
+    <string name="jar_form_size_beads">%1$d beads</string>
+    <string name="jar_form_daily_limit">Max beads per day</string>
+    <string name="jar_form_daily_limit_per_person">Max beads per day · per person</string>
 </resources>

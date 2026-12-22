@@ -33,14 +33,6 @@
     <string name="habit_detail_menu_edit">병 수정</string>
     <string name="habit_detail_menu_delete">병 삭제</string>
     <string name="habit_detail_edit_title">병 수정</string>
-    <string name="habit_detail_edit_name">이름</string>
-    <string name="habit_detail_edit_name_placeholder">무엇을 꾸준히 할까요?</string>
-    <string name="habit_detail_edit_size">병 크기</string>
-    <string name="habit_detail_edit_size_hint">키우기만 할 수 있어요</string>
-    <string name="habit_detail_edit_size_beads">%1$d알</string>
-    <string name="habit_detail_edit_size_largest">지금이 가장 큰 병이에요</string>
-    <string name="habit_detail_edit_daily_limit">하루 최대 구슬</string>
-    <string name="habit_detail_edit_daily_limit_per_person">하루 최대 구슬 · 사람마다</string>
     <string name="habit_detail_edit_save">저장</string>
     <string name="habit_detail_delete_title">이 병을 삭제할까요?</string>
     <string name="habit_detail_delete_message">“%1$s”와 모든 구슬이 지워져요. 되돌릴 수 없어요.</string>
@@ -113,6 +105,5 @@
     <string name="habit_detail_stat_days">담은 날</string>
     <string name="habit_detail_stat_current">연속</string>
     <string name="habit_detail_stat_best">최장 연속</string>
-    <string name="habit_detail_edit_name_required">병 이름을 적어야 저장할 수 있어요.</string>
     <string name="habit_detail_pace">매일 %1$d알 · 연속 %2$d일</string>
 </resources>

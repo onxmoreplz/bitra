@@ -1,36 +1,15 @@
 package com.habittracker.bitra.feature.habitcreate
 
-import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
-import com.habittracker.bitra.core.designsystem.component.BitraTextField
-import com.habittracker.bitra.core.designsystem.component.BitraNotice
-import com.habittracker.bitra.core.designsystem.component.BitraButton
-import com.habittracker.bitra.core.designsystem.component.BitraScreenIvory
-import com.habittracker.bitra.core.designsystem.component.bitraCard
-import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
-import com.habittracker.bitra.core.designsystem.component.ReminderWheelEditor
-import com.habittracker.bitra.core.designsystem.component.BitraWalnut
-import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -39,36 +18,40 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.focus.onFocusEvent
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.habittracker.bitra.core.designsystem.component.BitraNotice
+import com.habittracker.bitra.core.designsystem.component.DailyLimitPicker
+import com.habittracker.bitra.core.designsystem.component.JarFormLabel
+import com.habittracker.bitra.core.designsystem.component.JarFormScaffold
+import com.habittracker.bitra.core.designsystem.component.JarNameField
+import com.habittracker.bitra.core.designsystem.component.JarReminderSection
+import com.habittracker.bitra.core.designsystem.component.JarSizePicker
+import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
+import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
 import com.habittracker.bitra.core.model.BeadStyle
 import kotlin.math.roundToInt
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.geometry.Size
-import androidx.compose.foundation.Canvas
 
 @Composable
 internal fun HabitCreateRoute(
@@ -136,81 +119,48 @@ internal fun HabitCreateScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = BitraScreenIvory) {
-        // 엣지투엣지: 상태 바·내비게이션 바·키보드만큼 안쪽으로 들인다 (safeDrawing에 IME 포함)
-        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            CreateHeader(onBack = onBack)
-            // 키보드가 올라와 남은 높이가 줄면, 항목을 눌러 담지 않고 이 영역을 스크롤한다 (줄이면 칩이 찌그러졌다)
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp)
-                    .padding(top = 20.dp),
-            ) {
-                FillTogetherCard(
-                    on = state.fillTogether,
-                    onToggle = { onIntent(HabitCreateIntent.TurnFillTogether(it)) },
-                )
-                BeadStyleSelector(
-                    selected = state.beadStyle,
-                    fillTogether = state.fillTogether,
-                    onSelect = { onIntent(HabitCreateIntent.ChooseBeadStyle(it)) },
-                )
-                JarSizeSelector(
-                    selected = state.jarSize,
-                    onSelect = { onIntent(HabitCreateIntent.ChooseJarSize(it)) },
-                )
-                DailyLimitSelector(
-                    selected = state.dailyLimit,
-                    perPerson = state.fillTogether,
-                    onSelect = { onIntent(HabitCreateIntent.ChooseDailyLimit(it)) },
-                )
-                ReminderWheelEditor(
-                    settings = state.reminder,
-                    onEnabledChange = { onIntent(HabitCreateIntent.TurnReminder(it)) },
-                    onTimeChange = { onIntent(HabitCreateIntent.ChooseReminderTime(it)) },
-                    onDayToggle = { onIntent(HabitCreateIntent.ToggleReminderDay(it)) },
-                    modifier = Modifier
-                        .padding(bottom = 24.dp)
-                        .bitraCard()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-                HabitFields(state = state, onIntent = onIntent)
-            }
-            // 만들기 버튼은 스크롤 밖에 두어 키보드 바로 위에 늘 보이게 한다. 위에 화면 폭의 가는 선 (2026-12-16 시안)
-            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(HeaderLine))
-            BitraButton(
-                text = stringResource(R.string.habit_create_submit),
-                onClick = { onIntent(HabitCreateIntent.Submit) },
-                // 저장 중에는 버튼을 흐리게 하지 않고 스피너를 또렷이 보인다 (눌리지는 않음)
-                enabled = state.canSubmit || state.isSaving,
-                loading = state.isSaving,
-                // 짙은 호두색 바탕에 흰 글자 (2026-12-16 시안, 주색 규칙의 예외)
-                containerColor = BitraWalnut,
-                contentColor = Color.White,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 16.dp),
-            )
-        }
-    }
-}
-
-/** 맨 위 줄: 뒤로 아이콘과 제목을 한 줄에 두고, 아래에 화면 폭을 가로지르는 가는 선을 긋는다 (2026-12-10 시안). */
-@Composable
-private fun CreateHeader(
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        BitraScreenHeader(
-            backDescription = stringResource(R.string.habit_create_back_description),
-            onBack = onBack,
-            title = stringResource(R.string.habit_create_title),
-            modifier = Modifier.padding(start = 24.dp, top = 8.dp, bottom = 8.dp),
+    JarFormScaffold(
+        title = stringResource(R.string.habit_create_title),
+        backDescription = stringResource(R.string.habit_create_back_description),
+        onBack = onBack,
+        submitText = stringResource(R.string.habit_create_submit),
+        onSubmit = { onIntent(HabitCreateIntent.Submit) },
+        submitEnabled = state.canSubmit,
+        loading = state.isSaving,
+        modifier = modifier,
+    ) {
+        // 병 수정 화면과 같은 순서: 이름 → 병 크기 → 하루 최대 구슬 → 알림. 새 병에만 있는 항목은 이름 다음에 둔다
+        JarNameField(
+            title = state.title,
+            onTitleChange = { onIntent(HabitCreateIntent.EditTitle(it)) },
+            maxLength = HabitCreateState.TITLE_MAX_LENGTH,
         )
-        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(HeaderLine))
+        FillTogetherRow(
+            on = state.fillTogether,
+            onToggle = { onIntent(HabitCreateIntent.TurnFillTogether(it)) },
+        )
+        BeadStyleSelector(
+            selected = state.beadStyle,
+            fillTogether = state.fillTogether,
+            onSelect = { onIntent(HabitCreateIntent.ChooseBeadStyle(it)) },
+        )
+        JarSizePicker(
+            selected = state.jarSize,
+            // 함께 채우는 병에는 두 사람의 구슬 색이 섞여 담긴다
+            beadStyle = if (state.fillTogether) BeadStyle.ALTERNATING else state.beadStyle,
+            onSelect = { onIntent(HabitCreateIntent.ChooseJarSize(it)) },
+        )
+        DailyLimitPicker(
+            selected = state.dailyLimit,
+            perPerson = state.fillTogether,
+            onSelect = { onIntent(HabitCreateIntent.ChooseDailyLimit(it)) },
+        )
+        JarReminderSection(
+            settings = state.reminder,
+            onEnabledChange = { onIntent(HabitCreateIntent.TurnReminder(it)) },
+            onTimeChange = { onIntent(HabitCreateIntent.ChooseReminderTime(it)) },
+            onDayToggle = { onIntent(HabitCreateIntent.ToggleReminderDay(it)) },
+        )
     }
 }
 
@@ -223,13 +173,11 @@ private fun BeadStyleSelector(
     modifier: Modifier = Modifier,
 ) {
     val options = if (fillTogether) listOf(BeadStyle.WOOD, BeadStyle.WHITE) else BeadStyle.entries
-    Column(modifier = modifier.padding(bottom = 28.dp)) {
-        Text(
-            text = stringResource(
+    Column(modifier = modifier) {
+        JarFormLabel(
+            stringResource(
                 if (fillTogether) R.string.habit_create_my_bead_color else R.string.habit_create_bead_color,
             ),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -254,42 +202,6 @@ private fun BeadStyleSelector(
                 modifier = Modifier.padding(top = 10.dp),
             )
         }
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun HabitFields(
-    state: HabitCreateState,
-    onIntent: (HabitCreateIntent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    // 입력 칸을 누르면 키보드가 올라오는 동안 계속 칸을 보이는 곳으로 끌어올린다.
-    // 키보드 높이는 매 프레임 바뀌므로 화면을 다시 그리지 않고 snapshotFlow 로만 읽는다
-    val requester = remember { BringIntoViewRequester() }
-    var focused by remember { mutableStateOf(false) }
-    val density = LocalDensity.current
-    val ime = WindowInsets.ime
-    LaunchedEffect(focused) {
-        if (focused) snapshotFlow { ime.getBottom(density) }.collect { requester.bringIntoView() }
-    }
-    // 이름은 다른 항목처럼 상자 밖 위에 둔다 (2026-12-16 시안)
-    Column(modifier = modifier.padding(bottom = 16.dp)) {
-        SectionLabel(stringResource(R.string.habit_create_name_label))
-        BitraTextField(
-            value = state.title,
-            onValueChange = { onIntent(HabitCreateIntent.EditTitle(it)) },
-            label = null,
-            placeholder = stringResource(R.string.habit_create_name_placeholder),
-            imeAction = ImeAction.Done,
-            maxLength = HabitCreateState.TITLE_MAX_LENGTH,
-            modifier = Modifier
-                .padding(top = 12.dp)
-                .bitraCard()
-                .padding(horizontal = 16.dp, vertical = 14.dp)
-                .bringIntoViewRequester(requester)
-                .onFocusEvent { focused = it.hasFocus },
-        )
     }
 }
 
@@ -366,4 +278,3 @@ private const val SHADOW_TOP = 0.86f
 private const val SHADOW_HEIGHT = 0.12f
 private val BeadShadow = Color(0x40000000)
 private val BeadRing = Color(0xFFC9A27A)
-private val HeaderLine = Color(0xFFEDEBE8)

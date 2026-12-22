@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
  * 새 병 화면과 병 수정 화면이 같이 쓴다.
  */
 @Composable
-fun BitraNumberCircle(
+internal fun BitraNumberCircle(
     value: Int,
     selected: Boolean,
     onClick: () -> Unit,
