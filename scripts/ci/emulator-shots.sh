@@ -46,7 +46,15 @@ own() {
   adb shell "chown -R $user:$user $DATA/databases $DATA/shared_prefs && restorecon -R $DATA"
 }
 
-adb root; sleep 3; adb wait-for-device
+# 부팅 직후에는 adb 연결이 잠깐 끊길 수 있어 root 가 될 때까지 되풀이한다
+for _ in $(seq 10); do
+  sleep 5
+  adb wait-for-device
+  adb root || true
+  sleep 3
+  adb wait-for-device
+  [ "$(adb shell id -u | tr -d '\r')" = 0 ] && break
+done
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb install -r "$APK"
