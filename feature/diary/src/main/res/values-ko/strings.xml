@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="diary_title">다이어리</string>
-    <string name="diary_add">오늘의 일기 쓰기</string>
     <string name="diary_previous_month">이전 달</string>
     <string name="diary_next_month">다음 달</string>
     <string name="diary_empty_today">아직 일기가 없어요.</string>

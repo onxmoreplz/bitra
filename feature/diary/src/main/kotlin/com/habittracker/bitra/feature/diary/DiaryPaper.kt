@@ -11,10 +11,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -100,25 +98,4 @@ private fun DrawScope.drawAt(image: ImageBitmap, top: Float, unit: Float) =
         filterQuality = FilterQuality.Medium,
     )
 
-/**
- * 달력과 책이 놓인 나무 책상. 결이 가로라 아래로는 뒤집어 이어 붙이고, 왼쪽 위 창빛이 오른쪽 아래로 갈수록 옅어진다.
- * 목록처럼 스크롤하는 화면은 [scrolled] 만큼 책상도 함께 올려 물건이 미끄러져 보이지 않게 한다.
- */
-internal fun Modifier.onDesk(wood: ImageBitmap, scrolled: () -> Int = { 0 }): Modifier = drawBehind {
-    val width = maxOf(size.width, DeskWidth.toPx())
-    val height = (width * wood.height / wood.width).roundToInt()
-    val top = -scrolled()
-    var row = 0
-    while (top + row * height < size.height) {
-        val y = top + row * height
-        scale(scaleX = 1f, scaleY = if (row % 2 == 0) 1f else -1f, pivot = Offset(0f, y + height / 2f)) {
-            drawImage(wood, dstOffset = IntOffset(0, y), dstSize = IntSize(width.roundToInt(), height))
-        }
-        row++
-    }
-    drawRect(Brush.linearGradient(WindowLight, start = Offset.Zero, end = Offset(size.width, size.height)))
-}
-
-private val DeskWidth = 412.dp
-private val WindowLight = listOf(Color(0x1FFFF6E6), Color(0x00FFF6E6), Color(0x24190D04))
 internal const val MAX_PAPER_FONT_SCALE = 1.1f

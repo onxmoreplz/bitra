@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="diary_title">Diary</string>
-    <string name="diary_add">Write today\'s entry</string>
     <string name="diary_previous_month">Previous month</string>
     <string name="diary_next_month">Next month</string>
     <string name="diary_empty_today">No entry yet.</string>

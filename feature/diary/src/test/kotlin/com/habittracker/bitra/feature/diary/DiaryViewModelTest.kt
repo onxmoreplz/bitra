@@ -138,9 +138,9 @@ class DiaryViewModelTest {
     }
 
     @Test
-    fun openTodayNavigatesToTodaysEntry() = runTest {
+    fun theButtonOpensTodaysEntryRightAfterEntering() = runTest {
         val viewModel = list()
-        viewModel.onIntent(DiaryListIntent.OpenToday)
+        viewModel.onIntent(DiaryListIntent.OpenSelected)
         assertEquals(DiaryListSideEffect.NavigateToEntry(today), viewModel.sideEffect.first())
     }
 

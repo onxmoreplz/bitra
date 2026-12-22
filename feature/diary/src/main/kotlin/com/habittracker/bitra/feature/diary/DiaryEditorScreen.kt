@@ -1,6 +1,7 @@
 package com.habittracker.bitra.feature.diary
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -26,10 +27,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -54,7 +54,7 @@ internal fun DiaryEditorRoute(
 }
 
 /**
- * 글 한 편 (2026-12-22): 위에는 그날 하루를 찍은 작은 탁상 달력, 아래에는 가까이 들여다본 다이어리 한 쪽. 쓸 수 없는 날이면 읽기만 한다.
+ * 글 한 편 (2026-12-22): 위에는 그날 하루를 찍은 작은 탁상 달력, 아래에는 가까이 들여다본 줄 노트 한 쪽. 쓸 수 없는 날이면 읽기만 한다.
  * 키보드가 올라오거나 화면이 낮으면 달력을 치워 책장을 넓게 쓴다. 본문 글꼴은 고운돋움이다.
  */
 @Composable
@@ -74,11 +74,11 @@ private fun DiaryEditorContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val wood = ImageBitmap.imageResource(R.drawable.diary_desk)
+    val scroll = rememberScrollState()
     Surface(
-        color = Color.Transparent,
+        color = Color.White,
         contentColor = MaterialTheme.colorScheme.onBackground,
-        modifier = modifier.fillMaxSize().onDesk(wood),
+        modifier = modifier.fillMaxSize(),
     ) {
         // 키보드 높이를 뺀 나머지 높이로 달력을 둘지 정한다
         BoxWithConstraints(modifier = Modifier.safeDrawingPadding().imePadding()) {
@@ -87,14 +87,16 @@ private fun DiaryEditorContent(
                 EditorTopBar(canEdit = state.canEdit, isLoading = state.isLoading, onBack = onBack)
                 AnimatedVisibility(visible = roomForCalendar) { DayCalendar(date = state.date) }
                 if (!state.isLoading) {
-                    BookPage(modifier = Modifier.weight(1f)) {
+                    BookPage(modifier = Modifier.weight(1f), scrolled = { scroll.value }) {
                         Text(
                             text = rememberLongDate(state.date),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = WalnutInk,
-                            modifier = Modifier.padding(bottom = DateGap),
+                            style = PageText,
+                            color = PressInk,
+                            textAlign = TextAlign.End,
+                            maxLines = 1,
+                            modifier = Modifier.fillMaxWidth(),
                         )
-                        Page(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
+                        Page(state = state, scroll = scroll, onIntent = onIntent, modifier = Modifier.weight(1f))
                         PageFooter(state = state)
                     }
                 }
@@ -124,11 +126,16 @@ private fun EditorTopBar(canEdit: Boolean, isLoading: Boolean, onBack: () -> Uni
 
 /** 책장의 글. 짧은 글이어도 종이 어디를 눌러도 쓸 수 있게 입력칸이 남은 높이를 채운다. */
 @Composable
-private fun Page(state: DiaryEditorState, onIntent: (DiaryEditorIntent) -> Unit, modifier: Modifier = Modifier) {
+private fun Page(
+    state: DiaryEditorState,
+    scroll: ScrollState,
+    onIntent: (DiaryEditorIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val style = PageText.copy(color = PressInk)
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val page = Modifier.fillMaxWidth().heightIn(min = maxHeight)
-        Box(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Box(modifier = Modifier.fillMaxSize().verticalScroll(scroll)) {
             if (state.canEdit) {
                 BasicTextField(
                     value = state.text,
@@ -160,7 +167,7 @@ private fun PageFooter(state: DiaryEditorState) {
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(top = FooterGap),
+        modifier = Modifier.fillMaxWidth().height(FooterHeight).padding(top = FooterGap),
     ) {
         val note = when {
             !state.canEdit -> stringResource(R.string.diary_editor_read_only)
@@ -182,5 +189,4 @@ private fun PageFooter(state: DiaryEditorState) {
 private val TopBarHeight = 56.dp
 private val BarPadding = 10.dp
 private val FooterGap = 8.dp
-private val DateGap = 6.dp
 private val CalendarMinHeight = 560.dp

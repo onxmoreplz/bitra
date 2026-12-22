@@ -1,15 +1,14 @@
-"""다이어리 화면의 책상 장면을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22 사진 시안).
+"""다이어리 화면의 탁상 달력과 줄 노트를 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22 사진 시안).
 
-  diary_desk.webp         나무 책상 바탕 (412×560dp, 위아래로 뒤집어 이어 깐다)
   diary_card.webp         받침에 비스듬히 기댄 달력 종이 묶음 (글자는 앱이 얹는다)
   diary_stand.webp        종이 앞을 덮는 너도밤나무 받침과 책상 그림자
   diary_day_card.webp     글 화면의 작은 하루 달력 종이      diary_day_stand.webp   그 받침
   diary_book_open.webp    목록 화면의 펼친 다이어리 두 쪽 (메인 화면 diary_book.webp 와 같은 고동색 리넨 표지)
   diary_book_page.webp    글 화면에서 가까이 본 오른쪽 쪽. 왼쪽 쪽은 화면 밖으로 이어진다. 가운데는 세로로 이어 붙일 수 있다
 
-모두 같은 카메라(60도로 내려다보는 직교)와 같은 왼쪽 위 창빛으로 찍어 한 책상 위에 놓인 것처럼 맞는다.
-1cm = 33dp, 그림은 1dp = 3px (책상만 2px). 사진·AI 그림은 재료로 쓰지 않는다.
-사용: python scripts/diary/render_diary_desk.py <임시폴더> [desk|month|day|open|page ...] [--quick]   (저장소 루트에서)
+모두 같은 카메라(60도로 내려다보는 직교)와 같은 왼쪽 위 창빛으로 찍어 한 책상 위에 놓인 것처럼 맞는다. 책상은 흰색이라 그리지 않고 그림자만 남긴다.
+1cm = 33dp, 그림은 1dp = 3px. 사진·AI 그림은 재료로 쓰지 않는다.
+사용: python scripts/diary/render_diary_desk.py <임시폴더> [month|day|open|page ...] [--quick]   (저장소 루트에서)
 """
 import math
 import os
@@ -61,41 +60,17 @@ def window(k=1.0):
     light("SUN", (-58, 15, 60), (0, 0, 0), 2.80 * k, 0.30, (1, 0.945, 0.86))
 
 
-def desk_material():
-    """기름 먹인 참나무 책상: 가로로 긴 가는 섬유, 짙은 물관, 드문드문 굵은 나이테."""
-    m, nt, out = material("desk")
-    co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
-    bend = add(nt, "ShaderNodeTexNoise", {"Vector": add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": (0.10, 0.22, 1)}).outputs[0], "Scale": 1.0, "Detail": 2.0}).outputs[0]
-    sep = add(nt, "ShaderNodeSeparateXYZ", {0: co})
-    y = math_node(nt, "ADD", sep.outputs[1], math_node(nt, "MULTIPLY", bend, 1.6))      # 결이 완만하게 휜다
-
-    def streak(along, across, detail, rough=0.6):
-        v = add(nt, "ShaderNodeCombineXYZ", {0: math_node(nt, "MULTIPLY", sep.outputs[0], along), 1: math_node(nt, "MULTIPLY", y, across)}).outputs[0]
-        return add(nt, "ShaderNodeTexNoise", {"Vector": v, "Scale": 1.0, "Detail": detail, "Roughness": rough}).outputs[0]
-    broad, grain, fibre = streak(0.05, 1.3, 2.0), streak(0.16, 7.0, 4.0, 0.7), streak(0.45, 34.0, 3.0, 0.7)
-    pore = ramp(nt, streak(0.9, 26.0, 1.0), [(0.62, (0, 0, 0)), (0.69, (1, 1, 1))])
-    f = math_node(nt, "ADD", math_node(nt, "MULTIPLY", broad, 0.30), math_node(nt, "ADD", math_node(nt, "MULTIPLY", grain, 0.42), math_node(nt, "MULTIPLY", fibre, 0.28)))
-    col = ramp(nt, f, [(0.36, (0.250, 0.165, 0.098)), (0.48, (0.385, 0.270, 0.170)), (0.62, (0.500, 0.370, 0.245))])
-    col = mix(nt, math_node(nt, "MULTIPLY", pore, 0.55), col, (0.135, 0.080, 0.044))
-    h = math_node(nt, "SUBTRACT", math_node(nt, "MULTIPLY", fibre, 0.5), math_node(nt, "MULTIPLY", pore, 0.8))
-    b = add(nt, "ShaderNodeBsdfPrincipled", {
-        "Base Color": col, "Roughness": 0.48, "Specular IOR Level": 0.32,
-        "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.35, "Distance": 0.012, "Height": h}).outputs[0]})
-    nt.links.new(b.outputs[0], out.inputs[0])
-    return m
-
-
 def desk_plane(catch):
-    """책상. catch 면 그림자만 받고, 아니면 물체에 나무색 반사광만 준다 (화면에는 안 보인다)."""
+    """책상. catch 면 그림자만 받고, 아니면 물체에 흰 반사광만 준다 (화면에는 안 보인다)."""
     if catch:
         ob = box("desk", (-60, -60, -1), (60, 60, 0), plain("c", (0.6, 0.6, 0.6), 1), 0)
         ob.is_shadow_catcher = True
     else:
-        ob = box("desk", (-60, -60, -1), (60, 60, 0), plain("c", (0.40, 0.27, 0.16), 0.7), 0)
+        ob = box("desk", (-60, -60, -1), (60, 60, 0), plain("c", (0.80, 0.79, 0.77), 0.8), 0)
         ob.visible_camera = False
 
 
-def layered(tmp, name, frame, build, strength=0.92, rim=(6, 6), caster=None, clear=None):
+def layered(tmp, name, frame, build, strength=0.50, rim=(6, 6), caster=None, clear=None):
     """물체 그림 위에 책상 그림자를 합친다. caster 는 그림자를 찍을 때의 물체, clear 는 그림자를 비울 자리(알파)."""
     shots = []
     for cast in (False, True):
@@ -200,18 +175,6 @@ def slab(name, points, thick, mat, bevel, axis="y"):
     return ob
 
 
-# ---------------------------------------------------------------- 책상
-
-def desk(tmp):
-    sc = reset()
-    view(sc, 412, 560, 206, 280, 2.0 if not QUICK else 1.0)
-    box("desk", (-40, -40, -1), (40, 40, 0), desk_material(), 0)
-    window()
-    img = shoot(sc, f"{tmp}/desk.png", 56)[..., :3].astype(np.float32)
-    print("desk mean RGB", img.reshape(-1, 3).mean(0)[::-1].round())
-    save("diary_desk.webp", img.astype(np.uint8), 88)
-
-
 # ---------------------------------------------------------------- 달력
 
 def cards(width, length, r, groove, floor):
@@ -275,7 +238,7 @@ def calendar(tmp, name, card_w, seen, r, wood_w, depth, tall, groove, margin, ab
     ch, cw = card.shape[:2]
     face = card[int(ch * 0.25):int(ch * 0.45), int(cw * 0.4):int(cw * 0.6), :3].reshape(-1, 3).mean(0)
     card[..., :3] = np.clip(card[..., :3] * (np.array([229, 237, 241]) / face), 0, 253).astype(np.uint8)
-    block = layered(tmp, name, frame, stand_only, 0.80, (margin * 0.6, below * 0.7), build, card[..., 3])
+    block = layered(tmp, name, frame, stand_only, 0.46, (margin * 0.6, below * 0.7), build, card[..., 3])
     cut = round((above + seen + 5) * PX)
     save(f"{name}.webp" if name == "diary_card" else f"{name}_card.webp", card[:cut], 93)
     save("diary_stand.webp" if name == "diary_card" else f"{name}_stand.webp", block, 93)
@@ -283,7 +246,7 @@ def calendar(tmp, name, card_w, seen, r, wood_w, depth, tall, groove, margin, ab
 
 
 def month(tmp):
-    calendar(tmp, "diary_card", 9.1, 320, 0.42, 9.9, 3.3, 1.5, 1.05, 42, 14, 30)
+    calendar(tmp, "diary_card", 9.1, 264, 0.42, 9.9, 3.3, 1.5, 1.05, 42, 14, 30)
 
 
 def day(tmp):
@@ -293,23 +256,8 @@ def day(tmp):
 # ---------------------------------------------------------------- 펼친 책
 
 def page_material(name):
-    """오래 두어 가장자리가 조금 누레진 미색 종이. edge 속성이 1 이면 가장자리."""
-    m, nt, out = material(name)
-    co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
-    edge = add(nt, "ShaderNodeAttribute", attribute_name="edge").outputs["Fac"]
-    fine = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 15.0, "Detail": 5.0, "Roughness": 0.7}).outputs[0]
-    pulp = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 0.8, "Detail": 4.0, "Roughness": 0.6}).outputs[0]
-    fleck = ramp(nt, add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 7.0, "Detail": 1.0}).outputs[0], [(0.71, (0, 0, 0)), (0.76, (1, 1, 1))])
-    base = ramp(nt, math_node(nt, "ADD", math_node(nt, "MULTIPLY", fine, 0.45), math_node(nt, "MULTIPLY", pulp, 0.55)),
-                [(0.32, (0.665, 0.600, 0.480)), (0.66, (0.735, 0.680, 0.565))])
-    aged = math_node(nt, "MULTIPLY", edge, math_node(nt, "ADD", 0.25, math_node(nt, "MULTIPLY", pulp, 0.75)))
-    col = mix(nt, aged, base, (0.640, 0.505, 0.300))
-    col = mix(nt, math_node(nt, "MULTIPLY", fleck, 0.12), col, (0.36, 0.26, 0.15))
-    b = add(nt, "ShaderNodeBsdfPrincipled", {
-        "Base Color": col, "Roughness": 0.93, "Specular IOR Level": 0.12,
-        "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.30, "Distance": 0.012, "Height": fine}).outputs[0]})
-    nt.links.new(b.outputs[0], out.inputs[0])
-    return m
+    """달력과 같은 면 종이에 미색을 조금 더한 것 (사진 시안의 줄 노트). 줄은 앱이 글줄에 맞춰 긋는다."""
+    return cotton(name, (0.815, 0.787, 0.728), 0.34)
 
 
 def edge_material(name):
@@ -321,7 +269,7 @@ def edge_material(name):
     at = math_node(nt, "ADD", layer, math_node(nt, "MULTIPLY", wave, 0.05))
     v = add(nt, "ShaderNodeCombineXYZ", {0: math_node(nt, "MULTIPLY", at, 34.0)}).outputs[0]
     sheet = add(nt, "ShaderNodeTexNoise", {"Vector": v, "Scale": 1.0, "Detail": 3.0, "Roughness": 0.75}).outputs[0]
-    col = ramp(nt, sheet, [(0.34, (0.215, 0.150, 0.085)), (0.46, (0.50, 0.410, 0.285)), (0.62, (0.705, 0.630, 0.490))])
+    col = ramp(nt, sheet, [(0.34, (0.34, 0.31, 0.265)), (0.46, (0.62, 0.585, 0.52)), (0.62, (0.80, 0.77, 0.705))])
     b = add(nt, "ShaderNodeBsdfPrincipled", {
         "Base Color": col, "Roughness": 0.95, "Specular IOR Level": 0.1,
         "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.7, "Distance": 0.03, "Height": sheet}).outputs[0]})
@@ -329,8 +277,9 @@ def edge_material(name):
     return m
 
 
-BOARD, BLOCK = 0.20, 0.86          # 표지 두께, 책장 두께
-FAN = 0.40                         # 아래 장일수록 바깥으로 더 나온 폭
+BOARD, BLOCK = 0.20, 0.56          # 표지 두께, 책장 두께
+FAN = 0.26                         # 아래 장일수록 바깥으로 더 나온 폭
+CORNER = 0.34                      # 바깥 모서리 반지름
 
 
 def leaf_height(x, reach):
@@ -344,7 +293,14 @@ def half(side, reach, y0, y1, seed):
     top_m, edge_m = page_material(f"page{seed}"), edge_material(f"edge{seed}")
     nx, nl, ny = 130, 30, 50
     u = np.concatenate([np.linspace(0, 0.22, 60, endpoint=False), np.linspace(0.22, 1, nx - 60)])
-    ys = np.linspace(y0, y1, ny)
+    u = np.concatenate([u[u < 0.90], 0.90 + 0.10 * np.sin(np.linspace(0, math.pi / 2, nx - int((u < 0.90).sum())))])
+    ys = np.linspace(0, 1, ny)
+    # 바깥 모서리를 둥글린다: 책등에서 멀어져 모서리에 들면 위·아래 끝이 안으로 들어온다
+    into = np.clip(u * reach - (reach - CORNER), 0, CORNER)
+    bend = CORNER - np.sqrt(np.maximum(CORNER ** 2 - into ** 2, 0))
+
+    def across(r, c):
+        return y0 + bend[c] + (y1 - y0 - 2 * bend[c]) * ys[r]
 
     def at(s, j):
         """s: 책등 0 → 바깥 1, j: 맨 아래 장 0 → 맨 위 장 1."""
@@ -359,24 +315,21 @@ def half(side, reach, y0, y1, seed):
 
     def top_point(r, c):
         x, z = at(u[c], 1.0)
-        return (x, ys[r], z)
-    near = lambda d, size: math.exp(-(d / size) ** 1.4)
-    edge = [min(1.0, near(u[c] * reach, 0.35) * 0.8 + near((1 - u[c]) * reach, 0.75) * 0.75 + near(ys[r] - y0, 0.5) * 0.45 + near(y1 - ys[r], 0.5) * 0.45)
-            for r in range(ny) for c in range(nx)]
-    pg = sheet("top", ny, nx, top_point, top_m, {"edge": edge})
+        return (x, across(r, c), z)
+    pg = sheet("top", ny, nx, top_point, top_m, None)
     so = pg.modifiers.new("s", "SOLIDIFY")
     so.thickness, so.offset = 0.016, 0
     ls = np.linspace(0, 1, nl)
 
     def front_point(r, c):
         x, z = at(u[c], ls[r])
-        return (x, y0, z - 0.004)
+        return (x, y0 + bend[c], z - 0.004)
     sheet("front", nl, nx, front_point, edge_m, {"layer": [ls[r] for r in range(nl) for _ in range(nx)]})
     fore = np.linspace(0, 1, 90)
 
     def outer_point(r, c):
         x, z = at(1.0, fore[c])
-        return (x, ys[r], z - 0.004)
+        return (x, across(r, nx - 1), z - 0.004)
     sheet("fore", ny, 90, outer_point, edge_m, {"layer": [fore[c] for _ in range(ny) for c in range(90)]})
     # 살짝 들뜬 장 몇 장: 옆면이 기계로 자른 것처럼 보이지 않게
     r = np.random.default_rng(seed)
@@ -386,12 +339,12 @@ def half(side, reach, y0, y1, seed):
 
         def loose(row, c, j=j, grow=grow):
             x, z = at(u[c], j)
-            return (x + side * grow * u[c], ys[row] - (grow * 0.8 if row == 0 else 0), z)
-        sheet(f"loose{k}", ny, nx, loose, top_m, {"edge": [0.55] * (ny * nx)})
+            return (x + side * grow * u[c], across(row, c) - (grow * 0.8 if row == 0 else 0), z)
+        sheet(f"loose{k}", ny, nx, loose, top_m, None)
 
 
 def cover(x0, x1, y0, y1):
-    slab("cover", outline(x0, y0, x1, y1, 0.13, 0.13), BOARD, cloth("cover", (0.125, 0.056, 0.027)), 0.06, "z")
+    slab("cover", outline(x0, y0, x1, y1, 0.42, 0.42), BOARD, cloth("cover", (0.125, 0.056, 0.027)), 0.06, "z")
 
 
 def ribbon(x, y0):
@@ -452,7 +405,7 @@ def close_page(tmp):
     report("page", reach, x, y, length)
 
 
-ALL = {"desk": desk, "month": month, "day": day, "open": open_book, "page": close_page}
+ALL = {"month": month, "day": day, "open": open_book, "page": close_page}
 
 if __name__ == "__main__":
     folder = sys.argv[1]

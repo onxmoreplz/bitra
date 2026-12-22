@@ -34,8 +34,8 @@ import com.habittracker.bitra.core.designsystem.theme.GowunDodum
 import kotlin.math.roundToInt
 
 /**
- * 목록 화면의 펼친 다이어리 (2026-12-22 사진 시안): 메인 화면 다이어리와 같은 고동색 리넨 표지, 책등으로 말려 드는 두 쪽,
- * 양옆의 낱장 겹, 가름끈. 글은 [left] 쪽에서 시작해 [right] 쪽으로 이어진다. 책 크기가 정해져 있어 좁은 기기에서는 통째로 줄인다.
+ * 목록 화면의 펼친 줄 노트 (2026-12-22 사진 시안): 달력과 같은 질감의 밝은 종이에 가는 줄, 둥근 모서리, 책등으로 말려 드는
+ * 두 쪽, 가름끈. 표지는 메인 화면 다이어리와 같은 고동색 리넨이다. 글은 [left] 쪽에서 시작해 [right] 쪽으로 이어진다. 책 크기가 정해져 있어 좁은 기기에서는 통째로 줄인다.
  */
 @Composable
 internal fun OpenBook(
@@ -57,6 +57,7 @@ internal fun OpenBook(
                         dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
                         filterQuality = FilterQuality.Medium,
                     )
+                    drawLeafRules()
                 },
             ) {
                 val page = Modifier.size(LeafWidth, LeafHeight)
@@ -69,10 +70,15 @@ internal fun OpenBook(
 
 /**
  * 글 화면에서 가까이 들여다본 오른쪽 쪽. 왼쪽 쪽은 화면 밖으로 이어지므로 화면 왼쪽 끝에 붙여 놓고, 넓은 화면에서는
- * [PageMaxWidth] 까지만 키운다. 높이는 부르는 쪽이 정하고, 책장 가운데를 위아래로 이어 붙여 맞춘다.
+ * [PageMaxWidth] 까지만 키운다. 첫 줄은 날짜, 그 아래 줄들은 글이 스크롤한 만큼([scrolled]) 함께 움직인다.
+ * 높이는 부르는 쪽이 정하고, 책장 가운데를 위아래로 이어 붙여 맞춘다.
  */
 @Composable
-internal fun BookPage(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+internal fun BookPage(
+    modifier: Modifier = Modifier,
+    scrolled: () -> Int = { 0 },
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val image = ImageBitmap.imageResource(R.drawable.diary_book_page)
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val width = minOf(maxWidth, PageMaxWidth)
@@ -82,7 +88,10 @@ internal fun BookPage(modifier: Modifier = Modifier, content: @Composable Column
             modifier = Modifier
                 .width(width)
                 .height(maxHeight)
-                .drawBehind { drawPage(image) }
+                .drawBehind {
+                    drawPage(image)
+                    drawPageRules(unit, scrolled())
+                }
                 .padding(
                     start = PageStart * unit,
                     end = PageEnd * unit,
@@ -124,6 +133,39 @@ private fun DrawScope.drawPage(image: ImageBitmap) {
     slice(from = image.height - source, count = source, y = bottom, height = shown)
 }
 
+/** 펼친 두 쪽의 줄. 첫 줄은 날짜·시각 자리다. */
+private fun DrawScope.drawLeafRules() {
+    val line = LeafText.lineHeight.toPx()
+    val reach = LeafReach.toPx()
+    val spine = LeafSpine.toPx()
+    repeat(LEAF_LINES) { row ->
+        val y = LeafTop.toPx() + line * (row + RULE_IN_LINE)
+        drawPageRule(y, spine, -reach, LEAF_CM)
+        drawPageRule(y, spine, reach, LEAF_CM)
+    }
+}
+
+/** 글 화면 책장의 줄. 날짜 줄은 그대로 있고, 본문 줄은 글과 함께 스크롤한다. 왼쪽 쪽의 줄도 책등에서 이어진다. */
+private fun DrawScope.drawPageRules(unit: Float, scrolled: Int) {
+    val line = PageText.lineHeight.toPx()
+    val top = PageTop.toPx() * unit
+    val spine = PageSpine.toPx() * unit
+    val reach = PageReach.toPx() * unit
+    fun rule(y: Float) {
+        drawPageRule(y, spine, reach, PAGE_CM)
+        drawPageRule(y, spine, -reach, PAGE_CM)
+    }
+    rule(top + line * RULE_IN_LINE)
+    val last = size.height - PageBottom.toPx() * unit - FooterHeight.toPx()
+    clipRect(top = top + line, bottom = last) {
+        var y = top + line * (1 + RULE_IN_LINE) - scrolled % line
+        while (y < last) {
+            rule(y)
+            y += line
+        }
+    }
+}
+
 /** 책에 쓴 글: 고운돋움, 줄 높이가 일정하다. 두 쪽으로 나눌 때 줄이 같은 곳에서 끊기도록 앞에서부터 채운다. */
 internal val PageText = TextStyle(
     fontFamily = GowunDodum,
@@ -141,15 +183,27 @@ internal val BookWidth = 404.dp
 internal val BookHeight = 314.dp
 private val LeftLeaf = 45.dp
 private val RightLeaf = 228.dp
-private val LeafTop = 26.dp
+private val LeafTop = 28.dp
+private val LeafSpine = 202.dp
+private val LeafReach = 174.2.dp
+private const val LEAF_CM = 5.28f
 internal val LeafWidth = 132.dp
-private val LeafHeight = 222.dp
+private val LeafHeight = 238.dp
+
+/** 한 쪽의 줄 수: 날짜·시각 줄 하나와 글 여덟 줄. */
+private const val LEAF_LINES = 9
 private val PageWidth = 412.dp
 private val PageMaxWidth = 560.dp
 private val PageStart = 62.dp
 private val PageEnd = 52.dp
-private val PageTop = 32.dp
-private val PageBottom = 60.dp
+private val PageTop = 34.dp
+private val PageBottom = 54.dp
+private val PageSpine = 30.dp
+private val PageReach = 348.2.dp
+private const val PAGE_CM = 10.55f
+
+/** 책장 맨 아래 저장 상태·글자 수 줄의 높이. 여기에는 줄을 긋지 않는다. */
+internal val FooterHeight = 28.dp
 
 /** 그대로 두는 위·아래 끝의 높이 = 그림 폭의 22% (90dp). */
 private const val END_FRACTION = 0.22f

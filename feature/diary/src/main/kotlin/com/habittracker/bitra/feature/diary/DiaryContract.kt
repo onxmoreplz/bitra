@@ -42,9 +42,6 @@ data class DiaryListState(
 data class GoalEdit(val month: YearMonth, val text: String)
 
 sealed interface DiaryListIntent {
-    /** 위쪽 + 를 눌렀다: 오늘 글을 쓰거나 이어 쓴다. */
-    data object OpenToday : DiaryListIntent
-
     data object PreviousMonth : DiaryListIntent
 
     data object NextMonth : DiaryListIntent
@@ -61,7 +58,7 @@ sealed interface DiaryListIntent {
 
     data object DismissGoalEdit : DiaryListIntent
 
-    /** 아래 버튼: 고른 날의 글을 쓰거나 고치거나 읽는다. */
+    /** 아래 버튼(하나뿐이다): 고른 날의 글을 쓰거나 고치거나 읽는다. 처음에는 오늘이 골라져 있어 바로 누르면 오늘 글이 열린다. */
     data object OpenSelected : DiaryListIntent
 }
 

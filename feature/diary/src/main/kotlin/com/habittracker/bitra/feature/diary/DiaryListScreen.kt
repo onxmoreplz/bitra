@@ -3,12 +3,14 @@ package com.habittracker.bitra.feature.diary
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
@@ -25,11 +27,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -39,12 +40,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
+import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import com.habittracker.bitra.core.model.DiaryEntry
-import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
@@ -65,7 +65,7 @@ internal fun DiaryListRoute(
     DiaryListScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
 }
 
-/** 다이어리 목록 (2026-12-22 사진 시안): 나무 책상 위에 받침에 기댄 종이 달력, 그 아래 고른 날을 펼친 책. */
+/** 다이어리 목록 (2026-12-22 사진 시안): 제목은 해와 달, 위에는 받침에 기댄 종이 달력, 아래에는 고른 날을 펼친 줄 노트. */
 @Composable
 internal fun DiaryListScreen(
     state: DiaryListState,
@@ -84,21 +84,24 @@ private fun DiaryListBody(
     modifier: Modifier = Modifier,
 ) {
     val scroll = rememberScrollState()
-    val wood = ImageBitmap.imageResource(R.drawable.diary_desk)
     Surface(
-        color = Color.Transparent,
+        color = Color.White,
         contentColor = MaterialTheme.colorScheme.onBackground,
-        modifier = modifier.fillMaxSize().onDesk(wood) { scroll.value },
+        modifier = modifier.fillMaxSize(),
     ) {
         Column(modifier = Modifier.safeDrawingPadding()) {
             val today = state.today
             val selected = state.selected
             DiaryGoalDialog(state = state, onIntent = onIntent)
-            DiaryTopBar(onBack = onBack, onAdd = { onIntent(DiaryListIntent.OpenToday) })
+            DiaryTopBar(state = state, onIntent = onIntent, onBack = onBack)
             if (state.month != null && today != null && selected != null) {
                 BoxWithConstraints(modifier = Modifier.weight(1f)) {
                     val fit = sceneFit(maxWidth, maxHeight)
-                    Column(modifier = Modifier.verticalScroll(scroll)) {
+                    // 화면이 길면 달력은 위, 책과 버튼은 아래에 붙인다
+                    Column(
+                        verticalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.verticalScroll(scroll).heightIn(min = maxHeight),
+                    ) {
                         DeskCalendar(state = state, onIntent = onIntent, fit = fit)
                         DayPage(state = state, today = today, selected = selected, onIntent = onIntent, fit = fit)
                     }
@@ -116,7 +119,7 @@ private fun sceneFit(width: Dp, height: Dp): Float {
 }
 
 @Composable
-private fun DiaryTopBar(onBack: () -> Unit, onAdd: () -> Unit) {
+private fun DiaryTopBar(state: DiaryListState, onIntent: (DiaryListIntent) -> Unit, onBack: () -> Unit) {
     Box(modifier = Modifier.fillMaxWidth().height(TopBarHeight).padding(horizontal = ScreenPadding / 2)) {
         BitraIconButton(
             icon = BitraIcon.Back,
@@ -124,17 +127,9 @@ private fun DiaryTopBar(onBack: () -> Unit, onAdd: () -> Unit) {
             onClick = onBack,
             modifier = Modifier.align(Alignment.CenterStart),
         )
-        Text(
-            text = stringResource(R.string.diary_title),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.align(Alignment.Center),
-        )
-        BitraIconButton(
-            icon = BitraIcon.Plus,
-            contentDescription = stringResource(R.string.diary_add),
-            onClick = onAdd,
-            modifier = Modifier.align(Alignment.CenterEnd),
-        )
+        state.month?.let { month ->
+            MonthTitle(month = month, state = state, onIntent = onIntent, modifier = Modifier.align(Alignment.Center))
+        }
     }
 }
 
@@ -177,6 +172,8 @@ private fun DayPage(
                     },
                 ),
                 onClick = open,
+                containerColor = BitraWalnut,
+                contentColor = Color.White,
                 modifier = Modifier
                     .widthIn(max = MAX_CONTENT_WIDTH_DP.dp)
                     .fillMaxWidth()
@@ -200,7 +197,7 @@ private fun EntrySpread(
         modifier = modifier,
         fit = fit,
         left = {
-            LeafHeading(date = date, writtenAt = entry?.updatedAt)
+            LeafCorner(text = rememberShortDate(date), color = PressInk, align = TextAlign.Start)
             if (entry == null) {
                 Text(text = emptyText, style = LeafText, color = PressSoft)
             } else {
@@ -208,6 +205,11 @@ private fun EntrySpread(
             }
         },
         right = {
+            LeafCorner(
+                text = entry?.let { rememberTimeOfDay(it.updatedAt) }.orEmpty(),
+                color = PressSoft,
+                align = TextAlign.End,
+            )
             Text(
                 text = entry?.let { rememberSpread(it.body).second }.orEmpty(),
                 style = LeafText,
@@ -235,29 +237,31 @@ private fun rememberSpread(body: String): Pair<String, String> {
     }
 }
 
+/** 쪽 위쪽 바깥 모서리의 첫 줄에 적은 날짜·시각. */
 @Composable
-private fun LeafHeading(date: LocalDate, writtenAt: Instant?) {
+private fun LeafCorner(text: String, color: Color, align: TextAlign) {
+    Text(
+        text = text,
+        style = LeafText,
+        color = color,
+        textAlign = align,
+        maxLines = 1,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun rememberShortDate(date: LocalDate): String {
     val locale = Locale.getDefault()
-    val day = remember(date, locale) {
-        date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMd"), locale))
-    }
-    val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
-    Column(modifier = Modifier.padding(bottom = DateGap)) {
-        Text(text = day, style = MaterialTheme.typography.titleMedium, color = WalnutInk, maxLines = 1)
-        Text(
-            text = if (writtenAt == null) weekday else "$weekday · ${rememberTimeOfDay(writtenAt)}",
-            style = MaterialTheme.typography.labelSmall,
-            color = PressSoft,
-            maxLines = 1,
-        )
+    return remember(date, locale) {
+        date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMdEEE"), locale))
     }
 }
 
 private val ScreenPadding = 20.dp
 private val TopBarHeight = 56.dp
-private val DateGap = 8.dp
 private val ButtonBottom = 12.dp
 private val ButtonHeight = 56.dp
 private const val MIN_FIT = 0.84f
-private const val LEFT_LINES = 7
-private const val RIGHT_LINES = 9
+private const val LEFT_LINES = 8
+private const val RIGHT_LINES = 8

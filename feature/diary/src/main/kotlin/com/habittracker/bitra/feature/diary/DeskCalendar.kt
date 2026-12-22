@@ -1,7 +1,6 @@
 package com.habittracker.bitra.feature.diary
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,11 +27,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.habittracker.bitra.core.designsystem.component.BeadDot
-import com.habittracker.bitra.core.designsystem.component.BitraIcon
-import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.model.BeadColor
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -43,7 +39,7 @@ import java.util.Locale
 
 /**
  * 목록 화면 위쪽의 탁상 달력 (2026-12-22 사진 시안): 나무 받침에 기대 세운 종이에
- * 해·달·날짜를 눌러 찍었다. 이 달의 목표는 화면에서 뺐다 (사용자 요청, 저장·동기화 코드는 남아 있다).
+ * 요일과 날짜를 눌러 찍었다. 해·달은 화면 제목([MonthTitle])이 맡는다. 이 달의 목표는 화면에서 뺐다 (사용자 요청, 저장·동기화 코드는 남아 있다).
  */
 @Composable
 internal fun DeskCalendar(
@@ -60,49 +56,10 @@ internal fun DeskCalendar(
         modifier = modifier,
         fit = fit,
     ) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = PaperSide)) {
-            MonthHeading(month = month, state = state, onIntent = onIntent)
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = PaperSide).padding(top = PaperHead)) {
             WeekdayRow()
             MonthDays(month = month, state = state, onIntent = onIntent)
         }
-    }
-}
-
-@Composable
-private fun MonthHeading(month: YearMonth, state: DiaryListState, onIntent: (DiaryListIntent) -> Unit) {
-    val locale = Locale.getDefault()
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-        modifier = Modifier.fillMaxWidth().padding(top = HeadingTop).height(HeadingHeight),
-    ) {
-        BitraIconButton(
-            icon = BitraIcon.Back,
-            contentDescription = stringResource(R.string.diary_previous_month),
-            onClick = { onIntent(DiaryListIntent.PreviousMonth) },
-            enabled = state.canGoPrevious,
-            tint = PressSoft,
-        )
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(HeadingWidth)) {
-            Text(
-                text = month.year.toString(),
-                style = MaterialTheme.typography.labelMedium.copy(shadow = Pressed, letterSpacing = YearSpacing),
-                color = PressSoft,
-            )
-            Text(
-                text = month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale),
-                style = MaterialTheme.typography.titleLarge.copy(shadow = Pressed),
-                color = PressInk,
-                maxLines = 1,
-            )
-        }
-        BitraIconButton(
-            icon = BitraIcon.Forward,
-            contentDescription = stringResource(R.string.diary_next_month),
-            onClick = { onIntent(DiaryListIntent.NextMonth) },
-            enabled = state.canGoNext,
-            tint = PressSoft,
-        )
     }
 }
 
@@ -198,17 +155,14 @@ internal fun monthWeeks(month: YearMonth, firstDay: DayOfWeek): List<List<LocalD
 
 internal val MonthDesk = DeskSize(
     width = 410.7.dp,
-    height = 430.2.dp,
+    height = 374.2.dp,
     paperLeft = 55.2.dp,
     paperTop = 14.dp,
     paperWidth = 300.3.dp,
-    paperHeight = 320.dp,
+    paperHeight = 264.dp,
 )
 private val PaperSide = 12.dp
-private val HeadingTop = 12.dp
-private val HeadingHeight = 54.dp
-private val HeadingWidth = 136.dp
-private val YearSpacing = 1.5.sp
+private val PaperHead = 16.dp
 private val WeekdayHeight = 22.dp
 private val DayHeight = 36.dp
 private val DigitLift = 5.dp
