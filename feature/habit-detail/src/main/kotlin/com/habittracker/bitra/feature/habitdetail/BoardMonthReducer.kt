@@ -6,6 +6,12 @@ import java.time.YearMonth
 internal object BoardMonthReducer {
     private const val DECEMBER = 12
 
+    /** "기록 보기"는 이번 달 월 보기로 연다 (2026-12-22). 이번 달에 담은 날이 있으면 그 마지막 날을 고른다. */
+    fun open(state: HabitDetailState): HabitDetailState {
+        val today = state.today ?: return state
+        return state.showMonth(YearMonth.from(today))
+    }
+
     /** 달로 바꾸면 고른 날의 달, 고른 날이 없으면 오늘의 달을 보여준다. 연으로 돌아가면 고른 날은 그대로 둔다. */
     fun chooseView(state: HabitDetailState, monthly: Boolean): HabitDetailState {
         val year = state.boardYear
@@ -36,8 +42,12 @@ internal object BoardMonthReducer {
                 else -> it
             }
         }
-        // 넘긴 달에 담은 날이 있으면 그 달의 마지막 날을 골라 카드를 채운다
-        val latest = state.beadsByDay.keys.filter { YearMonth.from(it) == moved }.maxOrNull()
-        return state.copy(boardYear = moved.year, boardMonth = moved.monthValue, selectedBoardDay = latest)
+        return state.showMonth(moved)
+    }
+
+    /** [month] 를 보여준다. 담은 날이 있으면 그 달의 마지막 날을 골라 카드를 채운다. */
+    private fun HabitDetailState.showMonth(month: YearMonth): HabitDetailState {
+        val latest = beadsByDay.keys.filter { YearMonth.from(it) == month }.maxOrNull()
+        return copy(boardYear = month.year, boardMonth = month.monthValue, selectedBoardDay = latest)
     }
 }

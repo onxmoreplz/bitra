@@ -173,9 +173,10 @@ class HabitDetailReducerTest {
     )
 
     @Test
-    fun openYearBoardShowsThisYear() {
+    fun openingTheRecordsShowsThisMonth() {
         val opened = HabitDetailReducer.reduce(boardState, HabitDetailIntent.OpenYearBoard)
         assertEquals(2026, opened.boardYear)
+        assertEquals(today.monthValue, opened.boardMonth)
     }
 
     @Test
@@ -269,14 +270,15 @@ class HabitDetailReducerTest {
     }
 
     @Test
-    fun openingTheBoardSelectsTheLatestBeadDay() {
-        val lastBead = LocalDate.of(2026, 11, 28)
+    fun openingTheRecordsSelectsTheLatestBeadDayOfThisMonth() {
+        val lastBead = today.withDayOfMonth(1)
         val state = boardState.copy(beadsByDay = mapOf(LocalDate.of(2026, 3, 2) to 1, lastBead to 2))
         val opened = HabitDetailReducer.reduce(state, HabitDetailIntent.OpenYearBoard)
         assertEquals(lastBead, opened.selectedBoardDay)
         assertEquals(null, HabitDetailReducer.reduce(opened, HabitDetailIntent.CloseYearBoard).selectedBoardDay)
-        // 올해 담은 날이 없으면 고른 날도 없다
-        assertEquals(null, HabitDetailReducer.reduce(boardState, HabitDetailIntent.OpenYearBoard).selectedBoardDay)
+        // 이번 달에 담은 날이 없으면 고른 날도 없다
+        val earlier = boardState.copy(beadsByDay = mapOf(LocalDate.of(2026, 3, 2) to 1))
+        assertEquals(null, HabitDetailReducer.reduce(earlier, HabitDetailIntent.OpenYearBoard).selectedBoardDay)
     }
 
     @Test

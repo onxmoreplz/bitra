@@ -43,9 +43,7 @@ internal object HabitDetailReducer {
 
     private fun reduceBoard(state: HabitDetailState, intent: HabitDetailBoardIntent): HabitDetailState =
         when (intent) {
-            HabitDetailIntent.OpenYearBoard -> state.today?.year.let { year ->
-                state.copy(boardYear = year, selectedBoardDay = state.latestBeadDayIn(year))
-            }
+            HabitDetailIntent.OpenYearBoard -> BoardMonthReducer.open(state)
             HabitDetailIntent.CloseYearBoard -> state.copy(boardYear = null, boardMonth = null, selectedBoardDay = null)
             is HabitDetailIntent.ChooseBoardView -> BoardMonthReducer.chooseView(state, intent.monthly)
             HabitDetailIntent.ShowPreviousMonth -> BoardMonthReducer.move(state, -1)

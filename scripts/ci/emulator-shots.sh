@@ -95,9 +95,6 @@ adb shell am force-stop "$PKG"
 start 30
 tap "책 읽기" && sleep 30 && shot 06_detail || true
 tap "기록 보기" && sleep 12 && shot 09_record_month || true
-tap "연" && sleep 12 && shot 10_record_year || true
-adb wait-for-device
-adb logcat -d -b crash > "$OUT/crash.txt" || true
 adb shell am force-stop "$PKG"
 # 카메라 구멍이 커서 상태 바가 높은 기기 (겹침·간격 확인용)
 adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall || true
@@ -112,3 +109,7 @@ shot 07_main_tall_status_bar
 tap "책 읽기" && sleep 30 && shot 08_detail_tall_status_bar || true
 adb logcat -d -b crash > "$OUT/crash.txt" || true
 ls -la "$OUT"
+
+# 연 보기는 소프트웨어 GPU 에뮬레이터가 통째로 굳은 적이 있어(2026-12-22, 이전 코드에서도 같음) 맨 끝에서 시도만 한다
+(tap "기록 보기" && sleep 10 && tap "연" && sleep 10 && timeout 60 adb exec-out screencap -p > "$OUT/10_record_year.png") || rm -f "$OUT/10_record_year.png"
+exit 0
