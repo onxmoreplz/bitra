@@ -73,8 +73,9 @@ internal fun DrawScope.drawGroupLines(unit: Float) {
         val stroke = LINE_WIDTH * unit
         val groove = fadedLine(GroupLine, left, right)
         val ledge = fadedLine(EngravingLight, left, right)
-        drawLine(groove, Offset(left, y), Offset(right, y), strokeWidth = stroke)
-        drawLine(ledge, Offset(left, y + stroke), Offset(right, y + stroke), strokeWidth = stroke)
+        // drawLine 이 아니라 네모로 채운다: 글자 뒤에 그러데이션 가는 선을 그으면 소프트웨어 GPU 에뮬레이터가 굳었다 (2026-12-22)
+        drawRect(groove, Offset(left, y - stroke / 2), Size(right - left, stroke))
+        drawRect(ledge, Offset(left, y + stroke / 2), Size(right - left, stroke))
     }
 }
 

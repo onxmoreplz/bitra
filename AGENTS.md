@@ -257,6 +257,7 @@ android studio render-compose-preview ...   # UI 변경 시 프리뷰를 렌더�
 - **월·연 기록 화면도 3D 실사 렌더링이다 (2026-12-22)**: 오크 판 한 장(`record_board.webp`)을 월·연 보기가 함께 쓰고(`drawRecordBoard`, 위아래는 그대로 두고 가운데만 세로 결을 따라 늘인다), 칩·홈·구슬·고른 자리 그림을 그 위에 얹는다(`scripts/record/render_record_boards.py`). 위 항목들의 코드로 그린 판·칩·구슬(`drawChipDisc`, `PegSprite`, `boardThickness`, `ChipTone` 등) 설명은 지난 기록이다.
   - 월: 담은 날은 **나무 못에 걸린 호두나무 원판**(못은 원판 위쪽 안에 정면으로 보인다), 담지 않은 날은 **못 없는 얇은 단풍나무 원판 + 새긴 점선 고리**, 오지 않은 날은 흐린 숫자만. 고른 날은 판을 얕게 깎아 낸 자리다.
   - 연: 지나간 날은 뚫은 홈, 담은 날은 홈에 앉은 흰 원목 구슬, 오늘은 박아 넣은 호두나무 고리, 오지 않은 날은 작은 송곳 자국.
+  - 연 보기 판에서 그러데이션 붓은 `drawLine` 대신 `drawRect` 로 칠한다. 글자를 그린 뒤 그러데이션 가는 선을 그으면 Android 16 에뮬레이터(소프트웨어 GPU)가 통째로 굳었다(2026-12-22, 실기기에서는 재현하지 못함).
   - 구슬 줄 앞의 동그라미(`BeadDot`)는 병 안에서 쓰는 구슬 사진이다 (참여 화면·담기 안내도 같다).
 - **"기록 보기"는 월 보기로 먼저 연다 (2026-12-22, 사용자 요청)**: 이번 달을 보여 주고, 담은 날이 있으면 그 마지막 날을 골라 둔다(`BoardMonthReducer.open`). 옛 메모 쪽지를 누르면 여는 화면은 전처럼 연 보기다.
 - **쓰지 않는 것을 지웠다 (2026-12-22, 사용자 승인)**: Filament 3D 렌더러(라이브러리·재질·IBL·배경 사진·OpenGL ES 3.0 기기 제한), 옛 작은 병 그림(`JarThumbnail`, `jarThumbnailBitmap`), `OakWood`, 쓰지 않는 공용 컴포넌트(`BitraTextLink`, `BitraRadioRow`, `BitraTextSwap`)와 문구·색, 라이선스 화면의 Filament·Lottie 줄. 지운 코드만 검사하던 테스트도 함께 지웠다.
