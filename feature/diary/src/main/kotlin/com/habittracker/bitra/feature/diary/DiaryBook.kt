@@ -42,10 +42,11 @@ internal fun OpenBook(
     left: @Composable ColumnScope.() -> Unit,
     right: @Composable ColumnScope.() -> Unit,
     modifier: Modifier = Modifier,
+    fit: Float = 1f,
 ) {
     val image = ImageBitmap.imageResource(R.drawable.diary_book_open)
     BoxWithConstraints(contentAlignment = Alignment.TopCenter, modifier = modifier.fillMaxWidth()) {
-        val scale = (maxWidth / BookWidth).coerceAtMost(1f)
+        val scale = (maxWidth / BookWidth).coerceAtMost(1f) * fit
         val base = LocalDensity.current
         val density = Density(base.density * scale, base.fontScale.coerceAtMost(MAX_PAPER_FONT_SCALE))
         CompositionLocalProvider(LocalDensity provides density) {
@@ -136,8 +137,8 @@ internal val PageText = TextStyle(
 internal val LeafText = PageText.copy(fontSize = 14.sp, lineHeight = 24.sp)
 
 // 그림에서 잰 치수. `scripts/diary/render_diary_desk.py` 가 출력하는 값과 같다.
-private val BookWidth = 404.dp
-private val BookHeight = 314.dp
+internal val BookWidth = 404.dp
+internal val BookHeight = 314.dp
 private val LeftLeaf = 45.dp
 private val RightLeaf = 228.dp
 private val LeafTop = 26.dp

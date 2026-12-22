@@ -50,6 +50,7 @@ internal fun DeskCalendar(
     state: DiaryListState,
     onIntent: (DiaryListIntent) -> Unit,
     modifier: Modifier = Modifier,
+    fit: Float = 1f,
 ) {
     val month = state.month ?: return
     PaperOnStand(
@@ -57,6 +58,7 @@ internal fun DeskCalendar(
         stand = ImageBitmap.imageResource(R.drawable.diary_stand),
         desk = MonthDesk,
         modifier = modifier,
+        fit = fit,
     ) {
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = PaperSide)) {
             MonthHeading(month = month, state = state, onIntent = onIntent)
@@ -194,7 +196,7 @@ internal fun monthWeeks(month: YearMonth, firstDay: DayOfWeek): List<List<LocalD
     return cells.chunked(DAYS_IN_WEEK).map { week -> week + List(DAYS_IN_WEEK - week.size) { null } }
 }
 
-private val MonthDesk = DeskSize(
+internal val MonthDesk = DeskSize(
     width = 410.7.dp,
     height = 430.2.dp,
     paperLeft = 55.2.dp,

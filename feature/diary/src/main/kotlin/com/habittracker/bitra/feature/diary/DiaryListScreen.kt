@@ -4,6 +4,7 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -94,13 +96,23 @@ private fun DiaryListBody(
             DiaryGoalDialog(state = state, onIntent = onIntent)
             DiaryTopBar(onBack = onBack, onAdd = { onIntent(DiaryListIntent.OpenToday) })
             if (state.month != null && today != null && selected != null) {
-                Column(modifier = Modifier.weight(1f).verticalScroll(scroll)) {
-                    DeskCalendar(state = state, onIntent = onIntent)
-                    DayPage(state = state, today = today, selected = selected, onIntent = onIntent)
+                BoxWithConstraints(modifier = Modifier.weight(1f)) {
+                    val fit = sceneFit(maxWidth, maxHeight)
+                    Column(modifier = Modifier.verticalScroll(scroll)) {
+                        DeskCalendar(state = state, onIntent = onIntent, fit = fit)
+                        DayPage(state = state, today = today, selected = selected, onIntent = onIntent, fit = fit)
+                    }
                 }
             }
         }
     }
+}
+
+/** 버튼까지 한 화면에 들어오도록 달력과 책을 줄일 배율. [MIN_FIT] 보다 작아져야 하면 거기서 멈추고 스크롤한다. */
+private fun sceneFit(width: Dp, height: Dp): Float {
+    val calendar = MonthDesk.height * (width / MonthDesk.width).coerceAtMost(1f)
+    val book = BookHeight * (width / BookWidth).coerceAtMost(1f)
+    return ((height - ButtonHeight - ButtonBottom) / (calendar + book)).coerceIn(MIN_FIT, 1f)
 }
 
 @Composable
@@ -133,6 +145,7 @@ private fun DayPage(
     today: LocalDate,
     selected: LocalDate,
     onIntent: (DiaryListIntent) -> Unit,
+    fit: Float,
 ) {
     val entry = state.selectedEntry
     // 쓸 수 있는 날이면 쓰기·수정, 쓸 수 없는 날은 글이 있을 때만 열린다
@@ -143,6 +156,7 @@ private fun DayPage(
         EntrySpread(
             entry = entry,
             date = selected,
+            fit = fit,
             emptyText = stringResource(
                 if (selected == today) R.string.diary_empty_today else R.string.diary_empty_past,
             ),
@@ -175,9 +189,16 @@ private fun DayPage(
 
 /** 글 앞부분을 왼쪽 쪽에서 오른쪽 쪽으로 이어 적은 펼친 책. */
 @Composable
-private fun EntrySpread(entry: DiaryEntry?, date: LocalDate, emptyText: String, modifier: Modifier = Modifier) {
+private fun EntrySpread(
+    entry: DiaryEntry?,
+    date: LocalDate,
+    emptyText: String,
+    fit: Float,
+    modifier: Modifier = Modifier,
+) {
     OpenBook(
         modifier = modifier,
+        fit = fit,
         left = {
             LeafHeading(date = date, writtenAt = entry?.updatedAt)
             if (entry == null) {
@@ -235,6 +256,8 @@ private fun LeafHeading(date: LocalDate, writtenAt: Instant?) {
 private val ScreenPadding = 20.dp
 private val TopBarHeight = 56.dp
 private val DateGap = 8.dp
-private val ButtonBottom = 16.dp
+private val ButtonBottom = 12.dp
+private val ButtonHeight = 56.dp
+private const val MIN_FIT = 0.84f
 private const val LEFT_LINES = 7
 private const val RIGHT_LINES = 9
