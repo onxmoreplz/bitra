@@ -54,11 +54,10 @@ internal fun DayCalendar(date: LocalDate, modifier: Modifier = Modifier) {
 }
 
 private val DayDesk = DeskSize(
-    width = 207.dp,
-    height = 199.dp,
-    standTop = 102.3.dp,
-    paperLeft = 31.dp,
-    paperTop = 10.dp,
-    paperWidth = 145.2.dp,
-    paperHeight = 122.dp,
+    width = 288.3.dp,
+    height = 201.3.dp,
+    paperLeft = 73.2.dp,
+    paperTop = 12.dp,
+    paperWidth = 141.9.dp,
+    paperHeight = 112.dp,
 )

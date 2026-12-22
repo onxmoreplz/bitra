@@ -18,8 +18,9 @@ private val Created: Instant = Instant.parse("2026-12-12T09:00:00Z")
 private fun entry(date: LocalDate, body: String) = DiaryEntry(date = date, body = body, createdAt = Created)
 
 private const val SAMPLE_TODAY = "아침에 일어나 스트레칭을 하고 책을 조금 읽었다.\n저녁에는 와이프와 근처 공원을 걸었다."
-private const val LONG_GOAL = "매일 아침 스트레칭하고 물 한 잔 마신 다음 책 열 쪽 읽기"
-private const val SAMPLE_PAST = "조축 리그 마지막 날이었다. 4주간 정말 열심히 몰두해서 매경기를 임했다."
+private const val SAMPLE_PAST = "조축 리그 마지막 날이었다. 4주간 정말 열심히 몰두해서 매경기를 임했다. " +
+    "끝나고 다 같이 국밥을 먹었는데 다들 아쉬워했다. 내년에도 같은 팀으로 나가기로 했다. " +
+    "돌아오는 길에 하늘이 맑아서 한 정거장 먼저 내려 걸었다."
 
 private val Entries = listOf(
     entry(Today, SAMPLE_TODAY),
@@ -100,16 +101,14 @@ internal fun DiaryReadOnlyPreview() {
     }
 }
 
-/** 좁은 폰(360dp)에서 여섯 주가 되는 달과 한 줄을 넘는 목표. */
+/** 좁은 폰(360dp)에서 여섯 주가 되는 달. */
 @Preview
 @Composable
 internal fun DiaryListSixWeeksPreview() {
     val august = LocalDate.parse("2026-08-15")
     HabitTrackerTheme {
         DiaryListScreen(
-            state = listState(Entries, selected = august).copy(
-                goals = DiaryGoals(monthly = mapOf(YearMonth.from(august) to LONG_GOAL)),
-            ),
+            state = listState(Entries, selected = august),
             onIntent = {},
             onBack = {},
             modifier = Modifier.size(width = 360.dp, height = 740.dp),
@@ -117,7 +116,7 @@ internal fun DiaryListSixWeeksPreview() {
     }
 }
 
-/** 키보드가 올라와 남은 높이가 낮다: 달력을 치우고 노트만 둔다. */
+/** 키보드가 올라와 남은 높이가 낮다: 달력을 치우고 책장만 둔다. */
 @Preview
 @Composable
 internal fun DiaryEditorKeyboardPreview() {

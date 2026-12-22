@@ -1,15 +1,16 @@
 package com.habittracker.bitra.feature.diary
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -23,19 +24,26 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
-import com.habittracker.bitra.core.designsystem.component.BitraWalnut
+import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import com.habittracker.bitra.core.model.DiaryEntry
 import java.time.Instant
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
 
 @Composable
 internal fun DiaryListRoute(
@@ -55,7 +63,7 @@ internal fun DiaryListRoute(
     DiaryListScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
 }
 
-/** 다이어리 목록 (2026-12-22 사진 시안): 위에는 받침에 꽂힌 종이 달력, 아래에는 고른 날의 노트와 버튼. */
+/** 다이어리 목록 (2026-12-22 사진 시안): 나무 책상 위에 받침에 기댄 종이 달력, 그 아래 고른 날을 펼친 책. */
 @Composable
 internal fun DiaryListScreen(
     state: DiaryListState,
@@ -73,14 +81,20 @@ private fun DiaryListBody(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
+    val scroll = rememberScrollState()
+    val wood = ImageBitmap.imageResource(R.drawable.diary_desk)
+    Surface(
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground,
+        modifier = modifier.fillMaxSize().onDesk(wood) { scroll.value },
+    ) {
         Column(modifier = Modifier.safeDrawingPadding()) {
             val today = state.today
             val selected = state.selected
             DiaryGoalDialog(state = state, onIntent = onIntent)
             DiaryTopBar(onBack = onBack, onAdd = { onIntent(DiaryListIntent.OpenToday) })
             if (state.month != null && today != null && selected != null) {
-                Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                Column(modifier = Modifier.weight(1f).verticalScroll(scroll)) {
                     DeskCalendar(state = state, onIntent = onIntent)
                     DayPage(state = state, today = today, selected = selected, onIntent = onIntent)
                 }
@@ -112,7 +126,7 @@ private fun DiaryTopBar(onBack: () -> Unit, onAdd: () -> Unit) {
     }
 }
 
-/** 고른 날의 노트 한 장: 날짜, 쓴 시각, 글 앞부분 또는 안내. 노트를 눌러도 아래 버튼과 같이 글이 열린다. */
+/** 고른 날의 펼친 책과 버튼. 책을 눌러도 버튼과 같이 글이 열린다. */
 @Composable
 private fun DayPage(
     state: DiaryListState,
@@ -125,28 +139,20 @@ private fun DayPage(
     val canWrite = DiaryEntry.canEdit(selected, today)
     val canOpen = canWrite || entry != null
     val open = { onIntent(DiaryListIntent.OpenSelected) }
-    Column {
-        DiaryNotebook(
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        EntrySpread(
+            entry = entry,
+            date = selected,
+            emptyText = stringResource(
+                if (selected == today) R.string.diary_empty_today else R.string.diary_empty_past,
+            ),
             modifier = Modifier.clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 enabled = canOpen,
                 onClick = open,
             ),
-        ) {
-            PageDate(date = selected, writtenAt = entry?.updatedAt)
-            val lineHeight = with(LocalDensity.current) { NoteText.lineHeight.toPx() }
-            Text(
-                text = entry?.body
-                    ?: stringResource(if (selected == today) R.string.diary_empty_today else R.string.diary_empty_past),
-                style = NoteText,
-                color = if (entry == null) PressFaint else PressInk,
-                minLines = PREVIEW_LINES,
-                maxLines = PREVIEW_LINES,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().ruled(lineHeight),
-            )
-        }
+        )
         if (canOpen) {
             BitraButton(
                 text = stringResource(
@@ -157,36 +163,78 @@ private fun DayPage(
                     },
                 ),
                 onClick = open,
-                containerColor = BitraWalnut,
-                contentColor = Color.White,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding).padding(bottom = ButtonBottom),
+                modifier = Modifier
+                    .widthIn(max = MAX_CONTENT_WIDTH_DP.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = ScreenPadding)
+                    .padding(bottom = ButtonBottom),
             )
         }
     }
 }
 
-/** 노트 첫 줄: 날짜와 (글이 있으면) 쓴 시각. */
+/** 글 앞부분을 왼쪽 쪽에서 오른쪽 쪽으로 이어 적은 펼친 책. */
 @Composable
-internal fun PageDate(date: LocalDate, modifier: Modifier = Modifier, writtenAt: Instant? = null) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.fillMaxWidth().padding(bottom = DateGap)) {
-        Text(
-            text = rememberLongDate(date),
-            style = MaterialTheme.typography.titleMedium,
-            color = WalnutInk,
-            modifier = Modifier.weight(1f),
-        )
-        if (writtenAt != null) {
+private fun EntrySpread(entry: DiaryEntry?, date: LocalDate, emptyText: String, modifier: Modifier = Modifier) {
+    OpenBook(
+        modifier = modifier,
+        left = {
+            LeafHeading(date = date, writtenAt = entry?.updatedAt)
+            if (entry == null) {
+                Text(text = emptyText, style = LeafText, color = PressSoft)
+            } else {
+                Text(text = rememberSpread(entry.body).first, style = LeafText, color = PressInk, maxLines = LEFT_LINES)
+            }
+        },
+        right = {
             Text(
-                text = rememberTimeOfDay(writtenAt),
-                style = MaterialTheme.typography.labelMedium,
-                color = PressSoft,
+                text = entry?.let { rememberSpread(it.body).second }.orEmpty(),
+                style = LeafText,
+                color = PressInk,
+                maxLines = RIGHT_LINES,
+                overflow = TextOverflow.Ellipsis,
             )
+        },
+    )
+}
+
+/** 왼쪽 쪽에 들어가는 줄까지와 그 나머지. */
+@Composable
+private fun rememberSpread(body: String): Pair<String, String> {
+    val measurer = rememberTextMeasurer()
+    val width = with(LocalDensity.current) { LeafWidth.roundToPx() }
+    return remember(body, measurer, width) {
+        val layout = measurer.measure(body, LeafText, constraints = Constraints(maxWidth = width))
+        if (layout.lineCount <= LEFT_LINES) {
+            body to ""
+        } else {
+            val end = layout.getLineEnd(LEFT_LINES - 1)
+            body.substring(0, end).trimEnd() to body.substring(end).trimStart()
         }
+    }
+}
+
+@Composable
+private fun LeafHeading(date: LocalDate, writtenAt: Instant?) {
+    val locale = Locale.getDefault()
+    val day = remember(date, locale) {
+        date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMd"), locale))
+    }
+    val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+    Column(modifier = Modifier.padding(bottom = DateGap)) {
+        Text(text = day, style = MaterialTheme.typography.titleMedium, color = WalnutInk, maxLines = 1)
+        Text(
+            text = if (writtenAt == null) weekday else "$weekday · ${rememberTimeOfDay(writtenAt)}",
+            style = MaterialTheme.typography.labelSmall,
+            color = PressSoft,
+            maxLines = 1,
+        )
     }
 }
 
 private val ScreenPadding = 20.dp
 private val TopBarHeight = 56.dp
-private val DateGap = 4.dp
+private val DateGap = 8.dp
 private val ButtonBottom = 16.dp
-private const val PREVIEW_LINES = 3
+private const val LEFT_LINES = 7
+private const val RIGHT_LINES = 9

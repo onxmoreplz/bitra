@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,7 +27,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,8 +42,8 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
- * 목록 화면 위쪽의 탁상 달력 (2026-12-22 사진 시안): 나무 받침에 꽂힌 종이에 해·달·날짜를 눌러 찍고,
- * 종이 아래쪽에 이 달의 목표를 적는다 (시안의 할 일 줄 자리, 예전 목표 카드를 대신한다).
+ * 목록 화면 위쪽의 탁상 달력 (2026-12-22 사진 시안): 나무 받침에 기대 세운 종이에
+ * 해·달·날짜를 눌러 찍었다. 이 달의 목표는 화면에서 뺐다 (사용자 요청, 저장·동기화 코드는 남아 있다).
  */
 @Composable
 internal fun DeskCalendar(
@@ -64,8 +62,6 @@ internal fun DeskCalendar(
             MonthHeading(month = month, state = state, onIntent = onIntent)
             WeekdayRow()
             MonthDays(month = month, state = state, onIntent = onIntent)
-            Spacer(Modifier.weight(1f))
-            GoalLine(month = month, state = state, onIntent = onIntent)
         }
     }
 }
@@ -191,36 +187,6 @@ private fun DayCell(date: LocalDate, state: DiaryListState, hasEntry: Boolean, o
     }
 }
 
-/** 종이 아래쪽의 이 달 목표. 누르면 고치는 창이 열린다. */
-@Composable
-private fun GoalLine(month: YearMonth, state: DiaryListState, onIntent: (DiaryListIntent) -> Unit) {
-    val locale = Locale.getDefault()
-    val name = month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale)
-    val goal = state.monthGoal
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(GoalHeight)
-            .clip(CellShape)
-            .clickable(role = Role.Button) { onIntent(DiaryListIntent.EditGoal) },
-    ) {
-        Text(
-            text = stringResource(R.string.diary_goal_month, name),
-            style = MaterialTheme.typography.labelSmall.copy(shadow = Pressed),
-            color = PressSoft,
-        )
-        Text(
-            text = goal.ifEmpty { stringResource(R.string.diary_goal_hint_month) },
-            style = MaterialTheme.typography.bodyMedium.copy(shadow = Pressed),
-            color = if (goal.isEmpty()) PressFaint else PressInk,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
 /** [month] 의 주 단위 칸. 달 밖의 칸은 null. */
 internal fun monthWeeks(month: YearMonth, firstDay: DayOfWeek): List<List<LocalDate?>> {
     val lead = (month.atDay(1).dayOfWeek.value - firstDay.value + DAYS_IN_WEEK) % DAYS_IN_WEEK
@@ -229,13 +195,12 @@ internal fun monthWeeks(month: YearMonth, firstDay: DayOfWeek): List<List<LocalD
 }
 
 private val MonthDesk = DeskSize(
-    width = 365.3.dp,
-    height = 477.7.dp,
-    standTop = 351.7.dp,
-    paperLeft = 33.dp,
-    paperTop = 12.dp,
-    paperWidth = 299.5.dp,
-    paperHeight = 360.dp,
+    width = 410.7.dp,
+    height = 430.2.dp,
+    paperLeft = 55.2.dp,
+    paperTop = 14.dp,
+    paperWidth = 300.3.dp,
+    paperHeight = 320.dp,
 )
 private val PaperSide = 12.dp
 private val HeadingTop = 12.dp
@@ -247,6 +212,5 @@ private val DayHeight = 36.dp
 private val DigitLift = 5.dp
 private val EntryBead = 6.dp
 private val EntryBeadBottom = 5.dp
-private val GoalHeight = 48.dp
 private val CellShape = RoundedCornerShape(8.dp)
 private const val DAYS_IN_WEEK = 7

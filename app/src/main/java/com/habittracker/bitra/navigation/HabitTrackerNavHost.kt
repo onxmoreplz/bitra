@@ -53,6 +53,8 @@ import com.habittracker.bitra.feature.onboarding.navigation.ONBOARDING_ROUTE
 import com.habittracker.bitra.feature.onboarding.navigation.onboardingScreen
 import com.habittracker.bitra.feature.paywall.navigation.navigateToPaywall
 import com.habittracker.bitra.feature.paywall.navigation.paywallSheet
+import com.habittracker.bitra.feature.diary.navigation.DIARY_ENTRY_ROUTE
+import com.habittracker.bitra.feature.diary.navigation.DIARY_ROUTE
 import com.habittracker.bitra.feature.diary.navigation.diaryScreens
 import com.habittracker.bitra.feature.diary.navigation.navigateToDiary
 import com.habittracker.bitra.feature.diary.navigation.navigateToDiaryEntry
@@ -149,8 +151,11 @@ fun HabitTrackerNavHost(
     }
 }
 
+/** 벽 선반이나 책상처럼 화면을 가득 채우는 장면이라 넓은 틀을 쓰는 화면. */
+private val WideRoutes = setOf(HABIT_LIST_ROUTE, ARCHIVE_ROUTE, DIARY_ROUTE, DIARY_ENTRY_ROUTE)
+
 /**
- * 화면 틀의 최대 폭. 선반 화면(목록·보관함)만 넓은 화면에서 더 넓게 쓰고, 그 위에 뜨는 시트(대화상자)는
+ * 화면 틀의 최대 폭. 선반 화면(목록·보관함)과 책상 화면(다이어리)만 넓은 화면에서 더 넓게 쓰고, 그 위에 뜨는 시트(대화상자)는
  * 아래 화면의 폭을 바꾸지 않는다 (2026-12-21).
  */
 @Composable
@@ -158,7 +163,7 @@ private fun rememberFrameWidth(navController: NavController): Dp {
     val destination = navController.currentBackStackEntryAsState().value?.destination
     var wideShelf by remember { mutableStateOf(false) }
     if (destination != null && destination !is DialogNavigator.Destination) {
-        wideShelf = destination.route == HABIT_LIST_ROUTE || destination.route == ARCHIVE_ROUTE
+        wideShelf = destination.route in WideRoutes
     }
     val width by animateDpAsState(
         targetValue = (if (wideShelf) WIDE_SHELF_WIDTH_DP else MAX_CONTENT_WIDTH_DP).dp,
