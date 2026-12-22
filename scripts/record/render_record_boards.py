@@ -2,7 +2,7 @@
 
   month_board.webp         월 보기: 받침 선반이 달린 세로 결 오크 판 (345×445dp + 둘레 그림자). 가운데를 세로로 늘여 쓴다
   month_tag_1..3.webp      월 보기, 담은 날: 나무 못에 가죽끈으로 건 흰 나무 조각      month_peg.webp   빈 나무 못 (그림자 포함)
-  month_tag_shadow.webp    조각과 못의 그림자. 고른 날은 이것 대신 후광을 깐다
+  month_tag_shadow.webp    조각과 못의 그림자
   month_halo.webp          월 보기, 고른 날: 조각 뒤에서 번지는 따뜻한 빛
   record_board.webp        연 보기 판 (360×600dp + 둘레 그림자)          year_recess.webp      연 보기, 고른 날의 얕게 파인 자리
   year_hole.webp           판에 뚫은 홈       year_bead_1..4.webp   홈에 앉은 흰 원목 구슬       year_today_ring.webp   오늘: 박아 넣은 호두나무 고리
@@ -72,7 +72,7 @@ def board(tmp):
     for cast in (False, True):
         sc = reset()
         camera(sc, w, h, s, (0, -(below - top) / 2))
-        slab("board", W, H, 16, 12, 3.6, oak("oak", "z", 31, 0.10), CM)
+        slab("board", W, H, 16, 12, 3.6, oak("oak", "z", 31, -0.10), CM)
         if cast:
             catcher((-900, 16, -900), (900, 18, 900))
         world(0.80)
@@ -149,7 +149,7 @@ def tags(tmp):
             cam.type, cam.ortho_scale, cam.clip_end = "ORTHO", TAG_H, 3000
             ob = bpy.data.objects.new("c", cam)
             up = (Vector((0, 0, 1)) - view * view.z).normalized()
-            target = Vector((0, -8.6, -DROP)) + up * TAG_LOW
+            target = Vector((0, -8.6, -DROP)) + up * (TAG_LOW + 1.1)
             ob.location = target + view * 600
             ob.rotation_euler = (-view).to_track_quat("-Z", "Y").to_euler()
             bpy.context.collection.objects.link(ob)
@@ -161,10 +161,10 @@ def tags(tmp):
                 hang(i)
             if cast:
                 catcher((-300, 0, -300), (300, 2, 300))
-            world(0.80)
-            light("AREA", (-95, -115, 110), (0, 0, -20), 92000, 42)
+            world(0.68)
+            light("AREA", (-88, -118, 112), (0, 0, -20), 98000, 36)
             layers.append(shoot(sc, f"{tmp}/{name}_{int(cast)}.png", 200 if not cast else 96))
-        shade = shade_only(layers[1], 0.80, 0.10, (16, 16))
+        shade = shade_only(layers[1], 0.74, 0.08, (36, 30))
         save(DETAIL, f"{name}.webp", layers[0] if i else over(layers[0], shade), 93)
         if i == 1:
             save(DETAIL, "month_tag_shadow.webp", shade, 90)
@@ -174,7 +174,7 @@ def hang(i):
     """못에 걸린 조각 하나: 구멍 뚫린 흰 나무 원판, 구멍을 지나 못을 감고 위에서 묶은 가죽끈."""
     g = random.Random(i + 40)
     front = -10.0
-    d = disc("tag", TAG_R, 4.4, 0.9, turned("tag", (0.97, 0.905, 0.80), (0.89, 0.795, 0.655), 0.22, i + 30, 0.6))
+    d = disc("tag", TAG_R, 4.4, 0.7, turned("tag", (0.95, 0.865, 0.735), (0.76, 0.625, 0.455), 0.30, i + 30, 0.55))
     bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=1.75, depth=30, location=(0, TAG_R - 4.4, 0))
     cutter = bpy.context.object
     cutter.hide_render = True
@@ -210,17 +210,17 @@ def hang(i):
 
 
 def halo(tmp):
-    """고른 날의 빛: 조각 뒤에 숨은 등이 판을 비추듯, 조각 가장자리에서 가장 밝고 빠르게 옅어진다. 96×96 가운데가 조각 가운데."""
+    """고른 날의 빛: 조각 둘레의 나무가 살짝 밝아지는 정도로만 은은하게 번진다. 96×96 가운데가 조각 가운데."""
     s, size = 2.5, 96
     n = round(size * s)
     ys, xs = np.mgrid[0:n, 0:n].astype(np.float32)
     away = np.maximum(np.hypot(xs - (n - 1) / 2, ys - (n - 1) / 2) / s - (TAG_R - 1), 0)
-    glow = 0.62 * np.exp(-(away / 4.6) ** 1.2) + 0.36 * np.exp(-(away / 12.0) ** 1.6)
+    glow = 0.22 * np.exp(-(away / 2.4) ** 1.2) + 0.27 * np.exp(-(away / 8.5) ** 1.5)
     glow *= np.clip((size / 2 - TAG_R + 1 - away) / 8, 0, 1)
     inner = np.hypot(xs - (n - 1) / 2, ys - (n - 1) / 2) / s
     glow *= np.clip((inner - 16.0) / 1.2, 0, 1)          # 조각 안쪽은 비운다: 끈 구멍으로 빛이 새지 않게
     warm = np.clip(away / 16, 0, 1)[..., None]
-    colour = np.array([222, 246, 255]) * (1 - warm) + np.array([150, 208, 255]) * warm      # BGR: 크림 → 호박빛
+    colour = np.array([186, 232, 255]) * (1 - warm) + np.array([128, 196, 255]) * warm      # BGR: 크림 → 호박빛
     rng = np.random.default_rng(3)
     alpha = np.clip(glow * 255 + rng.uniform(-0.5, 0.5, glow.shape), 0, 255)                # 옅은 단계가 띠로 보이지 않게
     save(DETAIL, "month_halo.webp", np.dstack([colour, alpha]).astype(np.uint8), 96)
@@ -234,7 +234,7 @@ def holes(tmp):
     sc = reset()
     camera(sc, px, px, s)
     prof = [(12, 0), (5.0, 0), (4.75, -0.06), (4.25, -0.65), (4.2, -1.0), (4.15, -4.2), (3.9, -4.5), (0.01, -4.5)]
-    wood = oak("oak", "z", 31, 0.10)
+    wood = oak("oak", "z", 31, -0.10)
     ob = lathe("hole", [(r / CM, z / CM) for r, z in prof], wood, 128)
     ob.scale = (CM, CM, CM)
     ob.rotation_euler = (math.pi / 2, 0, 0)

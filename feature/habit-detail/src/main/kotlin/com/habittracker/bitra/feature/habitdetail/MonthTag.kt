@@ -44,7 +44,7 @@ import java.time.format.DateTimeFormatter
  * - 담은 날: 못에 가죽끈으로 건 흰 나무 조각 위의 숫자. 누르면 아래 시트가 그날로 바뀐다.
  * - 담지 않은 날(생성일 이전 포함): 빈 못과 판에 새긴 숫자만.
  * - 앞으로 올 날: 같은 자리에 연한 숫자.
- * 지금 보는 날은 조각 뒤에서 따뜻한 빛이 번진다 (숨은 등이 판을 비추는 느낌). 칸 전체가 누르는 자리다.
+ * 지금 보는 날은 조각 둘레의 나무가 은은하게 밝아진다. 칸 전체가 누르는 자리다.
  */
 @Composable
 internal fun DayTag(
@@ -142,9 +142,9 @@ internal fun rememberTagArt(): TagArt {
     }
 }
 
-/** 걸린 조각. [glow] 가 1 에 가까울수록 그림자 자리를 뒤에서 번지는 빛이 대신한다. */
+/** 걸린 조각. [glow] 가 1 에 가까울수록 그림자가 옅어지고 조각 둘레의 나무가 살짝 밝아진다. */
 private fun DrawScope.drawTag(art: TagArt, day: LocalDate, glow: Float) {
-    if (glow < 1f) drawInCell(art.shadow, alpha = 1f - glow)
+    drawInCell(art.shadow, alpha = 1f - glow * SHADOW_LIT)
     if (glow > 0f) {
         val unit = size.width / CELL_WIDTH
         drawCentered(art.halo, Offset(center.x, TAG_CENTER * unit), Size(HALO_SIZE, HALO_SIZE) * unit, alpha = glow)
@@ -163,6 +163,9 @@ private const val TAG_CENTER = 43.5f
 private const val ART_WIDTH = 60f
 private const val ART_HEIGHT = 78f
 private const val HALO_SIZE = 96f
+
+/** 고른 날의 빛이 그림자를 덜어내는 비율. */
+private const val SHADOW_LIT = 0.5f
 
 /** 칸의 폭 : 높이. */
 internal const val DAY_CELL_ASPECT = CELL_WIDTH / CELL_HEIGHT
