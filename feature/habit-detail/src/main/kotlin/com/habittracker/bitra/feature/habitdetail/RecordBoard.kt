@@ -68,13 +68,12 @@ internal fun DrawScope.drawRecordBoard(board: RecordBoard, image: ImageBitmap) {
 }
 
 /** [image] 를 [center] 에 가운데를 맞춰 [target] 크기로 그린다. */
-internal fun DrawScope.drawCentered(image: ImageBitmap, center: Offset, target: Size, alpha: Float = 1f) = drawImage(
+internal fun DrawScope.drawCentered(image: ImageBitmap, center: Offset, target: Size) = drawImage(
     image = image,
     dstOffset = IntOffset(
         (center.x - target.width / 2f).roundToInt(),
         (center.y - target.height / 2f).roundToInt(),
     ),
     dstSize = IntSize(target.width.roundToInt(), target.height.roundToInt()),
-    alpha = alpha,
     filterQuality = FilterQuality.High,
 )

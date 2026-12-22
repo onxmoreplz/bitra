@@ -83,9 +83,9 @@ private fun WeekRow(
     onSelectDay: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // 고른 날의 빛이 위아래 줄의 조각을 덮지 않게 그 줄을 먼저 그린다
-    val glowing = selectedDay != null && selectedDay in week.days
-    Row(modifier = modifier.zIndex(if (glowing) -1f else 0f).fillMaxWidth()) {
+    // 고른 날의 파인 자리가 위아래 줄의 조각을 덮지 않게 그 줄을 먼저 그린다
+    val picked = selectedDay != null && selectedDay in week.days
+    Row(modifier = modifier.zIndex(if (picked) -1f else 0f).fillMaxWidth()) {
         week.days.forEach { day ->
             val cell = Modifier.weight(1f).aspectRatio(DAY_CELL_ASPECT)
             if (day == null) {

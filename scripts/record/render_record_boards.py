@@ -3,12 +3,12 @@
   month_board.webp         월 보기: 받침 선반이 달린 세로 결 오크 판 (345×445dp + 둘레 그림자). 가운데를 세로로 늘여 쓴다
   month_tag_1..3.webp      월 보기, 담은 날: 나무 못에 가죽끈으로 건 흰 나무 조각      month_peg.webp   빈 나무 못 (그림자 포함)
   month_tag_shadow.webp    조각과 못의 그림자
-  month_halo.webp          월 보기, 고른 날: 조각 뒤에서 번지는 따뜻한 빛
+  month_recess.webp        월 보기, 고른 날의 얕게 파인 자리
   record_board.webp        연 보기 판 (360×600dp + 둘레 그림자)          year_recess.webp      연 보기, 고른 날의 얕게 파인 자리
   year_hole.webp           판에 뚫은 홈       year_bead_1..4.webp   홈에 앉은 흰 원목 구슬       year_today_ring.webp   오늘: 박아 넣은 호두나무 고리
 
 재질·도우미는 scripts/main/render_room.py, render_props.py 것을 쓴다. 빛은 다른 화면과 같은 왼쪽 위. 사진·AI 그림은 쓰지 않는다.
-사용: python scripts/record/render_record_boards.py <임시폴더> [month_board|tags|halo|board|holes|recess ...] [--quick]   (저장소 루트에서)
+사용: python scripts/record/render_record_boards.py <임시폴더> [month_board|tags|board|holes|recess ...] [--quick]   (저장소 루트에서)
 """
 import math
 import os
@@ -209,23 +209,6 @@ def hang(i):
     mesh_object("cord", t.v, t.f, mat)
 
 
-def halo(tmp):
-    """고른 날의 빛: 조각 둘레의 나무가 살짝 밝아지는 정도로만 은은하게 번진다. 96×96 가운데가 조각 가운데."""
-    s, size = 2.5, 96
-    n = round(size * s)
-    ys, xs = np.mgrid[0:n, 0:n].astype(np.float32)
-    away = np.maximum(np.hypot(xs - (n - 1) / 2, ys - (n - 1) / 2) / s - (TAG_R - 1), 0)
-    glow = 0.22 * np.exp(-(away / 2.4) ** 1.2) + 0.27 * np.exp(-(away / 8.5) ** 1.5)
-    glow *= np.clip((size / 2 - TAG_R + 1 - away) / 8, 0, 1)
-    inner = np.hypot(xs - (n - 1) / 2, ys - (n - 1) / 2) / s
-    glow *= np.clip((inner - 16.0) / 1.2, 0, 1)          # 조각 안쪽은 비운다: 끈 구멍으로 빛이 새지 않게
-    warm = np.clip(away / 16, 0, 1)[..., None]
-    colour = np.array([186, 232, 255]) * (1 - warm) + np.array([128, 196, 255]) * warm      # BGR: 크림 → 호박빛
-    rng = np.random.default_rng(3)
-    alpha = np.clip(glow * 255 + rng.uniform(-0.5, 0.5, glow.shape), 0, 255)                # 옅은 단계가 띠로 보이지 않게
-    save(DETAIL, "month_halo.webp", np.dstack([colour, alpha]).astype(np.uint8), 96)
-
-
 def holes(tmp):
     """연 보기 (판 단위 = 화면 폭/350). 홈 반지름 4.2, 구슬 반지름 5.1."""
     s = 5.0
@@ -282,8 +265,8 @@ def holes(tmp):
 
 def recess(tmp):
     """고른 날: 판을 얕게 깎아 낸 자리. 바닥은 조금 어둡고, 왼쪽 위 안쪽에 그늘, 오른쪽 아래 턱에 빛."""
-    for name, w, h, radius, s, deep in (("year_recess", 24, 21, 6, 5.0, 1.1),):
-        pad = 1.5
+    for name, w, h, radius, s, deep in (("month_recess", 46, 65.7, 11, 3.6, 2.4), ("year_recess", 24, 21, 6, 5.0, 1.1)):
+        pad = 3 if name == "month_recess" else 1.5
         W, H = round((w + pad * 2) * s), round((h + pad * 2) * s)
         mask = np.zeros((H * 4, W * 4), np.uint8)
         a, b, r = int(pad * s * 4), int(radius * s * 4), 0
@@ -309,7 +292,7 @@ def recess(tmp):
         save(DETAIL, f"{name}.webp", np.clip(out, 0, 255).astype(np.uint8), 94)
 
 
-ALL = {"month_board": month_board, "tags": tags, "halo": halo, "board": board, "holes": holes, "recess": recess}
+ALL = {"month_board": month_board, "tags": tags, "board": board, "holes": holes, "recess": recess}
 
 if __name__ == "__main__":
     folder = sys.argv[1]

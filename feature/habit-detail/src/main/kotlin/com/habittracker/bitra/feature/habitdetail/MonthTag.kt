@@ -1,8 +1,6 @@
 package com.habittracker.bitra.feature.habitdetail
 
 import android.text.format.DateFormat
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.zIndex
@@ -13,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -44,7 +41,7 @@ import java.time.format.DateTimeFormatter
  * - 담은 날: 못에 가죽끈으로 건 흰 나무 조각 위의 숫자. 누르면 아래 시트가 그날로 바뀐다.
  * - 담지 않은 날(생성일 이전 포함): 빈 못과 판에 새긴 숫자만.
  * - 앞으로 올 날: 같은 자리에 연한 숫자.
- * 지금 보는 날은 조각 둘레의 나무가 은은하게 밝아진다. 칸 전체가 누르는 자리다.
+ * 지금 보는 날은 칸 뒤의 판이 얕게 파여 음영이 진다 (연 보기와 같은 표현). 칸 전체가 누르는 자리다.
  */
 @Composable
 internal fun DayTag(
@@ -57,15 +54,18 @@ internal fun DayTag(
     modifier: Modifier = Modifier,
 ) {
     val done = beads > 0
-    val glow = animateFloatAsState(if (selected && done) 1f else 0f, tween(GLOW_MILLIS), label = "dayGlow")
     // 연한 숫자에는 새김 빛을 넣지 않는다: 글자보다 빛이 밝아 뿌옇게 보인다
     val faint = isFuture && !done
     val description = dayDescription(day, beads)
     Box(
         modifier = modifier
-            // 빛은 판 위에 번지는 것이라 옆 칸의 조각보다 아래에 깔린다
+            // 파인 자리는 판의 일부라 옆 칸의 조각 그림자보다 아래에 깔린다
             .zIndex(if (selected) -1f else 0f)
-            .drawBehind { if (done) drawTag(art, day, glow.value) else drawInCell(art.peg) }
+            .drawBehind {
+                if (selected) drawRecess(art.recess)
+                if (done) drawInCell(art.shadow)
+                drawInCell(if (done) art.tag(day) else art.peg)
+            }
             .then(if (done) Modifier.clickable(role = Role.Button) { onSelect(day) } else Modifier)
             .dayTagSemantics(description, selected, done),
     ) {
@@ -116,13 +116,13 @@ private fun Modifier.dayTagSemantics(label: String, selected: Boolean, done: Boo
         if (done) role = Role.Button
     }
 
-/** 못·조각·그림자·후광 그림. 칸마다 따로 읽지 않고 달력이 한 벌을 나눠 준다. */
+/** 못·조각·그림자·파인 자리 그림. 칸마다 따로 읽지 않고 달력이 한 벌을 나눠 준다. */
 @Immutable
 internal class TagArt(
     private val tags: List<ImageBitmap>,
     val shadow: ImageBitmap,
     val peg: ImageBitmap,
-    val halo: ImageBitmap,
+    val recess: ImageBitmap,
 ) {
     /** 날짜마다 나뭇결과 매듭이 조금씩 다른 조각을 번갈아 쓴다. */
     fun tag(day: LocalDate): ImageBitmap = tags[day.dayOfMonth % tags.size]
@@ -137,24 +137,20 @@ internal fun rememberTagArt(): TagArt {
             tags = listOf(R.drawable.month_tag_1, R.drawable.month_tag_2, R.drawable.month_tag_3).map(::load),
             shadow = load(R.drawable.month_tag_shadow),
             peg = load(R.drawable.month_peg),
-            halo = load(R.drawable.month_halo),
+            recess = load(R.drawable.month_recess),
         )
     }
 }
 
-/** 걸린 조각. [glow] 가 1 에 가까울수록 그림자가 옅어지고 조각 둘레의 나무가 살짝 밝아진다. */
-private fun DrawScope.drawTag(art: TagArt, day: LocalDate, glow: Float) {
-    drawInCell(art.shadow, alpha = 1f - glow * SHADOW_LIT)
-    if (glow > 0f) {
-        val unit = size.width / CELL_WIDTH
-        drawCentered(art.halo, Offset(center.x, TAG_CENTER * unit), Size(HALO_SIZE, HALO_SIZE) * unit, alpha = glow)
-    }
-    drawInCell(art.tag(day))
+/** 고른 날: 칸만 한 자리가 얕게 파인 음영. */
+private fun DrawScope.drawRecess(recess: ImageBitmap) {
+    val unit = size.width / CELL_WIDTH
+    drawCentered(recess, center, Size(CELL_WIDTH + RECESS_PAD * 2, CELL_HEIGHT + RECESS_PAD * 2) * unit)
 }
 
 /** 칸 그림(60×78)은 칸(46 폭)보다 둘레가 넓고, 가운데가 칸 가운데와 같다. */
-private fun DrawScope.drawInCell(image: ImageBitmap, alpha: Float = 1f) =
-    drawCentered(image, center, Size(ART_WIDTH, ART_HEIGHT) * (size.width / CELL_WIDTH), alpha)
+private fun DrawScope.drawInCell(image: ImageBitmap) =
+    drawCentered(image, center, Size(ART_WIDTH, ART_HEIGHT) * (size.width / CELL_WIDTH))
 
 // 칸의 치수 (칸 폭 = 46): scripts/record/render_record_boards.py 와 같은 값
 private const val CELL_WIDTH = 46f
@@ -162,15 +158,13 @@ private const val CELL_HEIGHT = 65.7f
 private const val TAG_CENTER = 43.5f
 private const val ART_WIDTH = 60f
 private const val ART_HEIGHT = 78f
-private const val HALO_SIZE = 96f
 
-/** 고른 날의 빛이 그림자를 덜어내는 비율. */
-private const val SHADOW_LIT = 0.5f
+/** 파인 자리 그림에서 칸 둘레에 턱의 빛이 지는 여백. */
+private const val RECESS_PAD = 3f
 
 /** 칸의 폭 : 높이. */
 internal const val DAY_CELL_ASPECT = CELL_WIDTH / CELL_HEIGHT
 private const val NUMBER_BOX_ASPECT = CELL_WIDTH / ((CELL_HEIGHT - TAG_CENTER) * 2)
-private const val GLOW_MILLIS = 320
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
 private val NUMBER_SIZE = 18.sp
 
