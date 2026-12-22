@@ -33,10 +33,10 @@ internal fun DrawScope.drawPencilRing() {
     drawPath(path, Graphite, style = Stroke(width = PencilWidth.toPx(), cap = StrokeCap.Round))
 }
 
-private val MarkRadius = 16.dp
-private val StampEdge = 1.4.dp
+private val MarkRadius = 12.dp
+private val StampEdge = 1.1.dp
 private val StampPool = Color(0x2E3A1F10)
-private val PencilWidth = 1.1.dp
+private val PencilWidth = 1.dp
 private val Graphite = Color(0xB3444140)
 private const val STAMP_ALPHA = 0.94f
 private const val RING_STEPS = 72

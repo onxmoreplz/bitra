@@ -1,7 +1,7 @@
 """다이어리 화면의 탁상 달력과 줄 노트를 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22 사진 시안).
 
   diary_card.webp         받침에 비스듬히 기댄 달력 종이 묶음 (글자는 앱이 얹는다)
-  diary_stand.webp        종이 앞을 덮는 너도밤나무 받침과 책상 그림자
+  diary_stand.webp        종이 앞을 덮는 원목 받침과 책상 그림자
   diary_book_page.webp    목록과 글 화면의 노트 오른쪽 쪽 (메인 화면 diary_book.webp 와 같은 고동색 리넨 표지). 왼쪽 쪽은 화면 밖으로 이어진다. 가운데는 세로로 이어 붙일 수 있다
 
 모두 같은 카메라(60도로 내려다보는 직교)와 같은 왼쪽 위 창빛으로 찍어 한 책상 위에 놓인 것처럼 맞는다. 책상은 흰색이라 그리지 않고 그림자만 남긴다.
@@ -99,26 +99,36 @@ def cotton(name, color=(0.93, 0.915, 0.89), tooth=0.35):
     return m
 
 
-def beech(name):
-    """너도밤나무: 분홍빛 도는 밝은 바탕, 곧은 결, 짧고 짙은 방사조직 점."""
+def ash(name):
+    """작은 토막의 물푸레·오크 결: 곧게 흐르다 살짝 굽는 나이테 줄, 줄을 따라 몰린 가는 물관, 손때 묻은 오일 마감의 얼룩."""
     m, nt, out = material(name)
     co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
+    sway = add(nt, "ShaderNodeTexNoise", {"Vector": add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": (0.22, 0.5, 0.5)}).outputs[0], "Scale": 1.0, "Detail": 2.0}).outputs["Color"]
+    co = add(nt, "ShaderNodeVectorMath", {0: co, 1: add(nt, "ShaderNodeVectorMath", {0: sway, 1: (0.0, 0.26, 0.26)}, operation="MULTIPLY").outputs[0]}).outputs[0]
 
-    def at(sx, sy, sz, detail=2.0, rough=0.5):
-        v = add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": (sx, sy, sz), "Location": (3.7, 1.9, 8.3)}).outputs[0]
+    def at(sx, sy, sz, detail=2.0, rough=0.5, seed=0.0):
+        v = add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": (sx, sy, sz), "Location": (3.7 + seed, 1.9, 8.3)}).outputs[0]
         return add(nt, "ShaderNodeTexNoise", {"Vector": v, "Scale": 1.0, "Detail": detail, "Roughness": rough}).outputs[0]
-    field = at(0.055, 0.50, 0.62)
-    ring = math_node(nt, "PINGPONG", math_node(nt, "MULTIPLY", field, 8.0), 0.5)
-    ring = math_node(nt, "MULTIPLY", ring, 2.0)
-    fibre = at(0.55, 26, 26, 4.0, 0.6)
-    fleck = ramp(nt, at(3.0, 34, 34, 1.0), [(0.63, (0, 0, 0)), (0.70, (1, 1, 1))])
-    f = math_node(nt, "ADD", math_node(nt, "MULTIPLY", ring, 0.34), math_node(nt, "MULTIPLY", fibre, 0.62))
-    col = ramp(nt, f, [(0.24, (0.73, 0.515, 0.335)), (0.50, (0.655, 0.435, 0.265)), (0.80, (0.53, 0.325, 0.18))])
-    col = mix(nt, math_node(nt, "MULTIPLY", fleck, 0.50), col, (0.33, 0.175, 0.085))
-    h = math_node(nt, "SUBTRACT", math_node(nt, "MULTIPLY", fibre, 0.5), math_node(nt, "MULTIPLY", fleck, 0.5))
+    # 나이테: 토막 뒤쪽 아래에 나무 심이 있는 동심원. 봄철 쪽은 천천히, 가을 쪽은 또렷하게 짙어진다
+    sep = add(nt, "ShaderNodeSeparateXYZ", {0: co})
+    y = math_node(nt, "ADD", sep.outputs[1], 1.6)
+    z = math_node(nt, "ADD", sep.outputs[2], 5.4)
+    far = math_node(nt, "SQRT", math_node(nt, "ADD", math_node(nt, "MULTIPLY", y, y), math_node(nt, "MULTIPLY", z, z)))
+    year = math_node(nt, "FRACT", math_node(nt, "ADD", math_node(nt, "MULTIPLY", far, 5.2), math_node(nt, "MULTIPLY", at(0.10, 0.9, 0.9), 0.9)))
+    late = ramp(nt, year, [(0.0, (0.25, 0.25, 0.25)), (0.10, (0, 0, 0)), (0.62, (0.30, 0.30, 0.30)), (0.93, (1, 1, 1)), (1.0, (0.25, 0.25, 0.25))])
+    fibre = at(0.8, 44, 44, 4.0, 0.62)
+    patch = at(0.5, 1.1, 1.1, 3.0, 0.5, 5.0)
+    early = ramp(nt, year, [(0.0, (1, 1, 1)), (0.30, (0.15, 0.15, 0.15)), (1.0, (0.4, 0.4, 0.4))])
+    pore = ramp(nt, at(2.2, 62, 62, 1.0, 0.5, 9.0), [(0.62, (0, 0, 0)), (0.74, (1, 1, 1))])
+    pore = math_node(nt, "MULTIPLY", pore, early)
+    f = math_node(nt, "ADD", math_node(nt, "MULTIPLY", late, 0.30), math_node(nt, "MULTIPLY", fibre, 0.42))
+    f = math_node(nt, "ADD", f, math_node(nt, "MULTIPLY", patch, 0.34))
+    col = ramp(nt, f, [(0.26, (0.640, 0.455, 0.290)), (0.52, (0.545, 0.365, 0.215)), (0.82, (0.400, 0.240, 0.125))])
+    col = mix(nt, math_node(nt, "MULTIPLY", pore, 0.55), col, (0.20, 0.110, 0.055))
+    h = math_node(nt, "SUBTRACT", math_node(nt, "MULTIPLY", fibre, 0.45), math_node(nt, "MULTIPLY", pore, 0.8))
     b = add(nt, "ShaderNodeBsdfPrincipled", {
-        "Base Color": col, "Roughness": 0.52, "Specular IOR Level": 0.3,
-        "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.22, "Distance": 0.012, "Height": h}).outputs[0]})
+        "Base Color": col, "Specular IOR Level": 0.38, "Roughness": math_node(nt, "ADD", 0.40, math_node(nt, "MULTIPLY", patch, 0.22)),
+        "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.20, "Distance": 0.008, "Height": h}).outputs[0]})
     nt.links.new(b.outputs[0], out.inputs[0])
     return m
 
@@ -186,32 +196,39 @@ def cards(width, length, r, groove, floor):
 
 
 def stand(width, depth, tall, groove, floor):
-    """통나무 받침: 뒤로 기운 홈, 둥글린 모서리."""
+    """한 덩어리로 깎은 낮은 받침: 위에서 보면 네 귀가 둥글고, 모서리를 사포로 눌러 굴렸다. 종이보다 좁아 종이 양 끝이 받침 밖으로 나온다."""
+    ob = slab("stand", outline(-width / 2, 0, width / 2, depth, 0.42, 0.42, 12), tall, ash("ash"), 0, "z")
+    soft = ob.modifiers.new("soft", "BEVEL")
+    soft.width, soft.segments, soft.limit_method, soft.angle_limit = 0.17, 8, "ANGLE", 1.0
     lean = math.tan(LEAN)
-    a, b = groove - 0.06, groove + 0.42
-    rise = (tall - floor) * lean
-    prof = [(0, 0), (0, tall), (a + rise, tall), (a, floor), (b, floor), (b + rise, tall), (depth, tall), (depth, 0)]
+    a, b = groove - 0.05, groove + 0.40
+    low, high = floor, tall + 1
+    prof = [(a, low), (b, low), (b + (high - low) * lean, high), (a + (high - low) * lean, high)]
+    v = [(-width, y, z) for y, z in prof] + [(width, y, z) for y, z in prof]
     n = len(prof)
-    v = [(-width / 2, y, z) for y, z in prof] + [(width / 2, y, z) for y, z in prof]
     f = [tuple(range(n)), tuple(range(n, 2 * n))[::-1]] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)]
-    ob = mesh_object("stand", v, f, beech("beech"), smooth=False)
-    m = ob.modifiers.new("b", "BEVEL")
-    m.width, m.segments, m.limit_method = 0.09, 5, "ANGLE"
-    bpy.context.view_layer.objects.active = ob
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.mesh.normals_make_consistent(inside=False)
-    bpy.ops.object.mode_set(mode="OBJECT")
+    slot = mesh_object("slot", v, f, plain("slot", (0.4, 0.25, 0.13), 0.8), smooth=False)
+    for one in (ob, slot):
+        bpy.context.view_layer.objects.active = one
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.mesh.normals_make_consistent(inside=False)
+        bpy.ops.object.mode_set(mode="OBJECT")
+    slot.hide_render = slot.hide_viewport = True
+    saw = ob.modifiers.new("saw", "BOOLEAN")
+    saw.object, saw.operation, saw.solver = slot, "DIFFERENCE", "EXACT"
+    edge = ob.modifiers.new("edge", "BEVEL")
+    edge.width, edge.segments, edge.limit_method, edge.angle_limit = 0.035, 3, "ANGLE", 0.9
 
 
 def calendar(tmp, name, card_w, seen, r, wood_w, depth, tall, groove, margin, above, below):
     """seen: 받침 위로 보이는 종이 높이(dp). 종이 그림과, 종이 자리를 비운 받침 그림(그림자 포함)을 같은 자리에서 찍는다."""
-    floor = tall - 0.8
+    floor = tall - 0.62
     along = math.sin(LEAN) * UP_Y + math.cos(LEAN) * UP_Z            # 종이를 따라 1cm 올라갈 때 화면에서 오르는 cm
     base = groove * UP_Y + floor * UP_Z                              # 홈 바닥
-    lip = (groove - 0.06 + (tall - floor) * math.tan(LEAN)) * UP_Y + tall * UP_Z      # 종이를 가리는 턱
+    lip = (groove - 0.05 + (tall - floor) * math.tan(LEAN)) * UP_Y + tall * UP_Z      # 종이를 가리는 턱
     length = (seen / DP + lip - base) / along
-    w = wood_w * DP + margin * 2
+    w = max(wood_w, card_w) * DP + margin * 2
     front = above + seen + lip * DP
     h = front + below
     frame = (w, h, w / 2, front)
@@ -237,14 +254,15 @@ def calendar(tmp, name, card_w, seen, r, wood_w, depth, tall, groove, margin, ab
     face = card[int(ch * 0.25):int(ch * 0.45), int(cw * 0.4):int(cw * 0.6), :3].reshape(-1, 3).mean(0)
     card[..., :3] = np.clip(card[..., :3] * (np.array([229, 237, 241]) / face), 0, 253).astype(np.uint8)
     block = layered(tmp, name, frame, stand_only, 0.46, (margin * 0.6, below * 0.7), build, card[..., 3])
-    cut = round((above + seen + 5) * PX)
+    # 받침 밖으로 나온 종이 양 끝까지 담는다
+    cut = int(np.nonzero(card[..., 3].any(1))[0].max()) + 2
     save(f"{name}.webp" if name == "diary_card" else f"{name}_card.webp", card[:cut], 93)
     save("diary_stand.webp" if name == "diary_card" else f"{name}_stand.webp", block, 93)
     print(f"{name}: size {w:.1f}x{h:.1f} paper left {(w - card_w * DP) / 2:.1f} width {card_w * DP:.1f} top {above} seen {seen}", flush=True)
 
 
 def month(tmp):
-    calendar(tmp, "diary_card", 9.1, 320, 0.42, 9.9, 3.3, 1.5, 1.05, 42, 14, 30)
+    calendar(tmp, "diary_card", 7.2, 216, 0.34, 4.9, 2.5, 1.0, 0.72, 44, 10, 26)
 
 
 # ---------------------------------------------------------------- 펼친 책

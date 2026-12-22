@@ -59,12 +59,17 @@ internal fun MonthHeading(
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(HeadingWidth)) {
             Text(
                 text = month.year.toString(),
-                style = MaterialTheme.typography.labelMedium.copy(shadow = Pressed, letterSpacing = YearSpacing),
+                style = MaterialTheme.typography.labelMedium.copy(
+                    shadow = Pressed,
+                    letterSpacing = YearSpacing,
+                    fontSize = YearSize,
+                    lineHeight = YearLine,
+                ),
                 color = PressSoft,
             )
             Text(
                 text = month.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault()),
-                style = MaterialTheme.typography.titleLarge.copy(shadow = Pressed),
+                style = MaterialTheme.typography.titleLarge.copy(shadow = Pressed, fontSize = MonthSize, lineHeight = MonthLine),
                 color = PressInk,
                 maxLines = 1,
             )
@@ -82,7 +87,7 @@ internal fun MonthHeading(
 private fun MonthStep(forward: Boolean, description: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .size(StepTouch)
+            .size(width = StepTouch, height = HeadingHeight)
             .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -112,15 +117,19 @@ private fun DrawScope.drawStep(forward: Boolean) {
     drawPath(path, WalnutInk, style = Stroke(width = TriangleRound.toPx(), join = StrokeJoin.Round))
 }
 
-private val HeadingTop = 12.dp
-private val HeadingHeight = 54.dp
-private val HeadingWidth = 136.dp
+private val HeadingTop = 6.dp
+private val HeadingHeight = 38.dp
+private val HeadingWidth = 112.dp
+private val YearSize = 10.sp
+private val YearLine = 13.sp
+private val MonthSize = 18.sp
+private val MonthLine = 22.sp
 private val YearSpacing = 1.5.sp
 private val StepTouch = 48.dp
-private val StepRadius = 13.dp
+private val StepRadius = 11.dp
 private val StepFill = Color(0x14523A22)
-private val TriangleHalf = 3.6.dp
-private val TriangleRound = 1.6.dp
+private val TriangleHalf = 3.1.dp
+private val TriangleRound = 1.4.dp
 private const val TRIANGLE_DEPTH = 0.75f
 private const val TRIANGLE_SHIFT = 0.17f
 private const val DISABLED_ALPHA = 0.35f

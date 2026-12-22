@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.model.BeadColor
@@ -72,7 +73,11 @@ private fun WeekdayRow() {
         for (offset in 0 until DAYS_IN_WEEK) {
             Text(
                 text = firstDay.plus(offset.toLong()).getDisplayName(TextStyle.SHORT, locale),
-                style = MaterialTheme.typography.labelSmall.copy(shadow = Pressed),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    shadow = Pressed,
+                    fontSize = WeekdaySize,
+                    lineHeight = WeekdayLine,
+                ),
                 color = PressSoft,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f),
@@ -126,7 +131,7 @@ private fun DayCell(date: LocalDate, state: DiaryListState, hasEntry: Boolean, o
                 if (isSelected) drawInkStamp() else if (date == state.today) drawPencilRing()
             },
     ) {
-        val style = MaterialTheme.typography.bodyMedium
+        val style = MaterialTheme.typography.bodyMedium.copy(fontSize = DigitSize, lineHeight = DigitLine)
         Text(
             text = date.dayOfMonth.toString(),
             style = if (isSelected) style else style.copy(shadow = Pressed),
@@ -155,18 +160,22 @@ internal fun monthWeeks(month: YearMonth, firstDay: DayOfWeek): List<List<LocalD
 }
 
 internal val MonthDesk = DeskSize(
-    width = 410.7.dp,
-    height = 430.2.dp,
-    paperLeft = 55.2.dp,
-    paperTop = 14.dp,
-    paperWidth = 300.3.dp,
-    paperHeight = 320.dp,
+    width = 325.6.dp,
+    height = 297.9.dp,
+    paperLeft = 44.dp,
+    paperTop = 10.dp,
+    paperWidth = 237.6.dp,
+    paperHeight = 216.dp,
 )
-private val PaperSide = 12.dp
-private val WeekdayHeight = 22.dp
-private val DayHeight = 36.dp
-private val DigitLift = 5.dp
-private val EntryBead = 6.dp
-private val EntryBeadBottom = 5.dp
+private val PaperSide = 8.dp
+private val WeekdayHeight = 16.dp
+private val WeekdaySize = 10.sp
+private val WeekdayLine = 14.sp
+private val DigitSize = 13.sp
+private val DigitLine = 16.sp
+private val DayHeight = 25.dp
+private val DigitLift = 4.dp
+private val EntryBead = 5.dp
+private val EntryBeadBottom = 2.dp
 private val CellShape = RoundedCornerShape(8.dp)
 private const val DAYS_IN_WEEK = 7
