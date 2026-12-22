@@ -49,6 +49,7 @@ class DiaryListViewModel @Inject constructor(
                     ?.takeIf { (today != null && DiaryEntry.canEdit(it, today)) || state.entryOn(it) != null }
                     ?.let { effects.trySend(DiaryListSideEffect.NavigateToEntry(it)) }
             }
+            DiaryListIntent.OpenFeed -> effects.trySend(DiaryListSideEffect.NavigateToFeed)
             DiaryListIntent.SaveGoal -> {
                 saveGoal()
                 mutableState.update { DiaryListReducer.reduce(it, intent) }

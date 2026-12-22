@@ -22,4 +22,6 @@
     <string name="diary_finish_title">작성을 완료할까요?</string>
     <string name="diary_finish_message">쓴 글은 저장되고, 언제든 다시 수정할 수 있어요.</string>
     <string name="diary_finish_keep">계속 쓰기</string>
+    <string name="diary_feed_open">모아보기</string>
+    <string name="diary_feed_title">지난 일기</string>
 </resources>

@@ -49,6 +49,9 @@ class DiaryScreenshotTest {
     @Test
     fun finish() = capture("diary_finish") { DiaryFinishPreview() }
 
+    @Test
+    fun feed() = capture("diary_feed") { DiaryFeedPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }

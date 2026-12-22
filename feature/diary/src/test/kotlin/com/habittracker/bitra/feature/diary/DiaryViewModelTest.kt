@@ -162,6 +162,13 @@ class DiaryViewModelTest {
     }
 
     @Test
+    fun seeAllOpensTheFeed() = runTest {
+        val viewModel = list()
+        viewModel.onIntent(DiaryListIntent.OpenFeed)
+        assertEquals(DiaryListSideEffect.NavigateToFeed, viewModel.sideEffect.first())
+    }
+
+    @Test
     fun weeksStartOnTheGivenDayAndPadWithEmptyCells() {
         // 2026-12-01 은 화요일
         val monday = monthWeeks(YearMonth.of(2026, 12), DayOfWeek.MONDAY)

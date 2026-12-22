@@ -22,4 +22,6 @@
     <string name="diary_finish_title">Finish this entry?</string>
     <string name="diary_finish_message">It\'s saved, and you can edit it again anytime.</string>
     <string name="diary_finish_keep">Keep writing</string>
+    <string name="diary_feed_open">See all</string>
+    <string name="diary_feed_title">All entries</string>
 </resources>

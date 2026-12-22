@@ -17,6 +17,8 @@ class TestDiaryRepository(var today: LocalDate = LocalDate.parse("2026-12-12")) 
         list.filter { it.isActive }.sortedByDescending { it.date }
     }
 
+    override fun observeLatest(limit: Int): Flow<List<DiaryEntry>> = observeEntries().map { it.take(limit) }
+
     override fun observe(date: LocalDate): Flow<DiaryEntry?> =
         entries.map { list -> list.firstOrNull { it.date == date && it.isActive } }
 

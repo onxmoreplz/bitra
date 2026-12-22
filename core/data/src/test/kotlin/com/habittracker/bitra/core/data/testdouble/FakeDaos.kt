@@ -103,6 +103,8 @@ class FakeDiaryDao : DiaryDao {
     override fun observeActive(): Flow<List<DiaryEntryEntity>> =
         rows.map { all -> all.values.filter { it.deletedAt == null }.sortedByDescending { it.dateEpochDay } }
 
+    override fun observeLatest(limit: Int): Flow<List<DiaryEntryEntity>> = observeActive().map { it.take(limit) }
+
     override suspend fun get(id: String): DiaryEntryEntity? = rows.value[id]
 
     override fun observeActiveById(id: String): Flow<DiaryEntryEntity?> =
