@@ -1,9 +1,10 @@
 # 에뮬레이터(Android 16)에 앱을 실제로 설치·실행해 화면을 찍는다. PC 없이 실제로 도는 화면을 확인할 때 쓴다.
 # 커밋 메시지에 [emulator shots] 를 넣어 푸시하면 돌고, 그림은 Artifacts 의 emulator-shots 로 받는다.
+# 임시 브랜치 emulator-shots-output 에도 올린다 (Artifacts 에 접속할 수 없는 에이전트가 받아 보려고). 저장소 이력에는 섞지 않는다.
 name: Emulator shots
 
 permissions:
-  contents: read
+  contents: write
 
 on:
   workflow_dispatch:
@@ -48,3 +49,14 @@ jobs:
           name: emulator-shots
           path: emulator-shots
           retention-days: 7
+      - name: Publish shots to a scratch branch
+        run: |
+          cp -r emulator-shots /tmp/emulator-shots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan emulator-shots-output
+          git rm -rf -q . || true
+          rm -rf emulator-shots && cp -r /tmp/emulator-shots emulator-shots
+          git add emulator-shots
+          git commit -q -m "emulator shots"
+          git push -f origin emulator-shots-output
