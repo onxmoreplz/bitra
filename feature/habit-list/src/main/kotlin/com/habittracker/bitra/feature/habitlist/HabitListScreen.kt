@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.IntSize
 import com.habittracker.bitra.core.designsystem.component.shelfSlotsPerRow
 import com.habittracker.bitra.core.designsystem.component.PlankFace
 import kotlin.math.roundToInt
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
@@ -269,12 +270,15 @@ private fun ListHeader(
             state.today?.let {
                 // 기기 언어에 맞는 날짜 순서: 영어 "December 2", 한국어 "12월 2일"
                 val locale = Locale.getDefault()
-                val monthDay = remember(locale) {
-                    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMd"), locale)
+                // 아이콘이 셋이라 아주 좁은 폰에서는 "Dec 2 Wed" 처럼 줄여 쓴다
+                val narrow = LocalConfiguration.current.screenWidthDp < NARROW_HEADER_DP
+                val monthDay = remember(locale, narrow) {
+                    val skeleton = if (narrow) "MMMd" else "MMMMd"
+                    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
                 }
                 Text(text = it.format(monthDay), style = MaterialTheme.typography.headlineMedium, maxLines = 1)
                 Text(
-                    text = it.dayOfWeek.getDisplayName(TextStyle.FULL, locale),
+                    text = it.dayOfWeek.getDisplayName(if (narrow) TextStyle.SHORT else TextStyle.FULL, locale),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     // 좁은 폰(320dp)에서 요일이 글자 단위로 꺾이지 않게 한 줄로 두고, 모자라면 줄임표로 줄인다
@@ -539,6 +543,9 @@ private const val WALL_SHADOW_CLIP = 0.55f
 
 /** 머리줄 아이콘: 검정 대신 짙은 호두색 잉크 (2026-12-12). */
 private val HeaderIconInk = Color(0xFF373029)
+
+/** 머리줄 날짜를 줄여 쓰기 시작하는 화면 폭. */
+private const val NARROW_HEADER_DP = 360
 
 /** 44dp 누름 자리 가운데의 아이콘을 왼쪽 날짜 글자의 가운데 높이로 내린다. */
 private val HeaderIconDrop = 9.dp
