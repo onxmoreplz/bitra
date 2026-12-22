@@ -91,5 +91,13 @@ shot 05_main_room_cabinet
 adb shell am force-stop "$PKG"
 start 30
 tap "책 읽기" && sleep 30 && shot 06_detail || true
+adb shell am force-stop "$PKG"
+# 카메라 구멍이 커서 상태 바가 높은 기기 (겹침·간격 확인용)
+adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall || true
+sleep 15
+adb shell dumpsys window | grep -m3 -iE "statusBars.*frame|mDisplayCutout" || true
+start 45
+shot 07_main_tall_status_bar
+tap "책 읽기" && sleep 30 && shot 08_detail_tall_status_bar || true
 adb logcat -d -b crash > "$OUT/crash.txt" || true
 ls -la "$OUT"
