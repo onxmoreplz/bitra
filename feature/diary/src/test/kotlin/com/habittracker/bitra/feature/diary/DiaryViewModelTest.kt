@@ -222,6 +222,74 @@ class DiaryViewModelTest {
         assertFalse(viewModel.state.value.canEdit)
     }
 
+    @Test
+    fun aWrittenDayOpensForReadingAndAnEmptyDayForWriting() {
+        repository.entries.value = listOf(entry(yesterday, "어제 글"))
+        assertFalse(editor(yesterday).state.value.isEditing)
+        assertTrue(editor(today).state.value.isEditing)
+    }
+
+    @Test
+    fun startEditingWorksOnlyOnDaysThatCanBeWritten() {
+        repository.entries.value = listOf(entry(yesterday, "어제 글"))
+        val viewModel = editor(yesterday)
+        viewModel.onIntent(DiaryEditorIntent.StartEditing)
+        assertTrue(viewModel.state.value.isEditing)
+        val tooEarly = editor(DiaryEntry.FIRST_DATE.minusDays(1))
+        tooEarly.onIntent(DiaryEditorIntent.StartEditing)
+        assertFalse(tooEarly.state.value.isEditing)
+    }
+
+    @Test
+    fun finishAsksOnlyWhenSomethingChanged() {
+        repository.entries.value = listOf(entry(yesterday, "어제 글"))
+        val viewModel = editor(yesterday)
+        viewModel.onIntent(DiaryEditorIntent.StartEditing)
+        viewModel.onIntent(DiaryEditorIntent.Finish)
+        assertEquals(null, viewModel.state.value.finish)
+        assertFalse(viewModel.state.value.isEditing)
+    }
+
+    @Test
+    fun confirmingFinishSavesAndReturnsToReading() = runTest {
+        val viewModel = editor(today)
+        viewModel.onIntent(DiaryEditorIntent.ChangeText("새 글"))
+        viewModel.onIntent(DiaryEditorIntent.Finish)
+        assertEquals(FinishRequest.Read, viewModel.state.value.finish)
+        assertTrue(viewModel.state.value.isEditing)
+        viewModel.onIntent(DiaryEditorIntent.ConfirmFinish)
+        assertFalse(viewModel.state.value.isEditing)
+        assertEquals(listOf(today to "새 글"), repository.saved)
+    }
+
+    @Test
+    fun keepWritingClosesTheQuestionAndStaysInEditing() {
+        val viewModel = editor(today)
+        viewModel.onIntent(DiaryEditorIntent.ChangeText("새 글"))
+        viewModel.onIntent(DiaryEditorIntent.Finish)
+        viewModel.onIntent(DiaryEditorIntent.KeepWriting)
+        assertEquals(null, viewModel.state.value.finish)
+        assertTrue(viewModel.state.value.isEditing)
+    }
+
+    @Test
+    fun leavingWithChangesAsksFirstThenSavesAndCloses() = runTest {
+        val viewModel = editor(today)
+        viewModel.onIntent(DiaryEditorIntent.ChangeText("새 글"))
+        viewModel.onIntent(DiaryEditorIntent.Leave)
+        assertEquals(FinishRequest.Close, viewModel.state.value.finish)
+        viewModel.onIntent(DiaryEditorIntent.ConfirmFinish)
+        assertEquals(DiaryEditorSideEffect.Close, viewModel.sideEffect.first())
+        assertEquals(listOf(today to "새 글"), repository.saved)
+    }
+
+    @Test
+    fun leavingWithoutChangesClosesAtOnce() = runTest {
+        val viewModel = editor(today)
+        viewModel.onIntent(DiaryEditorIntent.Leave)
+        assertEquals(DiaryEditorSideEffect.Close, viewModel.sideEffect.first())
+    }
+
     private companion object {
         /** 2026-12 에서 2026-01 까지 넘기는 횟수보다 넉넉한 값 */
         const val MONTHS_BACK_TO_JANUARY = 20

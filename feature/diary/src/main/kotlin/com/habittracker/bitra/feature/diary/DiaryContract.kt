@@ -66,20 +66,51 @@ sealed interface DiaryListSideEffect {
     data class NavigateToEntry(val date: LocalDate) : DiaryListSideEffect
 }
 
-/** 글 한 편 화면. 쓸 수 있는 날(시작일~오늘)이면 쓰고 고치고, 아니면 읽기만 한다. */
+/** 글 한 편 화면. 이미 쓴 글은 읽기 모드로 열리고, 쓸 수 있는 날(시작일~오늘)이면 편집 모드로 바꿔 쓴다. */
 data class DiaryEditorState(
     val date: LocalDate,
     val isLoading: Boolean = true,
     val text: String = "",
     /** 시작일부터 오늘까지만 쓸 수 있다 ([DiaryEntry.canEdit]). */
     val canEdit: Boolean = false,
+    /** 편집 모드인지. 읽기 모드에서는 입력칸이 없어 키보드가 뜨지 않는다. */
+    val isEditing: Boolean = false,
+    /** 편집을 시작할 때의 글. 고친 것이 없으면 작성 완료를 묻지 않는다. */
+    val startedFrom: String = "",
+    /** 작성 완료를 묻는 창이 떠 있으면, 확인한 뒤 할 일. */
+    val finish: FinishRequest? = null,
     /** 화면의 글이 저장된 글과 같은지. */
     val saved: Boolean = true,
-)
+) {
+    val hasChanges: Boolean
+        get() = isEditing && DiaryEntry.normalize(text) != DiaryEntry.normalize(startedFrom)
+}
+
+/** 작성 완료를 확인한 뒤: 읽기 모드로 바꾸거나([Read]) 화면을 닫는다([Close]). */
+enum class FinishRequest { Read, Close }
 
 sealed interface DiaryEditorIntent {
     data class ChangeText(val text: String) : DiaryEditorIntent
 
+    /** "수정"을 눌렀다: 편집 모드로 바꾼다. */
+    data object StartEditing : DiaryEditorIntent
+
+    /** "완료"를 눌렀다. 고친 것이 있으면 작성 완료를 묻는다. */
+    data object Finish : DiaryEditorIntent
+
+    /** 뒤로 가기를 눌렀다. 고친 것이 있으면 작성 완료를 묻고, 없으면 바로 닫는다. */
+    data object Leave : DiaryEditorIntent
+
+    /** 묻는 창에서 "완료". */
+    data object ConfirmFinish : DiaryEditorIntent
+
+    /** 묻는 창에서 "계속 쓰기". */
+    data object KeepWriting : DiaryEditorIntent
+
     /** 화면을 떠나거나 앱이 멈출 때: 기다리지 않고 지금 저장한다. */
     data object Flush : DiaryEditorIntent
+}
+
+sealed interface DiaryEditorSideEffect {
+    data object Close : DiaryEditorSideEffect
 }

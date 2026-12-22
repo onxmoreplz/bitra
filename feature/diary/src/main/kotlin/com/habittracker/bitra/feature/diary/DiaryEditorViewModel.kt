@@ -9,11 +9,14 @@ import com.habittracker.bitra.feature.diary.navigation.DATE_ARG
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -34,6 +37,9 @@ class DiaryEditorViewModel @Inject constructor(
     private val mutableState = MutableStateFlow(DiaryEditorState(date = date))
     val state: StateFlow<DiaryEditorState> = mutableState.asStateFlow()
 
+    private val effects = Channel<DiaryEditorSideEffect>(Channel.BUFFERED)
+    val sideEffect: Flow<DiaryEditorSideEffect> = effects.receiveAsFlow()
+
     private var pendingSave: Job? = null
 
     init {
@@ -48,7 +54,13 @@ class DiaryEditorViewModel @Inject constructor(
         mutableState.update { DiaryEditorReducer.reduce(it, intent) }
         when (intent) {
             is DiaryEditorIntent.ChangeText -> if (mutableState.value != before) scheduleSave()
+            DiaryEditorIntent.Leave -> if (!before.hasChanges) effects.trySend(DiaryEditorSideEffect.Close)
+            DiaryEditorIntent.ConfirmFinish -> {
+                flush()
+                if (before.finish == FinishRequest.Close) effects.trySend(DiaryEditorSideEffect.Close)
+            }
             DiaryEditorIntent.Flush -> flush()
+            DiaryEditorIntent.StartEditing, DiaryEditorIntent.Finish, DiaryEditorIntent.KeepWriting -> Unit
         }
     }
 

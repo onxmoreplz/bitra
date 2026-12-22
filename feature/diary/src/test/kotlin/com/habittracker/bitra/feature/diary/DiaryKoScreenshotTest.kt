@@ -46,6 +46,9 @@ class DiaryKoScreenshotTest {
     @Test
     fun editorKeyboard() = capture("diary_editor_keyboard") { DiaryEditorKeyboardPreview() }
 
+    @Test
+    fun finish() = capture("diary_finish") { DiaryFinishPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }

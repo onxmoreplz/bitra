@@ -49,12 +49,14 @@ internal object DiaryListReducer {
 }
 
 internal object DiaryEditorReducer {
-    /** 저장된 글을 불러왔다. [today] 와 같은 날만 고칠 수 있다. */
+    /** 저장된 글을 불러왔다. 쓸 수 있는 날의 빈 글은 바로 편집 모드, 이미 쓴 글은 읽기 모드로 연다. */
     fun loaded(state: DiaryEditorState, entry: DiaryEntry?, today: LocalDate): DiaryEditorState =
         state.copy(
             isLoading = false,
             text = entry?.body.orEmpty(),
             canEdit = DiaryEntry.canEdit(state.date, today),
+            isEditing = DiaryEntry.canEdit(state.date, today) && entry?.body.isNullOrBlank(),
+            startedFrom = entry?.body.orEmpty(),
             saved = true,
         )
 
@@ -66,6 +68,13 @@ internal object DiaryEditorReducer {
             } else {
                 state.copy(text = DiaryEntry.clip(intent.text), saved = false)
             }
+        DiaryEditorIntent.StartEditing ->
+            if (state.canEdit) state.copy(isEditing = true, startedFrom = state.text) else state
+        DiaryEditorIntent.Finish ->
+            if (state.hasChanges) state.copy(finish = FinishRequest.Read) else state.copy(isEditing = false)
+        DiaryEditorIntent.Leave -> if (state.hasChanges) state.copy(finish = FinishRequest.Close) else state
+        DiaryEditorIntent.ConfirmFinish -> state.copy(finish = null, isEditing = false)
+        DiaryEditorIntent.KeepWriting -> state.copy(finish = null)
         DiaryEditorIntent.Flush -> state
     }
 

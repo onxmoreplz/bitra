@@ -132,7 +132,7 @@ private fun DayPage(
     modifier: Modifier = Modifier,
 ) {
     val entry = state.selectedEntry
-    // 쓸 수 있는 날이면 쓰기·수정, 쓸 수 없는 날은 글이 있을 때만 열린다
+    // 쓴 글은 읽기 모드로 열리고(고치기는 그 안에서), 쓸 수 없는 날은 글이 있을 때만 열린다
     val canWrite = DiaryEntry.canEdit(selected, today)
     val canOpen = canWrite || entry != null
     val open = { onIntent(DiaryListIntent.OpenSelected) }
@@ -157,11 +157,7 @@ private fun DayPage(
         if (canOpen) {
             BitraButton(
                 text = stringResource(
-                    when {
-                        !canWrite -> R.string.diary_button_read
-                        entry == null -> R.string.diary_button_write
-                        else -> R.string.diary_button_edit
-                    },
+                    if (entry == null) R.string.diary_button_write else R.string.diary_button_read,
                 ),
                 onClick = open,
                 containerColor = BitraWalnut,

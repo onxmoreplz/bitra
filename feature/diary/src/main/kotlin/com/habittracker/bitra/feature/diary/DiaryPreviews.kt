@@ -72,7 +72,6 @@ internal fun DiaryEditorPreview() {
         DiaryEditorScreen(
             state = DiaryEditorState(date = Today, isLoading = false, text = SAMPLE_TODAY, canEdit = true),
             onIntent = {},
-            onBack = {},
         )
     }
 }
@@ -82,9 +81,8 @@ internal fun DiaryEditorPreview() {
 internal fun DiaryEditorEmptyPreview() {
     HabitTrackerTheme {
         DiaryEditorScreen(
-            state = DiaryEditorState(date = Today, isLoading = false, canEdit = true),
+            state = DiaryEditorState(date = Today, isLoading = false, canEdit = true, isEditing = true),
             onIntent = {},
-            onBack = {},
         )
     }
 }
@@ -96,7 +94,6 @@ internal fun DiaryReadOnlyPreview() {
         DiaryEditorScreen(
             state = DiaryEditorState(date = Today.minusDays(1), isLoading = false, text = SAMPLE_PAST),
             onIntent = {},
-            onBack = {},
         )
     }
 }
@@ -116,7 +113,7 @@ internal fun DiaryListSixWeeksPreview() {
     }
 }
 
-/** 키보드가 올라와 남은 높이가 낮다: 달력을 치우고 책장만 둔다. */
+/** 편집 모드, 낮은 화면. */
 @Preview
 @Composable
 internal fun DiaryEditorKeyboardPreview() {
@@ -127,11 +124,17 @@ internal fun DiaryEditorKeyboardPreview() {
                 isLoading = false,
                 text = SAMPLE_TODAY,
                 canEdit = true,
+                isEditing = true,
                 saved = false,
             ),
             onIntent = {},
-            onBack = {},
             modifier = Modifier.size(width = 411.dp, height = 500.dp),
         )
     }
+}
+
+@Preview
+@Composable
+internal fun DiaryFinishPreview() {
+    HabitTrackerTheme { DiaryFinishCard(onConfirm = {}, onDismiss = {}) }
 }

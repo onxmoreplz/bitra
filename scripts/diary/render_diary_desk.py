@@ -2,12 +2,11 @@
 
   diary_card.webp         받침에 비스듬히 기댄 달력 종이 묶음 (글자는 앱이 얹는다)
   diary_stand.webp        종이 앞을 덮는 너도밤나무 받침과 책상 그림자
-  diary_day_card.webp     글 화면의 작은 하루 달력 종이      diary_day_stand.webp   그 받침
   diary_book_page.webp    목록과 글 화면의 노트 오른쪽 쪽 (메인 화면 diary_book.webp 와 같은 고동색 리넨 표지). 왼쪽 쪽은 화면 밖으로 이어진다. 가운데는 세로로 이어 붙일 수 있다
 
 모두 같은 카메라(60도로 내려다보는 직교)와 같은 왼쪽 위 창빛으로 찍어 한 책상 위에 놓인 것처럼 맞는다. 책상은 흰색이라 그리지 않고 그림자만 남긴다.
 1cm = 33dp, 그림은 1dp = 3px. 사진·AI 그림은 재료로 쓰지 않는다.
-사용: python scripts/diary/render_diary_desk.py <임시폴더> [month|day|page ...] [--quick]   (저장소 루트에서)
+사용: python scripts/diary/render_diary_desk.py <임시폴더> [month|page ...] [--quick]   (저장소 루트에서)
 """
 import math
 import os
@@ -248,10 +247,6 @@ def month(tmp):
     calendar(tmp, "diary_card", 9.1, 320, 0.42, 9.9, 3.3, 1.5, 1.05, 42, 14, 30)
 
 
-def day(tmp):
-    calendar(tmp, "diary_day", 4.3, 112, 0.36, 5.1, 2.5, 1.15, 0.80, 60, 12, 24)
-
-
 # ---------------------------------------------------------------- 펼친 책
 
 def page_material(name):
@@ -389,7 +384,7 @@ def close_page(tmp):
     report("page", reach, x, y, length)
 
 
-ALL = {"month": month, "day": day, "page": close_page}
+ALL = {"month": month, "page": close_page}
 
 if __name__ == "__main__":
     folder = sys.argv[1]
