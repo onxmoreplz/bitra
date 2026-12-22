@@ -16,11 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,7 +54,6 @@ import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -207,13 +202,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
     ) {
         if (state.habits.isEmpty()) {
             item(key = "empty") {
-                Text(
-                    text = stringResource(R.string.habit_list_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
-                )
+                EmptyShelfHint(modifier = Modifier.fillMaxWidth())
             }
         }
         item(key = "top") {
@@ -250,24 +239,6 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
             )
         }
     }
-}
-
-/**
- * 습관이 적어 목록이 화면보다 짧을 때, 푸터(마루)가 화면 맨 아래(내비게이션 바 뒤)까지 닿게 하는 푸터의 최소 높이.
- * 마루 아래가 흰 벽으로 비어 보이던 것을 막는다 (2026-12-21, 키가 큰 화면에서 확인).
- * 목록이 화면보다 길면 푸터 아래 끝이 이미 화면 끝이거나 그 밖이라 값이 푸터 높이 이하가 되어 아무 일도 하지 않는다.
- */
-@Composable
-private fun rememberFooterMinHeight(listState: LazyListState): Dp {
-    val density = LocalDensity.current
-    val minHeightPx by remember(listState) {
-        derivedStateOf {
-            val info = listState.layoutInfo
-            val footer = info.visibleItemsInfo.lastOrNull { it.key == "footer" }
-            if (footer == null) 0 else (info.viewportEndOffset - footer.offset).coerceAtLeast(0)
-        }
-    }
-    return with(density) { minHeightPx.toDp() }
 }
 
 /** 머리줄 아래 작은 글줄 "오늘의 습관 3 / 8 완료" (2026-12-17, 아래쪽 알약에서 옮김). 알림용이라 누르지 않는다. */

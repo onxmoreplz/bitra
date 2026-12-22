@@ -1,5 +1,8 @@
 package com.habittracker.bitra.feature.habitlist
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -30,6 +33,18 @@ import com.habittracker.bitra.core.designsystem.component.drawOliveSaucer
 import com.habittracker.bitra.core.designsystem.component.drawOliveStage
 import com.habittracker.bitra.core.designsystem.component.drawOliveStageContactShadow
 import com.habittracker.bitra.core.designsystem.component.rememberOliveStage
+
+/** 습관이 하나도 없을 때 선반 위에 두는 한 줄. */
+@Composable
+internal fun EmptyShelfHint(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.habit_list_empty),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+    )
+}
 
 /** 나무 위에 남기는 여백 (2026-12-14: 나무 크기에 따라 이 여백만 둔다) */
 private val TreeTopMargin = 24.dp

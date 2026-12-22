@@ -104,12 +104,7 @@ fun HabitTrackerNavHost(
             popEnterTransition = PopEnter,
             popExitTransition = PopExit,
         ) {
-            // 온보딩을 마치면 뒤로 가기로 돌아오지 않게 지우고 목록으로 간다 (첫 병은 목록의 선반에 있다)
-            onboardingScreen(
-                onOpenHabitList = {
-                    navController.navigate(HABIT_LIST_ROUTE) { popUpTo(ONBOARDING_ROUTE) { inclusive = true } }
-                },
-            )
+            onboardingDestination(navController)
             habitListDestination(navController)
             joinJarDestination(navController)
             settingsScreen(
@@ -188,6 +183,15 @@ private fun OpenPendingDestination(
         }
         currentOnPendingConsume()
     }
+}
+
+/** 온보딩을 마치면 뒤로 가기로 돌아오지 않게 지우고 목록으로 간다 (첫 병은 목록의 선반에 있다). */
+private fun NavGraphBuilder.onboardingDestination(navController: NavController) {
+    onboardingScreen(
+        onOpenHabitList = {
+            navController.navigate(HABIT_LIST_ROUTE) { popUpTo(ONBOARDING_ROUTE) { inclusive = true } }
+        },
+    )
 }
 
 /** 습관 목록. 한도에 닿으면 비회원은 로그인, 로그인한 사람은 결제 시트로 보낸다. */

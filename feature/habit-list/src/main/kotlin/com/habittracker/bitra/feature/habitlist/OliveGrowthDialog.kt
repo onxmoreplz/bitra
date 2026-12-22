@@ -67,18 +67,7 @@ internal fun OliveGrowthDialog(
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 24.dp, vertical = 24.dp),
                 ) {
-                    Text(
-                        text = stringResource(R.string.habit_list_olive_congrats),
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                    Text(
-                        text = stringResource(
-                            if (complete) R.string.habit_list_olive_grew_complete else R.string.habit_list_olive_grew,
-                        ),
-                        style = MaterialTheme.typography.bodyLarge,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
+                    GrowthMessage(complete)
                     Image(
                         bitmap = rememberOliveStage(stage),
                         contentDescription = null,
@@ -110,6 +99,24 @@ internal fun OliveGrowthDialog(
                 Canvas(modifier = Modifier.matchParentSize()) { drawConfetti(confetti, fall.value) }
             }
         }
+    }
+}
+
+@Composable
+private fun GrowthMessage(complete: Boolean, modifier: Modifier = Modifier) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
+        Text(
+            text = stringResource(R.string.habit_list_olive_congrats),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Text(
+            text = stringResource(
+                if (complete) R.string.habit_list_olive_grew_complete else R.string.habit_list_olive_grew,
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp),
+        )
     }
 }
 

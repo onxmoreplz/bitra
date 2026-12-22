@@ -91,43 +91,8 @@ internal fun OliveStatusDialog(activeHours: Int, onDismiss: () -> Unit, modifier
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.height(140.dp).fillMaxWidth(),
                 )
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = OliveTrack,
-                    modifier = Modifier.padding(top = 10.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.habit_list_olive_stage, stage + 1, OliveStages.COUNT),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = OliveInk,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    )
-                }
-                BoxWithConstraints(
-                    modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 18.dp),
-                ) {
-                    val progressWidth = maxWidth * ((stage + 1f) / OliveStages.COUNT)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(3.dp)
-                            .clip(CircleShape)
-                            .background(OliveTrack),
-                    )
-                    Box(
-                        modifier = Modifier
-                            .width(progressWidth)
-                            .height(3.dp)
-                            .clip(CircleShape)
-                            .background(OliveProgress),
-                    )
-                    Box(
-                        modifier = Modifier
-                            .offset(x = progressWidth - 3.dp, y = (-1.5).dp)
-                            .size(6.dp)
-                            .background(OliveProgress, CircleShape),
-                    )
-                }
+                StageChip(stage, modifier = Modifier.padding(top = 10.dp))
+                StageBar(stage, modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 18.dp))
                 Text(
                     text = next,
                     style = MaterialTheme.typography.bodyMedium,
@@ -141,6 +106,51 @@ internal fun OliveStatusDialog(activeHours: Int, onDismiss: () -> Unit, modifier
                 )
             }
         }
+    }
+}
+
+/** "3 / 21단계" 알약. */
+@Composable
+private fun StageChip(stage: Int, modifier: Modifier = Modifier) {
+    Surface(
+        shape = CircleShape,
+        color = OliveTrack,
+        modifier = modifier,
+    ) {
+        Text(
+            text = stringResource(R.string.habit_list_olive_stage, stage + 1, OliveStages.COUNT),
+            style = MaterialTheme.typography.labelMedium,
+            color = OliveInk,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+        )
+    }
+}
+
+/** 마지막 단계까지 얼마나 왔는지 보여 주는 가는 줄과 점. */
+@Composable
+private fun StageBar(stage: Int, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier = modifier) {
+        val progressWidth = maxWidth * ((stage + 1f) / OliveStages.COUNT)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(3.dp)
+                .clip(CircleShape)
+                .background(OliveTrack),
+        )
+        Box(
+            modifier = Modifier
+                .width(progressWidth)
+                .height(3.dp)
+                .clip(CircleShape)
+                .background(OliveProgress),
+        )
+        Box(
+            modifier = Modifier
+                .offset(x = progressWidth - 3.dp, y = (-1.5).dp)
+                .size(6.dp)
+                .background(OliveProgress, CircleShape),
+        )
     }
 }
 
