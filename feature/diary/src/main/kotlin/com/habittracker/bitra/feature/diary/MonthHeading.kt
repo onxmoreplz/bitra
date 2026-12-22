@@ -69,7 +69,11 @@ internal fun MonthHeading(
             )
             Text(
                 text = month.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault()),
-                style = MaterialTheme.typography.titleLarge.copy(shadow = Pressed, fontSize = MonthSize, lineHeight = MonthLine),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    shadow = Pressed,
+                    fontSize = MonthSize,
+                    lineHeight = MonthLine,
+                ),
                 color = PressInk,
                 maxLines = 1,
             )

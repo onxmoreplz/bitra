@@ -107,12 +107,13 @@ internal fun FullPage(
 
 /** 화면보다 크게 그려 종이 끝과 표지를 화면 밖으로 내보낸다. */
 private fun DrawScope.drawCloseUp(image: ImageBitmap, unit: Float) {
-    val left = SpineShown.toPx() - PageSpine.toPx() * unit
+    // 픽셀에 딱 맞춘다. 반 픽셀에 걸치면 종이 조각이 만나는 곳에 가는 줄이 비친다
+    val left = (SpineShown.toPx() - PageSpine.toPx() * unit).roundToInt()
     inset(
-        left = left,
-        top = -PaperTopHidden.toPx() * unit,
-        right = size.width - left - PageWidth.toPx() * unit,
-        bottom = -PaperBottomHidden.toPx() * unit,
+        left = left.toFloat(),
+        top = -(PaperTopHidden.toPx() * unit).roundToInt().toFloat(),
+        right = (size.width - left - PageWidth.toPx() * unit).roundToInt().toFloat(),
+        bottom = -(PaperBottomHidden.toPx() * unit).roundToInt().toFloat(),
     ) { drawPage(image) }
 }
 
