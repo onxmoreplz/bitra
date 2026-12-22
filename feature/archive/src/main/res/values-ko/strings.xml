@@ -5,7 +5,7 @@
     <plurals name="archive_summary">
         <item quantity="other">완성한 병 %1$d개</item>
     </plurals>
-    <string name="archive_range">%1$s – %2$s</string>
+    <string name="archive_range">%1$s ~ %2$s</string>
     <string name="archive_jar_description">%1$s, %2$d번째 병, %3$s</string>
     <string name="archive_jar_open">이 습관 열기</string>
     <string name="archive_empty_title">아직 봉인한 병이 없어요</string>

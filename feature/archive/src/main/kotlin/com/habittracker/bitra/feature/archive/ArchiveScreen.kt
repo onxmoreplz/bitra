@@ -51,6 +51,7 @@ import com.habittracker.bitra.core.jarscene.cachedSettledPile
 import com.habittracker.bitra.core.jarscene.settledPile
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 internal fun ArchiveRoute(
@@ -138,9 +139,7 @@ private fun EmptyArchive() {
 @Composable
 private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (ArchiveIntent) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
-    val dateFormat = remember(locale) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DATE_SKELETON), locale)
-    }
+    val dateFormats = remember(locale) { RangeFormats.of(locale) }
     // 선반 한 줄의 병 수는 화면 폭에 따라 다르다(넓은 단말기는 5개). 줄을 화면에서 다시 나눈다 (2026-12-21)
     val slots = shelfSlotsPerRow()
     val shelves = remember(state.shelves, slots) {
@@ -163,7 +162,7 @@ private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (Archiv
                 slots = slots,
                 pile = pile,
                 zone = state.zone,
-                dateFormat = dateFormat,
+                dateFormats = dateFormats,
                 onOpen = { habitId -> onIntent(ArchiveIntent.OpenJar(habitId)) },
             )
         }
@@ -177,7 +176,7 @@ private fun ShelfWithCaptions(
     slots: Int,
     pile: SettledPile?,
     zone: ZoneId,
-    dateFormat: DateTimeFormatter,
+    dateFormats: RangeFormats,
     onOpen: (String) -> Unit,
 ) {
     val empty = slots - shelf.jars.size
@@ -194,7 +193,8 @@ private fun ShelfWithCaptions(
             shelf.jars.forEach { jar ->
                 JarCaption(
                     jar = jar,
-                    range = rangeText(jar, zone, dateFormat),
+                    range = rangeText(jar, zone, dateFormats.short),
+                    spokenRange = rangeText(jar, zone, dateFormats.spoken),
                     onClick = { onOpen(jar.habitId) },
                     modifier = Modifier.weight(1f),
                 )
@@ -229,8 +229,14 @@ private fun JarArt(jar: ArchivedJarUi, pile: SettledPile?) {
 }
 
 @Composable
-private fun JarCaption(jar: ArchivedJarUi, range: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val description = stringResource(R.string.archive_jar_description, jar.title, jar.number, range)
+private fun JarCaption(
+    jar: ArchivedJarUi,
+    range: String,
+    spokenRange: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val description = stringResource(R.string.archive_jar_description, jar.title, jar.number, spokenRange)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
@@ -248,13 +254,13 @@ private fun JarCaption(jar: ArchivedJarUi, range: String, onClick: () -> Unit, m
             text = range,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            // 글자 크기를 크게 쓰는 기기에서도 날짜가 잘리지 않게 줄 수를 막지 않는다
         )
     }
 }
 
-/** "10월 2일 – 1월 9일", 하루에 다 채웠으면 그날 하나만. 날짜는 기기 언어 형식이다. */
+/** "10/2 ~ 1/9", 하루에 다 채웠으면 그날 하나만. */
 @Composable
 private fun rangeText(jar: ArchivedJarUi, zone: ZoneId, dateFormat: DateTimeFormatter): String {
     val first = dateFormat.format(jar.firstAt.atZone(zone))
@@ -262,8 +268,26 @@ private fun rangeText(jar: ArchivedJarUi, zone: ZoneId, dateFormat: DateTimeForm
     return if (first == last) first else stringResource(R.string.archive_range, first, last)
 }
 
+/** 화면에는 짧은 날짜("12/6"), 화면 읽기에는 풀어 쓴 날짜("12월 6일")를 쓴다 (2026-12-22, 긴 기간이 잘리던 것을 고침). */
+private data class RangeFormats(val short: DateTimeFormatter, val spoken: DateTimeFormatter) {
+    companion object {
+        fun of(locale: Locale): RangeFormats {
+            // 한국어 기본 짧은 형식은 "12. 6." 이라 "12/6" 으로 정한다. 다른 언어는 월·일 순서가 달라 기기 형식을 따른다
+            val short = if (locale.language == Locale.KOREAN.language) KOREAN_SHORT else pattern(locale, SHORT_SKELETON)
+            return RangeFormats(
+                short = DateTimeFormatter.ofPattern(short, locale),
+                spoken = DateTimeFormatter.ofPattern(pattern(locale, SPOKEN_SKELETON), locale),
+            )
+        }
+
+        private fun pattern(locale: Locale, skeleton: String) = DateFormat.getBestDateTimePattern(locale, skeleton)
+    }
+}
+
 private const val SETTLED_CAPACITY = 100
-private const val DATE_SKELETON = "MMMd"
+private const val KOREAN_SHORT = "M/d"
+private const val SHORT_SKELETON = "Md"
+private const val SPOKEN_SKELETON = "MMMd"
 private val TOP_BAR_HEIGHT = 56.dp
 private val TOP_BAR_PADDING = 12.dp
 private val SIDE_PADDING = 24.dp
