@@ -254,8 +254,8 @@ android studio render-compose-preview ...   # UI 변경 시 프리뷰를 렌더�
   - 선반은 판자·모따기·벽 그림자가 한 장이다: `wall_shelf.webp`(메인·안내·보관함), `detail_shelf.webp`·`detail_ledge.webp`(상세). `drawPlankImage` 가 양 끝은 그대로 두고 가운데만 결을 따라 늘인다. 치수(`PlankFace` 등)와 병·화분 자리는 그대로다.
   - 구슬 그림자는 딱딱한 원 대신 부드러운 그림(`bead_shadow.webp`)을 이미 그린 구슬·유리 위에만 얹는다(`BlendMode.SrcAtop`, 장면은 Offscreen 층). 올리브 벽 그림자는 윤곽을 작게 줄여 흐린 한 장이다(`OliveWallShadow.kt`).
   - 유리병도 렌더링해 비교했으나 사진 결의 기존 그림이 더 자연스러워 그대로 두고, 각진 밑 모서리만 둥글렸다(`scripts/jar/round_jar_foot.py`). 앱 아이콘·스플래시는 이전 병 그대로다.
-- **월·연 기록 화면도 3D 실사 렌더링이다 (2026-12-22)**: 오크 판 한 장(`record_board.webp`)을 월·연 보기가 함께 쓰고(`drawRecordBoard`, 위아래는 그대로 두고 가운데만 세로 결을 따라 늘인다), 칩·홈·구슬·고른 자리 그림을 그 위에 얹는다(`scripts/record/render_record_boards.py`). 위 항목들의 코드로 그린 판·칩·구슬(`drawChipDisc`, `PegSprite`, `boardThickness`, `ChipTone` 등) 설명은 지난 기록이다.
-  - 월: 담은 날은 **나무 못에 걸린 호두나무 원판**(못은 원판 위쪽 안에 정면으로 보인다), 담지 않은 날은 **못 없는 얇은 단풍나무 원판 + 새긴 점선 고리**, 오지 않은 날은 흐린 숫자만. 고른 날은 판을 얕게 깎아 낸 자리다.
+- **월·연 기록 화면도 3D 실사 렌더링이다 (2026-12-22)**: 오크 판 그림을 깔고(`drawRecordBoard`, 위아래는 그대로 두고 가운데만 세로 결을 따라 늘인다), 조각·홈·구슬 그림을 그 위에 얹는다(`scripts/record/render_record_boards.py`). 위 항목들의 코드로 그린 판·칩·구슬(`drawChipDisc`, `PegSprite`, `boardThickness`, `ChipTone` 등) 설명은 지난 기록이다.
+  - 월 (같은 날 시안으로 다시 바꿈): 받침 선반이 달린 판(`month_board.webp`)에 1일 앞 빈 칸부터 말일까지 나무 못이 박혀 있다. **담은 날은 못에 가죽끈으로 건 흰 나무 조각**, **담지 않은 날은 숫자만**(생성일 이전 포함), **오지 않은 날은 연한 숫자만**. 고른 날은 조각 뒤에서 따뜻한 빛이 0.32초 동안 번진다(후광, `month_halo.webp` — 그림자 대신 깔고 옆 칸 조각보다 아래에 그린다). 월 보기는 판을 따로 쓰고, `record_board.webp` 는 연 보기만 쓴다.
   - 연: 지나간 날은 뚫은 홈, 담은 날은 홈에 앉은 흰 원목 구슬, 오늘은 박아 넣은 호두나무 고리, 오지 않은 날은 작은 송곳 자국.
   - 연 보기 판에서 그러데이션 붓은 `drawLine` 대신 `drawRect` 로 칠한다. 글자를 그린 뒤 그러데이션 가는 선을 그으면 Android 16 에뮬레이터(소프트웨어 GPU)가 통째로 굳었다(2026-12-22, 실기기에서는 재현하지 못함).
   - 구슬 줄 앞의 동그라미(`BeadDot`)는 병 안에서 쓰는 구슬 사진이다 (참여 화면·담기 안내도 같다).

@@ -1,6 +1,5 @@
 package com.habittracker.bitra.feature.habitdetail
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +17,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -32,10 +34,8 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
- * 달 단위 달력 (2026-12-14 시안 "월별 조회", 2026-12-22 실사 렌더링): 화면 너비의 92% 쯤 되는 세로 결 오크 판에
- * 요일 머리줄과 날짜 칩이 걸려 있다. 판 아래 선반은 없다.
- * - 구슬을 담은 날: 나무 못에 걸린 호두나무 원판 (누르면 아래 시트가 그날로 바뀐다).
- * - 담지 않은 날: 못 없는 얇은 단풍나무 원판에 새긴 점선 고리. 생성일 이전도 같은 칩이다. 앞으로 올 날은 숫자만 흐리게. 오늘은 숫자 아래 점, 지금 보는 날은 칸 뒤 은은한 영역.
+ * 달 단위 달력 (2026-12-22 시안): 받침 선반이 달린 세로 결 오크 판에 날짜마다 나무 못이 박혀 있고,
+ * 구슬을 담은 날에만 흰 나무 조각이 걸린다. 칸 하나의 모양은 [DayTag] 에 있다.
  * 한 주의 첫 요일은 기기 지역 설정을 따른다.
  */
 @Composable
@@ -50,16 +50,16 @@ internal fun MonthBoard(
     val locale = LocalConfiguration.current.locales[0]
     val firstDayOfWeek = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val weeks = remember(month, firstDayOfWeek) { monthWeeks(month, firstDayOfWeek).map(::MonthWeek) }
-    val board = rememberRecordBoard()
-    val chips = rememberChipArt()
+    val board = ImageBitmap.imageResource(RecordBoard.Month.image)
+    val art = rememberTagArt()
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxWidth()) {
-        Box(modifier = Modifier.fillMaxWidth(BOARD_SHARE).drawBehind { drawRecordBoard(board) }) {
+        Column(modifier = Modifier.fillMaxWidth(BOARD_SHARE).drawBehind { drawRecordBoard(RecordBoard.Month, board) }) {
             Column(modifier = Modifier.padding(BOARD_SIDE, BOARD_TOP, BOARD_SIDE, BOARD_BOTTOM)) {
                 WeekdayHeader(firstDayOfWeek = firstDayOfWeek, locale = locale)
                 weeks.forEach { week ->
                     WeekRow(
                         week = week,
-                        chips = chips,
+                        art = art,
                         beadCounts = beadCounts,
                         today = today,
                         selectedDay = selectedDay,
@@ -67,6 +67,8 @@ internal fun MonthBoard(
                     )
                 }
             }
+            // 판 아래 받침 선반의 자리
+            Spacer(modifier = Modifier.fillMaxWidth().aspectRatio(LEDGE_ASPECT))
         }
     }
 }
@@ -74,22 +76,25 @@ internal fun MonthBoard(
 @Composable
 private fun WeekRow(
     week: MonthWeek,
-    chips: ChipArt,
+    art: TagArt,
     beadCounts: BeadCounts,
     today: LocalDate,
     selectedDay: LocalDate?,
     onSelectDay: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier = modifier.fillMaxWidth()) {
+    // 고른 날의 빛이 위아래 줄의 조각을 덮지 않게 그 줄을 먼저 그린다
+    val glowing = selectedDay != null && selectedDay in week.days
+    Row(modifier = modifier.zIndex(if (glowing) -1f else 0f).fillMaxWidth()) {
         week.days.forEach { day ->
-            val cell = Modifier.weight(1f).aspectRatio(CELL_ASPECT)
+            val cell = Modifier.weight(1f).aspectRatio(DAY_CELL_ASPECT)
             if (day == null) {
-                Spacer(modifier = cell)
+                // 못은 1일 앞의 빈 칸까지만 있다. 말일 뒤는 판만 남긴다
+                if (week.days.first() == null) EmptyPeg(art = art, modifier = cell) else Spacer(modifier = cell)
             } else {
-                DayChip(
+                DayTag(
                     day = day,
-                    chips = chips,
+                    art = art,
                     beads = beadCounts[day],
                     isFuture = day.isAfter(today),
                     selected = day == selectedDay,
@@ -132,20 +137,23 @@ internal fun monthWeeks(month: YearMonth, firstDayOfWeek: DayOfWeek): List<List<
 }
 
 private const val DAYS_IN_WEEK = 7
-private const val BOARD_SHARE = 0.92f
-private const val CELL_ASPECT = 0.72f
-private val BOARD_SIDE = 9.dp
-private val BOARD_TOP = 18.dp
+
+/** 판의 폭. 받침 선반이 양옆으로 더 나와 화면의 94% 쯤을 쓴다. */
+private const val BOARD_SHARE = 0.83f
+private const val LEDGE_ASPECT = 345f / 45f
+private val BOARD_SIDE = 12.dp
+private val BOARD_TOP = 24.dp
 private val BOARD_BOTTOM = 12.dp
 private val HEADER_HEIGHT = 24.dp
-private val HEADER_GAP = 17.dp
-private val EngraveInk = Color(0xFF4A3424)
+private val HEADER_GAP = 8.dp
 
 /** 판에 새긴 글자: 글자 아래 턱이 받는 가는 빛. */
 internal val EngraveLight = Shadow(Color(0x73FFF3DC), Offset(0f, 2f), blurRadius = 0.5f)
 
 /** 판 하나가 차지하는 높이: [width] 는 판을 놓을 칸의 너비, [weeks] 는 그 달의 주 수. 화면이 낮은지 가늠하는 데 쓴다. */
 internal fun monthBoardHeight(width: Dp, weeks: Int): Dp {
-    val cellWidth = (width * BOARD_SHARE - BOARD_SIDE * 2) / DAYS_IN_WEEK
-    return BOARD_TOP + HEADER_HEIGHT + HEADER_GAP + cellWidth / CELL_ASPECT * weeks + BOARD_BOTTOM
+    val board = width * BOARD_SHARE
+    val cellWidth = (board - BOARD_SIDE * 2) / DAYS_IN_WEEK
+    return BOARD_TOP + HEADER_HEIGHT + HEADER_GAP + cellWidth / DAY_CELL_ASPECT * weeks + BOARD_BOTTOM +
+        board / LEDGE_ASPECT
 }

@@ -1,12 +1,14 @@
 """월·연 기록 화면의 나무판과 칩·구슬을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22).
 
-  record_board.webp        세로 결 오크 판 (360×600dp + 둘레 그림자). 월·연 보기가 가운데를 세로로 늘여 함께 쓴다
-  chip_walnut_1..3.webp    담은 날: 나무 못에 걸린 호두나무 원판        chip_maple_1..2.webp  담지 않은 날: 얇은 단풍나무 원판 + 새긴 점선 고리
-  month_recess.webp        고른 날의 얕게 파인 자리                    year_recess.webp      연 보기 칸 크기의 같은 것
+  month_board.webp         월 보기: 받침 선반이 달린 세로 결 오크 판 (345×445dp + 둘레 그림자). 가운데를 세로로 늘여 쓴다
+  month_tag_1..3.webp      월 보기, 담은 날: 나무 못에 가죽끈으로 건 흰 나무 조각      month_peg.webp   빈 나무 못 (그림자 포함)
+  month_tag_shadow.webp    조각과 못의 그림자. 고른 날은 이것 대신 후광을 깐다
+  month_halo.webp          월 보기, 고른 날: 조각 뒤에서 번지는 따뜻한 빛
+  record_board.webp        연 보기 판 (360×600dp + 둘레 그림자)          year_recess.webp      연 보기, 고른 날의 얕게 파인 자리
   year_hole.webp           판에 뚫은 홈       year_bead_1..4.webp   홈에 앉은 흰 원목 구슬       year_today_ring.webp   오늘: 박아 넣은 호두나무 고리
 
 재질·도우미는 scripts/main/render_room.py, render_props.py 것을 쓴다. 빛은 다른 화면과 같은 왼쪽 위. 사진·AI 그림은 쓰지 않는다.
-사용: python scripts/record/render_record_boards.py <임시폴더> [board|chips|holes|recess ...] [--quick]   (저장소 루트에서)
+사용: python scripts/record/render_record_boards.py <임시폴더> [month_board|tags|halo|board|holes|recess ...] [--quick]   (저장소 루트에서)
 """
 import math
 import os
@@ -16,13 +18,13 @@ import sys
 import bpy
 import cv2
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "main"))
-from render_props import CM, DETAIL, save, shade_only  # noqa: E402
+from render_props import CM, DETAIL, camera as level_camera, resample, save, shade_only  # noqa: E402
 from render_room import (  # noqa: E402
-    add, catcher, lathe, light, material, math_node, mesh_object, mix, oak, over, plain, ramp, reset, rounded, shoot, world)
+    add, box, catcher, lathe, light, material, math_node, mesh_object, mix, oak, over, plain, ramp, reset, rounded, shoot, world, Tubes)
 
 TILT = math.radians(6)       # 살짝 아래에서 본다: 판·칩의 아래 옆면(두께)이 얇게 보인다
 
@@ -79,8 +81,8 @@ def board(tmp):
     save(DETAIL, "record_board.webp", over(layers[0], shade_only(layers[1], 0.62, 0.14, (side * s * 0.9, 24))), 90)
 
 
-def turned(name, light_, dark, scale, seed, rough, ring=None):
-    """선반에서 깎은 원판의 나무: 가로 결 + 가는 물관. ring 이면 새긴 점선 고리 (반지름, 폭, 개수)."""
+def turned(name, light_, dark, scale, seed, rough):
+    """선반에서 깎은 나무: 한 방향의 결 + 가는 물관."""
     m, nt, out = material(name)
     co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
     mp = add(nt, "ShaderNodeMapping", {"Vector": co, "Location": (seed * 7.3, seed * 3.1, seed * 5.7), "Rotation": (0, 0.10 * (seed % 3 - 1), 0), "Scale": (0.10 * scale, scale, scale)}).outputs[0]
@@ -90,16 +92,6 @@ def turned(name, light_, dark, scale, seed, rough, ring=None):
     col = ramp(nt, wave, [(0.30, dark), (0.52, tuple((a + b) / 2 for a, b in zip(light_, dark))), (0.72, light_)])
     col = mix(nt, math_node(nt, "MULTIPLY", pores, 0.38), col, tuple(c * 0.45 for c in dark))
     height = math_node(nt, "MULTIPLY", pores, -0.25)
-    if ring:
-        r0, half, count = ring
-        x, _, z = (add(nt, "ShaderNodeSeparateXYZ", {"Vector": co}).outputs[i] for i in range(3))
-        r = math_node(nt, "SQRT", math_node(nt, "ADD", math_node(nt, "MULTIPLY", x, x), math_node(nt, "MULTIPLY", z, z)))
-        edge = math_node(nt, "SUBTRACT", 1.0, math_node(nt, "DIVIDE", math_node(nt, "ABSOLUTE", math_node(nt, "SUBTRACT", r, r0)), half))
-        turn = math_node(nt, "MULTIPLY", math_node(nt, "ADD", math_node(nt, "DIVIDE", math_node(nt, "ARCTAN2", z, x), 2 * math.pi), 1.0), float(count))
-        dash = math_node(nt, "LESS_THAN", math_node(nt, "FRACT", turn), 0.58)
-        cut = math_node(nt, "MULTIPLY", math_node(nt, "MINIMUM", math_node(nt, "MULTIPLY", math_node(nt, "MAXIMUM", edge, 0.0), 2.5), 1.0), dash)
-        col = mix(nt, math_node(nt, "MULTIPLY", cut, 0.62), col, (0.30, 0.175, 0.085))
-        height = math_node(nt, "SUBTRACT", height, cut)
     b = add(nt, "ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": rough, "Specular IOR Level": 0.24,
                                             "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.45, "Distance": 0.35, "Height": height}).outputs[0]})
     nt.links.new(b.outputs[0], out.inputs[0])
@@ -114,43 +106,124 @@ def disc(name, radius, thick, edge, mat, z=0.0):
     return ob
 
 
-def chips(tmp):
-    """원판 지름 42dp, 그림은 63dp 정사각형 한가운데."""
-    s, box_ = 3.5, 63
-    px = round(box_ * s)
-    jobs = [(f"chip_walnut_{i + 1}", "walnut", i) for i in range(3)] + [(f"chip_maple_{i + 1}", "maple", i) for i in range(2)]
-    for name, kind, i in jobs:
+def month_board(tmp):
+    """받침 선반이 달린 판. 눈높이가 판 가운데쯤이라 판은 반듯한 네모로, 선반 윗면은 앞으로 벌어져 보인다."""
+    s = 2.3
+    W, H, LEDGE_TOP, FRONT, side, top, below = 345, 400, 30, 15, 40, 10, 40
+    dist, deep = 733, 100                       # 판이 선반 앞면보다 100 뒤: 733/833 = 0.88 배로 보인다
+    real = W * (dist + deep) / dist
+    w, h = round((W + side * 2) * s), round((top + H + LEDGE_TOP + FRONT + below) * s)
+    layers = []
+    for cast in (False, True):
+        sc = reset()
+        level_camera(sc, w, h, s, dist, LEDGE_TOP * (dist + deep) / deep, (top + H + LEDGE_TOP) * s)
+        k = CM
+        for name, lo, hi, axis, seed in (("panel", (-real / 2, deep, -FRONT), (real / 2, deep + 16, H * (dist + deep) / dist), "z", 47),
+                                         ("ledge", (-real / 2, 0, -FRONT), (real / 2, deep, 0), "x", 11)):
+            ob = box(name, tuple(v / k for v in lo), tuple(v / k for v in hi), oak(name, axis, seed, -0.10), 0.42)
+            ob.modifiers["b"].segments = 5
+            ob.scale = (k, k, k)
+        if cast:
+            catcher((-900, deep + 16, -900), (900, deep + 18, 1200))
+        world(0.78)
+        light("AREA", (-560, -620, 980), (0, deep, 170), 5.4e6, 380)
+        layers.append(shoot(sc, f"{tmp}/month_board_{int(cast)}.png", 96 if not cast else 64))
+    save(DETAIL, "month_board.webp", over(layers[0], shade_only(layers[1], 0.60, 0.14, (14 * s, 20))), 90)
+
+
+# 월 보기 한 칸 (칸 폭 = 46): 못은 위에서 15, 조각 가운데는 43.5. 그림은 60×78 이고 칸 가운데에 맞춘다
+TAG_W, TAG_H, TAG_R, DROP, TAG_LOW = 60, 78, 18.4, 28.5, 10.5
+
+
+def tags(tmp):
+    s = 3.6
+    w, h = round(TAG_W * s), round(TAG_H * s)
+    lift, turn = math.radians(13), math.radians(9)      # 살짝 위·오른쪽에서 본다: 못의 길이가 보인다
+    view = Vector((math.sin(turn) * math.cos(lift), -math.cos(turn) * math.cos(lift), math.sin(lift)))
+    for name in ("month_peg", "month_tag_1", "month_tag_2", "month_tag_3"):
+        i = 0 if name == "month_peg" else int(name[-1])
         layers = []
         for cast in (False, True):
             sc = reset()
-            camera(sc, px, px, s)
-            if kind == "walnut":
-                # 결이 원판 좌표(눕힌 상태)에서 x 를 따라 흐르게 Object 좌표를 그대로 쓴다
-                d = disc("chip", 21, 5.2, 2.1, turned("walnut", (0.255, 0.112, 0.046), (0.092, 0.034, 0.013), 0.34, i + 2, 0.52))
-                d.location = (0, -1.0, 0)
-                peg = lathe("peg", rounded([(0.01, 0), (2.7, 0), (2.7, 11.5), (0.01, 11.5)], 0.9, 6), turned("peg", (0.80, 0.60, 0.36), (0.58, 0.39, 0.20), 0.9, 5, 0.5), 48)
-                peg.rotation_euler = (math.pi / 2, 0, 0)
-                peg.location = (0, 0, 15.4)
-            else:
-                disc("chip", 21, 2.2, 0.8, maple(i))
+            cam = bpy.data.cameras.new("c")
+            cam.type, cam.ortho_scale, cam.clip_end = "ORTHO", TAG_H, 3000
+            ob = bpy.data.objects.new("c", cam)
+            up = (Vector((0, 0, 1)) - view * view.z).normalized()
+            target = Vector((0, -8.6, -DROP)) + up * TAG_LOW
+            ob.location = target + view * 600
+            ob.rotation_euler = (-view).to_track_quat("-Z", "Y").to_euler()
+            bpy.context.collection.objects.link(ob)
+            sc.camera = ob
+            sc.render.resolution_x, sc.render.resolution_y = w, h
+            peg = lathe("peg", rounded([(0.01, 0), (2.5, 0), (2.75, 12.5), (0.01, 12.5)], 0.8, 6), turned("peg", (0.42, 0.245, 0.120), (0.235, 0.120, 0.052), 1.1, 5, 0.6), 48)
+            peg.rotation_euler = (math.pi / 2 - math.radians(5), 0, 0)
+            if i:
+                hang(i)
             if cast:
                 catcher((-300, 0, -300), (300, 2, 300))
-            lamp(42, 0.62 if kind == "walnut" else 0.70, 1.15 if kind == "walnut" else 0.95, 0.5)
-            layers.append(shoot(sc, f"{tmp}/{name}_{int(cast)}.png", 160 if not cast else 96))
-        save(DETAIL, f"{name}.webp", over(layers[0], shade_only(layers[1], 0.85, 0.10, (14, 14))), 92)
+            world(0.80)
+            light("AREA", (-95, -115, 110), (0, 0, -20), 92000, 42)
+            layers.append(shoot(sc, f"{tmp}/{name}_{int(cast)}.png", 200 if not cast else 96))
+        shade = shade_only(layers[1], 0.80, 0.10, (16, 16))
+        save(DETAIL, f"{name}.webp", layers[0] if i else over(layers[0], shade), 93)
+        if i == 1:
+            save(DETAIL, "month_tag_shadow.webp", shade, 90)
 
 
-def maple(i):
-    m = turned("maple", (0.86, 0.72, 0.51), (0.72, 0.555, 0.355), 0.30, i + 11, 0.62, ring=(16.4, 0.62, 30))
-    # 눕혀 만든 원판이라 고리 계산의 (x, z) 를 (x, y) 로 바꾼다
-    for n in m.node_tree.nodes:
-        if n.bl_idname == "ShaderNodeSeparateXYZ":
-            for link in list(m.node_tree.links):
-                if link.from_node == n and link.from_socket.name == "Z":
-                    to = link.to_socket
-                    m.node_tree.links.remove(link)
-                    m.node_tree.links.new(n.outputs["Y"], to)
-    return m
+def hang(i):
+    """못에 걸린 조각 하나: 구멍 뚫린 흰 나무 원판, 구멍을 지나 못을 감고 위에서 묶은 가죽끈."""
+    g = random.Random(i + 40)
+    front = -10.0
+    d = disc("tag", TAG_R, 4.4, 0.9, turned("tag", (0.97, 0.905, 0.80), (0.89, 0.795, 0.655), 0.22, i + 30, 0.6))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=1.75, depth=30, location=(0, TAG_R - 4.4, 0))
+    cutter = bpy.context.object
+    cutter.hide_render = True
+    m = d.modifiers.new("hole", "BOOLEAN")
+    m.object, m.operation = cutter, "DIFFERENCE"
+    # 위쪽이 조금 앞으로 기울어 아래 두께가 보인다
+    place = Matrix.Translation((0, front + 4.4, -DROP)) @ Matrix.Rotation(math.radians(g.uniform(-3, 3)), 4, "Y") @ Matrix.Rotation(math.pi / 2 - math.radians(28), 4, "X")
+    d.matrix_world = place
+    cutter.matrix_world = place @ Matrix.Translation((0, TAG_R - 4.4, 0))
+    hole = place @ Vector((0, TAG_R - 4.4, 4.4))
+    inside = place @ Vector((0, TAG_R - 4.4, 1.0))
+    t = Tubes()
+    y = -7.6
+    knot = Vector((0.5, y - 0.4, 4.0))
+    for side in (-1, 1):
+        line = [inside, hole + Vector((side * 0.35, -0.5, 0.4)), Vector((side * 1.9, y - 0.8, -7.2)), Vector((side * 3.4, y, -0.6)), Vector((side * 2.6, y, 2.6)), knot]
+        line = resample(line, 0.35)
+        t.add(line, [0.60] * len(line), 10)
+    for dx in (-0.45, 0.45):
+        ring = [knot + Vector((dx + 0.25 * math.sin(b), -1.05 * math.cos(b), 1.25 * math.sin(b))) for b in np.linspace(0, 2 * math.pi, 30)]
+        t.add(ring, [0.58] * len(ring), 10)
+    for end in ((4.6 + g.uniform(-0.6, 0.6), -1.6, 5.6), (6.4 + g.uniform(-0.6, 0.6), -1.0, 3.6 + g.uniform(-0.5, 0.8))):
+        e = Vector(end)
+        line = resample([knot, knot + e * 0.45 + Vector((-0.2, -0.4, 0.5)), knot + e], 0.35)
+        t.add(line, [0.60] * (len(line) - 1) + [0.52], 10)
+    mat, nt, out = material("leather")
+    co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
+    n = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 1.3, "Detail": 5.0}).outputs[0]
+    b = add(nt, "ShaderNodeBsdfPrincipled", {"Base Color": ramp(nt, n, [(0.3, (0.155, 0.058, 0.026)), (0.7, (0.285, 0.120, 0.058))]), "Roughness": 0.62, "Specular IOR Level": 0.3,
+                                            "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.35, "Distance": 0.1, "Height": n}).outputs[0]})
+    nt.links.new(b.outputs[0], out.inputs[0])
+    mesh_object("cord", t.v, t.f, mat)
+
+
+def halo(tmp):
+    """고른 날의 빛: 조각 뒤에 숨은 등이 판을 비추듯, 조각 가장자리에서 가장 밝고 빠르게 옅어진다. 96×96 가운데가 조각 가운데."""
+    s, size = 2.5, 96
+    n = round(size * s)
+    ys, xs = np.mgrid[0:n, 0:n].astype(np.float32)
+    away = np.maximum(np.hypot(xs - (n - 1) / 2, ys - (n - 1) / 2) / s - (TAG_R - 1), 0)
+    glow = 0.62 * np.exp(-(away / 4.6) ** 1.2) + 0.36 * np.exp(-(away / 12.0) ** 1.6)
+    glow *= np.clip((size / 2 - TAG_R + 1 - away) / 8, 0, 1)
+    inner = np.hypot(xs - (n - 1) / 2, ys - (n - 1) / 2) / s
+    glow *= np.clip((inner - 16.0) / 1.2, 0, 1)          # 조각 안쪽은 비운다: 끈 구멍으로 빛이 새지 않게
+    warm = np.clip(away / 16, 0, 1)[..., None]
+    colour = np.array([222, 246, 255]) * (1 - warm) + np.array([150, 208, 255]) * warm      # BGR: 크림 → 호박빛
+    rng = np.random.default_rng(3)
+    alpha = np.clip(glow * 255 + rng.uniform(-0.5, 0.5, glow.shape), 0, 255)                # 옅은 단계가 띠로 보이지 않게
+    save(DETAIL, "month_halo.webp", np.dstack([colour, alpha]).astype(np.uint8), 96)
 
 
 def holes(tmp):
@@ -209,8 +282,8 @@ def holes(tmp):
 
 def recess(tmp):
     """고른 날: 판을 얕게 깎아 낸 자리. 바닥은 조금 어둡고, 왼쪽 위 안쪽에 그늘, 오른쪽 아래 턱에 빛."""
-    for name, w, h, radius, s, deep in (("month_recess", 47, 64, 12, 3.5, 2.4), ("year_recess", 24, 21, 6, 5.0, 1.1)):
-        pad = 3 if name == "month_recess" else 1.5
+    for name, w, h, radius, s, deep in (("year_recess", 24, 21, 6, 5.0, 1.1),):
+        pad = 1.5
         W, H = round((w + pad * 2) * s), round((h + pad * 2) * s)
         mask = np.zeros((H * 4, W * 4), np.uint8)
         a, b, r = int(pad * s * 4), int(radius * s * 4), 0
@@ -236,7 +309,7 @@ def recess(tmp):
         save(DETAIL, f"{name}.webp", np.clip(out, 0, 255).astype(np.uint8), 94)
 
 
-ALL = {"board": board, "chips": chips, "holes": holes, "recess": recess}
+ALL = {"month_board": month_board, "tags": tags, "halo": halo, "board": board, "holes": holes, "recess": recess}
 
 if __name__ == "__main__":
     folder = sys.argv[1]

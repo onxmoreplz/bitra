@@ -140,7 +140,7 @@ private val TopAndSides: WindowInsets
 
 private const val TITLE_PATTERN_SKELETON = "yMMMM"
 private val TITLE_HEIGHT = 40.dp
-private val TITLE_TOP = 24.dp
+private val TITLE_TOP = 16.dp
 private val TITLE_SIDE = 4.dp
-private val TITLE_GAP = 24.dp
-private val BOARD_BOTTOM_GAP = 44.dp
+private val TITLE_GAP = 18.dp
+private val BOARD_BOTTOM_GAP = 36.dp

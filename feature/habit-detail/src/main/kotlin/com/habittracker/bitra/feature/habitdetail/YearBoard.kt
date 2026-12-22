@@ -11,6 +11,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
@@ -61,7 +63,7 @@ internal fun YearBoard(
         val widthPx = with(LocalDensity.current) { maxWidth.toPx() }
         val unit = widthPx / YearBoardGrid.WIDTH
         val art = rememberYearArt()
-        val board = rememberRecordBoard()
+        val board = ImageBitmap.imageResource(RecordBoard.Year.image)
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
@@ -76,7 +78,7 @@ internal fun YearBoard(
                     }
                 },
         ) {
-            drawRecordBoard(board)
+            drawRecordBoard(RecordBoard.Year, board)
             drawLabels(textMeasurer, unit)
             drawGroupLines(unit)
             // 고른 날: 판을 얕게 깎아 낸 자리에 구슬이 놓인다
