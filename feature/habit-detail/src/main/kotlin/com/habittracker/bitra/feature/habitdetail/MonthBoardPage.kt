@@ -65,6 +65,7 @@ internal fun MonthBoardPage(
             beadCounts = remember(state.beadsByDay) { BeadCounts(state.beadsByDay) },
             today = today,
             selectedDay = state.selectedBoardDay,
+            shelfObject = state.shelfObject,
             onSelectDay = { onIntent(HabitDetailIntent.SelectBoardDay(it)) },
             modifier = Modifier.padding(top = TITLE_GAP, bottom = BOARD_BOTTOM_GAP),
         )

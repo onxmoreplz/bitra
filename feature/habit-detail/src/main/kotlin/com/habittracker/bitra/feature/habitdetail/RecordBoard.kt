@@ -1,8 +1,11 @@
 package com.habittracker.bitra.feature.habitdetail
 
 import androidx.annotation.DrawableRes
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -77,3 +80,9 @@ internal fun DrawScope.drawCentered(image: ImageBitmap, center: Offset, target: 
     dstSize = IntSize(target.width.roundToInt(), target.height.roundToInt()),
     filterQuality = FilterQuality.High,
 )
+
+/** 고른 날의 바탕: 옅은 그림자색으로 영역만 잡는다. [area] 를 주지 않으면 그리는 자리 전체다. */
+internal fun DrawScope.drawPickedArea(corner: Float, area: Rect = Rect(Offset.Zero, size)) =
+    drawRoundRect(PickedShade, area.topLeft, area.size, CornerRadius(corner))
+
+private val PickedShade = Color(0x33301A0A)

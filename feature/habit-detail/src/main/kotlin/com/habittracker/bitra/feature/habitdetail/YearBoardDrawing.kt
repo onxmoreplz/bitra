@@ -89,13 +89,12 @@ private fun fadedLine(color: Color, left: Float, right: Float) = Brush.horizonta
     endX = right,
 )
 
-/** 연 보기의 작은 그림들: 홈, 홈에 앉은 흰 원목 구슬(결이 다른 몇 알), 오늘의 고리, 고른 날의 파인 자리. */
+/** 연 보기의 작은 그림들: 홈, 홈에 앉은 흰 원목 구슬(결이 다른 몇 알), 오늘의 고리. */
 @Immutable
 internal class YearArt(
     val hole: ImageBitmap,
     val beads: List<ImageBitmap>,
     val todayRing: ImageBitmap,
-    val recess: ImageBitmap,
 )
 
 @Composable
@@ -109,7 +108,6 @@ internal fun rememberYearArt(): YearArt {
                 R.drawable.year_bead_1, R.drawable.year_bead_2, R.drawable.year_bead_3, R.drawable.year_bead_4,
             ).map(::load),
             todayRing = load(R.drawable.year_today_ring),
-            recess = load(R.drawable.year_recess),
         )
     }
 }

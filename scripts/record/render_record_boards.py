@@ -3,12 +3,11 @@
   month_board.webp         월 보기: 받침 선반이 달린 세로 결 오크 판 (345×445dp + 둘레 그림자). 가운데를 세로로 늘여 쓴다
   month_tag_1..3.webp      월 보기, 담은 날: 나무 못에 가죽끈으로 건 흰 나무 조각      month_peg.webp   빈 나무 못 (그림자 포함)
   month_tag_shadow.webp    조각과 못의 그림자
-  month_recess.webp        월 보기, 고른 날의 얕게 파인 자리
-  record_board.webp        연 보기 판 (360×600dp + 둘레 그림자)          year_recess.webp      연 보기, 고른 날의 얕게 파인 자리
+  record_board.webp        연 보기 판 (360×600dp + 둘레 그림자)
   year_hole.webp           판에 뚫은 홈       year_bead_1..4.webp   홈에 앉은 흰 원목 구슬       year_today_ring.webp   오늘: 박아 넣은 호두나무 고리
 
 재질·도우미는 scripts/main/render_room.py, render_props.py 것을 쓴다. 빛은 다른 화면과 같은 왼쪽 위. 사진·AI 그림은 쓰지 않는다.
-사용: python scripts/record/render_record_boards.py <임시폴더> [month_board|tags|board|holes|recess ...] [--quick]   (저장소 루트에서)
+사용: python scripts/record/render_record_boards.py <임시폴더> [month_board|tags|board|holes ...] [--quick]   (저장소 루트에서)
 """
 import math
 import os
@@ -263,36 +262,7 @@ def holes(tmp):
     save(DETAIL, "year_today_ring.webp", shoot(sc, f"{tmp}/ring.png", 160), 93)
 
 
-def recess(tmp):
-    """고른 날: 판을 얕게 깎아 낸 자리. 바닥은 조금 어둡고, 왼쪽 위 안쪽에 그늘, 오른쪽 아래 턱에 빛."""
-    for name, w, h, radius, s, deep in (("month_recess", 46, 65.7, 11, 3.6, 2.4), ("year_recess", 24, 21, 6, 5.0, 1.1)):
-        pad = 3 if name == "month_recess" else 1.5
-        W, H = round((w + pad * 2) * s), round((h + pad * 2) * s)
-        mask = np.zeros((H * 4, W * 4), np.uint8)
-        a, b, r = int(pad * s * 4), int(radius * s * 4), 0
-        x0, y0, x1, y1 = a, a, W * 4 - a, H * 4 - a
-        cv2.rectangle(mask, (x0 + b, y0), (x1 - b, y1), 255, -1)
-        cv2.rectangle(mask, (x0, y0 + b), (x1, y1 - b), 255, -1)
-        for cx, cy in ((x0 + b, y0 + b), (x1 - b, y0 + b), (x0 + b, y1 - b), (x1 - b, y1 - b)):
-            cv2.circle(mask, (cx, cy), b, 255, -1)
-        inside = cv2.resize(mask, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
-
-        def moved(dx, dy, blur):
-            m = cv2.warpAffine(inside, np.float32([[1, 0, dx * s], [0, 1, dy * s]]), (W, H))
-            return cv2.GaussianBlur(m, (0, 0), blur * s)
-        shade = inside * (1 - moved(deep * 0.5, deep * 0.7, deep * 0.55))
-        rim = inside * np.clip(1 - moved(0.22 * deep, 0.3 * deep, 0.10 * deep), 0, 1)
-        lip = np.clip(moved(0.18 * deep, 0.26 * deep, 0.10 * deep) - inside, 0, 1)
-        dark = np.clip(inside * 0.115 + shade * 0.42 + rim * 0.20, 0, 1)
-        out = np.zeros((H, W, 4), np.float32)
-        alpha = dark + lip * 0.60
-        colour = np.dstack([np.full((H, W), c, np.float32) for c in (18, 38, 66)])
-        colour = (colour * dark[..., None] + np.array([225, 243, 255]) * (lip * 0.60)[..., None]) / np.maximum(alpha, 1e-3)[..., None]
-        out[..., :3], out[..., 3] = colour, alpha * 255
-        save(DETAIL, f"{name}.webp", np.clip(out, 0, 255).astype(np.uint8), 94)
-
-
-ALL = {"month_board": month_board, "tags": tags, "board": board, "holes": holes, "recess": recess}
+ALL = {"month_board": month_board, "tags": tags, "board": board, "holes": holes}
 
 if __name__ == "__main__":
     folder = sys.argv[1]

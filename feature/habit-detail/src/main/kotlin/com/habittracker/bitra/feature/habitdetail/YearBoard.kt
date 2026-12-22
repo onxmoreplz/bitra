@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -81,10 +81,11 @@ internal fun YearBoard(
             drawRecordBoard(RecordBoard.Year, board)
             drawLabels(textMeasurer, unit)
             drawGroupLines(unit)
-            // 고른 날: 판을 얕게 깎아 낸 자리에 구슬이 놓인다
+            // 고른 날: 칸 뒤에 옅은 그림자색 바탕을 깐다
             selectedDay?.takeIf { it.year == year }?.let { day ->
                 val center = YearBoardGrid.center(day.monthValue, day.dayOfMonth) * unit
-                drawCentered(art.recess, center, Size(RECESS_WIDTH, RECESS_HEIGHT) * unit)
+                val half = Offset(PICKED_HALF_WIDTH, PICKED_HALF_HEIGHT) * unit
+                drawPickedArea(PICKED_CORNER * unit, Rect(center - half, center + half))
             }
             drawDays(year, beadDays, today, art, unit)
         }
@@ -123,9 +124,10 @@ internal object YearBoardGrid {
     }
 }
 
-/** 파인 자리 그림의 크기 (판 단위): 칸 24×21 + 턱의 빛이 지는 여백. */
-private const val RECESS_WIDTH = 27f
-private const val RECESS_HEIGHT = 24f
+// 고른 날의 바탕 (판 단위)
+private const val PICKED_HALF_WIDTH = 12f
+private const val PICKED_HALF_HEIGHT = 10.5f
+private const val PICKED_CORNER = 6f
 
 @Preview(widthDp = 360)
 @Composable

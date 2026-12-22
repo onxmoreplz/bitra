@@ -59,7 +59,7 @@ internal fun MonthBoardPagePreview() {
 @Preview(widthDp = 390, heightDp = 805)
 @Composable
 internal fun MonthBoardTwoBeadsPreview() {
-    MonthPreviewFrame(decemberState(today = 10, picked = 9, beadDays = mapOf(6 to 1, 9 to 2)))
+    MonthPreviewFrame(decemberState(today = 10, picked = 9, beadDays = mapOf(6 to 1, 9 to 2)).copy(shelfObject = 4))
 }
 
 /** 월 보기: 시작한 날(2일) 전은 흐리게, 하루에 한 알만 담은 날을 골랐을 때(메모 없음). */
@@ -75,7 +75,7 @@ internal fun MonthBoardCurrentPreview() {
 @Preview(widthDp = 390, heightDp = 780)
 @Composable
 internal fun MonthBoardManyBeadsPreview() {
-    MonthPreviewFrame(decemberState(today = 10, picked = 9, beadDays = mapOf(6 to 1, 9 to 5)))
+    MonthPreviewFrame(decemberState(today = 10, picked = 9, beadDays = mapOf(6 to 1, 9 to 5)).copy(shelfObject = 22))
 }
 
 /** 월 보기: 한 달이 6주에 걸치는 달(2026년 8월)과 고른 날이 없는 시트. 마지막 주가 시트에 잘리지 않는지 본다. */
@@ -89,6 +89,7 @@ internal fun MonthBoardSixWeeksPreview() {
         startDate = LocalDate.of(2026, 8, 1),
         boardYear = 2026,
         boardMonth = 8,
+        shelfObject = 15,
         beadsByDay = listOf(3, 4, 10, 17, 24, 28).associate { LocalDate.of(2026, 8, it) to 1 },
         drops = listOf(3, 4, 10, 17, 24, 28).map {
             BeadDrop("a$it", "h", Instant.parse("2026-08-%02dT03:00:00Z".format(it)))

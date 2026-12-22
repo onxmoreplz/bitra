@@ -44,6 +44,7 @@ internal fun MonthBoard(
     beadCounts: BeadCounts,
     today: LocalDate,
     selectedDay: LocalDate?,
+    shelfObject: Int,
     onSelectDay: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -67,8 +68,8 @@ internal fun MonthBoard(
                     )
                 }
             }
-            // 판 아래 받침 선반의 자리
-            Spacer(modifier = Modifier.fillMaxWidth().aspectRatio(LEDGE_ASPECT))
+            // 판 아래 받침 선반의 자리. 회원마다 다른 소품이 놓인다
+            LedgeWithObject(index = shelfObject, modifier = Modifier.fillMaxWidth().aspectRatio(LEDGE_ASPECT))
         }
     }
 }
@@ -83,7 +84,7 @@ private fun WeekRow(
     onSelectDay: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // 고른 날의 파인 자리가 위아래 줄의 조각을 덮지 않게 그 줄을 먼저 그린다
+    // 고른 날의 바탕이 위아래 줄의 조각을 덮지 않게 그 줄을 먼저 그린다
     val picked = selectedDay != null && selectedDay in week.days
     Row(modifier = modifier.zIndex(if (picked) -1f else 0f).fillMaxWidth()) {
         week.days.forEach { day ->
@@ -143,7 +144,7 @@ private const val BOARD_SHARE = 0.83f
 private const val LEDGE_ASPECT = 345f / 45f
 private val BOARD_SIDE = 12.dp
 private val BOARD_TOP = 24.dp
-private val BOARD_BOTTOM = 12.dp
+private val BOARD_BOTTOM = 16.dp
 private val HEADER_HEIGHT = 24.dp
 private val HEADER_GAP = 8.dp
 

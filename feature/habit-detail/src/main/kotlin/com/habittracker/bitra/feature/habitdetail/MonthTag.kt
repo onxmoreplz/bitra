@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -41,7 +42,7 @@ import java.time.format.DateTimeFormatter
  * - 담은 날: 못에 가죽끈으로 건 흰 나무 조각 위의 숫자. 누르면 아래 시트가 그날로 바뀐다.
  * - 담지 않은 날(생성일 이전 포함): 빈 못과 판에 새긴 숫자만.
  * - 앞으로 올 날: 같은 자리에 연한 숫자.
- * 지금 보는 날은 칸 뒤의 판이 얕게 파여 음영이 진다 (연 보기와 같은 표현). 칸 전체가 누르는 자리다.
+ * 지금 보는 날은 칸 뒤에 옅은 그림자색 바탕을 깐다 (연 보기와 같은 표현). 칸 전체가 누르는 자리다.
  */
 @Composable
 internal fun DayTag(
@@ -59,10 +60,10 @@ internal fun DayTag(
     val description = dayDescription(day, beads)
     Box(
         modifier = modifier
-            // 파인 자리는 판의 일부라 옆 칸의 조각 그림자보다 아래에 깔린다
+            // 바탕은 판 위에 깔리는 것이라 옆 칸의 조각 그림자보다 아래에 둔다
             .zIndex(if (selected) -1f else 0f)
             .drawBehind {
-                if (selected) drawRecess(art.recess)
+                if (selected) drawPickedArea(PICKED_CORNER.toPx())
                 if (done) drawInCell(art.shadow)
                 drawInCell(if (done) art.tag(day) else art.peg)
             }
@@ -116,13 +117,12 @@ private fun Modifier.dayTagSemantics(label: String, selected: Boolean, done: Boo
         if (done) role = Role.Button
     }
 
-/** 못·조각·그림자·파인 자리 그림. 칸마다 따로 읽지 않고 달력이 한 벌을 나눠 준다. */
+/** 못·조각·그림자 그림. 칸마다 따로 읽지 않고 달력이 한 벌을 나눠 준다. */
 @Immutable
 internal class TagArt(
     private val tags: List<ImageBitmap>,
     val shadow: ImageBitmap,
     val peg: ImageBitmap,
-    val recess: ImageBitmap,
 ) {
     /** 날짜마다 나뭇결과 매듭이 조금씩 다른 조각을 번갈아 쓴다. */
     fun tag(day: LocalDate): ImageBitmap = tags[day.dayOfMonth % tags.size]
@@ -137,15 +137,8 @@ internal fun rememberTagArt(): TagArt {
             tags = listOf(R.drawable.month_tag_1, R.drawable.month_tag_2, R.drawable.month_tag_3).map(::load),
             shadow = load(R.drawable.month_tag_shadow),
             peg = load(R.drawable.month_peg),
-            recess = load(R.drawable.month_recess),
         )
     }
-}
-
-/** 고른 날: 칸만 한 자리가 얕게 파인 음영. */
-private fun DrawScope.drawRecess(recess: ImageBitmap) {
-    val unit = size.width / CELL_WIDTH
-    drawCentered(recess, center, Size(CELL_WIDTH + RECESS_PAD * 2, CELL_HEIGHT + RECESS_PAD * 2) * unit)
 }
 
 /** 칸 그림(60×78)은 칸(46 폭)보다 둘레가 넓고, 가운데가 칸 가운데와 같다. */
@@ -158,9 +151,7 @@ private const val CELL_HEIGHT = 65.7f
 private const val TAG_CENTER = 43.5f
 private const val ART_WIDTH = 60f
 private const val ART_HEIGHT = 78f
-
-/** 파인 자리 그림에서 칸 둘레에 턱의 빛이 지는 여백. */
-private const val RECESS_PAD = 3f
+private val PICKED_CORNER = 10.dp
 
 /** 칸의 폭 : 높이. */
 internal const val DAY_CELL_ASPECT = CELL_WIDTH / CELL_HEIGHT

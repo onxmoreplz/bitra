@@ -51,6 +51,8 @@ data class HabitDetailState(
     val boardMonth: Int? = null,
     /** 한 해 보기에서 고른 날. 그날 담은 시각을 카드로 보여준다. null이면 고른 날이 없다. */
     val selectedBoardDay: LocalDate? = null,
+    /** 월 보기 받침 선반에 놓는 소품 번호. 회원마다 다르다 ([ShelfObjects]). */
+    val shelfObject: Int = ShelfObjects.GUEST,
     val zone: ZoneId = ZoneId.systemDefault(),
     /** 구슬 소리·진동 (기기 설정). */
     val feedback: FeedbackSettings = FeedbackSettings(),
