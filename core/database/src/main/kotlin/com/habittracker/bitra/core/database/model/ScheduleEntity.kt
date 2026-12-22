@@ -4,6 +4,8 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.habittracker.bitra.core.model.Schedule
+import com.habittracker.bitra.core.model.ScheduleKind
+import com.habittracker.bitra.core.model.ScheduleReminder
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -18,6 +20,9 @@ data class ScheduleEntity(
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
     @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+    @ColumnInfo(defaultValue = "EVENT") val kind: String = ScheduleKind.EVENT.name,
+    @ColumnInfo(defaultValue = "0") val yearly: Boolean = false,
+    @ColumnInfo(defaultValue = "NONE") val reminder: String = ScheduleReminder.NONE.name,
 )
 
 fun ScheduleEntity.asModel(): Schedule = Schedule(
@@ -28,6 +33,9 @@ fun ScheduleEntity.asModel(): Schedule = Schedule(
     createdAt = Instant.ofEpochMilli(createdAt),
     updatedAt = Instant.ofEpochMilli(updatedAt),
     deletedAt = deletedAt?.let(Instant::ofEpochMilli),
+    kind = ScheduleKind.fromStored(kind),
+    yearly = yearly,
+    reminder = ScheduleReminder.fromStored(reminder),
 )
 
 fun Schedule.asEntity(): ScheduleEntity = ScheduleEntity(
@@ -38,6 +46,9 @@ fun Schedule.asEntity(): ScheduleEntity = ScheduleEntity(
     createdAt = createdAt.toEpochMilli(),
     updatedAt = updatedAt.toEpochMilli(),
     deletedAt = deletedAt?.toEpochMilli(),
+    kind = kind.name,
+    yearly = yearly,
+    reminder = reminder.name,
 )
 
 private const val MINUTES_PER_HOUR = 60

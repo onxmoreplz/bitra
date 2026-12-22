@@ -63,20 +63,33 @@ internal fun ScheduleFormCard(
     ) {
         Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
             FormTitle(isNew = form.id == null, onDelete = { onIntent(ScheduleFormIntent.Delete) })
+            KindPicker(selected = form.kind, onChoose = { onIntent(ScheduleFormIntent.ChooseKind(it)) })
             DateStepper(form = form, onIntent = onIntent)
             BitraTextField(
                 value = form.title,
                 onValueChange = { onIntent(ScheduleFormIntent.TypeTitle(it)) },
                 label = null,
-                placeholder = stringResource(R.string.calendar_form_hint),
+                placeholder = stringResource(form.kind.hint),
                 imeAction = ImeAction.Done,
                 maxLength = Schedule.MAX_LENGTH,
                 modifier = Modifier.padding(top = 12.dp),
             )
-            TimeSwitch(on = form.time != null, onChange = { onIntent(ScheduleFormIntent.TurnTime(it)) })
+            if (!form.kind.isSpecial) {
+                FormSwitch(
+                    text = stringResource(R.string.calendar_form_time),
+                    on = form.time != null,
+                    onChange = { onIntent(ScheduleFormIntent.TurnTime(it)) },
+                )
+            }
             form.time?.let { time ->
                 TimeWheel(time = time, onTimeChange = { onIntent(ScheduleFormIntent.ChooseTime(it)) })
             }
+            FormSwitch(
+                text = stringResource(R.string.calendar_form_yearly),
+                on = form.yearly,
+                onChange = { onIntent(ScheduleFormIntent.TurnYearly(it)) },
+            )
+            ReminderPicker(selected = form.reminder, onChoose = { onIntent(ScheduleFormIntent.ChooseReminder(it)) })
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
@@ -117,7 +130,7 @@ private fun FormTitle(isNew: Boolean, onDelete: () -> Unit) {
     }
 }
 
-/** "‹ 12월 24일 목요일 ›": 하루씩 옮긴다. */
+/** "‹ 2026년 12월 24일 목요일 ›": 하루씩 옮긴다. */
 @Composable
 private fun DateStepper(form: ScheduleForm, onIntent: (CalendarIntent) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
@@ -128,7 +141,7 @@ private fun DateStepper(form: ScheduleForm, onIntent: (CalendarIntent) -> Unit) 
             onClick = { onIntent(ScheduleFormIntent.MoveDate(-1)) },
         )
         Text(
-            text = remember(form.date, locale) { dayFormatter(locale).format(form.date) },
+            text = remember(form.date, locale) { dayFormatter(locale, "yEEEEMMMd").format(form.date) },
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
@@ -143,17 +156,16 @@ private fun DateStepper(form: ScheduleForm, onIntent: (CalendarIntent) -> Unit) 
 }
 
 @Composable
-private fun TimeSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
+private fun FormSwitch(text: String, on: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 8.dp)
-            .heightIn(min = 56.dp)
+            .heightIn(min = 52.dp)
             .toggleable(value = on, role = Role.Switch, onValueChange = onChange),
     ) {
         Text(
-            text = stringResource(R.string.calendar_form_time),
+            text = text,
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f),
         )

@@ -5,7 +5,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DayMarks
+import com.habittracker.bitra.core.model.Holiday
+import com.habittracker.bitra.core.model.HolidayName
+import com.habittracker.bitra.core.model.HolidayType
+import com.habittracker.bitra.core.model.Schedule
+import com.habittracker.bitra.core.model.ScheduleKind
+import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 
 @Preview
 @Composable
@@ -113,7 +121,14 @@ internal fun HabitListScreenOliveGrewPreview() {
 
 private val CalendarSample = ShelfCalendarUi(
     today = LocalDate.of(2026, 12, 2),
-    scheduledDays = setOf(4, 15, 24, 31).mapTo(HashSet()) { LocalDate.of(2026, 12, it) },
+    marks = DayMarks.of(
+        YearMonth.of(2026, 12),
+        listOf(
+            Schedule("1", LocalDate.of(2026, 12, 8), null, "Mom", Instant.EPOCH, kind = ScheduleKind.BIRTHDAY),
+            Schedule("2", LocalDate.of(2026, 12, 17), null, "Coco", Instant.EPOCH, kind = ScheduleKind.DOG),
+        ),
+        listOf(Holiday(LocalDate.of(2026, 12, 25), HolidayName.CHRISTMAS, HolidayType.DAY_OFF)),
+    ),
 )
 private const val GREW_PREVIEW_HOURS = 100
 private const val WOOD_PREVIEW_BEADS = 34

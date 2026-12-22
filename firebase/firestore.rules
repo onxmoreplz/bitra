@@ -29,6 +29,12 @@ service cloud.firestore {
         || request.resource.data[field] is int;
     }
 
+    // 앱이 정한 짧은 이름 (일정의 종류·알림). 없어도 통과
+    function shortText(field) {
+      return request.resource.data.get(field, '') is string
+        && request.resource.data.get(field, '').size() <= 20;
+    }
+
     // 구슬 메모: 한 줄, 앱과 같은 60자까지 (BeadDrop.NOTE_MAX_LENGTH)
     function validNote() {
       return !('note' in request.resource.data)
@@ -79,7 +85,10 @@ service cloud.firestore {
         && request.resource.data.title is string
         && request.resource.data.title.size() <= 60
         && request.resource.data.epochDay is int
-        && optionalInt('secondOfDay');
+        && optionalInt('secondOfDay')
+        && shortText('kind')
+        && shortText('reminder')
+        && request.resource.data.get('yearly', false) is bool;
     }
 
     // ---------- 함께 채우는 병 (2026-12-07) ----------

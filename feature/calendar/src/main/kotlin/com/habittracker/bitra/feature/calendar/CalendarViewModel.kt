@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.calendar
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.habittracker.bitra.core.data.repository.HolidayRepository
 import com.habittracker.bitra.core.data.repository.ScheduleRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,7 +15,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class CalendarViewModel @Inject constructor(private val repository: ScheduleRepository) : ViewModel() {
+class CalendarViewModel @Inject constructor(
+    private val repository: ScheduleRepository,
+    private val holidayRepository: HolidayRepository,
+) : ViewModel() {
 
     private val mutableState = MutableStateFlow(CalendarState())
     val state: StateFlow<CalendarState> = mutableState.asStateFlow()
@@ -24,6 +28,9 @@ class CalendarViewModel @Inject constructor(private val repository: ScheduleRepo
             .onEach { schedules ->
                 mutableState.update { CalendarReducer.withSchedules(it, repository.today(), schedules) }
             }
+            .launchIn(viewModelScope)
+        holidayRepository.observe()
+            .onEach { holidays -> mutableState.update { it.copy(holidays = holidays) } }
             .launchIn(viewModelScope)
     }
 
@@ -35,6 +42,7 @@ class CalendarViewModel @Inject constructor(private val repository: ScheduleRepo
                 viewModelScope.launch { repository.save(it.toDraft()) }
             }
             ScheduleFormIntent.Delete -> form?.id?.let { viewModelScope.launch { repository.delete(it) } }
+            is CalendarIntent.ChooseRegion -> holidayRepository.choose(intent.region)
             else -> Unit
         }
     }

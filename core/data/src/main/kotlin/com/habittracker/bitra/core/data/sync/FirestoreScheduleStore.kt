@@ -9,6 +9,8 @@ import com.habittracker.bitra.core.data.sync.FirestoreDocuments.instant
 import com.habittracker.bitra.core.data.sync.FirestoreDocuments.syncedAt
 import com.habittracker.bitra.core.data.sync.FirestoreDocuments.toTimestamp
 import com.habittracker.bitra.core.model.Schedule
+import com.habittracker.bitra.core.model.ScheduleKind
+import com.habittracker.bitra.core.model.ScheduleReminder
 import kotlinx.coroutines.tasks.await
 import java.time.Instant
 import java.time.LocalDate
@@ -48,6 +50,9 @@ internal class FirestoreScheduleStore @Inject constructor(
         EPOCH_DAY to date.toEpochDay(),
         SECOND_OF_DAY to time?.toSecondOfDay(),
         TITLE to title,
+        KIND to kind.name,
+        YEARLY to yearly,
+        REMINDER to reminder.name,
         FirestoreDocuments.CREATED_AT to createdAt.toEpochMilli(),
         FirestoreDocuments.UPDATED_AT to updatedAt.toEpochMilli(),
         FirestoreDocuments.DELETED_AT to deletedAt?.toEpochMilli(),
@@ -64,6 +69,9 @@ internal class FirestoreScheduleStore @Inject constructor(
             createdAt = instant(FirestoreDocuments.CREATED_AT),
             updatedAt = instant(FirestoreDocuments.UPDATED_AT),
             deletedAt = getLong(FirestoreDocuments.DELETED_AT)?.let(Instant::ofEpochMilli),
+            kind = ScheduleKind.fromStored(getString(KIND)),
+            yearly = getBoolean(YEARLY) ?: false,
+            reminder = ScheduleReminder.fromStored(getString(REMINDER)),
         )
     }.getOrNull()
 
@@ -72,6 +80,9 @@ internal class FirestoreScheduleStore @Inject constructor(
         private const val EPOCH_DAY = "epochDay"
         private const val SECOND_OF_DAY = "secondOfDay"
         private const val TITLE = "title"
+        private const val KIND = "kind"
+        private const val YEARLY = "yearly"
+        private const val REMINDER = "reminder"
 
         /** 한 번에 묶을 수 있는 쓰기 수(500)보다 작게 나눈다. */
         private const val BATCH_LIMIT = 400

@@ -1,7 +1,13 @@
 package com.habittracker.bitra.feature.calendar
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.painterResource
+import com.habittracker.bitra.core.designsystem.component.CalendarPiece
+import com.habittracker.bitra.core.model.DayMarks
+import com.habittracker.bitra.core.model.Holiday
+import com.habittracker.bitra.core.model.HolidayType
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,16 +46,15 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-/** 판 아래에 붙은 시트: 고른 날짜와 그날의 일정. 일정이 없으면 안내 글줄을 누르거나 위쪽 + 로 적는다. */
+/** 판 아래에 붙은 시트: 고른 날짜, 그날의 공휴일·기념일, 내 일정. 일정이 없으면 안내 글줄을 누르거나 위쪽 + 로 적는다. */
 @Composable
 internal fun DaySchedules(
-    state: CalendarState,
     day: LocalDate,
+    marks: DayMarks,
     onIntent: (CalendarIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val locale = LocalConfiguration.current.locales[0]
-    val schedules = state.selectedSchedules
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -67,60 +72,96 @@ internal fun DaySchedules(
                 .background(HandleFill, CircleShape),
         )
         Text(
-            text = remember(day, locale) { dayFormatter(locale).format(day) },
+            text = remember(day, locale) { dayFormatter(locale, SHEET_PATTERN).format(day) },
             style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
             modifier = Modifier.padding(vertical = 14.dp),
         )
         SheetLine()
-        if (schedules.isEmpty()) {
-            Text(
-                text = stringResource(R.string.calendar_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(role = Role.Button) { onIntent(CalendarIntent.AddSchedule) }
-                    .padding(vertical = 18.dp),
-            )
-        } else {
-            Column(modifier = Modifier.heightIn(max = LIST_MAX_HEIGHT).verticalScroll(rememberScrollState())) {
-                schedules.forEachIndexed { index, schedule ->
-                    if (index > 0) SheetLine()
-                    ScheduleRow(schedule = schedule, onClick = { onIntent(CalendarIntent.OpenSchedule(schedule.id)) })
-                }
+        Column(modifier = Modifier.heightIn(max = LIST_MAX_HEIGHT).verticalScroll(rememberScrollState())) {
+            marks.holidays.forEach { holiday ->
+                HolidayRow(holiday)
+                SheetLine()
             }
+            marks.schedules.forEachIndexed { index, schedule ->
+                if (index > 0) SheetLine()
+                ScheduleRow(schedule = schedule, onClick = { onIntent(CalendarIntent.OpenSchedule(schedule.id)) })
+            }
+            if (marks.schedules.isEmpty()) EmptyRow(onAdd = { onIntent(CalendarIntent.AddSchedule) })
         }
     }
 }
 
-/** 일정 한 줄: 시각(없으면 하루 종일)과 이름. 누르면 고치는 창이 열린다. */
+@Composable
+private fun EmptyRow(onAdd: () -> Unit) {
+    Text(
+        text = stringResource(R.string.calendar_empty),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onAdd).padding(vertical = 18.dp),
+    )
+}
+
+/** 공휴일·모두의 기념일 한 줄. 누를 수 없다. */
+@Composable
+private fun HolidayRow(holiday: Holiday) {
+    val kind = if (holiday.type.isDayOff) R.string.calendar_holiday else R.string.calendar_observance
+    DayRow(
+        lead = stringResource(kind),
+        piece = CalendarPiece.of(holiday.name).takeIf { holiday.type != HolidayType.SUBSTITUTE },
+        title = holidayLabel(holiday),
+    )
+}
+
+/** 내 일정 한 줄. 누르면 고치는 창이 열린다. */
 @Composable
 private fun ScheduleRow(schedule: Schedule, onClick: () -> Unit) {
+    DayRow(
+        lead = schedule.time?.let { rememberTimeText(it) } ?: stringResource(R.string.calendar_all_day),
+        piece = CalendarPiece.of(schedule.kind),
+        title = schedule.title,
+        onClick = onClick,
+    )
+}
+
+/** 앞에는 조각([piece])이나 짧은 글([lead]), 그다음 이름. [onClick] 이 있으면 끝에 꺾쇠가 붙는다. */
+@Composable
+private fun DayRow(lead: String, piece: CalendarPiece?, title: String, onClick: (() -> Unit)? = null) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick))
             .heightIn(min = 52.dp)
-            .padding(vertical = 10.dp),
+            .padding(vertical = 8.dp),
     ) {
+        Box(modifier = Modifier.widthIn(min = LEAD_WIDTH).padding(end = 12.dp)) {
+            if (piece == null) {
+                Text(
+                    text = lead,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Image(
+                    painter = painterResource(piece.image),
+                    contentDescription = lead,
+                    modifier = Modifier.size(PIECE_SIZE),
+                )
+            }
+        }
         Text(
-            text = schedule.time?.let { rememberTimeText(it) } ?: stringResource(R.string.calendar_all_day),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.widthIn(min = TIME_WIDTH).padding(end = 12.dp),
-        )
-        Text(
-            text = schedule.title,
+            text = title,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f),
         )
-        BitraIconImage(
-            icon = BitraIcon.Chevron,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-            modifier = Modifier.padding(start = 12.dp),
-        )
+        if (onClick != null) {
+            BitraIconImage(
+                icon = BitraIcon.Chevron,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.padding(start = 12.dp),
+            )
+        }
     }
 }
 
@@ -129,9 +170,9 @@ private fun SheetLine() {
     Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(LineFill))
 }
 
-/** 기기 언어의 "12월 24일 목요일" / "Thursday, Dec 24". */
-internal fun dayFormatter(locale: Locale): DateTimeFormatter =
-    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEMMMd"), locale)
+/** 기기 언어의 "12월 24일 목요일" / "Thursday, Dec 24". [skeleton] 은 넣을 항목이다. */
+internal fun dayFormatter(locale: Locale, skeleton: String): DateTimeFormatter =
+    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
 
 @Composable
 private fun rememberTimeText(time: LocalTime): String {
@@ -144,7 +185,9 @@ private fun rememberTimeText(time: LocalTime): String {
 /** 손잡이·날짜·구분선·일정 한 줄이 들어가는 높이. 화면이 스크롤로 넘어갈 기준도 이 값이다. */
 internal val SHEET_MIN_HEIGHT = 140.dp
 private val LIST_MAX_HEIGHT = 280.dp
-private val TIME_WIDTH = 84.dp
+private val LEAD_WIDTH = 84.dp
+private val PIECE_SIZE = 36.dp
+private const val SHEET_PATTERN = "EEEEMMMd"
 private val SHEET_SIDE = 22.dp
 private val SHEET_ELEVATION = 8.dp
 private val SheetShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)

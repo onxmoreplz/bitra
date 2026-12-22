@@ -29,11 +29,16 @@ internal class OfflineFirstScheduleRepository @Inject constructor(
         val title = Schedule.normalize(draft.title)
         if (title.isEmpty()) return
         val existing = draft.id?.let { find(it) }
-        val next = if (existing == null) {
-            Schedule(draft.id ?: idGenerator.newId(), draft.date, draft.time, title, createdAt = timeSource.now())
-        } else {
-            existing.copy(date = draft.date, time = draft.time, title = title)
-        }
+        val base = existing
+            ?: Schedule(draft.id ?: idGenerator.newId(), draft.date, draft.time, title, createdAt = timeSource.now())
+        val next = base.copy(
+            date = draft.date,
+            time = draft.time,
+            title = title,
+            kind = draft.kind,
+            yearly = draft.yearly,
+            reminder = draft.reminder,
+        )
         when {
             existing == null -> write(next)
             next != existing -> write(next.copy(updatedAt = timeSource.after(existing.updatedAt)))

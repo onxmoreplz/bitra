@@ -1,13 +1,11 @@
 """연 기록 화면과 달력의 나무판과 칩·구슬을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22).
 
   month_board.webp         달력: 받침 선반이 달린 세로 결 오크 판 (345×445dp + 둘레 그림자). 가운데를 세로로 늘여 쓴다
-  month_tag_1..3.webp      달력, 일정이 있는 날: 나무 못에 가죽끈으로 건 흰 나무 조각      month_peg.webp   빈 나무 못 (그림자 포함)
-  month_tag_shadow.webp    조각과 못의 그림자
   record_board.webp        연 보기 판 (360×600dp + 둘레 그림자)
   year_hole.webp           판에 뚫은 홈       year_bead_1..4.webp   홈에 앉은 흰 원목 구슬       year_today_ring.webp   오늘: 박아 넣은 호두나무 고리
 
 재질·도우미는 scripts/main/render_room.py, render_props.py 것을 쓴다. 빛은 다른 화면과 같은 왼쪽 위. 사진·AI 그림은 쓰지 않는다.
-사용: python scripts/record/render_record_boards.py <임시폴더> [month_board|tags|board|holes ...] [--quick]   (저장소 루트에서)
+사용: python scripts/record/render_record_boards.py <임시폴더> [month_board|board|holes ...] [--quick]   (저장소 루트에서)
 """
 import math
 import os
@@ -131,84 +129,6 @@ def month_board(tmp):
     save(CALENDAR, "month_board.webp", over(layers[0], shade_only(layers[1], 0.60, 0.14, (14 * s, 20))), 90)
 
 
-# 월 보기 한 칸 (칸 폭 = 46): 못은 위에서 15, 조각 가운데는 43.5. 그림은 60×78 이고 칸 가운데에 맞춘다
-TAG_W, TAG_H, TAG_R, DROP, TAG_LOW = 60, 78, 18.4, 28.5, 10.5
-
-
-def tags(tmp):
-    s = 3.6
-    w, h = round(TAG_W * s), round(TAG_H * s)
-    lift, turn = math.radians(13), math.radians(9)      # 살짝 위·오른쪽에서 본다: 못의 길이가 보인다
-    view = Vector((math.sin(turn) * math.cos(lift), -math.cos(turn) * math.cos(lift), math.sin(lift)))
-    for name in ("month_peg", "month_tag_1", "month_tag_2", "month_tag_3"):
-        i = 0 if name == "month_peg" else int(name[-1])
-        layers = []
-        for cast in (False, True):
-            sc = reset()
-            cam = bpy.data.cameras.new("c")
-            cam.type, cam.ortho_scale, cam.clip_end = "ORTHO", TAG_H, 3000
-            ob = bpy.data.objects.new("c", cam)
-            up = (Vector((0, 0, 1)) - view * view.z).normalized()
-            target = Vector((0, -8.6, -DROP)) + up * (TAG_LOW + 1.1)
-            ob.location = target + view * 600
-            ob.rotation_euler = (-view).to_track_quat("-Z", "Y").to_euler()
-            bpy.context.collection.objects.link(ob)
-            sc.camera = ob
-            sc.render.resolution_x, sc.render.resolution_y = w, h
-            peg = lathe("peg", rounded([(0.01, 0), (2.5, 0), (2.75, 12.5), (0.01, 12.5)], 0.8, 6), turned("peg", (0.42, 0.245, 0.120), (0.235, 0.120, 0.052), 1.1, 5, 0.6), 48)
-            peg.rotation_euler = (math.pi / 2 - math.radians(5), 0, 0)
-            if i:
-                hang(i)
-            if cast:
-                catcher((-300, 0, -300), (300, 2, 300))
-            world(0.68)
-            light("AREA", (-88, -118, 112), (0, 0, -20), 98000, 36)
-            layers.append(shoot(sc, f"{tmp}/{name}_{int(cast)}.png", 200 if not cast else 96))
-        shade = shade_only(layers[1], 0.74, 0.08, (36, 30))
-        save(CALENDAR, f"{name}.webp", layers[0] if i else over(layers[0], shade), 93)
-        if i == 1:
-            save(CALENDAR, "month_tag_shadow.webp", shade, 90)
-
-
-def hang(i):
-    """못에 걸린 조각 하나: 구멍 뚫린 흰 나무 원판, 구멍을 지나 못을 감고 위에서 묶은 가죽끈."""
-    g = random.Random(i + 40)
-    front = -10.0
-    d = disc("tag", TAG_R, 4.4, 0.7, turned("tag", (0.95, 0.865, 0.735), (0.76, 0.625, 0.455), 0.30, i + 30, 0.55))
-    bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=1.75, depth=30, location=(0, TAG_R - 4.4, 0))
-    cutter = bpy.context.object
-    cutter.hide_render = True
-    m = d.modifiers.new("hole", "BOOLEAN")
-    m.object, m.operation = cutter, "DIFFERENCE"
-    # 위쪽이 조금 앞으로 기울어 아래 두께가 보인다
-    place = Matrix.Translation((0, front + 4.4, -DROP)) @ Matrix.Rotation(math.radians(g.uniform(-3, 3)), 4, "Y") @ Matrix.Rotation(math.pi / 2 - math.radians(28), 4, "X")
-    d.matrix_world = place
-    cutter.matrix_world = place @ Matrix.Translation((0, TAG_R - 4.4, 0))
-    hole = place @ Vector((0, TAG_R - 4.4, 4.4))
-    inside = place @ Vector((0, TAG_R - 4.4, 1.0))
-    t = Tubes()
-    y = -7.6
-    knot = Vector((0.5, y - 0.4, 4.0))
-    for side in (-1, 1):
-        line = [inside, hole + Vector((side * 0.35, -0.5, 0.4)), Vector((side * 1.9, y - 0.8, -7.2)), Vector((side * 3.4, y, -0.6)), Vector((side * 2.6, y, 2.6)), knot]
-        line = resample(line, 0.35)
-        t.add(line, [0.60] * len(line), 10)
-    for dx in (-0.45, 0.45):
-        ring = [knot + Vector((dx + 0.25 * math.sin(b), -1.05 * math.cos(b), 1.25 * math.sin(b))) for b in np.linspace(0, 2 * math.pi, 30)]
-        t.add(ring, [0.58] * len(ring), 10)
-    for end in ((4.6 + g.uniform(-0.6, 0.6), -1.6, 5.6), (6.4 + g.uniform(-0.6, 0.6), -1.0, 3.6 + g.uniform(-0.5, 0.8))):
-        e = Vector(end)
-        line = resample([knot, knot + e * 0.45 + Vector((-0.2, -0.4, 0.5)), knot + e], 0.35)
-        t.add(line, [0.60] * (len(line) - 1) + [0.52], 10)
-    mat, nt, out = material("leather")
-    co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
-    n = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 1.3, "Detail": 5.0}).outputs[0]
-    b = add(nt, "ShaderNodeBsdfPrincipled", {"Base Color": ramp(nt, n, [(0.3, (0.155, 0.058, 0.026)), (0.7, (0.285, 0.120, 0.058))]), "Roughness": 0.62, "Specular IOR Level": 0.3,
-                                            "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.35, "Distance": 0.1, "Height": n}).outputs[0]})
-    nt.links.new(b.outputs[0], out.inputs[0])
-    mesh_object("cord", t.v, t.f, mat)
-
-
 def holes(tmp):
     """연 보기 (판 단위 = 화면 폭/350). 홈 반지름 4.2, 구슬 반지름 5.1."""
     s = 5.0
@@ -263,7 +183,7 @@ def holes(tmp):
     save(DETAIL, "year_today_ring.webp", shoot(sc, f"{tmp}/ring.png", 160), 93)
 
 
-ALL = {"month_board": month_board, "tags": tags, "board": board, "holes": holes}
+ALL = {"month_board": month_board, "board": board, "holes": holes}
 
 if __name__ == "__main__":
     folder = sys.argv[1]

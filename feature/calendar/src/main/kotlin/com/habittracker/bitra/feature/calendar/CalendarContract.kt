@@ -1,7 +1,12 @@
 package com.habittracker.bitra.feature.calendar
 
+import com.habittracker.bitra.core.data.repository.HolidayCalendar
 import com.habittracker.bitra.core.data.repository.ScheduleDraft
+import com.habittracker.bitra.core.model.DayMarks
+import com.habittracker.bitra.core.model.HolidayRegion
 import com.habittracker.bitra.core.model.Schedule
+import com.habittracker.bitra.core.model.ScheduleKind
+import com.habittracker.bitra.core.model.ScheduleReminder
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -16,12 +21,16 @@ data class CalendarState(
     val selected: LocalDate? = null,
     /** 지운 것을 뺀 모든 일정, 날짜·시각 순. */
     val schedules: List<Schedule> = emptyList(),
+    val holidays: HolidayCalendar = HolidayCalendar(),
     /** 일정을 적거나 고치는 창이 열려 있으면 그 내용. */
     val form: ScheduleForm? = null,
 ) {
-    val selectedSchedules: List<Schedule> get() = schedules.filter { it.date == selected }
+    /** 보고 있는 달의 날짜마다 표시할 것. */
+    val marks: Map<LocalDate, DayMarks>
+        get() = month?.let { DayMarks.of(it, schedules, holidays.holidays) }.orEmpty()
 
-    val countsByDay: Map<LocalDate, Int> get() = schedules.groupingBy { it.date }.eachCount()
+    /** 고른 날에 표시할 것 (아래 시트). */
+    val selectedMarks: DayMarks get() = marks[selected] ?: DayMarks.NONE
 }
 
 /** 적는 중인 일정. [id] 가 null 이면 새 일정, [time] 이 null 이면 하루 종일이다. */
@@ -30,10 +39,13 @@ data class ScheduleForm(
     val date: LocalDate,
     val time: LocalTime? = null,
     val title: String = "",
+    val kind: ScheduleKind = ScheduleKind.EVENT,
+    val yearly: Boolean = false,
+    val reminder: ScheduleReminder = ScheduleReminder.NONE,
 ) {
     val canSave: Boolean get() = title.isNotBlank()
 
-    fun toDraft(): ScheduleDraft = ScheduleDraft(id, date, time, title)
+    fun toDraft(): ScheduleDraft = ScheduleDraft(id, date, time, title, kind, yearly, reminder)
 }
 
 sealed interface CalendarIntent {
@@ -47,10 +59,21 @@ sealed interface CalendarIntent {
     data object AddSchedule : CalendarIntent
 
     data class OpenSchedule(val id: String) : CalendarIntent
+
+    /** 공휴일을 어느 나라 기준으로 볼지 골랐다. */
+    data class ChooseRegion(val region: HolidayRegion) : CalendarIntent
 }
 
 /** 일정 창 안에서 하는 일. */
 sealed interface ScheduleFormIntent : CalendarIntent {
+    /** 종류를 고른다. 특별한 날이면 하루 종일·매년 반복으로 맞춘다. */
+    data class ChooseKind(val kind: ScheduleKind) : ScheduleFormIntent
+
+    data class TurnYearly(val on: Boolean) : ScheduleFormIntent
+
+    /** 알림을 고른다. 알림 권한은 화면(Route)이 먼저 받는다. */
+    data class ChooseReminder(val reminder: ScheduleReminder) : ScheduleFormIntent
+
     data class TypeTitle(val text: String) : ScheduleFormIntent
 
     /** 날짜를 하루씩 앞뒤로 옮긴다. */

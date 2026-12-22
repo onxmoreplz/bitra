@@ -3,7 +3,7 @@
   wall_shelf.webp       메인 벽 선반 (판자 363×20dp + 둘레 그림자). 왼쪽 위 빛
   detail_shelf.webp     상세 화면 큰 선반 (378×48dp + 그림자)
   detail_ledge.webp     상세 화면 아래 보관 선반 (363×18dp + 그림자)
-  shelf_calendar.webp   탁상 달력(달력 화면의 판을 줄인 것)      shelf_calendar_tag.webp   그 위의 작은 나무 조각
+  shelf_calendar.webp   탁상 달력(달력 화면의 판을 줄인 것)
   diary_book.webp       리넨 다이어리      jar_coaster.webp  황마 코스터
   jar_tag.webp          삼끈 나비 매듭과 이름표      shelf_mini_jar.webp  코르크 병
   baseboard.webp        걸레받이 단면 (가로로 늘여 쓴다)
@@ -242,15 +242,6 @@ def calendar(tmp):
     y = top
     print("판 앞면 (dp): x %.1f y %.1f 폭 %.1f 높이 %.1f, 그림 %.1f x %.1f, 바닥 앞 모서리까지 %.1f" % (
         x, y, W * CM, tall - lift(foot, back), wdp, hdp, top + tall), flush=True)
-    # 조각: 달력 화면의 조각에서 원판만 잘라 줄인다
-    tag_art = cv2.imread(os.path.join(ROOT, "feature/calendar/src/main/res/drawable-nodpi/month_tag_1.webp"), cv2.IMREAD_UNCHANGED)
-    k = tag_art.shape[1] / 60
-    cx, cy, r = 30 * k, 49.65 * k, 18.8 * k
-    disc = tag_art[round(cy - r):round(cy + r), round(cx - r):round(cx + r)].copy()
-    ys, xs = np.mgrid[0:disc.shape[0], 0:disc.shape[1]].astype(np.float32)
-    away = np.hypot(xs - disc.shape[1] / 2, ys - disc.shape[0] / 2)
-    disc[..., 3] = (disc[..., 3] * np.clip(r - away, 0, 1)).astype(np.uint8)
-    save(LIST, "shelf_calendar_tag.webp", cv2.resize(disc, (64, 64), interpolation=cv2.INTER_AREA), 93)
 
 
 # ---------------------------------------------------------------- 코스터

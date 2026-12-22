@@ -1,5 +1,7 @@
 package com.habittracker.bitra.core.data.di
 
+import com.habittracker.bitra.core.data.repository.BundledHolidayRepository
+import com.habittracker.bitra.core.data.repository.HolidayRepository
 import com.habittracker.bitra.core.data.repository.OfflineFirstScheduleRepository
 import com.habittracker.bitra.core.data.repository.ScheduleRepository
 import com.habittracker.bitra.core.data.sync.FirestoreScheduleStore
@@ -17,6 +19,9 @@ import dagger.hilt.components.SingletonComponent
 internal abstract class ScheduleModule {
     @Binds
     abstract fun bindScheduleRepository(impl: OfflineFirstScheduleRepository): ScheduleRepository
+
+    @Binds
+    abstract fun bindHolidayRepository(impl: BundledHolidayRepository): HolidayRepository
 
     @Binds
     abstract fun bindLocalScheduleSync(impl: RoomLocalScheduleSync): LocalScheduleSync

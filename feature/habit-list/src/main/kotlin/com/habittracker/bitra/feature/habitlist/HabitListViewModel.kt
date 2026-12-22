@@ -9,6 +9,7 @@ import com.habittracker.bitra.core.data.repository.SharedJarRepository
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.HabitCreation
+import com.habittracker.bitra.core.model.DayMarks
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.YearMonth
 import javax.inject.Inject
 
 @HiltViewModel
@@ -69,10 +71,10 @@ class HabitListViewModel @Inject constructor(
                 HabitListReducer.withSharedCards(cards, sharedCards)
             }
         }.launchIn(viewModelScope)
-        services.schedules.observeAll()
-            .map { schedules -> ShelfCalendarUi(today, schedules.mapTo(HashSet()) { it.date }) }
-            .onEach { calendar -> mutableState.update { it.copy(calendar = calendar) } }
-            .launchIn(viewModelScope)
+        combine(services.schedules.observeAll(), services.holidays.observe()) { schedules, holidays ->
+            val marks = DayMarks.of(YearMonth.from(today), schedules, holidays.holidays)
+            mutableState.update { it.copy(calendar = ShelfCalendarUi(today, marks)) }
+        }.launchIn(viewModelScope)
         habitRepository.droppedGuestHabits
             .onEach { count -> mutableState.update { it.copy(droppedGuestHabits = count) } }
             .launchIn(viewModelScope)

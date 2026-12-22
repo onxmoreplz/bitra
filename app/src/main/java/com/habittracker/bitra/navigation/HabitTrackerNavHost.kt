@@ -185,6 +185,7 @@ private fun OpenPendingDestination(
         when (val destination = pendingDestination) {
             is PendingDestination.OpenHabit -> navController.navigateToHabitDetail(destination.habitId)
             is PendingDestination.JoinJar -> navController.navigateToJoinJar(destination.code)
+            PendingDestination.OpenCalendar -> navController.navigateToCalendar()
             null -> return@LaunchedEffect
         }
         currentOnPendingConsume()

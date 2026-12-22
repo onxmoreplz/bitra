@@ -25,26 +25,49 @@ internal object CalendarReducer {
             ?.let { state.copy(form = ScheduleForm(id = null, date = it)) }
             ?: state
         is CalendarIntent.OpenSchedule -> state.schedules.firstOrNull { it.id == intent.id }
-            ?.let { state.copy(form = ScheduleForm(it.id, it.date, it.time, it.title)) }
+            ?.let { state.copy(form = it.toForm()) }
             ?: state
+        // 나라는 저장소가 바꾸고 새 자료를 흘려보낸다
+        is CalendarIntent.ChooseRegion -> state
         is ScheduleFormIntent -> state.form?.let { reduceForm(state, it, intent) } ?: state
     }
 
+    private fun Schedule.toForm() = ScheduleForm(id, date, time, title, kind, yearly, reminder)
+
     private fun reduceForm(state: CalendarState, form: ScheduleForm, intent: ScheduleFormIntent): CalendarState =
         when (intent) {
-            is ScheduleFormIntent.TypeTitle -> state.copy(form = form.copy(title = Schedule.clip(intent.text)))
-            is ScheduleFormIntent.MoveDate -> state.copy(form = form.copy(date = form.date.plusDays(intent.days)))
-            is ScheduleFormIntent.TurnTime ->
-                state.copy(form = form.copy(time = if (intent.on) form.time ?: DEFAULT_TIME else null))
-            is ScheduleFormIntent.ChooseTime -> state.copy(form = form.copy(time = intent.time))
-            // 저장한 날을 보여 준다: 날짜를 옮겨 적어도 어디에 적혔는지 바로 보인다
-            ScheduleFormIntent.Save -> if (form.canSave) {
-                state.copy(form = null, month = YearMonth.from(form.date), selected = form.date)
-            } else {
-                state
-            }
+            ScheduleFormIntent.Save -> if (form.canSave) state.afterSaving(form) else state
             ScheduleFormIntent.Delete, ScheduleFormIntent.Close -> state.copy(form = null)
+            else -> state.copy(form = editForm(form, intent))
         }
+
+    private fun editForm(form: ScheduleForm, intent: ScheduleFormIntent): ScheduleForm = when (intent) {
+        is ScheduleFormIntent.TypeTitle -> form.copy(title = Schedule.clip(intent.text))
+        is ScheduleFormIntent.MoveDate -> form.copy(date = form.date.plusDays(intent.days))
+        is ScheduleFormIntent.TurnTime -> form.copy(time = if (intent.on) form.time ?: DEFAULT_TIME else null)
+        is ScheduleFormIntent.ChooseTime -> form.copy(time = intent.time)
+        is ScheduleFormIntent.TurnYearly -> form.copy(yearly = intent.on)
+        is ScheduleFormIntent.ChooseReminder -> form.copy(reminder = intent.reminder)
+        is ScheduleFormIntent.ChooseKind -> form.copy(
+            kind = intent.kind,
+            time = form.time.takeUnless { intent.kind.isSpecial },
+            yearly = intent.kind.isSpecial,
+        )
+        else -> form
+    }
+
+    /**
+     * 저장한 날을 보여 준다: 날짜를 옮겨 적어도 어디에 적혔는지 바로 보인다.
+     * 날짜를 바꾸지 않았으면 보던 자리에 머문다 (매년 오는 날을 고치다 처음 적은 해로 튀지 않게).
+     */
+    private fun CalendarState.afterSaving(form: ScheduleForm): CalendarState {
+        val moved = schedules.none { it.id == form.id && it.date == form.date }
+        return if (moved) {
+            copy(form = null, month = YearMonth.from(form.date), selected = form.date)
+        } else {
+            copy(form = null)
+        }
+    }
 
     private fun CalendarState.moveMonth(delta: Long): CalendarState {
         val moved = month?.plusMonths(delta) ?: return this

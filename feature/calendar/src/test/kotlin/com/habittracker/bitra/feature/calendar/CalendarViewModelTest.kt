@@ -2,6 +2,11 @@ package com.habittracker.bitra.feature.calendar
 
 import com.habittracker.bitra.core.data.repository.ScheduleDraft
 import com.habittracker.bitra.core.testing.MainDispatcherRule
+import com.habittracker.bitra.core.model.HolidayName
+import com.habittracker.bitra.core.model.HolidayRegion
+import com.habittracker.bitra.core.model.ScheduleKind
+import com.habittracker.bitra.core.model.ScheduleReminder
+import com.habittracker.bitra.core.testing.repository.TestHolidayRepository
 import com.habittracker.bitra.core.testing.repository.TestScheduleRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -22,11 +27,12 @@ class CalendarViewModelTest {
 
     private val today = LocalDate.of(2026, 12, 22)
     private val repository = TestScheduleRepository(today)
+    private val holidays = TestHolidayRepository()
     private lateinit var viewModel: CalendarViewModel
 
     @Before
     fun setUp() {
-        viewModel = CalendarViewModel(repository)
+        viewModel = CalendarViewModel(repository, holidays)
     }
 
     private val state get() = viewModel.state.value
@@ -60,10 +66,10 @@ class CalendarViewModelTest {
             ScheduleFormIntent.Save,
         )
         assertNull(state.form)
-        val saved = state.selectedSchedules.single()
+        val saved = state.selectedMarks.schedules.single()
         assertEquals("저녁 약속", saved.title)
         assertEquals(LocalTime.of(19, 0), saved.time)
-        assertEquals(mapOf(day to 1), state.countsByDay)
+        assertEquals(setOf(day), state.marks.keys)
     }
 
     @Test
@@ -87,7 +93,63 @@ class CalendarViewModelTest {
         send(CalendarIntent.OpenSchedule("a"), ScheduleFormIntent.MoveDate(1), ScheduleFormIntent.Save)
         assertEquals(YearMonth.of(2027, 1), state.month)
         assertEquals(LocalDate.of(2027, 1, 1), state.selected)
-        assertEquals("a", state.selectedSchedules.single().id)
+        assertEquals("a", state.selectedMarks.schedules.single().id)
+    }
+
+    @Test
+    fun choosingABirthdayMakesItYearlyAndAllDay() = runTest {
+        send(
+            CalendarIntent.AddSchedule,
+            ScheduleFormIntent.TurnTime(true),
+            ScheduleFormIntent.ChooseKind(ScheduleKind.BIRTHDAY),
+            ScheduleFormIntent.TypeTitle("엄마"),
+            ScheduleFormIntent.ChooseReminder(ScheduleReminder.DAY_BEFORE),
+            ScheduleFormIntent.Save,
+        )
+        val saved = repository.schedules.value.single()
+        assertEquals(ScheduleKind.BIRTHDAY, saved.kind)
+        assertTrue(saved.yearly)
+        assertNull(saved.time)
+        assertEquals(ScheduleReminder.DAY_BEFORE, saved.reminder)
+        repeat(12) { send(CalendarIntent.ShowNextMonth) }
+        send(CalendarIntent.SelectDay(today.plusYears(1)))
+        assertEquals(ScheduleKind.BIRTHDAY, state.selectedMarks.special)
+    }
+
+    @Test
+    fun theYearlyRepeatCanBeTurnedOff() = runTest {
+        send(
+            CalendarIntent.AddSchedule,
+            ScheduleFormIntent.ChooseKind(ScheduleKind.BABY),
+            ScheduleFormIntent.TurnYearly(false),
+        )
+        assertEquals(false, state.form?.yearly)
+    }
+
+    @Test
+    fun editingAYearlyDayStaysOnTheYearBeingViewed() = runTest {
+        repository.save(ScheduleDraft("a", today, null, "생일", ScheduleKind.BIRTHDAY, yearly = true))
+        repeat(12) { send(CalendarIntent.ShowNextMonth) }
+        val nextYear = today.plusYears(1)
+        send(
+            CalendarIntent.SelectDay(nextYear),
+            CalendarIntent.OpenSchedule("a"),
+            ScheduleFormIntent.TypeTitle("엄마 생신"),
+            ScheduleFormIntent.Save,
+        )
+        assertEquals(nextYear, state.selected)
+        assertEquals("엄마 생신", state.selectedMarks.schedules.single().title)
+    }
+
+    @Test
+    fun choosingARegionIsPassedToTheRepository() = runTest {
+        send(CalendarIntent.ChooseRegion(HolidayRegion.US))
+        assertEquals(HolidayRegion.US, state.holidays.region)
+    }
+
+    @Test
+    fun everyHolidayHasALabel() {
+        assertEquals(HolidayName.entries.toSet(), HolidayLabels.keys)
     }
 
     @Test

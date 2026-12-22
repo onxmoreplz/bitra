@@ -20,6 +20,7 @@ class TestScheduleRepository(private val today: LocalDate = LocalDate.parse("202
     override suspend fun save(draft: ScheduleDraft) {
         val id = draft.id ?: "s${schedules.value.size + 1}"
         val saved = Schedule(id, draft.date, draft.time, Schedule.normalize(draft.title), Instant.EPOCH)
+            .copy(kind = draft.kind, yearly = draft.yearly, reminder = draft.reminder)
         schedules.value = schedules.value.filterNot { it.id == id } + saved
     }
 

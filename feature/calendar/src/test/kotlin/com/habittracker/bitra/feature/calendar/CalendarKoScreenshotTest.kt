@@ -32,6 +32,12 @@ class CalendarKoScreenshotTest {
     fun calendarSixWeeks() = capture("calendar_six_weeks") { CalendarSixWeeksPreview() }
 
     @Test
+    fun calendarHolidays() = capture("calendar_holidays") { CalendarHolidaysPreview() }
+
+    @Test
+    fun formBirthday() = capture("schedule_form_birthday") { ScheduleFormBirthdayPreview() }
+
+    @Test
     fun formEdit() = capture("schedule_form_edit") { ScheduleFormEditPreview() }
 
     @Test

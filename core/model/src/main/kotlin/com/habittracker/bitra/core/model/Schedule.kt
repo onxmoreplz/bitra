@@ -5,7 +5,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * 달력에 적은 일정 하나 (2026-12-22). 하루에 여러 개를 둘 수 있고, [time] 이 없으면 하루 종일이다.
+ * 달력에 적은 일정 하나 (2026-12-22). 생일 같은 특별한 날([kind])도 일정이다. 하루에 여러 개를 둘 수 있고, [time] 이 없으면 하루 종일이다.
  * 지우면 물리 삭제하지 않고 [deletedAt] 을 찍는다: 다른 기기의 옛 사본과 합칠 때 되살아나지 않게 (ARCH-05 와 같은 이유).
  */
 data class Schedule(
@@ -16,10 +16,23 @@ data class Schedule(
     val createdAt: Instant,
     val updatedAt: Instant = createdAt,
     val deletedAt: Instant? = null,
+    val kind: ScheduleKind = ScheduleKind.EVENT,
+    /** 매년 같은 날에 되풀이한다. [date] 는 처음 적은 날이고, 그 전 해에는 나타나지 않는다. */
+    val yearly: Boolean = false,
+    val reminder: ScheduleReminder = ScheduleReminder.NONE,
 ) : Syncable {
     override val syncId: String get() = id
     override val syncUpdatedAt: Instant get() = updatedAt
     val isActive: Boolean get() = deletedAt == null
+
+    /** 이 일정이 [year] 년에 오는 날. 2월 29일은 평년에 28일로 본다. 그 해에 오지 않으면 null. */
+    fun dayIn(year: Int): LocalDate? = when {
+        year == date.year -> date
+        yearly && year > date.year -> date.withYear(year)
+        else -> null
+    }
+
+    fun occursOn(day: LocalDate): Boolean = dayIn(day.year) == day
 
     companion object {
         /** 일정 이름의 최대 글자 수. 서버 보안 규칙(`firebase/firestore.rules`)도 같은 값을 쓴다. */

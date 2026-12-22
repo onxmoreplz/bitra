@@ -1,6 +1,8 @@
 package com.habittracker.bitra.core.data.repository
 
 import com.habittracker.bitra.core.model.Schedule
+import com.habittracker.bitra.core.model.ScheduleKind
+import com.habittracker.bitra.core.model.ScheduleReminder
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.LocalTime
@@ -20,4 +22,12 @@ interface ScheduleRepository {
 }
 
 /** 적거나 고칠 일정. [id] 가 null 이면 새 일정이다. */
-data class ScheduleDraft(val id: String?, val date: LocalDate, val time: LocalTime?, val title: String)
+data class ScheduleDraft(
+    val id: String?,
+    val date: LocalDate,
+    val time: LocalTime?,
+    val title: String,
+    val kind: ScheduleKind = ScheduleKind.EVENT,
+    val yearly: Boolean = false,
+    val reminder: ScheduleReminder = ScheduleReminder.NONE,
+)

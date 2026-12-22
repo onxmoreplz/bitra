@@ -29,4 +29,25 @@ class ScheduleTest {
         val cut = Schedule.normalize("a".repeat(Schedule.MAX_LENGTH - 1) + "😀")
         assertEquals("a".repeat(Schedule.MAX_LENGTH - 1), cut)
     }
+
+    @Test
+    fun aYearlyScheduleComesBackEveryYearFromItsFirstDay() {
+        val birthday = Schedule("a", day, null, "생일", at, kind = ScheduleKind.BIRTHDAY, yearly = true)
+        assertEquals(LocalDate.of(2030, 12, 24), birthday.dayIn(2030))
+        assertEquals(null, birthday.dayIn(2025))
+        assertEquals(null, birthday.copy(yearly = false).dayIn(2027))
+    }
+
+    @Test
+    fun leapDayFallsOnTheTwentyEighthInCommonYears() {
+        val leap = Schedule("a", LocalDate.of(2028, 2, 29), null, "생일", at, yearly = true)
+        assertEquals(true, leap.occursOn(LocalDate.of(2029, 2, 28)))
+        assertEquals(LocalDate.of(2032, 2, 29), leap.dayIn(2032))
+    }
+
+    @Test
+    fun unknownStoredValuesFallBack() {
+        assertEquals(ScheduleKind.EVENT, ScheduleKind.fromStored("PARROT"))
+        assertEquals(ScheduleReminder.NONE, ScheduleReminder.fromStored(null))
+    }
 }

@@ -39,10 +39,21 @@ for back, body in ((0, "아침에 일어나 스트레칭을 하고 책을 조금
     key = (datetime.date(1970, 1, 1) + datetime.timedelta(day)).isoformat()
     at = now - back * DAY
     db.execute("INSERT OR REPLACE INTO diary_entries (id,date_epoch_day,body,created_at,updated_at) VALUES (?,?,?,?,?)", (key, day, body, at, at))
-for i, (ahead, minute, title) in enumerate(((-18, 870, "치과 예약"), (-7, 720, "팀 점심"), (0, None, "케이크 사기"), (2, None, "휴가"), (2, 1140, "민아랑 저녁"), (6, 1200, "송년회"))):
+SCHEDULES = [
+    # 며칠 뒤, 시각(분), 이름, 종류
+    (-18, None, "첫돌", "BABY"),
+    (-12, None, "나비 데려온 날", "CAT"),
+    (-7, 720, "팀 점심", "EVENT"),
+    (-5, None, "우리 결혼기념일", "WEDDING"),
+    (0, None, "케이크 사기", "EVENT"),
+    (2, None, "엄마 생신", "BIRTHDAY"),
+    (2, 1140, "민아랑 저녁", "EVENT"),
+    (6, None, "코코 생일", "DOG"),
+]
+for i, (ahead, minute, title, kind) in enumerate(SCHEDULES):
     db.execute(
-        "INSERT OR REPLACE INTO schedules (id,date_epoch_day,minute_of_day,title,created_at,updated_at) VALUES (?,?,?,?,?,?)",
-        (f"s{i}", today + ahead, minute, title, now, now),
+        "INSERT OR REPLACE INTO schedules (id,date_epoch_day,minute_of_day,title,created_at,updated_at,kind,yearly) VALUES (?,?,?,?,?,?,?,?)",
+        (f"s{i}", today + ahead, minute, title, now, now, kind, int(kind != "EVENT")),
     )
 db.commit()
 db.execute("PRAGMA wal_checkpoint(TRUNCATE)")

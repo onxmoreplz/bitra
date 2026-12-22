@@ -3,7 +3,13 @@ package com.habittracker.bitra.feature.calendar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.data.repository.HolidayCalendar
+import com.habittracker.bitra.core.model.Holiday
+import com.habittracker.bitra.core.model.HolidayName
+import com.habittracker.bitra.core.model.HolidayRegion
+import com.habittracker.bitra.core.model.HolidayType
 import com.habittracker.bitra.core.model.Schedule
+import com.habittracker.bitra.core.model.ScheduleKind
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -15,6 +21,23 @@ private val ChristmasEve = LocalDate.of(2026, 12, 24)
 private fun schedule(id: Int, date: LocalDate, title: String, time: LocalTime? = null) =
     Schedule("s$id", date, time, title, Instant.EPOCH)
 
+private fun special(id: Int, date: LocalDate, title: String, kind: ScheduleKind) =
+    schedule(id, date, title).copy(kind = kind, yearly = true)
+
+private val Holidays = HolidayCalendar(
+    HolidayRegion.KR,
+    listOf(
+        Holiday(LocalDate.of(2026, 8, 15), HolidayName.LIBERATION, HolidayType.DAY_OFF),
+        Holiday(LocalDate.of(2026, 8, 17), HolidayName.LIBERATION, HolidayType.SUBSTITUTE),
+        Holiday(LocalDate.of(2026, 12, 25), HolidayName.CHRISTMAS, HolidayType.DAY_OFF),
+        Holiday(LocalDate.of(2027, 2, 6), HolidayName.SEOLLAL_BREAK, HolidayType.DAY_OFF),
+        Holiday(LocalDate.of(2027, 2, 7), HolidayName.SEOLLAL, HolidayType.DAY_OFF),
+        Holiday(LocalDate.of(2027, 2, 8), HolidayName.SEOLLAL_BREAK, HolidayType.DAY_OFF),
+        Holiday(LocalDate.of(2027, 2, 9), HolidayName.SEOLLAL, HolidayType.SUBSTITUTE),
+        Holiday(LocalDate.of(2027, 2, 14), HolidayName.VALENTINE, HolidayType.OBSERVANCE),
+    ),
+)
+
 private val Samples = listOf(
     schedule(1, LocalDate.of(2026, 12, 4), "Dentist", LocalTime.of(14, 30)),
     schedule(2, LocalDate.of(2026, 12, 15), "Team lunch", LocalTime.of(12, 0)),
@@ -22,6 +45,11 @@ private val Samples = listOf(
     schedule(4, ChristmasEve, "Day off"),
     schedule(5, ChristmasEve, "Dinner with Mina", LocalTime.of(19, 0)),
     schedule(6, LocalDate.of(2026, 12, 31), "Year-end party", LocalTime.of(20, 0)),
+    special(7, LocalDate.of(2026, 12, 8), "First birthday", ScheduleKind.BABY),
+    special(8, LocalDate.of(2026, 12, 10), "Nabi", ScheduleKind.CAT),
+    special(9, LocalDate.of(2026, 12, 17), "Our wedding day", ScheduleKind.WEDDING),
+    special(10, ChristmasEve, "Mom", ScheduleKind.BIRTHDAY),
+    special(11, LocalDate.of(2026, 2, 18), "Coco", ScheduleKind.DOG),
 )
 
 private fun december(selected: LocalDate, schedules: List<Schedule> = Samples) = CalendarState(
@@ -30,6 +58,7 @@ private fun december(selected: LocalDate, schedules: List<Schedule> = Samples) =
     month = YearMonth.from(selected),
     selected = selected,
     schedules = schedules,
+    holidays = Holidays,
 )
 
 @Composable
@@ -52,21 +81,7 @@ internal fun CalendarEmptyPreview() = CalendarFrame(december(selected = Today, s
 @Composable
 internal fun CalendarSixWeeksPreview() = CalendarFrame(december(selected = LocalDate.of(2026, 8, 1)))
 
-/** 시각까지 정해 고치는 창. */
-@Preview(widthDp = 390)
+/** 설날 연휴와 대체공휴일, 밸런타인데이가 있는 2027년 2월. 매년 오는 날(코코)도 보인다. */
+@Preview(widthDp = 390, heightDp = 805)
 @Composable
-internal fun ScheduleFormEditPreview() {
-    HabitTrackerTheme {
-        ScheduleFormCard(
-            form = ScheduleForm("s5", ChristmasEve, LocalTime.of(19, 0), "Dinner with Mina"),
-            onIntent = {},
-        )
-    }
-}
-
-/** 새 일정 창 (하루 종일). */
-@Preview(widthDp = 390)
-@Composable
-internal fun ScheduleFormNewPreview() {
-    HabitTrackerTheme { ScheduleFormCard(form = ScheduleForm(id = null, date = ChristmasEve), onIntent = {}) }
-}
+internal fun CalendarHolidaysPreview() = CalendarFrame(december(selected = LocalDate.of(2027, 2, 7)))

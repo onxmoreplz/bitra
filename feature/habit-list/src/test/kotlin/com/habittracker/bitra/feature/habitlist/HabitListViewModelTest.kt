@@ -13,6 +13,7 @@ import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestAppEntryRepository
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
+import com.habittracker.bitra.core.testing.repository.TestHolidayRepository
 import com.habittracker.bitra.core.testing.repository.TestScheduleRepository
 import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
 import com.habittracker.bitra.core.data.repository.ScheduleDraft
@@ -51,7 +52,7 @@ class HabitListViewModelTest {
             beads,
             sharedJars,
             account,
-            HabitListServices(TestAppEntryRepository(activeHours), schedules),
+            HabitListServices(TestAppEntryRepository(activeHours), schedules, TestHolidayRepository()),
             TimeSource(clock),
         )
     }
@@ -65,7 +66,9 @@ class HabitListViewModelTest {
     fun theShelfCalendarMarksDaysWithSchedules() = runTest {
         val day = LocalDate.of(2026, 12, 24)
         schedules.save(ScheduleDraft(null, day, null, "휴가"))
-        assertEquals(ShelfCalendarUi(LocalDate.of(2026, 12, 1), setOf(day)), viewModel.state.value.calendar)
+        val calendar = checkNotNull(viewModel.state.value.calendar)
+        assertEquals(LocalDate.of(2026, 12, 1), calendar.today)
+        assertEquals(setOf(day), calendar.marks.keys)
     }
 
     @Test
@@ -79,7 +82,7 @@ class HabitListViewModelTest {
         beads,
         sharedJars,
         account,
-        HabitListServices(entry, schedules),
+        HabitListServices(entry, schedules, TestHolidayRepository()),
         TimeSource(Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC)),
     )
 

@@ -81,11 +81,20 @@ internal val MIGRATION_7_8 = object : Migration(7, 8) {
     }
 }
 
+/** 8 → 9 (2026-12-22): 일정의 종류(생일 등)·매년 반복·알림. 이미 적은 일정은 보통 일정이다. */
+internal val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE schedules ADD COLUMN kind TEXT NOT NULL DEFAULT 'EVENT'")
+        db.execSQL("ALTER TABLE schedules ADD COLUMN yearly INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE schedules ADD COLUMN reminder TEXT NOT NULL DEFAULT 'NONE'")
+    }
+}
+
 /**
  * 모든 마이그레이션. 새 버전을 올리면 여기에 더한다.
  * `MigrationTest` 가 1번부터 현재 버전까지 빠짐없이 이어지는지, 옛 기록이 살아남는지 검사한다.
  */
 internal val ALL_MIGRATIONS = listOf(
     MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7,
-    MIGRATION_7_8,
+    MIGRATION_7_8, MIGRATION_8_9,
 )

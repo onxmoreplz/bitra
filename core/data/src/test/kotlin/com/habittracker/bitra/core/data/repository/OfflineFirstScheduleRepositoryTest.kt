@@ -5,6 +5,8 @@ import com.habittracker.bitra.core.data.testdouble.FakeScheduleDao
 import com.habittracker.bitra.core.data.testdouble.FakeSyncOutbox
 import com.habittracker.bitra.core.data.testdouble.SequentialIds
 import com.habittracker.bitra.core.data.testdouble.timeSourceAt
+import com.habittracker.bitra.core.model.ScheduleKind
+import com.habittracker.bitra.core.model.ScheduleReminder
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -48,6 +50,16 @@ class OfflineFirstScheduleRepositoryTest {
         val before = all().single()
         repository.save(ScheduleDraft(before.id, day, null, " 휴가 "))
         assertEquals(before, all().single())
+    }
+
+    @Test
+    fun theKindRepeatAndReminderAreKept() = runBlocking {
+        val draft = ScheduleDraft(null, day, null, "엄마 생신", ScheduleKind.BIRTHDAY, true, ScheduleReminder.DAY_BEFORE)
+        repository.save(draft)
+        val saved = all().single()
+        assertEquals(ScheduleKind.BIRTHDAY, saved.kind)
+        assertTrue(saved.yearly)
+        assertEquals(ScheduleReminder.DAY_BEFORE, saved.reminder)
     }
 
     @Test

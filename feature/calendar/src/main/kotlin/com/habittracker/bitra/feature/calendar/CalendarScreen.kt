@@ -33,6 +33,16 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.habittracker.bitra.core.designsystem.component.BitraMenu
+import com.habittracker.bitra.core.designsystem.component.BitraMenuItem
+import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
+import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
+import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
+import com.habittracker.bitra.core.model.HolidayRegion
+import com.habittracker.bitra.core.model.ScheduleReminder
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -41,11 +51,26 @@ import java.time.temporal.WeekFields
 @Composable
 internal fun CalendarRoute(onBack: () -> Unit, viewModel: CalendarViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    CalendarScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
+    val context = LocalContext.current
+    // 알림을 켤 때 권한이 없으면 안내 → 권한 창을 거친 뒤에만 켠다
+    var asking by remember { mutableStateOf<ScheduleFormIntent.ChooseReminder?>(null) }
+    val onIntent: (CalendarIntent) -> Unit = { intent ->
+        val needsPermission = intent is ScheduleFormIntent.ChooseReminder &&
+            intent.reminder != ScheduleReminder.NONE && context.needsNotificationPermission()
+        if (needsPermission) asking = intent as ScheduleFormIntent.ChooseReminder else viewModel.onIntent(intent)
+    }
+    CalendarScreen(state = state, onIntent = onIntent, onBack = onBack)
+    NotificationPermissionGate(
+        asking = asking != null,
+        onResult = { granted ->
+            if (granted) asking?.let(viewModel::onIntent)
+            asking = null
+        },
+    )
 }
 
 /**
- * 달력 (2026-12-22): 위에 뒤로 가기·제목·+, 그 아래 "‹ 2026년 12월 ›", 받침 선반이 달린 나무판, 맨 아래에 고른 날의 일정.
+ * 달력 (2026-12-22): 위에 뒤로 가기·제목·+, 그 아래 "‹ 2026년 12월 ›", 받침 선반이 달린 나무판, 맨 아래에 고른 날의 공휴일과 일정.
  * 판과 시트가 한 화면에 다 들어가지 않을 만큼 낮으면(분할 화면, 가로 등) 시트까지 한 장으로 스크롤한다.
  */
 @Composable
@@ -61,7 +86,7 @@ internal fun CalendarScreen(
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         // 아래쪽 시스템 바 자리는 시트가 흰 바탕으로 채운다
         Column(modifier = Modifier.windowInsetsPadding(TopAndSides)) {
-            CalendarTopBar(onBack = onBack, onAdd = { onIntent(CalendarIntent.AddSchedule) })
+            CalendarTopBar(region = state.holidays.region, onIntent = onIntent, onBack = onBack)
             if (month != null && today != null && selected != null) {
                 BoxWithConstraints(modifier = Modifier.weight(1f)) {
                     val fits = maxHeight >= heightNeeded(month)
@@ -69,8 +94,8 @@ internal fun CalendarScreen(
                     Column(modifier = if (fits) page else page.verticalScroll(rememberScrollState())) {
                         MonthPage(state = state, month = month, today = today, selected = selected, onIntent = onIntent)
                         DaySchedules(
-                            state = state,
                             day = selected,
+                            marks = state.selectedMarks,
                             onIntent = onIntent,
                             modifier = if (fits) Modifier.weight(1f) else Modifier,
                         )
@@ -94,7 +119,7 @@ private fun MonthPage(
         MonthTitle(month = month, onIntent = onIntent)
         MonthBoard(
             month = month,
-            counts = remember(state.schedules) { ScheduleCounts(state.countsByDay) },
+            marks = remember(month, state.schedules, state.holidays) { MonthMarks(state.marks) },
             today = today,
             selectedDay = selected,
             onSelectDay = { onIntent(CalendarIntent.SelectDay(it)) },
@@ -116,7 +141,7 @@ private fun rememberWeekCount(month: YearMonth): Int {
 }
 
 @Composable
-private fun CalendarTopBar(onBack: () -> Unit, onAdd: () -> Unit) {
+private fun CalendarTopBar(region: HolidayRegion, onIntent: (CalendarIntent) -> Unit, onBack: () -> Unit) {
     Box(modifier = Modifier.fillMaxWidth().height(TOP_BAR_HEIGHT).padding(horizontal = 10.dp)) {
         BitraIconButton(
             icon = BitraIcon.Back,
@@ -129,12 +154,39 @@ private fun CalendarTopBar(onBack: () -> Unit, onAdd: () -> Unit) {
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.align(Alignment.Center),
         )
-        BitraIconButton(
-            icon = BitraIcon.Plus,
-            contentDescription = stringResource(R.string.calendar_add),
-            onClick = onAdd,
-            modifier = Modifier.align(Alignment.CenterEnd),
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.CenterEnd)) {
+            BitraIconButton(
+                icon = BitraIcon.Plus,
+                contentDescription = stringResource(R.string.calendar_add),
+                onClick = { onIntent(CalendarIntent.AddSchedule) },
+            )
+            RegionMenu(region = region, onChoose = { onIntent(CalendarIntent.ChooseRegion(it)) })
+        }
+    }
+}
+
+/** ⋯ 메뉴: 공휴일을 어느 나라 기준으로 볼지. 지금 고른 줄 앞에 체크가 붙는다. */
+@Composable
+private fun RegionMenu(region: HolidayRegion, onChoose: (HolidayRegion) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        BitraRoundButton(
+            symbol = stringResource(R.string.calendar_menu_symbol),
+            contentDescription = stringResource(R.string.calendar_menu),
+            onClick = { open = true },
         )
+        BitraMenu(expanded = open, onDismissRequest = { open = false }) {
+            HolidayRegion.entries.forEach { choice ->
+                val label = stringResource(choice.label)
+                BitraMenuItem(
+                    text = if (choice == region) "✓ $label" else label,
+                    onClick = {
+                        open = false
+                        onChoose(choice)
+                    },
+                )
+            }
+        }
     }
 }
 

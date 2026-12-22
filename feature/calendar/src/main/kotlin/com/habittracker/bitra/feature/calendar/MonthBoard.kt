@@ -28,6 +28,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.WoodBoard
 import com.habittracker.bitra.core.designsystem.component.drawWoodBoard
+import com.habittracker.bitra.core.designsystem.component.CalendarDayArt
+import com.habittracker.bitra.core.designsystem.component.rememberCalendarDayArt
+import com.habittracker.bitra.core.designsystem.component.weekdayInk
+import com.habittracker.bitra.core.model.DayMarks
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -36,13 +40,13 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
- * 한 달 판 (2026-12-22): 받침 선반이 달린 세로 결 오크 판에 날짜마다 나무 못이 박혀 있고,
- * 일정이 있는 날에 흰 나무 조각이 걸린다. 칸 하나의 모양은 [DayTag] 에 있다. 한 주의 첫 요일은 기기 지역 설정을 따른다.
+ * 한 달 판 (2026-12-22 사진 시안): 받침 선반이 달린 세로 결 오크 판에 날짜마다 동그란 나무 조각이 놓인다.
+ * 칸 하나의 모양은 [DayCell] 에 있다. 한 주의 첫 요일은 기기 지역 설정을 따른다.
  */
 @Composable
 internal fun MonthBoard(
     month: YearMonth,
-    counts: ScheduleCounts,
+    marks: MonthMarks,
     today: LocalDate,
     selectedDay: LocalDate,
     onSelectDay: (LocalDate) -> Unit,
@@ -52,7 +56,7 @@ internal fun MonthBoard(
     val firstDayOfWeek = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val weeks = remember(month, firstDayOfWeek) { monthWeeks(month, firstDayOfWeek).map(::MonthWeek) }
     val board = ImageBitmap.imageResource(R.drawable.month_board)
-    val art = rememberTagArt()
+    val art = rememberCalendarDayArt()
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth(BOARD_SHARE).drawBehind { drawWoodBoard(LedgeBoard, board) }) {
             Column(modifier = Modifier.padding(BOARD_SIDE, BOARD_TOP, BOARD_SIDE, BOARD_BOTTOM)) {
@@ -61,7 +65,7 @@ internal fun MonthBoard(
                     WeekRow(
                         week = week,
                         art = art,
-                        counts = counts,
+                        marks = marks,
                         today = today,
                         selectedDay = selectedDay,
                         onSelectDay = onSelectDay,
@@ -77,26 +81,25 @@ internal fun MonthBoard(
 @Composable
 private fun WeekRow(
     week: MonthWeek,
-    art: TagArt,
-    counts: ScheduleCounts,
+    art: CalendarDayArt,
+    marks: MonthMarks,
     today: LocalDate,
     selectedDay: LocalDate,
     onSelectDay: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // 고른 날의 바탕이 위아래 줄의 조각을 덮지 않게 그 줄을 먼저 그린다
+    // 고른 날의 바탕이 위아래 줄의 원판을 덮지 않게 그 줄을 먼저 그린다
     val picked = selectedDay in week.days
     Row(modifier = modifier.zIndex(if (picked) -1f else 0f).fillMaxWidth()) {
         week.days.forEach { day ->
             val cell = Modifier.weight(1f).aspectRatio(DAY_CELL_ASPECT)
             if (day == null) {
-                // 못은 1일 앞의 빈 칸까지만 있다. 말일 뒤는 판만 남긴다
-                if (week.days.first() == null) EmptyPeg(art = art, modifier = cell) else Spacer(modifier = cell)
+                EmptyDay(art = art, modifier = cell)
             } else {
-                DayTag(
+                DayCell(
                     day = day,
                     art = art,
-                    schedules = counts[day],
+                    marks = marks[day],
                     isToday = day == today,
                     selected = day == selectedDay,
                     onSelect = onSelectDay,
@@ -116,7 +119,7 @@ private fun WeekdayHeader(firstDayOfWeek: DayOfWeek, locale: Locale, modifier: M
                 text = firstDayOfWeek.plus(offset.toLong()).getDisplayName(TextStyle.SHORT, locale),
                 style = MaterialTheme.typography.bodyLarge.copy(shadow = EngraveLight),
                 fontWeight = FontWeight.Medium,
-                color = EngraveInk,
+                color = weekdayInk(firstDayOfWeek.plus(offset.toLong())),
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .weight(1f)
@@ -137,10 +140,10 @@ internal fun monthWeeks(month: YearMonth, firstDayOfWeek: DayOfWeek): List<List<
     return cells.chunked(DAYS_IN_WEEK).map { week -> week + List(DAYS_IN_WEEK - week.size) { null } }
 }
 
-/** 날짜별 일정 수. Compose 가 안정적으로 다루도록 감싼다. */
+/** 날짜마다 표시할 것. Compose 가 안정적으로 다루도록 감싼다. */
 @Immutable
-internal class ScheduleCounts(private val counts: Map<LocalDate, Int>) {
-    operator fun get(day: LocalDate): Int = counts[day] ?: 0
+internal class MonthMarks(private val marks: Map<LocalDate, DayMarks>) {
+    operator fun get(day: LocalDate): DayMarks = marks[day] ?: DayMarks.NONE
 }
 
 /** 받침 선반(윗면 30 + 앞면 15)이 달린 판 그림의 치수. 선반은 판 상자보다 양옆으로 23 씩 넓다. */

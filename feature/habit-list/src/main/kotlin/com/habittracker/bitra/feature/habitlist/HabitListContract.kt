@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.habitlist
 import androidx.compose.runtime.Immutable
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DayMarks
 import java.time.LocalDate
 
 data class HabitListState(
@@ -31,9 +32,9 @@ data class HabitListState(
         get() = habits.filter { it.sealedJars > 0 }.take(ARCHIVE_VISIBLE_JARS).map { it.beadStyle }
 }
 
-/** 탁상 달력에 새길 것: 오늘과 일정이 있는 날. */
+/** 탁상 달력에 놓을 것: 오늘과, 이번 달 날짜마다 표시할 것. */
 @Immutable
-data class ShelfCalendarUi(val today: LocalDate, val scheduledDays: Set<LocalDate> = emptySet())
+data class ShelfCalendarUi(val today: LocalDate, val marks: Map<LocalDate, DayMarks> = emptyMap())
 
 /** 보관함 유리 안에 서는 병 수 (그림에 자리가 둘이다). */
 internal const val ARCHIVE_VISIBLE_JARS = 2

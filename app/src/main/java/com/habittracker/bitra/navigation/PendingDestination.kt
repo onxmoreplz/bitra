@@ -13,11 +13,15 @@ sealed interface PendingDestination {
     data class OpenHabit(val habitId: String) : PendingDestination
 
     data class JoinJar(val code: String) : PendingDestination
+
+    /** 달력 일정 알림을 눌렀다. */
+    data object OpenCalendar : PendingDestination
 }
 
 fun Intent?.pendingDestination(): PendingDestination? {
     if (this == null) return null
+    val calendar = PendingDestination.OpenCalendar.takeIf { getBooleanExtra(AppIntents.EXTRA_OPEN_CALENDAR, false) }
     val habitId = getStringExtra(AppIntents.EXTRA_OPEN_HABIT_ID)
     val inviteCode = if (action == Intent.ACTION_VIEW) dataString?.let(InviteCode::fromLink) else null
-    return habitId?.let(PendingDestination::OpenHabit) ?: inviteCode?.let(PendingDestination::JoinJar)
+    return calendar ?: habitId?.let(PendingDestination::OpenHabit) ?: inviteCode?.let(PendingDestination::JoinJar)
 }
