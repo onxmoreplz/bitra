@@ -10,7 +10,7 @@ mkdir -p "$OUT"
 
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; echo "shot $1"; }
 start() { adb shell am start -W -n "$PKG/.MainActivity" | grep -E "Status|TotalTime"; sleep "${1:-12}"; }
-bottom() { for _ in 1 2 3 4 5; do adb shell input swipe 540 1700 540 500 250; sleep 1; done; sleep 2; }
+bottom() { for _ in 1 2 3 4 5; do adb shell input swipe 540 1700 540 500 250; sleep 1; done; sleep 15; }
 # 화면에서 글자나 설명으로 찾아 누른다
 tap() {
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
@@ -75,21 +75,21 @@ adb shell "rm -f $DATA/databases/$DB-wal $DATA/databases/$DB-shm"
 adb push "/tmp/db/$DB" "$DATA/databases/$DB" > /dev/null
 
 prefs 2000
-start 15
+start 45
 shot 01_main_top
 bottom
 shot 02_main_room_tree
 adb shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|Graphics|Native Heap" > "$OUT/meminfo.txt" || true
-tap "보관함 보러가기" && sleep 6 && shot 03_archive || true
+tap "보관함 보러가기" && sleep 25 && shot 03_archive || true
 adb shell am force-stop "$PKG"
 
 prefs 1
-start 12
+start 45
 shot 04_main_top_small_tree
 bottom
 shot 05_main_room_cabinet
 adb shell am force-stop "$PKG"
-start 10
-tap "책 읽기" && sleep 8 && shot 06_detail || true
+start 30
+tap "책 읽기" && sleep 30 && shot 06_detail || true
 adb logcat -d -b crash > "$OUT/crash.txt" || true
 ls -la "$OUT"
