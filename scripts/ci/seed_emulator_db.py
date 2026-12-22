@@ -34,6 +34,11 @@ for i, (key, title, style, size, beads, sealed, done) in enumerate(HABITS):
             "INSERT OR REPLACE INTO bead_drops (id,habit_id,dropped_at,updated_at) VALUES (?,?,?,?)",
             (f"{key}-{n:03d}", key, at + n, at + n),
         )
+for back, body in ((0, "아침에 일어나 스트레칭을 하고 책을 조금 읽었다. 저녁에는 근처 공원을 걸었다."), (2, "점심에 오래 걸었다."), (5, "집 정리를 했다.")):
+    day = today - back
+    key = (datetime.date(1970, 1, 1) + datetime.timedelta(day)).isoformat()
+    at = now - back * DAY
+    db.execute("INSERT OR REPLACE INTO diary_entries (id,date_epoch_day,body,created_at,updated_at) VALUES (?,?,?,?,?)", (key, day, body, at, at))
 db.commit()
 db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 db.close()

@@ -1,7 +1,10 @@
 package com.habittracker.bitra.feature.diary
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.DiaryGoals
@@ -15,6 +18,7 @@ private val Created: Instant = Instant.parse("2026-12-12T09:00:00Z")
 private fun entry(date: LocalDate, body: String) = DiaryEntry(date = date, body = body, createdAt = Created)
 
 private const val SAMPLE_TODAY = "아침에 일어나 스트레칭을 하고 책을 조금 읽었다.\n저녁에는 와이프와 근처 공원을 걸었다."
+private const val LONG_GOAL = "매일 아침 스트레칭하고 물 한 잔 마신 다음 책 열 쪽 읽기"
 private const val SAMPLE_PAST = "조축 리그 마지막 날이었다. 4주간 정말 열심히 몰두해서 매경기를 임했다."
 
 private val Entries = listOf(
@@ -92,6 +96,43 @@ internal fun DiaryReadOnlyPreview() {
             state = DiaryEditorState(date = Today.minusDays(1), isLoading = false, text = SAMPLE_PAST),
             onIntent = {},
             onBack = {},
+        )
+    }
+}
+
+/** 좁은 폰(360dp)에서 여섯 주가 되는 달과 한 줄을 넘는 목표. */
+@Preview
+@Composable
+internal fun DiaryListSixWeeksPreview() {
+    val august = LocalDate.parse("2026-08-15")
+    HabitTrackerTheme {
+        DiaryListScreen(
+            state = listState(Entries, selected = august).copy(
+                goals = DiaryGoals(monthly = mapOf(YearMonth.from(august) to LONG_GOAL)),
+            ),
+            onIntent = {},
+            onBack = {},
+            modifier = Modifier.size(width = 360.dp, height = 740.dp),
+        )
+    }
+}
+
+/** 키보드가 올라와 남은 높이가 낮다: 달력을 치우고 노트만 둔다. */
+@Preview
+@Composable
+internal fun DiaryEditorKeyboardPreview() {
+    HabitTrackerTheme {
+        DiaryEditorScreen(
+            state = DiaryEditorState(
+                date = Today,
+                isLoading = false,
+                text = SAMPLE_TODAY,
+                canEdit = true,
+                saved = false,
+            ),
+            onIntent = {},
+            onBack = {},
+            modifier = Modifier.size(width = 411.dp, height = 500.dp),
         )
     }
 }

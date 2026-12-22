@@ -69,12 +69,12 @@ sealed interface DiaryListSideEffect {
     data class NavigateToEntry(val date: LocalDate) : DiaryListSideEffect
 }
 
-/** 글 한 편 화면: 오늘이면 쓰고 고치고, 지난 날이면 읽기만 한다. */
+/** 글 한 편 화면. 쓸 수 있는 날(시작일~오늘)이면 쓰고 고치고, 아니면 읽기만 한다. */
 data class DiaryEditorState(
     val date: LocalDate,
     val isLoading: Boolean = true,
     val text: String = "",
-    /** 오늘 글만 쓸 수 있다 ([DiaryEntry.canEdit]). */
+    /** 시작일부터 오늘까지만 쓸 수 있다 ([DiaryEntry.canEdit]). */
     val canEdit: Boolean = false,
     /** 화면의 글이 저장된 글과 같은지. */
     val saved: Boolean = true,

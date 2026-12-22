@@ -42,7 +42,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /**
- * 목표 고치기 창 (2026-12-17, 기본 Material 창을 갈아엎음): 목표 카드와 같은 크림 종이 한 장에 같은 책갈피가 걸려 있다.
+ * 목표 고치기 창 (2026-12-17, 기본 Material 창을 갈아엎음): 크림 종이 한 장에 책갈피가 걸려 있다.
  * 세리프 제목 "12월 목표", 한 줄 안내, 공책 줄 위에 쓰는 한 줄 입력(고운돋움)과 글자 수, 아래에 "닫기" 글자와 호두색 "저장".
  * 빈 글로 저장하면 목표를 지운다. 열리면 바로 쓸 수 있게 입력칸에 포커스를 준다.
  */
@@ -173,7 +173,7 @@ private val PaperPadding = 24.dp
 private val DialogSide = 28.dp
 private val TitleEnd = 48.dp
 private val RibbonSide = 22.dp
-/** 책갈피가 종이 위로 넘어오는 만큼 종이를 내린다 (목표 카드의 RibbonOverhang 과 같다). */
+/** 책갈피가 종이 위로 넘어오는 만큼 종이를 내린다. */
 private val RibbonOverhangSpace = 7.dp
 private val NotebookLine = Color(0xFFE2D5C3)
 private const val HINT_ALPHA = 0.7f

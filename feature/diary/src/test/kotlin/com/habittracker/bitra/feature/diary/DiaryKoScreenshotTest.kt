@@ -40,6 +40,12 @@ class DiaryKoScreenshotTest {
     @Test
     fun readOnly() = capture("diary_read_only") { DiaryReadOnlyPreview() }
 
+    @Test
+    fun listSixWeeks() = capture("diary_list_six_weeks") { DiaryListSixWeeksPreview() }
+
+    @Test
+    fun editorKeyboard() = capture("diary_editor_keyboard") { DiaryEditorKeyboardPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }

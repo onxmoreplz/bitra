@@ -6,6 +6,7 @@
     <string name="diary_next_month">Next month</string>
     <string name="diary_empty_today">No entry yet.</string>
     <string name="diary_empty_past">No entry for this day.</string>
+    <string name="diary_has_entry">Has an entry</string>
     <string name="diary_button_write">Write entry</string>
     <string name="diary_button_edit">Edit entry</string>
     <string name="diary_button_read">Read entry</string>

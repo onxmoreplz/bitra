@@ -1,11 +1,14 @@
 package com.habittracker.bitra.feature.diary
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -22,19 +25,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
-import com.habittracker.bitra.core.designsystem.theme.GowunDodum
+import com.habittracker.bitra.core.designsystem.component.BitraIcon
+import com.habittracker.bitra.core.designsystem.component.BitraIconButton
+import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.model.DiaryEntry
 
 @Composable
@@ -51,8 +52,8 @@ internal fun DiaryEditorRoute(
 }
 
 /**
- * 글 한 편: 흰 종이에 아주 옅은 나무색 줄, 위에 얇은 오크 판자 띠. 오늘이면 쓰고, 지난 날이면 읽기만 한다.
- * 본문 글꼴은 고운돋움이다.
+ * 글 한 편 (2026-12-22): 위에는 그날 하루를 찍은 작은 탁상 달력, 아래에는 리넨 표지의 노트. 쓸 수 없는 날이면 읽기만 한다.
+ * 키보드가 올라오거나 화면이 낮으면 달력을 치워 노트를 넓게 쓴다. 본문 글꼴은 고운돋움이다.
  */
 @Composable
 internal fun DiaryEditorScreen(
@@ -72,99 +73,102 @@ private fun DiaryEditorContent(
     modifier: Modifier = Modifier,
 ) {
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
-        Column(modifier = Modifier.safeDrawingPadding().imePadding()) {
-            BitraScreenHeader(
-                backDescription = stringResource(R.string.diary_back),
-                onBack = onBack,
-                title = rememberLongDate(state.date),
-                modifier = Modifier.padding(horizontal = SidePadding),
-            )
-            OakPlankStrip()
-            if (!state.isLoading) {
-                Box(modifier = Modifier.weight(1f)) {
-                    Paper(state = state, onIntent = onIntent)
-                }
-                EditorFooter(state = state)
-            }
-        }
-    }
-}
-
-@Composable
-private fun Paper(state: DiaryEditorState, onIntent: (DiaryEditorIntent) -> Unit) {
-    val textStyle = TextStyle(
-        fontFamily = GowunDodum,
-        fontSize = BodySize,
-        lineHeight = LineHeightSp,
-        color = MaterialTheme.colorScheme.onBackground,
-    )
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .drawBehind {
-                // 아주 옅은 줄 종이: 글 한 줄 높이마다 가는 선
-                val step = LineHeight.toPx()
-                var y = step + RuleOffset.toPx()
-                while (y < size.height) {
-                    drawLine(PaperLine, Offset(SidePadding.toPx(), y), Offset(size.width - SidePadding.toPx(), y), 1f)
-                    y += step
-                }
-            }
-            .padding(horizontal = SidePadding, vertical = PaperPadding),
-    ) {
-        if (state.canEdit) {
-            BasicTextField(
-                value = state.text,
-                onValueChange = { onIntent(DiaryEditorIntent.ChangeText(it)) },
-                textStyle = textStyle,
-                cursorBrush = SolidColor(WalnutInk),
-                modifier = Modifier.fillMaxWidth().heightIn(min = MinInputHeight),
-                decorationBox = { inner ->
-                    if (state.text.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.diary_editor_hint),
-                            style = textStyle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+        // 키보드 높이를 뺀 나머지 높이로 달력을 둘지 정한다
+        BoxWithConstraints(modifier = Modifier.safeDrawingPadding().imePadding()) {
+            val roomForCalendar = maxHeight >= CalendarMinHeight
+            Column {
+                EditorTopBar(canEdit = state.canEdit, isLoading = state.isLoading, onBack = onBack)
+                AnimatedVisibility(visible = roomForCalendar) { DayCalendar(date = state.date) }
+                if (!state.isLoading) {
+                    DiaryNotebook(modifier = Modifier.weight(1f)) {
+                        PageDate(date = state.date)
+                        Page(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
+                        PageFooter(state = state)
                     }
-                    inner()
-                },
-            )
-        } else {
-            Text(text = state.text, style = textStyle, modifier = Modifier.fillMaxWidth())
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun EditorFooter(state: DiaryEditorState) {
+private fun EditorTopBar(canEdit: Boolean, isLoading: Boolean, onBack: () -> Unit) {
+    Box(modifier = Modifier.fillMaxWidth().height(TopBarHeight).padding(horizontal = BarPadding)) {
+        BitraIconButton(
+            icon = BitraIcon.Back,
+            contentDescription = stringResource(R.string.diary_back),
+            onClick = onBack,
+            modifier = Modifier.align(Alignment.CenterStart),
+        )
+        if (!isLoading) {
+            Text(
+                text = stringResource(if (canEdit) R.string.diary_button_write else R.string.diary_button_read),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.align(Alignment.Center),
+            )
+        }
+    }
+}
+
+/** 줄이 그어진 종이. 짧은 글이어도 종이 어디를 눌러도 쓸 수 있게 입력칸이 남은 높이를 채운다. */
+@Composable
+private fun Page(state: DiaryEditorState, onIntent: (DiaryEditorIntent) -> Unit, modifier: Modifier = Modifier) {
+    val lineHeight = with(LocalDensity.current) { NoteText.lineHeight.toPx() }
+    val style = NoteText.copy(color = PressInk)
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val page = Modifier.fillMaxWidth().heightIn(min = maxHeight).ruled(lineHeight)
+        Box(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            if (state.canEdit) {
+                BasicTextField(
+                    value = state.text,
+                    onValueChange = { onIntent(DiaryEditorIntent.ChangeText(it)) },
+                    textStyle = style,
+                    cursorBrush = SolidColor(BitraWalnut),
+                    modifier = page,
+                    decorationBox = { inner ->
+                        if (state.text.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.diary_editor_hint),
+                                style = NoteText,
+                                color = PressFaint,
+                            )
+                        }
+                        inner()
+                    },
+                )
+            } else {
+                Text(text = state.text, style = style, modifier = page)
+            }
+        }
+    }
+}
+
+/** 종이 맨 아래: 저장 상태와 글자 수. 아무것도 쓰지 않은 종이에는 저장 상태를 두지 않는다. */
+@Composable
+private fun PageFooter(state: DiaryEditorState) {
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = SidePadding, vertical = FooterPadding),
+        modifier = Modifier.fillMaxWidth().padding(top = FooterGap),
     ) {
         val note = when {
             !state.canEdit -> stringResource(R.string.diary_editor_read_only)
-            state.saved -> stringResource(R.string.diary_editor_saved)
-            else -> stringResource(R.string.diary_editor_saving)
+            !state.saved -> stringResource(R.string.diary_editor_saving)
+            state.text.isBlank() -> ""
+            else -> stringResource(R.string.diary_editor_saved)
         }
         Text(text = note, style = MaterialTheme.typography.labelMedium, color = WalnutInk)
         if (state.canEdit) {
             Text(
                 text = stringResource(R.string.diary_editor_count, state.text.length, DiaryEntry.MAX_LENGTH),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = PressSoft,
             )
         }
     }
 }
 
-private val SidePadding = 24.dp
-private val PaperPadding = 16.dp
-private val FooterPadding = 10.dp
-private val MinInputHeight = 240.dp
-private val BodySize = 17.sp
-private val LineHeight = 32.dp
-private val LineHeightSp = 32.sp
-private val RuleOffset = (-6).dp
+private val TopBarHeight = 56.dp
+private val BarPadding = 10.dp
+private val FooterGap = 8.dp
+private val CalendarMinHeight = 560.dp

@@ -85,6 +85,12 @@ shot 02_main_room_tree
 adb shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|Graphics|Native Heap" > "$OUT/meminfo.txt" || true
 tap "보관함 보러가기" && sleep 25 && shot 03_archive || true
 adb shell am force-stop "$PKG"
+start 30
+tap "다이어리 열기" && sleep 12 && shot 11_diary_list || true
+tap "일기 수정하기" && sleep 8 && shot 12_diary_editor || true
+adb shell input tap 540 1500; sleep 6
+shot 13_diary_editor_keyboard
+adb shell am force-stop "$PKG"
 
 prefs 1
 start 45
