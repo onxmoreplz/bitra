@@ -3,7 +3,6 @@
   wall_shelf.webp       메인 벽 선반 (판자 363×20dp + 둘레 그림자). 왼쪽 위 빛
   detail_shelf.webp     상세 화면 큰 선반 (378×48dp + 그림자)
   detail_ledge.webp     상세 화면 아래 보관 선반 (363×18dp + 그림자)
-  shelf_calendar.webp   탁상 달력(달력 화면의 판을 줄인 것)
   diary_book.webp       리넨 다이어리      jar_coaster.webp  황마 코스터
   jar_tag.webp          삼끈 나비 매듭과 이름표      shelf_mini_jar.webp  코르크 병
   baseboard.webp        걸레받이 단면 (가로로 늘여 쓴다)
@@ -196,52 +195,6 @@ def diary(tmp):
         daylight()
         layers.append(shoot(sc, f"{tmp}/diary_{int(cast)}.png", 128 if not cast else 64))
     save(LIST, "diary_book.webp", over(layers[0], shade_only(layers[1], 0.75, 0.12, (10, 6))), 93)
-
-
-# ---------------------------------------------------------------- 탁상 달력
-
-def calendar(tmp):
-    """달력 화면의 나무판(받침 선반이 달린 판)을 줄여 세운 탁상 달력. 글자와 조각은 앱이 얹는다 (ShelfCalendar.kt).
-
-    그림은 다이어리와 같은 카메라라 옆에 나란히 서도 눈높이가 같다. 판 앞면은 카메라를 마주 봐 반듯한 네모다.
-    """
-    s = 5.0
-    left, right, top, bottom = 6, 26, 6, 10                     # 둘레 여백 dp
-    W, H, foot, deep, back, slab = 42.0, 40.0, 2.2, 13.0, 10.0, 1.8     # cm
-    dist, height = 640, 172
-    front = W * CM * (dist + back) / dist                       # 받침 폭: 판 앞면이 화면에서 W·CM dp 가 되게
-    near = dist / (dist + back)
-    lift = lambda z, y: CM * (dist * height / dist - dist * (height - z) / (dist + y))      # 바닥 앞 모서리에서 위로 몇 dp 인가
-    tall = lift(foot + H / near, back)
-    wdp, hdp = left + front + right, top + tall + bottom
-    w, h = round(wdp * s), round(hdp * s)
-    layers = []
-    for cast in (False, True):
-        sc = reset()
-        camera(sc, w, h, s * CM, dist, height, h - bottom * s, x=(right - left) / 2 / CM)
-        real = W / near
-        panel = box("panel", (-real / 2, back, foot - 0.3), (real / 2, back + slab, foot + H / near), oak("panel", "z", 47, -0.10), 0.22)
-        ledge = box("ledge", (-real / 2, 0, 0), (real / 2, deep, foot), oak("ledge", "x", 11, -0.10), 0.22)
-        for ob in (panel, ledge):
-            ob.modifiers["b"].segments = 4
-        if cast:
-            catcher((-70, -1.2, -1), (90, 17, 0))
-            catcher((-70, 17, 0), (90, 18, 90))
-        daylight()
-        layers.append(shoot(sc, f"{tmp}/calendar_{int(cast)}.png", 128 if not cast else 96))
-    # 빛이 왼쪽 위에서 오므로 벽 그림자는 판 오른쪽에만, 받침 앞에는 판자에 닿는 짙은 그늘을 남긴다
-    shade = shade_only(layers[1], 0.62, 0.12, (90, 8)).astype(np.float32)
-    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
-    shade[..., 3] *= np.clip((xs - (left + front / 2) * s) / (front / 2 * s), 0, 1) * np.clip((ys - top * s) / (30 * s), 0, 1)
-    foot_y = h - bottom * s
-    inside = np.clip((xs - (left - 1) * s) / (3 * s), 0, 1) * np.clip(((left + front + 3) * s - xs) / (5 * s), 0, 1)
-    contact = np.exp(-np.maximum(ys - foot_y, 0) / (0.9 * s)) * (ys > foot_y - 2 * s) * inside * 165
-    shade[..., 3] = np.maximum(shade[..., 3], contact)
-    save(LIST, "shelf_calendar.webp", over(layers[0], shade.astype(np.uint8)), 93)
-    x = left + (front - W * CM) / 2
-    y = top
-    print("판 앞면 (dp): x %.1f y %.1f 폭 %.1f 높이 %.1f, 그림 %.1f x %.1f, 바닥 앞 모서리까지 %.1f" % (
-        x, y, W * CM, tall - lift(foot, back), wdp, hdp, top + tall), flush=True)
 
 
 # ---------------------------------------------------------------- 코스터
@@ -506,7 +459,7 @@ def baseboard(tmp):
     save(LIST, "baseboard.webp", out_img.astype(np.uint8), 101)
 
 
-ALL = {"wall_shelf": wall_shelf, "detail_shelf": detail_shelf, "detail_ledge": detail_ledge, "diary": diary, "calendar": calendar, "coaster": coaster,
+ALL = {"wall_shelf": wall_shelf, "detail_shelf": detail_shelf, "detail_ledge": detail_ledge, "diary": diary, "coaster": coaster,
        "tag": tag, "mini_jar": mini_jar, "baseboard": baseboard}
 
 if __name__ == "__main__":

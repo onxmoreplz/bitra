@@ -32,7 +32,7 @@ data class HabitListState(
         get() = habits.filter { it.sealedJars > 0 }.take(ARCHIVE_VISIBLE_JARS).map { it.beadStyle }
 }
 
-/** 탁상 달력에 놓을 것: 오늘과, 이번 달 날짜마다 표시할 것. */
+/** 벽걸이 달력에 걸 것: 오늘과, 이번 달 날짜마다 표시할 것. */
 @Immutable
 data class ShelfCalendarUi(val today: LocalDate, val marks: Map<LocalDate, DayMarks> = emptyMap())
 

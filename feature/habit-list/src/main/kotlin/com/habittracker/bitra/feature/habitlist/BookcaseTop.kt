@@ -37,7 +37,7 @@ internal fun EmptyShelfHint(modifier: Modifier = Modifier) {
 }
 
 /**
- * 맨 위 선반 (2026-12-22): 왼쪽에 탁상 달력, 오른쪽에 다이어리가 늘 놓여 있다. 누르면 각 화면이 열린다.
+ * 맨 위 선반 (2026-12-22): 왼쪽 벽에 작은 달력이 걸려 있고(2026-12-23), 선반 오른쪽에 다이어리가 놓여 있다. 누르면 각 화면이 열린다.
  * 올리브나무는 자란 정도와 상관없이 아래쪽 보관함 왼쪽 마루에 선다 ([OliveFloor]).
  */
 @Composable
@@ -47,16 +47,12 @@ internal fun BookcaseTop(
     onOpenDiary: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxWidth().height(TopMargin + ShelfCalendarStand + PlankHeight)) {
+    Box(modifier = modifier.fillMaxWidth().height(WallCalendarHeight + CalendarGap + PlankHeight)) {
         WallShelf(modifier = Modifier.align(Alignment.BottomCenter)) {}
-        ShelfCalendar(
+        WallCalendar(
             calendar = calendar,
             onOpen = onOpenCalendar,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = CALENDAR_START, bottom = PlankFront + PlankFace * CALENDAR_DEPTH)
-                // 그림 아래의 그림자 여백만큼 내려 받침 앞 모서리가 판자에 닿게 한다
-                .offset(y = ShelfCalendarBelow),
+            modifier = Modifier.padding(start = CALENDAR_START),
         )
         Image(
             painter = painterResource(R.drawable.diary_book),
@@ -72,12 +68,9 @@ internal fun BookcaseTop(
     }
 }
 
-/** 달력 위에 남기는 여백. */
-private val TopMargin = 24.dp
-
-/** 달력이 놓이는 깊이. 받침이 깊어 판자 앞 모서리 가까이에 둔다. */
-private const val CALENDAR_DEPTH = 0.12f
-private val CALENDAR_START = 26.dp
+/** 달력 그림(아래 그림자 여백까지)과 선반 사이. */
+private val CalendarGap = 8.dp
+private val CALENDAR_START = 18.dp
 
 /** 다이어리 그림 가장자리 → 선반 오른쪽 끝, 그림 아래의 그림자 여백만큼 내려 판자에 닿게 한다. */
 private val BOOK_END = 22.dp

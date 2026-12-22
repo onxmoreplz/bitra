@@ -1,11 +1,10 @@
-"""연 기록 화면과 달력의 나무판과 칩·구슬을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22).
+"""연 기록 화면의 나무판과 구슬을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22).
 
-  month_board.webp         달력: 받침 선반이 달린 세로 결 오크 판 (345×445dp + 둘레 그림자). 가운데를 세로로 늘여 쓴다
   record_board.webp        연 보기 판 (360×600dp + 둘레 그림자)
   year_hole.webp           판에 뚫은 홈       year_bead_1..4.webp   홈에 앉은 흰 원목 구슬       year_today_ring.webp   오늘: 박아 넣은 호두나무 고리
 
 재질·도우미는 scripts/main/render_room.py, render_props.py 것을 쓴다. 빛은 다른 화면과 같은 왼쪽 위. 사진·AI 그림은 쓰지 않는다.
-사용: python scripts/record/render_record_boards.py <임시폴더> [month_board|board|holes ...] [--quick]   (저장소 루트에서)
+사용: python scripts/record/render_record_boards.py <임시폴더> [board|holes ...] [--quick]   (저장소 루트에서)
 """
 import math
 import os
@@ -13,15 +12,14 @@ import random
 import sys
 
 import bpy
-import cv2
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "main"))
-from render_props import CM, DETAIL, camera as level_camera, resample, save, shade_only  # noqa: E402
+from render_props import CM, DETAIL, save, shade_only  # noqa: E402
 from render_room import (  # noqa: E402
-    add, box, catcher, lathe, light, material, math_node, mesh_object, mix, oak, over, plain, ramp, reset, rounded, shoot, world, Tubes)
+    add, catcher, lathe, light, material, math_node, mesh_object, mix, oak, over, plain, ramp, reset, rounded, shoot, world)
 
 CALENDAR = "feature/calendar/src/main/res/drawable-nodpi"
 TILT = math.radians(6)       # 살짝 아래에서 본다: 판·칩의 아래 옆면(두께)이 얇게 보인다
@@ -104,31 +102,6 @@ def disc(name, radius, thick, edge, mat, z=0.0):
     return ob
 
 
-def month_board(tmp):
-    """받침 선반이 달린 판. 눈높이가 판 가운데쯤이라 판은 반듯한 네모로, 선반 윗면은 앞으로 벌어져 보인다."""
-    s = 2.3
-    W, H, LEDGE_TOP, FRONT, side, top, below = 345, 400, 30, 15, 40, 10, 40
-    dist, deep = 733, 100                       # 판이 선반 앞면보다 100 뒤: 733/833 = 0.88 배로 보인다
-    real = W * (dist + deep) / dist
-    w, h = round((W + side * 2) * s), round((top + H + LEDGE_TOP + FRONT + below) * s)
-    layers = []
-    for cast in (False, True):
-        sc = reset()
-        level_camera(sc, w, h, s, dist, LEDGE_TOP * (dist + deep) / deep, (top + H + LEDGE_TOP) * s)
-        k = CM
-        for name, lo, hi, axis, seed in (("panel", (-real / 2, deep, -FRONT), (real / 2, deep + 16, H * (dist + deep) / dist), "z", 47),
-                                         ("ledge", (-real / 2, 0, -FRONT), (real / 2, deep, 0), "x", 11)):
-            ob = box(name, tuple(v / k for v in lo), tuple(v / k for v in hi), oak(name, axis, seed, -0.10), 0.42)
-            ob.modifiers["b"].segments = 5
-            ob.scale = (k, k, k)
-        if cast:
-            catcher((-900, deep + 16, -900), (900, deep + 18, 1200))
-        world(0.78)
-        light("AREA", (-560, -620, 980), (0, deep, 170), 5.4e6, 380)
-        layers.append(shoot(sc, f"{tmp}/month_board_{int(cast)}.png", 96 if not cast else 64))
-    save(CALENDAR, "month_board.webp", over(layers[0], shade_only(layers[1], 0.60, 0.14, (14 * s, 20))), 90)
-
-
 def holes(tmp):
     """연 보기 (판 단위 = 화면 폭/350). 홈 반지름 4.2, 구슬 반지름 5.1."""
     s = 5.0
@@ -183,7 +156,7 @@ def holes(tmp):
     save(DETAIL, "year_today_ring.webp", shoot(sc, f"{tmp}/ring.png", 160), 93)
 
 
-ALL = {"month_board": month_board, "board": board, "holes": holes}
+ALL = {"board": board, "holes": holes}
 
 if __name__ == "__main__":
     folder = sys.argv[1]

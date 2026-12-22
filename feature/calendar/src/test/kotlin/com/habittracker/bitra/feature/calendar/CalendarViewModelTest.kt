@@ -1,5 +1,7 @@
 package com.habittracker.bitra.feature.calendar
 
+import com.habittracker.bitra.core.designsystem.component.CalendarLayout
+import com.habittracker.bitra.core.designsystem.component.monthWeeks
 import com.habittracker.bitra.core.data.repository.ScheduleDraft
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.model.HolidayName
@@ -171,7 +173,7 @@ class CalendarViewModelTest {
     fun weeksStartOnTheGivenDayAndPadWithEmptyCells() {
         // 2026-12-01 은 화요일
         val sunday = monthWeeks(YearMonth.of(2026, 12), DayOfWeek.SUNDAY)
-        assertEquals(5, sunday.size)
+        assertEquals(CalendarLayout.ROWS, sunday.size)
         assertEquals(listOf(null, null, LocalDate.of(2026, 12, 1)), sunday.first().take(3))
         val monday = monthWeeks(YearMonth.of(2026, 12), DayOfWeek.MONDAY)
         assertEquals(LocalDate.of(2026, 12, 1), monday.first()[1])

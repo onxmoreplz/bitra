@@ -1,109 +1,161 @@
 package com.habittracker.bitra.core.designsystem.component
 
+import android.content.res.Resources
+import android.graphics.BitmapFactory
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import com.habittracker.bitra.core.designsystem.R
 import com.habittracker.bitra.core.model.DayMarks
 import com.habittracker.bitra.core.model.HolidayType
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.Month
+import kotlin.math.roundToInt
 
 /**
- * 나무 달력의 하루 (2026-12-22 사진 시안): 날짜마다 흰 나무 원판, 오늘은 호두나무 원판, 특별한 날에는 호두나무 링과 작은 조각.
- * 달력 화면과 선반 위 작은 달력이 같은 그림·같은 규칙으로 그린다. 치수의 단위는 달력 한 칸의 폭을 [CELL_WIDTH] 로 본 것이다.
+ * 도자기 달력의 하루 (2026-12-23 사진 시안): 숫자가 눌려 찍힌 백유 타일을 황동 못에 건다. 오늘은 청자 타일,
+ * 특별한 날은 못에 붉은 흙 고리를 함께 걸고 작은 도자기 조각을 붙인다. 보통 일정은 붉은 흙 구슬 하나.
+ * 달력 화면과 메인 벽의 작은 달력이 같은 그림·같은 규칙으로 그린다. 그림은 `scripts/calendar/render_ceramic_calendar.py`.
  */
 @Immutable
 class CalendarDayArt internal constructor(
-    internal val discs: List<ImageBitmap>,
-    internal val today: ImageBitmap,
-    internal val ring: ImageBitmap,
-    internal val hole: ImageBitmap,
+    internal val tiles: ImageBitmap,
+    /** 숫자 홈에 스민 안료만 따로 둔 그림. 날짜에 맞는 색을 입혀 [tiles] 위에 겹친다. */
+    internal val ink: ImageBitmap,
+    internal val pin: ImageBitmap,
+    internal val hoop: ImageBitmap,
+    internal val bud: ImageBitmap,
     internal val pieces: Map<CalendarPiece, ImageBitmap>,
-) {
-    companion object {
-        const val CELL_WIDTH = 46f
-
-        /** 칸의 높이. 원판 아래에 보통 일정을 알리는 구슬 자리가 있다. */
-        const val CELL_HEIGHT = 54f
-
-        /** 칸 위에서 원판 가운데까지. */
-        const val DISC_CENTER = 23.5f
-    }
-}
+)
 
 /** 날짜 하나를 어떻게 그릴지 정하는 것. */
 data class DayLook(val day: LocalDate, val isToday: Boolean, val marks: DayMarks)
 
+/** [small] 은 메인 벽의 작은 달력용: 타일 그림을 절반 크기로 읽는다 (펼친 메모리가 1/4). */
 @Composable
-fun rememberCalendarDayArt(): CalendarDayArt {
+fun rememberCalendarDayArt(small: Boolean = false): CalendarDayArt {
     val resources = LocalContext.current.resources
-    return remember(resources) {
-        // 작은 달력에서는 그림을 몇 배로 줄여 그리므로 밉맵을 켜 자글거리지 않게 한다
-        fun load(id: Int) = ImageBitmap.imageResource(resources, id).also { it.asAndroidBitmap().setHasMipMap(true) }
+    return remember(resources, small) {
+        val sample = if (small) 2 else 1
         CalendarDayArt(
-            discs = listOf(R.drawable.day_disc_1, R.drawable.day_disc_2, R.drawable.day_disc_3).map(::load),
-            today = load(R.drawable.day_disc_today),
-            ring = load(R.drawable.day_ring),
-            hole = load(R.drawable.day_hole),
-            pieces = CalendarPiece.entries.associateWith { load(it.image) },
+            tiles = resources.loadArt(R.drawable.day_tiles, sample),
+            ink = resources.loadArt(R.drawable.day_tile_ink, sample),
+            pin = resources.loadArt(R.drawable.day_pin),
+            hoop = resources.loadArt(R.drawable.day_hoop),
+            bud = resources.loadArt(R.drawable.day_bud),
+            pieces = CalendarPiece.entries.associateWith { resources.loadArt(it.image) },
         )
     }
 }
 
-/** 원판과 링. 숫자는 이 위에 얹고, 그다음 [drawDayPiece] 를 부른다. [center] 는 원판 가운데, [unit] 은 단위 1의 px. */
-fun DrawScope.drawDayDisc(art: CalendarDayArt, look: DayLook, center: Offset, unit: Float) {
-    if (look.marks.hasRing) drawCentered(art.ring, center, Size(RING_ART, RING_ART) * unit)
-    val disc = if (look.isToday) art.today else art.discs[look.day.dayOfMonth % art.discs.size]
-    drawCentered(disc, center, Size(DISC_ART, DISC_ART) * unit)
+/** 몇 배로 줄여 그리는 그림이라 밉맵을 켜 자글거리지 않게 한다. */
+private fun Resources.loadArt(@DrawableRes id: Int, sample: Int = 1): ImageBitmap {
+    val options = BitmapFactory.Options().apply {
+        inScaled = false
+        inSampleSize = sample
+    }
+    return BitmapFactory.decodeResource(this, id, options).apply { setHasMipMap(true) }.asImageBitmap()
 }
 
-/** 특별한 날·명절의 작은 조각: 원판 오른쪽 아래에 걸쳐 놓인다. */
-fun DrawScope.drawDayPiece(art: CalendarDayArt, marks: DayMarks, center: Offset, unit: Float) {
-    val piece = marks.piece ?: return
-    val place = center + Offset(PIECE_SHIFT, PIECE_SHIFT) * unit
-    drawCentered(art.pieces.getValue(piece), place, Size(PIECE_ART, PIECE_ART) * unit)
+/** 타일 하나와 거기 걸린 것 모두. [center] 는 칸 가운데, [unit] 은 달력 그림 단위([CalendarLayout]) 1의 px. */
+fun DrawScope.drawDayTile(art: CalendarDayArt, look: DayLook, center: Offset, unit: Float) {
+    val day = look.day.dayOfMonth
+    drawTile(art.tiles, day, center, unit, if (look.isToday) Celadon else null)
+    drawTile(art.ink, day, center, unit, ColorFilter.tint(look.ink()))
+    val hole = center - Offset(0f, PIN_UP * unit)
+    if (look.marks.hasRing) drawCentered(art.hoop, hole + Offset(0f, HOOP_DROP * unit), square(HOOP_ART, unit))
+    drawCentered(art.pin, hole, square(PIN_ART, unit))
+    if (look.marks.hasPlans) drawCentered(art.bud, center + Offset(BUD_X, BUD_Y) * unit, square(BUD_ART, unit))
+    look.marks.piece?.let { piece ->
+        val place = center + Offset(PIECE_X, PIECE_Y) * unit
+        drawCentered(art.pieces.getValue(piece), place, square(PIECE_ART, unit))
+    }
 }
 
-/** 날짜가 없는 칸의 작은 구멍. */
-fun DrawScope.drawDayHole(art: CalendarDayArt, center: Offset, unit: Float) =
-    drawCentered(art.hole, center, Size(HOLE_ART, HOLE_ART) * unit)
+/** 31일이 한 장에 들어 있는 그림([SHEET_COLUMNS]×[SHEET_ROWS])에서 [day] 칸을 떠 그린다. */
+private fun DrawScope.drawTile(sheet: ImageBitmap, day: Int, center: Offset, unit: Float, filter: ColorFilter?) {
+    val cell = IntSize(sheet.width / SHEET_COLUMNS, sheet.height / SHEET_ROWS)
+    val side = (TILE_ART * unit).roundToInt()
+    drawImage(
+        image = sheet,
+        srcOffset = IntOffset((day - 1) % SHEET_COLUMNS * cell.width, (day - 1) / SHEET_COLUMNS * cell.height),
+        srcSize = cell,
+        dstOffset = IntOffset((center.x - side / 2f).roundToInt(), (center.y - side / 2f).roundToInt()),
+        dstSize = IntSize(side, side),
+        colorFilter = filter,
+        filterQuality = FilterQuality.High,
+    )
+}
+
+private fun square(side: Float, unit: Float) = Size(side * unit, side * unit)
+
+/** [month] 의 도자기 명패. 한국어면 "12월", 그 밖에는 "December" 가 찍혀 있다 (drawable-ko). */
+@DrawableRes
+fun monthPlaque(month: Month): Int = MonthPlaques[month.ordinal]
+
+private val MonthPlaques = listOf(
+    R.drawable.month_plaque_1,
+    R.drawable.month_plaque_2,
+    R.drawable.month_plaque_3,
+    R.drawable.month_plaque_4,
+    R.drawable.month_plaque_5,
+    R.drawable.month_plaque_6,
+    R.drawable.month_plaque_7,
+    R.drawable.month_plaque_8,
+    R.drawable.month_plaque_9,
+    R.drawable.month_plaque_10,
+    R.drawable.month_plaque_11,
+    R.drawable.month_plaque_12,
+)
 
 /** 그날 붙일 조각: 내 특별한 날이 먼저, 없으면 명절(연휴·대체공휴일 말고 당일). */
 val DayMarks.piece: CalendarPiece?
     get() = special?.let { CalendarPiece.of(it) }
         ?: holidays.filter { it.type != HolidayType.SUBSTITUTE }.firstNotNullOfOrNull { CalendarPiece.of(it.name) }
 
-/** 숫자 색: 일요일·쉬는 날은 붉은 물감, 토요일은 푸른 물감, 오늘은 짙은 원판 위라 크림색. */
-fun DayLook.ink(): Color = when {
-    isToday -> TodayInk
-    marks.isDayOff -> HolidayInk
-    else -> weekdayInk(day.dayOfWeek)
+/** 숫자 홈에 스민 안료: 일요일·쉬는 날은 붉은 진사, 토요일은 푸른 청화, 오늘은 청자에 넣은 흰 상감. */
+private fun DayLook.ink(): Color = when {
+    isToday -> InlayWhite
+    marks.isDayOff || day.dayOfWeek == DayOfWeek.SUNDAY -> CopperRed
+    day.dayOfWeek == DayOfWeek.SATURDAY -> CobaltBlue
+    else -> IronBlack
 }
 
-fun weekdayInk(day: DayOfWeek): Color = when (day) {
-    DayOfWeek.SUNDAY -> HolidayInk
-    DayOfWeek.SATURDAY -> SaturdayInk
-    else -> CarvedInk
-}
+private val IronBlack = Color(0xFF2E2622)
+private val CopperRed = Color(0xFFA83426)
+private val CobaltBlue = Color(0xFF34597F)
+private val InlayWhite = Color(0xFFFCF9F1)
 
-// 그림 한 장의 폭 (둘레 그림자 여백까지, render_calendar_pieces.py 와 같은 값)
-private const val DISC_ART = 50f
-private const val RING_ART = 58f
-private const val HOLE_ART = 8f
-private const val PIECE_ART = 26f
-private const val PIECE_SHIFT = 14.5f
+/** 백유 타일에 곱하면 청자색이 된다. 그림자는 검정이라 그대로 남는다. */
+private val Celadon = ColorFilter.tint(Color(0xFF6F9386), BlendMode.Modulate)
 
-/** 나무에 새겨 태운 듯한 짙은 갈색. */
-val CarvedInk = Color(0xFF3F2618)
-private val HolidayInk = Color(0xFFA83426)
-private val SaturdayInk = Color(0xFF34597F)
-private val TodayInk = Color(0xFFFAEEDC)
+// 그림 한 장의 폭과 자리 (render_ceramic_calendar.py, render_calendar_pieces.py 와 같은 값)
+private const val SHEET_COLUMNS = 7
+private const val SHEET_ROWS = 5
+private const val TILE_ART = 56f
+private const val PIN_ART = 18f
+private const val HOOP_ART = 46f
+private const val BUD_ART = 12f
+private const val PIECE_ART = 23f
+
+/** 칸 가운데에서 못까지, 못에서 거기 걸린 고리 가운데까지. */
+private const val PIN_UP = 14f
+private const val HOOP_DROP = 15.2f
+private const val BUD_X = 13.2f
+private const val BUD_Y = -13.6f
+private const val PIECE_X = 17f
+private const val PIECE_Y = 16f

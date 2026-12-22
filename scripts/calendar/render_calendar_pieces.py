@@ -1,10 +1,8 @@
-"""달력 판에 놓는 나무 조각을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22).
+"""달력 타일에 붙는 작은 도자기 조각을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22, 2026-12-23 색 유약 도자기로 바꿈).
 
-  day_disc_1..3.webp   날짜 조각 (흰 나무 원판)        day_disc_today.webp   오늘 (호두나무 원판)
-  day_ring.webp        특별한 날을 두르는 호두나무 링      day_hole.webp         날짜가 없는 칸의 작은 구멍
   piece_<이름>.webp     특별한 날·명절 조각: 케이크, 반지, 젖병, 강아지, 고양이, 별, 하트, 사탕, 트리, 복주머니, 보름달, 바람개비, 호박
 
-모양은 모두 이 파일의 좌표로 만들었다. 사진·AI 그림은 쓰지 않는다. 빛은 판과 같은 왼쪽 위.
+판·타일·고리는 render_ceramic_calendar.py 가 만든다. 모양은 모두 이 파일의 좌표로 만들었다. 사진·AI 그림은 쓰지 않는다. 빛은 판과 같은 왼쪽 위.
 사용: python scripts/calendar/render_calendar_pieces.py <임시폴더> [이름 ...] [--quick]   (저장소 루트에서)
 """
 import math
@@ -15,12 +13,12 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "record"))
-from render_record_boards import camera, disc, turned  # noqa: E402
+from render_record_boards import camera  # noqa: E402
 from render_props import save, shade_only  # noqa: E402
 from render_room import (  # noqa: E402
     add, catcher, lathe, light, material, mesh_object, over, ramp, reset, rounded, shoot, world, Tubes)
 
-COMMON = "core/designsystem/src/main/res/drawable-nodpi"      # 선반 위 작은 달력도 같은 조각을 쓴다
+COMMON = "core/designsystem/src/main/res/drawable-nodpi"      # 메인 벽의 작은 달력도 같은 조각을 쓴다
 
 
 def lamp(size):
@@ -29,7 +27,7 @@ def lamp(size):
     light("AREA", (-d * 0.62, -d * 0.74, d * 0.70), (0, 0, 0), 10.5 * d * d, d * 0.45)
 
 
-def shot(tmp, name, side, scale, build, back=0.0, strength=0.62, quality=93, samples=160):
+def shot(tmp, name, side, scale, build, back=0.0, strength=0.62, quality=93, samples=96):
     """가로세로 side 단위 그림 한 장. build() 가 벽면(y = back)에 붙은 물체를 만든다."""
     px = round(side * scale)
     layers = []
@@ -45,35 +43,17 @@ def shot(tmp, name, side, scale, build, back=0.0, strength=0.62, quality=93, sam
     save(COMMON, f"{name}.webp", over(layers[0], shade_only(layers[1], strength, 0.08, (rim, rim))), quality)
 
 
-# ---------------------------------------------------------------- 날짜 조각 (칸 폭 = 46 단위)
-
-def discs(tmp):
-    for i in range(1, 4):
-        shot(tmp, f"day_disc_{i}", 50, 3.4, lambda: disc("d", 17.4, 5.2, 1.3, turned("w", (0.95, 0.865, 0.735), (0.76, 0.625, 0.455), 0.30, i + 30, 0.55)))
-    shot(tmp, "day_disc_today", 50, 3.4, lambda: disc("d", 17.4, 5.2, 1.3, turned("w", (0.30, 0.150, 0.070), (0.135, 0.060, 0.026), 0.30, 44, 0.50)))
-
-    def ring():
-        ob = lathe("ring", rounded([(18.3, 0), (18.3, 3.4), (22.2, 3.4), (22.2, 0)], 0.9, 6), turned("r", (0.27, 0.130, 0.060), (0.125, 0.054, 0.024), 0.5, 12, 0.48), 128)
-        ob.rotation_euler = (math.pi / 2, 0, 0)
-    shot(tmp, "day_ring", 58, 3.4, ring)
-
-    def hole():
-        ob = lathe("h", [(0.01, 0.05), (1.25, 0.05), (1.5, 0.12), (1.5, 0)], paint("h", (0.075, 0.038, 0.018)), 40)
-        ob.rotation_euler = (math.pi / 2, 0, 0)
-    shot(tmp, "day_hole", 8, 6, hole, strength=0.2)
-
-
-# ---------------------------------------------------------------- 칠한 나무 조각 (20 단위 안팎)
+# ---------------------------------------------------------------- 도자기 조각 (20 단위 안팎)
 
 def paint(name, color, rough=0.62):
-    """나무에 칠한 무광 물감: 결이 아주 옅게 비친다."""
+    """색 유약을 발라 구운 도자기: 고인 자리는 짙고, 반들거리는 면에 창빛이 맺힌다 (2026-12-23, 칠한 나무에서 바꿈)."""
     m, nt, out = material(name)
     co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
-    mp = add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": (0.5, 1, 3.2)}).outputs[0]
-    n = add(nt, "ShaderNodeTexNoise", {"Vector": mp, "Scale": 0.8, "Detail": 5.0, "Roughness": 0.6}).outputs[0]
+    n = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 0.30, "Detail": 4.0, "Roughness": 0.6}).outputs[0]
     b = add(nt, "ShaderNodeBsdfPrincipled", {
-        "Base Color": ramp(nt, n, [(0.30, tuple(c * 0.80 for c in color)), (0.65, color)]), "Roughness": rough, "Specular IOR Level": 0.25,
-        "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.25, "Distance": 0.10, "Height": n}).outputs[0]})
+        "Base Color": ramp(nt, n, [(0.32, tuple(c * 0.80 for c in color)), (0.62, color)]), "Roughness": 0.34, "Specular IOR Level": 0.4,
+        "Coat Weight": 0.9, "Coat Roughness": 0.08,
+        "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.5, "Distance": 0.35, "Height": n}).outputs[0]})
     nt.links.new(b.outputs[0], out.inputs[0])
     return m
 
@@ -261,8 +241,5 @@ PIECES = {f.__name__: f for f in (cake, rings, bottle, dog, cat, star, heart, ca
 if __name__ == "__main__":
     folder = sys.argv[1]
     os.makedirs(folder, exist_ok=True)
-    for one in [a for a in sys.argv[2:] if not a.startswith("--")] or ["discs", *PIECES]:
-        if one == "discs":
-            discs(folder)
-        else:
-            shot(folder, f"piece_{one}", 28, 6, PIECES[one])
+    for one in [a for a in sys.argv[2:] if not a.startswith("--")] or PIECES:
+        shot(folder, f"piece_{one}", 28, 6, PIECES[one])
