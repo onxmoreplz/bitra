@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# 켜져 있는 에뮬레이터에 debug APK 를 설치해 실제로 실행하고 화면을 찍는다 (.github/workflows/emulator-shots.yml).
+# adb root 가 되는 이미지(google_apis)가 필요하다. 시험 기록은 앱 DB 에 직접 넣는다.
+set -euo pipefail
+APK=app/build/outputs/apk/debug/app-debug.apk
+PKG=com.habittracker.bitra
+OUT=${1:-emulator-shots}
+DATA=/data/data/$PKG
+mkdir -p "$OUT"
+
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; echo "shot $1"; }
+start() { adb shell am start -W -n "$PKG/.MainActivity" | grep -E "Status|TotalTime"; sleep "${1:-12}"; }
+bottom() { for _ in 1 2 3 4 5; do adb shell input swipe 540 1700 540 500 250; sleep 1; done; sleep 2; }
+# 화면에서 글자나 설명으로 찾아 누른다
+tap() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
+  adb pull /sdcard/ui.xml /tmp/ui.xml > /dev/null
+  local at
+  at=$(python3 - "$1" <<'PY'
+import re, sys
+for node in re.findall(r"<node [^>]*>", open("/tmp/ui.xml", encoding="utf-8").read()):
+    if sys.argv[1] in "".join(re.findall(r'(?:text|content-desc)="([^"]*)"', node)):
+        a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node).groups())
+        print((a + c) // 2, (b + d) // 2)
+        break
+PY
+)
+  if [ -z "$at" ]; then echo "not found: $1"; return 1; fi
+  adb shell input tap $at
+}
+prefs() {
+  cat > /tmp/bitra_app.xml <<XML
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="onboarding_completed" value="true" />
+    <int name="app_active_hours" value="$1" />
+    <int name="app_seen_growth_stage" value="20" />
+</map>
+XML
+  adb push /tmp/bitra_app.xml "$DATA/shared_prefs/bitra_app.xml" > /dev/null
+  own
+}
+own() {
+  local user
+  user=$(adb shell stat -c %U "$DATA" | tr -d '\r')
+  adb shell "chown -R $user:$user $DATA/databases $DATA/shared_prefs && restorecon -R $DATA"
+}
+
+adb root; sleep 3; adb wait-for-device
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb install -r "$APK"
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
+adb shell cmd locale set-app-locales "$PKG" --locales ko-KR || true
+adb logcat -c
+start 15
+shot 00_first_run
+
+adb shell am force-stop "$PKG"
+rm -rf /tmp/db && mkdir /tmp/db
+DB=$(adb shell "ls $DATA/databases" | tr -d '\r' | grep '\.db$' | grep -i habit | head -1)
+echo "db: $DB"
+adb pull "$DATA/databases/$DB" /tmp/db/ > /dev/null
+adb pull "$DATA/databases/$DB-wal" /tmp/db/ > /dev/null 2>&1 || true
+python3 scripts/ci/seed_emulator_db.py "/tmp/db/$DB"
+adb shell "rm -f $DATA/databases/$DB-wal $DATA/databases/$DB-shm"
+adb push "/tmp/db/$DB" "$DATA/databases/$DB" > /dev/null
+
+prefs 2000
+start 15
+shot 01_main_top
+bottom
+shot 02_main_room_tree
+adb shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|Graphics|Native Heap" > "$OUT/meminfo.txt" || true
+tap "보관함 보러가기" && sleep 6 && shot 03_archive || true
+adb shell am force-stop "$PKG"
+
+prefs 1
+start 12
+shot 04_main_top_small_tree
+bottom
+shot 05_main_room_cabinet
+adb shell am force-stop "$PKG"
+start 10
+tap "책 읽기" && sleep 8 && shot 06_detail || true
+adb logcat -d -b crash > "$OUT/crash.txt" || true
+ls -la "$OUT"
