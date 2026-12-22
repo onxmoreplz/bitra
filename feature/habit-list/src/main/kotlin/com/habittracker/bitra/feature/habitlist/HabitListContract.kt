@@ -20,9 +20,6 @@ data class HabitListState(
     /** 오늘 한 알이라도 담은 병 수. 머리말 "오늘 N병 중 M병에 담았어요"에 쓴다. */
     val habitsDoneToday: Int get() = habits.count { it.todayBeads > 0 }
 
-    /** 오늘 아직 구슬을 안 담은 첫 병. 모두 담았거나 병이 없으면 null. "다음 구슬 채우기"가 연다. */
-    val nextHabitToFill: HabitCardUi? get() = habits.firstOrNull { it.todayBeads == 0 }
-
     /** 완성해 봉인한 병의 총수. 목록 맨 아래 보관함에 쓴다 (2026-12-17). 가득 찼지만 봉인 전인 병은 세지 않는다. */
     val sealedJarCount: Int get() = habits.sumOf { it.sealedJars }
 
@@ -76,9 +73,6 @@ sealed interface HabitListIntent {
 
     /** 바닥의 "보관함 보러가기"(완성한 병 보관함)를 눌렀다 (2026-12-17). */
     data object OpenArchive : HabitListIntent
-
-    /** 선반 아래 "다음 구슬 채우기": 오늘 아직 안 담은 첫 병을 연다. */
-    data object OpenNextHabit : HabitListIntent
 
     /** "Join with a code": 받은 초대 코드로 함께 채우는 병에 참여한다. */
     data object JoinWithCode : HabitListIntent

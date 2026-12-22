@@ -13,9 +13,6 @@ internal class DeviceSyncState @Inject constructor(
     private val reminders: ReminderRepository,
     private val diaryGoals: DiaryGoalRepository,
 ) {
-    /** 아직 서버에 올리지 못한 변경이 있는가. */
-    fun hasUnsentChanges(): Boolean = !outbox.isEmpty()
-
     /**
      * 로그아웃을 막아야 할 만큼 중요한 변경이 남았는가. 월 목표는 한 줄 글이라 못 올려도 로그아웃을 막지 않는다
      * (목표 규칙을 서버에 아직 게시하지 않았을 때 로그아웃이 영영 막히던 문제, 2026-12-21).

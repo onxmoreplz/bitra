@@ -15,9 +15,6 @@ interface HabitDao {
     @Query("SELECT * FROM habits WHERE id = :id")
     fun observe(id: String): Flow<HabitEntity?>
 
-    @Query("SELECT COUNT(*) FROM habits WHERE deleted_at IS NULL")
-    suspend fun countActive(): Int
-
     /**
      * 내가 직접 만든 습관 수: 개인 병과 내가 만든 함께 채우는 병 (소유자를 모르는 옛 병 포함). 무료 회원의 만들기 한도 기준.
      */

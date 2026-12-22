@@ -15,8 +15,6 @@ composeRules = "0.4.23"
 hilt = "2.57.2"
 # KSP must match the Kotlin version prefix (2.0.21-*)
 ksp = "2.0.21-1.0.28"
-# WF-03: app/src/debug/materials/*.filamat must be compiled with matc of the SAME Filament version
-filament = "1.74.0"
 # WF-03: Room 2.7.x targets Kotlin language 2.0. 2.8.x states no Kotlin minimum -> verify before upgrading
 room = "2.7.2"
 # Kotlin 2.0.x로 빌드된 마지막 라인 (1.10+는 Kotlin 2.1 메타데이터)
@@ -30,7 +28,6 @@ roborazzi = "1.43.0"
 navigationCompose = "2.8.9"
 hiltNavigationCompose = "1.2.0"
 # 온보딩 애니메이션. 6.6.0 은 Compose 1.7 (BOM 2024.09) 시기 릴리스. 올리기 전 Compose·Kotlin 최소 버전 확인 (WF-03)
-lottie = "6.6.0"
 # 스플래시: 1.0.1 은 Android 12 API 를 낮은 버전에도 맞춰 준다. 1.2+ 는 compileSdk 35·최신 core 를 요구할 수 있어 확인 후 올린다
 splashscreen = "1.0.1"
 # 계정·동기화 (2026-12-06). WF-03: Kotlin 2.0.21 로 읽을 수 있는 라인으로 고정한다.
@@ -68,8 +65,6 @@ androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "u
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
-filament-android = { group = "com.google.android.filament", name = "filament-android", version.ref = "filament" }
-filament-utils = { group = "com.google.android.filament", name = "filament-utils-android", version.ref = "filament" }
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
@@ -79,7 +74,6 @@ androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navig
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashscreen" }
 androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
 androidx-datastore-preferences-core = { group = "androidx.datastore", name = "datastore-preferences-core", version.ref = "datastore" }
-lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie" }
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics" }

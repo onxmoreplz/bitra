@@ -156,20 +156,6 @@ class HabitListViewModelTest {
     }
 
     @Test
-    fun openNextHabitOpensTheFirstJarNotFilledToday() = runTest {
-        val t0 = Instant.parse("2026-12-01T00:00:00Z")
-        fun habit(id: String) = Habit(
-            id = id, title = id, subtitle = null, startDate = LocalDate.of(2026, 12, 1),
-            beadStyle = BeadStyle.WOOD, createdAt = t0, updatedAt = t0,
-        )
-        habits.habits.value = listOf(habit("done"), habit("next"), habit("later"))
-        beads.drops.value = listOf(BeadDrop("b0", "done", t0.plusSeconds(3600)))
-        viewModel.state.filter { s -> s.habits.any { it.todayBeads > 0 } }.first()
-        viewModel.onIntent(HabitListIntent.OpenNextHabit)
-        assertEquals(HabitListSideEffect.NavigateToDetail("next"), viewModel.sideEffect.first())
-    }
-
-    @Test
     fun sharedJarShowsBothColorsInProportion() = runTest {
         val t0 = Instant.parse("2026-12-01T00:00:00Z")
         val shared = Habit(

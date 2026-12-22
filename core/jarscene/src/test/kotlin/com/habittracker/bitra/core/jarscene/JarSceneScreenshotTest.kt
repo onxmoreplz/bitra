@@ -85,7 +85,6 @@ class JarSceneScreenshotTest {
     @Composable
     private fun SceneBox(content: @Composable () -> Unit) {
         Box(Modifier.width(SCENE_WIDTH).height(SCENE_HEIGHT)) {
-            JarSceneBackdrop(Modifier.fillMaxSize())
             content()
         }
     }

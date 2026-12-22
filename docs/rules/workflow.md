@@ -17,8 +17,7 @@
 - Rule: 아래 조합을 유지한다. 하나를 올릴 때는 묶음 전체의 호환성을 확인하고 같은 작업으로 올린다.
   - Kotlin 2.0.21 ↔ detekt 1.23.8 ↔ compose-rules 0.4.23 ↔ KSP 2.0.21-1.0.28
   - AGP 8.13.x ↔ Hilt 2.57.x (Hilt Gradle 플러그인 2.58+는 AGP 9 필요)
-  - Filament 1.74.0 ↔ matc 1.74.0 (재질 .filamat 은 같은 버전 matc로 `scripts/compile-materials.sh` 로 다시 컴파일)
-  - 3D 라이브러리: SceneView 4.x는 Kotlin 2.4/최신 Compose를 요구해 사용 불가 → Filament 직접 사용
+  - 3D 라이브러리: SceneView 4.x는 Kotlin 2.4/최신 Compose를 요구해 사용 불가. Filament 직접 사용은 2D 그림 병으로 바꾼 뒤 2026-12-22 에 지웠다
   - Room 2.7.x: Kotlin 언어 2.0 대상이 명시된 마지막 라인. 2.8.x는 Kotlin 최소 버전이 명시되지 않아 올리기 전 빌드 확인 필요
 - Why: detekt 1.23.x는 빌드 기준 Kotlin 버전에서 벗어나면 오탐·실패가 늘고, KSP는 Kotlin 버전 접두사가 일치해야 하며,
   Hilt 최신판은 AGP 9를 요구한다. 결과적으로 detekt 안정판을 쓰는 선택이 툴체인 전체를 2024~2025년 버전에 묶는다.

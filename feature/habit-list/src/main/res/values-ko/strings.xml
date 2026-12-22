@@ -2,7 +2,6 @@
 <!-- 한국어 언어팩. 정본은 values/strings.xml (영어) -->
 <resources>
     <string name="habit_list_empty">모든 습관은 구슬 한 알에서 시작해요</string>
-    <string name="habit_list_create_first">첫 병 시작하기</string>
     <string name="habit_list_create">+ 새 습관 만들기</string>
     <string name="habit_list_archive_label">보관함 보러가기</string>
     <string name="habit_list_archive_description">완성한 병을 모아 둔 보관함, %1$d개</string>
@@ -27,14 +26,12 @@
     <string name="habit_list_olive_congrats">축하해요!</string>
     <string name="habit_list_olive_grew_complete">올리브나무가 다 자랐어요</string>
     <string name="habit_list_olive_see_status">성장 현황 보기</string>
-    <string name="habit_list_olive_title">올리브나무</string>
     <string name="habit_list_olive_description">올리브나무, %2$d단계 중 %1$d단계. 눌러서 성장 현황 보기</string>
     <string name="habit_list_olive_stage">%1$d / %2$d단계</string>
     <plurals name="habit_list_olive_next">
         <item quantity="other">다음 단계까지 앱을 다른 시간에 %1$d번 더 열어주세요.</item>
     </plurals>
     <string name="habit_list_olive_full">다 자랐어요.</string>
-    <string name="habit_list_olive_how">하루 중 아직 열지 않은 시간대(1시간 단위)에 앱을 열 때마다 자라요.</string>
     <string name="habit_list_olive_name_sapling">유목</string>
     <string name="habit_list_olive_name_branching">가지 뻗기</string>
     <string name="habit_list_olive_name_young">어린 나무</string>

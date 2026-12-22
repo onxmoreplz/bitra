@@ -1,6 +1,5 @@
 package com.habittracker.bitra.core.jarscene
 
-import android.view.TextureView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -13,13 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.viewinterop.AndroidView
-import com.google.android.filament.Filament
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.physics.Vec3
 
 /**
- * 유리병 3D 장면. [state.beadCount][JarSceneState.beadCount] 가 바뀌면
+ * 유리병 장면 (3D 물리 + 2D 그림, [JarSceneView]). [state.beadCount][JarSceneState.beadCount] 가 바뀌면
  * 늘어난 구슬은 위에서 떨어뜨리고, 줄어든 구슬은 빼고, 0이 되면 병을 비운다.
  *
  * 처음 그릴 때 이미 담겨 있는 구슬은 저장된 위치에 놓고(없으면 화면 밖에서 떨어뜨려) 쌓아 둔 뒤 보여준다.
@@ -77,46 +74,5 @@ fun JarScene(
             callout = state.calloutLabel?.let { Callout(it, calloutStyle, measurer) },
             highlightLatest = state.highlightLatest,
         )
-    }
-}
-
-/**
- * 3D(Filament) 병 장면. 2026-12-09 2D 그림 렌더러([JarSceneView])로 바꾸면서 쓰지 않는다.
- * 실기기에서 2D를 확인할 때까지 되돌릴 수 있게 남겨 둔다.
- * Filament 객체는 TextureView와 수명을 같이 한다: factory에서 만들고 onRelease에서 정리한다.
- */
-@Composable
-internal fun FilamentJarSceneView(
-    simulation: JarSimulation,
-    paint: BeadPaint,
-    modifier: Modifier = Modifier,
-    onFirstFrame: () -> Unit = {},
-) {
-    AndroidView(
-        // 장면은 투명하게 지워지므로 뒤에 깐 JarSceneBackdrop(창가 사진) 위에 병·구슬만 얹힌다
-        modifier = modifier,
-        factory = { context ->
-            Filament.init()
-            val textureView = TextureView(context)
-            val stage = FilamentStage(context, textureView)
-            val scene = JarSceneRenderer(stage, context.assets, simulation, paint)
-            textureView.tag = FilamentHolder(stage, scene)
-            stage.onFirstFrame = onFirstFrame
-            stage.start()
-            textureView
-        },
-        onRelease = { textureView ->
-            (textureView.tag as? FilamentHolder)?.destroy()
-            textureView.tag = null
-        },
-    )
-}
-
-/** 장면 → 스테이지 순서로 정리해야 해서 둘을 함께 들고 있는다. */
-private class FilamentHolder(val stage: FilamentStage, val scene: JarSceneRenderer) {
-    fun destroy() {
-        stage.stop()
-        scene.destroy()
-        stage.destroy()
     }
 }

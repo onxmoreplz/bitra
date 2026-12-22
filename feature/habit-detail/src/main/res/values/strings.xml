@@ -49,7 +49,6 @@
     <string name="habit_detail_delete_message">“%1$s” and all of its beads will be removed. This can’t be undone.</string>
     <string name="habit_detail_delete_cancel">Cancel</string>
     <string name="habit_detail_delete_confirm">Delete</string>
-    <string name="habit_detail_board_year" translatable="false">%1$d</string>
     <string name="habit_detail_board_previous">Previous year</string>
     <string name="habit_detail_board_next">Next year</string>
     <plurals name="habit_detail_count_description">

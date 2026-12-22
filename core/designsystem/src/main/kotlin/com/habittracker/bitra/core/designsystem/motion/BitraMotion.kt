@@ -2,7 +2,6 @@ package com.habittracker.bitra.core.designsystem.motion
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -43,9 +42,6 @@ object BitraMotion {
     /** 숫자가 바뀔 때 투명해지는 시간. */
     const val ROLL_FADE_MILLIS = 160
 
-    /** 글자가 다른 글자로 바뀔 때 새 글자가 나타나는 시간과 옛 글자가 사라지는 시간. */
-    const val TEXT_SWAP_IN_MILLIS = 180
-    const val TEXT_SWAP_OUT_MILLIS = 100
 
     /** 목록 항목이 처음 나타나는 시간, 항목마다 늦추는 시간, 늦추는 항목 수의 상한. */
     const val ENTRANCE_MILLIS = 320
@@ -112,9 +108,6 @@ fun Modifier.pressFeedback(feedback: PressFeedback): Modifier = graphicsLayer {
     scaleY = feedback.scale.value
     alpha = feedback.alpha.value
 }
-
-/** 크기 반응이 부담스러운 곳(목록 줄 전체 등)에 쓰는 [Spring] 기본 스프링. */
-fun <T> defaultSpring() = spring<T>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
 
 /**
  * 목록 항목이 처음 나타날 때 0 에서 1 로 차오르는 값. 앞쪽 항목부터 조금씩 늦게 시작해 차례로 나타난다.

@@ -13,7 +13,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertIsDisplayed
 import com.habittracker.bitra.core.designsystem.component.BitraRollingNumber
 import com.habittracker.bitra.core.designsystem.component.BitraTextField
-import com.habittracker.bitra.core.designsystem.component.BitraTextSwap
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -32,7 +31,6 @@ class MotionComponentsTest {
     val compose = createComposeRule()
 
     private var number by mutableIntStateOf(1)
-    private var text by mutableStateOf("a")
     private var typed by mutableStateOf("")
     private lateinit var entrance: State<Float>
 
@@ -53,18 +51,6 @@ class MotionComponentsTest {
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
         compose.onNodeWithText("2").assertIsDisplayed()
         compose.onAllNodesWithText("1").assertCountEquals(0)
-    }
-
-    @Test
-    fun textSwapShowsOnlyTheNewTextAfterSwapping() {
-        compose.mainClock.autoAdvance = false
-        compose.setContent { HabitTrackerTheme { BitraTextSwap(text = text) } }
-        compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
-
-        change { text = "b" }
-        compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
-        compose.onNodeWithText("b").assertIsDisplayed()
-        compose.onAllNodesWithText("a").assertCountEquals(0)
     }
 
     @Test

@@ -39,7 +39,6 @@ internal fun DayBeadList(
     state: HabitDetailState,
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
-    showNotePlaceholder: Boolean = false,
 ) {
     val timeFormat = remember(state.zone) {
         DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withZone(state.zone)
@@ -52,7 +51,6 @@ internal fun DayBeadList(
                 time = timeFormat.format(bead.droppedAt),
                 note = bead.note,
                 owner = state.shared?.owner(bead),
-                showPlaceholder = showNotePlaceholder,
                 onClick = if (editable) {
                     { onIntent(HabitDetailNoteIntent.EditBeadNote(bead.id)) }
                 } else {
@@ -74,9 +72,9 @@ internal fun RowDivider(modifier: Modifier = Modifier) {
 }
 
 /**
- * 구슬 한 알 (목록 줄): 굵은 시각과 그 아래 메모(없으면 흐린 "메모 남기기"),
+ * 구슬 한 알 (목록 줄): 굵은 시각과 그 아래 메모(없으면 시각만 두고 세로 가운데에 놓인다),
  * 고칠 수 있으면 끝에 꺾쇠. 함께 채우는 병이면 시각 앞에 담은 사람의 색 점과 이름을 붙인다.
- * [onClick] 이 없으면 누를 수 없다(상대 구슬). [showPlaceholder] 가 꺼져 있으면 메모 없는 줄은 시각만 두고 세로 가운데에 놓인다.
+ * [onClick] 이 없으면 누를 수 없다(상대 구슬).
  */
 @Composable
 internal fun BeadRow(
@@ -85,12 +83,10 @@ internal fun BeadRow(
     owner: JarMember?,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    showPlaceholder: Boolean = false,
 ) {
     val clickLabel = stringResource(
         if (note == null) R.string.habit_detail_note_title else R.string.habit_detail_note_edit_title,
     )
-    val placeholder = stringResource(R.string.habit_detail_note_title)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -118,15 +114,11 @@ internal fun BeadRow(
                 }
                 Text(text = time, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             }
-            (note ?: placeholder.takeIf { onClick != null && showPlaceholder })?.let {
+            note?.let {
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (note != null) {
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = NOTE_ALPHA)
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = PLACEHOLDER_ALPHA)
-                    },
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = NOTE_ALPHA),
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
@@ -142,7 +134,4 @@ internal fun BeadRow(
 }
 
 private const val NOTE_ALPHA = 0.8f
-private const val PLACEHOLDER_ALPHA = 0.9f
 private val RowLine = Color(0xFFEBE4DA)
-internal val CountFill = Color(0xFFEEE1CE)
-internal val CountInk = Color(0xFF5B4330)

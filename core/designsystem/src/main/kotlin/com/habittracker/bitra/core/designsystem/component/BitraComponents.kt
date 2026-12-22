@@ -31,7 +31,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -46,7 +45,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,7 +52,6 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 
 // Material 기본 부품(리플, 그림자, 톤 표면, 테두리 상자 입력칸) 대신 쓰는 작은 부품들.
 // 눌림은 리플 대신 살짝 옅어지는 것으로만 보여준다: 화면이 조용해야 구슬이 돋보인다.
-private const val PRESSED_ALPHA = 0.72f
 private const val PLACEHOLDER_ALPHA = 0.6f
 // 주색 (primary, 2026-12-03 확정): 밝은 너도밤나무. 버튼·선택된 칩 채움, 원목 구슬 가운데 톤
 internal val WoodFill = Color(0xFFE2D3BF)
@@ -139,31 +136,6 @@ fun BitraButton(
             }
             Text(text = text, style = MaterialTheme.typography.labelLarge, color = contentColor)
         }
-    }
-}
-
-/** 밑줄 친 작은 글자 링크 (되돌리기, 1년 기록 보기). 손가락 크기만큼 누를 자리를 둔다. */
-@Composable
-fun BitraTextLink(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    Box(
-        contentAlignment = Alignment.CenterStart,
-        modifier = modifier
-            .defaultMinSize(minHeight = 44.dp)
-            .alpha(if (pressed) PRESSED_ALPHA else 1f)
-            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            textDecoration = TextDecoration.Underline,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -330,7 +302,6 @@ internal fun BitraComponentsPreview() {
     HabitTrackerTheme {
         Column(modifier = Modifier.padding(24.dp)) {
             BitraTextField(value = "", onValueChange = {}, label = "Habit", placeholder = "e.g. Morning stretch")
-            BitraTextLink(text = "View the year", onClick = {})
             BitraRoundButton(symbol = "+", contentDescription = "New jar", onClick = {})
             BitraButton(text = "Add a bead", onClick = {}, modifier = Modifier.fillMaxWidth().padding(top = 16.dp))
             BitraNotice(message = "Sign in to keep more than one jar.", modifier = Modifier.padding(top = 16.dp))

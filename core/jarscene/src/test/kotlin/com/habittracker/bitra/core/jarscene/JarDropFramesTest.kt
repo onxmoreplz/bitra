@@ -47,7 +47,6 @@ class JarDropFramesTest {
                 BeadPaint(List(CAPACITY) { if (it % 3 == 0) BeadColor.WOOD else BeadColor.WHITE })
             }
             Box(Modifier.width(SCENE_WIDTH).height(SCENE_HEIGHT)) {
-                JarSceneBackdrop(Modifier.fillMaxSize())
                 JarSceneView(simulation, paint, Modifier.fillMaxSize())
             }
         }

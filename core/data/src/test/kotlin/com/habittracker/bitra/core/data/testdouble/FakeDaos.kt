@@ -20,8 +20,6 @@ class FakeHabitDao : HabitDao {
 
     override fun observe(id: String): Flow<HabitEntity?> = rows.map { it[id] }
 
-    override suspend fun countActive(): Int = rows.value.values.count { it.deletedAt == null }
-
     override suspend fun countOwned(uid: String): Int = rows.value.values.count {
         it.deletedAt == null && (it.sharedJarId == null || it.sharedOwnerUid == null || it.sharedOwnerUid == uid)
     }

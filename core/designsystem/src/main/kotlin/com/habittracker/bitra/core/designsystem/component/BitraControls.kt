@@ -22,16 +22,13 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,7 +51,6 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 
 // Material 기본 부품(보라색 선택 칩, 라디오, 드롭다운) 대신 쓰는 앱 전용 선택·메뉴 부품들.
 private val ControlCorner = 14.dp
-private val ControlBorder = 1.5.dp
 private val OnDestructive = Color(0xFFFFFFFF)
 
 /** 보조 행동 (취소 등). 바탕 없이 외곽선만 있는 둥근 사각형이다 (2026-12-17). 두 버튼 얼럿에서는 왼쪽에 둔다. */
@@ -140,38 +136,6 @@ fun BitraChip(
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.labelLarge,
             color = if (selected) OnWood else MaterialTheme.colorScheme.onBackground,
-        )
-    }
-}
-
-/** 폭을 꽉 채우는 라디오 한 줄. 동그라미 테두리와 원목색 점으로 고른 상태를 보여준다. */
-@Composable
-fun BitraRadioRow(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 52.dp)
-            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
-    ) {
-        val ring = if (selected) WoodDeep else MaterialTheme.colorScheme.onSurfaceVariant
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(RADIO_SIZE)
-                .border(BorderStroke(ControlBorder, ring), CircleShape),
-        ) {
-            if (selected) Box(modifier = Modifier.size(RADIO_DOT).background(WoodDeep, CircleShape))
-        }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(start = 14.dp),
         )
     }
 }
@@ -268,8 +232,6 @@ private val BUTTON_HEIGHT = 56.dp
 private val CHIP_HEIGHT = 40.dp
 private val CHIP_PADDING = 14.dp
 private val CHIP_CORNER = 20.dp
-private val RADIO_SIZE = 22.dp
-private val RADIO_DOT = 12.dp
 private val MenuPaper = Color.White
 private val MenuEdge = Color(0xFFE6DEC8)
 private val MenuDivider = Color(0xFFEFECE6)
@@ -293,8 +255,6 @@ private val MENU_ITEM_HEIGHT = 46.dp
 internal fun BitraControlsPreview() {
     HabitTrackerTheme {
         Column(modifier = Modifier.padding(24.dp)) {
-            BitraRadioRow(label = "Large · 100 beads", selected = true, onClick = {})
-            BitraRadioRow(label = "Small · 30 beads", selected = false, onClick = {})
             Row(modifier = Modifier.padding(vertical = 12.dp)) {
                 BitraChip(text = "No limit", selected = true, onClick = {})
                 BitraChip(text = "3", selected = false, onClick = {}, modifier = Modifier.padding(start = 8.dp))

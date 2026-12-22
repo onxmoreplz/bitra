@@ -477,7 +477,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
 }
 
 /**
- * 2D 그림 병 장면. 3D 물리 결과를 병 그림 위에 겹쳐 그린다 (2026-12-09, Filament 대체).
+ * 2D 그림 병 장면. 3D 물리 결과를 병 그림 위에 겹쳐 그린다 (2026-12-09).
  * 첫 프레임은 미리 쌓아 둔 구슬이 준비된 뒤에 알린다.
  */
 @Composable
