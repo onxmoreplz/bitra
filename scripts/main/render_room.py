@@ -2,8 +2,8 @@
 
   floor_oak.webp            앞으로 뻗은 긴 오크 마루. 412×560dp, 위 끝이 벽 모서리. 창으로 든 햇살 포함
   floor_rug.webp            술 달린 평직 러그. 330×105dp, 마루 위 끝에서 40dp 아래에 놓일 때 마루와 원근이 맞는다
-  archive_cabinet.webp      줄무늬 유리 미닫이 오크 장. 왼쪽 칸에 다이어리, 오른쪽 칸은 비어 있다. 1100×696px
-  archive_jar_*_*.webp      오른쪽 칸에 병이 선 모습 (같은 크기, 병이 비치는 유리 부분만). 장 위에 겹친다
+  archive_cabinet.webp      줄무늬 유리 미닫이 오크 장. 왼쪽 칸에 다이어리, 오른쪽 칸은 비어 있다. 880×557px
+  archive_jar_*_*.webp      오른쪽 칸에 병이 선 모습 (병이 비치는 유리 부분만 잘라 둔다). 장 위 제자리에 겹친다
 
 세 그림이 같은 카메라 높이·빛을 쓴다. 사진이나 AI 그림은 쓰지 않는다.
 준비: pip install bpy==5.3.1 numpy opencv-python-headless  (Python 3.13)
@@ -646,6 +646,20 @@ def finish_glass(img):
     return (out + 0.5).astype(np.uint8)
 
 
+SHRINK = 0.8   # 앱에는 1100px 장을 880px 로 줄여 넣는다 (화면에서 280dp, 메모리 절약)
+JAR_CROP = {"center": (575, 965), "left": (575, 790), "right": (760, 965)}   # 병 그림에서 남기는 가로 자리 (1100px 기준)
+JAR_ROWS = (90, 470)                                                         # 세로 자리. ArchiveCabinet.kt 의 JarSlot 과 같아야 한다
+
+
+def shrink(img, w, h):
+    """투명한 곳의 검정이 번지지 않게 알파를 곱해 줄인다."""
+    f = img.astype(np.float32) / 255
+    f[..., :3] *= f[..., 3:]
+    f = cv2.resize(f, (w, h), interpolation=cv2.INTER_AREA)
+    f[..., :3] /= np.maximum(f[..., 3:], 1e-4)
+    return (np.clip(f, 0, 1) * 255 + 0.5).astype(np.uint8)
+
+
 def cabinet(tmp):
     shoot(cabinet_scene(), f"{tmp}/cabinet.png", 200)
     shoot(cabinet_scene(shadow=True), f"{tmp}/cabinet_shadow.png", 40)
@@ -661,7 +675,7 @@ def pack_cabinet(tmp):
     rim = np.minimum(np.minimum(xs, PX_W - 1 - xs) / 60, np.minimum(ys, PX_H - 1 - ys) / 40)
     a = cv2.GaussianBlur(a, (0, 0), 2) * np.clip(rim, 0, 1)
     shade = np.dstack([np.zeros((PX_H, PX_W, 3), np.float32), a * 255]).astype(np.uint8)
-    save("archive_cabinet.webp", over(img, shade), 93)
+    save("archive_cabinet.webp", shrink(over(img, shade), round(PX_W * SHRINK), round(PX_H * SHRINK)), 93)
 
 
 def jar_window(slot):
@@ -696,7 +710,9 @@ def pack_jars(tmp):
         mx = np.clip((xs - a) / soft, 0, 1) * np.clip((b - xs) / soft, 0, 1)
         my = np.clip((ys - top) / soft, 0, 1) * np.clip((bottom - ys) / soft, 0, 1)
         img[..., 3] = (img[..., 3] * my[:, None] * mx[None]).astype(np.uint8)
-        save(f"archive_jar_{kind}_{slot}.webp", img, 92)
+        (x0, x1), (y0, y1) = JAR_CROP[slot], JAR_ROWS
+        part = shrink(img[y0:y1, x0:x1], round((x1 - x0) * SHRINK), round((y1 - y0) * SHRINK))
+        save(f"archive_jar_{kind}_{slot}.webp", part, 92)
 
 
 def pack(tmp):

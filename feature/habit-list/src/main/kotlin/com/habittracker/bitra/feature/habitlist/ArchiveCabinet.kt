@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +35,7 @@ import com.habittracker.bitra.core.model.BeadStyle
 
 /**
  * 완성한 병 보관함 (2026-12-17 시안): 목록 맨 아래, 새 습관 버튼 위에 바닥에 놓인 줄무늬 유리문 오크 장.
- * 그림은 `scripts/main/render_room.py` 가 3D 로 렌더링한 같은 크기의 겹 — 장(왼쪽 칸에 다이어리), 오른쪽 칸에 비친 병(자리마다).
+ * 그림은 `scripts/main/render_room.py` 가 3D 로 렌더링한 겹 — 장(왼쪽 칸에 다이어리), 오른쪽 칸에 비친 병(자리마다, 그 부분만).
  * 병은 완성한 병이 있는 습관의 구슬 모양대로 최대 [ARCHIVE_VISIBLE_JARS] 개 보인다.
  * 글줄과 장 어디를 눌러도 보관함 화면(`feature:archive`)으로 간다 (2026-12-17).
  */
@@ -63,13 +65,13 @@ internal fun ArchiveCabinet(
                 .aspectRatio(CABINET_ASPECT)
                 .semantics { contentDescription = description },
         ) {
-            CabinetLayer(R.drawable.archive_cabinet)
+            CabinetLayer(R.drawable.archive_cabinet, modifier = Modifier.fillMaxSize())
             // 병은 오른쪽 칸에만 선다. 하나면 칸 가운데, 둘이면 나란히 (List 를 인자로 받으면 Compose 가 안정성을 못 안다)
             if (secondJar == null) {
-                CabinetLayer(archiveJar(firstJar, JarSlot.CENTER))
+                JarLayer(firstJar, JarSlot.CENTER, width)
             } else {
-                CabinetLayer(archiveJar(firstJar, JarSlot.LEFT))
-                CabinetLayer(archiveJar(secondJar, JarSlot.RIGHT))
+                JarLayer(firstJar, JarSlot.LEFT, width)
+                JarLayer(secondJar, JarSlot.RIGHT, width)
             }
         }
     }
@@ -99,21 +101,33 @@ private fun ArchivePill(label: String, modifier: Modifier = Modifier) {
     }
 }
 
+/** 병이 비치는 유리 부분만 담은 그림을 장 그림의 제자리에 놓는다 (2026-12-22, 메모리를 아끼려 투명한 곳을 잘라 냄). */
 @Composable
-private fun CabinetLayer(@DrawableRes id: Int) {
+private fun JarLayer(style: BeadStyle, slot: JarSlot, cabinetWidth: Dp, modifier: Modifier = Modifier) {
+    val px = cabinetWidth / CABINET_PX_WIDTH
+    CabinetLayer(
+        id = archiveJar(style, slot),
+        modifier = modifier
+            .offset(x = px * slot.left, y = px * JAR_TOP_PX)
+            .size(width = px * slot.width, height = px * JAR_HEIGHT_PX),
+    )
+}
+
+@Composable
+private fun CabinetLayer(@DrawableRes id: Int, modifier: Modifier = Modifier) {
     Image(
         painter = painterResource(id),
         contentDescription = null,
         contentScale = ContentScale.FillBounds,
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier,
     )
 }
 
-/** 오른쪽 칸 안의 병 자리. 한 병이면 가운데, 두 병이면 왼쪽·오른쪽. */
-internal enum class JarSlot {
-    LEFT,
-    RIGHT,
-    CENTER,
+/** 오른쪽 칸 안의 병 자리. 한 병이면 가운데, 두 병이면 왼쪽·오른쪽. [left]·[width] 는 장 그림(가로 1100) 기준 자리다. */
+internal enum class JarSlot(val left: Float, val width: Float) {
+    LEFT(left = 575f, width = 215f),
+    RIGHT(left = 760f, width = 205f),
+    CENTER(left = 575f, width = 390f),
 }
 
 @DrawableRes
@@ -153,5 +167,9 @@ internal fun archiveFloorLine(width: Dp): Dp =
 private const val FLOOR_LINE_PX = 568f
 private const val CABINET_PX_WIDTH = 1100f
 
-/** 그림 한 장의 가로:세로 (1100 × 696 px). */
+/** 병 그림의 세로 자리 (장 그림 기준, 자리와 무관하게 같다). */
+private const val JAR_TOP_PX = 90f
+private const val JAR_HEIGHT_PX = 380f
+
+/** 장 그림의 가로:세로. 자리 값은 렌더링 크기(1100 × 696)로 적고, 파일은 880px 로 줄여 둔다. */
 private const val CABINET_ASPECT = 1100f / 696f
