@@ -232,8 +232,14 @@ def floor(tmp):
     floor_mesh()
     room_wall()
     room_light(True)
-    img = shoot(sc, f"{tmp}/floor.png", 48)
-    save("floor_oak.webp", img[..., :3], 86)
+    shoot(sc, f"{tmp}/floor.png", 48)
+    pack_floor(tmp)
+
+
+def pack_floor(tmp):
+    """앱에는 1dp = 2px 로 줄여 넣는다: 펼친 메모리가 11.3MB → 3.7MB 이고, 폰에서 늘려 깔아도 차이가 거의 없다."""
+    img = cv2.imread(f"{tmp}/floor.png")
+    save("floor_oak.webp", cv2.resize(img, (824, 1120), interpolation=cv2.INTER_AREA), 86)
 
 
 # ---------------------------------------------------------------- 러그

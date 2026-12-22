@@ -245,7 +245,7 @@ android studio render-compose-preview ...   # UI 변경 시 프리뷰를 렌더�
 4. 같은 실수가 두 번 나오면 규칙과 검증 수단을 추가한다.
 
 - **방·올리브는 3D 실사 렌더링이다 (2026-12-22, 사진 시안)**: 코드로 그린 그림·AI 시안에서 오린 그림을 모두 버리고, Blender Cycles(`pip install bpy==5.3.1`, 앱에는 들어가지 않는다)로 모형을 만들어 찍은 그림을 쓴다. 사진이나 AI 그림은 재료로 쓰지 않아 저작권 문제가 없다.
-  - `scripts/main/render_room.py`: 마루(`floor_oak.webp`, 412×560dp 한 장, 판자가 **앞으로 뻗는** 원근, 창 햇살이 그림에 들어 있다 — 가로 판·코드 햇살을 바꿈), 러그(`floor_rug.webp`), 보관함(`archive_cabinet.webp`)과 병 겹(`archive_jar_*`). `FloorScene.drawFloor` 는 마루 한 장을 위 끝에 맞춰 폭·높이를 덮게 깐다. 마루와 러그는 카메라가 같아 폰 폭(411dp)에서 원근이 맞고, 넓은 화면에서는 조금 어긋난다.
+  - `scripts/main/render_room.py`: 마루(`floor_oak.webp`, 412×560dp 한 장, 메모리를 아끼려 1dp=2px, 판자가 **앞으로 뻗는** 원근, 창 햇살이 그림에 들어 있다 — 가로 판·코드 햇살을 바꿈), 러그(`floor_rug.webp`), 보관함(`archive_cabinet.webp`)과 병 겹(`archive_jar_*`). `FloorScene.drawFloor` 는 마루 한 장을 위 끝에 맞춰 폭·높이를 덮게 깐다. 마루와 러그는 카메라가 같아 폰 폭(411dp)에서 원근이 맞고, 넓은 화면에서는 조금 어긋난다.
   - **보관함은 왼쪽 칸에 다이어리만, 오른쪽 칸에 병만 둔다** (사용자 요청). 병이 하나면 오른쪽 칸 가운데, 둘이면 나란히. 걸레받이 끝은 그림 568px(`FLOOR_LINE_PX`).
   - **러그는 마루가 시작하는 줄 아래 40dp 에 늘 같은 자리**다(`RUG_BELOW_FLOOR`). 보관함은 바닥에 나무가 없으면 가운데, 있으면 오른쪽(너비 232dp).
   - 올리브 21장은 `scripts/olive/render_olive_stages.py` 로 찍고 `pack_olive_stages.py` 로 자른다(화분 표도 함께 고친다). 17단계부터 크림색 석분과 받침. 성장 시안(`scripts/olive/src/olive_sheet.png`)은 순서만 참고했다.
