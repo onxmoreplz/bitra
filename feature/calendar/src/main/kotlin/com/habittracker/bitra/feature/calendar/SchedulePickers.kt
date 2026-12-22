@@ -3,16 +3,12 @@ package com.habittracker.bitra.feature.calendar
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -26,55 +22,52 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.designsystem.component.BitraChip
 import com.habittracker.bitra.core.designsystem.component.CalendarPiece
-import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.ScheduleKind
 import com.habittracker.bitra.core.model.ScheduleReminder
 
-/** 일정의 종류 고르기: 달력에 붙을 조각 그대로 보여 준다. 넘치면 옆으로 넘긴다. */
+/** 달력에 붙일 아이콘 고르기: 붙을 도자기 조각 그대로 한 줄에 보여 준다. */
 @Composable
-internal fun KindPicker(selected: ScheduleKind, onChoose: (ScheduleKind) -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
-    ) {
-        ScheduleKind.entries.forEach { kind ->
-            KindTile(kind = kind, selected = kind == selected, onClick = { onChoose(kind) })
+internal fun IconPicker(selected: ScheduleKind, onChoose: (ScheduleKind) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier = modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        CalendarPiece.kinds.forEach { (kind, piece) ->
+            IconTile(
+                kind = kind,
+                piece = piece,
+                selected = kind == selected,
+                onClick = { onChoose(kind) },
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
 
 @Composable
-private fun KindTile(kind: ScheduleKind, selected: Boolean, onClick: () -> Unit) {
+private fun IconTile(
+    kind: ScheduleKind,
+    piece: CalendarPiece,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
+        modifier = modifier
             .clip(TileShape)
             .background(if (selected) TileFill else Color.Transparent)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .width(TILE_WIDTH)
             .padding(vertical = 8.dp),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(PIECE_SIZE)) {
-            val piece = CalendarPiece.of(kind)
-            if (piece == null) {
-                BeadDot(color = BeadColor.WOOD, size = 16.dp)
-            } else {
-                Image(
-                    painter = painterResource(piece.image),
-                    contentDescription = null,
-                    modifier = Modifier.size(PIECE_SIZE),
-                )
-            }
-        }
+        Image(painter = painterResource(piece.image), contentDescription = null, modifier = Modifier.size(PIECE_SIZE))
         Text(
             text = stringResource(kind.label),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 4.dp),
         )
     }
@@ -87,9 +80,9 @@ internal fun ReminderPicker(
     onChoose: (ScheduleReminder) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxWidth().padding(top = 8.dp)) {
+    Column(modifier = modifier.fillMaxWidth().padding(top = 14.dp)) {
         Text(text = stringResource(R.string.calendar_form_reminder), style = MaterialTheme.typography.bodyLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
             ScheduleReminder.entries.forEach { reminder ->
                 BitraChip(
                     text = stringResource(reminder.label),
@@ -137,5 +130,4 @@ private val ScheduleReminder.label: Int
 
 private val TileShape = RoundedCornerShape(14.dp)
 private val TileFill = Color(0xFFF1E9DD)
-private val TILE_WIDTH = 68.dp
 private val PIECE_SIZE = 40.dp

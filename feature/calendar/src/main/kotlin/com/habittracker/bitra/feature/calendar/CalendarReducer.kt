@@ -1,6 +1,7 @@
 package com.habittracker.bitra.feature.calendar
 
 import com.habittracker.bitra.core.model.Schedule
+import com.habittracker.bitra.core.model.ScheduleKind
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -20,7 +21,8 @@ internal object CalendarReducer {
     fun reduce(state: CalendarState, intent: CalendarIntent): CalendarState = when (intent) {
         CalendarIntent.ShowPreviousMonth -> state.moveMonth(-1)
         CalendarIntent.ShowNextMonth -> state.moveMonth(1)
-        is CalendarIntent.SelectDay -> state.copy(selected = intent.date)
+        is CalendarIntent.SelectDay ->
+            state.copy(selected = intent.date, form = ScheduleForm(id = null, date = intent.date))
         CalendarIntent.AddSchedule -> state.selected
             ?.let { state.copy(form = ScheduleForm(id = null, date = it)) }
             ?: state
@@ -48,13 +50,14 @@ internal object CalendarReducer {
         is ScheduleFormIntent.ChooseTime -> form.copy(time = intent.time)
         is ScheduleFormIntent.TurnYearly -> form.copy(yearly = intent.on)
         is ScheduleFormIntent.ChooseReminder -> form.copy(reminder = intent.reminder)
-        is ScheduleFormIntent.ChooseKind -> form.copy(
-            kind = intent.kind,
-            time = form.time.takeUnless { intent.kind.isSpecial },
-            yearly = intent.kind.isSpecial,
-        )
+        is ScheduleFormIntent.TurnIcon -> form.withKind(if (intent.on) ScheduleKind.SPECIAL else ScheduleKind.EVENT)
+        is ScheduleFormIntent.ChooseKind -> form.withKind(intent.kind)
         else -> form
     }
+
+    /** 반복은 해마다 오는 종류와 아닌 종류를 오갈 때만 따라 바꾼다. 그 밖에는 직접 정한 값을 지킨다. */
+    private fun ScheduleForm.withKind(new: ScheduleKind): ScheduleForm =
+        copy(kind = new, yearly = if (new.comesYearly == kind.comesYearly) yearly else new.comesYearly)
 
     /**
      * 저장한 날을 보여 준다: 날짜를 옮겨 적어도 어디에 적혔는지 바로 보인다.

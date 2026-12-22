@@ -51,7 +51,6 @@ import com.habittracker.bitra.core.designsystem.component.CalendarDayArt
 import com.habittracker.bitra.core.designsystem.component.CalendarLayout
 import com.habittracker.bitra.core.designsystem.component.monthPlaque
 import com.habittracker.bitra.core.designsystem.component.monthWeeks
-import com.habittracker.bitra.core.designsystem.component.rememberCalendarDayArt
 import com.habittracker.bitra.core.model.DayMarks
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -70,6 +69,7 @@ import com.habittracker.bitra.core.designsystem.R as DesignR
 @Composable
 internal fun CeramicBoard(
     month: YearMonth,
+    art: CalendarDayArt,
     marks: MonthMarks,
     today: LocalDate,
     selectedDay: LocalDate,
@@ -81,7 +81,6 @@ internal fun CeramicBoard(
     val weeks = remember(month, firstDayOfWeek) { monthWeeks(month, firstDayOfWeek).map(::MonthWeek) }
     val board = ImageBitmap.imageResource(R.drawable.calendar_board)
     val stamps = ImageBitmap.imageResource(DesignR.drawable.weekday_stamps)
-    val art = rememberCalendarDayArt()
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth(BOARD_SHARE)

@@ -35,13 +35,13 @@ class CalendarScreenshotTest {
     fun calendarHolidays() = capture("calendar_holidays") { CalendarHolidaysPreview() }
 
     @Test
-    fun formBirthday() = capture("schedule_form_birthday") { ScheduleFormBirthdayPreview() }
+    fun formBirthday() = capture("day_sheet_birthday") { DaySheetBirthdayPreview() }
 
     @Test
-    fun formEdit() = capture("schedule_form_edit") { ScheduleFormEditPreview() }
+    fun formEdit() = capture("day_sheet_edit") { DaySheetEditPreview() }
 
     @Test
-    fun formNew() = capture("schedule_form_new") { ScheduleFormNewPreview() }
+    fun formNew() = capture("day_sheet_new") { DaySheetNewPreview() }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false

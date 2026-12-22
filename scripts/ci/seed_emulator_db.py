@@ -48,6 +48,7 @@ SCHEDULES = [
     (0, None, "케이크 사기", "EVENT"),
     (2, None, "엄마 생신", "BIRTHDAY"),
     (2, 1140, "민아랑 저녁", "EVENT"),
+    (3, None, "외할머니 생신", "BIRTHDAY"),
     (6, None, "코코 생일", "DOG"),
 ]
 for i, (ahead, minute, title, kind) in enumerate(SCHEDULES):

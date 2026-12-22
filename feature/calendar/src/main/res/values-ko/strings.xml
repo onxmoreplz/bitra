@@ -69,6 +69,10 @@
     <string name="holiday_thanksgiving">추수감사절</string>
     <string name="holiday_valentine">밸런타인데이</string>
     <string name="holiday_white_day">화이트데이</string>
+    <string name="calendar_form_icon">달력에 아이콘 붙이기</string>
+    <string name="calendar_detail_yearly">매년</string>
+    <string name="calendar_detail_same_day">당일 알림</string>
+    <string name="calendar_detail_day_before">하루 전 알림</string>
     <plurals name="calendar_day_schedules">
         <item quantity="other">일정 %1$d개</item>
     </plurals>

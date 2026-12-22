@@ -105,11 +105,16 @@ tap "기록 보기" && sleep 12 && shot 10_record_year || true
 adb shell am force-stop "$PKG"
 start 30
 tap "달력 열기" && sleep 12 && shot 09_calendar || true
-tap "일정 추가" && sleep 8 && tap "생일" && sleep 5 && shot 14_schedule_new || true
+tap "일정 추가" && sleep 8 && tap "달력에 아이콘 붙이기" && sleep 5 && tap "생일" && sleep 5 && shot 14_schedule_new || true
 adb shell input keyevent 4; sleep 4
 tap "케이크 사기" && sleep 8 && tap "시간 정하기" && sleep 6 && shot 15_schedule_edit || true
 adb shell input keyevent 4; sleep 4
-tap "다음 달" && sleep 3 && tap "다음 달" && sleep 6 && tap "2월 7일" && sleep 6 && shot 16_calendar_seollal || true
+tap "다음 달" && sleep 3 && tap "다음 달" && sleep 6 && tap "2월 7일" && sleep 8 && shot 17_day_sheet || true
+# 키보드가 올라와도 적는 칸과 저장 버튼이 보이는지
+adb shell settings put secure show_ime_with_hard_keyboard 1 || true
+tap "어떤 일정인가요?" && sleep 10 && shot 18_day_sheet_keyboard && adb shell input keyevent 4 && sleep 4 || true
+adb shell input keyevent 4; sleep 5
+shot 16_calendar_seollal || true
 adb shell am force-stop "$PKG"
 # 카메라 구멍이 커서 상태 바가 높은 기기 (겹침·간격 확인용)
 adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall || true

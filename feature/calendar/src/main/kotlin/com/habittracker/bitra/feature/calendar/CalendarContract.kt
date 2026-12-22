@@ -7,6 +7,7 @@ import com.habittracker.bitra.core.model.HolidayRegion
 import com.habittracker.bitra.core.model.Schedule
 import com.habittracker.bitra.core.model.ScheduleKind
 import com.habittracker.bitra.core.model.ScheduleReminder
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -31,6 +32,20 @@ data class CalendarState(
 
     /** 고른 날에 표시할 것 (아래 시트). */
     val selectedMarks: DayMarks get() = marks[selected] ?: DayMarks.NONE
+
+    /** 적는 창의 날짜에 이미 있는 것. 고치는 중인 일정은 뺀다. */
+    val formDay: DayMarks get() = marksOnFormDay(draft = null)
+
+    /** 지금 적은 대로 저장하면 그날 타일이 어떻게 보일지. */
+    val formPreview: DayMarks
+        get() = marksOnFormDay(draft = form?.takeIf { it.canSave || it.kind.isSpecial }?.toSchedule())
+
+    private fun marksOnFormDay(draft: Schedule?): DayMarks {
+        val form = form ?: return DayMarks.NONE
+        val others = schedules.filter { it.id != form.id }
+        return DayMarks.of(YearMonth.from(form.date), others + listOfNotNull(draft), holidays.holidays)[form.date]
+            ?: DayMarks.NONE
+    }
 }
 
 /** 적는 중인 일정. [id] 가 null 이면 새 일정, [time] 이 null 이면 하루 종일이다. */
@@ -45,6 +60,9 @@ data class ScheduleForm(
 ) {
     val canSave: Boolean get() = title.isNotBlank()
 
+    /** 미리 보기용. 그날의 다른 일정보다 나중에 적은 것으로 본다. */
+    fun toSchedule(): Schedule = Schedule(id.orEmpty(), date, time, title, Instant.MAX, kind = kind, yearly = yearly)
+
     fun toDraft(): ScheduleDraft = ScheduleDraft(id, date, time, title, kind, yearly, reminder)
 }
 
@@ -53,6 +71,7 @@ sealed interface CalendarIntent {
 
     data object ShowNextMonth : CalendarIntent
 
+    /** 날짜를 누른다: 그날의 창이 열린다. */
     data class SelectDay(val date: LocalDate) : CalendarIntent
 
     /** 고른 날에 새 일정을 적는다. */
@@ -66,7 +85,10 @@ sealed interface CalendarIntent {
 
 /** 일정 창 안에서 하는 일. */
 sealed interface ScheduleFormIntent : CalendarIntent {
-    /** 종류를 고른다. 특별한 날이면 하루 종일·매년 반복으로 맞춘다. */
+    /** 달력에 아이콘을 붙일지. 켜면 별부터 고른 채로 시작한다. */
+    data class TurnIcon(val on: Boolean) : ScheduleFormIntent
+
+    /** 아이콘을 고른다. 생일처럼 해마다 오는 것이면 매년 반복도 켠다. */
     data class ChooseKind(val kind: ScheduleKind) : ScheduleFormIntent
 
     data class TurnYearly(val on: Boolean) : ScheduleFormIntent

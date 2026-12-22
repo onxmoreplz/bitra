@@ -37,6 +37,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
 import com.habittracker.bitra.core.designsystem.component.WallBackdrop
 import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
+import com.habittracker.bitra.core.designsystem.component.rememberCalendarDayArt
 import com.habittracker.bitra.core.model.HolidayRegion
 import com.habittracker.bitra.core.model.ScheduleReminder
 
@@ -63,6 +64,7 @@ internal fun CalendarRoute(onBack: () -> Unit, viewModel: CalendarViewModel = hi
 
 /**
  * 달력 (2026-12-22, 2026-12-23 도자기 벽걸이로 바꿈): 위에 뒤로 가기·제목·+·⋯, 메인과 같은 햇살 드는 벽에 건 달력, 맨 아래에 고른 날의 공휴일과 일정.
+ * 날짜를 누르면 그날의 창([DaySheet])이 올라온다.
  * 판과 시트가 한 화면에 다 들어가지 않을 만큼 낮으면(분할 화면, 가로 등) 시트까지 한 장으로 스크롤한다.
  */
 @Composable
@@ -75,6 +77,8 @@ internal fun CalendarScreen(
     val month = state.month
     val today = state.today
     val selected = state.selected
+    // 판과 날짜 창의 타일이 같은 그림 한 벌을 나눠 쓴다
+    val art = rememberCalendarDayArt()
     Box(modifier = modifier.fillMaxSize()) {
         WallBackdrop(modifier = Modifier.matchParentSize(), bright = true)
         // 아래쪽 시스템 바 자리는 시트가 흰 바탕으로 채운다
@@ -90,6 +94,7 @@ internal fun CalendarScreen(
                     ) {
                         CeramicBoard(
                             month = month,
+                            art = art,
                             marks = remember(month, state.schedules, state.holidays) { MonthMarks(state.marks) },
                             today = today,
                             selectedDay = selected,
@@ -107,7 +112,7 @@ internal fun CalendarScreen(
             }
         }
     }
-    state.form?.let { ScheduleFormDialog(form = it, onIntent = onIntent) }
+    state.form?.let { DaySheet(state = state, form = it, art = art, onIntent = onIntent) }
 }
 
 @Composable

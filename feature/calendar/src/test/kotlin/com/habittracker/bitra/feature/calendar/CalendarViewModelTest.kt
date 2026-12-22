@@ -75,6 +75,49 @@ class CalendarViewModelTest {
     }
 
     @Test
+    fun tappingADayOpensItsSheet() = runTest {
+        val day = LocalDate.of(2026, 12, 25)
+        send(CalendarIntent.SelectDay(day))
+        assertEquals(day, state.selected)
+        assertEquals(ScheduleForm(id = null, date = day), state.form)
+    }
+
+    @Test
+    fun turningTheIconOnStartsWithAStarAndOffRemovesIt() = runTest {
+        send(CalendarIntent.SelectDay(today), ScheduleFormIntent.TurnIcon(true))
+        assertEquals(ScheduleKind.SPECIAL, state.form?.kind)
+        assertEquals(false, state.form?.yearly)
+        send(ScheduleFormIntent.ChooseKind(ScheduleKind.BIRTHDAY), ScheduleFormIntent.TurnIcon(false))
+        assertEquals(ScheduleKind.EVENT, state.form?.kind)
+        assertEquals(false, state.form?.yearly)
+    }
+
+    @Test
+    fun theIconKeepsTheTimeAndTheRepeatChosenByHand() = runTest {
+        send(
+            CalendarIntent.SelectDay(today),
+            ScheduleFormIntent.TurnTime(true),
+            ScheduleFormIntent.TurnYearly(true),
+            ScheduleFormIntent.TurnIcon(true),
+        )
+        assertEquals(CalendarReducer.DEFAULT_TIME, state.form?.time)
+        assertEquals(true, state.form?.yearly)
+    }
+
+    @Test
+    fun theSheetPreviewsTheIconBeforeSaving() = runTest {
+        repository.save(ScheduleDraft("a", today, null, "점심"))
+        send(CalendarIntent.SelectDay(today))
+        assertEquals(state.formDay, state.formPreview)
+        send(ScheduleFormIntent.ChooseKind(ScheduleKind.CAT))
+        assertEquals(ScheduleKind.CAT, state.formPreview.special)
+        assertEquals(listOf("점심"), state.formDay.schedules.map { it.title })
+        // 고치는 중인 일정은 목록에서 빠진다
+        send(CalendarIntent.OpenSchedule("a"))
+        assertTrue(state.formDay.schedules.isEmpty())
+    }
+
+    @Test
     fun aBlankTitleIsNotSaved() = runTest {
         send(CalendarIntent.AddSchedule, ScheduleFormIntent.TypeTitle("  "), ScheduleFormIntent.Save)
         assertTrue(state.form != null)
@@ -99,10 +142,9 @@ class CalendarViewModelTest {
     }
 
     @Test
-    fun choosingABirthdayMakesItYearlyAndAllDay() = runTest {
+    fun choosingABirthdayMakesItYearly() = runTest {
         send(
             CalendarIntent.AddSchedule,
-            ScheduleFormIntent.TurnTime(true),
             ScheduleFormIntent.ChooseKind(ScheduleKind.BIRTHDAY),
             ScheduleFormIntent.TypeTitle("엄마"),
             ScheduleFormIntent.ChooseReminder(ScheduleReminder.DAY_BEFORE),
@@ -111,7 +153,6 @@ class CalendarViewModelTest {
         val saved = repository.schedules.value.single()
         assertEquals(ScheduleKind.BIRTHDAY, saved.kind)
         assertTrue(saved.yearly)
-        assertNull(saved.time)
         assertEquals(ScheduleReminder.DAY_BEFORE, saved.reminder)
         repeat(12) { send(CalendarIntent.ShowNextMonth) }
         send(CalendarIntent.SelectDay(today.plusYears(1)))

@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.model.Schedule
+import com.habittracker.bitra.core.model.ScheduleReminder
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -114,18 +115,37 @@ private fun HolidayRow(holiday: Holiday) {
 
 /** 내 일정 한 줄. 누르면 고치는 창이 열린다. */
 @Composable
-private fun ScheduleRow(schedule: Schedule, onClick: () -> Unit) {
+internal fun ScheduleRow(schedule: Schedule, onClick: () -> Unit) {
     DayRow(
         lead = schedule.time?.let { rememberTimeText(it) } ?: stringResource(R.string.calendar_all_day),
         piece = CalendarPiece.of(schedule.kind),
         title = schedule.title,
+        detail = scheduleDetail(schedule),
         onClick = onClick,
     )
 }
 
+/** 이름 아래 작은 글: 앞자리를 조각이 차지한 일정의 시각, 매년 반복, 알림. 적을 것이 없으면 null. */
+@Composable
+private fun scheduleDetail(schedule: Schedule): String? = listOfNotNull(
+    schedule.time?.takeIf { schedule.kind.isSpecial }?.let { rememberTimeText(it) },
+    if (schedule.yearly) stringResource(R.string.calendar_detail_yearly) else null,
+    when (schedule.reminder) {
+        ScheduleReminder.NONE -> null
+        ScheduleReminder.SAME_DAY -> stringResource(R.string.calendar_detail_same_day)
+        ScheduleReminder.DAY_BEFORE -> stringResource(R.string.calendar_detail_day_before)
+    },
+).joinToString(DETAIL_SEPARATOR).ifEmpty { null }
+
 /** 앞에는 조각([piece])이나 짧은 글([lead]), 그다음 이름. [onClick] 이 있으면 끝에 꺾쇠가 붙는다. */
 @Composable
-private fun DayRow(lead: String, piece: CalendarPiece?, title: String, onClick: (() -> Unit)? = null) {
+private fun DayRow(
+    lead: String,
+    piece: CalendarPiece?,
+    title: String,
+    detail: String? = null,
+    onClick: (() -> Unit)? = null,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -149,12 +169,16 @@ private fun DayRow(lead: String, piece: CalendarPiece?, title: String, onClick: 
                 )
             }
         }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.weight(1f),
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            if (detail != null) {
+                Text(
+                    text = detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         if (onClick != null) {
             BitraIconImage(
                 icon = BitraIcon.Chevron,
@@ -166,7 +190,7 @@ private fun DayRow(lead: String, piece: CalendarPiece?, title: String, onClick: 
 }
 
 @Composable
-private fun SheetLine() {
+internal fun SheetLine() {
     Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(LineFill))
 }
 
@@ -187,6 +211,7 @@ internal val SHEET_MIN_HEIGHT = 140.dp
 private val LIST_MAX_HEIGHT = 280.dp
 private val LEAD_WIDTH = 84.dp
 private val PIECE_SIZE = 36.dp
+private const val DETAIL_SEPARATOR = " · "
 private const val SHEET_PATTERN = "EEEEMMMd"
 private val SHEET_SIDE = 22.dp
 private val SHEET_ELEVATION = 8.dp

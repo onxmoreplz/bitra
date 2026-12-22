@@ -28,7 +28,7 @@ import kotlin.math.roundToInt
 
 /**
  * 도자기 달력의 하루 (2026-12-23 사진 시안): 숫자가 눌려 찍힌 백유 타일을 황동 못에 건다. 오늘은 청자 타일,
- * 특별한 날은 못에 붉은 흙 고리를 함께 걸고 작은 도자기 조각을 붙인다. 보통 일정은 붉은 흙 구슬 하나.
+ * 특별한 날은 못에 붉은 흙 고리를 함께 건다. 내가 붙인 조각은 타일 오른쪽 위, 명절 조각은 오른쪽 아래, 아이콘 없는 일정은 왼쪽 위의 흙 구슬.
  * 달력 화면과 메인 벽의 작은 달력이 같은 그림·같은 규칙으로 그린다. 그림은 `scripts/calendar/render_ceramic_calendar.py`.
  */
 @Immutable
@@ -80,11 +80,12 @@ fun DrawScope.drawDayTile(art: CalendarDayArt, look: DayLook, center: Offset, un
     if (look.marks.hasRing) drawCentered(art.hoop, hole + Offset(0f, HOOP_DROP * unit), square(HOOP_ART, unit))
     drawCentered(art.pin, hole, square(PIN_ART, unit))
     if (look.marks.hasPlans) drawCentered(art.bud, center + Offset(BUD_X, BUD_Y) * unit, square(BUD_ART, unit))
-    look.marks.piece?.let { piece ->
-        val place = center + Offset(PIECE_X, PIECE_Y) * unit
-        drawCentered(art.pieces.getValue(piece), place, square(PIECE_ART, unit))
-    }
+    look.marks.holidayPiece?.let { drawPiece(art, it, center + Offset(PIECE_X, HOLIDAY_PIECE_Y) * unit, unit) }
+    look.marks.myPiece?.let { drawPiece(art, it, center + Offset(PIECE_X, MY_PIECE_Y) * unit, unit) }
 }
+
+private fun DrawScope.drawPiece(art: CalendarDayArt, piece: CalendarPiece, center: Offset, unit: Float) =
+    drawCentered(art.pieces.getValue(piece), center, square(PIECE_ART, unit))
 
 /** 31일이 한 장에 들어 있는 그림([SHEET_COLUMNS]×[SHEET_ROWS])에서 [day] 칸을 떠 그린다. */
 private fun DrawScope.drawTile(sheet: ImageBitmap, day: Int, center: Offset, unit: Float, filter: ColorFilter?) {
@@ -122,10 +123,12 @@ private val MonthPlaques = listOf(
     R.drawable.month_plaque_12,
 )
 
-/** 그날 붙일 조각: 내 특별한 날이 먼저, 없으면 명절(연휴·대체공휴일 말고 당일). */
-val DayMarks.piece: CalendarPiece?
-    get() = special?.let { CalendarPiece.of(it) }
-        ?: holidays.filter { it.type != HolidayType.SUBSTITUTE }.firstNotNullOfOrNull { CalendarPiece.of(it.name) }
+/** 내가 붙인 조각. 하루에 여럿이면 먼저 오는 것 하나. */
+val DayMarks.myPiece: CalendarPiece? get() = special?.let { CalendarPiece.of(it) }
+
+/** 명절·기념일의 조각 (연휴·대체공휴일 말고 당일). 내 조각과 자리가 달라 같이 보인다. */
+val DayMarks.holidayPiece: CalendarPiece?
+    get() = holidays.filter { it.type != HolidayType.SUBSTITUTE }.firstNotNullOfOrNull { CalendarPiece.of(it.name) }
 
 /** 숫자 홈에 스민 안료: 일요일·쉬는 날은 붉은 진사, 토요일은 푸른 청화, 오늘은 청자에 넣은 흰 상감. */
 private fun DayLook.ink(): Color = when {
@@ -155,7 +158,8 @@ private const val PIECE_ART = 23f
 /** 칸 가운데에서 못까지, 못에서 거기 걸린 고리 가운데까지. */
 private const val PIN_UP = 14f
 private const val HOOP_DROP = 15.2f
-private const val BUD_X = 13.2f
+private const val BUD_X = -13.2f
 private const val BUD_Y = -13.6f
 private const val PIECE_X = 17f
-private const val PIECE_Y = 16f
+private const val HOLIDAY_PIECE_Y = 16f
+private const val MY_PIECE_Y = -14f

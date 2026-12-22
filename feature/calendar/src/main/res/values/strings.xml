@@ -28,7 +28,7 @@
     <string name="calendar_region_none">Hide holidays</string>
     <string name="calendar_kind_event">Event</string>
     <string name="calendar_kind_birthday">Birthday</string>
-    <string name="calendar_kind_wedding">Anniversary</string>
+    <string name="calendar_kind_wedding">Wedding</string>
     <string name="calendar_kind_baby">Baby</string>
     <string name="calendar_kind_dog">Dog</string>
     <string name="calendar_kind_cat">Cat</string>
@@ -69,6 +69,10 @@
     <string name="holiday_thanksgiving">Thanksgiving</string>
     <string name="holiday_valentine">Valentine’s Day</string>
     <string name="holiday_white_day">White Day</string>
+    <string name="calendar_form_icon">Show an icon on the calendar</string>
+    <string name="calendar_detail_yearly">Every year</string>
+    <string name="calendar_detail_same_day">Reminder on the day</string>
+    <string name="calendar_detail_day_before">Reminder the day before</string>
     <plurals name="calendar_day_schedules">
         <item quantity="one">%1$d event</item>
         <item quantity="other">%1$d events</item>
