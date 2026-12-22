@@ -32,6 +32,9 @@ import com.habittracker.bitra.core.designsystem.component.OLIVE_SAUCER_LIFT
 import com.habittracker.bitra.core.designsystem.component.drawOliveSaucer
 import com.habittracker.bitra.core.designsystem.component.drawOliveStage
 import com.habittracker.bitra.core.designsystem.component.drawOliveStageContactShadow
+import com.habittracker.bitra.core.designsystem.component.drawOliveWallShadow
+import com.habittracker.bitra.core.designsystem.component.rememberOliveSaucer
+import com.habittracker.bitra.core.designsystem.component.rememberOliveWallShadow
 import com.habittracker.bitra.core.designsystem.component.rememberOliveStage
 
 /** 습관이 하나도 없을 때 선반 위에 두는 한 줄. */
@@ -62,6 +65,8 @@ internal fun BookcaseTop(
     modifier: Modifier = Modifier,
 ) {
     val plant = rememberOliveStage(oliveStage)
+    val saucer = rememberOliveSaucer()
+    val shadow = rememberOliveWallShadow(plant)
     // 선반에 선 나무는 키에 맞춰 높이를 정하고, 바닥으로 내려간 뒤에는 선반에 설 수 있는 가장 큰 나무 높이로 고정한다 (다이어리 자리)
     val treeDp = OliveStages.heightDp(minOf(oliveStage, OliveStages.LAST_SHELF_STAGE)).dp
     val topHeight = treeDp + TreeTopMargin + PlankFront + PlankFace * OLIVE_POT_DEPTH
@@ -97,12 +102,12 @@ internal fun BookcaseTop(
             val base = floor - Offset(0f, OLIVE_SAUCER_LIFT.dp.toPx())
             // 벽에 비친 그림자는 판자 뒤쪽 모서리 위까지만 그린다 (판자 윗면에 네모로 걸치지 않게)
             clipRect(bottom = size.height - PlankHeight.toPx()) {
-                drawOliveStage(plant, base, oliveStage, shadow = true)
+                drawOliveWallShadow(shadow, plant, base, oliveStage)
             }
-            drawOliveSaucer(plant, floor, oliveStage, front = false)
+            drawOliveSaucer(saucer, plant, floor, oliveStage, front = false)
             drawOliveStageContactShadow(base, oliveStage)
-            drawOliveStage(plant, base, oliveStage, shadow = false)
-            drawOliveSaucer(plant, floor, oliveStage, front = true)
+            drawOliveStage(plant, base, oliveStage)
+            drawOliveSaucer(saucer, plant, floor, oliveStage, front = true)
         }
         Image(
             painter = painterResource(R.drawable.diary_book),

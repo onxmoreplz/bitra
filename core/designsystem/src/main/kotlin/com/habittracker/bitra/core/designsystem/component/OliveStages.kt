@@ -3,9 +3,7 @@ package com.habittracker.bitra.core.designsystem.component
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -66,141 +64,25 @@ object OliveStages {
 @Composable
 fun rememberOliveStage(stage: Int): ImageBitmap = ImageBitmap.imageResource(OliveStages.drawableOf(stage))
 
-private const val STAGE_SHADOW_SHIFT = 34f
-
-/** 그림자 밀림은 예전 배율 1.0(그림 높이 155dp)을 기준으로 나무 높이에 비례한다. */
-private const val STAGE_SHADOW_REF_HEIGHT = 155f
 private const val STAGE_CONTACT_HEIGHT = 12f
 private const val STAGE_CONTACT_LIFT = 0.9f
-// 벽에 비친 그림자는 중립 회색을 여러 번 조금씩 비켜 겹쳐 가장자리를 흐린다 (2026-12-16 시안, 갈색 한 장은 또렷하고 누렇게 보였다)
-private val StageWallShadow = Color(0x04000000)
-private val SHADOW_SPREAD = floatArrayOf(-2.5f, 0f, 2.5f)
 private val StageContactShadow = Color(0x33000000)
 
-private fun DrawScope.stageSize(image: ImageBitmap, stage: Int): Size {
+internal fun DrawScope.oliveStageSize(image: ImageBitmap, stage: Int): Size {
     val height = OliveStages.heightDp(stage) * density
     return Size(height * image.width / image.height, height)
 }
 
-/** [base] 는 화분 바닥 가운데. [shadow] 면 벽에 비친 옅은 그림자(선반 위 나무만 쓴다). */
-fun DrawScope.drawOliveStage(image: ImageBitmap, base: Offset, stage: Int, shadow: Boolean) {
-    val size = stageSize(image, stage)
-    if (!shadow) {
-        drawStageImage(image, base, size, Offset.Zero, null)
-        return
-    }
-    val shift = STAGE_SHADOW_SHIFT * density * OliveStages.heightDp(stage) / STAGE_SHADOW_REF_HEIGHT
-    val tint = ColorFilter.tint(StageWallShadow, BlendMode.SrcIn)
-    SHADOW_SPREAD.forEach { dx ->
-        SHADOW_SPREAD.forEach { dy ->
-            drawStageImage(image, base, size, Offset(shift + dx * density, dy * density), tint)
-        }
-    }
-}
-
-private fun DrawScope.drawStageImage(image: ImageBitmap, base: Offset, size: Size, shift: Offset, tint: ColorFilter?) {
+/** [base] 는 화분 바닥 가운데. */
+fun DrawScope.drawOliveStage(image: ImageBitmap, base: Offset, stage: Int) {
+    val size = oliveStageSize(image, stage)
     drawImage(
         image = image,
-        dstOffset = IntOffset(
-            (base.x - size.width / 2f + shift.x).roundToInt(),
-            (base.y - size.height + shift.y).roundToInt(),
-        ),
+        dstOffset = IntOffset((base.x - size.width / 2f).roundToInt(), (base.y - size.height).roundToInt()),
         dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
         filterQuality = FilterQuality.High,
-        colorFilter = tint,
     )
 }
-
-/**
- * 화분 받침 (2026-12-16 시안): 화분 밑동보다 한 둘레 넓은 토분 접시. [front] 가 false 면 화분 뒤에 깔리는 안쪽 면,
- * true 면 화분 밑동을 가리는 앞쪽 테두리다. [floor] 는 화분을 그리는 기준(그림 가운데) 아래의 받침 바닥이고,
- * 화분은 [OLIVE_SAUCER_LIFT] 만큼 올려 세운다.
- * 받침의 가운데·폭은 그림에서 잰 화분 밑동에 맞춘다.
- */
-fun DrawScope.drawOliveSaucer(image: ImageBitmap, floor: Offset, stage: Int, front: Boolean) {
-    val index = stage.coerceIn(0, POT_BOTTOM_CENTER.size - 1)
-    val imageWidth = stageSize(image, stage).width
-    val width = imageWidth * POT_BOTTOM_WIDTH[index] * SAUCER_WIDTH
-    val centerX = floor.x + imageWidth * (POT_BOTTOM_CENTER[index] - HALF)
-    val depth = SAUCER_DEPTH * density
-    val rim = SAUCER_RIM * density
-    val rimTop = floor.y - rim
-    val left = centerX - width / 2f
-    if (!front) {
-        drawOval(
-            StageContactShadow,
-            Offset(left + 2 * density, floor.y - depth * SAUCER_SHADOW_RISE),
-            Size(width, depth),
-        )
-        drawOval(SaucerRimTop, Offset(left, rimTop - depth / 2f), Size(width, depth))
-        val inset = SAUCER_LIP * density
-        drawOval(
-            SaucerInside,
-            Offset(left + inset, rimTop - depth / 2f + inset * SAUCER_INSIDE_DROP),
-            Size(width - inset * 2, depth - inset),
-        )
-        return
-    }
-    val band = androidx.compose.ui.graphics.Path().apply {
-        moveTo(left, rimTop)
-        arcTo(
-            androidx.compose.ui.geometry.Rect(left, rimTop - depth / 2f, left + width, rimTop + depth / 2f),
-            HALF_TURN,
-            -HALF_TURN,
-            false,
-        )
-        lineTo(left + width - SAUCER_TAPER * density, floor.y)
-        arcTo(
-            androidx.compose.ui.geometry.Rect(
-                left + SAUCER_TAPER * density,
-                floor.y - depth / 2f,
-                left + width - SAUCER_TAPER * density,
-                floor.y + depth / 2f,
-            ),
-            0f,
-            HALF_TURN,
-            false,
-        )
-        close()
-    }
-    drawPath(
-        path = band,
-        brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
-            listOf(SaucerLight, SaucerMid, SaucerDark),
-            startX = left,
-            endX = left + width,
-        ),
-    )
-}
-
-/** 화분을 받침 안에 앉힐 때 화분 바닥을 받침 바닥보다 올리는 양(dp). */
-const val OLIVE_SAUCER_LIFT = 2f
-private const val SAUCER_WIDTH = 1.8f
-private const val HALF = 0.5f
-
-// 단계 그림마다 잰 화분 밑동(맨 아래에서 그림 높이 2% 위)의 가운데·폭, 그림 폭에 대한 비율 (scripts/olive 그림이 바뀌면 다시 잰다)
-private val POT_BOTTOM_CENTER = floatArrayOf(
-    0.499f, 0.500f, 0.499f, 0.500f, 0.499f, 0.499f, 0.500f,
-    0.500f, 0.500f, 0.499f, 0.499f, 0.499f, 0.499f, 0.499f,
-    0.499f, 0.499f, 0.500f, 0.499f, 0.499f, 0.499f, 0.499f,
-)
-private val POT_BOTTOM_WIDTH = floatArrayOf(
-    0.291f, 0.296f, 0.266f, 0.257f, 0.264f, 0.263f, 0.263f,
-    0.265f, 0.263f, 0.267f, 0.266f, 0.271f, 0.271f, 0.274f,
-    0.275f, 0.255f, 0.362f, 0.357f, 0.363f, 0.363f, 0.360f,
-)
-private const val SAUCER_DEPTH = 8f
-private const val SAUCER_RIM = 4.5f
-private const val SAUCER_LIP = 2.2f
-private const val SAUCER_TAPER = 3f
-private const val SAUCER_SHADOW_RISE = 0.45f
-private const val SAUCER_INSIDE_DROP = 0.4f
-private const val HALF_TURN = 180f
-private val SaucerRimTop = Color(0xFFD4916A)
-private val SaucerInside = Color(0xFFA9653F)
-private val SaucerLight = Color(0xFFCB8862)
-private val SaucerMid = Color(0xFFB9764F)
-private val SaucerDark = Color(0xFF9C5E3C)
 
 /** 화분 바닥이 놓인 면에 닿는 작은 그림자. */
 fun DrawScope.drawOliveStageContactShadow(base: Offset, stage: Int) {

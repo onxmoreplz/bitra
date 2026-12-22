@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.OliveStages
 import com.habittracker.bitra.core.designsystem.component.drawOliveStage
 import com.habittracker.bitra.core.designsystem.component.drawOliveStageContactShadow
+import com.habittracker.bitra.core.designsystem.component.drawOliveWallShadow
+import com.habittracker.bitra.core.designsystem.component.rememberOliveWallShadow
 import com.habittracker.bitra.core.designsystem.component.rememberOliveStage
 
 /**
@@ -63,7 +65,7 @@ internal fun OliveFloor(stage: Int, floorTop: Dp, onOpen: () -> Unit, modifier: 
         scale(shrink, pivot = base) {
             drawFloorShadow(base, OliveStages.potWidthDp(stage).dp.toPx())
             drawOliveStageContactShadow(base, stage)
-            drawOliveStage(plant, base, stage, shadow = false)
+            drawOliveStage(plant, base, stage)
         }
     }
 }
@@ -72,6 +74,7 @@ internal fun OliveFloor(stage: Int, floorTop: Dp, onOpen: () -> Unit, modifier: 
 @Composable
 internal fun OliveWallShadow(stage: Int, floorTop: Dp, modifier: Modifier = Modifier) {
     val plant = rememberOliveStage(stage)
+    val shadow = rememberOliveWallShadow(plant)
     val tree = oliveFloorHeight(stage)
     Canvas(
         modifier = modifier
@@ -83,7 +86,7 @@ internal fun OliveWallShadow(stage: Int, floorTop: Dp, modifier: Modifier = Modi
         val wallLine = size.height - POT_DEPTH.toPx()
         clipRect(left = 0f, top = -size.height, right = size.width * 2f, bottom = wallLine) {
             scale(tree / OliveStages.heightDp(stage).dp, pivot = base) {
-                drawOliveStage(plant, base, stage, shadow = true)
+                drawOliveWallShadow(shadow, plant, base, stage)
             }
         }
     }

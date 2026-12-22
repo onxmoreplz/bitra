@@ -70,18 +70,21 @@ private fun loadArt(context: Context): JarArt {
         glassBack = image(R.drawable.jar_glass_back),
         glassFront = image(R.drawable.jar_glass_front),
         cork = image(R.drawable.jar_cork),
-        wood = arrayOf(
-            image(R.drawable.bead_wood_1),
-            image(R.drawable.bead_wood_2),
-            image(R.drawable.bead_wood_3),
-            image(R.drawable.bead_wood_4),
-            image(R.drawable.bead_wood_5),
-            image(R.drawable.bead_wood_6),
-        ),
-        white = arrayOf(
-            image(R.drawable.bead_white_1),
-            image(R.drawable.bead_white_2),
-            image(R.drawable.bead_white_3),
+        beads = BeadArt(
+            wood = arrayOf(
+                image(R.drawable.bead_wood_1),
+                image(R.drawable.bead_wood_2),
+                image(R.drawable.bead_wood_3),
+                image(R.drawable.bead_wood_4),
+                image(R.drawable.bead_wood_5),
+                image(R.drawable.bead_wood_6),
+            ),
+            white = arrayOf(
+                image(R.drawable.bead_white_1),
+                image(R.drawable.bead_white_2),
+                image(R.drawable.bead_white_3),
+            ),
+            shadow = image(R.drawable.bead_shadow),
         ),
     )
 }

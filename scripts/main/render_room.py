@@ -406,14 +406,14 @@ def fluted_pane(x0, x1, z0, z1, y, mat):
     return ob
 
 
-def linen(name, color):
+def linen(name, color, fine=9.0, bump_strength=0.5):
     m, nt, out = material(name)
     co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
-    a = add(nt, "ShaderNodeTexNoise", {"Vector": add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": (9, 9, 0.7)}).outputs[0], "Detail": 2.0}).outputs[0]
-    b = add(nt, "ShaderNodeTexNoise", {"Vector": add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": (0.7, 0.7, 9)}).outputs[0], "Detail": 2.0}).outputs[0]
+    a = add(nt, "ShaderNodeTexNoise", {"Vector": add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": (fine, fine, fine * 0.08)}).outputs[0], "Detail": 2.0}).outputs[0]
+    b = add(nt, "ShaderNodeTexNoise", {"Vector": add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": (fine * 0.08, fine * 0.08, fine)}).outputs[0], "Detail": 2.0}).outputs[0]
     weave = math_node(nt, "MULTIPLY", math_node(nt, "ADD", a, b), 0.5)
     col = mix(nt, weave, tuple(c * 0.62 for c in color), tuple(min(1, c * 1.35) for c in color))
-    bump = add(nt, "ShaderNodeBump", {"Strength": 0.5, "Distance": 0.05, "Height": weave}).outputs[0]
+    bump = add(nt, "ShaderNodeBump", {"Strength": bump_strength, "Distance": 0.05, "Height": weave}).outputs[0]
     s = add(nt, "ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": 0.9, "Normal": bump, "Specular IOR Level": 0.15})
     nt.links.new(s.outputs[0], out.inputs[0])
     return m

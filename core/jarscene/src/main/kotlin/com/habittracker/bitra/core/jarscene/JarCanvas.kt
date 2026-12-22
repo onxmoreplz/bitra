@@ -20,7 +20,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -72,10 +74,11 @@ private const val JAR_HEIGHT_FRACTION = JarSceneLayout.JAR_HEIGHT_FRACTION
 private const val SPRITE_SCALE = 1.04f
 private const val TINT_LEVELS = 8
 private const val FAR_BRIGHTNESS = 0.86f
-private const val SHADOW_ALPHA = 0.18f
-private const val SHADOW_SCALE = 0.95f
-private const val SHADOW_DX = 0.12f
-private const val SHADOW_DY = 0.16f
+
+/** 구슬 그림자 그림(`bead_shadow.webp`)은 구슬 반지름의 이만큼까지 번진다. 빛이 왼쪽 위라 오른쪽 아래로 민다. */
+private const val SHADOW_REACH = 1.4f
+private const val SHADOW_DX = 0.14f
+private const val SHADOW_DY = 0.20f
 private const val VARIANT_STEP = 7
 private const val HALF = 0.5f
 
@@ -133,20 +136,26 @@ private const val SILL_SHADOW_RISE = 8f
 /** 더미 윗면 지시선 옆에 쓸 글줄과 글 모양. */
 internal class Callout(val text: String, val style: TextStyle, val measurer: TextMeasurer)
 
-/** 병 그림과 구슬 그림(나무 6장, 흰색 3장). 구슬은 빛이 왼쪽 위에서 오는 그림이라 돌리거나 뒤집지 않는다. */
+/** 구슬 그림(나무 6장, 흰색 3장)과 그림자. 구슬은 빛이 왼쪽 위에서 오는 그림이라 돌리거나 뒤집지 않는다. */
+internal class BeadArt(
+    private val wood: Array<ImageBitmap>,
+    private val white: Array<ImageBitmap>,
+    val shadow: ImageBitmap,
+) {
+    fun image(color: BeadColor, index: Int): ImageBitmap {
+        val set = if (color == BeadColor.WOOD) wood else white
+        return set[(index * VARIANT_STEP) % set.size]
+    }
+}
+
+/** 병 그림과 구슬 그림. */
 internal class JarArt(
     val glass: ImageBitmap,
     val glassBack: ImageBitmap,
     val glassFront: ImageBitmap,
     val cork: ImageBitmap,
-    private val wood: Array<ImageBitmap>,
-    private val white: Array<ImageBitmap>,
-) {
-    fun bead(color: BeadColor, index: Int): ImageBitmap {
-        val set = if (color == BeadColor.WOOD) wood else white
-        return set[(index * VARIANT_STEP) % set.size]
-    }
-}
+    val beads: BeadArt,
+)
 
 /**
  * 병 그림은 병마다 따로 디코딩하지 않고 한 벌을 나눠 쓴다 (2026-12-17): 병 하나가 약 10MB 의 같은 그림을 디코딩해,
@@ -164,12 +173,15 @@ private object JarArtCache {
             glassBack = load(R.drawable.jar_glass_back),
             glassFront = load(R.drawable.jar_glass_front),
             cork = load(R.drawable.jar_cork),
-            wood = intArrayOf(
-                R.drawable.bead_wood_1, R.drawable.bead_wood_2, R.drawable.bead_wood_3,
-                R.drawable.bead_wood_4, R.drawable.bead_wood_5, R.drawable.bead_wood_6,
-            ).map(::load).toTypedArray(),
-            white = intArrayOf(R.drawable.bead_white_1, R.drawable.bead_white_2, R.drawable.bead_white_3)
-                .map(::load).toTypedArray(),
+            beads = BeadArt(
+                wood = intArrayOf(
+                    R.drawable.bead_wood_1, R.drawable.bead_wood_2, R.drawable.bead_wood_3,
+                    R.drawable.bead_wood_4, R.drawable.bead_wood_5, R.drawable.bead_wood_6,
+                ).map(::load).toTypedArray(),
+                white = intArrayOf(R.drawable.bead_white_1, R.drawable.bead_white_2, R.drawable.bead_white_3)
+                    .map(::load).toTypedArray(),
+                shadow = load(R.drawable.bead_shadow),
+            ),
         )
         cached = SoftReference(art)
         return art
@@ -244,6 +256,23 @@ private fun DrawScope.drawCallout(
     )
     drawCircle(ink, CalloutDot.toPx(), Offset(dotX, dotY))
     drawText(layout, color = ink, topLeft = Offset(endX + gap, dotY - layout.size.height * HALF))
+}
+
+/**
+ * 이 구슬이 뒤 구슬과 유리에 드리우는 그림자. 이미 그려진 것 위에만 얹혀(SrcAtop) 빈 공기에는 남지 않는다
+ * (2026-12-22, 전에는 둥근 회색 테가 이중 윤곽처럼 보였다). 장면이 따로 된 층에 그려져야 한다.
+ */
+private fun DrawScope.drawBeadShadow(shadow: ImageBitmap, center: Offset, r: Float) {
+    val side = (r * 2f * SHADOW_REACH).roundToInt()
+    drawImage(
+        image = shadow,
+        dstOffset = IntOffset(
+            (center.x + r * SHADOW_DX - side * HALF).roundToInt(),
+            (center.y + r * SHADOW_DY - side * HALF).roundToInt(),
+        ),
+        dstSize = IntSize(side, side),
+        blendMode = BlendMode.SrcAtop,
+    )
 }
 
 /**
@@ -339,7 +368,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             val z = positions[i * BeadWorld.AXES + 2]
             val level = (((z / depth) * HALF + HALF) * (TINT_LEVELS - 1)).roundToInt().coerceIn(0, TINT_LEVELS - 1)
             drawBead(
-                art.bead(paint.colorAt(i), i),
+                art.beads.image(paint.colorAt(i), i),
                 Offset(
                     projection.screenX(positions[i * BeadWorld.AXES]),
                     projection.screenY(positions[i * BeadWorld.AXES + 1], z),
@@ -363,11 +392,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
                 center = center,
             )
         }
-        drawCircle(
-            Color.Black.copy(alpha = SHADOW_ALPHA),
-            r * SHADOW_SCALE,
-            Offset(center.x + r * SHADOW_DX, center.y + r * SHADOW_DY),
-        )
+        drawBeadShadow(art.beads.shadow, center, r)
         val d = (r * 2f * SPRITE_SCALE).roundToInt()
         drawImage(
             image = image,
@@ -490,7 +515,9 @@ internal fun JarSceneView(
         currentOnFirstFrame()
     }
     // 이 모듈은 foundation 없이 ui 만 쓰므로 Canvas 대신 크기만 차지하는 Layout 에 그린다
-    val drawn = modifier.drawBehind {
+    // 구슬 그림자가 빈 공기에 남지 않도록 장면을 따로 된 층에 그린다 (SrcAtop)
+    val layer = Modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+    val drawn = modifier.then(layer).drawBehind {
         painter.overlayAlpha = overlay
         painter.draw(this, simulation, paint, currentCallout, highlightLatest)
     }

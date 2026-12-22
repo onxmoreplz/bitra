@@ -13,6 +13,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "core/designsystem/src/main/res/drawable-nodpi"
 KT = ROOT / "core/designsystem/src/main/kotlin/com/habittracker/bitra/core/designsystem/component/OliveStages.kt"
+FOOT_KT = KT.with_name("OliveSaucer.kt")      # 화분 밑동 표
 SHELF_STAGES = 3               # 이 단계까지는 선반에 제 크기(최대 189dp)로 선다
 FLOOR_DP = (196.0, 300.0)      # 바닥에 설 때의 화면 키 (OliveFloor.kt)
 DENSITY = 3.5
@@ -64,9 +65,11 @@ def main():
         feet.append(foot)
         print(out.name, im.size, out.stat().st_size // 1024, "KB")
     text = table(text, "potWidths", pots, "{:.1f}f")
+    KT.write_text(text, encoding="utf-8")
+    text = FOOT_KT.read_text(encoding="utf-8")
     text = table(text, "POT_BOTTOM_CENTER", centres, "{:.3f}f")
     text = table(text, "POT_BOTTOM_WIDTH", feet, "{:.3f}f")
-    KT.write_text(text, encoding="utf-8")
+    FOOT_KT.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":

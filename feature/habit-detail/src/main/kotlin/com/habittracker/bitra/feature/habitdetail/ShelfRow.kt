@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarStill
 import com.habittracker.bitra.core.jarscene.SettledPile
@@ -54,6 +55,10 @@ private val PlankSide = 12.dp
 private val MiniJarStart = 24.dp
 private val MiniJarWidth = 31.dp
 private val MiniJarHeight = 59.dp
+private val MiniJarSink = 3.dp
+
+/** 병 그림의 바닥선이 칸 아래에서 떨어진 4dp 만큼 내려, 병이 판자 윗면(6dp) 가운데에 서게 한다. */
+private val ShelvedJarSink = 4.dp
 private val HintInk = Color(0xFF77716A)
 
 /**
@@ -81,14 +86,20 @@ internal fun ShelfRow(
     }
     Column(modifier = modifier.fillMaxWidth().semantics { contentDescription = label }) {
         if (jars == 0) {
-            EmptyShelfHint(capacity = capacity)
+            EmptyShelfHint(capacity = capacity, modifier = Modifier.zIndex(1f))
         } else {
-            ShelvedJars(jars = jars, capacity = capacity, beadStyle = beadStyle, pile = pile, onOpenJar = onOpenJar)
+            ShelvedJars(
+                jars = jars,
+                capacity = capacity,
+                beadStyle = beadStyle,
+                pile = pile,
+                onOpenJar = onOpenJar,
+                modifier = Modifier.zIndex(1f).offset(y = ShelvedJarSink),
+            )
         }
-        // 오크 판자. 윗면이 병 바닥을 살짝 덮어 병이 판자 위에 서 보인다
+        // 오크 판자. 병은 판자보다 앞에 그려져 밑면이 윗면 가운데에 선다 (2026-12-22, 전에는 판자가 병 밑을 가렸다)
         DetailShelf(
-            topDepth = PlankTop,
-            frontHeight = PlankSide,
+            plank = DetailPlank.Ledge,
             modifier = Modifier
                 .fillMaxWidth()
                 .offset(y = -PlankTop / 2)
@@ -139,8 +150,9 @@ private fun ShelvedJars(
     beadStyle: BeadStyle,
     pile: SettledPile?,
     onOpenJar: (Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(JarGap)) {
+    LazyRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(JarGap)) {
         items(jars) { index ->
             SealedJarSlot(
                 capacity = capacity,
@@ -154,15 +166,16 @@ private fun ShelvedJars(
 
 /** 빈 선반: 다 채운 병의 본보기(코르크 병)와 그 옆의 안내 글줄 (2026-12-15 시안). */
 @Composable
-private fun EmptyShelfHint(capacity: Int) {
+private fun EmptyShelfHint(capacity: Int, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.Bottom,
-        modifier = Modifier.fillMaxWidth().height(SlotHeight).padding(start = MiniJarStart),
+        modifier = modifier.fillMaxWidth().height(SlotHeight).padding(start = MiniJarStart),
     ) {
         Image(
             painter = painterResource(R.drawable.shelf_mini_jar),
             contentDescription = null,
-            modifier = Modifier.size(MiniJarWidth, MiniJarHeight),
+            // 그림에 담긴 병 밑 그림자가 판자 윗면에 얹히도록 조금 내린다
+            modifier = Modifier.offset(y = MiniJarSink).size(MiniJarWidth, MiniJarHeight),
         )
         Text(
             text = stringResource(R.string.habit_detail_shelf_empty_hint, capacity),

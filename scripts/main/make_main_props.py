@@ -3,7 +3,6 @@
 
 만드는 그림 (모두 투명 webp, 1dp = 4px):
 - core/designsystem/.../wall_sunlight.webp : 창으로 들어온 아침 햇살과 창살 그림자 (흰 벽 위에 얹는 옅은 회색 그늘)
-- feature/habit-list/.../jar_coaster.webp  : 병 아래 깐 둥근 황마(주트) 코스터, 비스듬히 본 모양
 - feature/habit-list/.../jar_wall_shadow.webp : 병 그림 윤곽을 흐린 벽 그림자 (빛이 왼쪽 위에서 온다)
 
 사용: python3 scripts/main/make_main_props.py [미리보기폴더]   (저장소 루트에서. pycairo, numpy, opencv-python, pillow)
@@ -108,53 +107,6 @@ def wall_sunlight():
 
 
 # ---------------------------------------------------------------- 코스터
-def coaster():
-    """비스듬히 본 둥근 황마 코스터: 나선으로 감은 굵은 끈의 결, 앞쪽 두께, 아래 그림자.
-    그림 범위 60dp × 14dp, 코스터 윗면 타원 중심은 그림 위에서 5.5dp."""
-    W, H = 60 * PX, 14 * PX
-    cx, cy = W / 2, 5.5 * PX
-    rx, ry = 27 * PX, 4.6 * PX
-    thick = 1.6 * PX
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    # 윗면 위 점 → 코스터 위 (원 좌표) 반지름·각도
-    u = (xx - cx) / rx
-    v = (yy - cy) / ry
-    r = np.sqrt(u * u + v * v)
-    ang = np.arctan2(v, u)
-    top = (r <= 1.0).astype(np.float32)
-    # 앞쪽 옆면: 윗면 타원을 thick 만큼 아래로 민 것과의 사이
-    v2 = (yy - cy - thick) / ry
-    side = ((np.sqrt(u * u + v2 * v2) <= 1.0) & (r > 1.0)).astype(np.float32)
-    # 나선 끈: 반지름 방향으로 약 11바퀴, 각 바퀴는 둥글게 솟은 끈
-    turns = 11.0
-    phase = r * turns + ang / (2 * math.pi)
-    cord = 0.5 + 0.5 * np.cos(phase * 2 * math.pi)          # 끈 가운데 밝고 사이 어둡게
-    twist = 0.5 + 0.5 * np.cos(ang * 90 + phase * 9)         # 끈의 꼬임 결
-    base = np.array([0.84, 0.74, 0.58], np.float32)
-    tone = 0.86 + 0.10 * cord + 0.06 * twist
-    tone *= 1 - 0.10 * np.clip(-v, 0, 1)                      # 뒤쪽 살짝 어둡게
-    tone *= 1 + 0.05 * np.clip(-u, 0, 1)                      # 왼쪽 빛
-    noise = cv2.GaussianBlur(RNG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 0.8)
-    tone *= 1 + 0.05 * noise
-    rgb = base[None, None, :] * tone[..., None]
-    # 옆면: 짙은 끈 단면 (세로 결)
-    side_tone = 0.70 + 0.08 * (0.5 + 0.5 * np.cos(xx / (1.3 * PX) * 2 * math.pi)) + 0.03 * noise
-    rgb = np.where(side[..., None] > 0, base * side_tone[..., None], rgb)
-    alpha = np.clip(top + side, 0, 1)
-    alpha = cv2.GaussianBlur(alpha, (0, 0), 0.6)
-    out = np.zeros((H, W, 4), np.float32)
-    out[..., :3] = rgb
-    out[..., 3] = alpha
-    # 선반 위 그림자: 오른쪽으로 살짝
-    s, cx_ = surface(W, H)
-    cx_.save(); cx_.translate(cx + 1.2 * PX, cy + thick + 0.8 * PX); cx_.scale(rx * 1.01, ry * 1.05)
-    cx_.arc(0, 0, 1, 0, 2 * math.pi); cx_.restore()
-    cx_.set_source_rgba(0, 0, 0, 1); cx_.fill()
-    sh = shadow_of(to_rgba(s)[..., 3], 1.4 * PX, 0, 0, 0.28)
-    return over(sh, out)
-
-
-# ---------------------------------------------------------------- 병 벽 그림자
 def jar_wall_shadow():
     """병 그림(jar_glass.webp) 윤곽을 채워 크게 흐린 그림자. 그림 범위·비율은 병 그림과 같다 (640×1000 → 절반)."""
     img = np.array(Image.open(JAR)).astype(np.float32) / 255
@@ -243,7 +195,6 @@ def preview(rgba, path, bg=(250, 249, 246)):
 def main():
     outs = {
         os.path.join(DS, "wall_sunlight.webp"): (wall_sunlight(), dict(quality=90)),
-        os.path.join(HL, "jar_coaster.webp"): (coaster(), dict(quality=94)),
         os.path.join(HL, "jar_wall_shadow.webp"): (jar_wall_shadow(), dict(quality=88)),
     }
     for path, (rgba, kw) in outs.items():

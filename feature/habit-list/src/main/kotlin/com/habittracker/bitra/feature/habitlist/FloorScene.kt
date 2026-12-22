@@ -16,8 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -46,8 +44,9 @@ internal fun FloorScene(
     content: @Composable () -> Unit,
 ) {
     val floor = ImageBitmap.imageResource(R.drawable.floor_oak)
+    val board = ImageBitmap.imageResource(R.drawable.baseboard)
     Box(modifier = modifier.fillMaxWidth()) {
-        Canvas(modifier = Modifier.matchParentSize().clipToBounds()) { drawRoom(floor, floorTop.toPx()) }
+        Canvas(modifier = Modifier.matchParentSize().clipToBounds()) { drawRoom(floor, board, floorTop.toPx()) }
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
             content()
             // 마루는 내비게이션 바 뒤까지 이어진다
@@ -70,43 +69,27 @@ internal fun FloorRug(modifier: Modifier = Modifier) {
     )
 }
 
-private fun DrawScope.drawRoom(floor: ImageBitmap, floorTopPx: Float) {
-    val baseboard = BASEBOARD_HEIGHT.toPx()
-    val boardTop = floorTopPx - baseboard
-    drawBaseboard(boardTop, baseboard)
+private fun DrawScope.drawRoom(floor: ImageBitmap, board: ImageBitmap, floorTopPx: Float) {
+    drawBaseboard(board, floorTopPx)
     drawFloor(floor, floorTopPx)
 }
 
-/** 걸레받이: 따뜻한 흰색 몰딩. 윗단(캡)이 빛을 받고, 그 아래 홈, 넓은 면, 아랫단의 어두운 선. */
-private fun DrawScope.drawBaseboard(top: Float, height: Float) {
-    val w = size.width
-    // 벽에 드리운 아주 옅은 윗그늘
-    drawRect(
-        brush = Brush.verticalGradient(listOf(Color.Transparent, WallCapShade), startY = top - 6.dp.toPx(), endY = top),
-        topLeft = Offset(0f, top - 6.dp.toPx()),
-        size = androidx.compose.ui.geometry.Size(w, 6.dp.toPx()),
+/**
+ * 걸레받이 (2026-12-22): 몰딩 단면을 3D 로 렌더링한 좁은 그림(위 6dp 는 벽에 지는 그늘)을 가로로 늘인다.
+ * [bottom] 은 마루와 만나는 줄이다.
+ */
+private fun DrawScope.drawBaseboard(board: ImageBitmap, bottom: Float) {
+    val height = BASEBOARD_HEIGHT.toPx()
+    val shown = height + BASEBOARD_SHADE.toPx()
+    drawImage(
+        image = board,
+        dstOffset = IntOffset(0, (bottom - shown).roundToInt()),
+        dstSize = IntSize(size.width.roundToInt(), shown.roundToInt()),
+        filterQuality = FilterQuality.Medium,
     )
-    val cap = height * CAP_RATIO
-    // 윗단(캡)
-    drawRect(CapLight, Offset(0f, top), androidx.compose.ui.geometry.Size(w, cap))
-    drawRect(
-        Brush.verticalGradient(listOf(CapTopLight, CapBottomShade), startY = top, endY = top + cap),
-        Offset(0f, top),
-        androidx.compose.ui.geometry.Size(w, cap),
-    )
-    // 캡 아래 홈 (그늘 한 줄)
-    drawRect(GrooveShade, Offset(0f, top + cap), androidx.compose.ui.geometry.Size(w, 1.5.dp.toPx()))
-    // 넓은 면
-    val faceTop = top + cap + 1.5.dp.toPx()
-    drawRect(
-        Brush.verticalGradient(listOf(FaceTop, FaceBottom), startY = faceTop, endY = top + height),
-        Offset(0f, faceTop),
-        androidx.compose.ui.geometry.Size(w, top + height - faceTop),
-    )
-    // 아랫단: 마루에 닿는 어두운 선
-    drawRect(EdgeShade, Offset(0f, top + height - 1.5.dp.toPx()), androidx.compose.ui.geometry.Size(w, 1.5.dp.toPx()))
     // 창에서 들어온 빛이 면 위를 비스듬히 지난다
-    drawLightBand(top, height, w * BASE_LIGHT_FROM, w * BASE_LIGHT_TO, alpha = BASE_LIGHT_ALPHA)
+    val light = size.width * BASE_LIGHT_FROM to size.width * BASE_LIGHT_TO
+    drawLightBand(bottom - height, height, light.first, light.second, alpha = BASE_LIGHT_ALPHA)
 }
 
 private fun DrawScope.drawLightBand(top: Float, height: Float, fromX: Float, toX: Float, alpha: Float) {
@@ -139,9 +122,10 @@ private fun DrawScope.drawFloor(floor: ImageBitmap, top: Float) {
     )
 }
 
-/** 걸레받이 높이와, 윗단(캡)이 차지하는 비율. */
 internal val BASEBOARD_HEIGHT = 24.dp
-private const val CAP_RATIO = 0.22f
+
+/** 걸레받이 그림 위쪽, 벽에 지는 그늘의 높이. */
+private val BASEBOARD_SHADE = 6.dp
 private const val BASE_LIGHT_FROM = 0.12f
 private const val BASE_LIGHT_TO = 0.34f
 private const val BASE_LIGHT_ALPHA = 0.22f
@@ -150,12 +134,3 @@ private const val BASE_LIGHT_SLANT = 0.6f
 private val FLOOR_BOTTOM = 36.dp
 private val RUG_WIDTH = 330.dp
 private const val RUG_ASPECT = 1320f / 420f
-
-private val WallCapShade = Color(0x14000000)
-private val CapLight = Color(0xFFFBF9F4)
-private val GrooveShade = Color(0xFFD9D3C6)
-private val FaceTop = Color(0xFFF6F3EC)
-private val FaceBottom = Color(0xFFE9E3D6)
-private val EdgeShade = Color(0xFFCFC8B9)
-private val CapTopLight = Color(0x14FFFFFF)
-private val CapBottomShade = Color(0x10000000)
