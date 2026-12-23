@@ -87,7 +87,7 @@ private fun ClearLink(onClick: () -> Unit) {
 }
 
 /**
- * 목록에 보일 글. 찾는 말이 있으면 그 말에 형광펜을 긋고, 그 말이 글 한참 뒤에 있으면 조금 앞에서부터 잘라 보여
+ * 목록에 보일 글. 찾는 말이 있으면 그 말의 글자색을 바꾸고 형광펜을 긋고, 그 말이 글 한참 뒤에 있으면 조금 앞에서부터 잘라 보여
  * 몇 줄만 보이는 목록에서도 왜 찾아졌는지 알 수 있게 한다.
  */
 internal fun foundText(body: String, query: String): AnnotatedString {
@@ -99,7 +99,7 @@ internal fun foundText(body: String, query: String): AnnotatedString {
         append(shown)
         var at = shown.indexOf(word, ignoreCase = true)
         while (at >= 0) {
-            addStyle(SpanStyle(background = Marker), at, at + word.length)
+            addStyle(SpanStyle(color = FoundInk, background = Marker), at, at + word.length)
             at = shown.indexOf(word, startIndex = at + word.length, ignoreCase = true)
         }
     }
@@ -114,6 +114,9 @@ private val FieldCorner = 12.dp
 private val FieldPadding = 14.dp
 private val FieldFill = Color(0xFFF6F4F1)
 private val Marker = Color(0xFFF3E3C3)
+
+/** 찾은 말의 글자색: 본문 먹색과 바로 구분되는 짙은 벽돌색. */
+private val FoundInk = Color(0xFFA63A12)
 
 /** 찾은 말이 글의 이 글자 수보다 뒤에 있으면 앞을 줄인다. */
 private const val FAR_INTO = 90
