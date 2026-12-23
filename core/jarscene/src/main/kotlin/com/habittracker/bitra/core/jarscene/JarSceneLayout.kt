@@ -14,10 +14,24 @@ object JarSceneLayout {
     /** 병 그림 위아래의 빈 곳을 뺀, 눈에 보이는 병 높이 ÷ 장면 높이. */
     const val VISIBLE_JAR_FRACTION = JAR_HEIGHT_FRACTION * (IMG_SILL_Y - IMG_RIM_Y) / IMG_HEIGHT
 
+    /**
+     * 병을 나란히 놓을 때 [capacity] 알 병을 그리는 크기 (100알 병이 1). 모두 같은 높이로 그리면 작은 병일수록
+     * 구슬이 커 보인다 (2026-12-23 사용자 지적). 메인 선반·보관함·상세 화면이 모두 이 값을 쓴다.
+     * 구슬 크기까지 똑같게 맞추면 14알 병이 100알 병의 절반이 되어, 그보다는 조금 크게 둔다.
+     */
+    fun jarScale(capacity: Int): Float = when {
+        capacity <= BeadWorld.TINY_TUMBLER_CAPACITY -> TINY_SCALE
+        capacity <= BeadWorld.SMALL_TUMBLER_CAPACITY -> SMALL_SCALE
+        else -> 1f
+    }
+
     /** [capacity] 알 병에서 구슬 지름 ÷ 보이는 병 높이. 병 밖에 같은 크기의 구슬을 놓을 때 쓴다. */
     fun beadToJarHeight(capacity: Int): Float {
         val world = BeadWorld.tumbler(PhysicsConfig(), capacity)
         val diameter = 2f * world.beadRadius * IMG_INNER_HALF_WIDTH / world.jar.widestRadius()
         return diameter / (IMG_SILL_Y - IMG_RIM_Y)
     }
+
+    private const val TINY_SCALE = 0.65f
+    private const val SMALL_SCALE = 0.783f
 }

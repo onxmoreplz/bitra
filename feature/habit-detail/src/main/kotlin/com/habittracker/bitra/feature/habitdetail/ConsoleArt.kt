@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.model.JarSize
 import kotlin.math.roundToInt
 
@@ -61,30 +62,15 @@ internal data class ConsoleMetrics(val width: Dp) {
     fun at(art: Float): Dp = (art * scale).dp
 
     /** 상판에 선 병의 보이는 높이. 병이 작을수록 낮아 구슬이 지나치게 커 보이지 않는다 (2026-12-23 사용자 요청). */
-    fun jarHeight(size: JarSize): Dp = at(
-        when (size) {
-            JarSize.TINY -> TINY_JAR
-            JarSize.SMALL -> SMALL_JAR
-            JarSize.LARGE -> LARGE_JAR
-        },
-    )
+    fun jarHeight(size: JarSize): Dp = at(TABLE_JAR * JarSceneLayout.jarScale(size.beads))
 
     /** 아래 칸에 넣은 완성 병의 보이는 높이. */
-    fun shelvedJarHeight(size: JarSize): Dp = at(
-        when (size) {
-            JarSize.TINY -> TINY_SHELVED
-            JarSize.SMALL -> SMALL_SHELVED
-            JarSize.LARGE -> LARGE_SHELVED
-        },
-    )
+    fun shelvedJarHeight(size: JarSize): Dp = at(SHELVED_JAR * JarSceneLayout.jarScale(size.beads))
 
     private companion object {
-        const val TINY_JAR = 156f
-        const val SMALL_JAR = 188f
-        const val LARGE_JAR = 240f
-        const val TINY_SHELVED = 58f
-        const val SMALL_SHELVED = 67f
-        const val LARGE_SHELVED = 78f
+        /** 100알 병의 높이. 상판의 병은 병 그림자 그림(`render_console.py` 의 `JARS`)과 맞춘 값이다. */
+        const val TABLE_JAR = 240f
+        const val SHELVED_JAR = 78f
     }
 }
 

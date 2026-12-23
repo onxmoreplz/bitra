@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -209,9 +210,10 @@ private fun ShelfWithCaptions(
 /** 봉인한 병 그림. 선반 병과 같은 크기이고 코르크 마개를 닫았다. */
 @Composable
 private fun JarArt(jar: ArchivedJarUi, pile: SettledPile?) {
+    val width = JAR_WIDTH * JarSceneLayout.jarScale(jar.capacity)
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier.width(JAR_WIDTH).height(JAR_VISIBLE),
+        modifier = Modifier.width(width).height(jarVisible(width)),
     ) {
         // 100알 병은 미리 쌓아 둔 더미가 준비된 뒤에 그린다. 준비 전에 그리면 구슬이 하나씩 떨어지며 생긴다
         if (jar.capacity != SETTLED_CAPACITY || pile != null) {
@@ -223,8 +225,8 @@ private fun JarArt(jar: ArchivedJarUi, pile: SettledPile?) {
                 pile = pile.takeIf { jar.capacity == SETTLED_CAPACITY },
                 modifier = Modifier
                     .wrapContentSize(Alignment.TopCenter, unbounded = true)
-                    .width(JAR_WIDTH)
-                    .offset(y = -JAR_RISE),
+                    .width(width)
+                    .offset(y = -width * JAR_RISE),
             )
         }
     }
@@ -305,5 +307,7 @@ private val EMPTY_GAP = 8.dp
 /** 메인 화면 선반 병과 같은 크기 (그림 가로 104dp, 가로:세로 = 220:300). */
 private val JAR_WIDTH = 104.dp
 private const val JAR_ASPECT = 300f / 220f
-private val JAR_RISE = JAR_WIDTH * JAR_ASPECT * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION)
-private val JAR_VISIBLE = JAR_WIDTH * JAR_ASPECT * JarSceneLayout.JAR_HEIGHT_FRACTION + 4.dp
+private const val JAR_RISE = JAR_ASPECT * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION)
+private val JAR_FOOT = 4.dp
+
+private fun jarVisible(width: Dp): Dp = width * JAR_ASPECT * JarSceneLayout.JAR_HEIGHT_FRACTION + JAR_FOOT

@@ -25,7 +25,7 @@ internal fun HabitListScreenPreview() {
                         1,
                         todayBeads = 1,
                     ),
-                    HabitCardUi("2", "Reading", null, BeadStyle.WHITE, 7, 1),
+                    HabitCardUi("2", "Reading", null, BeadStyle.WHITE, 7, 1, jarCapacity = 30),
                     HabitCardUi(
                         "3",
                         "Walk together",
