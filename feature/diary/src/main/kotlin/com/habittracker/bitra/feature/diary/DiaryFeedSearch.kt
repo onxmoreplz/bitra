@@ -94,7 +94,7 @@ internal fun foundText(body: String, query: String): AnnotatedString {
     val word = query.trim()
     val first = if (word.isEmpty()) -1 else body.indexOf(word, ignoreCase = true)
     if (first < 0) return AnnotatedString(body)
-    val shown = if (first <= FAR_INTO) body else "…" + body.substring(first - LEAD_IN).dropBrokenEmoji().trimStart()
+    val shown = if (first <= FAR_INTO) body else "…" + leadIn(body, first) + body.substring(first)
     return buildAnnotatedString {
         append(shown)
         var at = shown.indexOf(word, ignoreCase = true)
@@ -105,8 +105,9 @@ internal fun foundText(body: String, query: String): AnnotatedString {
     }
 }
 
-/** 이모지 한가운데서 잘렸으면 남은 반쪽을 버린다. */
-private fun String.dropBrokenEmoji(): String = if (first().isLowSurrogate()) drop(1) else this
+/** 찾은 말 바로 앞의 글 조금. 문장 부호나 반만 남은 이모지로 시작하지 않게 글자가 나올 때까지 버린다. */
+private fun leadIn(body: String, first: Int): String =
+    body.substring(first - LEAD_IN, first).dropWhile { !it.isLetterOrDigit() }
 
 private val FieldHeight = 44.dp
 private val FieldCorner = 12.dp
