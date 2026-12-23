@@ -131,7 +131,7 @@ private fun DiaryListBody(
     }
 }
 
-/** 종이 오른쪽의 빈 벽에 놓인 작은 글자: 지난 글을 한 줄로 이어 보는 화면으로 간다. */
+/** 달력 위 오른쪽의 글자 버튼: 지난 글을 한 줄로 이어 보는 화면으로 간다. */
 @Composable
 private fun FeedLink(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
@@ -143,7 +143,7 @@ private fun FeedLink(onClick: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         Text(
             text = stringResource(R.string.diary_feed_open),
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelLarge,
             color = WalnutInk,
         )
     }
@@ -222,12 +222,12 @@ private fun PagePreview(text: String, color: Color, modifier: Modifier = Modifie
 
 private val ScreenPadding = 20.dp
 
-/** 뒤로 가기는 종이 왼쪽의 빈 벽에 놓인다. 제목 줄을 따로 두지 않는다. */
+/** 뒤로 가기와 모아보기는 달력 위 양 끝에 놓인다. 제목 줄은 따로 두지 않는다. */
 private val BackStart = 4.dp
 private val BackTop = 4.dp
 private val LinkHeight = 48.dp
-private val LinkPadding = 6.dp
-private val SceneTop = 8.dp
+private val LinkPadding = 16.dp
+private val SceneTop = 40.dp
 private val PageMinHeight = 250.dp
 private val ButtonBottom = 12.dp
 private val ButtonArea = 68.dp
