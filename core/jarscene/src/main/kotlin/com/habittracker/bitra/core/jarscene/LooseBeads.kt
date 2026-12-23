@@ -1,7 +1,11 @@
 package com.habittracker.bitra.core.jarscene
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateOffsetAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -11,6 +15,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
@@ -22,25 +27,34 @@ import kotlin.math.roundToInt
 
 /**
  * 병 밖에 가만히 놓인 구슬 몇 알 (2026-12-23, 상세 화면의 접시). 병 안 구슬과 같은 그림이다.
- * 한 알을 가운데 두고 여섯 알이 둘러앉고, 여덟째부터는 그 위에 얹힌다. 움직이지 않으므로 물리를 돌리지 않는다.
+ * 한 알을 가운데 두고 여섯 알이 둘러앉고, 여덟째부터는 그 위에 얹힌다. 굴러다니지 않으므로 물리를 돌리지 않는다.
+ * 집어 간 구슬은 그 자리에서 천천히 옅어지고, 남은 구슬은 그동안 가운데로 조금씩 모인다 (2026-12-23).
  *
  * 구슬 밑이 닿는 바닥의 한가운데가 이 컴포저블의 가로 가운데, 위에서 [floor] 비율인 곳에 온다.
  */
 @Composable
 fun LooseBeads(pile: LoosePile, beadDiameter: Dp, floor: Float, modifier: Modifier = Modifier) {
-    val colors = pile.colors
+    val count = pile.colors.size
+    val colors = rememberFadingPile(pile).colors
     val art = rememberJarArt().beads
-    val places = remember(colors.size) { loosePlaces(colors.size) }
+    // 그리기 단계에서만 읽어, 옅어지는 동안 다시 구성하지 않는다
+    val shown = LoosePlaces.indices.map { i ->
+        animateFloatAsState(if (i < count) 1f else 0f, tween(FADE_MILLIS), label = "looseBead")
+    }
+    val middle by animateOffsetAsState(looseMiddle(count), tween(FADE_MILLIS), label = "looseMiddle")
     val layer = Modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
     val drawn = modifier.then(layer).drawBehind {
         val r = beadDiameter.toPx() * HALF
-        val origin = Offset(size.width * HALF, size.height * floor)
-        places.filter { it.up == 0f }.forEach { drawFloorShade(origin + Offset(it.x * r, it.z * r * FLOOR_TILT), r) }
-        // 뒤에서 앞으로, 아래에서 위로 그려 앞 구슬이 뒤 구슬을 가리게 한다
-        places.indices.sortedWith(compareBy({ places[it].up }, { places[it].z })).forEach { i ->
-            val place = places[i]
+        val origin = Offset(size.width * HALF - middle.x * r, size.height * floor - middle.y * r * FLOOR_TILT)
+        val visible = DrawOrder.filter { it < colors.size && shown[it].value > 0f }
+        visible.filter { LoosePlaces[it].up == 0f }.forEach { i ->
+            val place = LoosePlaces[i]
+            drawFloorShade(origin + Offset(place.x * r, place.z * r * FLOOR_TILT), r, shown[i].value)
+        }
+        visible.forEach { i ->
+            val place = LoosePlaces[i]
             val center = origin + Offset(place.x * r, place.z * r * FLOOR_TILT - (1f + place.up) * r)
-            drawLooseBead(art, colors[i], i, center, r)
+            drawLooseBead(art.shadow, art.image(colors[i], i), center, r, shown[i].value)
         }
     }
     Layout(modifier = drawn) { _, constraints -> layout(constraints.maxWidth, constraints.maxHeight) {} }
@@ -50,44 +64,57 @@ fun LooseBeads(pile: LoosePile, beadDiameter: Dp, floor: Float, modifier: Modifi
 @Immutable
 data class LoosePile(val colors: List<BeadColor>)
 
+/** 지금 놓인 구슬의 색 뒤에, 방금 집어 간 구슬의 색을 이어 둔다. 옅어지는 동안에도 제 색으로 그리기 위해서다. */
+@Composable
+private fun rememberFadingPile(pile: LoosePile): LoosePile {
+    val last = remember { arrayOf(pile) }
+    last[0] = LoosePile(pile.colors + last[0].colors.drop(pile.colors.size))
+    return last[0]
+}
+
 /** 구슬 한 알의 자리. 단위는 구슬 반지름: 오른쪽 [x], 앞쪽 [z], 바닥에서 위로 [up]. */
 internal data class LoosePlace(val x: Float, val z: Float, val up: Float = 0f)
 
-/** [count] 알의 자리. 바닥에 놓인 구슬들의 한가운데가 (0, 0) 이다. [MAX_LOOSE] 보다 많으면 거기까지만 놓는다. */
-internal fun loosePlaces(count: Int): List<LoosePlace> {
-    val taken = LoosePlaces.take(count)
-    val onFloor = taken.filter { it.up == 0f }
-    if (onFloor.isEmpty()) return emptyList()
-    val midX = onFloor.map { it.x }.average().toFloat()
-    val midZ = onFloor.map { it.z }.average().toFloat()
-    return taken.map { it.copy(x = it.x - midX, z = it.z - midZ) }
+/** 앞에서부터 [count] 알을 놓았을 때 바닥에 놓인 구슬들의 한가운데 (x 는 오른쪽, y 는 앞쪽). */
+internal fun looseMiddle(count: Int): Offset {
+    val onFloor = LoosePlaces.take(count).filter { it.up == 0f }
+    if (onFloor.isEmpty()) return Offset.Zero
+    return Offset(onFloor.map { it.x }.average().toFloat(), onFloor.map { it.z }.average().toFloat())
 }
 
 /** 구슬이 바닥에 닿은 자리의 옅은 그늘. */
-private fun DrawScope.drawFloorShade(at: Offset, r: Float) {
+private fun DrawScope.drawFloorShade(at: Offset, r: Float, alpha: Float) {
     repeat(SHADE_LAYERS) { layer ->
         val w = r * 2f * (1f - layer * SHADE_STEP)
         val h = w * SHADE_FLATTEN
-        drawOval(ShadeColor, Offset(at.x - w * HALF, at.y - h * HALF), Size(w, h))
+        drawOval(ShadeColor, Offset(at.x - w * HALF, at.y - h * HALF), Size(w, h), alpha = alpha)
     }
 }
 
-private fun DrawScope.drawLooseBead(art: BeadArt, color: BeadColor, index: Int, center: Offset, r: Float) {
+private fun DrawScope.drawLooseBead(
+    shadowImage: ImageBitmap,
+    beadImage: ImageBitmap,
+    center: Offset,
+    r: Float,
+    alpha: Float,
+) {
     fun side(scale: Float) = (r * 2f * scale).roundToInt()
     fun corner(x: Float, y: Float, side: Int) =
         IntOffset((x - side * HALF).roundToInt(), (y - side * HALF).roundToInt())
     val shadow = side(SHADOW_REACH)
     drawImage(
-        image = art.shadow,
+        image = shadowImage,
         dstOffset = corner(center.x + r * SHADOW_DX, center.y + r * SHADOW_DY, shadow),
         dstSize = IntSize(shadow, shadow),
+        alpha = alpha,
         blendMode = BlendMode.SrcAtop,
     )
     val bead = side(SPRITE_SCALE)
     drawImage(
-        image = art.image(color, index),
+        image = beadImage,
         dstOffset = corner(center.x, center.y, bead),
         dstSize = IntSize(bead, bead),
+        alpha = alpha,
         filterQuality = FilterQuality.Medium,
     )
 }
@@ -100,7 +127,7 @@ private const val ROW = 1.732f
 private const val NEST = 0.577f
 private const val SECOND_FLOOR = 1.633f
 
-private val LoosePlaces = listOf(
+internal val LoosePlaces = listOf(
     LoosePlace(0f, 0f),
     LoosePlace(2f, 0f),
     LoosePlace(1f, ROW),
@@ -112,6 +139,12 @@ private val LoosePlaces = listOf(
     LoosePlace(-1f, NEST, SECOND_FLOOR),
     LoosePlace(0f, -2f * NEST, SECOND_FLOOR),
 )
+
+/** 뒤에서 앞으로, 아래에서 위로 그려 앞 구슬이 뒤 구슬을 가리게 한다. */
+private val DrawOrder = LoosePlaces.indices.sortedWith(compareBy({ LoosePlaces[it].up }, { LoosePlaces[it].z }))
+
+/** 집어 간 구슬이 옅어지는 시간. 담은 구슬이 병에 떨어져 멎을 즈음 다 사라진다. */
+private const val FADE_MILLIS = 800
 
 /** 상판을 내려다보는 기울기. 콘솔 그림의 카메라와 같다 (`scripts/main/render_console.py`). */
 private const val FLOOR_TILT = 0.166f

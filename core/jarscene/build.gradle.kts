@@ -13,6 +13,7 @@ dependencies {
     implementation(projects.core.physics)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
+    implementation(libs.androidx.compose.animation.core)
     implementation(libs.androidx.compose.ui)
     // 단위·캡처 테스트(Box, 레이아웃 등)가 debug 클래스패스로 쓴다
     debugImplementation(libs.androidx.activity.compose)
