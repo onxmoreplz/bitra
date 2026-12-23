@@ -1,5 +1,9 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+
 private const val HUNDRED = 100
 private const val TEN = 10
 private const val TEENS_FROM = 11
@@ -15,4 +19,11 @@ internal fun ordinalSuffixIndex(number: Int): Int {
     if (number % HUNDRED in TEENS_FROM..TEENS_TO) return 0
     val digit = number % TEN
     return if (digit in 1..LAST_SPECIAL_DIGIT) digit else 0
+}
+
+/** "35번째 구슬" (영어 "35th bead"). */
+@Composable
+internal fun beadOrdinalText(number: Int): String {
+    val suffixes = stringArrayResource(R.array.habit_detail_ordinal_suffixes)
+    return stringResource(R.string.habit_detail_callout, "$number${suffixes[ordinalSuffixIndex(number)]}")
 }

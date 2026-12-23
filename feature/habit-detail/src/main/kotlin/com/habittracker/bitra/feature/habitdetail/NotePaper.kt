@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.imageResource
@@ -14,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 /**
- * 메모를 적는 종이 (2026-12-22): 가장자리가 살짝 고르지 않은 두툼한 면지. 메모를 쓰는 시트와 꺼내 보는 종이 조각이 같은 종이다.
+ * 메모를 적는 종이 (2026-12-22): 가장자리가 살짝 고르지 않은 두툼한 면지. 메모를 쓰는 시트에만 쓴다.
  * 그림(`note_paper.webp`, `scripts/note/make_note_paper.py`)의 가장자리는 그대로 두고 가운데만 늘여 어떤 크기에도 맞춘다.
  * 그림자는 종이 밖 [PAPER_MARGIN_DP] 까지 번지므로 둘레에 그만한 여백이 있어야 한다.
  */
@@ -67,3 +68,4 @@ private const val PAPER_EDGE_DP = 24
 /** 그림의 1dp 가 몇 px 인지. 스크립트의 PX 와 같다. */
 private const val PAPER_PX_PER_DP = 3
 private const val SLICES = 3
+internal val PaperInk = Color(0xFF2E2A25)

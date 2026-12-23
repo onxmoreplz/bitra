@@ -36,8 +36,14 @@
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.HabitTracker.Starting"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize"
+            tools:targetApi="s">
+            <!-- targetSdk 36 은 큰 화면(펼친 폴드·태블릿)에서 세로 고정을 무시한다. 이 속성으로 고정을 지킨다. targetSdk 37 부터는 듣지 않는다 -->
+            <property
+                android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
+                android:value="true" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

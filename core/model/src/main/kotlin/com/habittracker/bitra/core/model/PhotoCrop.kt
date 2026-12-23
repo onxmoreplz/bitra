@@ -36,8 +36,8 @@ data class PhotoCrop(val centerX: Float = HALF, val centerY: Float = HALF, val z
     }
 
     companion object {
-        /** 액자 사진 자리의 폭 : 높이. */
-        const val ASPECT = 0.8f
+        /** 액자 사진 자리의 폭 : 높이. 매트 가운데 정사각 창이다 (2026-12-23, 4:5 에서 바꿈). */
+        const val ASPECT = 1f
         const val MAX_ZOOM = 4f
         private const val HALF = 0.5f
     }

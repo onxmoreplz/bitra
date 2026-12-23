@@ -30,7 +30,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import androidx.compose.ui.window.Dialog
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
@@ -95,7 +95,7 @@ private fun SignInCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.settings_sign_in),
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium, lineHeight = 22.sp),
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium, lineHeight = 22.textDp),
             )
             Text(
                 text = stringResource(R.string.settings_sign_in_detail),

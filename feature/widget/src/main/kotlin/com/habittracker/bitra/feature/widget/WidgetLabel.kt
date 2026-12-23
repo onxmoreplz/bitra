@@ -8,7 +8,6 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
-import android.util.TypedValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -23,20 +22,20 @@ import androidx.glance.layout.width
 import kotlin.math.ceil
 import com.habittracker.bitra.core.designsystem.R as DesignR
 
-internal fun titleStyle() = LabelStyle(DesignR.font.maruburi_semibold, TITLE_SP, Ink)
+internal fun titleStyle() = LabelStyle(DesignR.font.maruburi_semibold, TITLE_DP, Ink)
 
-internal fun smallStyle(color: Color) = LabelStyle(DesignR.font.pretendard_regular, SMALL_SP, color)
+internal fun smallStyle(color: Color) = LabelStyle(DesignR.font.pretendard_regular, SMALL_DP, color)
 
 /** 위젯 글자 모양. 앱 화면과 같은 글꼴을 쓴다. */
 internal data class LabelStyle(
     val font: Int,
-    val sizeSp: Float,
+    val sizeDp: Float,
     val color: Color,
 )
 
 /**
  * 위젯의 글 한 덩어리. 위젯 글자(RemoteViews)에는 앱에 넣은 글꼴을 지정할 수 없어 그림으로 그린다 (2026-12-15).
- * [maxWidth] 를 넘으면 줄을 바꾸고, [maxLines] 를 넘으면 "…" 로 줄인다. 글자 크기는 sp 라 기기 글자 크기를 따른다.
+ * [maxWidth] 를 넘으면 줄을 바꾸고, [maxLines] 를 넘으면 "…" 로 줄인다. 글자 크기는 앱 화면처럼 dp 라 기기 글꼴 크기 설정을 따르지 않는다 (2026-12-23).
  * 화면 읽기에는 글 그대로를 알려 준다.
  */
 @Composable
@@ -62,9 +61,6 @@ internal fun WidgetLabel(
 /** 글을 그릴 칸: 최대 너비(px)와 줄 수, 가운데 맞춤 여부. */
 private class LabelFrame(val maxWidthPx: Int, val maxLines: Int, val centered: Boolean)
 
-private fun spToPx(context: Context, sp: Float): Float =
-    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, context.resources.displayMetrics)
-
 private fun labelBitmap(
     context: Context,
     text: CharSequence,
@@ -73,7 +69,7 @@ private fun labelBitmap(
 ): Bitmap {
     val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = context.resources.getFont(style.font)
-        textSize = spToPx(context, style.sizeSp)
+        textSize = style.sizeDp * context.resources.displayMetrics.density
         color = style.color.toArgb()
     }
     val limit = frame.maxWidthPx.coerceAtLeast(1)
@@ -90,5 +86,5 @@ private fun labelBitmap(
     return bitmap
 }
 
-private const val TITLE_SP = 15f
-private const val SMALL_SP = 12f
+private const val TITLE_DP = 15f
+private const val SMALL_DP = 12f

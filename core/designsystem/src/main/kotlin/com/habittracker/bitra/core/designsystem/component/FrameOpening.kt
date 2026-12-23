@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.habittracker.bitra.core.designsystem.R
+import com.habittracker.bitra.core.model.PhotoCrop
 import com.habittracker.bitra.core.model.PhotoWindow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -56,7 +57,7 @@ fun rememberFramePicture(path: String?, sample: Int = 1): ImageBitmap? {
 
 /**
  * 액자와 그 안의 사진. [frame] 그림은 사진 자리가 비어 있고 틀 그늘과 유리에 비친 빛만 있어, 사진을 먼저 그리고 위에 얹는다.
- * [window] 는 사진에서 보일 자리이고, 없으면 사진 전체다.
+ * [window] 는 사진에서 보일 자리이고, 없으면 가운데를 액자 비율로 본다 (4:5 로 저장해 둔 예전 사진도 찌그러지지 않는다).
  */
 fun DrawScope.drawFramedPhoto(
     frame: ImageBitmap,
@@ -81,7 +82,7 @@ fun DrawScope.drawFramedPhoto(
         if (picture == null) {
             drawRect(PaperFill, size = Size(GRID.toFloat(), GRID.toFloat()))
         } else {
-            val seen = window ?: PhotoWindow(0f, 0f, picture.width.toFloat(), picture.height.toFloat())
+            val seen = window ?: PhotoCrop().window(picture.width, picture.height)
             drawImage(
                 image = picture,
                 srcOffset = IntOffset(seen.left.roundToInt(), seen.top.roundToInt()),
@@ -101,4 +102,4 @@ fun DrawScope.drawFramedPhoto(
 private const val GRID = 1000
 
 /** 사진을 읽는 짧은 동안 보이는 종이. */
-private val PaperFill = Color(0xFFF1ECE2)
+private val PaperFill = Color(0xFFF3F2EF)

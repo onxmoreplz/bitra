@@ -41,7 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
@@ -282,7 +282,7 @@ private fun AccountDeletedContent(
 }
 
 private val Destructive = Color(0xFF9A4A3C)
-private val FooterLine = 18.sp
+private val FooterLine = 18.textDp
 
 @Preview
 @Composable

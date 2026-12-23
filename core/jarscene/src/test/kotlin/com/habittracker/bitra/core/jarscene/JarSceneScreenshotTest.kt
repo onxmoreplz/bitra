@@ -11,7 +11,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.TextUnitType
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.habittracker.bitra.core.model.BeadColor
@@ -49,7 +50,8 @@ class JarSceneScreenshotTest {
             val paint = androidx.compose.runtime.remember {
                 BeadPaint(List(FULL) { if (it % 2 == 0) BeadColor.WOOD else BeadColor.WHITE })
             }
-            val callout = Callout("35번째 구슬", TextStyle(fontSize = 11.sp), rememberTextMeasurer())
+            val style = TextStyle(fontSize = TextUnit(11f, TextUnitType.Sp))
+            val callout = Callout("35번째 구슬", style, rememberTextMeasurer())
             SceneBox {
                 JarSceneView(
                     simulation,

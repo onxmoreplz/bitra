@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -40,7 +39,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
 import com.habittracker.bitra.core.jarscene.JarScene
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
@@ -251,8 +250,7 @@ private fun JarOnTable(
 @Composable
 private fun sceneStateOf(state: HabitDetailState, clearance: Float): JarSceneState {
     val beads = state.beadsInJar
-    val suffixes = stringArrayResource(R.array.habit_detail_ordinal_suffixes)
-    val callout = stringResource(R.string.habit_detail_callout, "$beads${suffixes[ordinalSuffixIndex(beads)]}")
+    val callout = beadOrdinalText(beads)
     return JarSceneState(
         beadCount = beads,
         beadColors = state.jarBeadColors,
@@ -299,7 +297,7 @@ private val CountGap = 16.dp
 
 /** 지시선 글줄이 병 바닥줄에서 떨어지는 최소 높이: 접시와 그 위 글줄을 비켜 간다 (콘솔 그림 dp). */
 private const val CALLOUT_CLEARANCE = 104f
-private val CalloutTextSize = 11.sp
+private val CalloutTextSize = 11.textDp
 private val ScreenEdge = 10.dp
 private val LoadingJarWidth = 72.dp
 

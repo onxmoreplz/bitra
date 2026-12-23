@@ -109,6 +109,7 @@ tap "기록 보기" && sleep 12 && shot 10_record_year || true
 adb shell am force-stop "$PKG"
 start 30
 tap "물 마시기" && sleep 30 && shot 34_detail_small_jar || true
+tap "1번째 병" && sleep 8 && shot 35_jar_notes || true
 adb shell am force-stop "$PKG"
 start 30
 tap "사진 액자" && sleep 8 && shot 19_photo_frame_empty || true
@@ -171,6 +172,17 @@ tap "설정" && sleep 8 && shot 46_fold_settings && adb shell input keyevent 4 &
 tap "물 마시기" && sleep 25 && shot 47_fold_detail_small_jar || true
 adb shell am force-stop "$PKG"
 adb shell wm size reset; adb shell wm density reset; sleep 5
+# 기기 글꼴을 가장 크게 하고 옆으로 눕혀도 팝업 글자가 커지지 않고 화면이 돌지 않는지 본다
+adb shell settings put system font_scale 2.0
+adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 5
+start 30
+shot 50_big_font_rotated_main
+tap "물 마시기" && sleep 20 && tap "1번째 병" && sleep 8 && shot 51_big_font_jar_notes || true
+adb shell am force-stop "$PKG"
+start 25
+tap "설정" && sleep 6 && tap "Google로 로그인" && sleep 8 && shot 52_big_font_sign_in || true
+adb shell am force-stop "$PKG"
+adb shell settings put system user_rotation 0; adb shell settings put system font_scale 1.0; sleep 4
 # 카메라 구멍이 커서 상태 바가 높은 기기 (겹침·간격 확인용)
 adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall || true
 # 이미 떠 있는 시스템은 상태 바 높이를 바로 바꾸지 않아, 안드로이드 화면 계층을 다시 띄운다

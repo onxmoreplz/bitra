@@ -1,5 +1,7 @@
 """사진을 넣는 작은 스탠드 액자를 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-23).
 
+가는 검은 틀 안에 넓은 흰 매트를 두고, 가운데 정사각 창으로 사진이 보인다 (2026-12-23 사용자 요청, 밤색 틀을 바꿈).
+
   photo_frame.webp         메인 맨 위 선반에 선 액자 (살짝 틀어 세운 모습)
   photo_frame_large.webp   액자 화면의 큰 액자 (정면)
   frame_print.webp         사진을 넣기 전에 들어 있는 그림: 청자색 원과, 더하기가 찍힌 붉은 흙빛 점
@@ -25,20 +27,22 @@ from render_room import box, catcher, light, mesh_object, over, plain, reset, sh
 
 CORE = "core/designsystem/src/main/res/drawable-nodpi"
 FRAME = "feature/photo-frame/src/main/res/drawable-nodpi"
-OPEN_W, OPEN_H, RIM, DEPTH = 15.2, 19.0, 1.55, 1.7       # 사진 자리 4:5, 틀 폭, 두께 (cm)
-INSET = 0.55                                              # 사진이 틀 앞면에서 들어간 깊이
+FACE, RIM, DEPTH = 17.7, 1.65, 2.0       # 틀 안쪽 폭, 틀 폭, 두께 (cm)
+INSET = 0.55                              # 매트가 틀 앞면에서 들어간 깊이
+WINDOW, BEVEL = 11.4, 0.26                # 매트에 뚫은 창의 폭, 45도로 깎은 매트 두께
+OUTER = FACE + RIM * 2
 
 
-def stained(name, axis, seed):
-    """밤색으로 물들인 참나무: 다이어리 표지보다 밝고, 결의 골에 물이 짙게 들었다."""
-    return timber(name, seed, axis, ring=0.42, core=(3.0, -7.0), dye=(0.80, 0.555, 0.475), rough=0.33, contrast=1.25)
+def lacquer(name, axis, seed):
+    """검게 칠한 나무: 결은 비스듬한 빛에만 겨우 보인다."""
+    return timber(name, seed, axis, ring=0.42, core=(3.0, -7.0), dye=(0.024, 0.023, 0.024), rough=0.40, contrast=0.5)
 
 
 def rail(name, a, b, inward, mat):
-    """모서리를 45°로 맞춘 틀 하나. a→b 는 바깥 모서리, inward 는 안쪽 방향. 안쪽 앞 모서리를 비스듬히 깎았다."""
+    """모서리를 45°로 맞춘 틀 하나. a→b 는 바깥 모서리, inward 는 안쪽 방향. 앞면은 평평하고 모서리만 살짝 죽였다."""
     a, b, n = Vector(a), Vector(b), Vector(inward)
     d = (b - a).normalized()
-    section = [(0, DEPTH), (0, 0.16), (0.16, 0), (RIM - 0.42, 0), (RIM, 0.30), (RIM, DEPTH)]       # (안쪽으로, 뒤로)
+    section = [(0, DEPTH), (0, 0.07), (0.07, 0), (RIM - 0.07, 0), (RIM, 0.07), (RIM, DEPTH)]       # (안쪽으로, 뒤로)
     vs = []
     for end, sign in ((a, 1), (b, -1)):
         for (u, y) in section:
@@ -49,16 +53,23 @@ def rail(name, a, b, inward, mat):
     return ob
 
 
+def square(half, y):
+    c = OUTER / 2
+    return [(-half, y, c + half), (half, y, c + half), (half, y, c - half), (-half, y, c - half)]
+
+
 def frame_mesh():
-    w, h = OPEN_W / 2 + RIM, OPEN_H + RIM * 2
-    up, side = stained("side", "z", 41), stained("rail", "x", 17)
+    w, h = OUTER / 2, OUTER
+    up, side = lacquer("side", "z", 41), lacquer("rail", "x", 17)
+    ring = [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)]
+    mat = mesh_object("mat", square(FACE / 2 + 0.3, INSET) + square(WINDOW / 2, INSET), ring, plain("mat", (0.80, 0.80, 0.79), 0.95), smooth=False)
+    core = mesh_object("bevel", square(WINDOW / 2, INSET) + square(WINDOW / 2 - BEVEL, INSET + BEVEL), ring, plain("core", (0.92, 0.92, 0.91), 0.9), smooth=False)
     return [rail("l", (-w, 0, 0), (-w, 0, h), (1, 0, 0), up), rail("r", (w, 0, h), (w, 0, 0), (-1, 0, 0), up),
-            rail("t", (-w, 0, h), (w, 0, h), (0, 0, -1), side), rail("b", (w, 0, 0), (-w, 0, 0), (0, 0, 1), side)]
+            rail("t", (-w, 0, h), (w, 0, h), (0, 0, -1), side), rail("b", (w, 0, 0), (-w, 0, 0), (0, 0, 1), side), mat, core]
 
 
 def corners():
-    x, z = OPEN_W / 2, RIM
-    return [Vector((-x, INSET, z + OPEN_H)), Vector((x, INSET, z + OPEN_H)), Vector((x, INSET, z)), Vector((-x, INSET, z))]
+    return [Vector(p) for p in square(WINDOW / 2 - BEVEL, INSET + BEVEL)]
 
 
 def build(kind, w, h, scale, dist, height, front_y, pose, wall, shelf):
@@ -71,7 +82,8 @@ def build(kind, w, h, scale, dist, height, front_y, pose, wall, shelf):
         parts.append(box("leg", (-2.2, DEPTH + 0.1, 0.0), (2.2, DEPTH + 0.5, 15), back, 0.1))
         parts[-1].matrix_basis = Matrix.Translation((0, 6.2, 0)) @ Matrix.Rotation(math.radians(24), 4, "X")
     if kind != "frame":
-        photo = box("photo", (-OPEN_W / 2 - 0.4, INSET, RIM - 0.4), (OPEN_W / 2 + 0.4, INSET + 0.1, RIM + OPEN_H + 0.4), plain("photo", (0.6, 0.6, 0.6), 1), 0)
+        half, back = WINDOW / 2 + 0.4, INSET + BEVEL
+        photo = box("photo", (-half, back, OUTER / 2 - half), (half, back + 0.1, OUTER / 2 + half), plain("photo", (0.6, 0.6, 0.6), 1), 0)
         photo.is_shadow_catcher = kind == "lip"
         parts.append(photo)
     for p in parts:
@@ -87,6 +99,15 @@ def build(kind, w, h, scale, dist, height, front_y, pose, wall, shelf):
     world(0.66)
     light("AREA", (-300, -210, 330), (0, 0, 10), 600000, 95)
     return sc
+
+
+def graded(img):
+    """검정은 더 깊게, 매트는 종이처럼 희게. 색은 거의 덜어 중립으로 둔다."""
+    grey = cv2.cvtColor(img[..., :3], cv2.COLOR_BGR2GRAY)
+    lut = np.interp(np.arange(256), [0, 50, 90, 150, 203, 225, 255], [0, 27, 66, 166, 241, 250, 253]).astype(np.uint8)
+    out = img.copy()
+    out[..., :3] = cv2.addWeighted(cv2.LUT(img[..., :3], lut), 0.12, cv2.merge([cv2.LUT(grey, lut)] * 3), 0.88, 0)
+    return out
 
 
 def compose(tmp, name, folder, w, h, scale, dist, height, front_y, pose, wall, shelf, shade, quality):
@@ -113,7 +134,7 @@ def compose(tmp, name, folder, w, h, scale, dist, height, front_y, pose, wall, s
     a = 1 - (1 - lip) * (1 - shine)
     glass = np.dstack([np.repeat(shine * (1 - lip) / np.maximum(a, 1e-4) * 255, 3, 2), a * 255])
     under = below * (1 - inside) + glass * inside
-    save(folder, f"{name}.webp", over(img["frame"], np.clip(under, 0, 255).astype(np.uint8)), quality)
+    save(folder, f"{name}.webp", over(graded(img["frame"]), np.clip(under, 0, 255).astype(np.uint8)), quality)
     print(name, "FrameOpening", [(round(x / w, 4), round(y / h, 4)) for x, y in (pts[0], pts[1], pts[3])], flush=True)
 
 
@@ -125,21 +146,20 @@ def small(tmp):
 
 
 def large(tmp):
-    """360×440dp, 1cm = 17dp. 벽에 바로 기댄 정면 모습."""
+    """380×410dp, 1cm = 17dp. 벽에 바로 기댄 정면 모습."""
     s = 2.6
-    w, h = round(360 * s), round(440 * s)
+    w, h = round(380 * s), round(410 * s)
     k = 17 * s
-    tall = (OPEN_H + RIM * 2) * k
-    compose(tmp, "photo_frame_large", FRAME, w, h, k, 900, (OPEN_H + RIM * 2) / 2, (h + tall) / 2 - 14 * s, Matrix.Identity(4), 2.6, False, 0.55, 92)
+    compose(tmp, "photo_frame_large", FRAME, w, h, k, 900, OUTER / 2, (h + OUTER * k) / 2 - 10 * s, Matrix.Identity(4), 2.6, False, 0.55, 92)
 
 
 def print_(_tmp):
     """빈 액자에 들어 있는 그림. 두꺼운 종이에 찍은 실크스크린처럼 결이 있다."""
-    w, h, z = 480, 600, 2
+    w, h, z = 600, 600, 2
     rng = np.random.default_rng(3)
     n = lambda k: cv2.resize(rng.normal(0, 1, (h * z // k + 2, w * z // k + 2)).astype(np.float32), (w * z, h * z), interpolation=cv2.INTER_CUBIC)
     grain, blot = n(2) * 0.6 + n(5) * 0.4, n(90) * 0.7 + n(34) * 0.3
-    img = np.array([222, 233, 238], np.float32) + grain[..., None] * 2.2 + blot[..., None] * 1.0
+    img = np.array([239, 242, 243], np.float32) + grain[..., None] * 2.2 + blot[..., None] * 1.0
     ys, xs = np.mgrid[0:h * z, 0:w * z].astype(np.float32) / z
 
     def disc(cx, cy, r, color, ink):
@@ -148,10 +168,10 @@ def print_(_tmp):
         a = np.clip((r - d) * 1.4 + 0.5, 0, 1) * np.clip(0.96 - np.clip(grain, 0, 3) * 0.035, 0, 1)
         img = img * (1 - a[..., None]) + (np.array(color[::-1], np.float32) + blot[..., None] * ink) * a[..., None]
 
-    disc(218, 232, 132, (120, 150, 137), 5.0)
-    disc(352, 432, 50, (178, 100, 76), 3.0)
+    disc(262, 268, 150, (120, 150, 137), 5.0)
+    disc(428, 440, 54, (178, 100, 76), 3.0)
     for (dx, dy) in ((20, 3.0), (3.0, 20)):                 # 점 안의 더하기
-        a = np.clip((dx - np.abs(xs - 352)) * 2, 0, 1) * np.clip((dy - np.abs(ys - 432)) * 2, 0, 1)
+        a = np.clip((dx - np.abs(xs - 428)) * 2, 0, 1) * np.clip((dy - np.abs(ys - 440)) * 2, 0, 1)
         img = img * (1 - a[..., None]) + np.array([232, 241, 246], np.float32) * a[..., None]
     img = cv2.resize(np.clip(img, 0, 255).astype(np.uint8), (w, h), interpolation=cv2.INTER_AREA)
     save(CORE, "frame_print.webp", img, 88)

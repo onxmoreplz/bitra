@@ -29,7 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import java.time.YearMonth
 import java.time.format.TextStyle
 import java.util.Locale
@@ -125,11 +125,11 @@ private fun DrawScope.drawStep(forward: Boolean) {
 private val HeadingTop = 6.dp
 private val HeadingHeight = 38.dp
 private val HeadingWidth = 112.dp
-private val YearSize = 10.sp
-private val YearLine = 13.sp
-private val MonthSize = 18.sp
-private val MonthLine = 22.sp
-private val YearSpacing = 1.5.sp
+private val YearSize = 10.textDp
+private val YearLine = 13.textDp
+private val MonthSize = 18.textDp
+private val MonthLine = 22.textDp
+private val YearSpacing = 1.5.textDp
 private val StepTouch = 48.dp
 private val StepRadius = 11.dp
 private val StepFill = Color(0x14523A22)

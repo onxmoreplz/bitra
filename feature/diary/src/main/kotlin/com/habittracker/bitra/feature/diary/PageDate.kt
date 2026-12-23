@@ -19,7 +19,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -59,11 +59,11 @@ private fun rememberStampedDate(date: LocalDate) = remember(date, Locale.getDefa
 
 private val DateStyle = TextStyle(
     fontFamily = MaruBuri,
-    fontSize = 12.sp,
-    lineHeight = 16.sp,
-    letterSpacing = 1.4.sp,
+    fontSize = 12.textDp,
+    lineHeight = 16.textDp,
+    letterSpacing = 1.4.textDp,
     color = PressSoft,
 )
 private val DayInk = Color(0xFFA98B72)
-private val DaySize = 10.sp
+private val DaySize = 10.textDp
 private val AboveRule = 5.dp

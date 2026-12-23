@@ -16,14 +16,13 @@
     <string name="habit_detail_shelf_empty_hint">Collect %1$d beads and your jar will be kept here.</string>
     <string name="habit_detail_shelf_empty_label">Shelf</string>
     <string name="habit_detail_shelf_jar_title">Jar %1$d</string>
-    <string name="habit_detail_shelf_jar_range">Period · %1$s – %2$s</string>
-    <string name="habit_detail_shelf_jar_range_day">Period · %1$s</string>
+    <string name="habit_detail_shelf_jar_range">%1$s – %2$s</string>
     <plurals name="habit_detail_shelf_jar_notes">
         <item quantity="one">%2$d beads · %1$d note</item>
         <item quantity="other">%2$d beads · %1$d notes</item>
     </plurals>
     <string name="habit_detail_shelf_jar_no_notes">No notes in this jar yet</string>
-    <string name="habit_detail_shelf_jar_no_notes_hint">Tap “Add a note” right after dropping a bead,\nand the line will collect here as a slip of paper.</string>
+    <string name="habit_detail_shelf_jar_no_notes_hint">Tap “Add a note” right after dropping a bead,\nand the line will be threaded here with it.</string>
     <plurals name="habit_detail_dish_left">
         <item quantity="one">%1$d left today</item>
         <item quantity="other">%1$d left today</item>
@@ -105,7 +104,6 @@
     <string name="habit_detail_leave_leaving">Leaving…</string>
     <string name="habit_detail_leave_failed">Couldn’t leave. Check your connection and try again.</string>
     <string name="habit_detail_shared_today">today: you %1$d · %2$s %3$d</string>
-    <string name="habit_detail_slip_footer">bitra · %1$s bead</string>
     <string name="habit_detail_missing_body">It may have been deleted, or it isn’t on this device yet.</string>
     <string name="habit_detail_missing_back">Go back</string>
     <string name="habit_detail_menu_stats">Summary</string>

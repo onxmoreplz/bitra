@@ -36,7 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.model.Schedule
@@ -82,7 +82,7 @@ internal fun DaySchedules(
         }
         Text(
             text = remember(day, locale) { dayFormatter(locale, SHEET_PATTERN).format(day) },
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.textDp),
             modifier = Modifier.padding(vertical = 14.dp),
         )
         SheetLine()

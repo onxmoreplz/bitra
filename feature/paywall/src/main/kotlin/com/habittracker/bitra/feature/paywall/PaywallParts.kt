@@ -26,7 +26,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 
 @Composable
 internal fun Notice(notice: PaywallNotice, modifier: Modifier = Modifier) {
@@ -92,6 +92,6 @@ internal fun LegalText(onIntent: (PaywallIntent) -> Unit, modifier: Modifier = M
 }
 
 internal val Handle = Color(0xFFDCDAD6)
-internal val LegalLine = 18.sp
-internal val BenefitSize = 15.sp
-internal val BenefitLine = 22.sp
+internal val LegalLine = 18.textDp
+internal val BenefitSize = 15.textDp
+internal val BenefitLine = 22.textDp

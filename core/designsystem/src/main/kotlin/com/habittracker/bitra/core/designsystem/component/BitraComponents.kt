@@ -47,7 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 
 // Material 기본 부품(리플, 그림자, 톤 표면, 테두리 상자 입력칸) 대신 쓰는 작은 부품들.
@@ -68,8 +68,8 @@ internal val WoodDeep = OnWood
 // 선택되지 않은 칩 테두리, 옅은 원목 선 (구슬 가운데 톤)
 internal val WoodLine = Color(0xFFD3BEA0)
 private val PRIMARY_CORNER = 14.dp
-private val SYMBOL_SIZE = 26.sp
-private val FIELD_TEXT_SIZE = 18.sp
+private val SYMBOL_SIZE = 26.textDp
+private val FIELD_TEXT_SIZE = 18.textDp
 private val BUTTON_PADDING = 24.dp
 private val LEADING_GAP = 10.dp
 private val SPINNER_SIZE = 18.dp
@@ -77,8 +77,8 @@ private val SPINNER_STROKE = 2.dp
 private val HEADER_HEIGHT = 56.dp
 // 아이콘(20dp)이 44dp 누름 자리 가운데 있으므로, 화면 여백 24dp 에서 20dp 당기면 아이콘이 가장자리에서 16dp 에 온다
 private val HEADER_PULL = 20.dp
-private val HEADER_TITLE = 22.sp
-private val HEADER_LINE = 28.sp
+private val HEADER_TITLE = 22.textDp
+private val HEADER_LINE = 28.textDp
 
 /** 화면의 주 행동 하나 (한 알 담기, 유리병 만들기). 원목색으로 채운 둥근 사각형, 그림자 없음. */
 @Composable

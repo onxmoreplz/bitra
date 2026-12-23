@@ -114,9 +114,11 @@ class HabitDetailScreenshotTest {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
-        // 병 속 구슬은 다른 스레드에서 쌓는다. 실제 시간을 조금 기다려야 병이 빠진 채 찍히지 않는다
-        Thread.sleep(PILE_MILLIS)
-        compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
+        // 병 속 구슬은 다른 스레드에서 쌓는다. 실제 시간을 나눠 기다려야 병이 빠진 채 찍히지 않는다
+        repeat(PILE_WAITS) {
+            Thread.sleep(PILE_MILLIS)
+            compose.mainClock.advanceTimeBy(PILE_MILLIS)
+        }
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 
@@ -133,6 +135,7 @@ class HabitDetailScreenshotTest {
         const val WINDOW_SETTLE_MILLIS = 2_000L
 
         const val SETTLE_MILLIS = 700L
-        const val PILE_MILLIS = 500L
+        const val PILE_MILLIS = 300L
+        const val PILE_WAITS = 5
     }
 }

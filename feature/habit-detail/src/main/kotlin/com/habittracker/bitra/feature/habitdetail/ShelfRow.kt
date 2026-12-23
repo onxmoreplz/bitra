@@ -61,7 +61,7 @@ private const val STILL_ASPECT = 300f / 220f
 private const val WIDTH_PER_HEIGHT = 1f / (STILL_ASPECT * JarSceneLayout.VISIBLE_JAR_FRACTION)
 
 /** 병 바닥선이 [SealedJarSlot] 아래 끝에서 떨어진 높이. */
-private val JarFoot = 4.dp
+internal val JarFoot = 4.dp
 
 /** 병 하나가 차지하는 폭 (콘솔 그림 dp). */
 private const val SLOT_WIDTH = 72f
@@ -213,6 +213,7 @@ private fun ShelvedJars(
                 animationSpec = tween(SHADOW_FADE_MILLIS),
                 label = "footShadow",
             )
+            val name = stringResource(R.string.habit_detail_shelf_jar_title, index + 1)
             SealedJarSlot(
                 capacity = capacity,
                 beadStyle = beadStyle,
@@ -224,7 +225,8 @@ private fun ShelvedJars(
                 modifier = Modifier
                     .jarFootShadow(height, shown = { shadow })
                     .width(metrics.at(SLOT_WIDTH))
-                    .clickable(role = Role.Button) { onOpenJar(index) },
+                    .clickable(role = Role.Button) { onOpenJar(index) }
+                    .semantics { contentDescription = name },
             )
         }
     }
@@ -240,7 +242,7 @@ private fun Modifier.shadedByCubby(): Modifier = this
     }
 
 /** 병이 칸 바닥에 드리우는 그림자: 밑동에 붙은 짙은 것과, 빛 반대쪽(오른쪽)으로 번지는 옅은 것. */
-private fun Modifier.jarFootShadow(jarHeight: Dp, shown: () -> Float): Modifier = drawBehind {
+internal fun Modifier.jarFootShadow(jarHeight: Dp, shown: () -> Float): Modifier = drawBehind {
     val floor = size.height - JarFoot.toPx()
     val jar = jarHeight.toPx()
     FootShadows.forEach { cast ->

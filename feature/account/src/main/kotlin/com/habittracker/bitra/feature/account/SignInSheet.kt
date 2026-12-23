@@ -14,7 +14,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.foundation.layout.WindowInsets
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
@@ -324,10 +324,10 @@ private fun CheckBadge(modifier: Modifier = Modifier) {
 }
 
 private val Handle = Color(0xFFDCDAD6)
-private val LegalLine = 18.sp
-private val BadgeLetter = 13.sp
-private val BenefitSize = 15.sp
-private val BenefitLine = 22.sp
+private val LegalLine = 18.textDp
+private val BadgeLetter = 13.textDp
+private val BenefitSize = 15.textDp
+private val BenefitLine = 22.textDp
 private const val BADGE_UNITS = 20f
 private const val BADGE_RADIUS = 9f
 private const val CHECK_WIDTH = 1.8f

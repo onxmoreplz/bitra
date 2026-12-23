@@ -28,15 +28,15 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 
 internal val BookInk = Color(0xFF3A2E24)
 internal val BookInkSoft = Color(0xFF7A6652)
-private val NAME_SIZE = 12.sp
-private val COUNT_SIZE = 10.sp
-private val NAME_LINE = 18.sp
-private val COUNT_LINE = 14.sp
+private val NAME_SIZE = 12.textDp
+private val COUNT_SIZE = 10.textDp
+private val NAME_LINE = 18.textDp
+private val COUNT_LINE = 14.textDp
 private val CAPTION_GAP = 6.dp
 private const val SEPARATOR = " · "
 
@@ -154,4 +154,4 @@ internal fun SharedCountPill(shared: SharedCardUi, modifier: Modifier = Modifier
 internal val PillFill = Color(0xF2FFFFFF)
 private val AVATAR_SIZE = 18.dp
 private val AVATAR_OVERLAP = 5.dp
-private val AVATAR_TEXT = 9.sp
+private val AVATAR_TEXT = 9.textDp

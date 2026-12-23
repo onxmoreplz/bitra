@@ -37,7 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
@@ -232,6 +232,6 @@ private fun Context.versionLabel(): String {
 
 internal val RowLine = Color(0xFFEBE7E2)
 private val SectionWeight = FontWeight.Medium
-private val SectionSpacing = 0.6.sp
-internal val DetailSize = 13.sp
-internal val DetailLine = 18.sp
+private val SectionSpacing = 0.6.textDp
+internal val DetailSize = 13.textDp
+internal val DetailLine = 18.textDp

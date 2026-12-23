@@ -65,9 +65,9 @@ private fun Modifier.adjustable(enabled: Boolean, onAdjust: (Float, Float, Float
 }
 
 /** `photo_frame_large` 그림의 폭 : 높이와 사진 자리 (render_photo_frame.py 가 출력한 값). */
-private const val FRAME_ASPECT = 936f / 1144f
+private const val FRAME_ASPECT = 988f / 1066f
 private val Opening = FrameOpening(
-    topLeft = Offset(0.1413f, 0.1014f),
-    topRight = Offset(0.8587f, 0.1014f),
-    bottomLeft = Offset(0.1413f, 0.835f),
+    topLeft = Offset(0.2569f, 0.2503f),
+    topRight = Offset(0.7431f, 0.2503f),
+    bottomLeft = Offset(0.2569f, 0.701f),
 )

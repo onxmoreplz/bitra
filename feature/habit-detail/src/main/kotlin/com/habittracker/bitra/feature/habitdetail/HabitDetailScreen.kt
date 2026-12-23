@@ -194,7 +194,7 @@ private fun SceneTopBar(
         BackButton(onBack = onBack)
         ResurfacedNoteSlip(
             note = state.resurfaced,
-            ordinal = state.drops.indexOfFirst { it.id == state.resurfaced?.beadId } + 1,
+            color = state.resurfacedColor,
             onOpen = { onIntent(HabitDetailResurfaceIntent.OpenResurfacedDay) },
             modifier = Modifier
                 .align(Alignment.TopCenter)

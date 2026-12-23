@@ -15,13 +15,12 @@
     <string name="habit_detail_shelf_empty_hint">%1$d알을 모으면 이곳에 보관됩니다.</string>
     <string name="habit_detail_shelf_empty_label">선반</string>
     <string name="habit_detail_shelf_jar_title">%1$d번째 병</string>
-    <string name="habit_detail_shelf_jar_range">총 기간 · %1$s – %2$s</string>
-    <string name="habit_detail_shelf_jar_range_day">총 기간 · %1$s</string>
+    <string name="habit_detail_shelf_jar_range">%1$s – %2$s</string>
     <plurals name="habit_detail_shelf_jar_notes">
         <item quantity="other">구슬 %2$d알 · 메모 %1$d개</item>
     </plurals>
     <string name="habit_detail_shelf_jar_no_notes">아직 이 병에 남긴 메모가 없어요</string>
-    <string name="habit_detail_shelf_jar_no_notes_hint">구슬을 담은 직후 “메모 남기기”를 누르면\n한 줄이 여기 종이 조각으로 모여요.</string>
+    <string name="habit_detail_shelf_jar_no_notes_hint">구슬을 담은 직후 “메모 남기기”를 누르면\n그 구슬이 한 줄 글과 함께 여기 꿰여요.</string>
     <plurals name="habit_detail_dish_left">
         <item quantity="other">오늘 %1$d알 남음</item>
     </plurals>
@@ -96,7 +95,6 @@
     <string name="habit_detail_leave_leaving">나가는 중…</string>
     <string name="habit_detail_leave_failed">나가지 못했어요. 연결을 확인하고 다시 해 주세요.</string>
     <string name="habit_detail_shared_today">오늘 나 %1$d · %2$s %3$d</string>
-    <string name="habit_detail_slip_footer">bitra · %1$s번째 구슬</string>
     <string name="habit_detail_missing_body">지워졌거나 아직 이 기기에 없는 병이에요.</string>
     <string name="habit_detail_missing_back">돌아가기</string>
     <string name="habit_detail_menu_stats">기록 요약</string>

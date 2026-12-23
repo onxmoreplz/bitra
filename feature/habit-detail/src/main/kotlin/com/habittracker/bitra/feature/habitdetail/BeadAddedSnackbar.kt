@@ -30,7 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.designsystem.component.ToastFill
@@ -110,8 +110,8 @@ private fun SnackbarAction(text: String, color: Color, onClick: () -> Unit, modi
 
 /** 아래 "구슬 담기" 버튼과 같은 좌우 여백(시트 24dp). */
 private val SnackbarSideMargin = 24.dp
-private val SnackbarTextSize = 13.sp
-private val SnackbarActionSize = 13.sp
+private val SnackbarTextSize = 13.textDp
+private val SnackbarActionSize = 13.textDp
 private val SnackbarCorner = 16.dp
 private val SnackbarShadow = 4.dp
 private const val SNACKBAR_FILL_ALPHA = 0.92f

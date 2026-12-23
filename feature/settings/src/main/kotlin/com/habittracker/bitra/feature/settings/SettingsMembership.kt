@@ -25,7 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.bitraCard
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
 import com.habittracker.bitra.core.domain.Account
@@ -72,7 +72,7 @@ internal fun MembershipCard(
         Rule()
         Text(
             text = texts.description,
-            style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
+            style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.textDp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (texts.dateLine != null || texts.action != null) {
@@ -150,7 +150,7 @@ private fun Avatar(letter: String, modifier: Modifier = Modifier) {
             text = letter,
             fontFamily = MaruBuri,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 20.sp,
+            fontSize = 20.textDp,
             color = AvatarText,
         )
     }

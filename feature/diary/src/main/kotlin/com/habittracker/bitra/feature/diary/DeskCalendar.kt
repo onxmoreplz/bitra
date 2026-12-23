@@ -27,7 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.model.BeadColor
@@ -169,10 +169,10 @@ internal val MonthDesk = DeskSize(
 )
 private val PaperSide = 8.dp
 private val WeekdayHeight = 16.dp
-private val WeekdaySize = 10.sp
-private val WeekdayLine = 14.sp
-private val DigitSize = 13.sp
-private val DigitLine = 16.sp
+private val WeekdaySize = 10.textDp
+private val WeekdayLine = 14.textDp
+private val DigitSize = 13.textDp
+private val DigitLine = 16.textDp
 private val DayHeight = 25.dp
 private val DigitLift = 4.dp
 private val EntryBead = 5.dp

@@ -32,7 +32,7 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
 import kotlin.math.roundToInt
 
@@ -184,8 +184,8 @@ private fun DrawScope.drawPageRules(unit: Float) {
 /** 책에 쓴 글: 고운돋움. 줄 높이가 일정해 종이의 줄과 맞는다. */
 internal val PageText = TextStyle(
     fontFamily = GowunDodum,
-    fontSize = 14.sp,
-    lineHeight = 25.sp,
+    fontSize = 14.textDp,
+    lineHeight = 25.textDp,
     lineBreak = LineBreak.Simple,
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
 )

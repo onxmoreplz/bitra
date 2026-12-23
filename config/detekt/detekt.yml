@@ -12,8 +12,15 @@ naming:
     ignoreAnnotated: ['Composable']
 
 style:
+  # CMP-04: 글자 크기도 dp 로만 적는다 (textDp). sp 로 옮기는 곳은 TextDp.kt 하나뿐이다
+  ForbiddenImport:
+    active: true
+    imports:
+      - value: 'androidx.compose.ui.unit.sp'
+        reason: '글자 크기는 sp 대신 textDp 로 적는다 (CMP-04).'
+    excludes: ['**/theme/TextDp.kt']
   MagicNumber:
-    # 색상 hex, dp/sp 값 등 프로퍼티 선언의 리터럴은 허용
+    # 색상 hex, dp 값 등 프로퍼티 선언의 리터럴은 허용
     ignorePropertyDeclaration: true
     ignoreAnnotated: ['Preview']
   UnusedPrivateMember:

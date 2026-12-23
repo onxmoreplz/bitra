@@ -45,6 +45,7 @@ import androidx.lifecycle.lifecycleScope
 import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
 import com.habittracker.bitra.core.designsystem.component.bitraCard
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.designsystem.theme.fixFontScale
 import com.habittracker.bitra.core.model.Habit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -58,6 +59,11 @@ class WidgetConfigActivity : ComponentActivity() {
     private val appWidgetId: Int by lazy {
         intent?.extras?.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
             ?: AppWidgetManager.INVALID_APPWIDGET_ID
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        fixFontScale()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

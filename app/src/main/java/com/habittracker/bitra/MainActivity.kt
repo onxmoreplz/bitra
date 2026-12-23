@@ -1,8 +1,7 @@
 package com.habittracker.bitra
 
 import android.content.Intent
-import android.annotation.SuppressLint
-import android.content.pm.ActivityInfo
+import android.content.Context
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -41,6 +40,7 @@ import androidx.lifecycle.lifecycleScope
 import com.habittracker.bitra.core.data.repository.AppEntryRepository
 import com.habittracker.bitra.core.data.repository.OnboardingRepository
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.designsystem.theme.fixFontScale
 import com.habittracker.bitra.navigation.HabitTrackerNavHost
 import com.habittracker.bitra.navigation.PendingDestination
 import com.habittracker.bitra.navigation.pendingDestination
@@ -65,8 +65,11 @@ class MainActivity : ComponentActivity() {
     private var showComposeSplash by mutableStateOf(false)
     private var fadeComposeSplash by mutableStateOf(false)
 
-    // reason: 폰(최소 폭 600dp 미만)만 세로로 고정한다. 태블릿·폴드 펼친 화면은 시스템 방향을 따른다 (2026-12-14)
-    @SuppressLint("SourceLockedOrientationActivity")
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        fixFontScale()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         showComposeSplash = savedInstanceState == null
         val splashStartedAt = SystemClock.uptimeMillis()
@@ -78,9 +81,6 @@ class MainActivity : ComponentActivity() {
         splashScreen.setOnExitAnimationListener { provider ->
             provider.remove()
             fadeComposeSplash = true
-        }
-        if (resources.configuration.smallestScreenWidthDp < LARGE_SCREEN_MIN_DP) {
-            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
         // 상태 바: 투명 + 어두운 아이콘. 흰 바탕은 각 화면(과 창 배경 흰색)이 바 뒤까지 칠해서 보인다.
         //  상세 화면은 창가 사진이 바 뒤까지 보인다 (2026-12-04).
@@ -139,7 +139,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private const val LARGE_SCREEN_MIN_DP = 600
 private const val MIN_SPLASH_DURATION_MS = 1_000L
 private const val SPLASH_EXIT_FADE_MS = 200
 // Match AOSP Android 12+ SplashScreenView: its branding slot has a fixed 60dp bottom margin.

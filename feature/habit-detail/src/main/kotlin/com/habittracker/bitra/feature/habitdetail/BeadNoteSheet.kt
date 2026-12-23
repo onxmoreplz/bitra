@@ -29,14 +29,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
@@ -50,7 +49,6 @@ import java.time.format.DateTimeFormatter
 
 /**
  * 구슬 한 알에 메모를 쓰는 시트 (2026-12-22, 가운데 팝업을 바꿈). 어느 구슬인지 머리에 보이고, 그 아래 종이에 바로 쓴다.
- * 나중에 완성한 병에서 꺼내 보는 종이 조각([PaperSlip])과 같은 종이·글꼴·가운데 정렬이라, 쓰는 그대로 남는다.
  * 새 메모면 바로 키보드가 뜬다. 시트는 키보드 위로 올라온다. 바깥을 누르거나 끌어내리면 저장하지 않고 닫는다.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -88,6 +86,10 @@ internal fun BeadNoteSheet(
 /** 메모를 남기는 구슬. [ordinal] 은 병 안에서 몇 번째인지(1부터), [at] 은 담은 시각이다. */
 internal data class NotedBead(val ordinal: Int, val color: BeadColor, val at: ZonedDateTime)
 
+/** 구슬 [drop] 의 색: 함께 채우는 병이면 담은 사람의 색, 개인 병이면 병 안의 차례([inJar], 0부터)로 정한다. */
+internal fun HabitDetailState.colorOf(drop: BeadDrop, inJar: Int): BeadColor =
+    shared?.owner(drop)?.color ?: beadStyle.colorAt(inJar)
+
 /** 지금 메모를 쓰는 구슬. 창이 닫혀 있거나 구슬이 없어졌으면 null. */
 internal val HabitDetailState.notedBead: NotedBead?
     get() {
@@ -97,7 +99,7 @@ internal val HabitDetailState.notedBead: NotedBead?
         val drop = drops[index]
         return NotedBead(
             ordinal = inJar + 1,
-            color = shared?.owner(drop)?.color ?: beadStyle.colorAt(inJar),
+            color = colorOf(drop, inJar),
             at = drop.droppedAt.atZone(zone),
         )
     }
@@ -160,7 +162,6 @@ private fun BeadHeading(bead: NotedBead, modifier: Modifier = Modifier) {
     val time = remember(locale) {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, TIME_SKELETON), locale)
     }
-    val suffixes = stringArrayResource(R.array.habit_detail_ordinal_suffixes)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -169,10 +170,7 @@ private fun BeadHeading(bead: NotedBead, modifier: Modifier = Modifier) {
         BeadDot(color = bead.color, size = 32.dp)
         Column {
             Text(
-                text = stringResource(
-                    R.string.habit_detail_callout,
-                    "${bead.ordinal}${suffixes[ordinalSuffixIndex(bead.ordinal)]}",
-                ),
+                text = beadOrdinalText(bead.ordinal),
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
@@ -233,8 +231,8 @@ private const val TIME_SKELETON = "jm"
 private const val DATE_TIME_SEPARATOR = " · "
 private const val HINT_ALPHA = 0.45f
 private const val COUNT_ALPHA = 0.6f
-private val NOTE_TEXT = 18.sp
-private val NOTE_LINE = 28.sp
+private val NOTE_TEXT = 18.textDp
+private val NOTE_LINE = 28.textDp
 
 /** 두 줄 높이보다 조금 넉넉하게. */
 private val NOTE_MIN_HEIGHT = 64.dp

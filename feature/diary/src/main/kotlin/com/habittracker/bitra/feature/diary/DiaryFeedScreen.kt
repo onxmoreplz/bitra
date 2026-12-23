@@ -36,7 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
@@ -219,15 +219,15 @@ private fun FeedRow(entry: DiaryEntry, query: String, onClick: () -> Unit) {
 
 private val YearStyle = TextStyle(
     fontFamily = MaruBuri,
-    fontSize = 13.sp,
-    lineHeight = 18.sp,
-    letterSpacing = 0.6.sp,
+    fontSize = 13.textDp,
+    lineHeight = 18.textDp,
+    letterSpacing = 0.6.textDp,
     color = PressSoft,
 )
 private val DayStyle = TextStyle(
     fontFamily = GowunDodum,
-    fontSize = 12.sp,
-    lineHeight = 16.sp,
+    fontSize = 12.textDp,
+    lineHeight = 16.textDp,
     color = PressSoft,
 )
 private val RowLine = Color(0xFFEFECE8)

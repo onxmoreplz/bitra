@@ -72,8 +72,8 @@ fun HabitTrackerTheme(
     darkTheme: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    // 글씨 크기는 시스템 '글꼴 크기' 설정을 따르지 않는다 (2026-12-07 요청). sp 를 쓰는 모든 글씨를 dp 로 바꾸는 대신,
-    // 글꼴 배율만 1 로 고정해 같은 효과를 한 곳에서 낸다. 화면 크기(디스플레이 크기) 설정은 그대로 따른다.
+    // 글씨 크기는 시스템 '글꼴 크기' 설정을 따르지 않는다 (2026-12-07 요청). 글자 크기는 dp 로 적고([textDp]) 글꼴 배율을 1 로 고정한다.
+    // 따로 뜨는 창(대화상자·시트)은 액티비티의 [fixFontScale] 이 맡는다. 화면 크기(디스플레이 크기) 설정은 그대로 따른다.
     // 주의: 글씨를 키워 쓰는 사람은 이 앱에서 키울 수 없다
     val density = LocalDensity.current
     val fixedDensity = remember(density.density) { Density(density = density.density, fontScale = FIXED_FONT_SCALE) }
@@ -97,8 +97,6 @@ fun HabitTrackerTheme(
         }
     }
 }
-
-private const val FIXED_FONT_SCALE = 1f
 
 /** 아무것도 그리지 않는 눌림 표시. */
 private object NoIndication : IndicationNodeFactory {

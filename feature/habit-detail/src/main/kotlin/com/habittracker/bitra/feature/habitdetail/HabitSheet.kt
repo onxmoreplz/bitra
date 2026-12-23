@@ -38,7 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import java.time.LocalDate
 
@@ -307,9 +307,9 @@ internal const val TOTAL_SIZE = 18f
 private const val TOTAL_LINE = 1.4f
 private const val TOTAL_GAP = 7f
 private const val DIGIT = "0"
-private val HandleTextSize = 13.sp
-private val SinceSize = 13.sp
-private val SinceLine = 18.sp
+private val HandleTextSize = 13.textDp
+private val SinceSize = 13.textDp
+private val SinceLine = 18.textDp
 private val PlinthSide = 32.dp
 private val StageLift = 20.dp
 private const val LIFT_MIN_HEIGHT_DP = 700

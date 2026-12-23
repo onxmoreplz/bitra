@@ -33,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import java.text.DateFormatSymbols
 import java.time.LocalTime
 import java.util.Locale
@@ -227,8 +227,8 @@ private val COLUMN_WIDTH = 64.dp
 private val SEPARATOR_WIDTH = 24.dp
 private val DIVIDER_HEIGHT = 20.dp
 private val BAND_CORNER = 10.dp
-private val CENTER_TEXT = 20.sp
-private val SIDE_TEXT = 17.sp
+private val CENTER_TEXT = 20.textDp
+private val SIDE_TEXT = 17.textDp
 private val WheelBand = Color(0xFFF8F6F1)
 private val SideInk = Color(0xFFBDB8B3)
 private val DividerInk = Color(0xFFDDD8D2)

@@ -16,7 +16,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import com.habittracker.bitra.core.designsystem.theme.Pretendard
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.drawCentered
 import java.time.LocalDate
 import java.time.Month
@@ -35,10 +35,10 @@ internal fun DrawScope.drawLabels(textMeasurer: TextMeasurer, unit: Float) {
     val monthStyle = TextStyle(
         fontFamily = Pretendard,
         color = Engraving,
-        fontSize = MONTH_LABEL_SP.sp,
+        fontSize = MONTH_LABEL_DP.textDp,
         fontWeight = FontWeight.SemiBold,
     )
-    val dayStyle = monthStyle.copy(fontSize = DAY_LABEL_SP.sp)
+    val dayStyle = monthStyle.copy(fontSize = DAY_LABEL_DP.textDp)
     // 기기 언어의 짧은 월 이름: 영어 Jan…Dec, 한국어 1월…12월
     Month.entries.forEachIndexed { index, month ->
         val x = YearBoardGrid.center(index + 1, 1).x * unit
@@ -135,8 +135,8 @@ private fun DrawScope.drawDay(date: LocalDate, today: LocalDate, bead: ImageBitm
 }
 
 private const val GROUP = 5
-private const val MONTH_LABEL_SP = 8.5f
-private const val DAY_LABEL_SP = 9f
+private const val MONTH_LABEL_DP = 8.5f
+private const val DAY_LABEL_DP = 9f
 private const val ENGRAVE_SHIFT_X = 0.3f
 private const val ENGRAVE_SHIFT_Y = 0.4f
 private const val LINE_WIDTH = 0.4f

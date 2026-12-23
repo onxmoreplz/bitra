@@ -1,10 +1,15 @@
 package com.habittracker.bitra.feature.habitdetail
 
 import android.text.format.DateFormat
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -17,27 +22,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.jarscene.cachedSettledPile
 import com.habittracker.bitra.core.jarscene.settledPile
 import com.habittracker.bitra.core.model.BeadDrop
-import com.habittracker.bitra.core.model.BeadStyle
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
- * 선반의 완성 병을 눌렀을 때: 그 병에 남긴 메모를 포춘쿠키 속 종이 조각처럼 한 장씩 꺼내 본다 (2026-12-09).
- * 메모가 없는 구슬은 조각이 없다. 읽기만 하고 고치지는 않는다 (고치기는 한 해 보기의 날짜 카드).
+ * 칸에 넣은 완성 병을 눌렀을 때: 그 병에 남긴 메모를 읽는다 (2026-12-23 개편, 누런 종이 조각을 없앰).
+ * 병이 가는 선 위에 서고, 그 아래로 늘어진 실 한 가닥에 메모를 남긴 구슬이 담은 순서대로 꿰여 있다. 글은 모두 한 세로줄에 맞춘다.
+ * 메모가 없는 구슬은 꿰지 않는다. 읽기만 하고 고치지는 않는다 (고치기는 한 해 보기의 날짜 카드).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,131 +59,108 @@ internal fun FortuneSlipsSheet(
 
 @Composable
 private fun FortuneSlipsContent(state: HabitDetailState, jarIndex: Int, modifier: Modifier = Modifier) {
-    val drops = state.openShelfJarDrops
-    val zone = state.zone
-    val locale = LocalConfiguration.current.locales[0]
-    val dateFormat = remember(locale) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DATE_SKELETON), locale)
-    }
-    // 병 안에서 몇 번째 구슬인지는 담은 순서(1부터)다. 메모 없는 구슬도 순서에는 센다.
-    val noted = notedDrops(drops)
+    // 병 안에서 몇 번째 구슬인지는 담은 순서다. 메모 없는 구슬도 순서에는 센다
+    val noted = state.openShelfJarDrops.withIndex().filter { !it.value.note.isNullOrBlank() }
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxWidth()
+            .background(Color.White)
             .verticalScroll(rememberScrollState())
-            .padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
+            .padding(start = SIDE, end = SIDE, top = 4.dp, bottom = 40.dp),
     ) {
-        SealedJar(capacity = state.jarSize.beads, beadStyle = state.beadStyle)
-        Text(
-            text = stringResource(R.string.habit_detail_shelf_jar_title, jarIndex + 1),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(top = 8.dp),
-        )
-        if (drops.isNotEmpty()) {
-            val first = dateFormat.format(drops.first().droppedAt.atZone(zone))
-            val last = dateFormat.format(drops.last().droppedAt.atZone(zone))
-            Text(
-                text = if (first == last) {
-                    stringResource(R.string.habit_detail_shelf_jar_range_day, first)
-                } else {
-                    stringResource(R.string.habit_detail_shelf_jar_range, first, last)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-            Text(
-                text = pluralStringResource(R.plurals.habit_detail_shelf_jar_notes, noted.size, noted.size, drops.size),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp),
-            )
+        JarHeader(state = state, jarIndex = jarIndex, notes = noted.size)
+        if (noted.isEmpty()) {
+            ThreadRow(bead = null, first = true, last = true) { NoNotes() }
         }
-        if (noted.isEmpty()) EmptySlip(modifier = Modifier.padding(top = 28.dp, bottom = 16.dp))
-        SlipList(state = state, locale = locale, modifier = Modifier.padding(top = 20.dp))
-    }
-}
-
-/** 메모가 있는 구슬만, 병 안의 순서(0부터)와 함께. 메모 없는 구슬도 순서에는 센다. */
-private fun notedDrops(drops: List<BeadDrop>): List<IndexedValue<BeadDrop>> =
-    drops.withIndex().filter { !it.value.note.isNullOrBlank() }
-
-/** 메모 있는 구슬마다 종이 조각 한 장. 날짜와 시각은 기기 언어 형식으로 만든다. */
-@Composable
-private fun SlipList(state: HabitDetailState, locale: Locale, modifier: Modifier = Modifier) {
-    val zone = state.zone
-    val noted = notedDrops(state.openShelfJarDrops)
-    val dateFormat = remember(locale) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SLIP_DATE_SKELETON), locale)
-    }
-    val timeFormat = remember(locale) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SLIP_TIME_SKELETON), locale)
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(SLIP_GAP), modifier = modifier) {
-        noted.forEachIndexed { slipIndex, (dropIndex, drop) ->
-            val at = drop.droppedAt.atZone(zone)
-            PaperSlip(
-                date = dateFormat.format(at) + SLIP_DATE_TIME_SEPARATOR + timeFormat.format(at),
-                note = drop.note.orEmpty(),
-                ordinal = dropIndex + 1,
-                tilt = if (slipIndex % 2 == 0) -SLIP_TILT else SLIP_TILT,
-            )
+        noted.forEachIndexed { row, (inJar, drop) ->
+            ThreadRow(bead = state.colorOf(drop, inJar), first = row == 0, last = row == noted.lastIndex) {
+                Note(drop = drop, ordinal = inJar + 1, zone = state.zone)
+            }
         }
     }
 }
 
-/** 봉인한 병 그림. 선반에 놓인 병과 같은 그림이라 "이 병의 기록"임이 바로 보인다. */
+/** 선 위에 선 봉인한 병과, 그 오른쪽 아래에 맞춘 몇 번째 병·채운 기간·알 수. */
 @Composable
-private fun SealedJar(capacity: Int, beadStyle: BeadStyle, modifier: Modifier = Modifier) {
+private fun JarHeader(state: HabitDetailState, jarIndex: Int, notes: Int, modifier: Modifier = Modifier) {
+    val capacity = state.jarSize.beads
     val pile by produceState(initialValue = cachedSettledPile(capacity, capacity), capacity) {
         value = settledPile(capacity, capacity)
     }
-    SealedJarSlot(capacity = capacity, beadStyle = beadStyle, pile = pile, modifier = modifier)
-}
-
-/** 메모가 하나도 없을 때: 메모가 생기면 이 자리에 쌓일 종이 조각의 점선 자리. */
-@Composable
-private fun EmptySlip(modifier: Modifier = Modifier) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Row(
+        verticalAlignment = Alignment.Bottom,
         modifier = modifier
             .fillMaxWidth()
-            .rotate(-SLIP_TILT)
+            // 병 바닥이 닿는 선. 병보다 먼저 그려 병 뒤에 놓인다
             .drawBehind {
-                val stroke = Stroke(
-                    width = EMPTY_STROKE.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(EMPTY_DASH.dp.toPx(), EMPTY_DASH.dp.toPx())),
-                )
-                val radius = CornerRadius(EMPTY_RADIUS.dp.toPx())
-                drawRoundRect(color = EmptySlipEdge, cornerRadius = radius, style = stroke)
-            }
-            .padding(horizontal = 20.dp, vertical = 22.dp),
+                val y = size.height - JarFoot.toPx()
+                drawLine(LineColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+            },
     ) {
-        Text(
-            text = stringResource(R.string.habit_detail_shelf_jar_no_notes),
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Text(
-            text = stringResource(R.string.habit_detail_shelf_jar_no_notes_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp),
-        )
+        Box(modifier = Modifier.width(THREAD_COLUMN)) {
+            SealedJarSlot(
+                capacity = capacity,
+                beadStyle = state.beadStyle,
+                pile = pile,
+                jarHeight = JAR_HEIGHT,
+                // 병 그림 상자는 칸보다 넓다. 병이 실 바로 위에 오게 가운데를 맞춘다
+                modifier = Modifier
+                    .wrapContentWidth(unbounded = true)
+                    .jarFootShadow(JAR_HEIGHT, shown = { if (pile == null) 0f else FOOT_SHADOW }),
+            )
+        }
+        Column(modifier = Modifier.padding(bottom = 18.dp)) {
+            Text(
+                text = stringResource(R.string.habit_detail_shelf_jar_title, jarIndex + 1),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            periodOf(state)?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = PeriodSize, lineHeight = PeriodLine),
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+            Text(
+                text = pluralStringResource(R.plurals.habit_detail_shelf_jar_notes, notes, notes, capacity),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
     }
 }
 
-private const val DATE_SKELETON = "MMMd"
-private const val SLIP_DATE_SKELETON = "yMMdd"
-private const val SLIP_TIME_SKELETON = "jm"
-private const val SLIP_DATE_TIME_SEPARATOR = " · "
-private const val SLIP_TILT = 1.6f
-private const val EMPTY_STROKE = 1.5f
-private const val EMPTY_DASH = 6
-private const val EMPTY_RADIUS = 10
-private val SLIP_GAP = 12.dp
-private val EmptySlipEdge = Color(0xFFCDC6B8)
+/** 병을 채운 기간 "10월 2일 – 1월 9일". 하루에 다 채웠으면 그날만. */
+@Composable
+private fun periodOf(state: HabitDetailState): String? {
+    val drops = state.openShelfJarDrops
+    if (drops.isEmpty()) return null
+    val format = rememberDateFormat(PERIOD_SKELETON)
+    val first = format.format(drops.first().droppedAt.atZone(state.zone))
+    val last = format.format(drops.last().droppedAt.atZone(state.zone))
+    return if (first == last) first else stringResource(R.string.habit_detail_shelf_jar_range, first, last)
+}
+
+/** 기기 언어의 차례로 적는 날짜 형식. */
+@Composable
+internal fun rememberDateFormat(skeleton: String): DateTimeFormatter {
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(locale, skeleton) {
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+    }
+}
+
+private const val PERIOD_SKELETON = "MMMd"
+
+private val SIDE = 24.dp
+
+private val JAR_HEIGHT = 108.dp
+private const val FOOT_SHADOW = 0.4f
+private val LineColor = Color(0xFFE7E5E2)
+private val PeriodSize = 22.textDp
+private val PeriodLine = 30.textDp
 
 @androidx.compose.ui.tooling.preview.Preview
 @Composable

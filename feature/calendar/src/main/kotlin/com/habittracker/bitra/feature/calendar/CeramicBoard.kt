@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import androidx.compose.ui.zIndex
 import com.habittracker.bitra.core.designsystem.component.CalendarDayArt
 import com.habittracker.bitra.core.designsystem.component.CalendarLayout
@@ -232,8 +232,8 @@ private fun BoxScope.at(unit: Dp, centerY: Float, side: Dp, x: Float = 0f): Modi
 /** 나무에 찍은 낙인: 탄 자국은 짙고, 아래 턱이 가는 빛을 받는다. */
 private val BrandedYear = TextStyle(
     fontFamily = FontFamily(Font(R.font.cutive_digits)),
-    fontSize = 11.sp,
-    letterSpacing = 1.5.sp,
+    fontSize = 11.textDp,
+    letterSpacing = 1.5.textDp,
     color = Color(0xE63A1F0E),
     shadow = Shadow(Color(0x66FFE9C8), Offset(0f, 1.5f), blurRadius = 0.5f),
 )
