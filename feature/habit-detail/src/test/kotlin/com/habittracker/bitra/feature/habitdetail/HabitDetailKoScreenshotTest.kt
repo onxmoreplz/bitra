@@ -41,6 +41,9 @@ class HabitDetailKoScreenshotTest {
     fun habitSheet() = capture("habit_sheet") { HabitSheetPreview() }
 
     @Test
+    fun habitSheetLocked() = capture("habit_sheet_locked") { HabitSheetLockedPreview() }
+
+    @Test
     fun habitSheetEmptyShelf() = capture("habit_sheet_empty_shelf") { HabitSheetEmptyShelfPreview() }
 
     @Test

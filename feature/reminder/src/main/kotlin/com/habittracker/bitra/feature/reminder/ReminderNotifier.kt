@@ -12,6 +12,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.habittracker.bitra.core.data.repository.BeadRepository
+import com.habittracker.bitra.core.data.repository.HabitLocks
 import com.habittracker.bitra.core.data.repository.HabitRepository
 import com.habittracker.bitra.core.data.repository.ReminderRepository
 import com.habittracker.bitra.core.data.time.TimeSource
@@ -30,6 +31,7 @@ internal class ReminderNotifier @Inject constructor(
     private val habitRepository: HabitRepository,
     private val beadRepository: BeadRepository,
     private val reminderRepository: ReminderRepository,
+    private val habitLocks: HabitLocks,
     private val timeSource: TimeSource,
 ) {
     suspend fun remindIfDue(habitId: String) {
@@ -37,11 +39,14 @@ internal class ReminderNotifier @Inject constructor(
         val drops = beadRepository.observeDrops(habitId).first()
         val today = timeSource.today()
         val todayBeads = BeadDropRule.countOn(drops, today, timeSource.zone())
-        if (habit != null && ReminderRule.shouldRemind(habit, reminderRepository.get(habitId), todayBeads, today)) {
+        // 구독이 끝나 담을 수 없는 습관은 재촉하지 않는다
+        val locked = habitId in habitLocks.lockedIds.first()
+        val due = ReminderRule.shouldRemind(habit, reminderRepository.get(habitId), todayBeads, today)
+        if (habit != null && due && !locked) {
             post(habit, beadsInJar = JarProgress(drops.size, habit.jarSize.beads).beadsInCurrentJar)
         } else {
             // 알림이 안 온다는 제보를 추적할 수 있게, 보내지 않은 이유를 남긴다 (adb logcat -s Reminder)
-            Log.i(TAG, "skip reminder: habit=${habit != null} todayBeads=$todayBeads")
+            Log.i(TAG, "skip reminder: habit=${habit != null} locked=$locked todayBeads=$todayBeads")
         }
     }
 

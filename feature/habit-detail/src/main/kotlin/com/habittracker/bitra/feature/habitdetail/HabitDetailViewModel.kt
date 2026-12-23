@@ -72,6 +72,9 @@ class HabitDetailViewModel @Inject constructor(
             .distinctUntilChanged()
             .onEach { reminder -> mutableState.update { DeviceSettingsReducer.withReminder(it, reminder) } }
             .launchIn(viewModelScope)
+        services.locks.lockedIds
+            .onEach { locked -> mutableState.update { DeviceSettingsReducer.withLock(it, habitId in locked) } }
+            .launchIn(viewModelScope)
         observeSharedJar()
         // 함께 채우는 병을 막 만들었으면 초대 시트를 바로 연다
         if (savedStateHandle.get<Boolean>(OPEN_INVITE_ARG) == true) {
@@ -152,9 +155,7 @@ class HabitDetailViewModel @Inject constructor(
     private fun runEffects(before: HabitDetailState, intent: HabitDetailIntent) {
         when (intent) {
             // 담은 사실만 저장한다. 낙하 연출은 렌더러(UI)의 몫이다 (MVI-05)
-            HabitDetailIntent.DropBead -> if (before.canDropBead) {
-                viewModelScope.launch { beadRepository.drop(habitId) }
-            }
+            HabitDetailIntent.DropBead -> dropBead(before)
             HabitDetailIntent.UndoLastBead -> viewModelScope.launch { beadRepository.undoLast(habitId) }
             is HabitDetailIntent.PileSettled -> {
                 val toSave = HabitDetailReducer.positionsToSave(before, intent.positions)
@@ -199,6 +200,14 @@ class HabitDetailViewModel @Inject constructor(
             is HabitDetailSharedIntent,
             is HabitDetailShelfIntent,
             -> Unit
+        }
+    }
+
+    private fun dropBead(before: HabitDetailState) = viewModelScope.launch {
+        if (before.canDropBead) {
+            beadRepository.drop(habitId)
+        } else if (before.isLocked) {
+            sideEffects.send(HabitDetailSideEffect.RequireUpgrade)
         }
     }
 

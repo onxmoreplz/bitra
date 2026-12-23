@@ -56,6 +56,7 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.jarscene.JarScene
 import com.habittracker.bitra.core.jarscene.JarSceneState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -64,6 +65,7 @@ internal fun HabitDetailRoute(
     onBack: () -> Unit,
     /** 떠나며 생긴 개인 병을 이 화면 대신 연다. */
     onOpenHabit: (String) -> Unit,
+    onRequireUpgrade: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HabitDetailViewModel = hiltViewModel(),
 ) {
@@ -89,18 +91,7 @@ internal fun HabitDetailRoute(
     }
 
     val context = LocalContext.current
-    val currentOnBack by rememberUpdatedState(onBack)
-    val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
-    LaunchedEffect(viewModel) {
-        viewModel.sideEffect.collect { effect ->
-            when (effect) {
-                HabitDetailSideEffect.HabitDeleted -> currentOnBack()
-                is HabitDetailSideEffect.ShareInvite -> context.shareInvite(effect)
-                is HabitDetailSideEffect.LeftJar ->
-                    effect.personalHabitId?.let { currentOnOpenHabit(it) } ?: currentOnBack()
-            }
-        }
-    }
+    SideEffects(viewModel.sideEffect, onBack = onBack, onOpenHabit = onOpenHabit, onRequireUpgrade = onRequireUpgrade)
 
     // 알림을 켤 때 권한이 없으면 안내 → 권한 창을 거친 뒤에만 켠다
     var askingNotifications by remember { mutableStateOf(false) }
@@ -118,6 +109,30 @@ internal fun HabitDetailRoute(
                 if (granted) viewModel.onIntent(HabitDetailIntent.TurnEditReminder(true))
             },
         )
+    }
+}
+
+@Composable
+private fun SideEffects(
+    effects: Flow<HabitDetailSideEffect>,
+    onBack: () -> Unit,
+    onOpenHabit: (String) -> Unit,
+    onRequireUpgrade: () -> Unit,
+) {
+    val context = LocalContext.current
+    val currentOnBack by rememberUpdatedState(onBack)
+    val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
+    val currentOnRequireUpgrade by rememberUpdatedState(onRequireUpgrade)
+    LaunchedEffect(effects) {
+        effects.collect { effect ->
+            when (effect) {
+                HabitDetailSideEffect.HabitDeleted -> currentOnBack()
+                HabitDetailSideEffect.RequireUpgrade -> currentOnRequireUpgrade()
+                is HabitDetailSideEffect.ShareInvite -> context.shareInvite(effect)
+                is HabitDetailSideEffect.LeftJar ->
+                    effect.personalHabitId?.let { currentOnOpenHabit(it) } ?: currentOnBack()
+            }
+        }
     }
 }
 

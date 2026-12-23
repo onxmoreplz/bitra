@@ -65,6 +65,7 @@ internal class PlaySubscriptionStore @Inject constructor(
 ) : SubscriptionStore {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val cache = SubscriptionCache(context)
+    private val endMemo = SubscriptionEndMemo(context)
     private var expiryJob: Job? = null
     private val connectLock = Mutex()
     private var details: ProductDetails? = null
@@ -73,6 +74,9 @@ internal class PlaySubscriptionStore @Inject constructor(
     override val status: StateFlow<SubscriptionStatus> = mutableStatus.asStateFlow()
     private val subscribed = MutableStateFlow(false)
     override val isSubscribed: StateFlow<Boolean> = subscribed.asStateFlow()
+
+    private val ended = MutableStateFlow(false)
+    override val isEnded: StateFlow<Boolean> = ended.asStateFlow()
 
     private val events = Channel<PurchaseEvent>(Channel.BUFFERED)
     override val purchaseEvents: Flow<PurchaseEvent> = events.receiveAsFlow()
@@ -89,7 +93,11 @@ internal class PlaySubscriptionStore @Inject constructor(
             accountRepository.account
                 .map { (it as? Account.SignedIn)?.uid }
                 .distinctUntilChanged()
-                .collect { refresh() }
+                .collect { uid ->
+                    // Play 에 연결하는 동안에도 마지막으로 확인한 상태로 시작한다
+                    republish(uid)
+                    refresh()
+                }
         }
     }
 
@@ -155,16 +163,20 @@ internal class PlaySubscriptionStore @Inject constructor(
         val purchase = entitled.firstOrNull()
         if (purchase == null) {
             cache.clear()
+            endMemo.mark(uid)
             republish(uid)
             return
         }
         when (val result = verifier.verify(purchase.purchaseToken)) {
             is VerifyResult.Verified -> {
                 cache.write(uid, result.subscription)
+                // 아직 유효하면 republish 가 바로 지운다
+                endMemo.mark(uid)
                 republish(uid)
             }
             VerifyResult.NotEntitled -> {
                 cache.clear()
+                endMemo.mark(uid)
                 republish(uid)
             }
             // 서버에 닿지 못했다: 같은 계정의 이전 확인값이 있으면 그걸로 잇고, 없으면 확인될 때까지 권한을 주지 않는다
@@ -182,6 +194,12 @@ internal class PlaySubscriptionStore @Inject constructor(
         } else {
             SubscriptionJudge.judge(cached.subscription, now)
         }
+        when {
+            status is SubscriptionStatus.Active -> endMemo.clear()
+            // 해지해 둔 구독의 기간이 끝났다. 자동 갱신 중이던 구독은 갱신됐을 수 있어 Play·서버가 답할 때까지 끝났다고 보지 않는다
+            status is SubscriptionStatus.Expired && cached?.subscription?.autoRenewing == false ->
+                endMemo.mark(cached.uid)
+        }
         publish(status)
         expiryJob?.cancel()
         if (status is SubscriptionStatus.Active && now != null) {
@@ -197,6 +215,8 @@ internal class PlaySubscriptionStore @Inject constructor(
     private fun publish(status: SubscriptionStatus) {
         mutableStatus.value = status
         subscribed.value = status is SubscriptionStatus.Active
+        val mayBeEnded = status is SubscriptionStatus.NotSubscribed || status is SubscriptionStatus.Expired
+        ended.value = mayBeEnded && currentUid()?.let(endMemo::isEnded) == true
     }
 
     private fun currentUid(): String? = (accountRepository.account.value as? Account.SignedIn)?.uid

@@ -47,4 +47,7 @@ enum class DropBlock {
 
     /** 오늘 담을 수 있는 만큼 다 담았다. */
     DAILY_LIMIT,
+
+    /** 구독이 끝나 한도를 넘는 습관이다. 다시 구독해야 담을 수 있다 ([HabitLimitPolicy.lockedHabits]). */
+    LOCKED,
 }

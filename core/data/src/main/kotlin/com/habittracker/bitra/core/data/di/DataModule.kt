@@ -8,7 +8,9 @@ import com.habittracker.bitra.core.data.repository.FirebaseAccountRepository
 import com.habittracker.bitra.core.data.repository.PlayEntitlementRepository
 import com.habittracker.bitra.core.data.repository.GoogleCredentialRequester
 import com.habittracker.bitra.core.data.repository.FirestoreSharedJarRepository
+import com.habittracker.bitra.core.data.repository.HabitLocks
 import com.habittracker.bitra.core.data.repository.HabitRepository
+import com.habittracker.bitra.core.data.repository.SubscriptionHabitLocks
 import com.habittracker.bitra.core.data.repository.SharedJarRepository
 import com.habittracker.bitra.core.data.repository.OfflineFirstBeadRepository
 import com.habittracker.bitra.core.data.repository.OfflineFirstHabitRepository
@@ -75,6 +77,8 @@ internal abstract class DataModule {
     @Binds
     abstract fun bindEntitlementRepository(impl: PlayEntitlementRepository): EntitlementRepository
 
+    @Binds
+    abstract fun bindHabitLocks(impl: SubscriptionHabitLocks): HabitLocks
 
     companion object {
         @Provides

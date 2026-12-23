@@ -68,6 +68,8 @@ data class HabitDetailState(
     val leave: LeaveDialog? = null,
     /** 선반에서 연 완성 병의 순서(0부터). null이면 닫혀 있다. */
     val openShelfJar: Int? = null,
+    /** 구독이 끝나 한도를 넘는 습관이다. 기록은 그대로 보고 고칠 수 있지만 구슬은 담지 못한다 (2026-12-23). */
+    val isLocked: Boolean = false,
 ) {
     val progress: JarProgress get() = JarProgress(totalBeads, jarSize.beads)
 
@@ -120,13 +122,17 @@ data class HabitDetailState(
             ?.let { NoteResurfacing.pick(habitId, drops, it, zone, shared?.myUid) }
 
     val canDropBead: Boolean
-        get() = !isLoading && !isMissing && BeadDropRule.blockReason(
+        get() = !isLoading && !isMissing && !isLocked && BeadDropRule.blockReason(
             totalBeads = totalBeads,
             todayBeads = todayBeads,
             capacity = jarSize.beads,
             dailyLimit = dailyLimit,
             fullAcknowledged = acknowledgedFullAt == totalBeads,
         ) == null
+
+    /** 아래 버튼을 누를 수 있는가. 잠긴 습관에서도 눌러 구독 화면을 열고, 다 찬 병은 봉인할 수 있다. */
+    val isMainActionEnabled: Boolean
+        get() = if (isJarFullPending) !isSealing else canDropBead || isLocked
 
     /** 시작한 날을 1일째로 센다. */
     /** 기록판에서 넘겨볼 수 있는 가장 이른 해: 시작한 해와 첫 구슬의 해 중 이른 쪽. */
@@ -325,6 +331,9 @@ sealed interface HabitDetailSideEffect {
 
     /** 초대 링크를 Android 공유 창으로 보낸다 (카카오톡·문자 등). */
     data class ShareInvite(val jarTitle: String, val invite: InviteSheet.Ready) : HabitDetailSideEffect
+
+    /** 잠긴 습관에 담으려 했다. 구독 화면을 연다. */
+    data object RequireUpgrade : HabitDetailSideEffect
 
     /** 함께 채우던 병을 떠났다. 새로 생긴 개인 병을 연다 (내 구슬이 없었으면 null → 목록으로). */
     data class LeftJar(val personalHabitId: String?) : HabitDetailSideEffect

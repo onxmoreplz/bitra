@@ -248,6 +248,7 @@ private fun NavGraphBuilder.habitDetailDestination(navController: NavController)
         onOpenHabit = { habitId ->
             navController.navigateToHabitDetail(habitId) { popUpTo(HABIT_DETAIL_ROUTE) { inclusive = true } }
         },
+        onRequireUpgrade = { navController.navigateToPaywall() },
     )
 }
 

@@ -45,7 +45,7 @@
     <string name="membership_badge_checking">Checking…</string>
     <string name="membership_badge_free">Free</string>
     <string name="membership_description_active">Keep adding new jars to your shelf and fill them with the people who matter.</string>
-    <string name="membership_description_expired">Your jars stay as they are. You can\'t add new ones until you subscribe again.</string>
+    <string name="membership_description_expired">You can keep filling your first jar. Your other jars are view-only until you subscribe again.</string>
     <string name="membership_description_checking">Checking your membership with the server.</string>
     <string name="membership_description_free">One jar of your own is free. Subscribe for more jars and shared jars.</string>
     <string name="membership_next_payment">Next payment: %1$s</string>

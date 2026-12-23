@@ -62,6 +62,15 @@ class WidgetUiStateTest {
     }
 
     @Test
+    fun aLockedHabitStillShowsItsJarButCannotTakeABead() {
+        val jar = WidgetUiState.of(habit(), listOf(drop("b", day = 5)), today, zone, null)
+        val locked = WidgetUiState.withLock(jar, locked = true) as WidgetUiState.Jar
+        assertEquals(DropBlock.LOCKED, locked.block)
+        assertEquals(1, locked.beadsInJar)
+        assertEquals(jar, WidgetUiState.withLock(jar, locked = false))
+    }
+
+    @Test
     fun undoIsOfferedOnlyWhileTheWidgetsBeadIsStillTheLastOne() {
         val mine = drop("mine", day = 6, hour = 9)
         val later = drop("later", day = 6, hour = 10)

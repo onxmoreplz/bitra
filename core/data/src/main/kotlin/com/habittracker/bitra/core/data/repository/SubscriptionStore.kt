@@ -19,6 +19,12 @@ interface SubscriptionStore {
     /** 유효한 구독이 있는가: [status] 가 [SubscriptionStatus.Active] 일 때만 true. */
     val isSubscribed: StateFlow<Boolean>
 
+    /**
+     * 로그인한 계정에 구독이 없거나 끝났음을 **확인했는가**. 이미 만든 습관을 잠글 때만 쓴다.
+     * 앱을 막 켰거나 오프라인이라 아직 모르면 false 다: 돈을 낸 사람을 잠그지 않으려는 것이다. 한 번 확인한 것은 기기에 남는다.
+     */
+    val isEnded: StateFlow<Boolean>
+
     /** 구매 창을 띄운 뒤의 결과(결제 완료·대기·취소·실패). 구매 창은 Play 가 별도 화면으로 띄우므로 결과가 따로 온다. */
     val purchaseEvents: Flow<PurchaseEvent>
 

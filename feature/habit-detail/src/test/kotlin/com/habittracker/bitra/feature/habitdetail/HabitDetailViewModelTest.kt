@@ -13,6 +13,7 @@ import com.habittracker.bitra.core.testing.repository.TestBeadRepository
 import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
 import com.habittracker.bitra.core.testing.repository.TestReminderRepository
 import com.habittracker.bitra.core.testing.repository.TestSettingsRepository
+import com.habittracker.bitra.core.testing.repository.TestHabitLocks
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
 import com.habittracker.bitra.feature.habitdetail.navigation.HABIT_ID_ARG
 import kotlinx.coroutines.flow.first
@@ -43,6 +44,7 @@ class HabitDetailViewModelTest {
     private val reminders = TestReminderRepository()
     private val sharedJars = TestSharedJarRepository(habits)
     private val account = TestAccountRepository()
+    private val locks = TestHabitLocks()
     private lateinit var viewModel: HabitDetailViewModel
 
     @Before
@@ -54,7 +56,7 @@ class HabitDetailViewModelTest {
             habits,
             beads,
             timeSource,
-            HabitDetailServices(settings, reminders, sharedJars, account),
+            HabitDetailServices(settings, reminders, sharedJars, account, locks),
         )
     }
 
@@ -66,6 +68,19 @@ class HabitDetailViewModelTest {
     }
 
     @Test
+    fun aLockedHabitKeepsItsRecordsButOpensTheUpgradeInsteadOfAddingABead() = runTest {
+        viewModel.onIntent(HabitDetailIntent.DropBead)
+        locks.lockedIds.value = setOf("habit-1")
+        viewModel.onIntent(HabitDetailIntent.DropBead)
+        assertEquals(HabitDetailSideEffect.RequireUpgrade, viewModel.sideEffect.first())
+        assertEquals(1, viewModel.state.value.totalBeads)
+        assertTrue(viewModel.state.value.isMainActionEnabled)
+        locks.lockedIds.value = emptySet()
+        viewModel.onIntent(HabitDetailIntent.DropBead)
+        assertEquals(2, viewModel.state.value.totalBeads)
+    }
+
+    @Test
     fun appResumedRecomputesTodayAfterMidnight() = runTest {
         val clock = MovableClock(Instant.parse("2026-12-01T12:00:00Z"))
         val movingViewModel = HabitDetailViewModel(
@@ -73,7 +88,7 @@ class HabitDetailViewModelTest {
             habits,
             beads,
             TimeSource(clock),
-            HabitDetailServices(settings, reminders, sharedJars, account),
+            HabitDetailServices(settings, reminders, sharedJars, account, locks),
         )
         assertEquals(LocalDate.of(2026, 12, 1), movingViewModel.state.value.today)
         clock.now = Instant.parse("2026-12-02T01:00:00Z")
@@ -171,7 +186,7 @@ class HabitDetailViewModelTest {
             habits,
             beads,
             timeSource,
-            HabitDetailServices(settings, reminders, sharedJars, account),
+            HabitDetailServices(settings, reminders, sharedJars, account, locks),
         )
         smallViewModel.onIntent(HabitDetailIntent.DropBead)
         beads.saveRestingPositions(mapOf("bead-0" to BeadPosition(0f, 0f, 0f)))

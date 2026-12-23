@@ -148,6 +148,9 @@ internal object DeviceSettingsReducer {
     fun withFeedback(state: HabitDetailState, feedback: FeedbackSettings): HabitDetailState =
         state.copy(feedback = feedback)
 
+    /** 구독이 끝나 잠겼거나, 다시 구독해 풀렸다. */
+    fun withLock(state: HabitDetailState, locked: Boolean): HabitDetailState = state.copy(isLocked = locked)
+
     fun withReminder(state: HabitDetailState, reminder: ReminderSettings): HabitDetailState =
         state.copy(reminder = reminder)
 }

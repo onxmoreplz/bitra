@@ -115,4 +115,6 @@
     <string name="habit_detail_stat_current">day streak</string>
     <string name="habit_detail_stat_best">best streak</string>
     <string name="habit_detail_pace">%1$d a day · %2$d-day streak</string>
+    <string name="habit_detail_locked">Your subscription has ended, so you can\'t add new beads here. Your records stay as they are.</string>
+    <string name="habit_detail_upgrade">Subscribe to keep adding</string>
 </resources>

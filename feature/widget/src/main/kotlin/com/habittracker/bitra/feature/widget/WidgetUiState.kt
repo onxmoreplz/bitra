@@ -72,6 +72,10 @@ internal sealed interface WidgetUiState {
             )
         }
 
+        /** 구독이 끝나 잠긴 습관이면 담기를 막는다. 병과 숫자는 그대로 보인다. */
+        fun withLock(state: WidgetUiState, locked: Boolean): WidgetUiState =
+            if (state is Jar && locked) state.copy(block = DropBlock.LOCKED) else state
+
         /** 함께 채우는 병이면 멤버의 색으로 두 색 비율을 붙인다. 개인 병·빈 병은 그대로 둔다. */
         fun withSharedColors(
             state: WidgetUiState,

@@ -106,4 +106,6 @@
     <string name="habit_detail_stat_current">연속</string>
     <string name="habit_detail_stat_best">최장 연속</string>
     <string name="habit_detail_pace">매일 %1$d알 · 연속 %2$d일</string>
+    <string name="habit_detail_locked">구독이 끝나 새 구슬은 담을 수 없어요. 기록은 계속 볼 수 있어요.</string>
+    <string name="habit_detail_upgrade">구독하고 계속 담기</string>
 </resources>

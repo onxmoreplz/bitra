@@ -50,6 +50,9 @@ class HabitDetailScreenshotTest {
         capture("habit_sheet_three_digits_long_title") { HabitSheetThreeDigitsLongTitlePreview() }
 
     @Test
+    fun habitSheetLocked() = capture("habit_sheet_locked") { HabitSheetLockedPreview() }
+
+    @Test
     fun habitSheetEmptyShelf() = capture("habit_sheet_empty_shelf") { HabitSheetEmptyShelfPreview() }
 
     @Test

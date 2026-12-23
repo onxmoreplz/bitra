@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.widget
 
 import android.content.Context
 import com.habittracker.bitra.core.data.repository.BeadRepository
+import com.habittracker.bitra.core.data.repository.HabitLocks
 import com.habittracker.bitra.core.data.repository.HabitRepository
 import com.habittracker.bitra.core.data.repository.SharedJarRepository
 import com.habittracker.bitra.core.data.time.TimeSource
@@ -28,6 +29,8 @@ internal interface WidgetEntryPoint {
 
     fun sharedJarRepository(): SharedJarRepository
 
+    fun habitLocks(): HabitLocks
+
     fun timeSource(): TimeSource
 }
 
@@ -43,10 +46,11 @@ internal fun WidgetEntryPoint.observeWidget(habitId: String?, lastDropId: String
             habitRepository().observeHabit(habitId),
             beadRepository().observeDrops(habitId),
             observeMembers(habitId),
-        ) { habit, drops, members ->
+            habitLocks().lockedIds,
+        ) { habit, drops, members, locked ->
             val time = timeSource()
             val state = WidgetUiState.of(habit, drops, time.today(), time.zone(), lastDropId)
-            WidgetUiState.withSharedColors(state, habit, drops, members)
+            WidgetUiState.withLock(WidgetUiState.withSharedColors(state, habit, drops, members), habitId in locked)
         }
     }
 

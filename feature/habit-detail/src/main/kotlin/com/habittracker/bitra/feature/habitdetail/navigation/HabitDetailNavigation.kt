@@ -20,7 +20,11 @@ fun NavController.navigateToHabitDetail(
     builder: NavOptionsBuilder.() -> Unit = {},
 ) = navigate("habit/$habitId?$OPEN_INVITE_ARG=$openInvite", builder)
 
-fun NavGraphBuilder.habitDetailScreen(onBack: () -> Unit, onOpenHabit: (String) -> Unit) {
+fun NavGraphBuilder.habitDetailScreen(
+    onBack: () -> Unit,
+    onOpenHabit: (String) -> Unit,
+    onRequireUpgrade: () -> Unit,
+) {
     composable(
         route = HABIT_DETAIL_ROUTE,
         arguments = listOf(
@@ -31,6 +35,6 @@ fun NavGraphBuilder.habitDetailScreen(onBack: () -> Unit, onOpenHabit: (String) 
             },
         ),
     ) {
-        HabitDetailRoute(onBack = onBack, onOpenHabit = onOpenHabit)
+        HabitDetailRoute(onBack = onBack, onOpenHabit = onOpenHabit, onRequireUpgrade = onRequireUpgrade)
     }
 }

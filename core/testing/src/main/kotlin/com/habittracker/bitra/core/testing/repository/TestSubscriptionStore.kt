@@ -25,6 +25,8 @@ class TestSubscriptionStore(
     /** 시험에서 직접 정한다. [subscribedAfterRefresh] 로 새로 고치면 구독 중/아님으로 바뀐다. */
     override val status = MutableStateFlow<SubscriptionStatus>(SubscriptionStatus.NotSubscribed)
 
+    override val isEnded = MutableStateFlow(false)
+
     private val events = Channel<PurchaseEvent>(Channel.BUFFERED)
     override val purchaseEvents: Flow<PurchaseEvent> = events.receiveAsFlow()
 

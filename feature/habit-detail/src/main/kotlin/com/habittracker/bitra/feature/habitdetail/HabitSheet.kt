@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -170,25 +171,36 @@ private fun SheetActions(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier,
     ) {
-        if (state.isDailyLimitReached && !state.isJarFullPending) {
+        val notice = when {
+            state.isJarFullPending -> null
+            state.isLocked -> stringResource(R.string.habit_detail_locked)
+            state.isDailyLimitReached -> pluralStringResource(
+                R.plurals.habit_detail_daily_limit_reached,
+                state.dailyLimit,
+                state.dailyLimit,
+            )
+            else -> null
+        }
+        if (notice != null) {
             Text(
-                text = pluralStringResource(
-                    R.plurals.habit_detail_daily_limit_reached,
-                    state.dailyLimit,
-                    state.dailyLimit,
-                ),
+                text = notice,
+                textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 12.dp),
             )
         }
-        val label = if (state.isJarFullPending) R.string.habit_detail_seal else R.string.habit_detail_drop
+        val label = when {
+            state.isJarFullPending -> R.string.habit_detail_seal
+            state.isLocked -> R.string.habit_detail_upgrade
+            else -> R.string.habit_detail_drop
+        }
         BitraButton(
             text = stringResource(label),
             onClick = {
                 onIntent(if (state.isJarFullPending) HabitDetailIntent.SealJar else HabitDetailIntent.DropBead)
             },
-            enabled = state.canDropBead || (state.isJarFullPending && !state.isSealing),
+            enabled = state.isMainActionEnabled,
             modifier = Modifier.fillMaxWidth(),
         )
     }
