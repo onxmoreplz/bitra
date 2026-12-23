@@ -2,6 +2,8 @@ package com.habittracker.bitra.core.data.di
 
 import com.habittracker.bitra.core.data.billing.FirebaseSubscriptionVerifier
 import com.habittracker.bitra.core.data.billing.PlaySubscriptionStore
+import com.habittracker.bitra.core.data.repository.HabitLocks
+import com.habittracker.bitra.core.data.repository.SubscriptionHabitLocks
 import com.habittracker.bitra.core.data.repository.SubscriptionStore
 import com.habittracker.bitra.core.data.repository.SubscriptionVerifier
 import dagger.Binds
@@ -15,6 +17,9 @@ import dagger.hilt.components.SingletonComponent
 internal abstract class BillingModule {
     @Binds
     abstract fun bindSubscriptionStore(impl: PlaySubscriptionStore): SubscriptionStore
+
+    @Binds
+    abstract fun bindHabitLocks(impl: SubscriptionHabitLocks): HabitLocks
 
     @Binds
     abstract fun bindSubscriptionVerifier(impl: FirebaseSubscriptionVerifier): SubscriptionVerifier
