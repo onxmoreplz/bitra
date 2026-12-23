@@ -76,7 +76,9 @@ internal fun SettingsRoute(
     }
     // 앱 버전은 화면에만 쓰는 값이라 상태에 넣지 않고 여기서 읽는다: "1.0 (1)"
     val version = remember(context) { context.versionLabel() }
-    SettingsScreen(state = state, version = version, onIntent = viewModel::onIntent, onBack = onBack)
+    AskingNotifications(onIntent = viewModel::onIntent) { onIntent ->
+        SettingsScreen(state = state, version = version, onIntent = onIntent, onBack = onBack)
+    }
 }
 
 @Composable
@@ -146,14 +148,9 @@ private fun PreferenceSections(
             checked = state.hapticsEnabled,
             onCheckedChange = { onIntent(SettingsIntent.TurnHaptics(it)) },
         )
+        SectionLabel(R.string.settings_section_diary)
+        DiaryPreferences(state = state, onIntent = onIntent)
         SectionLabel(R.string.settings_section_privacy)
-        SwitchRow(
-            title = R.string.settings_diary_lock,
-            detail = R.string.settings_diary_lock_detail,
-            checked = state.diaryLockEnabled,
-            onCheckedChange = { onIntent(SettingsIntent.ToggleDiaryLock) },
-        )
-        Divider()
         SwitchRow(
             title = R.string.settings_analytics,
             detail = R.string.settings_analytics_detail,
@@ -174,7 +171,7 @@ private fun SectionLabel(@StringRes text: Int, modifier: Modifier = Modifier, to
 }
 
 @Composable
-private fun SwitchRow(
+internal fun SwitchRow(
     @StringRes title: Int,
     @StringRes detail: Int,
     checked: Boolean,

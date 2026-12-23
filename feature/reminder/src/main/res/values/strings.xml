@@ -7,4 +7,8 @@
     <string name="schedule_channel_description">Reminders for your events and special days</string>
     <string name="schedule_today">It’s today.</string>
     <string name="schedule_tomorrow">It’s tomorrow.</string>
+    <string name="diary_channel_name">Diary reminder</string>
+    <string name="diary_channel_description">In the evening, only on days you haven\'t written</string>
+    <string name="diary_reminder_title">How was your day?</string>
+    <string name="diary_reminder_text">You haven\'t written today\'s entry yet.</string>
 </resources>

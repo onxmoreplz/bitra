@@ -88,8 +88,8 @@ class DiaryNightAndPagesTest {
         viewModel.onIntent(DiaryEditorIntent.StartEditing)
         viewModel.onIntent(DiaryEditorIntent.ChangeText("망친 글"))
         viewModel.onIntent(DiaryEditorIntent.Flush)
-        viewModel.onIntent(DiaryEditorIntent.Finish)
-        viewModel.onIntent(DiaryEditorIntent.Revert)
+        viewModel.onIntent(DiaryEditorIntent.AskRevert)
+        viewModel.onIntent(DiaryEditorIntent.Confirm)
         assertEquals("처음 글", viewModel.state.value.text)
         assertFalse(viewModel.state.value.isEditing)
         assertEquals(today to "처음 글", repository.saved.last())
@@ -105,7 +105,7 @@ class DiaryNightAndPagesTest {
         assertTrue(repository.saved.isEmpty())
         viewModel.onIntent(DiaryEditorIntent.Finish)
         assertTrue(viewModel.state.value.isErased)
-        viewModel.onIntent(DiaryEditorIntent.ConfirmFinish)
+        viewModel.onIntent(DiaryEditorIntent.Confirm)
         assertEquals(listOf(today to ""), repository.saved)
     }
 }

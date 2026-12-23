@@ -22,25 +22,31 @@ internal object DiaryEditorReducer {
     }
 
     fun reduce(state: DiaryEditorState, intent: DiaryEditorIntent): DiaryEditorState = when (intent) {
-        is DiaryEditorIntent.ChangeText ->
-            // 읽기 전용이거나 아직 불러오는 중이면 입력을 받지 않는다
-            if (!state.canEdit || state.isLoading) {
-                state
-            } else {
-                state.copy(text = DiaryEntry.clip(intent.text), saved = false)
-            }
+        is DiaryEditorIntent.ChangeText -> typed(state, intent.text)
         DiaryEditorIntent.StartEditing ->
             if (state.canEdit) state.copy(isEditing = true, startedFrom = state.text) else state
         DiaryEditorIntent.Finish ->
-            if (state.hasChanges) state.copy(finish = FinishRequest.Read) else state.copy(isEditing = false)
-        DiaryEditorIntent.Leave -> if (state.hasChanges) state.copy(finish = FinishRequest.Close) else state
-        DiaryEditorIntent.ConfirmFinish -> state.copy(finish = null, isEditing = false)
-        DiaryEditorIntent.Revert ->
-            state.copy(text = state.startedFrom, finish = null, isEditing = false, saved = false)
-        DiaryEditorIntent.KeepWriting -> state.copy(finish = null)
-        // 글을 읽어 온 뒤 [opened] 가 바꾼다
-        DiaryEditorIntent.TurnToOlder, DiaryEditorIntent.TurnToNewer -> state
-        DiaryEditorIntent.Flush -> state
+            if (state.asksBeforeFinishing) state.ask(DiaryQuestion.EraseAndRead) else state.copy(isEditing = false)
+        DiaryEditorIntent.Leave ->
+            if (state.asksBeforeFinishing) state.ask(DiaryQuestion.EraseAndClose) else state
+        DiaryEditorIntent.AskRevert -> if (state.canRevert) state.ask(DiaryQuestion.Revert) else state
+        DiaryEditorIntent.Confirm -> confirmed(state)
+        DiaryEditorIntent.KeepWriting -> state.copy(question = null)
+        // 넘기기는 글을 읽어 온 뒤 [opened] 가 바꾼다
+        DiaryEditorIntent.TurnToOlder, DiaryEditorIntent.TurnToNewer, DiaryEditorIntent.Flush -> state
+    }
+
+    /** 읽기 전용이거나 아직 불러오는 중이면 입력을 받지 않는다. */
+    private fun typed(state: DiaryEditorState, text: String): DiaryEditorState =
+        if (!state.canEdit || state.isLoading) state else state.copy(text = DiaryEntry.clip(text), saved = false)
+
+    private fun DiaryEditorState.ask(question: DiaryQuestion): DiaryEditorState = copy(question = question)
+
+    private fun confirmed(state: DiaryEditorState): DiaryEditorState = when (state.question) {
+        null -> state
+        DiaryQuestion.Revert ->
+            state.copy(text = state.startedFrom, question = null, isEditing = false, saved = false)
+        DiaryQuestion.EraseAndRead, DiaryQuestion.EraseAndClose -> state.copy(question = null, isEditing = false)
     }
 
     /** [date] 의 글로 [savedText] 를 저장했다. 그 사이 더 쓴 글이 있으면 아직 저장 전이고, 다른 글로 넘겼으면 상관없다. */

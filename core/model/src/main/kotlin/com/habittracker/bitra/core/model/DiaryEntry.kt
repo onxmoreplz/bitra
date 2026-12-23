@@ -2,6 +2,7 @@ package com.habittracker.bitra.core.model
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * 하루 한 편의 다이어리 (2026-12-12).
@@ -40,6 +41,14 @@ data class DiaryEntry(
 
         /** [FIRST_DATE] 부터 오늘까지의 날에 쓰고 고칠 수 있다. 아직 오지 않은 날과 그 이전은 쓰지 못한다. */
         fun canEdit(date: LocalDate, today: LocalDate): Boolean = date >= FIRST_DATE && date <= today
+
+        /**
+         * [time] 에 잠들기 전 일기를 쓰는 사람에게 "오늘"인 날. 자정을 넘긴 새벽([NIGHT_ENDS] 전)은 아직 어제의 밤이다.
+         */
+        fun nightDay(today: LocalDate, time: LocalTime): LocalDate =
+            if (time < NIGHT_ENDS) today.minusDays(1) else today
+
+        private val NIGHT_ENDS: LocalTime = LocalTime.of(4, 0)
 
         /** 저장할 글: 줄 끝 공백과 끝의 빈 줄을 지우고 [MAX_LENGTH] 자로 자른다 (이모지를 반만 남기지 않는다). */
         fun normalize(text: String): String = clip(text.lines().joinToString("\n") { it.trimEnd() }.trimEnd())

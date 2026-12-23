@@ -55,4 +55,7 @@
     <string name="settings_diary_lock">다이어리 잠금</string>
     <string name="settings_diary_lock_detail">다이어리를 열 때 지문이나 화면 잠금으로 확인합니다</string>
     <string name="settings_diary_lock_unavailable">먼저 휴대폰에 화면 잠금을 설정해 주세요.</string>
+    <string name="settings_section_diary">다이어리</string>
+    <string name="settings_diary_reminder">일기 알림</string>
+    <string name="settings_diary_reminder_detail">일기를 쓰지 않은 날에만 알려 드립니다</string>
 </resources>

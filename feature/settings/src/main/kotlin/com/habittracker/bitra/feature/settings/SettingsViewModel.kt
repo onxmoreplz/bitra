@@ -44,6 +44,9 @@ class SettingsViewModel @Inject constructor(
         settingsRepository.diaryLock
             .onEach { enabled -> mutableState.update { SettingsReducer.withDiaryLock(it, enabled) } }
             .launchIn(viewModelScope)
+        settingsRepository.diaryReminder
+            .onEach { reminder -> mutableState.update { SettingsReducer.withDiaryReminder(it, reminder) } }
+            .launchIn(viewModelScope)
         analytics.enabled
             .onEach { enabled -> mutableState.update { SettingsReducer.withAnalytics(it, enabled) } }
             .launchIn(viewModelScope)
@@ -66,7 +69,9 @@ class SettingsViewModel @Inject constructor(
             is SettingsIntent.TurnHaptics,
             is SettingsIntent.TurnAnalytics,
             is SettingsIntent.TurnDiaryLock,
-            -> saveSwitch(intent)
+            is SettingsIntent.TurnDiaryReminder,
+            is SettingsIntent.ChangeDiaryReminderTime,
+            -> savePreference(intent)
             SettingsIntent.ToggleDiaryLock -> effects.trySend(SettingsSideEffect.ConfirmOwner)
             SettingsIntent.SignIn -> effects.trySend(SettingsSideEffect.OpenSignIn)
             SettingsIntent.ConfirmSignOut -> if (!signingOut) signOut(force = false)
@@ -85,13 +90,17 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    /** 스위치 네 개를 저장한다. 위 네 가지만 여기로 온다. */
-    private fun saveSwitch(intent: SettingsIntent) {
+    /** 스위치와 알림 시각을 저장한다. 위 여섯 가지만 여기로 온다. */
+    private fun savePreference(intent: SettingsIntent) {
         when (intent) {
             is SettingsIntent.TurnSounds -> viewModelScope.launch { settingsRepository.setSoundsEnabled(intent.on) }
             is SettingsIntent.TurnHaptics -> viewModelScope.launch { settingsRepository.setHapticsEnabled(intent.on) }
             is SettingsIntent.TurnAnalytics -> analytics.setEnabled(intent.on)
             is SettingsIntent.TurnDiaryLock -> viewModelScope.launch { settingsRepository.setDiaryLock(intent.on) }
+            is SettingsIntent.TurnDiaryReminder, is SettingsIntent.ChangeDiaryReminderTime -> {
+                val reminder = mutableState.value.diaryReminder
+                viewModelScope.launch { settingsRepository.setDiaryReminder(reminder) }
+            }
             else -> Unit
         }
     }

@@ -17,6 +17,11 @@
             android:name=".ScheduleReminderReceiver"
             android:exported="false" />
 
+        <!-- 저녁 일기 알림 -->
+        <receiver
+            android:name=".DiaryReminderReceiver"
+            android:exported="false" />
+
         <!-- 재부팅·시각 변경·앱 업데이트 뒤에 알림을 다시 예약한다. 시스템만 보내는 방송이다 -->
         <receiver
             android:name=".RescheduleReceiver"

@@ -24,6 +24,8 @@ internal interface ReminderEntryPoint {
     fun pending(): ReminderPending
 
     fun schedules(): ScheduleReminderCoordinator
+
+    fun diary(): DiaryReminderCoordinator
 }
 
 private fun Context.reminders(): ReminderEntryPoint =
@@ -65,6 +67,7 @@ class RescheduleReceiver : BroadcastReceiver() {
         runAsync {
             entryPoint.coordinator().rescheduleAll()
             entryPoint.schedules().reschedule()
+            entryPoint.diary().reschedule()
         }
     }
 }
@@ -74,5 +77,13 @@ class ScheduleReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val entryPoint = context.reminders()
         runAsync { entryPoint.schedules().ring() }
+    }
+}
+
+/** 저녁 일기 알림 시각이 되었다. */
+class DiaryReminderReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val entryPoint = context.reminders()
+        runAsync { entryPoint.diary().ring() }
     }
 }

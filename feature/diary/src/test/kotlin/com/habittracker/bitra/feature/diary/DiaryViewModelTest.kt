@@ -248,46 +248,51 @@ class DiaryViewModelTest {
     }
 
     @Test
-    fun finishAsksOnlyWhenSomethingChanged() {
-        repository.entries.value = listOf(entry(yesterday, "어제 글"))
-        val viewModel = editor(yesterday)
-        viewModel.onIntent(DiaryEditorIntent.StartEditing)
-        viewModel.onIntent(DiaryEditorIntent.Finish)
-        assertEquals(null, viewModel.state.value.finish)
-        assertFalse(viewModel.state.value.isEditing)
-    }
-
-    @Test
-    fun confirmingFinishSavesAndReturnsToReading() = runTest {
+    fun finishingSavesAtOnceWithoutAskingAndReturnsToReading() {
         val viewModel = editor(today)
         viewModel.onIntent(DiaryEditorIntent.ChangeText("새 글"))
         viewModel.onIntent(DiaryEditorIntent.Finish)
-        assertEquals(FinishRequest.Read, viewModel.state.value.finish)
-        assertTrue(viewModel.state.value.isEditing)
-        viewModel.onIntent(DiaryEditorIntent.ConfirmFinish)
+        assertEquals(null, viewModel.state.value.question)
         assertFalse(viewModel.state.value.isEditing)
         assertEquals(listOf(today to "새 글"), repository.saved)
+    }
+
+    @Test
+    fun leavingWithChangesSavesAndClosesWithoutAsking() = runTest {
+        val viewModel = editor(today)
+        viewModel.onIntent(DiaryEditorIntent.ChangeText("새 글"))
+        viewModel.onIntent(DiaryEditorIntent.Leave)
+        assertEquals(null, viewModel.state.value.question)
+        assertEquals(DiaryEditorSideEffect.Close, viewModel.sideEffect.first())
+        assertEquals(listOf(today to "새 글"), repository.saved)
+    }
+
+    @Test
+    fun leavingAnErasedEntryAsksFirstThenDeletesAndCloses() = runTest {
+        repository.entries.value = listOf(entry(yesterday, "어제 글"))
+        val viewModel = editor(yesterday)
+        viewModel.onIntent(DiaryEditorIntent.StartEditing)
+        viewModel.onIntent(DiaryEditorIntent.ChangeText(""))
+        viewModel.onIntent(DiaryEditorIntent.Leave)
+        assertEquals(DiaryQuestion.EraseAndClose, viewModel.state.value.question)
+        assertTrue(repository.saved.isEmpty())
+        viewModel.onIntent(DiaryEditorIntent.Confirm)
+        assertEquals(DiaryEditorSideEffect.Close, viewModel.sideEffect.first())
+        assertEquals(listOf(yesterday to ""), repository.saved)
     }
 
     @Test
     fun keepWritingClosesTheQuestionAndStaysInEditing() {
-        val viewModel = editor(today)
-        viewModel.onIntent(DiaryEditorIntent.ChangeText("새 글"))
-        viewModel.onIntent(DiaryEditorIntent.Finish)
+        repository.entries.value = listOf(entry(yesterday, "어제 글"))
+        val viewModel = editor(yesterday)
+        viewModel.onIntent(DiaryEditorIntent.StartEditing)
+        viewModel.onIntent(DiaryEditorIntent.ChangeText("고친 글"))
+        viewModel.onIntent(DiaryEditorIntent.AskRevert)
+        assertEquals(DiaryQuestion.Revert, viewModel.state.value.question)
         viewModel.onIntent(DiaryEditorIntent.KeepWriting)
-        assertEquals(null, viewModel.state.value.finish)
+        assertEquals(null, viewModel.state.value.question)
         assertTrue(viewModel.state.value.isEditing)
-    }
-
-    @Test
-    fun leavingWithChangesAsksFirstThenSavesAndCloses() = runTest {
-        val viewModel = editor(today)
-        viewModel.onIntent(DiaryEditorIntent.ChangeText("새 글"))
-        viewModel.onIntent(DiaryEditorIntent.Leave)
-        assertEquals(FinishRequest.Close, viewModel.state.value.finish)
-        viewModel.onIntent(DiaryEditorIntent.ConfirmFinish)
-        assertEquals(DiaryEditorSideEffect.Close, viewModel.sideEffect.first())
-        assertEquals(listOf(today to "새 글"), repository.saved)
+        assertEquals("고친 글", viewModel.state.value.text)
     }
 
     @Test

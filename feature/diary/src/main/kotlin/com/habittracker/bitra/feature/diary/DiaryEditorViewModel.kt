@@ -57,15 +57,18 @@ class DiaryEditorViewModel @Inject constructor(
         mutableState.update { DiaryEditorReducer.reduce(it, intent) }
         when (intent) {
             is DiaryEditorIntent.ChangeText -> if (mutableState.value != before) scheduleSave()
-            DiaryEditorIntent.Leave -> if (!before.hasChanges) effects.trySend(DiaryEditorSideEffect.Close)
-            DiaryEditorIntent.ConfirmFinish, DiaryEditorIntent.Revert -> {
-                flush(erase = true)
-                if (before.finish == FinishRequest.Close) effects.trySend(DiaryEditorSideEffect.Close)
+            DiaryEditorIntent.Leave -> if (!before.asksBeforeFinishing) {
+                flush(erase = false)
+                effects.trySend(DiaryEditorSideEffect.Close)
             }
-            DiaryEditorIntent.Flush -> flush(erase = false)
+            DiaryEditorIntent.Confirm -> {
+                flush(erase = true)
+                if (before.question == DiaryQuestion.EraseAndClose) effects.trySend(DiaryEditorSideEffect.Close)
+            }
+            DiaryEditorIntent.Finish, DiaryEditorIntent.Flush -> flush(erase = false)
             DiaryEditorIntent.TurnToOlder -> if (!before.isEditing) before.older?.let(::openEntry)
             DiaryEditorIntent.TurnToNewer -> if (!before.isEditing) before.newer?.let(::openEntry)
-            DiaryEditorIntent.StartEditing, DiaryEditorIntent.Finish, DiaryEditorIntent.KeepWriting -> Unit
+            DiaryEditorIntent.StartEditing, DiaryEditorIntent.AskRevert, DiaryEditorIntent.KeepWriting -> Unit
         }
     }
 

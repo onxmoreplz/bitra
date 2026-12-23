@@ -33,13 +33,12 @@ internal object DiaryListReducer {
         }
 
     /**
-     * 처음에 골라 둘 날. 보통은 오늘이지만, 자정을 넘긴 새벽([NIGHT_ENDS] 전)에 어제 글이 아직 없으면 어제다.
+     * 처음에 골라 둘 날. 보통은 오늘이지만, 자정을 넘긴 새벽([DiaryEntry.nightDay])에 어제 글이 아직 없으면 어제다.
      * 잠들기 전에 쓰는 사람에게 그 시각의 "오늘"은 아직 어제이기 때문이다.
      */
     private fun openingDay(today: LocalDate, time: LocalTime, entries: List<DiaryEntry>): LocalDate {
-        val yesterday = today.minusDays(1)
-        val stillLastNight = time < NIGHT_ENDS && DiaryEntry.canEdit(yesterday, today)
-        return if (stillLastNight && entries.none { it.date == yesterday }) yesterday else today
+        val night = DiaryEntry.nightDay(today, time)
+        return if (DiaryEntry.canEdit(night, today) && entries.none { it.date == night }) night else today
     }
 
     fun withGoals(state: DiaryListState, goals: DiaryGoals): DiaryListState = state.copy(goals = goals)
@@ -73,6 +72,4 @@ internal object DiaryListReducer {
         }
         return copy(month = next, selected = target)
     }
-
-    private val NIGHT_ENDS: LocalTime = LocalTime.of(4, 0)
 }

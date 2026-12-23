@@ -55,4 +55,7 @@
     <string name="settings_diary_lock">Diary lock</string>
     <string name="settings_diary_lock_detail">Asks for your fingerprint or screen lock when you open the diary</string>
     <string name="settings_diary_lock_unavailable">Set up a screen lock on your phone first.</string>
+    <string name="settings_section_diary">Diary</string>
+    <string name="settings_diary_reminder">Diary reminder</string>
+    <string name="settings_diary_reminder_detail">Only on days you haven\'t written</string>
 </resources>

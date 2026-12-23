@@ -47,7 +47,10 @@ class DiaryKoScreenshotTest {
     fun editorKeyboard() = capture("diary_editor_keyboard") { DiaryEditorKeyboardPreview() }
 
     @Test
-    fun finish() = capture("diary_finish") { DiaryFinishPreview() }
+    fun revert() = capture("diary_revert") { DiaryRevertPreview() }
+
+    @Test
+    fun editorNarrow() = capture("diary_editor_narrow") { DiaryEditorNarrowPreview() }
 
     @Test
     fun feed() = capture("diary_feed") { DiaryFeedPreview() }

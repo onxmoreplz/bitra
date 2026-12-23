@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.data.repository.SettingsRepository
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.SubscriptionStatus
 import java.time.Instant
@@ -11,7 +12,15 @@ import java.time.Instant
 @Composable
 internal fun SettingsScreenPreview() {
     HabitTrackerTheme {
-        SettingsScreen(state = SettingsState(hapticsEnabled = false), version = "1.0 (1)", onIntent = {}, onBack = {})
+        SettingsScreen(
+            state = SettingsState(
+                hapticsEnabled = false,
+                diaryReminder = SettingsRepository.DEFAULT_DIARY_REMINDER.copy(enabled = true),
+            ),
+            version = "1.0 (1)",
+            onIntent = {},
+            onBack = {},
+        )
     }
 }
 

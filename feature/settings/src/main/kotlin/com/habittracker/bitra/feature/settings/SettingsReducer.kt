@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.settings
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.SubscriptionStatus
 import com.habittracker.bitra.core.model.FeedbackSettings
+import com.habittracker.bitra.core.model.ReminderSettings
 
 /** 상태 전이 (MVI-03). 스위치는 누르는 즉시 바뀌고, 저장·로그아웃은 ViewModel 이 한다. */
 object SettingsReducer {
@@ -11,6 +12,10 @@ object SettingsReducer {
         is SettingsIntent.TurnHaptics -> state.copy(hapticsEnabled = intent.on)
         is SettingsIntent.TurnAnalytics -> state.copy(analyticsEnabled = intent.on)
         is SettingsIntent.TurnDiaryLock -> state.copy(diaryLockEnabled = intent.on)
+        is SettingsIntent.TurnDiaryReminder ->
+            state.copy(diaryReminder = state.diaryReminder.copy(enabled = intent.on))
+        is SettingsIntent.ChangeDiaryReminderTime ->
+            state.copy(diaryReminder = state.diaryReminder.copy(time = intent.time))
         SettingsIntent.SignOut -> if (state.signingOut) state else state.copy(confirmingSignOut = true)
         SettingsIntent.ConfirmSignOut ->
             state.copy(confirmingSignOut = false, signOutBlocked = false, signingOut = true)
@@ -34,6 +39,9 @@ object SettingsReducer {
     fun withAnalytics(state: SettingsState, enabled: Boolean): SettingsState = state.copy(analyticsEnabled = enabled)
 
     fun withDiaryLock(state: SettingsState, enabled: Boolean): SettingsState = state.copy(diaryLockEnabled = enabled)
+
+    fun withDiaryReminder(state: SettingsState, reminder: ReminderSettings): SettingsState =
+        state.copy(diaryReminder = reminder)
 
     fun withAccount(state: SettingsState, account: Account): SettingsState = state.copy(account = account)
 

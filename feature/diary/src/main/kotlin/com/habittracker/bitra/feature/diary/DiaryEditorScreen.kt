@@ -5,6 +5,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -63,8 +64,8 @@ internal fun DiaryEditorRoute(
             }
         }
     }
-    // 고친 글이 있을 때만 시스템 뒤로 가기를 가로채 작성 완료를 묻는다
-    BackHandler(enabled = state.hasChanges) { currentOnIntent(DiaryEditorIntent.Leave) }
+    // 글을 모두 지웠을 때만 시스템 뒤로 가기를 가로채 그날 일기를 지울지 묻는다
+    BackHandler(enabled = state.asksBeforeFinishing) { currentOnIntent(DiaryEditorIntent.Leave) }
     // 앱이 멈추거나 화면이 닫힐 때 기다리던 글을 바로 저장한다
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { currentOnIntent(DiaryEditorIntent.Flush) }
     DisposableEffect(viewModel) { onDispose { currentOnIntent(DiaryEditorIntent.Flush) } }
@@ -73,7 +74,7 @@ internal fun DiaryEditorRoute(
 
 /**
  * 글 한 편 (2026-12-22): 화면을 가득 채운 줄 노트 한 쪽. 이미 쓴 글은 읽기 모드로 열려 키보드가 뜨지 않고, "수정"을 누르면
- * 편집 모드가 된다. "완료"나 뒤로 가기로 편집을 끝낼 때 고친 것이 있으면 작성 완료를 묻는다. 본문 글꼴은 고운돋움이다.
+ * 편집 모드가 된다. "완료"나 뒤로 가기는 묻지 않고 저장하며, 글을 모두 지웠을 때만 묻는다. 본문 글꼴은 고운돋움이다.
  */
 @Composable
 internal fun DiaryEditorScreen(
@@ -95,8 +96,8 @@ internal fun DiaryEditorScreen(
                 }
             }
         }
-        if (state.finish != null) {
-            DiaryFinishDialog(state = state, onIntent = onIntent)
+        if (state.question != null) {
+            DiaryQuestionDialog(question = state.question, onIntent = onIntent)
         }
     }
 }
@@ -121,20 +122,39 @@ private fun PageHeader(state: DiaryEditorState, onIntent: (DiaryEditorIntent) ->
         } else {
             PageTurns(state = state, onIntent = onIntent, modifier = Modifier.align(Alignment.Center))
         }
+        HeaderActions(state = state, onIntent = onIntent, modifier = Modifier.align(Alignment.CenterEnd))
+    }
+}
+
+/** 오른쪽 위: 읽는 중이면 "수정", 쓰는 중이면 "완료". 이미 쓴 글을 고쳤으면 그 왼쪽에 "되돌리기"가 생긴다. */
+@Composable
+private fun HeaderActions(
+    state: DiaryEditorState,
+    onIntent: (DiaryEditorIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier) {
+        if (state.isEditing && state.canRevert) {
+            HeaderAction(
+                text = stringResource(R.string.diary_revert),
+                color = PressSoft,
+                onClick = { onIntent(DiaryEditorIntent.AskRevert) },
+            )
+        }
         if (state.hasAction) {
             HeaderAction(
                 text = stringResource(if (state.isEditing) R.string.diary_done else R.string.diary_edit),
+                color = BitraWalnut,
                 onClick = {
                     onIntent(if (state.isEditing) DiaryEditorIntent.Finish else DiaryEditorIntent.StartEditing)
                 },
-                modifier = Modifier.align(Alignment.CenterEnd),
             )
         }
     }
 }
 
 @Composable
-private fun HeaderAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun HeaderAction(text: String, color: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -142,7 +162,7 @@ private fun HeaderAction(text: String, onClick: () -> Unit, modifier: Modifier =
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ActionPadding),
     ) {
-        Text(text = text, style = MaterialTheme.typography.labelLarge, color = BitraWalnut)
+        Text(text = text, style = MaterialTheme.typography.labelLarge, color = color)
     }
 }
 
@@ -215,4 +235,4 @@ private fun BodyField(
 
 private val HeaderHeight = 48.dp
 private val HeaderPadding = 12.dp
-private val ActionPadding = 14.dp
+private val ActionPadding = 9.dp

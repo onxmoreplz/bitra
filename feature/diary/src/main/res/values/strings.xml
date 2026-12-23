@@ -17,9 +17,6 @@
     <string name="diary_goal_count">%1$d / %2$d</string>
     <string name="diary_edit">Edit</string>
     <string name="diary_done">Done</string>
-    <string name="diary_finish_title">Finish this entry?</string>
-    <string name="diary_finish_message">It\'s saved, and you can edit it again anytime.</string>
-    <string name="diary_finish_keep">Keep writing</string>
     <string name="diary_feed_open">See all</string>
     <string name="diary_feed_title">All entries</string>
     <string name="diary_older_entry">Older entry</string>
@@ -37,7 +34,6 @@
     <string name="diary_erase_title">Delete this day\'s entry?</string>
     <string name="diary_erase_message">The page is empty, so the entry will be deleted.</string>
     <string name="diary_erase_confirm">Delete</string>
-    <string name="diary_revert">Undo my changes</string>
     <string name="diary_locked_title">Your diary is locked</string>
     <string name="diary_unlock">Unlock</string>
     <string name="diary_search_hint">Search your entries</string>
@@ -45,4 +41,8 @@
     <string name="diary_search_none">No entries match.</string>
     <string name="diary_memory_year">A year ago today</string>
     <string name="diary_memory_month">A month ago today</string>
+    <string name="diary_keep_writing">Keep writing</string>
+    <string name="diary_revert">Revert</string>
+    <string name="diary_revert_title">Go back to the earlier text?</string>
+    <string name="diary_revert_message">What you just changed will be lost.</string>
 </resources>

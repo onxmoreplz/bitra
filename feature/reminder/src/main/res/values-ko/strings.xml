@@ -7,4 +7,8 @@
     <string name="schedule_channel_description">일정과 특별한 날 알림</string>
     <string name="schedule_today">오늘이에요.</string>
     <string name="schedule_tomorrow">내일이에요.</string>
+    <string name="diary_channel_name">일기 알림</string>
+    <string name="diary_channel_description">일기를 쓰지 않은 날 저녁에 알림</string>
+    <string name="diary_reminder_title">오늘 하루는 어땠나요?</string>
+    <string name="diary_reminder_text">아직 오늘 일기를 쓰지 않았어요.</string>
 </resources>

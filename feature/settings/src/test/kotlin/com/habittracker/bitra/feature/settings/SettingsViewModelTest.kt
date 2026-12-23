@@ -4,6 +4,7 @@ import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.SubscriptionStatus
 import java.time.Instant
+import java.time.LocalTime
 import com.habittracker.bitra.core.model.AppLinks
 import com.habittracker.bitra.core.data.repository.SignOutResult
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
@@ -77,6 +78,17 @@ class SettingsViewModelTest {
         viewModel.onIntent(SettingsIntent.TurnDiaryLock(true))
         assertTrue(viewModel.state.value.diaryLockEnabled)
         assertTrue(settings.diaryLock.value)
+    }
+
+    @Test
+    fun theDiaryReminderKeepsItsTimeWhenTurnedOffAndOn() {
+        viewModel.onIntent(SettingsIntent.TurnDiaryReminder(true))
+        viewModel.onIntent(SettingsIntent.ChangeDiaryReminderTime(LocalTime.of(23, 10)))
+        assertEquals(LocalTime.of(23, 10), settings.diaryReminder.value.time)
+        assertTrue(settings.diaryReminder.value.enabled)
+        viewModel.onIntent(SettingsIntent.TurnDiaryReminder(false))
+        assertFalse(settings.diaryReminder.value.enabled)
+        assertEquals(LocalTime.of(23, 10), viewModel.state.value.diaryReminder.time)
     }
 
     @Test

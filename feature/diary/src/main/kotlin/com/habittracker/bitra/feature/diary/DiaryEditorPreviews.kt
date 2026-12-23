@@ -74,18 +74,34 @@ internal fun DiaryEditorKeyboardPreview() {
 
 @Preview
 @Composable
-internal fun DiaryFinishPreview() {
-    HabitTrackerTheme {
-        DiaryFinishCard(state = DiaryEditorState(date = PreviewToday, text = SAMPLE_TODAY), onIntent = {})
-    }
+internal fun DiaryRevertPreview() {
+    HabitTrackerTheme { DiaryQuestionCard(question = DiaryQuestion.Revert, onIntent = {}) }
 }
 
 /** 이미 쓴 글을 모두 지우고 끝내려 한다. */
 @Preview
 @Composable
 internal fun DiaryErasePreview() {
+    HabitTrackerTheme { DiaryQuestionCard(question = DiaryQuestion.EraseAndRead, onIntent = {}) }
+}
+
+/** 좁은 폰(360dp)에서 긴 글을 고치는 중: 글자 수와 "되돌리기"·"완료"가 겹치지 않아야 한다. */
+@Preview
+@Composable
+internal fun DiaryEditorNarrowPreview() {
     HabitTrackerTheme {
-        DiaryFinishCard(state = DiaryEditorState(date = PreviewToday, startedFrom = SAMPLE_TODAY), onIntent = {})
+        DiaryEditorScreen(
+            state = DiaryEditorState(
+                date = PreviewToday,
+                isLoading = false,
+                text = SAMPLE_PAST.repeat(LONG_ENTRY),
+                canEdit = true,
+                isEditing = true,
+                startedFrom = SAMPLE_PAST,
+            ),
+            onIntent = {},
+            modifier = Modifier.size(width = 360.dp, height = 640.dp),
+        )
     }
 }
 
@@ -94,3 +110,6 @@ internal fun DiaryErasePreview() {
 internal fun DiaryLockedPreview() {
     HabitTrackerTheme { DiaryLockedScreen(onUnlock = {}, onBack = {}) }
 }
+
+/** 글자 수가 네 자리가 될 만큼 되풀이한다. */
+private const val LONG_ENTRY = 10

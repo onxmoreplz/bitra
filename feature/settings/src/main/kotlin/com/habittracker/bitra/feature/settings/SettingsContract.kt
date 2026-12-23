@@ -1,7 +1,10 @@
 package com.habittracker.bitra.feature.settings
 
+import com.habittracker.bitra.core.data.repository.SettingsRepository
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.SubscriptionStatus
+import com.habittracker.bitra.core.model.ReminderSettings
+import java.time.LocalTime
 
 data class SettingsState(
     val soundsEnabled: Boolean = true,
@@ -10,6 +13,8 @@ data class SettingsState(
     val analyticsEnabled: Boolean = true,
     /** 다이어리를 열 때 휴대폰 잠금을 확인하는지. */
     val diaryLockEnabled: Boolean = false,
+    /** 저녁 일기 알림. 그날 글이 없을 때만 울린다. */
+    val diaryReminder: ReminderSettings = SettingsRepository.DEFAULT_DIARY_REMINDER,
     val account: Account = Account.Guest,
     /** 서버가 확인한 구독 상태 (만료는 서버 시각 기준). */
     val subscription: SubscriptionStatus = SubscriptionStatus.NotSubscribed,
@@ -33,6 +38,10 @@ sealed interface SettingsIntent {
 
     /** 휴대폰 주인임을 확인했다: 다이어리 잠금을 켜거나 끈다. */
     data class TurnDiaryLock(val on: Boolean) : SettingsIntent
+
+    data class TurnDiaryReminder(val on: Boolean) : SettingsIntent
+
+    data class ChangeDiaryReminderTime(val time: LocalTime) : SettingsIntent
 
     data object SignIn : SettingsIntent
 

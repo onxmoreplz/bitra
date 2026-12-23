@@ -83,10 +83,10 @@ data class DiaryEditorState(
     val canEdit: Boolean = false,
     /** 편집 모드인지. 읽기 모드에서는 입력칸이 없어 키보드가 뜨지 않는다. */
     val isEditing: Boolean = false,
-    /** 편집을 시작할 때의 글. 고친 것이 없으면 작성 완료를 묻지 않는다. */
+    /** 편집을 시작할 때의 글. 여기로 되돌릴 수 있다. */
     val startedFrom: String = "",
-    /** 작성 완료를 묻는 창이 떠 있으면, 확인한 뒤 할 일. */
-    val finish: FinishRequest? = null,
+    /** 떠 있는 묻는 창. 평소에는 묻지 않고, 글을 잃을 수 있을 때만 묻는다. */
+    val question: DiaryQuestion? = null,
     /** 화면의 글이 저장된 글과 같은지. */
     val saved: Boolean = true,
     /** 오늘 글인지. 빈 종이의 물음이 달라진다. */
@@ -99,7 +99,10 @@ data class DiaryEditorState(
     val isErased: Boolean get() = text.isBlank() && startedFrom.isNotBlank()
 
     /** 고치기 전의 글로 되돌릴 수 있는지. */
-    val canRevert: Boolean get() = startedFrom.isNotBlank()
+    val canRevert: Boolean get() = hasChanges && startedFrom.isNotBlank()
+
+    /** 이대로 끝내면 쓴 글이 지워지므로 먼저 물어야 하는지. */
+    val asksBeforeFinishing: Boolean get() = isEditing && isErased
 
     val hasChanges: Boolean
         get() = isEditing && DiaryEntry.normalize(text) != DiaryEntry.normalize(startedFrom)
@@ -109,8 +112,8 @@ data class DiaryEditorState(
         get() = canEdit && (!isEditing || text.isNotBlank() || hasChanges)
 }
 
-/** 작성 완료를 확인한 뒤: 읽기 모드로 바꾸거나([Read]) 화면을 닫는다([Close]). */
-enum class FinishRequest { Read, Close }
+/** 묻는 창: 그날 글을 지우고 읽기 모드로([EraseAndRead]) 또는 화면을 닫는다([EraseAndClose]), 고치기 전으로 되돌린다([Revert]). */
+enum class DiaryQuestion { EraseAndRead, EraseAndClose, Revert }
 
 sealed interface DiaryEditorIntent {
     data class ChangeText(val text: String) : DiaryEditorIntent
@@ -118,17 +121,17 @@ sealed interface DiaryEditorIntent {
     /** "수정"을 눌렀다: 편집 모드로 바꾼다. */
     data object StartEditing : DiaryEditorIntent
 
-    /** "완료"를 눌렀다. 고친 것이 있으면 작성 완료를 묻는다. */
+    /** "완료"를 눌렀다. 저장하고 읽기 모드로 바꾼다. 글을 모두 지웠으면 먼저 묻는다. */
     data object Finish : DiaryEditorIntent
 
-    /** 뒤로 가기를 눌렀다. 고친 것이 있으면 작성 완료를 묻고, 없으면 바로 닫는다. */
+    /** 뒤로 가기를 눌렀다. 저장하고 닫는다. 글을 모두 지웠으면 먼저 묻는다. */
     data object Leave : DiaryEditorIntent
 
-    /** 묻는 창에서 "완료". */
-    data object ConfirmFinish : DiaryEditorIntent
+    /** "되돌리기"를 눌렀다. 방금 고친 글이 사라지므로 먼저 묻는다. */
+    data object AskRevert : DiaryEditorIntent
 
-    /** 묻는 창에서 "고치기 전으로 되돌리기". */
-    data object Revert : DiaryEditorIntent
+    /** 묻는 창에서 확인했다. */
+    data object Confirm : DiaryEditorIntent
 
     /** 읽기 모드에서 앞서 쓴 글로 넘긴다. */
     data object TurnToOlder : DiaryEditorIntent

@@ -138,6 +138,15 @@ start 8
 shot 29_diary_locked_again
 adb shell locksettings clear --old 1234 || true
 adb shell am force-stop "$PKG"
+# 저녁 일기 알림: 오늘 글을 지운 상태로 만들고 알림 시각이 된 것처럼 깨워, 알림이 오고 누르면 다이어리가 열리는지 본다
+adb shell "sqlite3 $DATA/databases/$DB 'UPDATE diary_entries SET deleted_at = 1 WHERE date_epoch_day = (SELECT MAX(date_epoch_day) FROM diary_entries)'" || true
+start 30
+tap "설정" && sleep 6 && tap "일기 알림" && sleep 6 && shot 30_settings_diary_reminder || true
+adb shell am broadcast -n "$PKG/com.habittracker.bitra.feature.reminder.DiaryReminderReceiver" || true
+sleep 5
+adb shell cmd statusbar expand-notifications && sleep 4 && shot 31_diary_notification || true
+tap "오늘 하루는 어땠나요?" && sleep 10 && shot 32_diary_from_notification || true
+adb shell am force-stop "$PKG"
 # 카메라 구멍이 커서 상태 바가 높은 기기 (겹침·간격 확인용)
 adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall || true
 # 이미 떠 있는 시스템은 상태 바 높이를 바로 바꾸지 않아, 안드로이드 화면 계층을 다시 띄운다

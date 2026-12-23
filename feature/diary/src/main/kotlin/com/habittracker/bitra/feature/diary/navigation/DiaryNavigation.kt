@@ -18,7 +18,8 @@ const val DIARY_ENTRY_ROUTE = "diary/{$DATE_ARG}"
 /** 모아보기. "diary/{date}" 와 겹치지 않는 주소를 쓴다. */
 const val DIARY_FEED_ROUTE = "diary-feed"
 
-fun NavController.navigateToDiary() = navigate(DIARY_ROUTE)
+/** 다이어리를 보던 중에 알림을 눌러도 같은 화면이 겹쳐 쌓이지 않는다. */
+fun NavController.navigateToDiary() = navigate(DIARY_ROUTE) { launchSingleTop = true }
 
 fun NavController.navigateToDiaryEntry(date: LocalDate) = navigate("diary/$date")
 
