@@ -1,0 +1,50 @@
+package com.habittracker.bitra.feature.habitdetail
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
+import com.habittracker.bitra.core.designsystem.component.BitraSheetHandle
+import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.model.BeadColor
+import java.time.ZonedDateTime
+
+/* 메모 시트의 안쪽 프리뷰. 캡처 테스트(TEST-05)도 이 프리뷰를 그린다. */
+
+private val PreviewBead = NotedBead(
+    ordinal = 4,
+    color = BeadColor.WOOD,
+    at = ZonedDateTime.parse("2026-12-22T23:25:00+09:00[Asia/Seoul]"),
+)
+
+@Composable
+private fun SheetFrame(content: @Composable ColumnScope.() -> Unit) {
+    HabitTrackerTheme {
+        Column(modifier = Modifier.background(Color.White)) {
+            BitraSheetHandle(modifier = Modifier.align(Alignment.CenterHorizontally))
+            content()
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun BeadNoteEmptyPreview() {
+    SheetFrame {
+        BeadNoteContent(BeadNoteForm("b", "", isEditing = false), PreviewBead, onType = {}, onSave = {})
+    }
+}
+
+/** 60자를 꽉 채워 종이가 길어진 모습. */
+@Preview
+@Composable
+internal fun BeadNoteLongPreview() {
+    SheetFrame {
+        val note = "Almost skipped it because of the rain, but I went anyway :-)"
+        BeadNoteContent(BeadNoteForm("b", note, isEditing = true), PreviewBead, onType = {}, onSave = {})
+    }
+}

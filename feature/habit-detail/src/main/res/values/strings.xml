@@ -34,6 +34,7 @@
     <string name="habit_detail_open_board">History</string>
     <string name="habit_detail_menu_symbol" translatable="false">···</string>
     <string name="habit_detail_menu_description">More options</string>
+    <string name="habit_detail_note_remove">Remove note</string>
     <string name="habit_detail_menu_edit">Edit jar</string>
     <string name="habit_detail_menu_delete">Delete jar</string>
     <string name="habit_detail_edit_title">Edit jar</string>
@@ -68,8 +69,6 @@
     <string name="habit_detail_note_title">Add a note</string>
     <string name="habit_detail_note_edit_title">Edit note</string>
     <string name="habit_detail_note_placeholder">What happened today?</string>
-    <string name="habit_detail_note_hint">Leave it empty to remove the note.</string>
-    <string name="habit_detail_note_close">Close</string>
     <string name="habit_detail_note_save">Save</string>
     <string name="habit_detail_menu_invite">Invite someone</string>
     <string name="habit_detail_shared_you">You</string>

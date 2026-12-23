@@ -89,6 +89,12 @@ class HabitDetailKoScreenshotTest {
     @Test
     fun editHabitNameMissing() = capture("edit_habit_name_missing") { EditHabitPageNameMissingPreview() }
 
+    @Test
+    fun beadNoteEmpty() = capture("bead_note_empty") { BeadNoteEmptyPreview() }
+
+    @Test
+    fun beadNoteLong() = capture("bead_note_long") { BeadNoteLongPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }

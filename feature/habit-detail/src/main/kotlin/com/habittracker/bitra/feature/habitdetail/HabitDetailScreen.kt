@@ -141,7 +141,10 @@ internal fun HabitDetailScreen(
                 onConfirm = onBack,
             )
         }
-        state.noteEditor?.let { form -> BeadNoteSheet(form = form, onIntent = onIntent) }
+        val notedBead = state.notedBead
+        state.noteEditor?.let { form ->
+            if (notedBead != null) BeadNoteSheet(form = form, bead = notedBead, onIntent = onIntent)
+        }
         state.openShelfJar?.let { FortuneSlipsSheet(state = state, jarIndex = it, onIntent = onIntent) }
         state.invite?.let { sheet -> InviteSheetView(sheet = sheet, onIntent = onIntent) }
         LeaveJarDialog(state = state, onIntent = onIntent)

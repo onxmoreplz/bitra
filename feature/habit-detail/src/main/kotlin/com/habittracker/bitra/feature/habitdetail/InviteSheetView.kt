@@ -13,9 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,7 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
-import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
+import com.habittracker.bitra.core.designsystem.component.BitraSheet
 
 /**
  * 초대 시트 (시안 26). 링크를 공유하는 것이 기본이고, 코드는 직접 넣을 때를 위해 크게 보여준다.
@@ -42,11 +40,8 @@ internal fun InviteSheetView(
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ModalBottomSheet(
-        sheetMaxWidth = MAX_CONTENT_WIDTH_DP.dp,
+    BitraSheet(
         onDismissRequest = { onIntent(HabitDetailSharedIntent.CloseInvite) },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Color.White,
         modifier = modifier,
     ) {
         Column(modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 28.dp)) {

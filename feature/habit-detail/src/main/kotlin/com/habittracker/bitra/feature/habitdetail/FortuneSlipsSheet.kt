@@ -9,9 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -29,14 +27,13 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.jarscene.SettledPile
+import com.habittracker.bitra.core.designsystem.component.BitraSheet
 import com.habittracker.bitra.core.jarscene.cachedSettledPile
 import com.habittracker.bitra.core.jarscene.settledPile
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 
 /**
  * 선반의 완성 병을 눌렀을 때: 그 병에 남긴 메모를 포춘쿠키 속 종이 조각처럼 한 장씩 꺼내 본다 (2026-12-09).
@@ -50,11 +47,8 @@ internal fun FortuneSlipsSheet(
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ModalBottomSheet(
-        sheetMaxWidth = MAX_CONTENT_WIDTH_DP.dp,
+    BitraSheet(
         onDismissRequest = { onIntent(HabitDetailShelfIntent.CloseShelfJar) },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Color.White,
         modifier = modifier,
     ) {
         FortuneSlipsContent(state = state, jarIndex = jarIndex)
@@ -131,7 +125,6 @@ private fun SlipList(state: HabitDetailState, locale: Locale, modifier: Modifier
                 date = dateFormat.format(at) + SLIP_DATE_TIME_SEPARATOR + timeFormat.format(at),
                 note = drop.note.orEmpty(),
                 ordinal = dropIndex + 1,
-                seed = drop.id.hashCode(),
                 tilt = if (slipIndex % 2 == 0) -SLIP_TILT else SLIP_TILT,
             )
         }

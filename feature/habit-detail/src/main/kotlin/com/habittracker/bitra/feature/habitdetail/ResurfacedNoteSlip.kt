@@ -72,7 +72,6 @@ internal fun ResurfacedNoteSlip(
                     date = ago + DATE_SEPARATOR + shown.date.format(format),
                     note = shown.note,
                     ordinal = ordinal,
-                    seed = shown.beadId.hashCode(),
                     tilt = SLIP_TILT,
                 )
             }

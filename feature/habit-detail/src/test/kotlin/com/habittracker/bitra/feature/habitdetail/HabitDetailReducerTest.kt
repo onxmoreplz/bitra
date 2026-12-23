@@ -378,6 +378,16 @@ class HabitDetailReducerTest {
     }
 
     @Test
+    fun theNoteSheetShowsWhichBeadInTheJarItIs() {
+        val at = Instant.parse("2026-11-20T01:00:00Z")
+        val state = HabitDetailReducer.reduce(HabitDetailState(), habit, drops(3, at), today, seoul)
+        assertEquals(null, state.notedBead)
+        val opened = HabitDetailReducer.reduce(state, HabitDetailNoteIntent.EditBeadNote("b2"))
+        assertEquals(3, opened.notedBead?.ordinal)
+        assertEquals(opened.drops[2].droppedAt, opened.notedBead?.at?.toInstant())
+    }
+
+    @Test
     fun typingIsCutAtTheNoteLimitAndSaveOrCancelCloses() {
         val open = HabitDetailState(noteEditor = BeadNoteForm("b0", "", isEditing = false))
         val typed = HabitDetailReducer.reduce(open, HabitDetailNoteIntent.TypeBeadNote("a".repeat(80)))
