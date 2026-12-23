@@ -2,16 +2,15 @@ package com.habittracker.bitra.feature.diary
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -42,13 +41,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
+import com.habittracker.bitra.core.designsystem.theme.GowunDodum
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
 import com.habittracker.bitra.core.model.DiaryEntry
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import java.time.format.TextStyle as DayStyle
 
 @Composable
 internal fun DiaryFeedRoute(
@@ -68,7 +67,7 @@ internal fun DiaryFeedRoute(
     DiaryFeedScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
 }
 
-/** 모아보기: 왼쪽에 날짜, 오른쪽에 글. 달이 바뀌는 곳에만 작은 제목을 둔다. 누르면 그 글이 읽기 모드로 열린다. */
+/** 모아보기: 날짜 한 줄 아래에 글. 달이 바뀌는 곳에만 작은 제목을 둔다. 누르면 그 글이 읽기 모드로 열린다. */
 @Composable
 internal fun DiaryFeedScreen(
     state: DiaryFeedState,
@@ -185,32 +184,41 @@ private fun FeedDivider() {
     HorizontalDivider(
         thickness = 1.dp,
         color = RowLine,
-        modifier = Modifier.padding(start = SidePadding + DateWidth, end = SidePadding),
+        modifier = Modifier.padding(horizontal = SidePadding),
     )
 }
 
 @Composable
 private fun FeedRow(entry: DiaryEntry, query: String, onClick: () -> Unit) {
-    val locale = Locale.getDefault()
     val spoken = rememberLongDate(entry.date)
-    Row(
+    Column(
+        verticalArrangement = Arrangement.spacedBy(DateGap),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = SidePadding, vertical = RowPadding),
     ) {
-        Column(modifier = Modifier.width(DateWidth).clearAndSetSemantics { contentDescription = spoken }) {
-            Text(text = entry.date.dayOfMonth.toString(), style = DayNumberStyle)
-            Text(text = entry.date.dayOfWeek.getDisplayName(DayStyle.SHORT, locale), style = WeekdayStyle)
-        }
+        Text(
+            text = rememberDayLabel(entry.date),
+            style = DayStyle,
+            modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
+        )
         Text(
             text = remember(entry.body, query) { foundText(entry.body, query) },
             style = PageText,
             color = PressInk,
             maxLines = BODY_LINES,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
         )
+    }
+}
+
+/** "12일 토요일". 해와 달은 위의 [MonthLabel] 에 있다. */
+@Composable
+private fun rememberDayLabel(date: LocalDate): String {
+    val locale = Locale.getDefault()
+    return remember(date, locale) {
+        date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dEEEE"), locale))
     }
 }
 
@@ -221,23 +229,17 @@ private val MonthStyle = TextStyle(
     letterSpacing = 0.6.sp,
     color = PressSoft,
 )
-private val DayNumberStyle = TextStyle(
-    fontFamily = MaruBuri,
-    fontSize = 21.sp,
-    lineHeight = 25.sp,
-    color = PressInk,
-)
-private val WeekdayStyle = TextStyle(
-    fontFamily = MaruBuri,
-    fontSize = 11.sp,
-    lineHeight = 15.sp,
-    color = Color(0xFFA98B72),
+private val DayStyle = TextStyle(
+    fontFamily = GowunDodum,
+    fontSize = 12.sp,
+    lineHeight = 16.sp,
+    color = PressSoft,
 )
 private val RowLine = Color(0xFFEFECE8)
 private val TopBarHeight = 56.dp
 private val BarPadding = 10.dp
 private val SidePadding = 24.dp
-private val DateWidth = 52.dp
+private val DateGap = 6.dp
 private val RowPadding = 18.dp
 private val MonthTop = 22.dp
 private val MonthBottom = 2.dp
