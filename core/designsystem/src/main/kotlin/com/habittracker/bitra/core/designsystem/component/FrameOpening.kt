@@ -11,11 +11,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Matrix
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.habittracker.bitra.core.designsystem.R
@@ -34,9 +33,17 @@ class FrameOpening(val topLeft: Offset, val topRight: Offset, val bottomLeft: Of
 @Composable
 fun rememberFramePicture(path: String?, sample: Int = 1): ImageBitmap? {
     if (path == null) {
-        val print = ImageBitmap.imageResource(R.drawable.frame_print)
-        // 몇 배로 줄여 그리므로 밉맵을 켜 둥근 선이 자글거리지 않게 한다
-        return remember(print) { print.apply { asAndroidBitmap().setHasMipMap(true) } }
+        val resources = LocalContext.current.resources
+        // 사진처럼 줄여 읽는다: 몇 배 큰 그림을 한 번에 줄여 그리면 둥근 선이 자글거린다
+        return remember(resources, sample) {
+            val options = BitmapFactory.Options().apply {
+                inScaled = false
+                inSampleSize = sample
+            }
+            BitmapFactory.decodeResource(resources, R.drawable.frame_print, options)
+                .apply { setHasMipMap(true) }
+                .asImageBitmap()
+        }
     }
     val picture by produceState<ImageBitmap?>(initialValue = null, path, sample) {
         value = withContext(Dispatchers.IO) {

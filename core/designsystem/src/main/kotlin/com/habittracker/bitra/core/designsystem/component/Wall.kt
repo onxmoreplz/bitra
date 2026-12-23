@@ -32,7 +32,10 @@ private val BrightWallBottom = Color(0xFFFFFFFF)
 private val LightBand = Color(0x2EFFFFFF)
 private val ShadeBand = Color(0x066E503D)
 
-// 판자 그림(wall_shelf.webp)의 기준: 판자 폭 363dp, 양옆 그림자 여백 12dp
+/** 서로 다른 나무에서 켠 판자 셋. */
+private val PlankImages = listOf(R.drawable.wall_shelf_1, R.drawable.wall_shelf_2, R.drawable.wall_shelf_3)
+
+// 판자 그림(wall_shelf_*.webp)의 기준: 판자 폭 363dp, 양옆 그림자 여백 12dp
 private val PlankNativeWidth = 363.dp
 private val PlankMargin = 12.dp
 
@@ -87,16 +90,16 @@ private const val BAND_SLOPE = 0.35f
 
 /**
  * 벽에 달린 선반 한 줄: 기둥 없이 판자만 떠 있고, 판자 아래 오른쪽 벽에 비스듬한 그림자가 진다.
- * [content] 의 병은 판자 윗면 한가운데에 서도록 아래가 겹친다.
+ * [content] 의 병은 판자 윗면 한가운데에 서도록 아래가 겹친다. [grain] 은 몇 번째 줄인지: 줄마다 결이 다른 판자를 돌려 쓴다.
  */
 @Composable
-fun WallShelf(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+fun WallShelf(modifier: Modifier = Modifier, grain: Int = 0, content: @Composable RowScope.() -> Unit) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = WallShelfInset),
     ) {
-        WallPlank(modifier = Modifier.align(Alignment.BottomCenter))
+        WallPlank(grain = grain, modifier = Modifier.align(Alignment.BottomCenter))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -113,8 +116,8 @@ fun WallShelf(modifier: Modifier = Modifier, content: @Composable RowScope.() ->
  * 높이는 [PlankHeight] 라 병·화분 자리는 그대로다. 그림자는 상자 아래로 넘쳐 그린다.
  */
 @Composable
-private fun WallPlank(modifier: Modifier = Modifier) {
-    val plank = ImageBitmap.imageResource(R.drawable.wall_shelf)
+private fun WallPlank(grain: Int, modifier: Modifier = Modifier) {
+    val plank = ImageBitmap.imageResource(PlankImages[grain % PlankImages.size])
     Box(
         modifier = modifier
             .fillMaxWidth()

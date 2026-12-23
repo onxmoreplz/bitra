@@ -1,9 +1,9 @@
 """메인·상세 화면의 소품을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22). 재질·도우미는 render_room.py 것을 쓴다.
 
-  wall_shelf.webp       메인 벽 선반 (판자 363×20dp + 둘레 그림자). 왼쪽 위 빛
+  wall_shelf_1~3.webp   메인 벽 선반 (판자 363×20dp + 둘레 그림자). 왼쪽 위 빛
   detail_shelf.webp     상세 화면 큰 선반 (378×48dp + 그림자)
   detail_ledge.webp     상세 화면 아래 보관 선반 (363×18dp + 그림자)
-  diary_book.webp       리넨 다이어리      jar_coaster.webp  황마 코스터
+  diary_book.webp       북클로스 다이어리   jar_coaster.webp  황마 코스터
   jar_tag.webp          삼끈 나비 매듭과 이름표      shelf_mini_jar.webp  코르크 병
   baseboard.webp        걸레받이 단면 (가로로 늘여 쓴다)
 
@@ -24,8 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import render_room as room  # noqa: E402
 from render_room import (  # noqa: E402
-    add, box, catcher, lathe, light, linen, material, math_node,
-    mesh_object, mix, oak, over, plain, ramp, reset, rounded, shoot, world, Tubes)
+    add, box, catcher, lathe, light, material, math_node,
+    mesh_object, mix, over, plain, ramp, reset, rounded, shoot, world, Tubes)
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 CORE = "core/designsystem/src/main/res/drawable-nodpi"
@@ -72,47 +72,161 @@ def shade_only(img, strength, floor=0.0, rim=(24, 24)):
     return np.dstack([np.zeros((h, w, 3), np.float32), a * 255]).astype(np.uint8)
 
 
+# ---------------------------------------------------------------- 나무
+
+def timber(name, seed, axis="x", ring=0.52, core=(9.0, -30.0), dye=(1.0, 1.0, 1.0), rough=0.44, contrast=1.0):
+    """통나무에서 켠 오크 (2026-12-23): 나이테를 통나무 축에서 잰 거리로 만들어 윗면의 산 무늬, 앞면의 곧은 줄, 마구리의 둥근 테가 한 덩어리로 이어진다.
+    봄나무의 짧은 물관, 가는 섬유, 밝은 방사 조직, 판마다 다른 얼룩까지. 단위는 cm, axis = 결 방향, core = 통나무 가운데 (나머지 두 축)."""
+    m, nt, out = material(name)
+    M = lambda op, a, b=0.0: math_node(nt, op, a, b)
+    r = random.Random(seed)
+    raw = add(nt, "ShaderNodeSeparateXYZ", {0: add(nt, "ShaderNodeTexCoord").outputs["Object"]}).outputs
+    a_, b_ = [k for k in range(3) if k != "xyz".index(axis)]
+    u, a, b = M("ADD", raw["xyz".index(axis)], r.random() * 500), raw[a_], raw[b_]
+
+    def noise(su, sab, detail=2.0, rough_=0.5, off=0.0):
+        v = add(nt, "ShaderNodeCombineXYZ", {0: M("MULTIPLY", u, su), 1: M("ADD", M("MULTIPLY", a, sab), off + seed * 3.7), 2: M("MULTIPLY", b, sab)}).outputs[0]
+        return add(nt, "ShaderNodeTexNoise", {"Vector": v, "Scale": 1.0, "Detail": detail, "Roughness": rough_}).outputs[0]
+    centred = lambda n, k: M("MULTIPLY", M("SUBTRACT", n, 0.5), k)
+    # 나무가 곧게 자라지 않아 나이테가 길이 방향으로 굽이친다
+    da = M("ADD", M("SUBTRACT", a, core[0]), M("ADD", centred(noise(0.013, 0.02), 26.0), centred(noise(0.05, 0.10, off=40), 3.0)))
+    db = M("ADD", M("SUBTRACT", b, core[1]), M("ADD", centred(noise(0.010, 0.02, off=80), 9.0), centred(noise(0.09, 0.35, off=120), 0.55)))
+    dist = M("SQRT", M("ADD", M("MULTIPLY", da, da), M("MULTIPLY", db, db)))
+    saw = M("FRACT", M("DIVIDE", dist, ring))
+    late = ramp(nt, saw, [(0.0, (0.55,) * 3), (0.10, (0.08,) * 3), (0.55, (0.30,) * 3), (0.90, (1.0,) * 3), (0.985, (0.95,) * 3)])
+    spring = ramp(nt, saw, [(0.02, (0.2,) * 3), (0.08, (1,) * 3), (0.34, (0.75,) * 3), (0.52, (0,) * 3)])
+    fibre = noise(0.10, 5.0, 5.0, 0.66)
+    pore = ramp(nt, noise(0.50, 9.0, 2.0, off=7), [(0.57, (0, 0, 0)), (0.67, (1, 1, 1))])
+    pore = M("MULTIPLY", pore, spring)
+    ray = ramp(nt, noise(1.3, 2.6, 1.0, off=19), [(0.70, (0, 0, 0)), (0.78, (1, 1, 1))])
+    cloud = noise(0.022, 0.05, 3.0, off=33)
+    f = M("ADD", M("MULTIPLY", late, 0.44 * contrast), M("ADD", centred(fibre, 0.95 * contrast), centred(cloud, 0.60)))
+    d = lambda c: tuple(x * y for x, y in zip(c, dye))
+    col = ramp(nt, M("ADD", f, 0.28), [(0.10, d((0.735, 0.545, 0.340))), (0.42, d((0.610, 0.415, 0.232))), (0.72, d((0.455, 0.280, 0.140))), (1.0, d((0.325, 0.185, 0.085)))])
+    col = mix(nt, M("MULTIPLY", pore, 0.55 * contrast), col, d((0.150, 0.080, 0.036)))
+    col = mix(nt, M("MULTIPLY", ray, 0.16), col, d((0.82, 0.64, 0.42)))
+    height = M("SUBTRACT", M("MULTIPLY", fibre, 0.35), M("ADD", M("MULTIPLY", pore, 0.8), M("MULTIPLY", late, -0.12)))
+    bump = add(nt, "ShaderNodeBump", {"Strength": 0.30, "Distance": 0.05, "Height": height}).outputs[0]
+    b = add(nt, "ShaderNodeBsdfPrincipled", {
+        "Base Color": col, "Normal": bump, "Specular IOR Level": 0.42, "Coat Weight": 0.10, "Coat Roughness": 0.35,
+        "Roughness": M("ADD", rough, M("MULTIPLY", pore, 0.25))})
+    nt.links.new(b.outputs[0], out.inputs[0])
+    return m
+
+
+def unseen(ob):
+    """카메라에는 안 보이고 빛만 주고받는 것: 벽·판자가 물건 아래와 뒤를 어둡게 하고 제 색을 되비춘다."""
+    ob.visible_camera = False
+    return ob
+
+
+def eased(ob, amount, seed, step=1.0):
+    """대패로 다듬은 모서리: 기계로 자른 듯 똑바르지 않게 앞 모서리를 아주 조금 흔든다."""
+    rng = np.random.default_rng(seed)
+    ph = rng.random(4) * 6.28
+    for v in ob.data.vertices:
+        w = sum(math.sin(v.co.x * k + p) for k, p in zip((0.031, 0.083, 0.19, 0.41), ph)) / 4
+        v.co.y += w * amount * (1 if v.co.y < 1 else 0)
+        v.co.z += w * amount * 0.5
+    return ob
+
+
 # ---------------------------------------------------------------- 선반
 
-def plank(tmp, name, folder, width, depth, front, side, below, dist, height, slab, scale, shadow, pull=0.0, wall=True):
+def board(name, x0, x1, y1, z0, mat, seed):
+    """길이로 잘게 나눈 판자. 앞 모서리가 살짝 흔들리고 네 모서리를 둥글렸다. 앞면 y=0, 윗면 z=0."""
+    xs = np.linspace(x0, x1, 60)
+    ring = [(0, z0), (0, 0), (y1, 0), (y1, z0)]
+    v = [(x, y, z) for x in xs for y, z in ring]
+    f = [(4 * i + j, 4 * i + (j + 1) % 4, 4 * i + 4 + (j + 1) % 4, 4 * i + 4 + j) for i in range(len(xs) - 1) for j in range(4)]
+    f += [(3, 2, 1, 0), tuple(4 * (len(xs) - 1) + j for j in range(4))]
+    ob = eased(mesh_object(name, v, f, mat, smooth=False), 0.10, seed)
+    b = ob.modifiers.new("b", "BEVEL")
+    b.width, b.segments, b.limit_method, b.angle_limit = 0.34, 4, "ANGLE", 0.9
+    return ob
+
+
+def plank(tmp, name, folder, width, depth, front, side, below, dist, height, slab, scale, shadow, seed=11, core=(9.0, -30.0), ring=0.52):
     """선반 판자 하나. 단위는 dp: 폭 width, 윗면이 보이는 높이 depth, 앞면 front, 둘레 여백 side·below. slab = 판자 실제 깊이(dp)."""
     w, h = round((width + side * 2) * scale), round((depth + front + below) * scale)
     layers = []
     for cast in (False, True):
         sc = reset()
         camera(sc, w, h, scale, dist, height, depth * scale)
-        wood = oak("oak", "x", 11, 0.10)
         # 결의 크기: 재질은 cm 기준이라 dp 장면에서는 물체를 줄여 만들고 키운다
         k = CM
-        ob = box("plank", (-width / 2 / k, 0, -front / k), (width / 2 / k, slab / k, 0), wood, 0.42)
-        ob.modifiers["b"].segments = 5
+        ob = board("plank", -width / 2 / k, width / 2 / k, slab / k, -front / k, timber("oak", seed, ring=ring, core=core, dye=(1.10, 1.03, 0.93)), seed)
         ob.scale = (k, k, k)
         if cast:
             catcher((-900, slab, -600), (900, slab + 3, 400))
-        world(0.80)
-        light("AREA", (-330, -380, 430), (0, 0, -10), 620000, 150)
-        layers.append(shoot(sc, f"{tmp}/{name}_{int(cast)}.png", 96 if not cast else 64))
-    save(folder, f"{name}.webp", over(layers[0], shade_only(layers[1], shadow, 0.16, (side * scale, 20))), 92)
+        else:
+            unseen(box("wall", (-900, slab, -600), (900, slab + 3, 400), plain("wall", (0.86, 0.86, 0.85), 1), 0))
+        world(0.70)
+        light("AREA", (-330, -230, 520), (0, 0, -10), 1010000, 120)
+        layers.append(shoot(sc, f"{tmp}/{name}_{int(cast)}.png", 160 if not cast else 64))
+    save(folder, f"{name}.webp", over(layers[0], shade_only(layers[1], shadow, 0.16, (side * scale, below * scale * 0.6))), 93)
 
 
 def wall_shelf(tmp):
-    # 앞에서 본 윗면 12dp, 앞면 8dp. 위에 선 병·화분과 같은 눈높이
-    plank(tmp, "wall_shelf", CORE, 363, 12, 8, 12, 44, 1650, 440, 46, 3.5, 0.55)
+    # 앞에서 본 윗면 12dp, 앞면 8dp. 위에 선 병·화분과 같은 눈높이. 줄마다 결이 다르게 세 장을 만든다
+    for n, (seed, core) in enumerate(((11, (6.0, -30.0)), (27, (13.0, -24.0)), (42, (-2.0, 34.0))), 1):
+        plank(tmp, f"wall_shelf_{n}", CORE, 363, 12, 8, 12, 44, 1650, 440, 46, 3.5, 0.60, seed, core)
 
 
 def detail_shelf(tmp):
     # 가까이서 본 선반: 뒤쪽 폭이 앞의 84%. 폭 비 = d/(d+slab), 윗면 높이 = height·slab/(d+slab)
-    plank(tmp, "detail_shelf", DETAIL, 378, 36, 12, 12, 40, 525, 225, 100, 3.2, 0.42)
+    plank(tmp, "detail_shelf", DETAIL, 378, 36, 12, 12, 40, 525, 225, 100, 3.2, 0.46, 19, (31.0, -30.0), 0.62)
 
 
 def detail_ledge(tmp):
-    plank(tmp, "detail_ledge", DETAIL, 363, 6, 12, 12, 30, 700, 46, 105, 3.2, 0.42)
+    plank(tmp, "detail_ledge", DETAIL, 363, 6, 12, 12, 30, 700, 46, 105, 3.2, 0.46, 33, (12.0, -28.0))
 
 
 # ---------------------------------------------------------------- 다이어리
 
+def book_cloth(name, color):
+    """두꺼운 책 천 (북클로스): 씨실·날실이 엇갈리고 군데군데 굵은 실이 지나가며, 모서리는 손을 타 밝게 닳았다."""
+    m, nt, out = material(name)
+    M = lambda op, a, b=0.0: math_node(nt, op, a, b)
+    co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
+    p = add(nt, "ShaderNodeSeparateXYZ", {0: co}).outputs
+    v = M("ADD", p[1], p[2])
+    def slub(sx, sv, off):
+        w = add(nt, "ShaderNodeCombineXYZ", {0: M("MULTIPLY", p[0], sx), 1: M("ADD", M("MULTIPLY", v, sv), off)}).outputs[0]
+        return add(nt, "ShaderNodeTexNoise", {"Vector": w, "Scale": 1.0, "Detail": 3.0, "Roughness": 0.6}).outputs[0]
+    weft, warp = slub(0.35, 6.5, 0), slub(6.5, 0.35, 50)
+    weave = M("MULTIPLY", M("ADD", M("SINE", M("MULTIPLY", p[0], 30.0)), 0.0), M("SINE", M("MULTIPLY", v, 30.0)))
+    thread = M("ADD", M("MULTIPLY", M("ADD", weft, warp), 0.5), M("MULTIPLY", weave, 0.07))
+    cloud = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 0.12, "Detail": 3.0}).outputs[0]
+    t = M("ADD", thread, M("MULTIPLY", M("SUBTRACT", cloud, 0.5), 0.25))
+    col = ramp(nt, t, [(0.34, tuple(c * 0.52 for c in color)), (0.50, color), (0.68, tuple(min(1, c * 1.75 + 0.012) for c in color))])
+    n0 = add(nt, "ShaderNodeNewGeometry").outputs["Normal"]
+    soft = add(nt, "ShaderNodeBevel", {"Radius": 0.42}).outputs[0]
+    same = add(nt, "ShaderNodeVectorMath", {0: n0, 1: soft}, operation="DOT_PRODUCT").outputs["Value"]
+    worn = M("MULTIPLY", ramp(nt, same, [(0.86, (1, 1, 1)), (0.985, (0, 0, 0))]), M("ADD", 0.15, M("MULTIPLY", thread, 0.9)))
+    col = mix(nt, worn, col, tuple(min(1, c * 2.6 + 0.03) for c in color))
+    bump = add(nt, "ShaderNodeBump", {"Strength": 0.55, "Distance": 0.045, "Height": thread}).outputs[0]
+    b = add(nt, "ShaderNodeBsdfPrincipled", {
+        "Base Color": col, "Roughness": 0.74, "Specular IOR Level": 0.30, "Normal": bump, "Sheen Weight": 0.35, "Sheen Roughness": 0.45})
+    nt.links.new(b.outputs[0], out.inputs[0])
+    return m
+
+
+def saddle(name, color):
+    """가죽 끈: 잔주름과 반들거리는 면."""
+    m, nt, out = material(name)
+    co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
+    n = add(nt, "ShaderNodeTexVoronoi", {"Vector": co, "Scale": 5.0}).outputs["Distance"]
+    c = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 0.8, "Detail": 4.0}).outputs[0]
+    b = add(nt, "ShaderNodeBsdfPrincipled", {
+        "Base Color": ramp(nt, c, [(0.35, tuple(x * 0.6 for x in color)), (0.65, tuple(x * 1.5 for x in color))]), "Roughness": 0.42, "Specular IOR Level": 0.5,
+        "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.35, "Distance": 0.05, "Height": n}).outputs[0]})
+    nt.links.new(b.outputs[0], out.inputs[0])
+    return m
+
+
 def diary(tmp):
-    """리넨 표지, 둥근 책등에 눌러 찍은 2026, 종이 단면, 가죽 끈과 가름끈. 116×45dp."""
+    """북클로스 표지, 둥근 책등에 눌러 찍은 2026, 겹겹의 종이 단면, 가죽 끈. 116:45."""
     s = 5.0
     w, h = round(116 * s), round(45 * s)
     k = s * CM
@@ -120,81 +234,93 @@ def diary(tmp):
     for cast in (False, True):
         sc = reset()
         camera(sc, w, h, k, 640, 172, h - 11.2 * s)
-        L, D, T, c = 37.0, 14.5, 7.2, 0.45      # 길이, 깊이, 두께, 표지 두께
-        cover = linen("cover", (0.155, 0.070, 0.033), 1.0, 1.0)
+        L, D, T, c = 34.5, 15.5, 6.2, 0.36      # 길이, 깊이, 두께, 표지 두께
+        cover = book_cloth("cover", (0.172, 0.072, 0.031))
         parts = []
+
         # 표지: 책등(앞) 이 둥글게 이어지는 ㄷ자 단면을 길이로 밀어낸다
         def u(off, back):
             r = T / 2 - off
-            hinge = [(4.6, 0), (3.9, 0.02), (3.4, 0.20), (3.0, 0.20), (2.5, 0.02)]      # 책등 옆 접힘 홈
+            hinge = [(4.9, 0), (4.1, 0.04), (3.6, 0.30), (3.1, 0.30), (2.5, 0.03)]      # 책등 옆 접힘 홈
             pts = [(back, T - off)] + [(y, T - off - d) for y, d in hinge]
-            pts += [(T / 2 * 0.62 - math.cos(a) * r * 0.62, T / 2 + math.sin(a) * r) for a in np.linspace(math.pi / 2, -math.pi / 2, 21)]
+            pts += [(T / 2 * 0.62 - math.cos(a) * r * 0.62, T / 2 + math.sin(a) * r) for a in np.linspace(math.pi / 2, -math.pi / 2, 25)]
             return pts + [(y, off + d) for y, d in hinge[::-1]] + [(back, off)]
         ring = u(0, D) + u(c, D)[::-1]
         n = len(ring)
-        xs = np.linspace(-L / 2, L / 2, 40)
-        v = [(x, y, z) for x in xs for (y, z) in ring]
+        xs = np.linspace(-L / 2, L / 2, 60)
+        rng = np.random.default_rng(8)
+        ph = rng.random(3) * 6.28
+        sag = lambda x, z: (z / T) * 0.018 * (math.sin(x * 0.21 + ph[0]) + math.sin(x * 0.47 + ph[1]))      # 손을 타 살짝 울었다
+        v = [(x, y, z + sag(x, z)) for x in xs for (y, z) in ring]
         f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(xs) - 1) for j in range(n)]
         f += [tuple(range(n))[::-1], tuple((len(xs) - 1) * n + j for j in range(n))]
         ob = mesh_object("cover", v, f, cover, smooth=False)
         b = ob.modifiers.new("b", "BEVEL")
-        b.width, b.segments, b.limit_method, b.angle_limit = 0.10, 3, "ANGLE", 1.1
+        b.width, b.segments, b.limit_method, b.angle_limit = 0.11, 3, "ANGLE", 1.1
         parts.append(ob)
-        # 종이: 낱장 겹을 얇은 층으로
+        # 종이: 몇 장씩 묶인 접지가 조금씩 들쭉날쭉하다
         m, nt, out = material("pages")
         co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
-        mp = add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": (0.05, 0.05, 9.0)}).outputs[0]
-        no = add(nt, "ShaderNodeTexNoise", {"Vector": mp, "Scale": 2.2, "Detail": 3.0}).outputs[0]
+        mp = add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": (0.05, 0.05, 11.0)}).outputs[0]
+        no = add(nt, "ShaderNodeTexNoise", {"Vector": mp, "Scale": 2.0, "Detail": 4.0, "Roughness": 0.7}).outputs[0]
         bs = add(nt, "ShaderNodeBsdfPrincipled", {
-            "Base Color": ramp(nt, no, [(0.35, (0.50, 0.42, 0.30)), (0.55, (0.80, 0.74, 0.62))]), "Roughness": 0.9,
-            "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.6, "Distance": 0.05, "Height": no}).outputs[0]})
+            "Base Color": ramp(nt, no, [(0.36, (0.40, 0.31, 0.20)), (0.47, (0.74, 0.66, 0.52)), (0.60, (0.88, 0.82, 0.70))]), "Roughness": 0.92,
+            "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.8, "Distance": 0.07, "Height": no}).outputs[0]})
         nt.links.new(bs.outputs[0], out.inputs[0])
-        parts.append(box("pages", (-L / 2 + 0.35, 2.7, c + 0.22), (L / 2 - 0.35, D - 0.4, T - c - 0.22), m, 0.05))
+        lo, hi, folds = c + 0.12, T - c - 0.12, 11
+        for q in range(folds):
+            z0, z1 = lo + (hi - lo) * q / folds, lo + (hi - lo) * (q + 1) / folds - 0.03
+            parts.append(box("fold", (-L / 2 + 0.55, 2.6, z0), (L / 2 - 0.50 + rng.uniform(-0.10, 0.10), D - 0.5, z1), m, 0.10))
+        # 책등 끝의 머리띠 (줄무늬 실)
+        band_mat = plain("headband", (0.55, 0.40, 0.22), 0.7)
+        parts.append(box("headband", (L / 2 - 0.52, 1.1, T * 0.24), (L / 2 - 0.22, 1.9, T * 0.76), band_mat, 0.12))
         # 눌러 찍은 옅은 금색 숫자
         cu = bpy.data.curves.new("t", "FONT")
-        cu.body, cu.size, cu.extrude, cu.space_character = "2026", 3.0, 0.02, 1.12
+        cu.body, cu.size, cu.extrude, cu.space_character = "2026", 2.9, 0.012, 1.14
         cu.font = bpy.data.fonts.load(os.path.join(ROOT, "core/designsystem/src/main/res/font/maruburi_semibold.ttf"))
         gold, gnt, gout = material("gold")
-        gb = add(gnt, "ShaderNodeBsdfPrincipled", {"Base Color": (0.60, 0.43, 0.21, 1), "Roughness": 0.42, "Metallic": 0.55})
+        gn = add(gnt, "ShaderNodeTexNoise", {"Vector": add(gnt, "ShaderNodeTexCoord").outputs["Object"], "Scale": 7.0, "Detail": 4.0}).outputs[0]
+        gb = add(gnt, "ShaderNodeBsdfPrincipled", {
+            "Base Color": ramp(gnt, gn, [(0.32, (0.34, 0.215, 0.090)), (0.46, (0.80, 0.58, 0.28))]), "Roughness": 0.34, "Metallic": 0.75})
         gnt.links.new(gb.outputs[0], gout.inputs[0])
         cu.materials.append(gold)
         t = bpy.data.objects.new("t", cu)
-        t.location, t.rotation_euler = (-L / 2 + 3.0, -0.03, T / 2 - 1.05), (math.pi / 2, 0, 0)
+        t.location, t.rotation_euler = (-L / 2 + 2.8, -0.02, T / 2 - 1.0), (math.pi / 2, 0, 0)
         bpy.context.collection.objects.link(t)
         parts.append(t)
-        # 둘러 묶은 가죽 끈과 가름끈
-        leather = plain("leather", (0.072, 0.024, 0.009), 0.78)
-        sx = L / 2 - 8.0
-        band = [(sx, y - 0.06 * (1 if y < 2 else 0), z) for (y, z) in [(D * 0.9, T + 0.07), (5.0, T + 0.07), (2.6, T + 0.07)] + [(py - 0.09, pz + (0.07 if pz > T / 2 else -0.0)) for (py, pz) in u(0, D)[6:-6]]]
+        # 둘러 묶은 가죽 끈
+        leather = saddle("leather", (0.085, 0.030, 0.012))
+        sx = L / 2 - 7.6
+        band = [(sx, y - 0.10 * (1 if y < 2 else 0), z) for (y, z) in [(D * 0.9, T + 0.10), (5.0, T + 0.10), (2.6, T + 0.10)] + [(py - 0.12, pz + (0.09 if pz > T / 2 else 0.0)) for (py, pz) in u(0, D)[6:-6]]]
         vv, ff = [], []
         for (x, y, z) in band:
-            vv += [(x - 0.55, y, z), (x + 0.55, y, z)]
+            vv += [(x - 0.60, y, z), (x + 0.60, y, z)]
         for i in range(len(band) - 1):
             ff.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
         st = mesh_object("strap", vv, ff, leather)
         so = st.modifiers.new("s", "SOLIDIFY")
-        so.thickness, so.offset = 0.14, 0
+        so.thickness, so.offset = 0.22, 0
+        sb = st.modifiers.new("b", "BEVEL")
+        sb.width, sb.segments = 0.07, 3
         parts.append(st)
-        ribbon = plain("ribbon", (0.36, 0.215, 0.115), 0.6)
-        rp = [(L / 2 - 0.5, 4.2, 3.3), (L / 2 + 0.5, 3.9, 3.1), (L / 2 + 0.95, 3.4, 1.9), (L / 2 + 0.9, 2.6, 0.5), (L / 2 + 1.3, 1.2, 0.08), (L / 2 + 1.5, -0.1, 0.07)]
-        vv, ff = [], []
-        for (x, y, z) in rp:
-            vv += [(x, y - 0.34, z), (x, y + 0.34, z)]
-        for i in range(len(rp) - 1):
-            ff.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
-        rb = mesh_object("ribbon", vv, ff, ribbon)
-        sd = rb.modifiers.new("sub", "SUBSURF")
-        sd.render_levels = 3
-        parts.append(rb)
-        # 살짝 돌려 오른쪽 종이 단면이 보이게
-        turn = Matrix.Translation((-1.2, 1.2, 0)) @ Matrix.Rotation(math.radians(-9), 4, "Z")
+        # 돌려 놓아 오른쪽 종이 단면이 보이게
+        turn = Matrix.Translation((-1.0, 1.9, 0)) @ Matrix.Rotation(math.radians(-13), 4, "Z")
         for p in parts:
             p.matrix_world = turn @ p.matrix_basis
         if cast:
-            catcher((-60, -1.2, -1), (60, 17, 0))
-        daylight()
-        layers.append(shoot(sc, f"{tmp}/diary_{int(cast)}.png", 128 if not cast else 64))
-    save(LIST, "diary_book.webp", over(layers[0], shade_only(layers[1], 0.75, 0.12, (10, 6))), 93)
+            catcher((-60, -1.6, -1), (60, 17, 0))
+        else:
+            room_around(-1.6, 23)      # 돌려 놓은 책의 뒤 모서리가 벽에 파묻히지 않게
+        world(0.62)
+        light("AREA", (-250, -230, 330), (0, 0, 0), 400000, 90)
+        layers.append(shoot(sc, f"{tmp}/diary_{int(cast)}.png", 200 if not cast else 64))
+    save(LIST, "diary_book.webp", over(layers[0], shade_only(layers[1], 0.85, 0.08, (10, 6))), 94)
+
+
+def room_around(front, wall=17.5):
+    """물건이 선 선반과 뒤쪽 벽 (카메라에는 안 보인다)."""
+    unseen(box("shelf", (-70, front, -3), (70, wall, 0), plain("shelf", (0.56, 0.37, 0.20), 0.6), 0))
+    unseen(box("wall", (-200, wall, -60), (200, wall + 1, 200), plain("wall", (0.86, 0.86, 0.85), 1), 0))
 
 
 # ---------------------------------------------------------------- 코스터

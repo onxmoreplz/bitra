@@ -20,8 +20,8 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from render_props import CM, LIST, camera, save, shade_only  # noqa: E402
-from render_room import add, box, catcher, light, mesh_object, oak, over, plain, reset, shoot, world  # noqa: E402
+from render_props import CM, LIST, camera, room_around, save, shade_only, timber, unseen  # noqa: E402
+from render_room import box, catcher, light, mesh_object, over, plain, reset, shoot, world  # noqa: E402
 
 CORE = "core/designsystem/src/main/res/drawable-nodpi"
 FRAME = "feature/photo-frame/src/main/res/drawable-nodpi"
@@ -30,15 +30,8 @@ INSET = 0.55                                              # 사진이 틀 앞면
 
 
 def stained(name, axis, seed):
-    """갈색으로 물들인 참나무: 다이어리 표지보다 밝고 환한 밤색."""
-    m = oak(name, axis, seed, rough=0.36)
-    nt = m.node_tree
-    b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-    old = b.inputs["Base Color"].links[0].from_socket
-    dyed = add(nt, "ShaderNodeVectorMath", {0: old, 1: (0.66, 0.475, 0.45)}, operation="MULTIPLY").outputs[0]
-    nt.links.new(dyed, b.inputs["Base Color"])
-    b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = 0.35, 0.22
-    return m
+    """밤색으로 물들인 참나무: 다이어리 표지보다 밝고, 결의 골에 물이 짙게 들었다."""
+    return timber(name, seed, axis, ring=0.42, core=(3.0, -7.0), dye=(0.80, 0.555, 0.475), rough=0.33, contrast=1.25)
 
 
 def rail(name, a, b, inward, mat):
@@ -87,8 +80,12 @@ def build(kind, w, h, scale, dist, height, front_y, pose, wall, shelf):
         if shelf:
             catcher((-200, -7.5, -1), (200, wall, 0))
         catcher((-200, wall, 0 if shelf else -200), (200, wall + 1, 200))
-    world(0.80)
-    light("AREA", (-300, -230, 330), (0, 0, 10), 520000, 110)
+    elif shelf:
+        room_around(-7.5, wall)
+    else:
+        unseen(box("wall", (-200, wall, -200), (200, wall + 1, 200), plain("wall", (0.86, 0.86, 0.85), 1), 0))
+    world(0.66)
+    light("AREA", (-300, -210, 330), (0, 0, 10), 600000, 95)
     return sc
 
 
@@ -104,7 +101,7 @@ def compose(tmp, name, folder, w, h, scale, dist, height, front_y, pose, wall, s
     hole = np.zeros((h, w), np.uint8)
     cv2.fillConvexPoly(hole, np.round(np.array(pts) * 16).astype(np.int32), 255, cv2.LINE_AA, 4)
     inside = hole.astype(np.float32)[..., None] / 255
-    below = shade_only(img["cast"], shade, 0.10, (10 * w / 110, 6 * h / 92)).astype(np.float32)
+    below = shade_only(img["cast"], shade, 0.18, (10 * w / 110, 6 * h / 92)).astype(np.float32)
     lip = img["lip"][..., 3:].astype(np.float32) / 255
     lip = np.clip((lip - 0.10) / 0.90, 0, 1) * 0.85
     # 유리에 비친 창빛: 왼쪽 위에서 비스듬히 두 줄

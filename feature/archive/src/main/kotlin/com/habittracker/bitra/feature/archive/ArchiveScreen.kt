@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -156,9 +156,10 @@ private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (Archiv
                 modifier = Modifier.padding(start = SIDE_PADDING, bottom = SUMMARY_GAP),
             )
         }
-        items(shelves, key = { it.key }) { shelf ->
+        itemsIndexed(shelves, key = { _, shelf -> shelf.key }) { index, shelf ->
             ShelfWithCaptions(
                 shelf = shelf,
+                grain = index,
                 slots = slots,
                 pile = pile,
                 zone = state.zone,
@@ -173,6 +174,7 @@ private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (Archiv
 @Composable
 private fun ShelfWithCaptions(
     shelf: ArchiveShelf,
+    grain: Int,
     slots: Int,
     pile: SettledPile?,
     zone: ZoneId,
@@ -181,7 +183,7 @@ private fun ShelfWithCaptions(
 ) {
     val empty = slots - shelf.jars.size
     Column(modifier = Modifier.padding(bottom = SHELF_GAP)) {
-        WallShelf {
+        WallShelf(grain = grain) {
             shelf.jars.forEach { jar ->
                 Box(contentAlignment = Alignment.BottomCenter, modifier = Modifier.weight(1f)) {
                     JarArt(jar = jar, pile = pile)

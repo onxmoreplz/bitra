@@ -62,7 +62,7 @@ internal fun BookcaseTop(
             contentDescription = stringResource(R.string.habit_list_diary),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                // 그림 아래 그림자·가름끈 자리만큼 판자 쪽으로 내린다 (padding 은 음수가 될 수 없어 offset 으로)
+                // 그림 아래 그림자 자리만큼 판자 쪽으로 내린다 (padding 은 음수가 될 수 없어 offset 으로)
                 .padding(end = BOOK_END, bottom = PlankFront + PlankFace * OLIVE_POT_DEPTH)
                 .offset(y = BOOK_SINK)
                 .width(BOOK_WIDTH)
@@ -76,6 +76,6 @@ private val TopSpace = 78.dp
 private val FRAME_START = 34.dp
 
 /** 다이어리 그림 가장자리 → 선반 오른쪽 끝, 그림 아래의 그림자 여백만큼 내려 판자에 닿게 한다. */
-private val BOOK_END = 22.dp
-private val BOOK_WIDTH = 116.dp
-private val BOOK_SINK = 13.dp
+private val BOOK_END = 30.dp
+private val BOOK_WIDTH = 100.dp
+private val BOOK_SINK = 9.7.dp
