@@ -23,8 +23,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -77,9 +80,16 @@ internal fun DiaryFeedScreen(
         Surface(color = Color.White, contentColor = PressInk, modifier = modifier.fillMaxSize()) {
             Column(modifier = Modifier.safeDrawingPadding()) {
                 FeedTopBar(onBack = onBack)
+                SearchField(
+                    query = state.query,
+                    onSearch = { onIntent(DiaryFeedIntent.Search(it)) },
+                    modifier = Modifier.padding(horizontal = SidePadding),
+                )
                 if (!state.isLoading && state.entries.isEmpty()) {
                     Text(
-                        text = stringResource(R.string.diary_empty_today),
+                        text = stringResource(
+                            if (state.isSearching) R.string.diary_search_none else R.string.diary_empty_today,
+                        ),
                         style = PageText,
                         color = PressSoft,
                         modifier = Modifier.padding(horizontal = SidePadding, vertical = RowPadding),
@@ -124,13 +134,34 @@ private fun Feed(state: DiaryFeedState, onIntent: (DiaryFeedIntent) -> Unit, mod
     LaunchedEffect(nearEnd, state.entries.size, state.hasMore) {
         if (nearEnd && state.hasMore) currentOnIntent(DiaryFeedIntent.ScrollNearEnd)
     }
+    // 찾는 말이 바뀌면 맨 위부터 보인다. 글을 열었다 돌아온 것이면 보던 자리에 그대로 둔다
+    var shownQuery by rememberSaveable { mutableStateOf(state.query) }
+    LaunchedEffect(state.query) {
+        if (shownQuery != state.query) {
+            shownQuery = state.query
+            list.scrollToItem(0)
+        }
+    }
     LazyColumn(state = list, contentPadding = PaddingValues(bottom = ListBottom), modifier = modifier.fillMaxWidth()) {
+        if (state.memory != null && !state.isSearching) {
+            item(key = MEMORY_KEY) {
+                MemoryCard(
+                    memory = state.memory,
+                    onClick = { onIntent(DiaryFeedIntent.OpenEntry(state.memory.entry.date)) },
+                    modifier = Modifier.padding(start = SidePadding, end = SidePadding, top = MemoryTop),
+                )
+            }
+        }
         itemsIndexed(state.entries, key = { _, entry -> entry.date.toString() }) { index, entry ->
             val month = YearMonth.from(entry.date)
             val startsMonth = index == 0 || YearMonth.from(state.entries[index - 1].date) != month
             Column {
                 if (startsMonth) MonthLabel(month = month) else FeedDivider()
-                FeedRow(entry = entry, onClick = { onIntent(DiaryFeedIntent.OpenEntry(entry.date)) })
+                FeedRow(
+                    entry = entry,
+                    query = state.query,
+                    onClick = { onIntent(DiaryFeedIntent.OpenEntry(entry.date)) },
+                )
             }
         }
     }
@@ -159,7 +190,7 @@ private fun FeedDivider() {
 }
 
 @Composable
-private fun FeedRow(entry: DiaryEntry, onClick: () -> Unit) {
+private fun FeedRow(entry: DiaryEntry, query: String, onClick: () -> Unit) {
     val locale = Locale.getDefault()
     val spoken = rememberLongDate(entry.date)
     Row(
@@ -173,7 +204,7 @@ private fun FeedRow(entry: DiaryEntry, onClick: () -> Unit) {
             Text(text = entry.date.dayOfWeek.getDisplayName(DayStyle.SHORT, locale), style = WeekdayStyle)
         }
         Text(
-            text = entry.body,
+            text = remember(entry.body, query) { foundText(entry.body, query) },
             style = PageText,
             color = PressInk,
             maxLines = BODY_LINES,
@@ -211,6 +242,8 @@ private val RowPadding = 18.dp
 private val MonthTop = 22.dp
 private val MonthBottom = 2.dp
 private val ListBottom = 32.dp
+private val MemoryTop = 16.dp
+private const val MEMORY_KEY = "memory"
 
 /** 한 편은 이만큼만 보이고 나머지는 눌러서 읽는다. */
 private const val BODY_LINES = 6

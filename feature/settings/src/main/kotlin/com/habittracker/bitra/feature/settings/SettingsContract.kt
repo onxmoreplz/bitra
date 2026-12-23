@@ -8,6 +8,8 @@ data class SettingsState(
     val hapticsEnabled: Boolean = true,
     /** 이용 통계를 보내는지 (기본 켬). 끄면 사건도, 앱이 자동으로 재는 값도 나가지 않는다. */
     val analyticsEnabled: Boolean = true,
+    /** 다이어리를 열 때 휴대폰 잠금을 확인하는지. */
+    val diaryLockEnabled: Boolean = false,
     val account: Account = Account.Guest,
     /** 서버가 확인한 구독 상태 (만료는 서버 시각 기준). */
     val subscription: SubscriptionStatus = SubscriptionStatus.NotSubscribed,
@@ -25,6 +27,12 @@ sealed interface SettingsIntent {
     data class TurnHaptics(val on: Boolean) : SettingsIntent
 
     data class TurnAnalytics(val on: Boolean) : SettingsIntent
+
+    /** 다이어리 잠금 줄을 눌렀다. 켤 때도 끌 때도 휴대폰 주인인지 먼저 확인한다. */
+    data object ToggleDiaryLock : SettingsIntent
+
+    /** 휴대폰 주인임을 확인했다: 다이어리 잠금을 켜거나 끈다. */
+    data class TurnDiaryLock(val on: Boolean) : SettingsIntent
 
     data object SignIn : SettingsIntent
 
@@ -56,6 +64,9 @@ sealed interface SettingsIntent {
 
 sealed interface SettingsSideEffect {
     data object OpenSignIn : SettingsSideEffect
+
+    /** 휴대폰 잠금(지문·PIN 등)을 확인한다. */
+    data object ConfirmOwner : SettingsSideEffect
 
     data object OpenDeleteAccount : SettingsSideEffect
 

@@ -7,22 +7,30 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 
-/** 메모리에 담는 다이어리 저장소. [today] 가 "오늘"이고 그날만 쓸 수 있다 (실제 저장소와 같은 규칙). */
+/** 메모리에 담는 다이어리 저장소. [today] 가 "오늘"이고 시작일부터 그날까지 쓸 수 있다 (실제 저장소와 같은 규칙). */
 class TestDiaryRepository(var today: LocalDate = LocalDate.parse("2026-12-12")) : DiaryRepository {
     val entries = MutableStateFlow<List<DiaryEntry>>(emptyList())
+
+    /** 지금 시각. 기본은 저녁이다. */
+    var time: LocalTime = LocalTime.of(21, 0)
     val saved = mutableListOf<Pair<LocalDate, String>>()
 
     override fun observeEntries(): Flow<List<DiaryEntry>> = entries.map { list ->
         list.filter { it.isActive }.sortedByDescending { it.date }
     }
 
-    override fun observeLatest(limit: Int): Flow<List<DiaryEntry>> = observeEntries().map { it.take(limit) }
+    override fun observeLatest(limit: Int, query: String): Flow<List<DiaryEntry>> = observeEntries().map { list ->
+        list.filter { it.body.contains(query.trim(), ignoreCase = true) }.take(limit)
+    }
 
     override fun observe(date: LocalDate): Flow<DiaryEntry?> =
         entries.map { list -> list.firstOrNull { it.date == date && it.isActive } }
 
     override fun today(): LocalDate = today
+
+    override fun time(): LocalTime = time
 
     override suspend fun save(date: LocalDate, text: String): Boolean {
         if (!DiaryEntry.canEdit(date, today)) return false

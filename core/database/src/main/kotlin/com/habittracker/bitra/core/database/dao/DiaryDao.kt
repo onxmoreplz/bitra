@@ -13,9 +13,12 @@ interface DiaryDao {
     @Query("SELECT * FROM diary_entries WHERE deleted_at IS NULL ORDER BY date_epoch_day DESC")
     fun observeActive(): Flow<List<DiaryEntryEntity>>
 
-    /** 지운 글을 뺀 최근 글 [limit] 편. 모아보기가 한 쪽씩 늘려 읽는다. */
-    @Query("SELECT * FROM diary_entries WHERE deleted_at IS NULL ORDER BY date_epoch_day DESC LIMIT :limit")
-    fun observeLatest(limit: Int): Flow<List<DiaryEntryEntity>>
+    /** 지운 글을 뺀 최근 글 가운데 본문이 [pattern](LIKE, 이스케이프는 역슬래시)에 맞는 [limit] 편. 모두 보려면 "%". */
+    @Query(
+        "SELECT * FROM diary_entries WHERE deleted_at IS NULL AND body LIKE :pattern ESCAPE '\\' " +
+            "ORDER BY date_epoch_day DESC LIMIT :limit",
+    )
+    fun observeLatest(limit: Int, pattern: String): Flow<List<DiaryEntryEntity>>
 
     /** 그날의 글 (지운 글도 돌려준다: 다시 쓰면 같은 행을 되살린다). */
     @Query("SELECT * FROM diary_entries WHERE id = :id")

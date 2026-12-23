@@ -10,6 +10,7 @@ import com.habittracker.bitra.core.model.DiaryEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
+import java.time.LocalTime
 import javax.inject.Inject
 
 internal class OfflineFirstDiaryRepository @Inject constructor(
@@ -21,13 +22,15 @@ internal class OfflineFirstDiaryRepository @Inject constructor(
     override fun observeEntries(): Flow<List<DiaryEntry>> =
         diaryDao.observeActive().map { entries -> entries.map { it.asModel() } }
 
-    override fun observeLatest(limit: Int): Flow<List<DiaryEntry>> =
-        diaryDao.observeLatest(limit).map { entries -> entries.map { it.asModel() } }
+    override fun observeLatest(limit: Int, query: String): Flow<List<DiaryEntry>> =
+        diaryDao.observeLatest(limit, containing(query)).map { entries -> entries.map { it.asModel() } }
 
     override fun observe(date: LocalDate): Flow<DiaryEntry?> =
         diaryDao.observeActiveById(DiaryEntry.idFor(date)).map { it?.asModel() }
 
     override fun today(): LocalDate = timeSource.today()
+
+    override fun time(): LocalTime = timeSource.now().atZone(timeSource.zone()).toLocalTime()
 
     override suspend fun save(date: LocalDate, text: String): Boolean {
         val next = nextVersion(date, text) ?: return false
@@ -36,7 +39,11 @@ internal class OfflineFirstDiaryRepository @Inject constructor(
         return true
     }
 
-    /** 저장할 새 버전. 오늘이 아니거나 바뀐 게 없으면 null. */
+    /** [query] 가 들어 있는 글을 찾는 LIKE 무늬. 글에 쓴 `%` 와 `_` 는 글자 그대로 찾는다. */
+    private fun containing(query: String): String =
+        "%" + query.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+
+    /** 저장할 새 버전. 쓸 수 없는 날이거나 바뀐 게 없으면 null. */
     private suspend fun nextVersion(date: LocalDate, text: String): DiaryEntry? {
         if (!DiaryEntry.canEdit(date, timeSource.today())) return null
         val existing = diaryDao.get(DiaryEntry.idFor(date))?.asModel()

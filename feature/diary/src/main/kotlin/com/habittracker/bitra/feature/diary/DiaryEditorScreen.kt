@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -20,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -33,6 +36,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -78,7 +82,8 @@ internal fun DiaryEditorScreen(
     modifier: Modifier = Modifier,
 ) {
     DiaryTypography {
-        val scroll = rememberScrollState()
+        // 다른 글로 넘기면 맨 위부터 읽는다
+        val scroll = key(state.date) { rememberScrollState() }
         Surface(color = Color.White, contentColor = PressInk, modifier = modifier.fillMaxSize()) {
             FullPage(
                 scrolled = { scroll.value },
@@ -91,15 +96,12 @@ internal fun DiaryEditorScreen(
             }
         }
         if (state.finish != null) {
-            DiaryFinishDialog(
-                onConfirm = { onIntent(DiaryEditorIntent.ConfirmFinish) },
-                onDismiss = { onIntent(DiaryEditorIntent.KeepWriting) },
-            )
+            DiaryFinishDialog(state = state, onIntent = onIntent)
         }
     }
 }
 
-/** 종이 위쪽 여백: 뒤로 가기, 글자 수(편집 중), "수정" 또는 "완료". */
+/** 종이 위쪽 여백: 뒤로 가기, 글자 수(편집 중) 또는 앞뒤 글로 넘기기(읽는 중), "수정" 또는 "완료". */
 @Composable
 private fun PageHeader(state: DiaryEditorState, onIntent: (DiaryEditorIntent) -> Unit) {
     Box(modifier = Modifier.fillMaxWidth().height(HeaderHeight).padding(horizontal = HeaderPadding)) {
@@ -109,19 +111,16 @@ private fun PageHeader(state: DiaryEditorState, onIntent: (DiaryEditorIntent) ->
             onClick = { onIntent(DiaryEditorIntent.Leave) },
             modifier = Modifier.align(Alignment.CenterStart),
         )
-        val note = when {
-            state.isLoading -> ""
-            !state.canEdit -> stringResource(R.string.diary_editor_read_only)
-            state.isEditing ->
-                stringResource(R.string.diary_editor_count, state.text.length, DiaryEntry.MAX_LENGTH)
-            else -> ""
+        if (state.isEditing) {
+            Text(
+                text = stringResource(R.string.diary_editor_count, state.text.length, DiaryEntry.MAX_LENGTH),
+                style = MaterialTheme.typography.labelMedium,
+                color = PressSoft,
+                modifier = Modifier.align(Alignment.Center),
+            )
+        } else {
+            PageTurns(state = state, onIntent = onIntent, modifier = Modifier.align(Alignment.Center))
         }
-        Text(
-            text = note,
-            style = MaterialTheme.typography.labelMedium,
-            color = PressSoft,
-            modifier = Modifier.align(Alignment.Center),
-        )
         if (state.hasAction) {
             HeaderAction(
                 text = stringResource(if (state.isEditing) R.string.diary_done else R.string.diary_edit),
@@ -155,19 +154,28 @@ private fun PageBody(
     onIntent: (DiaryEditorIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+    val turning = if (state.isEditing) Modifier else Modifier.turnsPages(onIntent)
+    BoxWithConstraints(modifier = modifier.fillMaxWidth().then(turning)) {
         // 짧은 글이어도 종이 어디를 눌러도 쓸 수 있게 입력칸이 남은 높이를 채운다
         val page = Modifier.fillMaxWidth().heightIn(min = maxHeight)
         Box(modifier = Modifier.fillMaxSize().verticalScroll(scroll)) {
             when {
-                state.isEditing -> BodyField(text = state.text, onIntent = onIntent, modifier = page)
+                state.isEditing -> BodyField(
+                    text = state.text,
+                    hint = writingHint(state.date, state.isToday),
+                    onIntent = onIntent,
+                    modifier = page,
+                )
                 state.text.isBlank() -> Text(
                     text = stringResource(R.string.diary_empty_past),
                     style = PageText,
                     color = PressSoft,
                     modifier = page,
                 )
-                else -> Text(text = state.text, style = PageText, color = PressInk, modifier = page)
+                // 길게 눌러 한 구절을 복사할 수 있다
+                else -> SelectionContainer {
+                    Text(text = state.text, style = PageText, color = PressInk, modifier = page)
+                }
             }
         }
     }
@@ -175,7 +183,12 @@ private fun PageBody(
 
 /** 편집 모드가 되면 바로 커서를 글 끝에 두고 키보드를 연다. */
 @Composable
-private fun BodyField(text: String, onIntent: (DiaryEditorIntent) -> Unit, modifier: Modifier = Modifier) {
+private fun BodyField(
+    text: String,
+    hint: String,
+    onIntent: (DiaryEditorIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var field by remember { mutableStateOf(TextFieldValue(text, TextRange(text.length))) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(focus) { focus.requestFocus() }
@@ -189,10 +202,11 @@ private fun BodyField(text: String, onIntent: (DiaryEditorIntent) -> Unit, modif
         },
         textStyle = PageText.copy(color = PressInk),
         cursorBrush = SolidColor(BitraWalnut),
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         modifier = modifier.focusRequester(focus),
         decorationBox = { inner ->
             if (field.text.isEmpty()) {
-                Text(text = stringResource(R.string.diary_editor_hint), style = PageText, color = PressSoft)
+                Text(text = hint, style = PageText, color = PressSoft)
             }
             inner()
         },

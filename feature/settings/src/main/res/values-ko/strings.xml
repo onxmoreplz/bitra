@@ -52,4 +52,7 @@
     <string name="membership_manage">구독 관리 ›</string>
     <string name="membership_see_plans">요금제 보기 ›</string>
     <string name="membership_thanks">선반을 함께 가꾸어 주셔서 고맙습니다.</string>
+    <string name="settings_diary_lock">다이어리 잠금</string>
+    <string name="settings_diary_lock_detail">다이어리를 열 때 지문이나 화면 잠금으로 확인합니다</string>
+    <string name="settings_diary_lock_unavailable">먼저 휴대폰에 화면 잠금을 설정해 주세요.</string>
 </resources>

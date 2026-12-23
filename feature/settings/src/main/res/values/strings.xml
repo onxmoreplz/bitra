@@ -52,4 +52,7 @@
     <string name="membership_manage">Manage ›</string>
     <string name="membership_see_plans">See plans ›</string>
     <string name="membership_thanks">Thank you for tending the shelf with us.</string>
+    <string name="settings_diary_lock">Diary lock</string>
+    <string name="settings_diary_lock_detail">Asks for your fingerprint or screen lock when you open the diary</string>
+    <string name="settings_diary_lock_unavailable">Set up a screen lock on your phone first.</string>
 </resources>

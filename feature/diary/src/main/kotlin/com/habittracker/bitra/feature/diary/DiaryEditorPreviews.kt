@@ -12,7 +12,13 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 internal fun DiaryEditorPreview() {
     HabitTrackerTheme {
         DiaryEditorScreen(
-            state = DiaryEditorState(date = PreviewToday, isLoading = false, text = SAMPLE_TODAY, canEdit = true),
+            state = DiaryEditorState(
+                date = PreviewToday,
+                isLoading = false,
+                text = SAMPLE_TODAY,
+                canEdit = true,
+                older = PreviewToday.minusDays(1),
+            ),
             onIntent = {},
         )
     }
@@ -23,7 +29,13 @@ internal fun DiaryEditorPreview() {
 internal fun DiaryEditorEmptyPreview() {
     HabitTrackerTheme {
         DiaryEditorScreen(
-            state = DiaryEditorState(date = PreviewToday, isLoading = false, canEdit = true, isEditing = true),
+            state = DiaryEditorState(
+                date = PreviewToday,
+                isLoading = false,
+                canEdit = true,
+                isEditing = true,
+                isToday = true,
+            ),
             onIntent = {},
         )
     }
@@ -63,5 +75,22 @@ internal fun DiaryEditorKeyboardPreview() {
 @Preview
 @Composable
 internal fun DiaryFinishPreview() {
-    HabitTrackerTheme { DiaryFinishCard(onConfirm = {}, onDismiss = {}) }
+    HabitTrackerTheme {
+        DiaryFinishCard(state = DiaryEditorState(date = PreviewToday, text = SAMPLE_TODAY), onIntent = {})
+    }
+}
+
+/** 이미 쓴 글을 모두 지우고 끝내려 한다. */
+@Preview
+@Composable
+internal fun DiaryErasePreview() {
+    HabitTrackerTheme {
+        DiaryFinishCard(state = DiaryEditorState(date = PreviewToday, startedFrom = SAMPLE_TODAY), onIntent = {})
+    }
+}
+
+@Preview
+@Composable
+internal fun DiaryLockedPreview() {
+    HabitTrackerTheme { DiaryLockedScreen(onUnlock = {}, onBack = {}) }
 }

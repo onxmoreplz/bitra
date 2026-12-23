@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-/** SharedPreferences 두 칸. 바꾸면 같은 앱 안의 모든 화면에 바로 퍼지도록 메모리 상태를 함께 갖는다 (싱글턴). */
+/** SharedPreferences 세 칸. 바꾸면 같은 앱 안의 모든 화면에 바로 퍼지도록 메모리 상태를 함께 갖는다 (싱글턴). */
 internal class PreferencesSettingsRepository @Inject constructor(
     @ApplicationContext context: Context,
 ) : SettingsRepository {
@@ -35,9 +35,19 @@ internal class PreferencesSettingsRepository @Inject constructor(
         withContext(Dispatchers.IO) { preferences.edit().putBoolean(KEY_HAPTICS, enabled).apply() }
     }
 
+    private val lock = MutableStateFlow(preferences.getBoolean(KEY_DIARY_LOCK, false))
+
+    override val diaryLock: Flow<Boolean> = lock.asStateFlow()
+
+    override suspend fun setDiaryLock(enabled: Boolean) {
+        lock.value = enabled
+        withContext(Dispatchers.IO) { preferences.edit().putBoolean(KEY_DIARY_LOCK, enabled).apply() }
+    }
+
     private companion object {
         const val FILE = "bitra_app"
         const val KEY_SOUNDS = "feedback_sounds"
         const val KEY_HAPTICS = "feedback_haptics"
+        const val KEY_DIARY_LOCK = "diary_lock"
     }
 }

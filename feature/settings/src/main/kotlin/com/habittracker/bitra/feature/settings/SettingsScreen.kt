@@ -60,10 +60,12 @@ internal fun SettingsRoute(
     val currentOnOpenDeleteAccount by rememberUpdatedState(onOpenDeleteAccount)
     val currentOnOpenLicenses by rememberUpdatedState(onOpenLicenses)
     val currentOnOpenPaywall by rememberUpdatedState(onOpenPaywall)
+    val confirmOwner by rememberUpdatedState(rememberOwnerCheck(state.diaryLockEnabled, viewModel::onIntent))
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 SettingsSideEffect.OpenSignIn -> currentOnOpenSignIn()
+                SettingsSideEffect.ConfirmOwner -> confirmOwner()
                 SettingsSideEffect.OpenDeleteAccount -> currentOnOpenDeleteAccount()
                 SettingsSideEffect.OpenLicenses -> currentOnOpenLicenses()
                 SettingsSideEffect.OpenPaywall -> currentOnOpenPaywall()
@@ -145,6 +147,13 @@ private fun PreferenceSections(
             onCheckedChange = { onIntent(SettingsIntent.TurnHaptics(it)) },
         )
         SectionLabel(R.string.settings_section_privacy)
+        SwitchRow(
+            title = R.string.settings_diary_lock,
+            detail = R.string.settings_diary_lock_detail,
+            checked = state.diaryLockEnabled,
+            onCheckedChange = { onIntent(SettingsIntent.ToggleDiaryLock) },
+        )
+        Divider()
         SwitchRow(
             title = R.string.settings_analytics,
             detail = R.string.settings_analytics_detail,

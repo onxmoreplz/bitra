@@ -89,6 +89,7 @@ start 30
 tap "다이어리 열기" && sleep 12 && shot 11_diary_list || true
 tap "모아보기" && sleep 6 && shot 14_diary_feed && adb shell input keyevent 4 && sleep 5 || true
 tap "일기 보기" && sleep 8 && shot 12_diary_editor || true
+tap "이전 일기" && sleep 4 && shot 24_diary_older || true
 tap "수정" && sleep 6 || true
 shot 13_diary_editor_keyboard
 adb shell am force-stop "$PKG"
@@ -123,6 +124,19 @@ adb shell settings put secure show_ime_with_hard_keyboard 1 || true
 tap "어떤 일정인가요?" && sleep 10 && shot 18_day_sheet_keyboard && adb shell input keyevent 4 && sleep 4 || true
 adb shell input keyevent 4; sleep 5
 shot 16_calendar_seollal || true
+adb shell am force-stop "$PKG"
+# 다이어리 잠금: PIN 을 만들고 설정에서 켠 뒤, 다이어리가 물어보는지와 앱을 나갔다 오면 다시 잠기는지 본다
+adb shell locksettings set-pin 1234 || true
+start 30
+tap "설정" && sleep 6 && tap "다이어리 잠금" && sleep 6 && adb shell input text 1234 && adb shell input keyevent 66 && sleep 6 || true
+shot 25_settings_diary_lock
+adb shell input keyevent 4; sleep 6
+tap "다이어리 열기" && sleep 6 && shot 26_diary_lock_ask && adb shell input keyevent 4 && sleep 4 && shot 27_diary_locked || true
+tap "잠금 풀기" && sleep 6 && adb shell input text 1234 && adb shell input keyevent 66 && sleep 8 && shot 28_diary_unlocked || true
+adb shell input keyevent 3; sleep 4
+start 8
+shot 29_diary_locked_again
+adb shell locksettings clear --old 1234 || true
 adb shell am force-stop "$PKG"
 # 카메라 구멍이 커서 상태 바가 높은 기기 (겹침·간격 확인용)
 adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall || true

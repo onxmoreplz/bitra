@@ -10,12 +10,14 @@ object SettingsReducer {
         is SettingsIntent.TurnSounds -> state.copy(soundsEnabled = intent.on)
         is SettingsIntent.TurnHaptics -> state.copy(hapticsEnabled = intent.on)
         is SettingsIntent.TurnAnalytics -> state.copy(analyticsEnabled = intent.on)
+        is SettingsIntent.TurnDiaryLock -> state.copy(diaryLockEnabled = intent.on)
         SettingsIntent.SignOut -> if (state.signingOut) state else state.copy(confirmingSignOut = true)
         SettingsIntent.ConfirmSignOut ->
             state.copy(confirmingSignOut = false, signOutBlocked = false, signingOut = true)
         SettingsIntent.ForceSignOut -> state.copy(signOutBlocked = false, signingOut = true)
         SettingsIntent.DismissSignOutBlocked -> state.copy(signOutBlocked = false)
         SettingsIntent.CancelSignOut -> state.copy(confirmingSignOut = false)
+        SettingsIntent.ToggleDiaryLock,
         SettingsIntent.SignIn,
         SettingsIntent.DeleteAccount,
         SettingsIntent.OpenSubscription,
@@ -30,6 +32,8 @@ object SettingsReducer {
         state.copy(soundsEnabled = feedback.soundsEnabled, hapticsEnabled = feedback.hapticsEnabled)
 
     fun withAnalytics(state: SettingsState, enabled: Boolean): SettingsState = state.copy(analyticsEnabled = enabled)
+
+    fun withDiaryLock(state: SettingsState, enabled: Boolean): SettingsState = state.copy(diaryLockEnabled = enabled)
 
     fun withAccount(state: SettingsState, account: Account): SettingsState = state.copy(account = account)
 

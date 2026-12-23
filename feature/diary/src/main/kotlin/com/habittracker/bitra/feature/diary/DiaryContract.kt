@@ -63,6 +63,9 @@ sealed interface DiaryListIntent {
 
     /** 오른쪽 위 "모아보기". */
     data object OpenFeed : DiaryListIntent
+
+    /** 화면으로 돌아왔다. 그 사이 날이 바뀌었으면 오늘부터 다시 보인다. */
+    data object Return : DiaryListIntent
 }
 
 sealed interface DiaryListSideEffect {
@@ -86,7 +89,18 @@ data class DiaryEditorState(
     val finish: FinishRequest? = null,
     /** 화면의 글이 저장된 글과 같은지. */
     val saved: Boolean = true,
+    /** 오늘 글인지. 빈 종이의 물음이 달라진다. */
+    val isToday: Boolean = false,
+    /** 이 글 바로 앞·뒤에 쓴 글의 날짜. 읽기 모드에서 책장처럼 넘긴다. */
+    val older: LocalDate? = null,
+    val newer: LocalDate? = null,
 ) {
+    /** 이미 쓴 글을 모두 지운 상태. 실수일 수 있어, 물어보고 확인하기 전에는 저장하지 않는다. */
+    val isErased: Boolean get() = text.isBlank() && startedFrom.isNotBlank()
+
+    /** 고치기 전의 글로 되돌릴 수 있는지. */
+    val canRevert: Boolean get() = startedFrom.isNotBlank()
+
     val hasChanges: Boolean
         get() = isEditing && DiaryEntry.normalize(text) != DiaryEntry.normalize(startedFrom)
 
@@ -112,6 +126,15 @@ sealed interface DiaryEditorIntent {
 
     /** 묻는 창에서 "완료". */
     data object ConfirmFinish : DiaryEditorIntent
+
+    /** 묻는 창에서 "고치기 전으로 되돌리기". */
+    data object Revert : DiaryEditorIntent
+
+    /** 읽기 모드에서 앞서 쓴 글로 넘긴다. */
+    data object TurnToOlder : DiaryEditorIntent
+
+    /** 읽기 모드에서 뒤에 쓴 글로 넘긴다. */
+    data object TurnToNewer : DiaryEditorIntent
 
     /** 묻는 창에서 "계속 쓰기". */
     data object KeepWriting : DiaryEditorIntent

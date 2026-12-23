@@ -31,6 +31,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
@@ -58,6 +60,8 @@ internal fun DiaryListRoute(
             }
         }
     }
+    // 켜 둔 채 자정을 넘겼다 돌아오면 새 오늘로 바꾼다
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(DiaryListIntent.Return) }
     DiaryListScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
 }
 

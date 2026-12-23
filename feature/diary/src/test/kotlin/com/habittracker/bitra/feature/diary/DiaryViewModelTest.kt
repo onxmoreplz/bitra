@@ -35,7 +35,7 @@ class DiaryViewModelTest {
 
     private val goals = TestDiaryGoalRepository()
 
-    private fun list() = DiaryListViewModel(repository, goals)
+    private fun list() = DiaryListViewModel(repository, goals, DiaryLockSession())
 
     @Test
     fun listStartsOnTodaysMonthWithTodaySelected() {

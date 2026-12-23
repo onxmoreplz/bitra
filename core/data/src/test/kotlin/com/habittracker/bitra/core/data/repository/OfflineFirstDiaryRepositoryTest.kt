@@ -70,6 +70,15 @@ class OfflineFirstDiaryRepositoryTest {
     }
 
     @Test
+    fun searchingFindsOnlyEntriesWithThatTextAndTakesSignsLiterally() = runBlocking {
+        repository.save(today, "매출이 100% 올랐다")
+        repository.save(today.minusDays(1), "친구 100명을 만났다")
+        assertEquals(listOf("매출이 100% 올랐다"), repository.observeLatest(5, "100%").first().map { it.body })
+        assertEquals(2, repository.observeLatest(5, " 100 ").first().size)
+        assertEquals(emptyList<DiaryEntry>(), repository.observeLatest(5, "여행").first())
+    }
+
+    @Test
     fun aBlankFirstEntryIsNotStored() = runBlocking {
         assertFalse(repository.save(today, "   "))
         assertTrue(outbox.isEmpty())

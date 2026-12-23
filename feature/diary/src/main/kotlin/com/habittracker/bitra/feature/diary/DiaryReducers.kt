@@ -3,17 +3,44 @@ package com.habittracker.bitra.feature.diary
 import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.DiaryGoals
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
 
 internal object DiaryListReducer {
-    fun withEntries(state: DiaryListState, today: LocalDate, entries: List<DiaryEntry>): DiaryListState =
-        state.copy(
+    /** 글을 읽었다. 처음이면 [openingDay] 를 골라 둔다. */
+    fun withEntries(
+        state: DiaryListState,
+        today: LocalDate,
+        time: LocalTime,
+        entries: List<DiaryEntry>,
+    ): DiaryListState {
+        val selected = state.selected ?: openingDay(today, time, entries)
+        return state.copy(
             isLoading = false,
             today = today,
             entries = entries,
-            month = state.month ?: YearMonth.from(today),
-            selected = state.selected ?: today,
+            month = state.month ?: YearMonth.from(selected),
+            selected = selected,
         )
+    }
+
+    /** 화면으로 돌아왔다. 날이 바뀌었으면 고른 날을 새로 정하고, 같은 날이면 보던 그대로 둔다. */
+    fun returned(state: DiaryListState, today: LocalDate, time: LocalTime): DiaryListState =
+        if (state.today == null || state.today == today) {
+            state
+        } else {
+            withEntries(state.copy(month = null, selected = null), today, time, state.entries)
+        }
+
+    /**
+     * 처음에 골라 둘 날. 보통은 오늘이지만, 자정을 넘긴 새벽([NIGHT_ENDS] 전)에 어제 글이 아직 없으면 어제다.
+     * 잠들기 전에 쓰는 사람에게 그 시각의 "오늘"은 아직 어제이기 때문이다.
+     */
+    private fun openingDay(today: LocalDate, time: LocalTime, entries: List<DiaryEntry>): LocalDate {
+        val yesterday = today.minusDays(1)
+        val stillLastNight = time < NIGHT_ENDS && DiaryEntry.canEdit(yesterday, today)
+        return if (stillLastNight && entries.none { it.date == yesterday }) yesterday else today
+    }
 
     fun withGoals(state: DiaryListState, goals: DiaryGoals): DiaryListState = state.copy(goals = goals)
 
@@ -28,7 +55,7 @@ internal object DiaryListReducer {
             state.copy(goalEdit = state.goalEdit?.copy(text = intent.text.take(DiaryGoals.MAX_LENGTH)))
         // 저장은 ViewModel 이 저장소에 쓴 뒤 부른다. 상태로는 창만 닫는다
         DiaryListIntent.SaveGoal, DiaryListIntent.DismissGoalEdit -> state.copy(goalEdit = null)
-        DiaryListIntent.OpenSelected, DiaryListIntent.OpenFeed -> state
+        DiaryListIntent.OpenSelected, DiaryListIntent.OpenFeed, DiaryListIntent.Return -> state
     }
 
     private fun startGoalEdit(state: DiaryListState): DiaryListState {
@@ -46,39 +73,6 @@ internal object DiaryListReducer {
         }
         return copy(month = next, selected = target)
     }
-}
 
-internal object DiaryEditorReducer {
-    /** 저장된 글을 불러왔다. 쓸 수 있는 날의 빈 글은 바로 편집 모드, 이미 쓴 글은 읽기 모드로 연다. */
-    fun loaded(state: DiaryEditorState, entry: DiaryEntry?, today: LocalDate): DiaryEditorState =
-        state.copy(
-            isLoading = false,
-            text = entry?.body.orEmpty(),
-            canEdit = DiaryEntry.canEdit(state.date, today),
-            isEditing = DiaryEntry.canEdit(state.date, today) && entry?.body.isNullOrBlank(),
-            startedFrom = entry?.body.orEmpty(),
-            saved = true,
-        )
-
-    fun reduce(state: DiaryEditorState, intent: DiaryEditorIntent): DiaryEditorState = when (intent) {
-        is DiaryEditorIntent.ChangeText ->
-            // 읽기 전용이거나 아직 불러오는 중이면 입력을 받지 않는다
-            if (!state.canEdit || state.isLoading) {
-                state
-            } else {
-                state.copy(text = DiaryEntry.clip(intent.text), saved = false)
-            }
-        DiaryEditorIntent.StartEditing ->
-            if (state.canEdit) state.copy(isEditing = true, startedFrom = state.text) else state
-        DiaryEditorIntent.Finish ->
-            if (state.hasChanges) state.copy(finish = FinishRequest.Read) else state.copy(isEditing = false)
-        DiaryEditorIntent.Leave -> if (state.hasChanges) state.copy(finish = FinishRequest.Close) else state
-        DiaryEditorIntent.ConfirmFinish -> state.copy(finish = null, isEditing = false)
-        DiaryEditorIntent.KeepWriting -> state.copy(finish = null)
-        DiaryEditorIntent.Flush -> state
-    }
-
-    /** [savedText] 를 저장했다. 그 사이 더 쓴 글이 있으면 아직 저장 전이다. */
-    fun withSaved(state: DiaryEditorState, savedText: String): DiaryEditorState =
-        state.copy(saved = DiaryEntry.normalize(state.text) == DiaryEntry.normalize(savedText))
+    private val NIGHT_ENDS: LocalTime = LocalTime.of(4, 0)
 }

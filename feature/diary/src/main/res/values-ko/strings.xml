@@ -11,8 +11,6 @@
     <string name="diary_goal_hint_month">목표가 무엇인가요</string>
     <string name="diary_goal_save">저장</string>
     <string name="diary_back">뒤로</string>
-    <string name="diary_editor_hint">오늘 하루는 어땠나요?</string>
-    <string name="diary_editor_read_only">이 날은 읽기만 할 수 있어요.</string>
     <string name="diary_editor_count">%1$d / %2$d</string>
     <string name="diary_goal_dialog_sub">한 줄이면 충분해요. 한 달 동안 지킬 수 있는 만큼만.</string>
     <string name="diary_goal_cancel">닫기</string>
@@ -24,4 +22,27 @@
     <string name="diary_finish_keep">계속 쓰기</string>
     <string name="diary_feed_open">모아보기</string>
     <string name="diary_feed_title">지난 일기</string>
+    <string name="diary_older_entry">이전 일기</string>
+    <string name="diary_newer_entry">다음 일기</string>
+    <string name="diary_hint_past">이 날은 어땠나요?</string>
+    <string-array name="diary_questions">
+        <item>오늘 하루는 어땠나요?</item>
+        <item>오늘 가장 오래 남은 장면은 무엇인가요?</item>
+        <item>오늘 언제 웃었나요?</item>
+        <item>오늘 날씨는 어떤 느낌이었나요?</item>
+        <item>오늘 누구와 시간을 보냈나요?</item>
+        <item>오늘의 나에게 해 주고 싶은 말은 무엇인가요?</item>
+        <item>오늘에서 무엇을 기억하고 싶나요?</item>
+    </string-array>
+    <string name="diary_erase_title">이 날의 일기를 지울까요?</string>
+    <string name="diary_erase_message">글이 모두 비어 있어 일기가 지워져요.</string>
+    <string name="diary_erase_confirm">지우기</string>
+    <string name="diary_revert">고치기 전으로 되돌리기</string>
+    <string name="diary_locked_title">다이어리가 잠겨 있어요</string>
+    <string name="diary_unlock">잠금 풀기</string>
+    <string name="diary_search_hint">지난 일기에서 찾기</string>
+    <string name="diary_search_clear">지우기</string>
+    <string name="diary_search_none">찾는 말이 든 일기가 없어요.</string>
+    <string name="diary_memory_year">일 년 전 오늘</string>
+    <string name="diary_memory_month">한 달 전 오늘</string>
 </resources>

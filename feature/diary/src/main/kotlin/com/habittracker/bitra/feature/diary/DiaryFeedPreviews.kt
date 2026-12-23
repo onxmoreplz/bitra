@@ -9,7 +9,28 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 internal fun DiaryFeedPreview() {
     HabitTrackerTheme {
         DiaryFeedScreen(
-            state = DiaryFeedState(isLoading = false, entries = PreviewEntries),
+            state = DiaryFeedState(
+                isLoading = false,
+                entries = PreviewEntries,
+                memory = DiaryMemory(DiaryMemory.Since.Month, PreviewEntries.last()),
+            ),
+            onIntent = {},
+            onBack = {},
+        )
+    }
+}
+
+/** "걸었"을 찾았다. */
+@Preview
+@Composable
+internal fun DiaryFeedSearchPreview() {
+    HabitTrackerTheme {
+        DiaryFeedScreen(
+            state = DiaryFeedState(
+                isLoading = false,
+                query = "걸었",
+                entries = PreviewEntries.filter { "걸었" in it.body },
+            ),
             onIntent = {},
             onBack = {},
         )

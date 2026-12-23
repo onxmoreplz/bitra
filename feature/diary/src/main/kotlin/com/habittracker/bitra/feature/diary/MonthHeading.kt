@@ -50,7 +50,7 @@ internal fun MonthHeading(
         horizontalArrangement = Arrangement.Center,
         modifier = modifier.fillMaxWidth().padding(top = HeadingTop).height(HeadingHeight),
     ) {
-        MonthStep(
+        PaperStep(
             forward = false,
             description = stringResource(R.string.diary_previous_month),
             enabled = state.canGoPrevious,
@@ -78,7 +78,7 @@ internal fun MonthHeading(
                 maxLines = 1,
             )
         }
-        MonthStep(
+        PaperStep(
             forward = true,
             description = stringResource(R.string.diary_next_month),
             enabled = state.canGoNext,
@@ -87,8 +87,9 @@ internal fun MonthHeading(
     }
 }
 
+/** 종이 위의 넘기기: 옅은 동그라미 안의 채운 세모. 달력의 달과 글 화면의 앞뒤 글에 쓴다. */
 @Composable
-private fun MonthStep(forward: Boolean, description: String, enabled: Boolean, onClick: () -> Unit) {
+internal fun PaperStep(forward: Boolean, description: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(width = StepTouch, height = HeadingHeight)

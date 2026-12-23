@@ -21,6 +21,7 @@ import javax.inject.Inject
 class DiaryListViewModel @Inject constructor(
     private val repository: DiaryRepository,
     private val goalRepository: DiaryGoalRepository,
+    private val lock: DiaryLockSession,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(DiaryListState())
@@ -32,7 +33,9 @@ class DiaryListViewModel @Inject constructor(
     init {
         repository.observeEntries()
             .onEach { entries ->
-                mutableState.update { DiaryListReducer.withEntries(it, repository.today(), entries) }
+                mutableState.update {
+                    DiaryListReducer.withEntries(it, repository.today(), repository.time(), entries)
+                }
             }
             .launchIn(viewModelScope)
         goalRepository.observe()
@@ -50,6 +53,8 @@ class DiaryListViewModel @Inject constructor(
                     ?.let { effects.trySend(DiaryListSideEffect.NavigateToEntry(it)) }
             }
             DiaryListIntent.OpenFeed -> effects.trySend(DiaryListSideEffect.NavigateToFeed)
+            DiaryListIntent.Return ->
+                mutableState.update { DiaryListReducer.returned(it, repository.today(), repository.time()) }
             DiaryListIntent.SaveGoal -> {
                 saveGoal()
                 mutableState.update { DiaryListReducer.reduce(it, intent) }
@@ -57,6 +62,9 @@ class DiaryListViewModel @Inject constructor(
             else -> mutableState.update { DiaryListReducer.reduce(it, intent) }
         }
     }
+
+    /** 다이어리에서 나갔다 (글 화면과 모아보기는 이 화면 위에 열려 여기로 오지 않는다). 다음에 열 때 다시 묻는다. */
+    override fun onCleared() = lock.lock()
 
     private fun saveGoal() {
         val edit = mutableState.value.goalEdit ?: return

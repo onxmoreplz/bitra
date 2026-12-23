@@ -20,33 +20,36 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import javax.inject.Inject
 
 /**
  * 글 한 편 화면. 쓰는 동안은 잠깐 멈추면 저장하고(자동 저장), 화면을 떠날 때는 [DiaryEditorIntent.Flush] 로 바로 저장한다.
- * 저장된 글은 처음에 한 번만 읽는다: 쓰는 도중에 저장소의 값이 화면의 글을 덮어쓰지 않게 하려는 것이다.
+ * 저장된 글은 펼 때 한 번만 읽는다: 쓰는 도중에 저장소의 값이 화면의 글을 덮어쓰지 않게 하려는 것이다.
+ * 이미 쓴 글을 모두 지운 것은 자동 저장하지 않는다. 실수로 지운 하루가 앱을 끄는 순간 사라지지 않게, 묻는 창에서 확인해야 지운다.
  */
 @HiltViewModel
 class DiaryEditorViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val repository: DiaryRepository,
 ) : ViewModel() {
 
-    private val date = DiaryEntry.dateOf(savedStateHandle.get<String>(DATE_ARG).orEmpty()) ?: repository.today()
-
-    private val mutableState = MutableStateFlow(DiaryEditorState(date = date))
+    private val mutableState = MutableStateFlow(
+        DiaryEditorState(
+            date = DiaryEntry.dateOf(savedStateHandle.get<String>(DATE_ARG).orEmpty()) ?: repository.today(),
+        ),
+    )
     val state: StateFlow<DiaryEditorState> = mutableState.asStateFlow()
 
     private val effects = Channel<DiaryEditorSideEffect>(Channel.BUFFERED)
     val sideEffect: Flow<DiaryEditorSideEffect> = effects.receiveAsFlow()
 
     private var pendingSave: Job? = null
+    private var lastSave: Job? = null
+    private var opening: Job? = null
 
     init {
-        viewModelScope.launch {
-            val entry = repository.observe(date).first()
-            mutableState.update { DiaryEditorReducer.loaded(it, entry, repository.today()) }
-        }
+        openEntry(mutableState.value.date)
     }
 
     fun onIntent(intent: DiaryEditorIntent) {
@@ -55,12 +58,27 @@ class DiaryEditorViewModel @Inject constructor(
         when (intent) {
             is DiaryEditorIntent.ChangeText -> if (mutableState.value != before) scheduleSave()
             DiaryEditorIntent.Leave -> if (!before.hasChanges) effects.trySend(DiaryEditorSideEffect.Close)
-            DiaryEditorIntent.ConfirmFinish -> {
-                flush()
+            DiaryEditorIntent.ConfirmFinish, DiaryEditorIntent.Revert -> {
+                flush(erase = true)
                 if (before.finish == FinishRequest.Close) effects.trySend(DiaryEditorSideEffect.Close)
             }
-            DiaryEditorIntent.Flush -> flush()
+            DiaryEditorIntent.Flush -> flush(erase = false)
+            DiaryEditorIntent.TurnToOlder -> if (!before.isEditing) before.older?.let(::openEntry)
+            DiaryEditorIntent.TurnToNewer -> if (!before.isEditing) before.newer?.let(::openEntry)
             DiaryEditorIntent.StartEditing, DiaryEditorIntent.Finish, DiaryEditorIntent.KeepWriting -> Unit
+        }
+    }
+
+    /** [date] 의 글을 편다. 다 읽을 때까지 앞의 글을 그대로 보인다. */
+    private fun openEntry(date: LocalDate) {
+        opening?.cancel()
+        opening = viewModelScope.launch {
+            // 방금 고친 글이 저장된 뒤에 읽는다
+            lastSave?.join()
+            val entries = repository.observeEntries().first()
+            // 앱이 꺼졌다 살아나도 보던 글로 돌아온다
+            savedStateHandle[DATE_ARG] = date.toString()
+            mutableState.value = DiaryEditorReducer.opened(date, entries, repository.today())
         }
     }
 
@@ -68,21 +86,23 @@ class DiaryEditorViewModel @Inject constructor(
         pendingSave?.cancel()
         pendingSave = viewModelScope.launch {
             delay(AUTOSAVE_DELAY_MILLIS)
-            save()
+            save(erase = false)
         }
     }
 
-    private fun flush() {
+    private fun flush(erase: Boolean) {
         pendingSave?.cancel()
         // 화면을 닫는 중이라 viewModelScope 가 곧 끝난다: 저장은 끝까지 한다
-        viewModelScope.launch(NonCancellable) { save() }
+        lastSave = viewModelScope.launch(NonCancellable) { save(erase) }
     }
 
-    private suspend fun save() {
+    /** [erase] 가 아니면 쓴 글을 모두 지운 상태는 저장하지 않는다. */
+    private suspend fun save(erase: Boolean) {
         val current = mutableState.value
         if (!current.canEdit || current.saved) return
-        withContext(NonCancellable) { repository.save(date, current.text) }
-        mutableState.update { DiaryEditorReducer.withSaved(it, current.text) }
+        if (current.isErased && !erase) return
+        withContext(NonCancellable) { repository.save(current.date, current.text) }
+        mutableState.update { DiaryEditorReducer.withSaved(it, current.date, current.text) }
     }
 
     private companion object {

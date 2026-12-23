@@ -8,6 +8,7 @@ import androidx.navigation.navArgument
 import com.habittracker.bitra.feature.diary.DiaryEditorRoute
 import com.habittracker.bitra.feature.diary.DiaryFeedRoute
 import com.habittracker.bitra.feature.diary.DiaryListRoute
+import com.habittracker.bitra.feature.diary.DiaryLockGate
 import java.time.LocalDate
 
 const val DIARY_ROUTE = "diary"
@@ -29,15 +30,17 @@ fun NavGraphBuilder.diaryScreens(
     onOpenFeed: () -> Unit,
 ) {
     composable(route = DIARY_ROUTE) {
-        DiaryListRoute(onBack = onBack, onOpenEntry = onOpenEntry, onOpenFeed = onOpenFeed)
+        DiaryLockGate(onBack = onBack) {
+            DiaryListRoute(onBack = onBack, onOpenEntry = onOpenEntry, onOpenFeed = onOpenFeed)
+        }
     }
     composable(route = DIARY_FEED_ROUTE) {
-        DiaryFeedRoute(onBack = onBack, onOpenEntry = onOpenEntry)
+        DiaryLockGate(onBack = onBack) { DiaryFeedRoute(onBack = onBack, onOpenEntry = onOpenEntry) }
     }
     composable(
         route = DIARY_ENTRY_ROUTE,
         arguments = listOf(navArgument(DATE_ARG) { type = NavType.StringType }),
     ) {
-        DiaryEditorRoute(onBack = onBack)
+        DiaryLockGate(onBack = onBack) { DiaryEditorRoute(onBack = onBack) }
     }
 }

@@ -52,6 +52,15 @@ class DiaryScreenshotTest {
     @Test
     fun feed() = capture("diary_feed") { DiaryFeedPreview() }
 
+    @Test
+    fun feedSearch() = capture("diary_feed_search") { DiaryFeedSearchPreview() }
+
+    @Test
+    fun erase() = capture("diary_erase") { DiaryErasePreview() }
+
+    @Test
+    fun locked() = capture("diary_locked") { DiaryLockedPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }

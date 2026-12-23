@@ -70,6 +70,16 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun theDiaryLockChangesOnlyAfterTheOwnerIsConfirmed() = runTest {
+        viewModel.onIntent(SettingsIntent.ToggleDiaryLock)
+        assertEquals(SettingsSideEffect.ConfirmOwner, viewModel.sideEffect.first())
+        assertFalse(viewModel.state.value.diaryLockEnabled)
+        viewModel.onIntent(SettingsIntent.TurnDiaryLock(true))
+        assertTrue(viewModel.state.value.diaryLockEnabled)
+        assertTrue(settings.diaryLock.value)
+    }
+
+    @Test
     fun showsTheSignedInAccount() {
         assertEquals("ada@example.com", (viewModel.state.value.account as Account.SignedIn).email)
     }

@@ -6,11 +6,15 @@ import com.habittracker.bitra.core.data.repository.DiaryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -33,22 +37,41 @@ class DiaryFeedViewModel @Inject constructor(
     private val effects = Channel<DiaryFeedSideEffect>(Channel.BUFFERED)
     val sideEffect: Flow<DiaryFeedSideEffect> = effects.receiveAsFlow()
 
-    private val limit = MutableStateFlow(PAGE_SIZE)
+    private val page = MutableStateFlow(FeedPage())
 
     init {
         observePages()
+        observeMemory()
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observePages() {
-        limit
-            .flatMapLatest { count -> repository.observeLatest(count + 1).map { rows -> rows to count } }
-            .onEach { (rows, count) -> mutableState.update { DiaryFeedReducer.loaded(it, rows, count) } }
+        page
+            .flatMapLatest { page ->
+                flow {
+                    // 한글은 낱자마다 글이 바뀐다. 잠깐 멈췄을 때 찾아야 결과가 깜박이지 않는다
+                    if (page.query.isNotBlank()) delay(TYPING_PAUSE_MILLIS)
+                    emitAll(repository.observeLatest(page.limit + 1, page.query).map { rows -> rows to page.limit })
+                }
+            }
+            .onEach { (rows, limit) -> mutableState.update { DiaryFeedReducer.loaded(it, rows, limit) } }
+            .launchIn(viewModelScope)
+    }
+
+    private fun observeMemory() {
+        val today = repository.today()
+        combine(
+            repository.observe(today.minusYears(1)),
+            repository.observe(today.minusMonths(1)),
+        ) { yearAgo, monthAgo -> DiaryMemory.of(yearAgo, monthAgo) }
+            .onEach { memory -> mutableState.update { DiaryFeedReducer.withMemory(it, memory) } }
             .launchIn(viewModelScope)
     }
 
     fun onIntent(intent: DiaryFeedIntent) {
+        mutableState.update { DiaryFeedReducer.reduce(it, intent) }
         when (intent) {
+            is DiaryFeedIntent.Search -> page.value = FeedPage(query = mutableState.value.query)
             DiaryFeedIntent.ScrollNearEnd -> loadNextPage()
             is DiaryFeedIntent.OpenEntry -> effects.trySend(DiaryFeedSideEffect.NavigateToEntry(intent.date))
         }
@@ -57,10 +80,15 @@ class DiaryFeedViewModel @Inject constructor(
     /** 앞서 늘린 쪽을 아직 읽는 중이면 또 늘리지 않는다. */
     private fun loadNextPage() {
         val current = mutableState.value
-        if (current.hasMore && current.entries.size == limit.value) limit.value += PAGE_SIZE
+        if (current.hasMore && current.entries.size == page.value.limit) {
+            page.update { it.copy(limit = it.limit + PAGE_SIZE) }
+        }
     }
+
+    private data class FeedPage(val query: String = "", val limit: Int = PAGE_SIZE)
 
     internal companion object {
         const val PAGE_SIZE = 20
+        const val TYPING_PAUSE_MILLIS = 250L
     }
 }

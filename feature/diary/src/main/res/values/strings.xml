@@ -11,8 +11,6 @@
     <string name="diary_goal_hint_month">What\'s your goal?</string>
     <string name="diary_goal_save">Save</string>
     <string name="diary_back">Back</string>
-    <string name="diary_editor_hint">How was your day?</string>
-    <string name="diary_editor_read_only">This day can only be read.</string>
     <string name="diary_editor_count">%1$d / %2$d</string>
     <string name="diary_goal_dialog_sub">One line is enough. Pick something you can keep all month.</string>
     <string name="diary_goal_cancel">Close</string>
@@ -24,4 +22,27 @@
     <string name="diary_finish_keep">Keep writing</string>
     <string name="diary_feed_open">See all</string>
     <string name="diary_feed_title">All entries</string>
+    <string name="diary_older_entry">Older entry</string>
+    <string name="diary_newer_entry">Newer entry</string>
+    <string name="diary_hint_past">How was this day?</string>
+    <string-array name="diary_questions">
+        <item>How was your day?</item>
+        <item>What moment stayed with you the longest today?</item>
+        <item>When did you smile today?</item>
+        <item>What did today\'s weather feel like?</item>
+        <item>Who did you spend time with today?</item>
+        <item>What would you like to tell yourself today?</item>
+        <item>What do you want to remember about today?</item>
+    </string-array>
+    <string name="diary_erase_title">Delete this day\'s entry?</string>
+    <string name="diary_erase_message">The page is empty, so the entry will be deleted.</string>
+    <string name="diary_erase_confirm">Delete</string>
+    <string name="diary_revert">Undo my changes</string>
+    <string name="diary_locked_title">Your diary is locked</string>
+    <string name="diary_unlock">Unlock</string>
+    <string name="diary_search_hint">Search your entries</string>
+    <string name="diary_search_clear">Clear</string>
+    <string name="diary_search_none">No entries match.</string>
+    <string name="diary_memory_year">A year ago today</string>
+    <string name="diary_memory_month">A month ago today</string>
 </resources>
