@@ -126,6 +126,15 @@ tap "어떤 일정인가요?" && sleep 10 && shot 18_day_sheet_keyboard && adb s
 adb shell input keyevent 4; sleep 5
 shot 16_calendar_seollal || true
 adb shell am force-stop "$PKG"
+# 저녁 일기 알림: 오늘 글을 지운 상태로 만들고 알림 시각이 된 것처럼 깨워, 알림이 오고 누르면 다이어리가 열리는지 본다
+adb shell "sqlite3 $DATA/databases/$DB 'UPDATE diary_entries SET deleted_at = 1 WHERE date_epoch_day = (SELECT MAX(date_epoch_day) FROM diary_entries)'" || true
+start 30
+tap "설정" && sleep 6 && tap "일기 알림" && sleep 6 && shot 30_settings_diary_reminder || true
+adb shell am broadcast -n "$PKG/com.habittracker.bitra.feature.reminder.DiaryReminderReceiver" || true
+sleep 5
+adb shell cmd statusbar expand-notifications && sleep 4 && shot 31_diary_notification || true
+tap "오늘 하루는 어땠나요?" && sleep 10 && shot 32_diary_from_notification || true
+adb shell am force-stop "$PKG"
 # 다이어리 잠금: PIN 을 만들고 설정에서 켠 뒤, 다이어리가 물어보는지와 앱을 나갔다 오면 다시 잠기는지 본다
 adb shell locksettings set-pin 1234 || true
 start 30
@@ -137,16 +146,9 @@ tap "잠금 풀기" && sleep 6 && adb shell input text 1234 && adb shell input k
 adb shell input keyevent 3; sleep 4
 start 8
 shot 29_diary_locked_again
+# PIN 창이 떠 있으면 다음 화면을 가리므로 닫고 나간다
+adb shell input keyevent 4; adb shell input keyevent 3; sleep 2
 adb shell locksettings clear --old 1234 || true
-adb shell am force-stop "$PKG"
-# 저녁 일기 알림: 오늘 글을 지운 상태로 만들고 알림 시각이 된 것처럼 깨워, 알림이 오고 누르면 다이어리가 열리는지 본다
-adb shell "sqlite3 $DATA/databases/$DB 'UPDATE diary_entries SET deleted_at = 1 WHERE date_epoch_day = (SELECT MAX(date_epoch_day) FROM diary_entries)'" || true
-start 30
-tap "설정" && sleep 6 && tap "일기 알림" && sleep 6 && shot 30_settings_diary_reminder || true
-adb shell am broadcast -n "$PKG/com.habittracker.bitra.feature.reminder.DiaryReminderReceiver" || true
-sleep 5
-adb shell cmd statusbar expand-notifications && sleep 4 && shot 31_diary_notification || true
-tap "오늘 하루는 어땠나요?" && sleep 10 && shot 32_diary_from_notification || true
 adb shell am force-stop "$PKG"
 # 카메라 구멍이 커서 상태 바가 높은 기기 (겹침·간격 확인용)
 adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall || true
