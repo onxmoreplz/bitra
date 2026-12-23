@@ -25,7 +25,7 @@ private const val TABULAR_NUMBERS = "tnum"
 
 /**
  * 다이어리 본문과 구슬 메모처럼 사용자가 적는 글의 글꼴: 고운돋움 (SIL OFL, 2026-12-12).
- * 완성형 2,350자만 담았고 그 밖의 글자는 기기 글꼴로 대신한다.
+ * 무엇이든 적을 수 있는 글이라 한글 음절 11,172자를 모두 담았다 (2026-12-23). 이모지·한자만 기기 글꼴로 대신한다.
  */
 val GowunDodum = FontFamily(Font(R.font.gowun_dodum_regular, FontWeight.Normal))
 
