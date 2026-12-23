@@ -46,5 +46,5 @@
     <string name="diary_revert_title">고치기 전으로 되돌릴까요?</string>
     <string name="diary_revert_message">방금 고친 내용은 사라져요.</string>
     <!-- 지난 일기의 날짜: 일(요일). 해와 달은 위 제목에 있다 -->
-    <string name="diary_feed_day">%1$d(%2$s)</string>
+    <string name="diary_feed_day">%1$d/%2$d (%3$s)</string>
 </resources>

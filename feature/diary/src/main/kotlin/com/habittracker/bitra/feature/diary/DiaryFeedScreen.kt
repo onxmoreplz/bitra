@@ -45,7 +45,6 @@ import com.habittracker.bitra.core.designsystem.theme.GowunDodum
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
 import com.habittracker.bitra.core.model.DiaryEntry
 import java.time.LocalDate
-import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.time.format.TextStyle as WeekdayStyle
@@ -68,7 +67,7 @@ internal fun DiaryFeedRoute(
     DiaryFeedScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
 }
 
-/** 모아보기: "23(수)" 한 줄 아래에 글. 달이 바뀌는 곳에만 작은 제목을 둔다. 누르면 그 글이 읽기 모드로 열린다. */
+/** 모아보기: "12/23 (수)" 한 줄 아래에 글. 해가 바뀌는 곳에만 작은 제목을 둔다. 누르면 그 글이 읽기 모드로 열린다. */
 @Composable
 internal fun DiaryFeedScreen(
     state: DiaryFeedState,
@@ -153,10 +152,9 @@ private fun Feed(state: DiaryFeedState, onIntent: (DiaryFeedIntent) -> Unit, mod
             }
         }
         itemsIndexed(state.entries, key = { _, entry -> entry.date.toString() }) { index, entry ->
-            val month = YearMonth.from(entry.date)
-            val startsMonth = index == 0 || YearMonth.from(state.entries[index - 1].date) != month
+            val startsYear = index == 0 || state.entries[index - 1].date.year != entry.date.year
             Column {
-                if (startsMonth) MonthLabel(month = month) else FeedDivider()
+                if (startsYear) YearLabel(date = entry.date) else FeedDivider()
                 FeedRow(
                     entry = entry,
                     query = state.query,
@@ -168,15 +166,15 @@ private fun Feed(state: DiaryFeedState, onIntent: (DiaryFeedIntent) -> Unit, mod
 }
 
 @Composable
-private fun MonthLabel(month: YearMonth) {
+private fun YearLabel(date: LocalDate) {
     val locale = Locale.getDefault()
-    val text = remember(month, locale) {
-        month.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "yMMMM"), locale))
+    val text = remember(date.year, locale) {
+        date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "y"), locale))
     }
     Text(
         text = text,
-        style = MonthStyle,
-        modifier = Modifier.padding(start = SidePadding, top = MonthTop, bottom = MonthBottom),
+        style = YearStyle,
+        modifier = Modifier.padding(start = SidePadding, top = YearTop, bottom = YearBottom),
     )
 }
 
@@ -202,6 +200,7 @@ private fun FeedRow(entry: DiaryEntry, query: String, onClick: () -> Unit) {
         Text(
             text = stringResource(
                 R.string.diary_feed_day,
+                entry.date.monthValue,
                 entry.date.dayOfMonth,
                 entry.date.dayOfWeek.getDisplayName(WeekdayStyle.SHORT, Locale.getDefault()),
             ),
@@ -218,7 +217,7 @@ private fun FeedRow(entry: DiaryEntry, query: String, onClick: () -> Unit) {
     }
 }
 
-private val MonthStyle = TextStyle(
+private val YearStyle = TextStyle(
     fontFamily = MaruBuri,
     fontSize = 13.sp,
     lineHeight = 18.sp,
@@ -237,8 +236,8 @@ private val BarPadding = 10.dp
 private val SidePadding = 24.dp
 private val DateGap = 6.dp
 private val RowPadding = 18.dp
-private val MonthTop = 22.dp
-private val MonthBottom = 2.dp
+private val YearTop = 22.dp
+private val YearBottom = 2.dp
 private val ListBottom = 32.dp
 private val MemoryTop = 16.dp
 private const val MEMORY_KEY = "memory"
