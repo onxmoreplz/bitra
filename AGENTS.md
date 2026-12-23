@@ -200,6 +200,7 @@
 | `feature:widget` | 같음 | 홈 화면 병 위젯 (Glance): 습관 하나를 골라 2D 병 그림·숫자·"구슬 담기" 버튼. 담기·되돌리기는 위젯에서 바로 한다 (2026-12-06 A안). 저장소는 Hilt 진입점(`WidgetEntryPoint`)으로 꺼내고, 앱에서 기록이 바뀌면 `WidgetRefresher` 가 다시 그린다 |
 | `feature:reminder` | `habittracker.android.library`, `habittracker.hilt` | 습관 알림: `ReminderCoordinator` 가 설정·습관 변경을 지켜보며 AlarmManager 로 예약(`setAndAllowWhileIdle`, 정확한 시각 아님), 시각이 되면 `ReminderReceiver` 가 보낼지 판단해 알림을 띄우고 다음 알림을 예약. 재부팅·시각 변경 때 다시 예약. 화면 쪽 설정 UI 는 `core:designsystem` 의 `ReminderWheelEditor` |
 | `feature:join-jar` | `habittracker.android.library(.compose)`, `habittracker.hilt` | 함께 채우는 병 참여 (MVI, 시안 27~29): 코드 입력, 초대 확인(만료·이미 씀·자리 없음·내 병·오프라인), 참여. 링크(`join?code=`)로 열리면 바로 확인한다. 목록의 "Join with a code" 로도 연다 |
+| `feature:photo-frame` | 같음 | 액자 (MVI, 2026-12-23): 메인 선반 액자에 넣을 사진 고르기·맞추기·빼기. 저장은 `FramePhotoRepository`(이 기기에만) |
 | `feature:archive` | 같음 | 보관함 (MVI, 2026-12-17): 봉인한 병을 벽 선반에 모아 보여 주는 화면. 습관·구슬 기록에서 병 목록을 만든다(`ArchiveReducer`). 병을 누르면 `app` 이 습관 상세로 보낸다 (ARCH-01) |
 | `feature:calendar` | 같음 | 달력 (MVI, 2026-12-22): 나무판 한 달 달력과 일정 적기·고치기·지우기. 저장은 `ScheduleRepository`(Room + 로그인 시 동기화) |
 | `feature:diary` | 같음 | 다이어리 (MVI): 목록(오늘 카드·달별 지난 글)과 글 화면(오늘만 편집, 자동 저장). 저장은 `DiaryRepository`(Room + 로그인 시 동기화) |
@@ -287,7 +288,10 @@ android studio render-compose-preview ...   # UI 변경 시 프리뷰를 렌더�
     - 판은 늘 여섯 줄·못 42개라 달이 바뀌어도 크기가 같고, 남는 자리에는 빈 못이 보인다. 치수는 `CalendarLayout`(core:designsystem)과 렌더 스크립트가 같은 값을 쓴다.
     - 도장 글꼴은 Cutive·Hahmlet(둘 다 OFL, `scripts/calendar/fonts/`에 쓰는 글자만 둠). 참고 사진은 모양과 질감만 참고했다.
   - 들어가는 곳: **메인 머리줄의 달력 아이콘**(`BitraIcon.Calendar`, 편지 아이콘 왼쪽). 2026-12-23 사용자 요청으로 메인 벽의 작은 달력(`WallCalendar`)을 없앴다 — 메인이 복잡해 보인다는 이유.
-  - **맨 위 선반에는 백자 달항아리(`moon_jar.webp`, `scripts/main/render_objet.py`)와 다이어리 둘만 둔다** (2026-12-23). 달항아리는 누를 수 없는 장식이고, 벽·판과 같은 흰 계열이라 눈길을 덜 끈다. 여기에 물건을 더 늘어놓지 않는다.
+  - **맨 위 선반에는 내 사진을 넣는 작은 스탠드 액자와 다이어리 둘만 둔다** (2026-12-23, 잠깐 두었던 달항아리를 사용자 요청으로 바꿈). 여기에 물건을 더 늘어놓지 않는다.
+- **사진 액자 (2026-12-23, 사용자 요청, `feature:photo-frame`)**: 메인 액자(`ShelfFrame`)를 누르면 큰 액자 화면이 열린다. 시스템 사진 선택 창(`PickVisualMedia`)으로 한 장을 골라(사진 권한 없음) 액자 안에서 끌고 벌려 맞춘 뒤 넣는다. 넣으면 메인으로 돌아간다. 사진이 없으면 더하기가 찍힌 그림(`frame_print`)이 들어 있다.
+  - 저장: 액자 비율(4:5)로 자르고 폭 800px 이하, 200KB 에 들 때까지 화질을 낮춘 JPEG 한 장을 앱 전용 폴더에 둔다(`FramePhotoRepository`, `PhotoCodec`). 원본은 건드리지 않고, 위치 같은 촬영 정보는 옮기지 않는다. **이 기기에만 있고 동기화하지 않으며**, 로그아웃·계정 삭제 때 지운다(로그아웃 안내에 적음). 서버로 올리게 바꾸면 처리방침과 `docs/release.md` 를 함께 고친다.
+  - 틀은 다이어리 표지보다 밝은 밤색 나무(사용자 요청). 그림은 `scripts/main/render_photo_frame.py`(Blender Cycles)이고 사진 자리가 비어 있어, 앱이 사진을 먼저 그리고 틀 그늘과 유리 빛이 든 액자 그림을 얹는다(`drawFramedPhoto`). 사진 자리의 모서리 값은 스크립트가 출력한다.
   - **특별한 날**(`ScheduleKind`: 생일·결혼기념일·아기·강아지·고양이·특별한 날)은 **못에 함께 건 붉은 흙 고리 + 숫자 + 작은 도자기 조각**(케이크·반지·젖병·강아지·고양이·별)이다(사용자 결정).  반복은 처음 적은 해부터 나타나고 2월 29일은 평년에 28일이다. **음력 생일·D-day 는 넣지 않았다**(사용자가 고르지 않음).
   - **날짜를 누르면 그날의 창이 올라온다 (`DaySheet`, 2026-12-23 사용자 요청)**: 맨 위에 그날 타일(고르는 대로 바로 바뀌는 미리 보기)·날짜·공휴일 이름과 앞뒤 화살표, 그날 이미 적은 일정(누르면 고치기), 그 아래에 내용·"달력에 아이콘 붙이기"·시간·매년 반복·알림. 저장 버튼은 늘 아래에 있다. 아이콘을 끄면 보통 일정(`ScheduleKind.EVENT`)이라 DB 는 그대로다. 켜면 별(반복 안 함)로 시작하고, 생일·기념일·아기·동물을 고르면 매년 반복을 켠다(끌 수 있음). 아이콘이 있어도 시각을 정할 수 있다.
   - **타일에 붙는 자리**: 내가 붙인 아이콘은 **오른쪽 위**, 명절 조각은 **오른쪽 아래**라 같은 날에 둘 다 보인다(사용자 요청). 아이콘 없는 일정의 흙 구슬은 왼쪽 위. 내 아이콘이 하루에 여럿이면 먼저 오는 하나만 붙는다.

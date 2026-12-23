@@ -37,21 +37,25 @@ internal fun EmptyShelfHint(modifier: Modifier = Modifier) {
 }
 
 /**
- * 맨 위 선반: 왼쪽에 백자 달항아리 하나, 오른쪽에 다이어리 (2026-12-23, 벽걸이 달력을 머리줄 아이콘으로 옮기고 비운 자리).
- * 달항아리는 누를 수 없는 장식이다. 이 선반에는 이 둘만 두고 더 늘어놓지 않는다.
+ * 맨 위 선반: 왼쪽에 내 사진을 넣는 작은 액자, 오른쪽에 다이어리 (2026-12-23). 누르면 각 화면이 열린다.
+ * 이 선반에는 이 둘만 두고 더 늘어놓지 않는다.
  */
 @Composable
-internal fun BookcaseTop(onOpenDiary: () -> Unit, modifier: Modifier = Modifier) {
+internal fun BookcaseTop(
+    photoPath: String?,
+    onOpenPhotoFrame: () -> Unit,
+    onOpenDiary: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Box(modifier = modifier.fillMaxWidth().height(TopSpace + PlankHeight)) {
         WallShelf(modifier = Modifier.align(Alignment.BottomCenter)) {}
-        Image(
-            painter = painterResource(R.drawable.moon_jar),
-            contentDescription = null,
+        ShelfFrame(
+            photoPath = photoPath,
+            onOpen = onOpenPhotoFrame,
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = JAR_START, bottom = PlankFront + PlankFace * OLIVE_POT_DEPTH)
-                .offset(y = JAR_SINK)
-                .width(JAR_WIDTH),
+                .padding(start = FRAME_START, bottom = PlankFront + PlankFace * OLIVE_POT_DEPTH)
+                .offset(y = ShelfFrameBelow),
         )
         Image(
             painter = painterResource(R.drawable.diary_book),
@@ -67,13 +71,9 @@ internal fun BookcaseTop(onOpenDiary: () -> Unit, modifier: Modifier = Modifier)
     }
 }
 
-/** 선반 위로 비워 두는 높이. 달항아리(64dp) 위에 벽이 조금 남는다. */
-private val TopSpace = 84.dp
-
-/** 달항아리 그림(둘레 그림자까지)의 폭과 자리. 그림 아래 24dp 는 판자에 지는 그림자다. */
-private val JAR_WIDTH = 130.dp
-private val JAR_START = 26.dp
-private val JAR_SINK = 24.dp
+/** 선반 위로 비워 두는 높이. 액자(54dp) 위에 벽이 조금 남는다. */
+private val TopSpace = 78.dp
+private val FRAME_START = 34.dp
 
 /** 다이어리 그림 가장자리 → 선반 오른쪽 끝, 그림 아래의 그림자 여백만큼 내려 판자에 닿게 한다. */
 private val BOOK_END = 22.dp

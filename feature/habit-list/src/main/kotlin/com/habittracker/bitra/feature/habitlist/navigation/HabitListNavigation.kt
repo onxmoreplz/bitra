@@ -13,6 +13,7 @@ class HabitLimitDestinations(val onRequireSignIn: () -> Unit, val onRequireUpgra
 class HabitListShortcuts(
     val onOpenSettings: () -> Unit,
     val onOpenCalendar: () -> Unit,
+    val onOpenPhotoFrame: () -> Unit,
     val onOpenDiary: () -> Unit,
     val onOpenArchive: () -> Unit,
 )
@@ -30,6 +31,7 @@ fun NavGraphBuilder.habitListScreen(
             onCreateHabit = onCreateHabit,
             onOpenSettings = shortcuts.onOpenSettings,
             onOpenCalendar = shortcuts.onOpenCalendar,
+            onOpenPhotoFrame = shortcuts.onOpenPhotoFrame,
             onOpenDiary = shortcuts.onOpenDiary,
             onOpenArchive = shortcuts.onOpenArchive,
             onJoinWithCode = onJoinWithCode,

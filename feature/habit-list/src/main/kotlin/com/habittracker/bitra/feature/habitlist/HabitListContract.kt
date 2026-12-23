@@ -8,6 +8,8 @@ data class HabitListState(
     val isLoading: Boolean = true,
     val today: LocalDate? = null,
     val habits: List<HabitCardUi> = emptyList(),
+    /** 맨 위 선반 액자에 넣은 사진 파일. 없으면 처음 그림이 보인다. */
+    val framePhotoPath: String? = null,
     /** 앱을 연 횟수. 올리브나무가 [OliveGrowth] 로 아주 조금씩 자라는 데만 쓴다. */
     val activeHours: Int = 0,
     /** 로그인하며 계정 한도를 넘어 옮기지 못한 비회원 습관 수. 0 보다 크면 안내 창을 한 번 띄운다 (2026-12-16). */
@@ -71,6 +73,9 @@ sealed interface HabitListIntent {
     /** 책장 위의 다이어리를 눌렀다. */
     data object OpenDiary : HabitListIntent
 
+    /** 맨 위 선반의 액자를 눌렀다. */
+    data object OpenPhotoFrame : HabitListIntent
+
     /** 머리줄의 달력 아이콘을 눌렀다. */
     data object OpenCalendar : HabitListIntent
 
@@ -102,6 +107,8 @@ sealed interface HabitListSideEffect {
     data object NavigateToDiary : HabitListSideEffect
 
     data object NavigateToCalendar : HabitListSideEffect
+
+    data object NavigateToPhotoFrame : HabitListSideEffect
 
     data object NavigateToArchive : HabitListSideEffect
 

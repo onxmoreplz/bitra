@@ -83,6 +83,7 @@ internal fun HabitListRoute(
     onCreateHabit: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenCalendar: () -> Unit,
+    onOpenPhotoFrame: () -> Unit,
     onOpenDiary: () -> Unit,
     onOpenArchive: () -> Unit,
     onJoinWithCode: () -> Unit,
@@ -96,6 +97,7 @@ internal fun HabitListRoute(
     val currentOnCreateHabit by rememberUpdatedState(onCreateHabit)
     val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
     val currentOnOpenCalendar by rememberUpdatedState(onOpenCalendar)
+    val currentOnOpenPhotoFrame by rememberUpdatedState(onOpenPhotoFrame)
     val currentOnOpenDiary by rememberUpdatedState(onOpenDiary)
     val currentOnOpenArchive by rememberUpdatedState(onOpenArchive)
     val currentOnJoinWithCode by rememberUpdatedState(onJoinWithCode)
@@ -109,6 +111,7 @@ internal fun HabitListRoute(
                 HabitListSideEffect.NavigateToCreate -> currentOnCreateHabit()
                 HabitListSideEffect.NavigateToSettings -> currentOnOpenSettings()
                 HabitListSideEffect.NavigateToCalendar -> currentOnOpenCalendar()
+                HabitListSideEffect.NavigateToPhotoFrame -> currentOnOpenPhotoFrame()
                 HabitListSideEffect.NavigateToDiary -> currentOnOpenDiary()
                 HabitListSideEffect.NavigateToArchive -> currentOnOpenArchive()
                 HabitListSideEffect.NavigateToJoin -> currentOnJoinWithCode()
@@ -180,7 +183,7 @@ internal fun HabitListScreen(
 }
 
 /**
- * 벽 선반: 맨 위에 달항아리와 다이어리가 놓인 선반, 아래로 선반 줄(한 줄에 병 3개, 넓은 화면은 5개, 최소 [MIN_ROWS] 줄).
+ * 벽 선반: 맨 위에 액자와 다이어리가 놓인 선반, 아래로 선반 줄(한 줄에 병 3개, 넓은 화면은 5개, 최소 [MIN_ROWS] 줄).
  * 맨 아래 "새 습관/병 추가하기" 버튼이 새 병을 만든다. 병이 많으면 세로로 스크롤한다.
  */
 @Composable
@@ -209,6 +212,8 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
         }
         item(key = "top") {
             BookcaseTop(
+                photoPath = state.framePhotoPath,
+                onOpenPhotoFrame = { onIntent(HabitListIntent.OpenPhotoFrame) },
                 onOpenDiary = { onIntent(HabitListIntent.OpenDiary) },
             )
         }

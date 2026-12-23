@@ -9,6 +9,7 @@
     <string name="habit_list_today_beads">오늘 +%1$d</string>
     <string name="habit_list_today_none">오늘은 아직</string>
     <string name="habit_list_settings">설정</string>
+    <string name="habit_list_photo_frame">사진 액자</string>
     <string name="habit_list_calendar">달력 열기</string>
     <string name="habit_list_diary">다이어리 열기</string>
     <string name="habit_list_open">병 열기</string>
