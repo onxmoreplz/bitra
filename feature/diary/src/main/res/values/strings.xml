@@ -45,6 +45,6 @@
     <string name="diary_revert">Revert</string>
     <string name="diary_revert_title">Go back to the earlier text?</string>
     <string name="diary_revert_message">What you just changed will be lost.</string>
-    <!-- 지난 일기의 날짜: 일(요일). 해와 달은 위 제목에 있다 -->
+    <!-- 지난 일기의 날짜: 월/일 (요일). 해는 위 제목에 있다 -->
     <string name="diary_feed_day">%1$d/%2$d (%3$s)</string>
 </resources>

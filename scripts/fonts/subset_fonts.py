@@ -7,6 +7,7 @@
   고운돋움    https://github.com/google/fonts  (ofl/gowundodum/GowunDodum-Regular.ttf) — 다이어리 본문 (2026-12-12)
 남기는 글자: 원본의 한글 음절 11,172자와 기호 모두 (2026-12-23). 전에는 완성형 2,350자(KS X 1001)만 남겨, 습관 이름·일기·메모·일정에
 사용자가 적은 "꿧" 같은 음절만 기기 글꼴로 보였다. 이모지·한자처럼 원본에 없는 글자는 기기 글꼴로 대신 그려진다.
+마루부리 원본은 음절 11,172자가 목록에는 다 있지만 6,806자는 그림이 비어 있다. 그대로 두면 빈칸으로 보이므로 빼서 기기 글꼴이 그리게 한다.
 Pretendard 는 숫자 폭을 맞추는 tnum 기능을 남긴다 (시간·구슬 수가 흔들리지 않게).
 
 사용: python3 scripts/fonts/subset_fonts.py <원본 글꼴을 둔 폴더>   (저장소 루트에서. fonttools, brotli 필요)
@@ -15,6 +16,7 @@ import os
 import sys
 
 from fontTools import subset
+from fontTools.pens.boundsPen import ControlBoundsPen
 from fontTools.ttLib import TTFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -30,13 +32,29 @@ EMOJI = (
 )
 
 
+def blank_syllables(font):
+    """목록에는 있는데 그림이 빈 한글 음절."""
+    glyphs, blank = font.getGlyphSet(), set()
+    for code, name in font.getBestCmap().items():
+        if 0xAC00 <= code <= 0xD7A3:
+            pen = ControlBoundsPen(glyphs)
+            glyphs[name].draw(pen)
+            if pen.bounds is None:
+                blank.add(code)
+    return blank
+
+
 def wanted(src):
-    """원본의 글자 전부 (이모지와 U+FFFF 를 넘는 글자는 뺀다). 한글 음절이 하나라도 없으면 멈춘다."""
-    codes = {c for c in TTFont(src).getBestCmap() if c <= 0xFFFF} - EMOJI
+    """원본의 글자 전부 (이모지와 U+FFFF 를 넘는 글자, 그림이 빈 음절은 뺀다). 한글 음절이 하나라도 없으면 멈춘다."""
+    font = TTFont(src)
+    codes = {c for c in font.getBestCmap() if c <= 0xFFFF} - EMOJI
     missing = [c for c in range(0xAC00, 0xD7A4) if c not in codes]
     if missing:
         raise SystemExit(f"{os.path.basename(src)}: 한글 음절 {len(missing)}자가 원본에 없다")
-    return codes
+    blank = blank_syllables(font)
+    if blank:
+        print(f"{os.path.basename(src)}: 그림이 빈 음절 {len(blank)}자를 뺀다 (기기 글꼴이 그린다)")
+    return codes - blank
 
 
 def run(src, dst, features):
