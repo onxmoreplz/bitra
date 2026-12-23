@@ -5,8 +5,6 @@ plugins {
 
 android {
     namespace = "com.habittracker.bitra.core.data"
-    // FramePhotoRepositoryTest 가 Robolectric 위에서 실제 그림을 줄이고 자른다
-    testOptions.unitTests.isIncludeAndroidResources = true
 }
 
 dependencies {
@@ -29,10 +27,6 @@ dependencies {
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services)
     implementation(libs.googleid)
-    // 사진을 찍은 방향대로 세운다 (액자 사진)
-    implementation(libs.androidx.exifinterface)
 
-    testImplementation(libs.robolectric)
-    testImplementation(libs.androidx.test.core)
     testImplementation(libs.kotlinx.coroutines.test)
 }

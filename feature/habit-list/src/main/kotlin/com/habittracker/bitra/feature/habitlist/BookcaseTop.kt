@@ -36,27 +36,14 @@ internal fun EmptyShelfHint(modifier: Modifier = Modifier) {
     )
 }
 
-/**
- * 맨 위 선반: 왼쪽에 내 사진을 넣는 작은 액자, 오른쪽에 다이어리 (2026-12-23). 누르면 각 화면이 열린다.
- * 이 선반에는 이 둘만 두고 더 늘어놓지 않는다.
- */
+/** 맨 위 선반: 오른쪽에 다이어리. 왼쪽은 새 물건을 정할 때까지 비워 둔다 (2026-12-24, 사진 액자를 뺌). */
 @Composable
 internal fun BookcaseTop(
-    photoPath: String?,
-    onOpenPhotoFrame: () -> Unit,
     onOpenDiary: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxWidth().height(TopSpace + PlankHeight)) {
         WallShelf(modifier = Modifier.align(Alignment.BottomCenter)) {}
-        ShelfFrame(
-            photoPath = photoPath,
-            onOpen = onOpenPhotoFrame,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = FRAME_START, bottom = PlankFront + PlankFace * OLIVE_POT_DEPTH)
-                .offset(y = ShelfFrameBelow),
-        )
         Image(
             painter = painterResource(R.drawable.diary_book),
             contentDescription = stringResource(R.string.habit_list_diary),
@@ -71,9 +58,8 @@ internal fun BookcaseTop(
     }
 }
 
-/** 선반 위로 비워 두는 높이. 액자(54dp) 위에 벽이 조금 남는다. */
+/** 선반 위로 비워 두는 높이. */
 private val TopSpace = 78.dp
-private val FRAME_START = 34.dp
 
 /** 다이어리 그림 가장자리 → 선반 오른쪽 끝, 그림 아래의 그림자 여백만큼 내려 판자에 닿게 한다. */
 private val BOOK_END = 30.dp

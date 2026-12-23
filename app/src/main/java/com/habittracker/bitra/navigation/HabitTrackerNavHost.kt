@@ -38,8 +38,6 @@ import com.habittracker.bitra.feature.archive.navigation.archiveScreen
 import com.habittracker.bitra.feature.archive.navigation.navigateToArchive
 import com.habittracker.bitra.feature.calendar.navigation.calendarScreen
 import com.habittracker.bitra.feature.calendar.navigation.navigateToCalendar
-import com.habittracker.bitra.feature.photoframe.navigation.navigateToPhotoFrame
-import com.habittracker.bitra.feature.photoframe.navigation.photoFrameScreen
 import com.habittracker.bitra.feature.habitcreate.navigation.HABIT_CREATE_ROUTE
 import com.habittracker.bitra.feature.habitcreate.navigation.habitCreateScreen
 import com.habittracker.bitra.feature.habitcreate.navigation.navigateToHabitCreate
@@ -124,7 +122,6 @@ fun HabitTrackerNavHost(
             licensesScreen(onBack = { navController.popBackStack() })
             archiveDestination(navController)
             calendarScreen(onBack = { navController.popBackStack() })
-            photoFrameScreen(onBack = { navController.popBackStack() })
             diaryDestination(navController)
             signInSheet(onClose = { navController.popBackStack() })
             paywallSheet(
@@ -213,7 +210,6 @@ private fun NavGraphBuilder.habitListDestination(navController: NavController) {
         shortcuts = HabitListShortcuts(
             onOpenSettings = { navController.navigateToSettings() },
             onOpenCalendar = { navController.navigateToCalendar() },
-            onOpenPhotoFrame = { navController.navigateToPhotoFrame() },
             onOpenDiary = { navController.navigateToDiary() },
             onOpenArchive = { navController.navigateToArchive() },
         ),

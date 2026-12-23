@@ -21,7 +21,6 @@ room = "2.7.2"
 coroutinesTest = "1.9.0"
 # Room 마이그레이션 테스트를 JVM에서 돌리기 위한 Robolectric (SDK 34로 고정해 실행)
 robolectric = "4.14.1"
-exifinterface = "1.3.7"
 androidxTestCore = "1.6.1"
 # 화면 캡처 테스트. 1.43.0 은 Robolectric 4.14.1 · Compose 1.7 · Kotlin 1.9 기준 (WF-03 묶음과 맞음)
 roborazzi = "1.43.0"
@@ -84,7 +83,6 @@ firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore
 firebase-functions = { group = "com.google.firebase", name = "firebase-functions" }
 install-referrer = { group = "com.android.installreferrer", name = "installreferrer", version.ref = "installReferrer" }
 billing = { group = "com.android.billingclient", name = "billing", version.ref = "billing" }
-androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exifinterface" }
 androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
 androidx-credentials-play-services = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
 googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleId" }

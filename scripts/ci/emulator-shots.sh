@@ -112,14 +112,6 @@ tap "물 마시기" && sleep 30 && shot 34_detail_small_jar || true
 tap "1번째 병" && sleep 8 && shot 35_jar_notes || true
 adb shell am force-stop "$PKG"
 start 30
-tap "사진 액자" && sleep 8 && shot 19_photo_frame_empty || true
-# 사진 한 장을 갤러리에 넣고, 시스템 선택 창에서 골라 액자에 넣어 본다
-adb push "$OUT/01_main_top.png" /sdcard/Pictures/sample.png > /dev/null || true
-adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null || true
-tap "사진 고르기" && sleep 15 && shot 20_photo_picker || true
-{ tap "촬영" || tap "taken" || adb shell input tap 180 1300; } && sleep 15 && shot 21_photo_frame_adjust || true
-tap "액자에 넣기" && sleep 12 && shot 22_main_with_photo || true
-tap "사진 액자" && sleep 8 && shot 23_photo_frame_filled && adb shell input keyevent 4 && sleep 5 || true
 tap "달력 열기" && sleep 12 && shot 09_calendar || true
 tap "일정 추가" && sleep 8 && tap "달력에 아이콘 붙이기" && sleep 5 && tap "생일" && sleep 5 && shot 14_schedule_new || true
 adb shell input keyevent 4; sleep 4
@@ -166,7 +158,6 @@ adb shell am force-stop "$PKG"
 start 40
 shot 42_fold_main
 tap "달력 열기" && sleep 12 && shot 43_fold_calendar && adb shell input keyevent 4 && sleep 5 || true
-tap "사진 액자" && sleep 10 && shot 44_fold_photo_frame && adb shell input keyevent 4 && sleep 5 || true
 tap "다이어리 열기" && sleep 12 && shot 45_fold_diary && adb shell input keyevent 4 && sleep 5 || true
 tap "설정" && sleep 8 && shot 46_fold_settings && adb shell input keyevent 4 && sleep 5 || true
 tap "물 마시기" && sleep 25 && shot 47_fold_detail_small_jar || true

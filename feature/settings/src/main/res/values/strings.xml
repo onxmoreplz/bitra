@@ -16,7 +16,7 @@
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_delete_account">Delete account</string>
     <string name="settings_sign_out_title">Sign out?</string>
-    <string name="settings_sign_out_message">Your jars stay in your backup and come back when you sign in again. Until then, they’ll be removed from this phone. The photo in your frame isn’t backed up, so it will be removed too.</string>
+    <string name="settings_sign_out_message">Your jars stay in your backup and come back when you sign in again. Until then, they’ll be removed from this phone.</string>
     <string name="settings_sign_out_confirm">Sign out</string>
     <string name="settings_sign_out_blocked_title">Couldn’t sign out</string>
     <string name="settings_sign_out_blocked_message">Some recent records haven’t been backed up yet. Connect to the internet and try again. If you sign out now, those records will be lost.</string>

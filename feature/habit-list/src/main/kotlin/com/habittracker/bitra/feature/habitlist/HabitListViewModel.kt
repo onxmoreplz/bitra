@@ -69,9 +69,6 @@ class HabitListViewModel @Inject constructor(
                 HabitListReducer.withSharedCards(cards, sharedCards)
             }
         }.launchIn(viewModelScope)
-        services.framePhotos.photo
-            .onEach { photo -> mutableState.update { it.copy(framePhotoPath = photo?.path) } }
-            .launchIn(viewModelScope)
         services.locks.lockedIds
             .onEach { locked -> mutableState.update { it.copy(lockedIds = locked) } }
             .launchIn(viewModelScope)
@@ -104,7 +101,6 @@ class HabitListViewModel @Inject constructor(
             is HabitListIntent.OpenHabit -> sideEffects.trySend(HabitListSideEffect.NavigateToDetail(intent.habitId))
             HabitListIntent.OpenSettings -> sideEffects.trySend(HabitListSideEffect.NavigateToSettings)
             HabitListIntent.OpenCalendar -> sideEffects.trySend(HabitListSideEffect.NavigateToCalendar)
-            HabitListIntent.OpenPhotoFrame -> sideEffects.trySend(HabitListSideEffect.NavigateToPhotoFrame)
             HabitListIntent.OpenDiary -> sideEffects.trySend(HabitListSideEffect.NavigateToDiary)
             HabitListIntent.OpenArchive -> sideEffects.trySend(HabitListSideEffect.NavigateToArchive)
             HabitListIntent.JoinWithCode -> sideEffects.trySend(HabitListSideEffect.NavigateToJoin)

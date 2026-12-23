@@ -57,7 +57,6 @@ dependencies {
     implementation(projects.feature.diary)
     implementation(projects.feature.account)
     implementation(projects.feature.archive)
-    implementation(projects.feature.photoFrame)
     implementation(projects.feature.calendar)
     implementation(projects.feature.habitList)
     implementation(projects.feature.habitCreate)

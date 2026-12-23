@@ -9,8 +9,6 @@ import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.testing.MainDispatcherRule
-import com.habittracker.bitra.core.data.repository.FramePhoto
-import com.habittracker.bitra.core.testing.repository.TestFramePhotoRepository
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestAppEntryRepository
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
@@ -39,7 +37,6 @@ class HabitListViewModelTest {
     private val beads = TestBeadRepository()
     private val sharedJars = TestSharedJarRepository()
     private val account = TestAccountRepository(Account.SignedIn("me"))
-    private val framePhotos = TestFramePhotoRepository()
     private val locks = TestHabitLocks()
     private val activeHours = 7
     private lateinit var viewModel: HabitListViewModel
@@ -53,7 +50,7 @@ class HabitListViewModelTest {
             beads,
             sharedJars,
             account,
-            HabitListServices(TestAppEntryRepository(activeHours), framePhotos, locks),
+            HabitListServices(TestAppEntryRepository(activeHours), locks),
             TimeSource(clock),
         )
     }
@@ -64,22 +61,9 @@ class HabitListViewModelTest {
     }
 
     @Test
-    fun theFrameShowsThePhotoPutInIt() = runTest {
-        assertNull(viewModel.state.value.framePhotoPath)
-        framePhotos.photo.value = FramePhoto("photo.jpg")
-        assertEquals("photo.jpg", viewModel.state.value.framePhotoPath)
-    }
-
-    @Test
     fun theStateKnowsWhichHabitsAreLocked() = runTest {
         locks.lockedIds.value = setOf("b")
         assertEquals(setOf("b"), viewModel.state.value.lockedIds)
-    }
-
-    @Test
-    fun tappingTheFrameOpensIt() = runTest {
-        viewModel.onIntent(HabitListIntent.OpenPhotoFrame)
-        assertEquals(HabitListSideEffect.NavigateToPhotoFrame, viewModel.sideEffect.first())
     }
 
     @Test
@@ -93,7 +77,7 @@ class HabitListViewModelTest {
         beads,
         sharedJars,
         account,
-        HabitListServices(entry, framePhotos, locks),
+        HabitListServices(entry, locks),
         TimeSource(Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC)),
     )
 
