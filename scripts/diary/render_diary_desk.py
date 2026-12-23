@@ -359,27 +359,6 @@ def cover(x0, x1, y0, y1):
     slab("cover", outline(x0, y0, x1, y1, 0.42, 0.42), BOARD, cloth("cover", (0.125, 0.056, 0.027)), 0.06, "z")
 
 
-def ribbon(x, y0):
-    """책등에서 나와 책 아래로 늘어진 가름끈."""
-    m, nt, out = material("ribbon")
-    co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
-    tw = add(nt, "ShaderNodeTexWave", {"Vector": co, "Scale": 15.0, "Distortion": 0.3}, bands_direction="Y").outputs[1]
-    bs = add(nt, "ShaderNodeBsdfPrincipled", {
-        "Base Color": mix(nt, tw, (0.26, 0.135, 0.062), (0.37, 0.205, 0.105)), "Roughness": 0.42, "Sheen Weight": 0.3,
-        "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.3, "Distance": 0.01, "Height": tw}).outputs[0]})
-    nt.links.new(bs.outputs[0], out.inputs[0])
-    path = [(0, 0.30, 0.40), (0, 0.05, 0.38), (0.01, -0.10, 0.33), (0.04, -0.22, 0.24), (0.07, -0.34, 0.08), (0.10, -0.48, 0.02), (0.14, -0.66, 0.018), (0.20, -0.86, 0.018)]
-    v = []
-    for dx, dy, z in path:
-        v += [(x + dx - 0.10, y0 + dy, z), (x + dx, y0 + dy, z + 0.006), (x + dx + 0.10, y0 + dy, z)]
-    v[-3] = (v[-3][0], v[-3][1] - 0.10, v[-3][2])
-    f = []
-    for i in range(len(path) - 1):
-        f += [(3 * i, 3 * i + 1, 3 * i + 4, 3 * i + 3), (3 * i + 1, 3 * i + 2, 3 * i + 5, 3 * i + 4)]
-    so = mesh_object("ribbon", v, f, m).modifiers.new("s", "SOLIDIFY")
-    so.thickness = 0.012
-
-
 def report(name, reach, x_dp, y_dp, length):
     """글을 놓을 자리: 책장 가운데쯤(책등에서 60%)의 위·아래 끝."""
     z = float(leaf_height(np.array(reach * 0.6), reach))
@@ -396,7 +375,6 @@ def close_page(tmp):
         half(-1, reach, 0, length, 3)
         half(1, reach, 0, length, 8)
         cover(-reach - FAN - lap, reach + FAN + lap, -lap, length + lap)
-        ribbon(0.05, 0)
     img = layered(tmp, "page", (w, h, x, y), build, rim=(0.4, 6))
     save("diary_book_page.webp", img, 92)
     report("page", reach, x, y, length)
