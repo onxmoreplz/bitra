@@ -155,6 +155,22 @@ shot 29_diary_locked_again
 adb shell input keyevent 4; adb shell input keyevent 3; sleep 2
 adb shell locksettings clear --old 1234 || true
 adb shell am force-stop "$PKG"
+# 폴드: 접은 채 상세 화면을 열어 두고 펼친다 (Galaxy Z Fold 안쪽 화면 690×829dp). 펼쳐도 보던 화면이 이어지고 끝까지 차는지 본다
+start 30
+tap "책 읽기" && sleep 25 || true
+adb shell wm size 1812x2176; adb shell wm density 420; sleep 25
+shot 40_fold_detail
+tap "기록 보기" && sleep 12 && shot 41_fold_record || true
+adb shell am force-stop "$PKG"
+start 40
+shot 42_fold_main
+tap "달력 열기" && sleep 12 && shot 43_fold_calendar && adb shell input keyevent 4 && sleep 5 || true
+tap "사진 액자" && sleep 10 && shot 44_fold_photo_frame && adb shell input keyevent 4 && sleep 5 || true
+tap "다이어리 열기" && sleep 12 && shot 45_fold_diary && adb shell input keyevent 4 && sleep 5 || true
+tap "설정" && sleep 8 && shot 46_fold_settings && adb shell input keyevent 4 && sleep 5 || true
+tap "물 마시기" && sleep 25 && shot 47_fold_detail_small_jar || true
+adb shell am force-stop "$PKG"
+adb shell wm size reset; adb shell wm density reset; sleep 5
 # 카메라 구멍이 커서 상태 바가 높은 기기 (겹침·간격 확인용)
 adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall || true
 # 이미 떠 있는 시스템은 상태 바 높이를 바로 바꾸지 않아, 안드로이드 화면 계층을 다시 띄운다

@@ -3,7 +3,11 @@ package com.habittracker.bitra.feature.habitdetail
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.res.imageResource
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -49,10 +53,14 @@ internal fun HabitSheet(
     modifier: Modifier = Modifier,
     onShelfSlotPlace: (Offset) -> Unit = {},
 ) {
-    val console = ImageBitmap.imageResource(R.drawable.detail_console)
     BoxWithConstraints(modifier = modifier) {
         val metrics = ConsoleMetrics(maxWidth)
-        Column(modifier = Modifier.consoleFront(console).padding(top = metrics.at(ConsoleArt.DRAWER_TOP))) {
+        val console = ImageBitmap.imageResource(metrics.kind.console)
+        Column(
+            modifier = Modifier
+                .consoleFront(console, metrics.kind)
+                .padding(top = metrics.at(ConsoleArt.DRAWER_TOP)),
+        ) {
             val ready = !state.isLoading && !state.isMissing
             Box(modifier = Modifier.fillMaxWidth().heightIn(min = metrics.at(ConsoleArt.DRAWER_HEIGHT))) {
                 if (ready) Drawer(state = state, metrics = metrics, onIntent = onIntent)
@@ -133,7 +141,7 @@ private fun Drawer(
     }
 }
 
-/** 벽에 적힌 큰 숫자 "86" 과 그 아래 "/ 100". 구슬을 담을 때마다 위로 밀려 오르고 새 숫자가 올라온다 (되돌리면 반대로). */
+/** 벽에 적힌 "86 / 100". 글자 크기는 달라도 밑선은 한 줄이다 (2026-12-23). 구슬을 담을 때마다 위로 밀려 오르고 새 숫자가 올라온다 (되돌리면 반대로). */
 @Composable
 internal fun BeadCount(state: HabitDetailState, metrics: ConsoleMetrics, modifier: Modifier = Modifier) {
     val countDescription = pluralStringResource(
@@ -144,9 +152,16 @@ internal fun BeadCount(state: HabitDetailState, metrics: ConsoleMetrics, modifie
     )
     val base = MaterialTheme.typography.headlineMedium
     // 벽 그림의 일부처럼 병과 같은 비율로 커지고 작아진다. 글자 크기 설정은 따르지 않는다 (이미 가장 큰 글자다)
-    val (count, total) = with(LocalDensity.current) { metrics.at(COUNT_SIZE).toSp() to metrics.at(TOTAL_SIZE).toSp() }
-    Column(
-        horizontalAlignment = Alignment.End,
+    val density = LocalDensity.current
+    val (count, total) = with(density) { metrics.at(COUNT_SIZE).toSp() to metrics.at(TOTAL_SIZE).toSp() }
+    val countStyle = base.copy(fontSize = count, lineHeight = count)
+    val totalStyle = base.copy(fontSize = total, lineHeight = total * TOTAL_LINE)
+    // 숫자가 굴러 바뀌는 동안에는 밑선이 흔들리므로, 정렬에 쓰지 않고 글자 모양에서 미리 잰다 (2026-12-15)
+    val measurer = rememberTextMeasurer()
+    val drop = remember(measurer, countStyle, totalStyle) {
+        measurer.measure(DIGIT, countStyle).firstBaseline - measurer.measure(DIGIT, totalStyle).firstBaseline
+    }
+    Row(
         // "86/100" 대신 문장으로 읽고, 구슬을 담을 때마다 바뀐 수를 알린다
         modifier = modifier.clearAndSetSemantics {
             contentDescription = countDescription
@@ -155,13 +170,14 @@ internal fun BeadCount(state: HabitDetailState, metrics: ConsoleMetrics, modifie
     ) {
         BitraRollingNumber(
             value = state.beadsInJar,
-            style = base.copy(fontSize = count, lineHeight = count),
+            style = countStyle,
             color = CountInk,
         )
         Text(
             text = stringResource(R.string.habit_detail_count_total, state.jarSize.beads),
-            style = base.copy(fontSize = total, lineHeight = total * TOTAL_LINE),
+            style = totalStyle,
             color = TotalInk,
+            modifier = Modifier.padding(start = metrics.at(TOTAL_GAP), top = with(density) { drop.toDp() }),
         )
     }
 }
@@ -173,37 +189,41 @@ internal fun ConsolePlinth(
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val console = ImageBitmap.imageResource(R.drawable.detail_console)
     val label = when {
         state.isJarFullPending -> R.string.habit_detail_seal
         state.isLocked -> R.string.habit_detail_upgrade
         else -> R.string.habit_detail_drop
     }
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .consolePlinth(console)
-            .navigationBarsPadding()
-            .padding(start = PlinthSide, end = PlinthSide, top = 18.dp, bottom = 16.dp),
-    ) {
-        if (state.isMissing) return@Column
-        if (state.isLocked && !state.isJarFullPending) {
-            Text(
-                text = stringResource(R.string.habit_detail_locked),
-                style = MaterialTheme.typography.bodySmall,
-                color = PaceInk,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+    // 병부터 아래를 통째로 올린 만큼 맨 아래 판이 길어진다 (2026-12-23). 낮은 화면은 올릴 벽이 없어 그대로 둔다
+    val lift = if (LocalConfiguration.current.screenHeightDp >= LIFT_MIN_HEIGHT_DP) StageLift else 0.dp
+    BoxWithConstraints(modifier = modifier) {
+        val kind = ConsoleMetrics(maxWidth).kind
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .consolePlinth(ImageBitmap.imageResource(kind.console), kind)
+                .navigationBarsPadding()
+                .padding(start = PlinthSide, end = PlinthSide, top = 18.dp, bottom = 16.dp + lift),
+        ) {
+            if (state.isMissing) return@Column
+            if (state.isLocked && !state.isJarFullPending) {
+                Text(
+                    text = stringResource(R.string.habit_detail_locked),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = PaceInk,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                )
+            }
+            BitraButton(
+                text = stringResource(label),
+                onClick = {
+                    onIntent(if (state.isJarFullPending) HabitDetailIntent.SealJar else HabitDetailIntent.DropBead)
+                },
+                enabled = state.isMainActionEnabled,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
-        BitraButton(
-            text = stringResource(label),
-            onClick = {
-                onIntent(if (state.isJarFullPending) HabitDetailIntent.SealJar else HabitDetailIntent.DropBead)
-            },
-            enabled = state.isMainActionEnabled,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 
@@ -285,10 +305,14 @@ private const val HANDLE_TEXT_END = 88f
 internal const val COUNT_SIZE = 80f
 internal const val TOTAL_SIZE = 18f
 private const val TOTAL_LINE = 1.4f
+private const val TOTAL_GAP = 7f
+private const val DIGIT = "0"
 private val HandleTextSize = 13.sp
 private val SinceSize = 13.sp
 private val SinceLine = 18.sp
 private val PlinthSide = 32.dp
+private val StageLift = 20.dp
+private const val LIFT_MIN_HEIGHT_DP = 700
 private val PaceInk = Color(0xFF6A6058)
 private val SinceInk = Color(0xFF84705C)
 private val CountInk = Color(0xFF2B2926)

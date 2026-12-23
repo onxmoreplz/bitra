@@ -47,38 +47,47 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-/** 판 아래에 붙은 시트: 고른 날짜, 그날의 공휴일·기념일, 내 일정. 일정이 없으면 안내 글줄을 누르거나 위쪽 + 로 적는다. */
+/**
+ * 고른 날짜, 그날의 공휴일·기념일, 내 일정. 일정이 없으면 안내 글줄을 누르거나 위쪽 + 로 적는다.
+ * 폰에서는 판 아래에 붙은 시트이고, 펼친 폴드에서 판 옆에 놓이면([beside]) 네 모서리가 둥근 카드다.
+ */
 @Composable
 internal fun DaySchedules(
     day: LocalDate,
     marks: DayMarks,
     onIntent: (CalendarIntent) -> Unit,
     modifier: Modifier = Modifier,
+    beside: Boolean = false,
 ) {
     val locale = LocalConfiguration.current.locales[0]
+    val shape = if (beside) CardShape else SheetShape
+    val elevation = if (beside) CARD_ELEVATION else SHEET_ELEVATION
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(SHEET_ELEVATION, SheetShape, ambientColor = SheetShadow, spotColor = SheetShadow)
-            .background(Color.White, SheetShape)
-            .navigationBarsPadding()
+            .shadow(elevation, shape, ambientColor = SheetShadow, spotColor = SheetShadow)
+            .background(Color.White, shape)
+            .then(if (beside) Modifier.padding(top = 6.dp) else Modifier.navigationBarsPadding())
             .heightIn(min = SHEET_MIN_HEIGHT)
             .padding(horizontal = SHEET_SIDE),
     ) {
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(top = 8.dp)
-                .size(width = 36.dp, height = 4.dp)
-                .background(HandleFill, CircleShape),
-        )
+        if (!beside) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(top = 8.dp)
+                    .size(width = 36.dp, height = 4.dp)
+                    .background(HandleFill, CircleShape),
+            )
+        }
         Text(
             text = remember(day, locale) { dayFormatter(locale, SHEET_PATTERN).format(day) },
             style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
             modifier = Modifier.padding(vertical = 14.dp),
         )
         SheetLine()
-        Column(modifier = Modifier.heightIn(max = LIST_MAX_HEIGHT).verticalScroll(rememberScrollState())) {
+        val list = if (beside) Modifier else Modifier.heightIn(max = LIST_MAX_HEIGHT)
+        Column(modifier = list.verticalScroll(rememberScrollState())) {
             marks.holidays.forEach { holiday ->
                 HolidayRow(holiday)
                 SheetLine()
@@ -215,6 +224,8 @@ private const val DETAIL_SEPARATOR = " · "
 private const val SHEET_PATTERN = "EEEEMMMd"
 private val SHEET_SIDE = 22.dp
 private val SHEET_ELEVATION = 8.dp
+private val CARD_ELEVATION = 5.dp
+private val CardShape = RoundedCornerShape(18.dp)
 private val SheetShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
 private val SheetShadow = Color(0xFF2A1C10).copy(alpha = 0.5f)
 private val LineFill = Color(0xFFE9E5DC)

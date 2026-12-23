@@ -30,6 +30,10 @@ class JoinJarKoScreenshotTest {
     @Test
     fun expired() = capture("join_jar_expired") { JoinJarExpiredPreview() }
 
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun enterCodeFoldOpen() = capture("join_jar_code_foldopen") { JoinJarCodePreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent(content)
@@ -43,6 +47,8 @@ class JoinJarKoScreenshotTest {
     }
 
     private companion object {
+        /** 펼친 폴드: 모든 화면이 창을 끝까지 채운다 (2026-12-23). */
+        const val FOLD_OPEN = "ko-w673dp-h841dp-xhdpi"
         const val SETTLE_MILLIS = 700L
         const val WAIT_STEPS = 60
         const val WAIT_STEP_MILLIS = 100L

@@ -61,10 +61,10 @@ internal fun DetailStage(
 ) {
     // 봉인한 병이 내려앉을 칸 자리 (화면 좌표). 칸이 그려질 때 재고, 연출이 그리기 단계에서만 읽는다
     var shelfSlot by remember { mutableStateOf<Offset?>(null) }
-    val wall = ImageBitmap.imageResource(R.drawable.detail_wall)
     Column(modifier = modifier.fillMaxSize()) {
         BoxWithConstraints(modifier = Modifier.weight(1f)) {
             val metrics = ConsoleMetrics(maxWidth)
+            val wall = ImageBitmap.imageResource(metrics.kind.wall)
             val tableFloor = metrics.at(ConsoleArt.TABLE_FLOOR)
             StageLayout(
                 minHeight = maxHeight,
@@ -72,7 +72,7 @@ internal fun DetailStage(
                 minWall = statusBarHeight() + TopBarRoom + metrics.jarHeight(state.jarSize) - tableFloor,
                 tableFloor = tableFloor,
                 modifier = Modifier.verticalScroll(rememberScrollState()),
-                wall = { Box(modifier = Modifier.consoleWall(wall)) },
+                wall = { Box(modifier = Modifier.consoleWall(wall, metrics.kind)) },
                 console = { HabitSheet(state = state, onIntent = onIntent, onShelfSlotPlace = { shelfSlot = it }) },
                 onTable = {
                     TableTop(state = state, metrics = metrics, shelfSlot = { shelfSlot }, onIntent = onIntent)
@@ -127,7 +127,7 @@ private fun TableTop(
     BoxWithConstraints(modifier = modifier) {
         val ready = !state.isLoading && !state.isMissing
         if (ready) {
-            JarShadow(jarSize = state.jarSize, visible = sceneReady && !state.isSealing)
+            JarShadow(jarSize = state.jarSize, kind = metrics.kind, visible = sceneReady && !state.isSealing)
             // 구독이 끝나 잠긴 습관은 담을 구슬이 없으므로 접시도 치운다
             if (!state.isLocked) {
                 val dish = DishSize(beadDiameter, state.dailyLimit)
@@ -136,20 +136,22 @@ private fun TableTop(
                     beadDiameter = beadDiameter,
                     onDrop = { onIntent(HabitDetailIntent.DropBead) },
                     modifier = Modifier.standOnFloor(
-                        centerX = min(metrics.at(ConsoleArt.DISH_X), maxWidth - ScreenEdge - dish.touch.width / 2),
+                        centerX = min(metrics.at(metrics.kind.dishX), maxWidth - ScreenEdge - dish.touch.width / 2),
                         size = dish.touch,
                         below = dish.belowCenter,
                     ),
                 )
             }
             // 담기 안내(스낵바)가 내려와도 가리지 않는 높이에 둔다. 벽이 낮은 화면에서는 접시·지시선 위까지만 올린다
-            val clearance = metrics.at(CALLOUT_CLEARANCE) + metrics.at(COUNT_SIZE) + metrics.at(TOTAL_SIZE) * 2
+            val clearance = metrics.at(CALLOUT_CLEARANCE) + metrics.at(COUNT_SIZE) + CountGap
             val countTop = min(statusBarHeight() + CountTop, maxHeight - clearance)
                 .coerceAtLeast(statusBarHeight() + TopBarRoom)
             BeadCount(
                 state = state,
                 metrics = metrics,
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = countTop, end = metrics.at(COUNT_END)),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = countTop, end = metrics.at(metrics.kind.countEnd)),
             )
         }
         JarOnTable(
@@ -161,10 +163,10 @@ private fun TableTop(
             shelfSlot = shelfSlot,
             onIntent = onIntent,
             modifier = Modifier.standOnFloor(
-                centerX = metrics.at(ConsoleArt.JAR_X),
+                centerX = metrics.at(metrics.kind.jarX),
                 // 병 오른쪽 지시선이 화면 끝까지 쓸 수 있게, 병을 가운데 둔 채 장면을 화면보다 넓게 잡는다
                 size = DpSize(
-                    width = (maxWidth - metrics.at(ConsoleArt.JAR_X)) * 2,
+                    width = (maxWidth - metrics.at(metrics.kind.jarX)) * 2,
                     height = jarHeight / JarSceneLayout.VISIBLE_JAR_FRACTION,
                 ),
                 floorFraction = JarSceneLayout.FLOOR_FRACTION,
@@ -176,14 +178,14 @@ private fun TableTop(
 
 /** 병 그림자. 병과 함께 나타나고, 봉인한 병이 칸으로 내려가는 동안 걷힌다. */
 @Composable
-private fun JarShadow(jarSize: JarSize, visible: Boolean, modifier: Modifier = Modifier) {
-    val image = ImageBitmap.imageResource(jarSize.shadowImage)
+private fun JarShadow(jarSize: JarSize, kind: ConsoleKind, visible: Boolean, modifier: Modifier = Modifier) {
+    val image = ImageBitmap.imageResource(kind.jarShadow(jarSize))
     val shown by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
         animationSpec = tween(SHADOW_FADE_MILLIS),
         label = "jarShadow",
     )
-    Box(modifier = modifier.fillMaxSize().graphicsLayer { alpha = shown }.jarShadow(image))
+    Box(modifier = modifier.fillMaxSize().graphicsLayer { alpha = shown }.jarShadow(image, kind))
 }
 
 /**
@@ -293,7 +295,7 @@ private val TopBarRoom = 64.dp
 
 /** 숫자는 담기 안내(상태 바 아래 60dp, 높이 약 48dp)보다 아래에 둔다. */
 private val CountTop = 116.dp
-private const val COUNT_END = 22f
+private val CountGap = 16.dp
 
 /** 지시선 글줄이 병 바닥줄에서 떨어지는 최소 높이: 접시와 그 위 글줄을 비켜 간다 (콘솔 그림 dp). */
 private const val CALLOUT_CLEARANCE = 104f

@@ -30,7 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.habittracker.bitra.core.designsystem.component.TWO_PANE_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadDrop
 import androidx.compose.foundation.layout.width
@@ -85,29 +88,80 @@ internal fun YearBoardPage(
     val today = state.today ?: return
     var statsOpen by rememberSaveable { mutableStateOf(false) }
     if (statsOpen) BoardStatsDialog(stats = state.boardStats, onDismiss = { statsOpen = false })
+    val board: @Composable () -> Unit = {
+        BoardOfYear(state = state, year = year, today = today, beadDays = beadDays, onIntent = onIntent)
+    }
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 32.dp),
-        ) {
-            BoardTopBar(onIntent = onIntent, onShowStats = { statsOpen = true })
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
-            YearTitle(state = state, year = year, onIntent = onIntent)
-            YearBoard(
-                year = year,
-                beadDays = beadDays,
-                today = today,
-                selectedDay = state.selectedBoardDay,
-                onSelectDay = { onIntent(HabitDetailIntent.SelectBoardDay(it)) },
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            )
-            DayCard(
-                state = state,
-                onIntent = onIntent,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-            )
+        BoxWithConstraints(modifier = Modifier.safeDrawingPadding()) {
+            val sideBySide = maxWidth >= TWO_PANE_WIDTH_DP.dp
+            val page = if (sideBySide) Modifier else Modifier.verticalScroll(rememberScrollState())
+            Column(modifier = page) {
+                BoardTopBar(onIntent = onIntent, onShowStats = { statsOpen = true })
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
+                if (sideBySide) {
+                    BoardBesideCard(
+                        title = { YearTitle(state = state, year = year, onIntent = onIntent) },
+                        board = board,
+                        card = { DayCard(state = state, onIntent = onIntent) },
+                    )
+                } else {
+                    YearTitle(state = state, year = year, onIntent = onIntent)
+                    board()
+                    DayCard(
+                        state = state,
+                        onIntent = onIntent,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 40.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoardOfYear(
+    state: HabitDetailState,
+    year: Int,
+    today: LocalDate,
+    beadDays: BeadDays,
+    onIntent: (HabitDetailIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    YearBoard(
+        year = year,
+        beadDays = beadDays,
+        today = today,
+        selectedDay = state.selectedBoardDay,
+        onSelectDay = { onIntent(HabitDetailIntent.SelectBoardDay(it)) },
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+    )
+}
+
+/**
+ * 펼친 폴드·태블릿 (2026-12-23): 왼쪽에 기록판, 오른쪽에 고른 날의 카드. 판은 12월 31일까지 한눈에 들어오는 크기로 두고,
+ * 화면이 낮아 너무 작아지면 판만 스크롤한다. 구슬이 많은 날의 카드는 따로 스크롤한다.
+ */
+@Composable
+private fun BoardBesideCard(
+    title: @Composable () -> Unit,
+    board: @Composable () -> Unit,
+    card: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val fitting = (maxHeight - TITLE_ROOM) * (YearBoardGrid.WIDTH / YearBoardGrid.HEIGHT) + BOARD_SIDES
+        val boardWidth = fitting.coerceIn(BOARD_MIN_WIDTH, maxWidth * BOARD_MAX_SHARE)
+        Row(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.width(boardWidth).verticalScroll(rememberScrollState())) {
+                title()
+                board()
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 4.dp, end = 24.dp, top = TITLE_ROOM - BOARD_GAP, bottom = 24.dp),
+            ) { card() }
         }
     }
 }
@@ -209,6 +263,13 @@ private fun DayCardHeader(day: LocalDate, modifier: Modifier = Modifier) {
 private const val DAY_PATTERN_SKELETON = "EEEEMMMd"
 private const val YEAR_PATTERN_SKELETON = "y"
 private val TITLE_HEIGHT = 40.dp
+
+// 좌우로 나란히 놓을 때: 해 제목과 판 위아래 여백이 쓰는 높이, 판 좌우 여백, 판 칸의 폭 범위
+private val TITLE_ROOM = 74.dp
+private val BOARD_GAP = 12.dp
+private val BOARD_SIDES = 32.dp
+private val BOARD_MIN_WIDTH = 320.dp
+private const val BOARD_MAX_SHARE = 0.56f
 private val UNDERLINE_WIDTH = 28.dp
 
 @Preview(widthDp = 390, heightDp = 1300)

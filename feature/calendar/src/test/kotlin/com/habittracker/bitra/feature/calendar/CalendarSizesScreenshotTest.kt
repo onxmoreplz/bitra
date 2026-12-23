@@ -41,6 +41,10 @@ class CalendarSizesScreenshotTest {
     @Config(sdk = [34], qualifiers = LANDSCAPE)
     fun calendarLandscape() = capture("calendar_landscape") { CalendarPreview() }
 
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_ROTATED)
+    fun calendarFoldRotated() = capture("calendar_foldrotated") { CalendarPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme { LargeScreenFrame { frame -> Box(frame) { content() } } } }
@@ -53,6 +57,7 @@ class CalendarSizesScreenshotTest {
         const val SMALL = "w320dp-h568dp-xhdpi"
         const val FOLD_OPEN = "w673dp-h841dp-xxhdpi"
         const val TABLET = "w800dp-h1280dp-xhdpi"
+        const val FOLD_ROTATED = "w841dp-h673dp-land-xhdpi"
         const val LANDSCAPE = "w915dp-h412dp-land-xxhdpi"
     }
 }

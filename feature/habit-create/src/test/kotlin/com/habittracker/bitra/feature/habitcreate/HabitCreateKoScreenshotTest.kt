@@ -40,6 +40,10 @@ class HabitCreateKoScreenshotTest {
     @Config(qualifiers = "+h1300dp")
     fun habitCreateReminder() = capture("habit_create_reminder") { HabitCreateReminderPreview() }
 
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun habitCreateReminderFoldOpen() = capture("habit_create_reminder_foldopen") { HabitCreateReminderPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }
@@ -48,6 +52,8 @@ class HabitCreateKoScreenshotTest {
     }
 
     private companion object {
+        /** 펼친 폴드: 모든 화면이 창을 끝까지 채운다 (2026-12-23). */
+        const val FOLD_OPEN = "ko-w673dp-h841dp-xhdpi"
         const val SETTLE_MILLIS = 700L
     }
 }

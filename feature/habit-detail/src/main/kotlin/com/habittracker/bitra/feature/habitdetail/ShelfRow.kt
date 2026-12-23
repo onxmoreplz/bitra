@@ -19,10 +19,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
@@ -38,9 +52,6 @@ import com.habittracker.bitra.core.jarscene.cachedSettledPile
 import com.habittracker.bitra.core.jarscene.settledPile
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.JarSize
-import com.habittracker.bitra.core.designsystem.component.BitraButtonInk
-import com.habittracker.bitra.core.designsystem.component.toastSurface
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.Dp
 
 /** 병 그림 상자(가로 220 : 세로 300)의 비율. */
@@ -57,14 +68,34 @@ private const val SLOT_WIDTH = 72f
 
 /** 첫 병을 칸의 왼쪽 벽에서 띄우는 거리. */
 private const val FIRST_SLOT = 12f
+
+/** 마지막 병의 그림자가 잘리지 않게 오른쪽에 남기는 거리. */
+private const val LAST_GAP = 24f
 private const val MINI_JAR_WIDTH = 36f
 private const val MINI_JAR_HEIGHT = 68f
 private const val MINI_JAR_START = 24f
 private const val MINI_JAR_SINK = 3f
+private const val GHOST_ALPHA = 0.34f
+
+/** 글줄을 칸의 안쪽 벽 높이로 올린다. */
+private const val HINT_BOTTOM = 34f
+private val HintInk = Color(0xFFFFF4E2)
+private val HintShadow = Shadow(color = Color(0x8C2A190C), offset = Offset(0f, 1f), blurRadius = 6f)
+
+private val ShadeInk = Color(0xFF1E1108)
+private val CubbyShade = Brush.verticalGradient(listOf(ShadeInk.copy(alpha = 0.40f), ShadeInk.copy(alpha = 0.20f)))
+private const val FOOT_SINK = 0.3f
+private const val SHADOW_FADE_MILLIS = 200
+private const val SHADOW_CORE = 0.55f
+private const val SHADOW_CORE_ALPHA = 0.75f
+private val FootShadows = listOf(
+    FootShadow(width = 0.62f, height = 0.13f, shift = 0.03f, alpha = 0.5f),
+    FootShadow(width = 1f, height = 0.2f, shift = 0.14f, alpha = 0.3f),
+)
 
 /**
  * 다 채워 봉인한 병이 놓이는 콘솔의 열린 칸 (2026-12-23, 벽 선반을 바꿈). 개수 제한 없이 가로로 넘긴다.
- * 비어 있으면 작은 코르크 병과 "100알을 모으면 이곳에 보관됩니다" 쪽지를 보인다.
+ * 비어 있으면 작은 코르크 병의 옅은 잔상과 "100알을 모으면 이곳에 보관됩니다" 글줄을 보인다.
  */
 @Composable
 internal fun ShelfRow(
@@ -119,7 +150,7 @@ internal fun ShelfRow(
 }
 
 /**
- * 봉인한 병 하나가 서는 칸. [jarHeight] 는 눈에 보이는 병 높이다.
+ * 봉인한 병 하나가 서는 칸. [jarHeight] 는 눈에 보이는 병 높이고, [shaded] 면 칸의 그늘을 입힌다.
  * 병 그림 상자는 칸보다 크므로 칸 위에 걸쳐 두고, 병이 칸 맨 위에서 시작하게 올린다.
  */
 @Composable
@@ -129,6 +160,8 @@ internal fun SealedJarSlot(
     pile: SettledPile?,
     modifier: Modifier = Modifier,
     jarHeight: Dp = DefaultJarHeight,
+    shaded: Boolean = false,
+    onShow: () -> Unit = {},
 ) {
     val box = jarHeight * WIDTH_PER_HEIGHT
     val boxHeight = box * STILL_ASPECT
@@ -141,10 +174,12 @@ internal fun SealedJarSlot(
                 capacity = capacity,
                 sealed = true,
                 pile = it,
+                onShow = onShow,
                 modifier = Modifier
                     .wrapContentSize(Alignment.TopCenter, unbounded = true)
                     .width(box)
-                    .offset(y = -boxHeight * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION)),
+                    .offset(y = -boxHeight * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION))
+                    .then(if (shaded) Modifier.shadedByCubby() else Modifier),
             )
         }
     }
@@ -165,15 +200,29 @@ private fun ShelvedJars(
     val pile by produceState(initialValue = cachedSettledPile(capacity, capacity), capacity) {
         value = settledPile(capacity, capacity)
     }
-    LazyRow(modifier = modifier, contentPadding = PaddingValues(start = metrics.at(FIRST_SLOT))) {
+    val height = metrics.shelvedJarHeight(jarSize)
+    LazyRow(
+        modifier = modifier,
+        contentPadding = PaddingValues(start = metrics.at(FIRST_SLOT), end = metrics.at(LAST_GAP)),
+    ) {
         items(jars) { index ->
+            // 그림자는 병이 다 나타난 뒤에 따라 나온다 (병 없는 그림자만 먼저 보이지 않게)
+            var shown by remember { mutableStateOf(false) }
+            val shadow by animateFloatAsState(
+                targetValue = if (shown) 1f else 0f,
+                animationSpec = tween(SHADOW_FADE_MILLIS),
+                label = "footShadow",
+            )
             SealedJarSlot(
                 capacity = capacity,
                 beadStyle = beadStyle,
                 pile = pile,
-                jarHeight = metrics.shelvedJarHeight(jarSize),
+                jarHeight = height,
+                shaded = true,
+                onShow = { shown = true },
                 // 칸 폭은 병 그림 상자보다 좁다. 상자 양옆의 빈 곳끼리만 겹친다
                 modifier = Modifier
+                    .jarFootShadow(height, shown = { shadow })
                     .width(metrics.at(SLOT_WIDTH))
                     .clickable(role = Role.Button) { onOpenJar(index) },
             )
@@ -181,7 +230,45 @@ private fun ShelvedJars(
     }
 }
 
-/** 빈 칸: 다 채운 병의 본보기(코르크 병)와 그 옆에 세워 둔 쪽지. */
+/** 칸 안은 그늘이라, 벽 앞의 밝은 병 그림을 위에서부터 어둡게 눌러 나무 칸에 어울리게 한다 (2026-12-23 사용자 요청). */
+private fun Modifier.shadedByCubby(): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        // 이미 그려진 병 위에만 얹힌다
+        drawRect(brush = CubbyShade, blendMode = BlendMode.SrcAtop)
+    }
+
+/** 병이 칸 바닥에 드리우는 그림자: 밑동에 붙은 짙은 것과, 빛 반대쪽(오른쪽)으로 번지는 옅은 것. */
+private fun Modifier.jarFootShadow(jarHeight: Dp, shown: () -> Float): Modifier = drawBehind {
+    val floor = size.height - JarFoot.toPx()
+    val jar = jarHeight.toPx()
+    FootShadows.forEach { cast ->
+        val alpha = cast.alpha * shown()
+        val width = jar * cast.width
+        val height = jar * cast.height
+        val center = Offset(size.width / 2f + jar * cast.shift, floor - height * FOOT_SINK)
+        // 둥근 번짐을 납작하게 눌러 바닥에 눕힌다
+        scale(scaleX = 1f, scaleY = height / width, pivot = center) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    0f to ShadeInk.copy(alpha = alpha),
+                    SHADOW_CORE to ShadeInk.copy(alpha = alpha * SHADOW_CORE_ALPHA),
+                    1f to ShadeInk.copy(alpha = 0f),
+                    center = center,
+                    radius = width / 2f,
+                ),
+                radius = width / 2f,
+                center = center,
+            )
+        }
+    }
+}
+
+/** 병 높이의 배수로 적은 바닥 그림자 하나. */
+private class FootShadow(val width: Float, val height: Float, val shift: Float, val alpha: Float)
+
+/** 빈 칸: 다 채운 병의 옅은 잔상(코르크 병)과, 그 옆 안쪽 벽에 바로 적은 밝은 글줄 (2026-12-23, 쪽지 바탕을 뺌). */
 @Composable
 private fun EmptyShelfHint(capacity: Int, metrics: ConsoleMetrics, modifier: Modifier = Modifier) {
     Row(
@@ -191,6 +278,7 @@ private fun EmptyShelfHint(capacity: Int, metrics: ConsoleMetrics, modifier: Mod
         Image(
             painter = painterResource(R.drawable.shelf_mini_jar),
             contentDescription = null,
+            alpha = GHOST_ALPHA,
             // 그림에 담긴 병 밑 그림자가 바닥에 얹히도록 조금 내린다
             modifier = Modifier
                 .offset(y = metrics.at(MINI_JAR_SINK))
@@ -198,12 +286,10 @@ private fun EmptyShelfHint(capacity: Int, metrics: ConsoleMetrics, modifier: Mod
         )
         Text(
             text = stringResource(R.string.habit_detail_shelf_empty_hint, capacity),
-            style = MaterialTheme.typography.bodySmall,
-            color = BitraButtonInk,
-            modifier = Modifier
-                .padding(start = 20.dp, bottom = 14.dp)
-                .toastSurface(RoundedCornerShape(4.dp))
-                .padding(horizontal = 12.dp, vertical = 9.dp),
+            // 나뭇결 위에서도 또렷하게 옅은 그림자를 받친다
+            style = MaterialTheme.typography.bodyMedium.copy(shadow = HintShadow),
+            color = HintInk,
+            modifier = Modifier.padding(start = 18.dp, bottom = metrics.at(HINT_BOTTOM)),
         )
     }
 }

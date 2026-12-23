@@ -7,7 +7,9 @@
   detail_dish_front.webp    그 접시의 앞쪽 테. 구슬 앞에 덧그려 구슬이 접시 안에 앉아 보이게 한다
 
 치수는 폭 412dp 화면 기준이고 앱은 화면 폭에 맞춰 통째로 늘이고 줄인다 (ConsoleArt.kt 의 숫자와 맞춘다).
-사용: python scripts/main/render_console.py <임시폴더> [scene|shadows|dish ...] [--quick]   (저장소 루트에서)
+  *_wide.webp               펼친 폴드·태블릿용 (폭 700dp 기준). 세로 치수는 같고 상판·서랍·칸이 옆으로 길다
+
+사용: python scripts/main/render_console.py <임시폴더> [scene|shadows|dish ...] [--wide] [--quick]   (저장소 루트에서)
 """
 import math
 import os
@@ -30,11 +32,13 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OLIVE = os.path.join(ROOT, CORE, "olive_stage_16.webp")
 QUICK = "--quick" in sys.argv
 U = 8.0                    # 1단위 = 8dp
-W, H = 412, 1100           # 그림 크기 (dp)
+WIDE = "--wide" in sys.argv
+SUFFIX = "_wide" if WIDE else ""
+W, H = 700 if WIDE else 412, 1100   # 그림 크기 (dp)
 FY = 660                   # 상판 앞 모서리의 y (dp). 이 위는 벽, 아래는 콘솔
 CUT = 600                  # 벽 그림과 콘솔 그림을 나누는 y
 DIST, EYE, DEPTH = 230, 40, 30
-JAR_X, JAR_Y = 150, 12.0   # 병 가운데 (dp, 앞에서 안쪽으로)
+JAR_X, JAR_Y = 236 if WIDE else 150, 12.0   # 병 가운데 (dp, 앞에서 안쪽으로)
 JARS = {100: 240, 30: 188, 14: 156}   # 병 크기별 보이는 높이 (dp)
 
 
@@ -77,7 +81,8 @@ def hidden(ob):
 
 def window_mask(path):
     """창살과 창밖 올리브 가지. 흰 곳으로만 해가 든다."""
-    w, h, edge, bar, cols, rows = 700, 1190, 30, 11, 2, 4
+    cols = 3 if WIDE else 2
+    w, h, edge, bar, rows = 38 + 331 * cols, 1190, 30, 11, 4
     im = np.zeros((h, w), np.float32)
     cw, ch = (w - 2 * edge - bar * (cols - 1)) / cols, 273
     for i in range(cols):
@@ -87,7 +92,7 @@ def window_mask(path):
     a = cv2.imread(OLIVE, cv2.IMREAD_UNCHANGED)[..., 3].astype(np.float32) / 255
     a = a[:int(a.shape[0] * 0.72)]
     a = cv2.resize(a, None, fx=860 / a.shape[0], fy=860 / a.shape[0], interpolation=cv2.INTER_AREA)
-    x, y = 300, 60 + h - 900
+    x, y = w - 400, 60 + h - 900
     part = im[y:y + a.shape[0], x:x + a.shape[1]]
     part *= 1 - a[:part.shape[0], :part.shape[1]] * 0.72
     cv2.imwrite(path, (cv2.GaussianBlur(im, (0, 0), 2.2) * 255).astype(np.uint8))
@@ -99,8 +104,8 @@ def window_sun(tmp, strength):
     d = Vector((0.80, 0.62, -0.50)).normalized()
     right = d.cross(Vector((0, 0, 1))).normalized()
     up = right.cross(d).normalized()
-    w, h = 64.0, 82.0 * 1190 / 900
-    c = Vector((px(250), DEPTH, z(FY - 255))) - d * 150 + up * (h - 82.0) / 2
+    w, h = 94.3 if WIDE else 64.0, 82.0 * 1190 / 900
+    c = Vector((px(W * 0.607), DEPTH, z(FY - 255))) - d * 150 + up * (h - 82.0) / 2
     m, nt, out = material("window")
     im = bpy.data.images.load(window_mask(f"{tmp}/window.png"))
     im.colorspace_settings.name = "Non-Color"
@@ -134,25 +139,25 @@ def furniture():
     top = timber("oak", 11, ring=0.55, core=(16, -34), dye=(1.12, 1.05, 0.95))
     inner = timber("inner", 23, ring=0.6, core=(12, -26), dye=(1.08, 1.0, 0.89), rough=0.5, contrast=0.55)
     f = lambda y: z(FY + y)      # 상판 앞 모서리에서 아래로 y dp
-    left, right = px(17.5), px(394.5)
+    left, right = px(17.5), px(W - 17.5)
     box("wall", (-220, DEPTH, -90), (220, DEPTH + 2, 160), plaster("wall", (0.86, 0.855, 0.845)), 0)
     board("top", -60, 60, DEPTH, -2.6, top, 3)
     # 상판 아래 그늘진 틈 하나를 두고 서랍: 매트한 흰 판, 이음새는 아주 가늘게
     box("gap", (-60, 1.2, f(152)), (60, DEPTH, -2.6), plain("gap", (0.30, 0.265, 0.23), 1), 0)
-    box("drawer", (px(19), 0.55, f(148)), (px(393), 2.4, f(28)), front, 0.22)
+    box("drawer", (px(19), 0.55, f(148)), (px(W - 19), 2.4, f(28)), front, 0.22)
     for a, b in ((-60, left), (right, 60)):
         box("stile", (a, 0.55, f(460)), (b, 3, f(28)), front, 0.2)
     # 완성한 병을 넣는 열린 칸
     ceil, floor = f(156), f(274)
     box("ceiling", (left, 0.55, ceil - 0.2), (right, DEPTH, ceil + 0.5), inner, 0.12)
     box("floor", (left, 0.55, floor - 1.2), (right, DEPTH, floor), inner, 0.14)
-    box("back", (px(10), DEPTH - 3, floor), (px(402), DEPTH - 2, ceil), inner, 0)
+    box("back", (px(10), DEPTH - 3, floor), (px(W - 10), DEPTH - 2, ceil), inner, 0)
     box("side", (left, 1.2, floor), (left + 1, DEPTH, ceil), inner, 0.1)
     box("side", (right - 1, 1.2, floor), (right, DEPTH, ceil), inner, 0.1)
-    box("plinth", (px(18.5), 0.55, f(460)), (px(393.5), 3, floor - 1.35), front, 0.2)
+    box("plinth", (px(18.5), 0.55, f(460)), (px(W - 18.5), 3, floor - 1.35), front, 0.2)
     knob = rounded([(0.001, 0), (0.95, 0), (0.62, 0.35), (0.55, 1.0), (1.15, 1.5), (1.42, 2.1), (1.25, 2.7), (0.001, 2.95)], 0.22, 5)
     ob = lathe("knob", knob, brass("brass"), 64)
-    ob.rotation_euler, ob.location = (math.pi / 2, 0, 0), (px(350), 0.55, f(80))
+    ob.rotation_euler, ob.location = (math.pi / 2, 0, 0), (px(W - 62), 0.55, f(80))
 
 
 def scene(tmp):
@@ -168,8 +173,8 @@ def scene(tmp):
     grey = cv2.cvtColor(im[:edge], cv2.COLOR_BGR2GRAY)
     im[:edge] = cv2.addWeighted(im[:edge], 0.45, cv2.merge([grey] * 3), 0.55, 0)
     wall = im[:cut(CUT + 2)]
-    save(DETAIL, "detail_wall.webp", cv2.resize(wall, (round(W * min(scale, 1.5)), round((CUT + 2) * min(scale, 1.5))), interpolation=cv2.INTER_AREA), 90)
-    save(DETAIL, "detail_console.webp", im[cut(CUT):], 92)
+    save(DETAIL, f"detail_wall{SUFFIX}.webp", cv2.resize(wall, (round(W * min(scale, 1.5)), round((CUT + 2) * min(scale, 1.5))), interpolation=cv2.INTER_AREA), 90)
+    save(DETAIL, f"detail_console{SUFFIX}.webp", im[cut(CUT):], 92)
 
 
 def cast_only(with_, without):
@@ -210,7 +215,7 @@ def shadows(tmp):
         surfaces()
         a = cast_only(shoot(sc, f"{tmp}/shadow_{beads}.png", 200)[:FY], bare)
         a = np.clip(cv2.GaussianBlur(a, (0, 0), 1.6) - 7, 0, 255)
-        save(DETAIL, f"detail_jar_shadow_{beads}.webp", np.dstack([np.full((*a.shape, 3), (22, 30, 38), np.float32), a]).astype(np.uint8), 88)
+        save(DETAIL, f"detail_jar_shadow_{beads}{SUFFIX}.webp", np.dstack([np.full((*a.shape, 3), (22, 30, 38), np.float32), a]).astype(np.uint8), 88)
 
 
 # ---------------------------------------------------------------- 접시

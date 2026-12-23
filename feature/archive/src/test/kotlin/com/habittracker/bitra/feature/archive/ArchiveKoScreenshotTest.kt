@@ -30,6 +30,10 @@ class ArchiveKoScreenshotTest {
     @Test
     fun empty() = capture("archive_empty") { ArchiveEmptyPreview() }
 
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun shelvesFoldOpen() = capture("archive_foldopen") { ArchivePreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent(content)
@@ -38,6 +42,8 @@ class ArchiveKoScreenshotTest {
     }
 
     private companion object {
+        /** 펼친 폴드: 모든 화면이 창을 끝까지 채운다 (2026-12-23). */
+        const val FOLD_OPEN = "ko-w673dp-h841dp-xhdpi"
         const val SETTLE_MILLIS = 700L
     }
 }

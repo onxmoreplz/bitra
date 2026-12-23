@@ -64,6 +64,18 @@ class DiaryKoScreenshotTest {
     @Test
     fun locked() = capture("diary_locked") { DiaryLockedPreview() }
 
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun listFoldOpen() = capture("diary_list_foldopen") { DiaryListPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun editorFoldOpen() = capture("diary_editor_foldopen") { DiaryEditorPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun feedFoldOpen() = capture("diary_feed_foldopen") { DiaryFeedPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }
@@ -72,6 +84,8 @@ class DiaryKoScreenshotTest {
     }
 
     private companion object {
+        /** 펼친 폴드: 모든 화면이 창을 끝까지 채운다 (2026-12-23). */
+        const val FOLD_OPEN = "ko-w673dp-h841dp-xhdpi"
         const val SETTLE_MILLIS = 700L
     }
 }

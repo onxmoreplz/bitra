@@ -100,7 +100,7 @@ fun HabitTrackerNavHost(
     val navController = rememberNavController()
     OpenPendingDestination(navController, pendingDestination, onPendingConsume)
     val start = if (showOnboarding) ONBOARDING_ROUTE else HABIT_LIST_ROUTE
-    // 넓은 화면(태블릿·폴드 펼침·가로)에서는 화면을 가운데에 둔다
+    // 펼친 폴드·태블릿에서는 창을 끝까지 채우고, 옆으로 눕힌 폰에서는 화면을 가운데에 둔다
     LargeScreenFrame(maxWidth = rememberFrameWidth(navController)) { frame ->
         NavHost(
             navController = navController,
@@ -159,7 +159,7 @@ fun HabitTrackerNavHost(
 private val WideRoutes = setOf(HABIT_LIST_ROUTE, ARCHIVE_ROUTE, DIARY_ROUTE, DIARY_ENTRY_ROUTE)
 
 /**
- * 화면 틀의 최대 폭. 선반 화면(목록·보관함)과 책상 화면(다이어리)만 넓은 화면에서 더 넓게 쓰고, 그 위에 뜨는 시트(대화상자)는
+ * 옆으로 눕힌 폰에서 화면 틀의 최대 폭. 선반 화면(목록·보관함)과 책상 화면(다이어리)만 넓은 화면에서 더 넓게 쓰고, 그 위에 뜨는 시트(대화상자)는
  * 아래 화면의 폭을 바꾸지 않는다 (2026-12-21).
  */
 @Composable

@@ -41,6 +41,10 @@ class OnboardingKoScreenshotTest {
         OnboardingScreen(state = OnboardingState(page = 1), onIntent = {})
     }
 
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun onboardingFoldOpen() = capture("onboarding_foldopen") { OnboardingScreenPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         // 구슬 연출은 끈 상태(끝 장면 한 장)로 그린다. 그래야 같은 그림이 나온다
         Settings.Global.putFloat(
@@ -60,6 +64,8 @@ class OnboardingKoScreenshotTest {
     }
 
     private companion object {
+        /** 펼친 폴드: 모든 화면이 창을 끝까지 채운다 (2026-12-23). */
+        const val FOLD_OPEN = "ko-w673dp-h841dp-xhdpi"
         const val SETTLE_MILLIS = 700L
         const val WAIT_STEPS = 60
         const val WAIT_STEP_MILLIS = 100L

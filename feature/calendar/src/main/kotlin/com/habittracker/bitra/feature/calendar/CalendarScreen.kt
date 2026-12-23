@@ -24,6 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.width
+import com.habittracker.bitra.core.designsystem.component.TWO_PANE_WIDTH_DP
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
@@ -65,7 +68,7 @@ internal fun CalendarRoute(onBack: () -> Unit, viewModel: CalendarViewModel = hi
 /**
  * 달력 (2026-12-22, 2026-12-23 도자기 벽걸이로 바꿈): 위에 뒤로 가기·제목·+·⋯, 메인과 같은 햇살 드는 벽에 건 달력, 맨 아래에 고른 날의 공휴일과 일정.
  * 날짜를 누르면 그날의 창([DaySheet])이 올라온다.
- * 판과 시트가 한 화면에 다 들어가지 않을 만큼 낮으면(분할 화면, 가로 등) 시트까지 한 장으로 스크롤한다.
+ * 폰에서는 판 아래에, 펼친 폴드·태블릿에서는 판 옆에 그날의 일정을 둔다.
  */
 @Composable
 internal fun CalendarScreen(
@@ -85,34 +88,74 @@ internal fun CalendarScreen(
         Column(modifier = Modifier.windowInsetsPadding(TopAndSides)) {
             CalendarTopBar(region = state.holidays.region, onIntent = onIntent, onBack = onBack)
             if (month != null && today != null && selected != null) {
+                val marks = remember(month, state.schedules, state.holidays) { MonthMarks(state.marks) }
+                val board: @Composable () -> Unit = {
+                    CeramicBoard(
+                        month = month,
+                        art = art,
+                        marks = marks,
+                        today = today,
+                        selectedDay = selected,
+                        onIntent = onIntent,
+                        modifier = Modifier.padding(bottom = BOARD_BOTTOM_GAP),
+                    )
+                }
+                val marksOfDay = state.selectedMarks
                 BoxWithConstraints(modifier = Modifier.weight(1f)) {
-                    val fits = maxHeight >= ceramicBoardHeight(maxWidth) + BOARD_BOTTOM_GAP + SHEET_MIN_HEIGHT
-                    val page = Modifier.fillMaxSize()
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = if (fits) page else page.verticalScroll(rememberScrollState()),
-                    ) {
-                        CeramicBoard(
-                            month = month,
-                            art = art,
-                            marks = remember(month, state.schedules, state.holidays) { MonthMarks(state.marks) },
-                            today = today,
-                            selectedDay = selected,
-                            onIntent = onIntent,
-                            modifier = Modifier.padding(bottom = BOARD_BOTTOM_GAP),
-                        )
-                        DaySchedules(
-                            day = selected,
-                            marks = state.selectedMarks,
-                            onIntent = onIntent,
-                            modifier = if (fits) Modifier.weight(1f) else Modifier,
-                        )
+                    if (maxWidth >= TWO_PANE_WIDTH_DP.dp) {
+                        BoardBesideDay(board = board) {
+                            DaySchedules(selected, marksOfDay, onIntent, modifier = it, beside = true)
+                        }
+                    } else {
+                        BoardAboveDay(board = board) { DaySchedules(selected, marksOfDay, onIntent, modifier = it) }
                     }
                 }
             }
         }
     }
     state.form?.let { DaySheet(state = state, form = it, art = art, onIntent = onIntent) }
+}
+
+/** 폰: 벽에 건 판 아래에 고른 날의 시트. 한 화면에 다 들어가지 않을 만큼 낮으면 한 장으로 스크롤한다. */
+@Composable
+private fun BoardAboveDay(
+    board: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    day: @Composable (Modifier) -> Unit,
+) {
+    BoxWithConstraints(modifier = modifier) {
+        val fits = maxHeight >= ceramicBoardHeight(maxWidth) + BOARD_BOTTOM_GAP + SHEET_MIN_HEIGHT
+        val page = Modifier.fillMaxSize()
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = if (fits) page else page.verticalScroll(rememberScrollState()),
+        ) {
+            board()
+            day(if (fits) Modifier.weight(1f) else Modifier)
+        }
+    }
+}
+
+/** 펼친 폴드·태블릿 (2026-12-23): 벽에 건 판 오른쪽에 고른 날의 카드. 판은 화면 높이에 다 들어가는 폭까지만 키우고 카드는 일정만큼만 길어진다. */
+@Composable
+private fun BoardBesideDay(
+    board: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    day: @Composable (Modifier) -> Unit,
+) {
+    BoxWithConstraints(modifier = modifier) {
+        val fitting = (maxHeight - BOARD_BOTTOM_GAP) / ceramicBoardHeight(1.dp).value
+        val boardWidth = minOf(maxWidth * BOARD_PANE_SHARE, fitting)
+        Row(modifier = Modifier.fillMaxSize()) {
+            Box(contentAlignment = Alignment.TopCenter, modifier = Modifier.width(boardWidth)) { board() }
+            day(
+                Modifier
+                    .weight(1f)
+                    .navigationBarsPadding()
+                    .padding(start = 4.dp, end = 20.dp, top = 12.dp, bottom = 20.dp),
+            )
+        }
+    }
 }
 
 @Composable
@@ -170,3 +213,6 @@ private val TopAndSides: WindowInsets
 
 private val TOP_BAR_HEIGHT = 56.dp
 private val BOARD_BOTTOM_GAP = 8.dp
+
+/** 나란히 놓을 때 판이 쓰는 화면 폭의 몫. */
+private const val BOARD_PANE_SHARE = 0.6f

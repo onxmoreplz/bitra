@@ -85,21 +85,34 @@ class HabitDetailSizesScreenshotTest {
     @Config(sdk = [34], qualifiers = FOLD_OPEN)
     fun editHabitFoldOpen() = capture("edit_habit_foldopen") { EditHabitPagePreview() }
 
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_ROTATED)
+    fun habitDetailFoldRotated() = capture("habit_detail_foldrotated") { HabitDetailScreenPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_ROTATED)
+    fun yearBoardFoldRotated() = capture("year_board_page_foldrotated") { YearBoardPagePreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme { LargeScreenFrame { frame -> Box(frame) { content() } } } }
+        compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
+        // 병 속 구슬은 다른 스레드에서 쌓는다. 실제 시간을 조금 기다려야 병이 빠진 채 찍히지 않는다
+        Thread.sleep(PILE_MILLIS)
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
         compose.onRoot().captureRoboImage("src/test/screenshots/sizes/$name.png")
     }
 
     private companion object {
         const val SETTLE_MILLIS = 700L
+        const val PILE_MILLIS = 500L
         const val SMALL = "w320dp-h568dp-xhdpi"
 
         /** 좁은 폭에서 아래쪽까지 한 장에 담으려고 높이만 늘린 것. */
         const val SMALL_TALL = "w320dp-h1000dp-xhdpi"
         const val FOLD_OPEN = "w673dp-h841dp-xxhdpi"
         const val TABLET = "w800dp-h1280dp-xhdpi"
+        const val FOLD_ROTATED = "w841dp-h673dp-land-xhdpi"
         const val LANDSCAPE = "w915dp-h412dp-land-xxhdpi"
     }
 }

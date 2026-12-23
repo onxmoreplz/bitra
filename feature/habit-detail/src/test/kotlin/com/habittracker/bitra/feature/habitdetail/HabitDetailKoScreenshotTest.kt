@@ -101,9 +101,16 @@ class HabitDetailKoScreenshotTest {
     @Test
     fun habitMenuShared() = capture("habit_menu_shared") { HabitMenuSharedPreview() }
 
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun habitDetailSmallJarFoldOpen() = capture("habit_detail_small_jar_foldopen") { HabitDetailSmallJarPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }
+        compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
+        // 병 속 구슬은 다른 스레드에서 쌓는다. 실제 시간을 조금 기다려야 병이 빠진 채 찍히지 않는다
+        Thread.sleep(PILE_MILLIS)
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
         compose.onRoot().captureRoboImage("src/test/screenshots/ko/$name.png")
     }
@@ -120,6 +127,9 @@ class HabitDetailKoScreenshotTest {
         /** 시트가 아래에서 다 올라올 때까지. */
         const val WINDOW_SETTLE_MILLIS = 2_000L
 
+        /** 펼친 폴드: 모든 화면이 창을 끝까지 채운다 (2026-12-23). */
+        const val FOLD_OPEN = "ko-w673dp-h841dp-xhdpi"
         const val SETTLE_MILLIS = 700L
+        const val PILE_MILLIS = 500L
     }
 }
