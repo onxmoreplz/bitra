@@ -8,6 +8,8 @@ data class HabitListState(
     val isLoading: Boolean = true,
     val today: LocalDate? = null,
     val habits: List<HabitCardUi> = emptyList(),
+    /** 구독이 끝나 구슬을 담을 수 없는 습관. 선반에는 그대로 두고 오늘의 완료 수에서만 뺀다 (2026-12-23). */
+    val lockedIds: Set<String> = emptySet(),
     /** 맨 위 선반 액자에 넣은 사진 파일. 없으면 처음 그림이 보인다. */
     val framePhotoPath: String? = null,
     /** 앱을 연 횟수. 올리브나무가 [OliveGrowth] 로 아주 조금씩 자라는 데만 쓴다. */
@@ -19,8 +21,13 @@ data class HabitListState(
     /** 올리브나무를 눌러 성장 현황 창을 열어 두었다. */
     val oliveStatusOpen: Boolean = false,
 ) {
-    /** 오늘 한 알이라도 담은 병 수. 머리말 "오늘 N병 중 M병에 담았어요"에 쓴다. */
-    val habitsDoneToday: Int get() = habits.count { it.todayBeads > 0 }
+    private val openHabits: List<HabitCardUi> get() = habits.filter { it.id !in lockedIds }
+
+    /** "오늘의 습관 n / m 완료" 의 m. 담을 수 없는 습관까지 세면 하루를 다 채워도 완료가 되지 않는다. */
+    val habitsToDoToday: Int get() = openHabits.size
+
+    /** 그 가운데 오늘 한 알이라도 담은 습관 수(n). */
+    val habitsDoneToday: Int get() = openHabits.count { it.todayBeads > 0 }
 
     /** 완성해 봉인한 병의 총수. 목록 맨 아래 보관함에 쓴다 (2026-12-17). 가득 찼지만 봉인 전인 병은 세지 않는다. */
     val sealedJarCount: Int get() = habits.sumOf { it.sealedJars }

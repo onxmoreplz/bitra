@@ -249,7 +249,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
 @Composable
 private fun TodayProgress(state: HabitListState, modifier: Modifier = Modifier) {
     Text(
-        text = stringResource(R.string.habit_list_today_progress, state.habitsDoneToday, state.habits.size),
+        text = stringResource(R.string.habit_list_today_progress, state.habitsDoneToday, state.habitsToDoToday),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(start = 24.dp, bottom = 4.dp),

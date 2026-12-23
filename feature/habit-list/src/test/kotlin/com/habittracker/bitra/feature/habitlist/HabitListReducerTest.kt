@@ -15,6 +15,16 @@ class HabitListReducerTest {
     private fun habit(id: String) = Habit(id, "습관 $id", null, LocalDate.of(2026, 12, 1), BeadStyle.WHITE, t0, t0)
 
     @Test
+    fun lockedHabitsStayOnTheShelfButAreNotCountedForToday() {
+        val both = listOf(habit("a"), habit("b"))
+        val locked = HabitListState(lockedIds = setOf("b"))
+        val state = HabitListReducer.reduce(locked, both, mapOf("a" to 3), mapOf("a" to 1))
+        assertEquals(2, state.habits.size)
+        assertEquals(1, state.habitsToDoToday)
+        assertEquals(1, state.habitsDoneToday)
+    }
+
+    @Test
     fun dataArrivalEndsLoadingAndMapsProgress() {
         val state = HabitListReducer.reduce(HabitListState(), listOf(habit("a"), habit("b")), mapOf("a" to 134))
         assertFalse(state.isLoading)

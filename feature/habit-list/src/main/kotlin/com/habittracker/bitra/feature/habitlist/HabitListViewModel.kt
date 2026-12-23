@@ -72,6 +72,9 @@ class HabitListViewModel @Inject constructor(
         services.framePhotos.photo
             .onEach { photo -> mutableState.update { it.copy(framePhotoPath = photo?.path) } }
             .launchIn(viewModelScope)
+        services.locks.lockedIds
+            .onEach { locked -> mutableState.update { it.copy(lockedIds = locked) } }
+            .launchIn(viewModelScope)
         habitRepository.droppedGuestHabits
             .onEach { count -> mutableState.update { it.copy(droppedGuestHabits = count) } }
             .launchIn(viewModelScope)

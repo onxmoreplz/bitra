@@ -14,6 +14,7 @@ import com.habittracker.bitra.core.testing.repository.TestFramePhotoRepository
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestAppEntryRepository
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
+import com.habittracker.bitra.core.testing.repository.TestHabitLocks
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
 import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
 import kotlinx.coroutines.flow.filter
@@ -39,6 +40,7 @@ class HabitListViewModelTest {
     private val sharedJars = TestSharedJarRepository()
     private val account = TestAccountRepository(Account.SignedIn("me"))
     private val framePhotos = TestFramePhotoRepository()
+    private val locks = TestHabitLocks()
     private val activeHours = 7
     private lateinit var viewModel: HabitListViewModel
 
@@ -51,7 +53,7 @@ class HabitListViewModelTest {
             beads,
             sharedJars,
             account,
-            HabitListServices(TestAppEntryRepository(activeHours), framePhotos),
+            HabitListServices(TestAppEntryRepository(activeHours), framePhotos, locks),
             TimeSource(clock),
         )
     }
@@ -66,6 +68,12 @@ class HabitListViewModelTest {
         assertNull(viewModel.state.value.framePhotoPath)
         framePhotos.photo.value = FramePhoto("photo.jpg")
         assertEquals("photo.jpg", viewModel.state.value.framePhotoPath)
+    }
+
+    @Test
+    fun theStateKnowsWhichHabitsAreLocked() = runTest {
+        locks.lockedIds.value = setOf("b")
+        assertEquals(setOf("b"), viewModel.state.value.lockedIds)
     }
 
     @Test
@@ -85,7 +93,7 @@ class HabitListViewModelTest {
         beads,
         sharedJars,
         account,
-        HabitListServices(entry, framePhotos),
+        HabitListServices(entry, framePhotos, locks),
         TimeSource(Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC)),
     )
 
