@@ -48,6 +48,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.time.format.TextStyle as WeekdayStyle
 
 @Composable
 internal fun DiaryFeedRoute(
@@ -67,7 +68,7 @@ internal fun DiaryFeedRoute(
     DiaryFeedScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
 }
 
-/** 모아보기: 날짜 한 줄 아래에 글. 달이 바뀌는 곳에만 작은 제목을 둔다. 누르면 그 글이 읽기 모드로 열린다. */
+/** 모아보기: "23(수)" 한 줄 아래에 글. 달이 바뀌는 곳에만 작은 제목을 둔다. 누르면 그 글이 읽기 모드로 열린다. */
 @Composable
 internal fun DiaryFeedScreen(
     state: DiaryFeedState,
@@ -199,7 +200,11 @@ private fun FeedRow(entry: DiaryEntry, query: String, onClick: () -> Unit) {
             .padding(horizontal = SidePadding, vertical = RowPadding),
     ) {
         Text(
-            text = rememberDayLabel(entry.date),
+            text = stringResource(
+                R.string.diary_feed_day,
+                entry.date.dayOfMonth,
+                entry.date.dayOfWeek.getDisplayName(WeekdayStyle.SHORT, Locale.getDefault()),
+            ),
             style = DayStyle,
             modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
         )
@@ -210,15 +215,6 @@ private fun FeedRow(entry: DiaryEntry, query: String, onClick: () -> Unit) {
             maxLines = BODY_LINES,
             overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-/** "12일 토요일". 해와 달은 위의 [MonthLabel] 에 있다. */
-@Composable
-private fun rememberDayLabel(date: LocalDate): String {
-    val locale = Locale.getDefault()
-    return remember(date, locale) {
-        date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dEEEE"), locale))
     }
 }
 
