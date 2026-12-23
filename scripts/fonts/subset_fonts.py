@@ -5,8 +5,8 @@
   Pretendard  https://github.com/orioncactus/pretendard  (packages/pretendard/dist/public/static/*.otf)
   마루부리    https://github.com/fonts-archive/MaruBuri  (MaruBuri-SemiBold.ttf, MaruBuri-Bold.ttf, 네이버 나눔 글꼴)
   고운돋움    https://github.com/google/fonts  (ofl/gowundodum/GowunDodum-Regular.ttf) — 다이어리 본문 (2026-12-12)
-남기는 글자: 영문·숫자·기호, 완성형 한글 2,350자(KS X 1001), 호환 자모. 그 밖의 글자(드문 한글 음절 등)는 기기 기본 글꼴로 대신 그려진다.
-고운돋움만은 원본의 글자를 모두 남긴다 (2026-12-23). 일기·구슬 메모는 사용자가 무엇이든 적는 글이라 "꿧" 같은 음절만 다른 글꼴로 보였다.
+남기는 글자: 원본의 한글 음절 11,172자와 기호 모두 (2026-12-23). 전에는 완성형 2,350자(KS X 1001)만 남겨, 습관 이름·일기·메모·일정에
+사용자가 적은 "꿧" 같은 음절만 기기 글꼴로 보였다. 이모지·한자처럼 원본에 없는 글자는 기기 글꼴로 대신 그려진다.
 Pretendard 는 숫자 폭을 맞추는 tnum 기능을 남긴다 (시간·구슬 수가 흔들리지 않게).
 
 사용: python3 scripts/fonts/subset_fonts.py <원본 글꼴을 둔 폴더>   (저장소 루트에서. fonttools, brotli 필요)
@@ -21,29 +21,25 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "core/designsystem/src/main/res/font")
 
 
-def wanted():
-    chars = {chr(c) for c in range(0x20, 0x7F)} | {chr(c) for c in range(0xA0, 0x100)}
-    chars |= set("‘’“”–—…•·←→↑↓×÷✓✕○●′″₩€")
-    chars |= {chr(c) for c in range(0x3131, 0x3164)}
-    for lead in range(0xB0, 0xC9):
-        for trail in range(0xA1, 0xFF):
-            try:
-                chars.add(bytes([lead, trail]).decode("euc-kr"))
-            except UnicodeDecodeError:
-                pass
-    return chars
+# 기기가 컬러 이모지로 그리는 글자 (Unicode Emoji_Presentation 가운데 U+FFFF 이하). 글꼴에 있으면 흑백으로 바뀌어 뺀다
+EMOJI = (
+    {0x23F0, 0x23F3, 0x267F, 0x2693, 0x26A1, 0x26CE, 0x26D4, 0x26EA, 0x26F5, 0x26FA, 0x26FD, 0x2705, 0x2728, 0x274C, 0x274E}
+    | {0x2757, 0x27B0, 0x27BF, 0x2B50, 0x2B55, 0x231A, 0x231B, 0x25FD, 0x25FE, 0x2614, 0x2615, 0x26AA, 0x26AB}
+    | {0x26BD, 0x26BE, 0x26C4, 0x26C5, 0x26F2, 0x26F3, 0x270A, 0x270B, 0x2B1B, 0x2B1C}
+    | set(range(0x23E9, 0x23ED)) | set(range(0x2648, 0x2654)) | set(range(0x2753, 0x2756)) | set(range(0x2795, 0x2798))
+)
 
 
-def everything(src):
-    """원본의 모든 글자. 기기가 컬러 이모지로 그리는 글자(❌)는 흑백으로 바뀌지 않게 뺀다."""
-    chars = {chr(c) for c in TTFont(src).getBestCmap()} - {"\u274c"}
-    missing = [c for c in range(0xAC00, 0xD7A4) if chr(c) not in chars]
+def wanted(src):
+    """원본의 글자 전부 (이모지와 U+FFFF 를 넘는 글자는 뺀다). 한글 음절이 하나라도 없으면 멈춘다."""
+    codes = {c for c in TTFont(src).getBestCmap() if c <= 0xFFFF} - EMOJI
+    missing = [c for c in range(0xAC00, 0xD7A4) if c not in codes]
     if missing:
         raise SystemExit(f"{os.path.basename(src)}: 한글 음절 {len(missing)}자가 원본에 없다")
-    return chars
+    return codes
 
 
-def run(src, dst, features, chars=None):
+def run(src, dst, features):
     opts = subset.Options()
     opts.layout_features = features
     opts.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]
@@ -51,7 +47,7 @@ def run(src, dst, features, chars=None):
     opts.glyph_names = False
     font = subset.load_font(src, opts)
     sub = subset.Subsetter(opts)
-    sub.populate(text="".join(sorted(chars or wanted())))
+    sub.populate(unicodes=sorted(wanted(src)))
     sub.subset(font)
     subset.save_font(font, dst, opts)
     print(f"{os.path.basename(dst)}: {os.path.getsize(dst) // 1024} KB")
@@ -69,7 +65,7 @@ def main():
         run(bold, os.path.join(OUT, "maruburi_bold.ttf"), ["kern", "ccmp", "locl"])
     gowun = os.path.join(folder, "GowunDodum-Regular.ttf")
     if os.path.exists(gowun):
-        run(gowun, os.path.join(OUT, "gowun_dodum_regular.ttf"), ["kern", "ccmp", "locl"], everything(gowun))
+        run(gowun, os.path.join(OUT, "gowun_dodum_regular.ttf"), ["kern", "ccmp", "locl"])
 
 
 if __name__ == "__main__":
