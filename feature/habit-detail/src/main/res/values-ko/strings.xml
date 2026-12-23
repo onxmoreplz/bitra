@@ -8,8 +8,7 @@
         <item quantity="other">%1$d일 전</item>
     </plurals>
     <string name="habit_detail_resurfaced_open">그날 기록 보기</string>
-    <string name="habit_detail_jar_full">병이 가득 찼어요</string>
-    <string name="habit_detail_jar_full_hint">뚜껑을 닫고 선반에 올려요.</string>
+    <string name="habit_detail_jar_full">가득 찼어요. 뚜껑을 닫아 보관해요.</string>
     <plurals name="habit_detail_shelf_label">
         <item quantity="other">선반 · %1$d병</item>
     </plurals>
@@ -23,12 +22,13 @@
     </plurals>
     <string name="habit_detail_shelf_jar_no_notes">아직 이 병에 남긴 메모가 없어요</string>
     <string name="habit_detail_shelf_jar_no_notes_hint">구슬을 담은 직후 “메모 남기기”를 누르면\n한 줄이 여기 종이 조각으로 모여요.</string>
-    <plurals name="habit_detail_daily_limit_reached">
-        <item quantity="other">오늘 %1$d알을 다 담았어요. 내일 또 만나요.</item>
+    <plurals name="habit_detail_dish_left">
+        <item quantity="other">오늘 %1$d알 남음</item>
     </plurals>
+    <string name="habit_detail_dish_empty">오늘은 다 담았어요</string>
     <string name="habit_detail_drop">구슬 담기</string>
     <string name="habit_detail_seal">뚜껑 닫기</string>
-    <string name="habit_detail_open_board">기록 보기 ›</string>
+    <string name="habit_detail_open_board">기록 보기</string>
     <string name="habit_detail_menu_description">더보기</string>
     <string name="habit_detail_menu_edit">병 수정</string>
     <string name="habit_detail_menu_delete">병 삭제</string>

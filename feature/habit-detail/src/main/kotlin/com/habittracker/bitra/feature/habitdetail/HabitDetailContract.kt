@@ -104,6 +104,17 @@ data class HabitDetailState(
         get() = BeadDropRule.blockReason(totalBeads, todayBeads, jarSize.beads, dailyLimit, fullAcknowledged = true) ==
             DropBlock.DAILY_LIMIT
 
+    /**
+     * 오늘 더 담을 구슬의 색: 병 옆 접시에 놓인다. 다음에 담을 구슬이 맨 뒤라, 담으면 맨 뒤 한 알만 빠지고 나머지는 그대로다.
+     * 함께 채우는 병이면 내 색이다 (하루 한도는 사람마다).
+     */
+    val dishColors: List<BeadColor>
+        get() {
+            val left = (dailyLimit - todayBeads).coerceIn(0, DailyLimits.FALLBACK)
+            val mine = shared?.let { it.member(it.myUid)?.color }
+            return List(left) { mine ?: beadStyle.colorAt(beadsInJar + left - 1 - it) }
+        }
+
     /** 이름 아래에 보이는 연속 일수. */
     val streakDays: Int get() = currentStreak(beadsByDay.keys, today)
 

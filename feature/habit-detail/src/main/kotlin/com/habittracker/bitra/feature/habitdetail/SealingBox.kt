@@ -22,7 +22,6 @@ import kotlinx.coroutines.delay
 
 private const val LID_PAUSE_MS = 500L
 private const val MOVE_MS = 900
-private const val END_SCALE = 0.16f
 private const val CENTER = 0.5f
 
 /** 병 바닥 가운데. 이 점을 고정한 채 줄이고, 이 점을 선반 자리로 옮긴다. */
@@ -39,6 +38,8 @@ private val JarFloor = TransformOrigin(pivotFractionX = CENTER, pivotFractionY =
 internal fun SealingBox(
     isSealing: Boolean,
     shelfSlot: () -> Offset?,
+    /** 도착했을 때의 크기 (칸에 놓인 병 ÷ 상판의 병). */
+    endScale: Float,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
@@ -59,7 +60,7 @@ internal fun SealingBox(
             .graphicsLayer {
                 val p = progress.value
                 transformOrigin = JarFloor
-                val scale = 1f - (1f - END_SCALE) * p
+                val scale = 1f - (1f - endScale) * p
                 scaleX = scale
                 scaleY = scale
                 val floor = boxInRoot + Offset(size.width * CENTER, size.height * JarSceneLayout.FLOOR_FRACTION)

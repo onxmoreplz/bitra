@@ -103,7 +103,12 @@ shot 05_main_room_cabinet
 adb shell am force-stop "$PKG"
 start 30
 tap "책 읽기" && sleep 30 && shot 06_detail || true
+# 한 알 담으면 접시에서 빠지고 안내가 내려온다. 되돌려 두어 뒤 장면의 기록은 그대로 둔다
+tap "구슬 담기" && sleep 10 && shot 33_detail_added && tap "되돌리기" && sleep 5 || true
 tap "기록 보기" && sleep 12 && shot 10_record_year || true
+adb shell am force-stop "$PKG"
+start 30
+tap "물 마시기" && sleep 30 && shot 34_detail_small_jar || true
 adb shell am force-stop "$PKG"
 start 30
 tap "사진 액자" && sleep 8 && shot 19_photo_frame_empty || true

@@ -8,8 +8,7 @@
         <item quantity="other">%1$d days ago</item>
     </plurals>
     <string name="habit_detail_resurfaced_open">Open that day</string>
-    <string name="habit_detail_jar_full">This jar is full</string>
-    <string name="habit_detail_jar_full_hint">Seal it with a lid and put it on your shelf.</string>
+    <string name="habit_detail_jar_full">Full and ready to seal</string>
     <plurals name="habit_detail_shelf_label">
         <item quantity="one">Shelf · %1$d jar</item>
         <item quantity="other">Shelf · %1$d jars</item>
@@ -25,13 +24,14 @@
     </plurals>
     <string name="habit_detail_shelf_jar_no_notes">No notes in this jar yet</string>
     <string name="habit_detail_shelf_jar_no_notes_hint">Tap “Add a note” right after dropping a bead,\nand the line will collect here as a slip of paper.</string>
-    <plurals name="habit_detail_daily_limit_reached">
-        <item quantity="one">You’ve added today’s %1$d bead. Come back tomorrow.</item>
-        <item quantity="other">You’ve added today’s %1$d beads. Come back tomorrow.</item>
+    <plurals name="habit_detail_dish_left">
+        <item quantity="one">%1$d left today</item>
+        <item quantity="other">%1$d left today</item>
     </plurals>
+    <string name="habit_detail_dish_empty">All done for today</string>
     <string name="habit_detail_drop">Add a bead</string>
     <string name="habit_detail_seal">Seal the jar</string>
-    <string name="habit_detail_open_board">View history ›</string>
+    <string name="habit_detail_open_board">History</string>
     <string name="habit_detail_menu_symbol" translatable="false">···</string>
     <string name="habit_detail_menu_description">More options</string>
     <string name="habit_detail_menu_edit">Edit jar</string>
@@ -63,7 +63,7 @@
         <item>rd</item>
     </string-array>
     <string name="habit_detail_loading">Loading</string>
-    <string name="habit_detail_count_total" translatable="false">/%1$d</string>
+    <string name="habit_detail_count_total" translatable="false">/ %1$d</string>
     <string name="habit_detail_add_note">Add a note</string>
     <string name="habit_detail_note_title">Add a note</string>
     <string name="habit_detail_note_edit_title">Edit note</string>

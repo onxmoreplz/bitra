@@ -71,7 +71,7 @@ fun JarScene(
             paint = paint,
             onFirstFrame = { currentOnFirstFrame() },
             modifier = modifier,
-            callout = state.calloutLabel?.let { Callout(it, calloutStyle, measurer) },
+            callout = state.calloutLabel?.let { Callout(it, calloutStyle, measurer, state.calloutClearance) },
             highlightLatest = state.highlightLatest,
         )
     }

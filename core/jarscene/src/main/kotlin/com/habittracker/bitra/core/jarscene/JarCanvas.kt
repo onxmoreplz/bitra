@@ -37,13 +37,14 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.physics.BeadWorld
+import com.habittracker.bitra.core.physics.JarShape
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import java.lang.ref.SoftReference
 import kotlin.math.roundToInt
 
 // 병 그림(jar_glass.webp, 640×1000)의 기준점. 그림 픽셀 좌표다. 2026-12-16 넓은 입구 병으로 바꿈 (scripts/jar/reshape_jar_glass.py)
-private const val IMG_HEIGHT = 1000f
+internal const val IMG_HEIGHT = 1000f
 private const val IMG_CENTER_X = 320f
 
 /** 병 안쪽 바닥 타원의 가운데 높이. 구슬이 쌓이는 바닥이다. */
@@ -58,11 +59,11 @@ private const val IMG_FLOOR_Y = 905f
 private const val BEAD_LIFT = 8f
 
 /** 병 밑면이 창턱에 닿는 높이. 장면의 바닥선([JarSceneLayout.FLOOR_FRACTION])에 놓는다. */
-private const val IMG_SILL_Y = 980f
+internal const val IMG_SILL_Y = 980f
 
 /** 가장 넓은 곳의 안쪽 반지름 (유리 두께를 뺀 값). 물리 병의 가장 넓은 반지름이 이 폭에 대응한다. */
-private const val IMG_INNER_HALF_WIDTH = 239f
-private const val IMG_RIM_Y = 38f
+internal const val IMG_INNER_HALF_WIDTH = 239f
+internal const val IMG_RIM_Y = 38f
 
 private const val WIDEST_FROM_FLOOR = 0.3f
 
@@ -71,14 +72,14 @@ private const val TILT = 0.12f
 
 /** 장면 높이 중 병 그림이 차지하는 비율. */
 private const val JAR_HEIGHT_FRACTION = JarSceneLayout.JAR_HEIGHT_FRACTION
-private const val SPRITE_SCALE = 1.04f
+internal const val SPRITE_SCALE = 1.04f
 private const val TINT_LEVELS = 8
 private const val FAR_BRIGHTNESS = 0.86f
 
 /** 구슬 그림자 그림(`bead_shadow.webp`)은 구슬 반지름의 이만큼까지 번진다. 빛이 왼쪽 위라 오른쪽 아래로 민다. */
-private const val SHADOW_REACH = 1.4f
-private const val SHADOW_DX = 0.14f
-private const val SHADOW_DY = 0.20f
+internal const val SHADOW_REACH = 1.4f
+internal const val SHADOW_DX = 0.14f
+internal const val SHADOW_DY = 0.20f
 private const val VARIANT_STEP = 7
 private const val HALF = 0.5f
 
@@ -97,7 +98,7 @@ private val RingLight = Color(0xFFFFFAE6)
 private val RingWarm = Color(0xFFF0B964)
 
 /** 더미 윗면 지시선: 병 안쪽 벽의 점에서 오른쪽으로 뻗고 끝에 글줄을 놓는다. */
-private val CalloutColor = Color(0xFF8E8780)
+private val CalloutColor = Color(0xFF6F6861)
 private val CalloutLine = 22.dp
 private val CalloutGap = 6.dp
 private val CalloutEdge = 12.dp
@@ -134,7 +135,13 @@ private const val SHADOW_FLATTEN = 0.16f
 private const val SILL_SHADOW_RISE = 8f
 
 /** 더미 윗면 지시선 옆에 쓸 글줄과 글 모양. */
-internal class Callout(val text: String, val style: TextStyle, val measurer: TextMeasurer)
+internal class Callout(
+    val text: String,
+    val style: TextStyle,
+    val measurer: TextMeasurer,
+    /** 글줄이 병 바닥에서 떨어지는 최소 높이 (보이는 병 높이에 대한 비율). */
+    val clearance: Float = 0f,
+)
 
 /** 구슬 그림(나무 6장, 흰색 3장)과 그림자. 구슬은 빛이 왼쪽 위에서 오는 그림이라 돌리거나 뒤집지 않는다. */
 internal class BeadArt(
@@ -189,10 +196,13 @@ private object JarArtCache {
 }
 
 @Composable
-private fun rememberJarArt(): JarArt {
+internal fun rememberJarArt(): JarArt {
     val resources = LocalContext.current.applicationContext.resources
     return remember(resources) { JarArtCache.get(resources) }
 }
+
+/** 병 몸통에서 가장 넓은 안쪽 반지름 (m). 병 그림의 [IMG_INNER_HALF_WIDTH] 와 맞춘다. */
+internal fun JarShape.widestRadius(): Float = innerRadiusAt(height * WIDEST_FROM_FLOOR)
 
 /** 물리 좌표(m) → 화면 좌표. 병 그림을 장면 가운데 아래쪽에 놓고 그 그림에 맞춘다. */
 private class JarProjection {
@@ -213,8 +223,7 @@ private class JarProjection {
         scale = size.height * heightFraction / IMG_HEIGHT
         left = size.width * HALF - IMG_CENTER_X * scale
         top = size.height * floorFraction - IMG_SILL_Y * scale
-        val widest = world.jar.innerRadiusAt(world.jar.height * WIDEST_FROM_FLOOR)
-        metersToImage = IMG_INNER_HALF_WIDTH / widest
+        metersToImage = IMG_INNER_HALF_WIDTH / world.jar.widestRadius()
         beadRadius = world.beadRadius * metersToImage * scale
     }
 
@@ -227,6 +236,7 @@ private class JarProjection {
 /**
  * 가장 나중에 담은 구슬(번호 = 구슬 수)의 한가운데에 점을 찍고, 병 벽 밖 오른쪽으로 가는 선 끝에 [callout] 글줄을 쓴다.
  * 장면 오른쪽이 모자라면 선을 줄이고, 구슬 가장자리까지도 못 뻗으면 그리지 않는다.
+ * 점이 [Callout.clearance] 보다 낮으면 병 벽까지 비스듬히 올라간 뒤 옆으로 꺾는다.
  * 구슬 위치는 직전에 [JarPainter.drawBeads] 가 채운 [positions] 다.
  */
 private fun DrawScope.drawCallout(
@@ -247,15 +257,14 @@ private fun DrawScope.drawCallout(
     val endX = minOf(maxOf(wallX, dotX + projection.beadRadius) + CalloutLine.toPx(), room)
     if (endX < dotX + projection.beadRadius + gap) return
     val ink = CalloutColor.copy(alpha = alpha)
-    drawLine(
-        ink,
-        Offset(dotX, dotY),
-        Offset(endX, dotY),
-        CalloutStroke.toPx(),
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(CalloutDash.toPx(), CalloutDashGap.toPx())),
-    )
+    val lift = callout.clearance * (IMG_SILL_Y - IMG_RIM_Y)
+    val textY = minOf(dotY, projection.imageY(IMG_SILL_Y - lift))
+    val dash = PathEffect.dashPathEffect(floatArrayOf(CalloutDash.toPx(), CalloutDashGap.toPx()))
+    val kneeX = if (textY < dotY) minOf(maxOf(wallX, dotX + projection.beadRadius), endX) else dotX
+    drawLine(ink, Offset(dotX, dotY), Offset(kneeX, textY), CalloutStroke.toPx(), pathEffect = dash)
+    drawLine(ink, Offset(kneeX, textY), Offset(endX, textY), CalloutStroke.toPx(), pathEffect = dash)
     drawCircle(ink, CalloutDot.toPx(), Offset(dotX, dotY))
-    drawText(layout, color = ink, topLeft = Offset(endX + gap, dotY - layout.size.height * HALF))
+    drawText(layout, color = ink, topLeft = Offset(endX + gap, textY - layout.size.height * HALF))
 }
 
 /**
@@ -362,7 +371,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             for (k in 0 until count * BeadWorld.AXES) positions[k] = previous[k] + (positions[k] - previous[k]) * alpha
         }
         sortByDepth(count, positions)
-        val depth = world.jar.innerRadiusAt(world.jar.height * WIDEST_FROM_FLOOR)
+        val depth = world.jar.widestRadius()
         for (n in 0 until count) {
             val i = order[n]
             val z = positions[i * BeadWorld.AXES + 2]

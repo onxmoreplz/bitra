@@ -1,8 +1,6 @@
 """메인·상세 화면의 소품을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22). 재질·도우미는 render_room.py 것을 쓴다.
 
   wall_shelf_1~3.webp   메인 벽 선반 (판자 363×20dp + 둘레 그림자). 왼쪽 위 빛
-  detail_shelf.webp     상세 화면 큰 선반 (378×48dp + 그림자)
-  detail_ledge.webp     상세 화면 아래 보관 선반 (363×18dp + 그림자)
   diary_book.webp       북클로스 다이어리   jar_coaster.webp  황마 코스터
   jar_tag.webp          삼끈 나비 매듭과 이름표      shelf_mini_jar.webp  코르크 병
   baseboard.webp        걸레받이 단면 (가로로 늘여 쓴다)
@@ -171,15 +169,6 @@ def wall_shelf(tmp):
     # 앞에서 본 윗면 12dp, 앞면 8dp. 위에 선 병·화분과 같은 눈높이. 줄마다 결이 다르게 세 장을 만든다
     for n, (seed, core) in enumerate(((11, (6.0, -30.0)), (27, (13.0, -24.0)), (42, (-2.0, 34.0))), 1):
         plank(tmp, f"wall_shelf_{n}", CORE, 363, 12, 8, 12, 44, 1650, 440, 46, 3.5, 0.60, seed, core)
-
-
-def detail_shelf(tmp):
-    # 가까이서 본 선반: 뒤쪽 폭이 앞의 84%. 폭 비 = d/(d+slab), 윗면 높이 = height·slab/(d+slab)
-    plank(tmp, "detail_shelf", DETAIL, 378, 36, 12, 12, 40, 525, 225, 100, 3.2, 0.46, 19, (31.0, -30.0), 0.62)
-
-
-def detail_ledge(tmp):
-    plank(tmp, "detail_ledge", DETAIL, 363, 6, 12, 12, 30, 700, 46, 105, 3.2, 0.46, 33, (12.0, -28.0))
 
 
 # ---------------------------------------------------------------- 다이어리
@@ -585,7 +574,7 @@ def baseboard(tmp):
     save(LIST, "baseboard.webp", out_img.astype(np.uint8), 101)
 
 
-ALL = {"wall_shelf": wall_shelf, "detail_shelf": detail_shelf, "detail_ledge": detail_ledge, "diary": diary, "coaster": coaster,
+ALL = {"wall_shelf": wall_shelf, "diary": diary, "coaster": coaster,
        "tag": tag, "mini_jar": mini_jar, "baseboard": baseboard}
 
 if __name__ == "__main__":

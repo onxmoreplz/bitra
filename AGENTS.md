@@ -137,7 +137,14 @@
     다른 기기에서 떠난 병은 다음 동기화가 "이미 떠난 병"으로 내린다. 계정 삭제는 먼저 모든 병에서 떠나며 내 구슬의 주인을 `"deleted"` 로 바꾸고 메모·이름을 지운다(구슬은 상대 병에 남고 "Deleted account").
   - `app/google-services.json` 은 저장소에 없다. CI 는 `.github/ci/google-services.json`(가짜 값)으로 빌드만 한다.
 - **위젯은 2×2 하나만 제공한다 (2026-12-15)**: 4×2 를 없애고 크기 조절을 막았다. 담은 직후에는 + 버튼 자리가 되돌리기가 된다. 병 고르기는 병 그림 두 줄 격자다.
-- **상세 화면 (2026-12-15 시안)**: 흰 벽 + 오크 선반(`DetailShelf`), 둥근 시트 없이 가는 구분선, 마루부리 큰 숫자, 이름 아래 "매일 N알 · 연속 N일"(습관 설명 글은 보이지 않는다).
+- **상세 화면은 오크 콘솔 한 채다 (2026-12-23 시안 A "콘솔", 사용자 선택)**: 흰 시트와 벽 선반 두 개를 없앴다. 아래 2026-12-09~12-15 의 상세 화면 배치 설명(`DetailShelf`, `DetailWall`, `SheetHeader`, 구분선)은 지난 기록이다.
+  - 아침 햇살과 올리브 그림자가 드는 흰 벽(`detail_wall.webp`) 앞에 콘솔(`detail_console.webp`)이 선다. 상판에 병과 접시, 서랍 앞판에 이름·"매일 N알 · 연속 N일", 황동 손잡이가 "기록 보기", 그 아래 열린 칸에 완성한 병(`ShelfRow`), 맨 아래 판에 "구슬 담기". 담은 수 "34 / 100" 은 벽 오른쪽 위에 적는다.
+  - **접시(`TodayDish`)에는 오늘 더 담을 구슬이 놓인다** (`HabitDetailState.dishColors`). 담을 때마다 맨 뒤 한 알이 빠지고 되돌리면 돌아온다. 접시를 눌러도 담긴다. 접시 크기는 하루 한도로 정한다(1·3 / 5 / 10알). 오늘 몫을 다 담으면 빈 접시에 "오늘은 다 담았어요"(버튼 위에 있던 안내를 대신한다). 구독이 끝나 잠긴 습관에는 접시를 두지 않는다.
+  - **병은 전보다 작고, 병 크기마다 높이가 다르다** (`ConsoleMetrics.jarHeight`: 100알 240 · 30알 188 · 14알 156dp). 전에는 모두 같은 높이라 작은 병일수록 구슬이 커 보였다(사용자 지적 "구슬이 무식하게 크다"). 구슬 지름은 26~33dp 이고 물리(구슬 수·채워지는 높이)는 그대로다. 완성한 병도 같은 비율로 다르다.
+  - 그림은 `scripts/main/render_console.py`(Blender Cycles) 가 폭 412dp 기준으로 만들고, 앱은 화면 폭에 맞춰 통째로 늘이고 줄인다. 이름이 길거나 함께 채우는 병이면 서랍이 아래로 늘어난다(그림의 한 줄만 늘임). **`ConsoleArt.kt` 의 숫자는 스크립트와 같아야 한다.** 병 그림자는 병 크기마다 따로 렌더링한 그림(`detail_jar_shadow_*`)이다.
+  - 벽이 남는 높이를 가진다. 가로·분할 화면이나 큰 글자에서 모자라면 버튼을 뺀 나머지가 스크롤된다(`DetailStage`).
+  - 지시선 글줄은 접시와 겹치지 않게 병 바닥에서 104dp 보다 위에 두고, 구슬이 그보다 낮으면 선이 비스듬히 올라갔다가 꺾인다(`JarSceneState.calloutClearance`).
+- **상세 화면 (2026-12-15 시안, 지난 기록)**: 흰 벽 + 오크 선반(`DetailShelf`), 둥근 시트 없이 가는 구분선, 마루부리 큰 숫자, 이름 아래 "매일 N알 · 연속 N일"(습관 설명 글은 보이지 않는다).
   - **헤더 정렬 (2026-12-15)**: 첫 줄은 이름(왼쪽)·"68 / 100"(오른쪽), 둘째 줄은 "매일 N알 · 연속 N일"(왼쪽)·"기록 보기 ›"(오른쪽)이고, 두 줄 모두 글자 밑선(baseline)을 맞춘다(`SheetHeader`). 이름이 길어 두 줄이 되어도 첫 줄 밑선에 맞춘다.
   - **선반 모서리·그림자 (2026-12-15)**: 선반(`DetailShelf`)은 윗면과 앞면을 한 윤곽으로 보고 여섯 모서리를 반지름 6dp 로 둥글린다. 아래 그림자는 22겹(`SHADOW_LAYERS`, 처음 8겹은 층이 보였음)·높이 22dp 의 **중립 검정 알파 1/255 겹침**이다 (갈색 계열은 8비트 반올림이 채널마다 달라 붉게 보여 검정으로 바꿈, 40겹·36dp 는 너무 커서 줄임, 2026-12-15).
   - **헤더 밑선은 글자 모양에서 미리 잰다 (2026-12-15)**: 구슬 수가 굴러 바뀌는 동안 움직이는 글자의 밑선을 정렬에 쓰면 "/30" 이 튀고 줄이 깨진다(`SheetHeader` 의 `rememberTextMeasurer`). 담은 수 한·두·세 자리와 짧은·긴 이름은 캡처 테스트(`habit_sheet_one_digit` 등)로 본다. 빈 보관 선반의 작은 코르크 병(`shelf_mini_jar.webp`)은 2026-12-22 부터 직접 렌더링한 그림이다(전에는 AI 시안에서 잘라 썼다).
@@ -222,7 +229,7 @@
 | `core:model` | `habittracker.jvm.library` | 습관·구슬 기록 모델, 병 진행도 계산 (ARCH-02) |
 | `core:domain` | `habittracker.jvm.library` | 습관 생성 제한·권한, 동기화 병합, 구슬 담기·되돌리기 규칙, 이용 통계 사건 타입 `AnalyticsEvent` (ARCH-02) |
 | `core:physics` | `habittracker.jvm.library` | 순수 Kotlin 3D 물리 (ARCH-02) |
-| `core:jarscene` | `habittracker.android.library(.compose)` | 2D 그림 병 장면(유리 그림 + 구슬 그림, 3D 물리 투영). 공개 API는 `JarScene(JarSceneState)` (ARCH-03) |
+| `core:jarscene` | `habittracker.android.library(.compose)` | 2D 그림 병 장면(유리 그림 + 구슬 그림, 3D 물리 투영). 공개 API는 `JarScene(JarSceneState)` 와, 병 밖에 놓인 구슬 `LooseBeads` (ARCH-03) |
 | `core:data` | `habittracker.android.library`, `habittracker.hilt` | 저장소(오프라인 우선). 습관 생성 시 제한 정책 적용. 계정(Firebase Auth)·동기화(Firestore, `sync` 패키지). 권한은 현재 무료 고정 |
 | `core:testing` | `habittracker.android.library` | 테스트 전용: `MainDispatcherRule`, 메모리 저장소(`TestHabitRepository` 등). `testImplementation` 으로만 쓴다 |
 | `core:database` | `habittracker.android.library`, `habittracker.hilt` | Room 2.7 (습관·구슬 테이블). 스키마는 `core/database/schemas/` 에 커밋 |
@@ -286,7 +293,7 @@ android studio render-compose-preview ...   # UI 변경 시 프리뷰를 렌더�
   - 올리브 21장은 `scripts/olive/render_olive_stages.py` 로 찍고 `pack_olive_stages.py` 로 자른다(화분 표도 함께 고친다). 17단계부터 크림색 석분과 받침. 성장 시안(`scripts/olive/src/olive_sheet.png`)은 순서만 참고했다.
   - 방 전체는 캡처 테스트 `habit_list_room_tree`·`habit_list_room_cabinet` 으로 본다. 실기기에서 보지는 못했다.
 - **메인·상세 소품도 3D 실사 렌더링이다 (2026-12-22, 사용자 요청 "디테일이 이 앱의 생명")**: 선반·다이어리·코스터·이름표·화분 받침·걸레받이·빈 보관 선반의 코르크 병을 `scripts/main/render_props.py`(Blender Cycles, 왼쪽 위 창 빛 하나로 통일)로 만든 그림으로 바꿨다. 위 항목들에 남은 코드 그림·옛 스크립트(`make_shelf_textures.py`, `make_jar_tag.py`, `make_diary_book.py`)와 `ShelfRow`·`BookcaseLegs`·`Plank` 설명은 지난 기록이며 코드에서 지웠다.
-  - 선반은 판자·모따기·벽 그림자가 한 장이다: `wall_shelf_1~3.webp`(메인·안내·보관함, 줄마다 돌려 써 결이 되풀이되지 않는다 — `WallShelf(grain)`), `detail_shelf.webp`·`detail_ledge.webp`(상세). `drawPlankImage` 가 양 끝은 그대로 두고 가운데만 결을 따라 늘인다. 치수(`PlankFace` 등)와 병·화분 자리는 그대로다.
+  - 선반은 판자·모따기·벽 그림자가 한 장이다: `wall_shelf_1~3.webp`(메인·안내·보관함, 줄마다 돌려 써 결이 되풀이되지 않는다 — `WallShelf(grain)`). `drawPlankImage` 가 양 끝은 그대로 두고 가운데만 결을 따라 늘인다. 치수(`PlankFace` 등)와 병·화분 자리는 그대로다.
   - **맨 위 선반과 모든 선반을 다시 실사화했다 (2026-12-23, 사용자 요청)**: 선반·액자의 나무는 나이테를 통나무 축에서 잰 거리로 만들어(`timber`) 윗면의 산 무늬, 앞면의 곧은 줄, 마구리가 한 덩어리로 이어진다. 렌더링할 때 카메라에 안 보이는 벽·판자(`unseen`, `room_around`)를 함께 두어 물건 아래와 뒤가 어두워지고 나무색이 되비친다. 다이어리는 벽돌처럼 두껍던 것을 실제 책 비율로 얇게 하고, 북클로스 짜임·닳은 모서리·접지 단면·머리띠를 넣었다(고동색·"2026"·가죽 끈은 그대로, 가름끈은 뺌, 화면에서는 액자에 견줘 커 보이던 116dp 를 100dp 로 줄임).
   - 구슬 그림자는 딱딱한 원 대신 부드러운 그림(`bead_shadow.webp`)을 이미 그린 구슬·유리 위에만 얹는다(`BlendMode.SrcAtop`, 장면은 Offscreen 층). 올리브 벽 그림자는 윤곽을 작게 줄여 흐린 한 장이다(`OliveWallShadow.kt`).
   - 유리병도 렌더링해 비교했으나 사진 결의 기존 그림이 더 자연스러워 그대로 두고, 각진 밑 모서리만 둥글렸다(`scripts/jar/round_jar_foot.py`). 앱 아이콘·스플래시는 이전 병 그대로다.

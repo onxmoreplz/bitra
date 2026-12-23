@@ -4,33 +4,24 @@ import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import androidx.compose.ui.semantics.contentDescription
 import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
-import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
 import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
 import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import com.habittracker.bitra.core.model.BeadColor
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.statusBars
+import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DailyLimits
+import com.habittracker.bitra.core.model.JarSize
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
@@ -40,21 +31,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.zIndex
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
-import com.habittracker.bitra.core.jarscene.JarScene
-import com.habittracker.bitra.core.jarscene.JarSceneState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
@@ -136,12 +121,6 @@ private fun SideEffects(
     }
 }
 
-/** 상세 화면 바탕: 따뜻한 아이보리. */
-private val Ivory = Color(0xFFFFFFFF)
-
-/** 아래 영역 바탕. 2026-12-15 시안부터 둥근 시트가 아니라 벽과 이어지고 가는 선으로만 나눈다. */
-private val SheetColor = Color.White
-
 @Composable
 internal fun HabitDetailScreen(
     state: HabitDetailState,
@@ -149,35 +128,10 @@ internal fun HabitDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // 봉인한 병이 내려앉을 선반 자리 (화면 좌표). 선반이 그려질 때 재고, 연출이 그리기 단계에서만 읽는다
-    var shelfSlot by remember { mutableStateOf<Offset?>(null) }
-    // 3D 장면은 투명하게 지워지므로 그 뒤를 화면 바탕색으로 칠한다 (안 칠하면 창 기본 배경 #FAFAFA 가 비친다)
-    Box(modifier = modifier.fillMaxSize().background(Ivory)) {
-        // 벽과 선반 배경. 봉인 연출에서 병만 움직이도록 장면 밖에 둔다
-        DetailWall(Modifier.padding(top = sceneTop()).fillMaxWidth().height(SCENE_HEIGHT))
-        SceneWithLoading(
-            state = state,
-            onIntent = onIntent,
-            shelfSlot = { shelfSlot },
-            // 봉인하며 선반(시트) 쪽으로 내려가는 동안은 시트 위에 그린다 (zIndex는 형제끼리만 통한다)
-            modifier = Modifier.padding(top = sceneTop()).zIndex(if (state.isSealing) 1f else 0f),
-        )
+    Box(modifier = modifier.fillMaxSize().background(Color.White)) {
+        // 햇살 드는 벽 앞의 오크 콘솔 한 채: 상판의 병·접시, 서랍의 이름, 열린 칸의 완성 병
+        DetailStage(state = state, onIntent = onIntent)
         SceneTopBar(state = state, onIntent = onIntent, onBack = onBack)
-        Surface(
-            color = SheetColor,
-            // 아래 영역이 장면 아래쪽을 살짝 덮고 화면 끝까지 차도록 위쪽 여백으로 위치를 잡는다
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = sceneTop() + SCENE_HEIGHT - SHEET_OVERLAP),
-        ) {
-            when {
-                // 불러오는 동안은 위쪽 병 자리에 로딩 병을 띄우고 시트는 비워 둔다
-                state.isLoading -> Unit
-                // 병을 찾을 수 없으면 아래 얼럿이 안내하고 돌아가게 한다
-                state.isMissing -> Unit
-                else -> HabitSheet(state = state, onIntent = onIntent, onShelfSlotPlace = { shelfSlot = it })
-            }
-        }
         if (state.isMissing) {
             // 위젯·알림에서 지워진 병으로 들어온 경우 (2026-12-10): 막다른 화면 대신 안내하고 이전(메인)으로 보낸다
             BitraAlertDialog(
@@ -199,100 +153,10 @@ internal fun HabitDetailScreen(
                 state = state,
                 beadDays = remember(state.beadsByDay) { BeadDays(state.beadsByDay.keys) },
                 onIntent = onIntent,
-                // 봉인 중인 장면(zIndex 1)보다도 위에
                 modifier = Modifier.zIndex(2f),
             )
         }
         EditHabitOverlay(state = state, onIntent = onIntent, modifier = Modifier.zIndex(2f))
-    }
-}
-
-/**
- * 3D 병 장면과 그 자리의 로딩 병. 데이터를 불러오는 동안과 장면이 첫 프레임을 그리기 전까지
- * 같은 로딩 병 하나를 이어서 보여주고, 장면이 나타나면 둘을 겹쳐 바꾼다.
- */
-@Composable
-private fun SceneWithLoading(
-    state: HabitDetailState,
-    onIntent: (HabitDetailIntent) -> Unit,
-    shelfSlot: () -> Offset?,
-    modifier: Modifier = Modifier,
-) {
-    // 3D 장면이 첫 프레임을 그렸는지. 그 전까지 장면은 투명하고 로딩 병이 자리를 지킨다
-    var sceneReady by remember { mutableStateOf(false) }
-    val sceneAlpha by animateFloatAsState(
-        targetValue = if (sceneReady) 1f else 0f,
-        animationSpec = tween(SCENE_FADE_MILLIS),
-        label = "sceneFadeIn",
-    )
-    Box(modifier = modifier.fillMaxWidth()) {
-        // 처음 그릴 때의 구슬 수로 미리 쌓으므로, 데이터가 오기 전에는 장면을 만들지 않는다
-        if (!state.isLoading && !state.isMissing) {
-            JarSceneArea(
-                state = state,
-                onIntent = onIntent,
-                shelfSlot = shelfSlot,
-                onFirstFrame = { sceneReady = true },
-                modifier = Modifier.graphicsLayer { alpha = sceneAlpha },
-            )
-        }
-        // 데이터를 불러오는 동안과 3D 장면이 준비되는 동안을 한 로딩 병으로 이어서 보여준다 (중간에 다시 그려지지 않음).
-        // 장면이 나타나면 로딩 병은 그만큼 천천히 사라져 둘이 겹쳐 바뀐다
-        AnimatedVisibility(
-            visible = !state.isMissing && !sceneReady,
-            enter = EnterTransition.None,
-            exit = fadeOut(tween(SCENE_FADE_MILLIS)),
-        ) {
-            BitraLoadingIndicator(
-                contentDescription = stringResource(R.string.habit_detail_loading),
-                size = LOADING_JAR_WIDTH,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(SCENE_HEIGHT - SHEET_OVERLAP),
-            )
-        }
-    }
-}
-
-@Composable
-private fun JarSceneArea(
-    state: HabitDetailState,
-    onIntent: (HabitDetailIntent) -> Unit,
-    shelfSlot: () -> Offset?,
-    onFirstFrame: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    SealingBox(
-        isSealing = state.isSealing,
-        shelfSlot = shelfSlot,
-        onFinish = { onIntent(HabitDetailIntent.SealingFinished) },
-        modifier = modifier
-            .fillMaxWidth()
-            .height(SCENE_HEIGHT),
-    ) {
-        val beads = state.beadsInJar
-        val suffixes = stringArrayResource(R.array.habit_detail_ordinal_suffixes)
-        JarScene(
-            state = JarSceneState(
-                beadCount = state.beadsInJar,
-                beadColors = state.jarBeadColors,
-                beadCapacity = state.jarSize.beads,
-                sealed = state.isSealing,
-                restingPositions = state.jarDrops.map { it.restingPosition },
-                soundsEnabled = state.feedback.soundsEnabled,
-                hapticsEnabled = state.feedback.hapticsEnabled,
-                // 병 오른쪽 지시선 옆 글줄과 방금 담은 구슬의 빛 (2026-12-18 시안). 봉인하는 동안은 뺀다
-                calloutLabel = stringResource(
-                    R.string.habit_detail_callout,
-                    "$beads${suffixes[ordinalSuffixIndex(beads)]}",
-                ).takeIf { beads > 0 && !state.isSealing },
-                highlightLatest = true,
-            ),
-            calloutStyle = MaterialTheme.typography.bodySmall.copy(fontSize = CALLOUT_TEXT_SIZE),
-            onPileSettle = { onIntent(HabitDetailIntent.PileSettled(it)) },
-            onFirstFrame = onFirstFrame,
-            modifier = Modifier.fillMaxSize(),
-        )
     }
 }
 
@@ -390,8 +254,6 @@ private fun BackButton(
 }
 
 
-
-
 private val DATE_TOP_PADDING = 20.dp
 
 /** 스낵바 높이(약 48)와 간격. 도착 안내가 스낵바 아래로 내려가는 거리. */
@@ -405,46 +267,38 @@ private val TOAST_TOP_PADDING = 60.dp
 private val RESURFACED_TOP_PADDING = 112.dp
 private val DateInk = Color(0xFF2D2926)
 private const val UNDO_VISIBLE_MILLIS = 4_000L
-// 선반을 시트에 넣으려고 560 → 500 (2026-12-03)
-private val SCENE_HEIGHT = 500.dp
-private val CALLOUT_TEXT_SIZE = 11.sp
-
-/** 기준 상태 바 높이. 장면(병·벽·선반)과 시트의 자리는 이 높이에 맞춰 정했다. */
-private val BASE_STATUS_BAR = 24.dp
-private val MAX_SCENE_TOP = 32.dp
-
-/**
- * 장면을 내리는 거리: 상태 바가 기준보다 높은 만큼. 날짜 줄이 상태 바 아래에 놓여 같이 내려가므로, 병도 그만큼 내려야 둘 사이가 그대로다.
- * 장면 높이를 늘리면 병도 비율대로 커져 간격이 거의 벌어지지 않는다 (2026-12-22, 에뮬레이터 Android 16 에서 확인).
- */
-@Composable
-private fun sceneTop(): Dp {
-    val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    return (statusBar - BASE_STATUS_BAR).coerceIn(0.dp, MAX_SCENE_TOP)
-}
-
-private val SHEET_OVERLAP = 64.dp
-private val LOADING_JAR_WIDTH = 72.dp
-private const val SCENE_FADE_MILLIS = 300
-
 
 @Preview
 @Composable
-internal fun HabitDetailScreenPreview() {
-    HabitTrackerTheme {
-        HabitDetailScreen(
-            state = HabitDetailState(
-                isLoading = false,
-                title = "Morning stretch",
-                subtitle = "Ten minutes to wake up",
-                startDate = LocalDate.of(2026, 10, 20),
-                today = LocalDate.of(2026, 12, 1),
-                totalBeads = 135,
-                todayBeads = 3,
-                showUndo = false,
-            ),
-            onIntent = {},
-            onBack = {},
-        )
-    }
+internal fun HabitDetailScreenPreview() = DetailCase(PreviewDetail)
+
+/** 30알 병에 하루 10알: 병이 낮아지고 접시가 넓어진다. 아래 칸은 아직 비어 있다. */
+@Preview
+@Composable
+internal fun HabitDetailSmallJarPreview() = DetailCase(
+    PreviewDetail.copy(jarSize = JarSize.SMALL, totalBeads = 17, todayBeads = 1, dailyLimit = DailyLimits.FALLBACK),
+)
+
+/** 14알 병이 가득 찼고 오늘 몫도 다 담았다: 접시가 비고 버튼은 "뚜껑 닫기" 가 된다. */
+@Preview
+@Composable
+internal fun HabitDetailTinyJarFullPreview() = DetailCase(
+    PreviewDetail.copy(jarSize = JarSize.TINY, beadStyle = BeadStyle.WOOD, totalBeads = 42, todayBeads = 3),
+)
+
+@Composable
+private fun DetailCase(state: HabitDetailState) {
+    HabitTrackerTheme { HabitDetailScreen(state = state, onIntent = {}, onBack = {}) }
 }
+
+private val PreviewDetail = HabitDetailState(
+    isLoading = false,
+    title = "Morning stretch",
+    subtitle = "Ten minutes to wake up",
+    startDate = LocalDate.of(2026, 10, 20),
+    today = LocalDate.of(2026, 12, 1),
+    totalBeads = 334,
+    todayBeads = 1,
+    dailyLimit = 3,
+    showUndo = false,
+)

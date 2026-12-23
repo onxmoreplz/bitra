@@ -2,26 +2,28 @@ package com.habittracker.bitra.feature.habitdetail
 
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.imageResource
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import com.habittracker.bitra.core.designsystem.component.BitraRollingNumber
 import com.habittracker.bitra.core.designsystem.component.BitraButton
-import androidx.compose.foundation.layout.Arrangement
+import com.habittracker.bitra.core.designsystem.component.BitraButtonInk
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,16 +31,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import java.time.LocalDate
-import kotlin.math.roundToInt
 
+/**
+ * 콘솔의 앞면 (2026-12-23 시안 A "콘솔", 흰 시트를 바꿈): 서랍에 이름과 기록 보기, 그 아래 열린 칸에 완성한 병.
+ * 상판까지 한 그림이라 위쪽에 상판 자리를 비워 둔다. 그 위의 병·접시는 [DetailStage] 가 놓는다.
+ */
 @Composable
 internal fun HabitSheet(
     state: HabitDetailState,
@@ -46,102 +49,95 @@ internal fun HabitSheet(
     modifier: Modifier = Modifier,
     onShelfSlotPlace: (Offset) -> Unit = {},
 ) {
-    Column(
-        modifier = modifier
-            .navigationBarsPadding()
-            .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
-    ) {
-        // 글자를 크게 키워도 버튼이 잘리지 않도록 위쪽(이름·수·선반)만 스크롤하고 버튼은 아래에 고정한다
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState()),
-        ) {
-            HorizontalDivider(color = DividerInk)
-            SheetHeader(state = state, onIntent = onIntent, modifier = Modifier.padding(top = 22.dp))
-            SharedCounts(state = state, onIntent = onIntent, modifier = Modifier.padding(top = 14.dp))
-            ShelfRow(
-                jars = state.shelfJars,
-                capacity = state.jarSize.beads,
-                beadStyle = state.beadStyle,
-                modifier = Modifier.padding(top = 28.dp),
-                onNextSlotPlace = onShelfSlotPlace,
-                onOpenJar = { onIntent(HabitDetailShelfIntent.OpenShelfJar(it)) },
-            )
+    val console = ImageBitmap.imageResource(R.drawable.detail_console)
+    BoxWithConstraints(modifier = modifier) {
+        val metrics = ConsoleMetrics(maxWidth)
+        Column(modifier = Modifier.consoleFront(console).padding(top = metrics.at(ConsoleArt.DRAWER_TOP))) {
+            val ready = !state.isLoading && !state.isMissing
+            Box(modifier = Modifier.fillMaxWidth().heightIn(min = metrics.at(ConsoleArt.DRAWER_HEIGHT))) {
+                if (ready) Drawer(state = state, metrics = metrics, onIntent = onIntent)
+            }
+            Box(modifier = Modifier.fillMaxWidth().height(metrics.at(ConsoleArt.CUBBY_HEIGHT))) {
+                if (ready) {
+                    ShelfRow(
+                        jars = state.shelfJars,
+                        jarSize = state.jarSize,
+                        beadStyle = state.beadStyle,
+                        metrics = metrics,
+                        onNextSlotPlace = onShelfSlotPlace,
+                        onOpenJar = { onIntent(HabitDetailShelfIntent.OpenShelfJar(it)) },
+                    )
+                }
+            }
         }
-        SheetActions(
-            state = state,
-            onIntent = onIntent,
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-        )
     }
 }
 
+/** 서랍 앞판: 왼쪽에 이름과 하루 알 수·연속 일수, 오른쪽 황동 손잡이에 "기록 보기". */
 @Composable
-private fun SheetHeader(
+private fun Drawer(
     state: HabitDetailState,
+    metrics: ConsoleMetrics,
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // 숫자가 굴러 바뀌는 동안 움직이는 글자의 밑선을 읽으면 정렬이 흔들린다(2026-12-15). 밑선은 글자 모양에서 미리 재서 고정한다
-    val countStyle = MaterialTheme.typography.headlineMedium.copy(fontSize = CountSize, lineHeight = CountSize)
-    val countBaseline = rememberTextMeasurer().measure(text = "0", style = countStyle).firstBaseline.roundToInt()
-    Column(modifier = modifier) {
-        // 이름·담은 수가 한 줄, 다짐·"기록 보기" 가 다음 줄: 두 줄 모두 글자 밑선(baseline)을 맞춰 한 덩어리로 읽히게 한다
-        Row {
-            Text(
-                text = state.title,
-                style = titleStyleFor(state.title.length),
-                maxLines = TITLE_MAX_LINES,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).alignByBaseline(),
-            )
-            BeadCount(state = state, style = countStyle, modifier = Modifier.alignBy { countBaseline })
+    val side = metrics.at(DRAWER_SIDE)
+    Box(modifier = modifier.fillMaxWidth()) {
+        val top = metrics.at(DRAWER_TEXT_TOP)
+        Column(modifier = Modifier.padding(start = side, end = side, top = top, bottom = 14.dp)) {
+            Column(modifier = Modifier.padding(end = metrics.at(HANDLE_WIDTH - DRAWER_SIDE))) {
+                Text(
+                    text = state.title,
+                    style = titleStyleFor(state.title.length),
+                    maxLines = TITLE_MAX_LINES,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = if (state.isJarFullPending) {
+                        stringResource(R.string.habit_detail_jar_full)
+                    } else {
+                        stringResource(R.string.habit_detail_pace, state.dailyLimit, state.streakDays)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = PaceInk,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            SharedCounts(state = state, onIntent = onIntent, modifier = Modifier.padding(top = 14.dp))
         }
-        Row {
-            Text(
-                text = stringResource(R.string.habit_detail_pace, state.dailyLimit, state.streakDays),
-                style = MaterialTheme.typography.bodyLarge,
-                color = SubInk,
-                modifier = Modifier.weight(1f).alignByBaseline(),
-            )
+        Box(
+            contentAlignment = Alignment.CenterEnd,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                // 글줄뿐 아니라 그림 속 손잡이까지 눌린다
+                .size(width = metrics.at(HANDLE_WIDTH), height = metrics.at(ConsoleArt.KNOB_Y * 2f))
+                .clickable(role = Role.Button) { onIntent(HabitDetailIntent.OpenYearBoard) }
+                .padding(end = metrics.at(HANDLE_TEXT_END)),
+        ) {
             Text(
                 text = stringResource(R.string.habit_detail_open_board),
-                style = MaterialTheme.typography.labelLarge,
-                color = SubInk,
-                modifier = Modifier
-                    .alignByBaseline()
-                    .clickable(role = Role.Button) { onIntent(HabitDetailIntent.OpenYearBoard) }
-                    .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
-            )
-        }
-        if (state.isJarFullPending) {
-            Text(
-                text = stringResource(R.string.habit_detail_jar_full),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(top = 16.dp),
-            )
-            Text(
-                text = stringResource(R.string.habit_detail_jar_full_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = HandleTextSize),
+                color = BitraButtonInk,
+                maxLines = 1,
             )
         }
     }
 }
 
-/** "86" 은 진하게, "/100" 은 옅게 (시안). 구슬을 담을 때마다 "86" 이 위로 밀려 오르고 새 숫자가 올라온다 (되돌리면 반대로). */
+/** 벽에 적힌 큰 숫자 "86" 과 그 아래 "/ 100". 구슬을 담을 때마다 위로 밀려 오르고 새 숫자가 올라온다 (되돌리면 반대로). */
 @Composable
-private fun BeadCount(state: HabitDetailState, style: TextStyle, modifier: Modifier = Modifier) {
+internal fun BeadCount(state: HabitDetailState, metrics: ConsoleMetrics, modifier: Modifier = Modifier) {
     val countDescription = pluralStringResource(
         R.plurals.habit_detail_count_description,
         state.beadsInJar,
         state.beadsInJar,
         state.jarSize.beads,
     )
-    val total = stringResource(R.string.habit_detail_count_total, state.jarSize.beads)
-    Row(
-        verticalAlignment = Alignment.Bottom,
+    val base = MaterialTheme.typography.headlineMedium
+    // 벽 그림의 일부처럼 병과 같은 비율로 커지고 작아진다. 글자 크기 설정은 따르지 않는다 (이미 가장 큰 글자다)
+    val (count, total) = with(LocalDensity.current) { metrics.at(COUNT_SIZE).toSp() to metrics.at(TOTAL_SIZE).toSp() }
+    Column(
+        horizontalAlignment = Alignment.End,
         // "86/100" 대신 문장으로 읽고, 구슬을 담을 때마다 바뀐 수를 알린다
         modifier = modifier.clearAndSetSemantics {
             contentDescription = countDescription
@@ -150,50 +146,46 @@ private fun BeadCount(state: HabitDetailState, style: TextStyle, modifier: Modif
     ) {
         BitraRollingNumber(
             value = state.beadsInJar,
-            style = style,
+            style = base.copy(fontSize = count, lineHeight = count),
+            color = CountInk,
         )
         Text(
-            text = total,
-            style = style.copy(fontSize = TotalSize),
+            text = stringResource(R.string.habit_detail_count_total, state.jarSize.beads),
+            style = base.copy(fontSize = total, lineHeight = total * TOTAL_LINE),
             color = TotalInk,
         )
     }
 }
 
+/** 콘솔 맨 아래 판과 "구슬 담기" 버튼. 위가 스크롤돼도 늘 보인다. */
 @Composable
-private fun SheetActions(
+internal fun ConsolePlinth(
     state: HabitDetailState,
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val console = ImageBitmap.imageResource(R.drawable.detail_console)
+    val label = when {
+        state.isJarFullPending -> R.string.habit_detail_seal
+        state.isLocked -> R.string.habit_detail_upgrade
+        else -> R.string.habit_detail_drop
+    }
     Column(
-        verticalArrangement = Arrangement.Bottom,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier,
+        modifier = modifier
+            .fillMaxWidth()
+            .consolePlinth(console)
+            .navigationBarsPadding()
+            .padding(start = PlinthSide, end = PlinthSide, top = 18.dp, bottom = 16.dp),
     ) {
-        val notice = when {
-            state.isJarFullPending -> null
-            state.isLocked -> stringResource(R.string.habit_detail_locked)
-            state.isDailyLimitReached -> pluralStringResource(
-                R.plurals.habit_detail_daily_limit_reached,
-                state.dailyLimit,
-                state.dailyLimit,
-            )
-            else -> null
-        }
-        if (notice != null) {
+        if (state.isMissing) return@Column
+        if (state.isLocked && !state.isJarFullPending) {
             Text(
-                text = notice,
+                text = stringResource(R.string.habit_detail_locked),
+                style = MaterialTheme.typography.bodySmall,
+                color = PaceInk,
                 textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
             )
-        }
-        val label = when {
-            state.isJarFullPending -> R.string.habit_detail_seal
-            state.isLocked -> R.string.habit_detail_upgrade
-            else -> R.string.habit_detail_drop
         }
         BitraButton(
             text = stringResource(label),
@@ -274,10 +266,18 @@ private fun HeaderCase(title: String, totalBeads: Int) {
     }
 }
 
-private val CountSize = 52.sp
+/** 콘솔 그림(폭 412dp) 안의 자리: 서랍 글의 옆·위 여백, 손잡이 쪽 누르는 자리의 폭, 그 글줄의 오른쪽 여백. */
+private const val DRAWER_SIDE = 40f
+private const val DRAWER_TEXT_TOP = 24f
+private const val HANDLE_WIDTH = 168f
+private const val HANDLE_TEXT_END = 88f
 
-/** "/100" 은 앞의 담은 수보다 작게. */
-private val TotalSize = 30.sp
-private val DividerInk = Color(0xFFEEECE8)
-private val SubInk = Color(0xFF94806C)
-private val TotalInk = Color(0xFFBBAA96)
+/** 벽에 적힌 숫자의 크기 (그림 dp). */
+internal const val COUNT_SIZE = 80f
+internal const val TOTAL_SIZE = 18f
+private const val TOTAL_LINE = 1.4f
+private val HandleTextSize = 13.sp
+private val PlinthSide = 32.dp
+private val PaceInk = Color(0xFF6A6058)
+private val CountInk = Color(0xFF2B2926)
+private val TotalInk = Color(0xFF6B5A49)

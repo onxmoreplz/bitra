@@ -43,6 +43,22 @@ class HabitDetailSizesScreenshotTest {
 
     @Test
     @Config(sdk = [34], qualifiers = SMALL)
+    fun habitDetailSmall() = capture("habit_detail_small") { HabitDetailScreenPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun habitDetailFoldOpen() = capture("habit_detail_foldopen") { HabitDetailScreenPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = TABLET)
+    fun habitDetailTablet() = capture("habit_detail_tablet") { HabitDetailScreenPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = LANDSCAPE)
+    fun habitDetailLandscape() = capture("habit_detail_landscape") { HabitDetailScreenPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = SMALL)
     fun yearBoardSmall() = capture("year_board_page_small") { YearBoardPagePreview() }
 
     @Test

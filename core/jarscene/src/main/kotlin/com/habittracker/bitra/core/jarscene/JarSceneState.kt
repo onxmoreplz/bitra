@@ -32,6 +32,11 @@ data class JarSceneState(
      * 더미가 멈춘 뒤에만 보인다 (2026-12-18, 상세 화면 시안).
      */
     val calloutLabel: String? = null,
+    /**
+     * 지시선 글줄을 병 바닥에서 띄우는 최소 높이 (보이는 병 높이에 대한 비율). 구슬이 적어 점이 이보다 낮으면
+     * 선이 비스듬히 올라갔다가 옆으로 꺾인다. 병 옆 상판에 물건이 놓일 때 글줄이 겹치지 않게 한다 (2026-12-23).
+     */
+    val calloutClearance: Float = 0f,
     /** 이 화면에서 방금 담은 구슬을 은은한 빛으로 도드라지게 한다. 되돌리거나 새로 담으면 그 구슬로 옮겨 간다. */
     val highlightLatest: Boolean = false,
 )
