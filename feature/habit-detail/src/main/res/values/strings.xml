@@ -34,6 +34,7 @@
     <string name="habit_detail_open_board">History</string>
     <string name="habit_detail_menu_symbol" translatable="false">···</string>
     <string name="habit_detail_menu_description">More options</string>
+    <string name="habit_detail_since">Since %1$s</string>
     <string name="habit_detail_note_remove">Remove note</string>
     <string name="habit_detail_menu_edit">Edit jar</string>
     <string name="habit_detail_menu_delete">Delete jar</string>

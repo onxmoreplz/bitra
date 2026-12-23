@@ -30,6 +30,7 @@
     <string name="habit_detail_seal">뚜껑 닫기</string>
     <string name="habit_detail_open_board">기록 보기</string>
     <string name="habit_detail_menu_description">더보기</string>
+    <string name="habit_detail_since">%1$s부터</string>
     <string name="habit_detail_note_remove">메모 지우기</string>
     <string name="habit_detail_menu_edit">병 수정</string>
     <string name="habit_detail_menu_delete">병 삭제</string>

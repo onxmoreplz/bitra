@@ -73,7 +73,7 @@ internal fun HabitSheet(
     }
 }
 
-/** 서랍 앞판: 왼쪽에 이름과 하루 알 수·연속 일수, 오른쪽 황동 손잡이에 "기록 보기". */
+/** 서랍 앞판: 왼쪽에 이름과 하루 알 수·연속 일수·시작한 날, 오른쪽 황동 손잡이에 "기록 보기". */
 @Composable
 private fun Drawer(
     state: HabitDetailState,
@@ -102,6 +102,15 @@ private fun Drawer(
                     color = PaceInk,
                     modifier = Modifier.padding(top = 4.dp),
                 )
+                state.startDate?.let {
+                    Text(
+                        text = sinceText(it, state.today),
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = SinceSize, lineHeight = SinceLine),
+                        color = SinceInk,
+                        maxLines = 1,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
             }
             SharedCounts(state = state, onIntent = onIntent, modifier = Modifier.padding(top = 14.dp))
         }
@@ -277,7 +286,10 @@ internal const val COUNT_SIZE = 80f
 internal const val TOTAL_SIZE = 18f
 private const val TOTAL_LINE = 1.4f
 private val HandleTextSize = 13.sp
+private val SinceSize = 13.sp
+private val SinceLine = 18.sp
 private val PlinthSide = 32.dp
 private val PaceInk = Color(0xFF6A6058)
+private val SinceInk = Color(0xFF84705C)
 private val CountInk = Color(0xFF2B2926)
 private val TotalInk = Color(0xFF6B5A49)
