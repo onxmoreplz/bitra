@@ -18,7 +18,8 @@ import javax.inject.Inject
 /** 저녁 일기 알림 한 장. 글의 내용은 담지 않는다. 누르면 다이어리가 열린다. */
 internal class DiaryReminderNotifier @Inject constructor(@ApplicationContext private val context: Context) {
 
-    fun notify() {
+    /** `notify()` 는 모든 객체가 가진 이름(Object.notify)과 겹쳐 쓸 수 없다. */
+    fun remind() {
         val manager = NotificationManagerCompat.from(context)
         val permitted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==

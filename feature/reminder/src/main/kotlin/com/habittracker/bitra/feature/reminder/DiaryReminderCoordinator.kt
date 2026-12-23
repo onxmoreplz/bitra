@@ -54,7 +54,7 @@ class DiaryReminderCoordinator @Inject internal constructor(
         pending = null
         try {
             val day = DiaryReminderPlan.dayAt(planned)
-            if (reminder.isActive && diary.observe(day).first() == null) notifier.notify()
+            if (reminder.isActive && diary.observe(day).first() == null) notifier.remind()
         } finally {
             // 시계가 예약 시각보다 조금 앞서 있어도 방금 울린 알림을 다시 예약하지 않는다
             plan(reminder, now().let { if (it.isBefore(planned)) planned else it })

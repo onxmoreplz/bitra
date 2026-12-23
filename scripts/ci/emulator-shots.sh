@@ -87,8 +87,9 @@ tap "보관함 보러가기" && sleep 25 && shot 03_archive || true
 adb shell am force-stop "$PKG"
 start 30
 tap "다이어리 열기" && sleep 12 && shot 11_diary_list || true
-tap "모아보기" && sleep 6 && shot 14_diary_feed && adb shell input keyevent 4 && sleep 5 || true
-tap "일기 보기" && sleep 8 && shot 12_diary_editor || true
+tap "모아보기" && sleep 6 && shot 14_diary_feed || true
+# 새벽(UTC)에 돌면 목록이 어제를 골라 두므로 모아보기에서 글을 연다
+tap "아침에 일어나" && sleep 8 && shot 12_diary_editor || true
 tap "이전 일기" && sleep 4 && shot 24_diary_older || true
 tap "수정" && sleep 6 || true
 shot 13_diary_editor_keyboard
