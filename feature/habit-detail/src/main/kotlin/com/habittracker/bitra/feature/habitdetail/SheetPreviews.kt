@@ -13,7 +13,7 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadColor
 import java.time.ZonedDateTime
 
-/* 메모 시트의 안쪽 프리뷰. 캡처 테스트(TEST-05)도 이 프리뷰를 그린다. */
+/* 메모 시트와 ⋯ 시트의 안쪽 프리뷰. 캡처 테스트(TEST-05)도 이 프리뷰를 그린다. */
 
 private val PreviewBead = NotedBead(
     ordinal = 4,
@@ -46,5 +46,22 @@ internal fun BeadNoteLongPreview() {
     SheetFrame {
         val note = "Almost skipped it because of the rain, but I went anyway :-)"
         BeadNoteContent(BeadNoteForm("b", note, isEditing = true), PreviewBead, onType = {}, onSave = {})
+    }
+}
+
+@Preview
+@Composable
+internal fun HabitMenuPreview() {
+    SheetFrame {
+        HabitMenuContent(shared = false, canInvite = false, onChoose = {})
+    }
+}
+
+/** 함께 채우는 병이고 빈자리가 있을 때. */
+@Preview
+@Composable
+internal fun HabitMenuSharedPreview() {
+    SheetFrame {
+        HabitMenuContent(shared = true, canInvite = true, onChoose = {})
     }
 }

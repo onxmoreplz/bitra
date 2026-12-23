@@ -104,6 +104,12 @@ class HabitDetailScreenshotTest {
     @Test
     fun beadNoteLong() = capture("bead_note_long") { BeadNoteLongPreview() }
 
+    @Test
+    fun habitMenu() = capture("habit_menu") { HabitMenuPreview() }
+
+    @Test
+    fun habitMenuShared() = capture("habit_menu_shared") { HabitMenuSharedPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }

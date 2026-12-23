@@ -141,7 +141,7 @@ fun BitraChip(
 }
 
 /**
- * 버튼 아래에 뜨는 앱 전용 메뉴 (드롭다운 대신). 종이색 판에 얇은 테두리, 항목 사이는 가는 선.
+ * 버튼 아래에 뜨는 앱 전용 메뉴 (드롭다운 대신). 종이색 판에 얇은 테두리.
  * 부모 상자의 오른쪽 위에 맞춰 [anchorHeight] 만큼 아래로 내려 띄운다.
  */
 @Composable
@@ -191,12 +191,10 @@ fun BitraMenuItem(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    destructive: Boolean = false,
     icon: BitraIcon? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val feedback = rememberPressFeedback(interaction.collectIsPressedAsState())
-    val tint = if (destructive) MenuDestructive else MenuInk
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MENU_ICON_GAP),
@@ -207,25 +205,13 @@ fun BitraMenuItem(
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
             .padding(horizontal = MENU_PADDING),
     ) {
-        icon?.let { BitraIconImage(icon = it, tint = tint) }
+        icon?.let { BitraIconImage(icon = it, tint = MenuInk) }
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            color = tint,
+            color = MenuInk,
         )
     }
-}
-
-/** [BitraMenuItem] 사이를 가르는 가는 선. */
-@Composable
-fun BitraMenuDivider(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .padding(horizontal = MENU_PADDING)
-            .background(MenuDivider),
-    )
 }
 
 private val BUTTON_HEIGHT = 56.dp
@@ -234,9 +220,7 @@ private val CHIP_PADDING = 14.dp
 private val CHIP_CORNER = 20.dp
 private val MenuPaper = Color.White
 private val MenuEdge = Color(0xFFE6DEC8)
-private val MenuDivider = Color(0xFFEFECE6)
 private val MenuInk = Color(0xFF2D2926)
-private val MenuDestructive = Color(0xFFB85442)
 private val MenuShadow = Color(0x1A2D2926)
 private val MenuOrigin = TransformOrigin(1f, 0f)
 private val MENU_SHADOW_ROOM = 8.dp
