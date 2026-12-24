@@ -5,7 +5,7 @@
     <string name="habit_list_archive_label">View the cabinet</string>
     <string name="habit_list_archive_description">Cabinet of sealed jars, %1$d</string>
     <!-- %1$s: the user's name, %2$s: one of the three messages below -->
-    <string name="habit_list_today_named">Hi, %1$s. %2$s</string>
+    <string name="habit_list_today_named">Hi, %1$s.\n%2$s</string>
     <plurals name="habit_list_today_waiting">
         <item quantity="one">%1$d habit is waiting for you today.</item>
         <item quantity="other">%1$d habits are waiting for you today.</item>

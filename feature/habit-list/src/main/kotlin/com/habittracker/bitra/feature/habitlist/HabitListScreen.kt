@@ -228,13 +228,12 @@ private fun ListHeader(
         // 제목 자리에 "오늘"을 둔다: 화면이 이미 병을 보여주니 "유리병"이라고 다시 쓰지 않는다
         Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.weight(1f)) {
             state.today?.let {
-                // 기기 언어에 맞는 날짜 순서: 영어 "December 2", 한국어 "12월 2일"
+                // 기기 언어에 맞는 날짜 순서: 영어 "Dec 2", 한국어 "12월 2일"
                 val locale = Locale.getDefault()
-                // 아이콘이 셋이라 아주 좁은 폰에서는 "Dec 2 Wed" 처럼 줄여 쓴다
+                // 오른쪽 아이콘이 셋이라 영어 달 이름은 늘 "Dec 24" 로 줄인다 (2026-12-24). 아주 좁은 폰은 요일도 "Thu"
                 val narrow = LocalConfiguration.current.screenWidthDp < NARROW_HEADER_DP
-                val monthDay = remember(locale, narrow) {
-                    val skeleton = if (narrow) "MMMd" else "MMMMd"
-                    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+                val monthDay = remember(locale) {
+                    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DATE_SKELETON), locale)
                 }
                 Text(text = it.format(monthDay), style = MaterialTheme.typography.headlineMedium, maxLines = 1)
                 Text(
@@ -284,7 +283,9 @@ private val EMPTY_ROW_HEIGHT = 155.dp
 /** 머리줄 아이콘: 검정 대신 짙은 호두색 잉크 (2026-12-12). */
 private val HeaderIconInk = Color(0xFF373029)
 
-/** 머리줄 날짜를 줄여 쓰기 시작하는 화면 폭. */
+private const val DATE_SKELETON = "MMMd"
+
+/** 머리줄 요일을 줄여 쓰기 시작하는 화면 폭. */
 private const val NARROW_HEADER_DP = 360
 
 /** 44dp 누름 자리 가운데의 아이콘을 왼쪽 날짜 글자의 가운데 높이로 내린다. */

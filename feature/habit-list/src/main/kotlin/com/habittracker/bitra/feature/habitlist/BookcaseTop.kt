@@ -64,8 +64,8 @@ internal fun BookcaseTop(
     }
 }
 
-/** 선반 위로 비워 두는 높이. */
-private val TopSpace = 78.dp
+/** 선반 위로 비워 두는 높이. 날짜 아래 안내가 두 줄이 된 만큼 줄여 병 자리는 그대로다 (2026-12-24, 78dp 에서). */
+private val TopSpace = 58.dp
 
 /** 다이어리 그림 폭(둘레 그림자 포함)과, 책 앞 모서리가 판자 앞 모서리보다 3dp 안쪽에 놓이게 내리는 길이. */
 private val BOOK_WIDTH = 100.dp

@@ -57,7 +57,20 @@ def wanted(src):
     return codes - blank
 
 
-def run(src, dst, features):
+def deepen_descent(font):
+    """
+    마루부리는 글자 아래쪽 높이를 0.2em 으로 적어 두었는데 g·j·p·q·y·Q 는 0.285em 까지 내려간다. Compose 는 말줄임된 글을
+    적힌 높이에서 잘라, 영어 이름이 길면 꼬리가 잘렸다 (2026-12-24). 실제 꼬리 길이로 고쳐 적는다. 글자 그림과 밑선은 그대로다.
+    """
+    depth = -round(font["head"].unitsPerEm * MARU_DESCENT)
+    font["hhea"].descent = depth
+    font["OS/2"].sTypoDescender = depth
+
+
+MARU_DESCENT = 0.29
+
+
+def run(src, dst, features, adjust=None):
     opts = subset.Options()
     opts.layout_features = features
     opts.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]
@@ -67,6 +80,8 @@ def run(src, dst, features):
     sub = subset.Subsetter(opts)
     sub.populate(unicodes=sorted(wanted(src)))
     sub.subset(font)
+    if adjust:
+        adjust(font)
     subset.save_font(font, dst, opts)
     print(f"{os.path.basename(dst)}: {os.path.getsize(dst) // 1024} KB")
 
@@ -77,10 +92,11 @@ def main():
     for weight in ("Regular", "Medium", "SemiBold"):
         run(os.path.join(folder, f"Pretendard-{weight}.otf"), os.path.join(OUT, f"pretendard_{weight.lower()}.otf"),
             ["tnum", "kern", "ccmp", "locl"])
-    run(os.path.join(folder, "MaruBuri-SemiBold.ttf"), os.path.join(OUT, "maruburi_semibold.ttf"), ["kern", "ccmp", "locl"])
+    run(os.path.join(folder, "MaruBuri-SemiBold.ttf"), os.path.join(OUT, "maruburi_semibold.ttf"),
+        ["kern", "ccmp", "locl"], deepen_descent)
     bold = os.path.join(folder, "MaruBuri-Bold.ttf")  # 습관 이름용 굵은 글씨 (2026-12-17)
     if os.path.exists(bold):
-        run(bold, os.path.join(OUT, "maruburi_bold.ttf"), ["kern", "ccmp", "locl"])
+        run(bold, os.path.join(OUT, "maruburi_bold.ttf"), ["kern", "ccmp", "locl"], deepen_descent)
     gowun = os.path.join(folder, "GowunDodum-Regular.ttf")
     if os.path.exists(gowun):
         run(gowun, os.path.join(OUT, "gowun_dodum_regular.ttf"), ["kern", "ccmp", "locl"])

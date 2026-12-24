@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.theme.textDp
+import com.habittracker.bitra.core.designsystem.theme.toTextDp
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import java.time.LocalDate
 
@@ -153,7 +154,8 @@ internal fun BeadCount(state: HabitDetailState, metrics: ConsoleMetrics, modifie
     val base = MaterialTheme.typography.headlineMedium
     // 벽 그림의 일부처럼 병과 같은 비율로 커지고 작아진다. 글자 크기 설정은 따르지 않는다 (이미 가장 큰 글자다)
     val density = LocalDensity.current
-    val (count, total) = with(density) { metrics.at(COUNT_SIZE).toSp() to metrics.at(TOTAL_SIZE).toSp() }
+    val count = metrics.at(COUNT_SIZE).toTextDp()
+    val total = metrics.at(TOTAL_SIZE).toTextDp()
     val countStyle = base.copy(fontSize = count, lineHeight = count)
     val totalStyle = base.copy(fontSize = total, lineHeight = total * TOTAL_LINE)
     // 숫자가 굴러 바뀌는 동안에는 밑선이 흔들리므로, 정렬에 쓰지 않고 글자 모양에서 미리 잰다 (2026-12-15)
