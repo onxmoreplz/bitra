@@ -235,7 +235,12 @@ private fun ListHeader(
                 val monthDay = remember(locale) {
                     DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DATE_SKELETON), locale)
                 }
-                Text(text = it.format(monthDay), style = MaterialTheme.typography.headlineMedium, maxLines = 1)
+                Text(
+                    text = it.format(monthDay),
+                    style = MaterialTheme.typography.headlineMedium,
+                    maxLines = 1,
+                    modifier = Modifier.offset(y = DateDrop),
+                )
                 Text(
                     text = it.dayOfWeek.getDisplayName(if (narrow) TextStyle.SHORT else TextStyle.FULL, locale),
                     style = MaterialTheme.typography.bodyMedium,
@@ -287,6 +292,9 @@ private const val DATE_SKELETON = "MMMd"
 
 /** 머리줄 요일을 줄여 쓰기 시작하는 화면 폭. */
 private const val NARROW_HEADER_DP = 360
+
+/** 마루부리 글 상자의 아래 여백만큼 날짜를 내려 요일·아이콘과 높이를 맞춘다 (2026-12-24). */
+private val DateDrop = 2.5.dp
 
 /** 44dp 누름 자리 가운데의 아이콘을 왼쪽 날짜 글자의 가운데 높이로 내린다. */
 private val HeaderIconDrop = 9.dp

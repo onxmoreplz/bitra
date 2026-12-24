@@ -11,6 +11,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -75,7 +76,11 @@ internal fun JarCaption(habit: HabitCardUi) {
 /** 이름 한 줄: 병 이름 + (함께 채우는 병이면) 두 사람의 얼굴 원 (2026-12-14 시안). 사진 대신 이름 첫 글자를 구슬 색 위에 얹는다. */
 @Composable
 private fun NameRow(habit: HabitCardUi, modifier: Modifier = Modifier) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.padding(horizontal = 4.dp)) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        // 얼굴 원이 없는 병도 같은 높이로 두어, 한 줄에 놓인 이름들의 밑선이 맞는다 (2026-12-24)
+        modifier = modifier.heightIn(min = AVATAR_SIZE).padding(horizontal = 4.dp),
+    ) {
         Text(
             text = habit.title,
             style = MaterialTheme.typography.titleMedium.copy(
