@@ -39,16 +39,11 @@
     <string name="habit_detail_delete_message">“%1$s”와 모든 구슬이 지워져요. 되돌릴 수 없어요.</string>
     <string name="habit_detail_delete_cancel">취소</string>
     <string name="habit_detail_delete_confirm">삭제</string>
-    <string name="habit_detail_board_title">기록</string>
     <string name="habit_detail_board_previous">이전 해</string>
     <string name="habit_detail_board_next">다음 해</string>
     <plurals name="habit_detail_count_description">
         <item quantity="other">병에 구슬 %2$d알 중 %1$d알</item>
     </plurals>
-    <plurals name="habit_detail_board_description">
-        <item quantity="other">%2$d년에 구슬을 담은 날 %1$d일</item>
-    </plurals>
-    <string name="habit_detail_board_hint">막대를 누르면 그날 담은 시각이 나와요.</string>
     <string name="habit_detail_added_snackbar">구슬이 추가되었습니다.</string>
     <string name="habit_detail_callout">%1$s번째 구슬</string>
     <string-array name="habit_detail_ordinal_suffixes">
@@ -97,13 +92,38 @@
     <string name="habit_detail_shared_today">오늘 나 %1$d · %2$s %3$d</string>
     <string name="habit_detail_missing_body">지워졌거나 아직 이 기기에 없는 병이에요.</string>
     <string name="habit_detail_missing_back">돌아가기</string>
-    <string name="habit_detail_menu_stats">기록 요약</string>
-    <string name="habit_detail_stats_title">기록 요약</string>
-    <string name="habit_detail_stat_beads">구슬</string>
-    <string name="habit_detail_stat_days">담은 날</string>
-    <string name="habit_detail_stat_current">연속</string>
-    <string name="habit_detail_stat_best">최장 연속</string>
     <string name="habit_detail_pace">매일 %1$d알 · 연속 %2$d일</string>
     <string name="habit_detail_locked">구독이 끝나 새 구슬은 담을 수 없어요. 기록은 계속 볼 수 있어요.</string>
     <string name="habit_detail_upgrade">구독하고 계속 담기</string>
+    <string name="habit_detail_pace_only">매일 %1$d알</string>
+    <string name="habit_detail_history_empty">아직 이 해에 담은 구슬이 없어요</string>
+    <plurals name="habit_detail_history_first_day">
+        <item quantity="other">첫날 담은 구슬이에요</item>
+    </plurals>
+    <plurals name="habit_detail_history_on_days">
+        <item quantity="other">%2$d일 중 %1$d일에 담은 구슬이에요</item>
+    </plurals>
+    <string name="habit_detail_history_days">%1$s일</string>
+    <plurals name="habit_detail_history_streak">
+        <item quantity="other">지금 연속</item>
+    </plurals>
+    <string name="habit_detail_history_longest">가장 긴 연속</string>
+    <string name="habit_detail_history_per_week">한 주 평균</string>
+    <string name="habit_detail_history_months">하루하루</string>
+    <string name="habit_detail_history_months_hint">구슬을 누르면 그날이 열려요.</string>
+    <string name="habit_detail_history_months_hint_sizes">많이 담은 날일수록 구슬이 커요. 누르면 그날이 열려요.</string>
+    <plurals name="habit_detail_history_month">
+        <item quantity="other">%1$s, 구슬 %2$d알</item>
+    </plurals>
+    <string name="habit_detail_history_open_day">마지막 날 열기</string>
+    <string name="habit_detail_history_earlier">앞서 담은 날</string>
+    <string name="habit_detail_history_later">다음에 담은 날</string>
+    <string name="habit_detail_history_busiest">%1$s에 가장 많이 담았어요</string>
+    <string name="habit_detail_history_week">요일마다 담은 구슬</string>
+    <string name="habit_detail_history_usual_hour">보통 %1$s쯤 담아요</string>
+    <string name="habit_detail_history_notes">메모</string>
+    <string name="habit_detail_history_no_notes">아직 이 해에 남긴 메모가 없어요</string>
+    <plurals name="habit_detail_history_all_notes">
+        <item quantity="other">메모 %1$d개 모두 보기</item>
+    </plurals>
 </resources>

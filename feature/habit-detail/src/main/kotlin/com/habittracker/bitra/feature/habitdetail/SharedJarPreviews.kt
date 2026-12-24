@@ -81,14 +81,12 @@ internal fun SharedHabitSheetWaitingPreview() {
     HabitTrackerTheme { HabitSheet(state = state, onIntent = {}) }
 }
 
-@Preview(widthDp = 390, heightDp = 1100)
+@Preview(widthDp = 411, heightDp = 1800)
 @Composable
-internal fun SharedYearBoardPagePreview() {
-    val state = sharedPreviewState().copy(boardYear = 2026, selectedBoardDay = PreviewToday)
+internal fun SharedHistoryPagePreview() {
+    val state = sharedPreviewState().copy(boardYear = 2026, dailyLimit = 3)
     val byDay = state.drops.groupingBy { it.droppedAt.atZone(PreviewZone).toLocalDate() }.eachCount()
-    HabitTrackerTheme {
-        YearBoardPage(state = state.copy(beadsByDay = byDay), beadDays = BeadDays(byDay.keys), onIntent = {})
-    }
+    HabitTrackerTheme { HistoryPage(state = state.copy(beadsByDay = byDay), onIntent = {}) }
 }
 
 @Preview(heightDp = 120)

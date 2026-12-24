@@ -54,12 +54,16 @@ class HabitDetailViewModel @Inject constructor(
     /** 화면이 다시 보일 때마다 올라간다. 기록이 그대로여도 "오늘" 기준으로 상태를 다시 계산하게 한다. */
     private val resumeCount = MutableStateFlow(0)
 
+    /** 담은 구슬이 저장되어 상태에 돌아오기 전이다. 버튼과 접시를 함께 누르면 하루 한도를 한 알 넘기던 것을 막는다 (2026-12-24). */
+    private var dropPending = false
+
     init {
         combine(
             habitRepository.observeHabit(habitId),
             beadRepository.observeDrops(habitId),
             resumeCount,
         ) { habit, drops, _ ->
+            dropPending = false
             mutableState.update {
                 HabitDetailReducer.reduce(it, habit, drops, timeSource.today(), timeSource.zone())
             }
@@ -182,11 +186,7 @@ class HabitDetailViewModel @Inject constructor(
             is HabitDetailNoteIntent.EditBeadNote,
             is HabitDetailNoteIntent.TypeBeadNote,
             HabitDetailNoteIntent.CancelBeadNote,
-            HabitDetailIntent.OpenYearBoard,
-            HabitDetailIntent.CloseYearBoard,
-            HabitDetailIntent.ShowPreviousYear,
-            HabitDetailIntent.ShowNextYear,
-            is HabitDetailIntent.SelectBoardDay,
+            is HabitDetailBoardIntent,
             HabitDetailIntent.AskDeleteHabit,
             HabitDetailIntent.CancelDeleteHabit,
             HabitDetailIntent.StartEditHabit,
@@ -204,7 +204,8 @@ class HabitDetailViewModel @Inject constructor(
     }
 
     private fun dropBead(before: HabitDetailState) = viewModelScope.launch {
-        if (before.canDropBead) {
+        if (before.canDropBead && !dropPending) {
+            dropPending = true
             beadRepository.drop(habitId)
         } else if (before.isLocked) {
             sideEffects.send(HabitDetailSideEffect.RequireUpgrade)

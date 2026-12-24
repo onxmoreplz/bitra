@@ -42,11 +42,11 @@ data class HabitDetailState(
     val showUndo: Boolean = false,
     /** 구슬을 담을 때 되살려 보여주는 옛 메모 한 장. 잠시 보이다 사라진다. null이면 없다. */
     val resurfaced: ResurfacedNote? = null,
-    /** 날짜별 담은 구슬 수 (연간 기록판). */
+    /** 날짜별 담은 구슬 수. */
     val beadsByDay: Map<LocalDate, Int> = emptyMap(),
-    /** 연간 기록판에 보여주는 해. null이면 판이 닫혀 있다. */
+    /** 기록 화면에 보여주는 해. null이면 화면이 닫혀 있다. */
     val boardYear: Int? = null,
-    /** 한 해 보기에서 고른 날. 그날 담은 시각을 카드로 보여준다. null이면 고른 날이 없다. */
+    /** 기록 화면에서 연 날. 그날 담은 구슬을 시트로 보여준다. null이면 시트가 닫혀 있다. */
     val selectedBoardDay: LocalDate? = null,
     val zone: ZoneId = ZoneId.systemDefault(),
     /** 구슬 소리·진동 (기기 설정). */
@@ -152,23 +152,16 @@ data class HabitDetailState(
     val isMainActionEnabled: Boolean
         get() = if (isJarFullPending) !isSealing else canDropBead || isLocked
 
-    /** 시작한 날을 1일째로 센다. */
-    /** 기록판에서 넘겨볼 수 있는 가장 이른 해: 시작한 해와 첫 구슬의 해 중 이른 쪽. */
+    /** 기록 화면에서 넘겨볼 수 있는 가장 이른 해: 시작한 해와 첫 구슬의 해 중 이른 쪽. */
     val firstBoardYear: Int?
         get() = listOfNotNull(startDate?.year, beadsByDay.keys.minOrNull()?.year).minOrNull()
 
-    /** 한 해 보기 위쪽 요약: 그 해 담은 구슬·담은 날·가장 긴 연속, 그리고 오늘까지 이어진 연속. */
-    val boardStats: YearStats
-        get() {
-            val year = boardYear ?: return YearStats()
-            val days = beadsByDay.filterKeys { it.year == year }
-            return YearStats(
-                beads = days.values.sum(),
-                days = days.size,
-                currentStreak = currentStreak(beadsByDay.keys, today),
-                bestStreak = bestStreak(days.keys),
-            )
-        }
+    /** 고른 날의 앞뒤로, 같은 해에 구슬을 담은 가장 가까운 날. 없으면 null. */
+    val earlierBoardDay: LocalDate?
+        get() = selectedBoardDay?.let { day -> beadsByDay.keys.filter { it.year == day.year && it < day }.maxOrNull() }
+
+    val laterBoardDay: LocalDate?
+        get() = selectedBoardDay?.let { day -> beadsByDay.keys.filter { it.year == day.year && it > day }.minOrNull() }
 
     /** 고른 날에 담은 구슬(시각·메모), 이른 것부터. */
     val selectedDayBeads: List<BeadDrop>
@@ -177,17 +170,10 @@ data class HabitDetailState(
             return drops.filter { it.droppedAt.atZone(zone).toLocalDate() == day }
         }
 
+    /** 시작한 날을 1일째로 센다. */
     val dayCount: Long?
         get() = if (startDate != null && today != null) ChronoUnit.DAYS.between(startDate, today) + 1 else null
 }
-
-/** 한 해 보기 요약 네 칸. */
-data class YearStats(
-    val beads: Int = 0,
-    val days: Int = 0,
-    val currentStreak: Int = 0,
-    val bestStreak: Int = 0,
-)
 
 /** 오늘까지 하루도 빠지지 않고 담은 날 수. 오늘 아직 안 담았으면 어제까지 이어진 연속을 센다. */
 internal fun currentStreak(days: Set<LocalDate>, today: LocalDate?): Int {
@@ -264,8 +250,16 @@ sealed interface HabitDetailIntent {
 
     data object ShowNextYear : HabitDetailBoardIntent
 
-    /** 한 해 보기 판에서 날짜를 눌렀다. 앞으로 올 날은 고를 수 없다. */
+    /** 기록 화면에서 구슬을 눌렀다. 담은 날만 열린다. */
     data class SelectBoardDay(val date: LocalDate) : HabitDetailBoardIntent
+
+    /** 그날의 시트를 내렸다. */
+    data object CloseBoardDay : HabitDetailBoardIntent
+
+    /** 그날의 시트에서 앞이나 뒤의 담은 날로 넘겼다. */
+    data object ShowEarlierBoardDay : HabitDetailBoardIntent
+
+    data object ShowLaterBoardDay : HabitDetailBoardIntent
 
     /** "습관 삭제"를 눌렀다. 바로 지우지 않고 확인을 묻는다. */
     data object AskDeleteHabit : HabitDetailDialogIntent
@@ -319,7 +313,7 @@ sealed interface HabitDetailNoteIntent : HabitDetailIntent {
     /** 담은 직후 뜨는 안내에서 "Add a note" 를 눌렀다. 방금 담은 구슬에 쓴다. */
     data object AddNoteToLastBead : HabitDetailNoteIntent
 
-    /** 한 해 보기의 날짜 카드에서 구슬 줄을 눌렀다. */
+    /** 기록 화면의 날짜 카드에서 구슬 줄을 눌렀다. */
     data class EditBeadNote(val beadId: String) : HabitDetailNoteIntent
 
     data class TypeBeadNote(val text: String) : HabitDetailNoteIntent
@@ -329,14 +323,14 @@ sealed interface HabitDetailNoteIntent : HabitDetailIntent {
     data object CancelBeadNote : HabitDetailNoteIntent
 }
 
-/** 한 해 보기의 열고 닫기·해 넘기기·날짜 고르기. Reducer에서 따로 처리한다. */
+/** 기록 화면의 열고 닫기·해 넘기기·날짜 고르기. Reducer에서 따로 처리한다. */
 sealed interface HabitDetailBoardIntent : HabitDetailIntent
 
 /** 구슬을 담을 때 되살린 옛 메모 조각 (2026-12-15): 시간이 지나 사라졌다 / 눌렀다. */
 sealed interface HabitDetailResurfaceIntent : HabitDetailIntent {
     data object DismissResurfaced : HabitDetailResurfaceIntent
 
-    /** 그 메모를 남긴 날의 기록을 한 해 보기에서 연다. */
+    /** 그 메모를 남긴 날의 기록을 기록 화면에서 연다. */
     data object OpenResurfacedDay : HabitDetailResurfaceIntent
 }
 

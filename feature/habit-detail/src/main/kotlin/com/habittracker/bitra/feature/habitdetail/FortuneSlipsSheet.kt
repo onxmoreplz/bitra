@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -39,7 +40,7 @@ import java.time.format.DateTimeFormatter
 /**
  * 칸에 넣은 완성 병을 눌렀을 때: 그 병에 남긴 메모를 읽는다 (2026-12-23 개편, 누런 종이 조각을 없앰).
  * 병이 가는 선 위에 서고, 그 아래로 늘어진 실 한 가닥에 메모를 남긴 구슬이 담은 순서대로 꿰여 있다. 글은 모두 한 세로줄에 맞춘다.
- * 메모가 없는 구슬은 꿰지 않는다. 읽기만 하고 고치지는 않는다 (고치기는 한 해 보기의 날짜 카드).
+ * 메모가 없는 구슬은 꿰지 않는다. 읽기만 하고 고치지는 않는다 (고치기는 기록 화면).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -151,6 +152,11 @@ internal fun rememberDateFormat(skeleton: String): DateTimeFormatter {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
     }
 }
+
+/** 기기의 12·24시간 설정을 따르는 시각 "7:12 AM" / "07:12". */
+@Composable
+internal fun rememberTimeFormat(): DateTimeFormatter =
+    rememberDateFormat(if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm")
 
 private const val PERIOD_SKELETON = "MMMd"
 

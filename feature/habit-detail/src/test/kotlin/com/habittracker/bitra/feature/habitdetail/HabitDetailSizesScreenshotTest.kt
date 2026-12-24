@@ -59,19 +59,19 @@ class HabitDetailSizesScreenshotTest {
 
     @Test
     @Config(sdk = [34], qualifiers = SMALL)
-    fun yearBoardSmall() = capture("year_board_page_small") { YearBoardPagePreview() }
+    fun historySmall() = capture("year_board_page_small") { HistoryPagePreview() }
 
     @Test
     @Config(sdk = [34], qualifiers = FOLD_OPEN)
-    fun yearBoardFoldOpen() = capture("year_board_page_foldopen") { YearBoardPagePreview() }
+    fun historyFoldOpen() = capture("year_board_page_foldopen") { HistoryPagePreview() }
 
     @Test
     @Config(sdk = [34], qualifiers = TABLET)
-    fun yearBoardTablet() = capture("year_board_page_tablet") { YearBoardPagePreview() }
+    fun historyTablet() = capture("year_board_page_tablet") { HistoryPagePreview() }
 
     @Test
     @Config(sdk = [34], qualifiers = LANDSCAPE)
-    fun yearBoardLandscape() = capture("year_board_page_landscape") { YearBoardPagePreview() }
+    fun historyLandscape() = capture("year_board_page_landscape") { HistoryPagePreview() }
 
     @Test
     @Config(sdk = [34], qualifiers = SMALL)
@@ -91,7 +91,20 @@ class HabitDetailSizesScreenshotTest {
 
     @Test
     @Config(sdk = [34], qualifiers = FOLD_ROTATED)
-    fun yearBoardFoldRotated() = capture("year_board_page_foldrotated") { YearBoardPagePreview() }
+    fun historyFoldRotated() = capture("year_board_page_foldrotated") { HistoryPagePreview() }
+
+    // 기록 화면은 길다. 처음부터 끝까지 한 장에 담아 본다
+    @Test
+    @Config(sdk = [34], qualifiers = LONG_PAGE)
+    fun historyWhole() = capture("year_board_page_whole") { HistoryPagePreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ko-$LONG_PAGE")
+    fun historyWholeKo() = capture("year_board_page_whole_ko") { HistoryPagePreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = LONG_PAGE)
+    fun sharedHistoryWhole() = capture("shared_year_board_page_whole") { SharedHistoryPagePreview() }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
@@ -117,6 +130,7 @@ class HabitDetailSizesScreenshotTest {
 
         /** 좁은 폭에서 아래쪽까지 한 장에 담으려고 높이만 늘린 것. */
         const val SMALL_TALL = "w320dp-h1000dp-xhdpi"
+        const val LONG_PAGE = "w411dp-h2300dp-xhdpi"
         const val FOLD_OPEN = "w673dp-h841dp-xxhdpi"
         const val TABLET = "w800dp-h1280dp-xhdpi"
         const val FOLD_ROTATED = "w841dp-h673dp-land-xhdpi"

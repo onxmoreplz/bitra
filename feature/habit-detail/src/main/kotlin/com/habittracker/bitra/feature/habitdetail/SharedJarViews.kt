@@ -39,6 +39,7 @@ import com.habittracker.bitra.core.designsystem.component.toastSurface
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.JarMember
+import com.habittracker.bitra.core.model.nameWithoutId
 
 /**
  * 함께 채우는 병의 몫 (시안 30): 두 색으로 나눈 막대와 "● You 41 ● Mina 35".
@@ -133,7 +134,7 @@ private fun ShareBar(state: HabitDetailState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun MemberCount(color: BeadColor, name: String, count: Int, modifier: Modifier = Modifier) {
+internal fun MemberCount(color: BeadColor, name: String, count: Int, modifier: Modifier = Modifier) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         BeadDot(color)
         Text(
@@ -150,7 +151,7 @@ internal fun JarMember.displayLabel(): String = when {
     accountDeleted -> stringResource(R.string.habit_detail_shared_deleted_account)
     leftAt != null -> stringResource(R.string.habit_detail_shared_former_member)
     displayName.isBlank() -> stringResource(R.string.habit_detail_shared_partner)
-    else -> displayName
+    else -> nameWithoutId(displayName)
 }
 
 /** 상대 구슬이 막 도착했을 때 위쪽에 잠깐 뜨는 안내 "● Mina added 2 beads". */

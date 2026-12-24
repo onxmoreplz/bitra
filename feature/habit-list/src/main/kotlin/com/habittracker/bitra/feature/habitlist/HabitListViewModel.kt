@@ -9,6 +9,7 @@ import com.habittracker.bitra.core.data.repository.SharedJarRepository
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.HabitCreation
+import com.habittracker.bitra.core.model.nameWithoutId
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -57,7 +58,8 @@ class HabitListViewModel @Inject constructor(
         }
         observeCards()
         accountRepository.account
-            .map { account -> (account as? Account.SignedIn)?.displayName?.trim()?.takeIf(String::isNotEmpty) }
+            .map { account -> (account as? Account.SignedIn)?.displayName?.let(::nameWithoutId) }
+            .map { name -> name?.takeIf(String::isNotEmpty) }
             .distinctUntilChanged()
             .onEach { name -> mutableState.update { it.copy(userName = name) } }
             .launchIn(viewModelScope)

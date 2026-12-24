@@ -43,18 +43,12 @@
     <string name="habit_detail_delete_message">“%1$s” and all of its beads will be removed. This can’t be undone.</string>
     <string name="habit_detail_delete_cancel">Cancel</string>
     <string name="habit_detail_delete_confirm">Delete</string>
-    <string name="habit_detail_board_title">History</string>
     <string name="habit_detail_board_previous">Previous year</string>
     <string name="habit_detail_board_next">Next year</string>
     <plurals name="habit_detail_count_description">
         <item quantity="one">%1$d of %2$d beads in the jar</item>
         <item quantity="other">%1$d of %2$d beads in the jar</item>
     </plurals>
-    <plurals name="habit_detail_board_description">
-        <item quantity="one">%1$d day with beads in %2$d</item>
-        <item quantity="other">%1$d days with beads in %2$d</item>
-    </plurals>
-    <string name="habit_detail_board_hint">Tap a peg to see when you added that day’s beads.</string>
     <string name="habit_detail_added_snackbar">Bead added</string>
     <string name="habit_detail_callout">%1$s bead</string>
     <string-array name="habit_detail_ordinal_suffixes">
@@ -106,13 +100,43 @@
     <string name="habit_detail_shared_today">today: you %1$d · %2$s %3$d</string>
     <string name="habit_detail_missing_body">It may have been deleted, or it isn’t on this device yet.</string>
     <string name="habit_detail_missing_back">Go back</string>
-    <string name="habit_detail_menu_stats">Summary</string>
-    <string name="habit_detail_stats_title">Summary</string>
-    <string name="habit_detail_stat_beads">beads</string>
-    <string name="habit_detail_stat_days">days with beads</string>
-    <string name="habit_detail_stat_current">day streak</string>
-    <string name="habit_detail_stat_best">best streak</string>
     <string name="habit_detail_pace">%1$d a day · %2$d-day streak</string>
     <string name="habit_detail_locked">Your subscription has ended, so you can\'t add new beads here. Your records stay as they are.</string>
     <string name="habit_detail_upgrade">Subscribe to keep adding</string>
+    <string name="habit_detail_pace_only">%1$d a day</string>
+    <string name="habit_detail_history_empty">No beads this year yet</string>
+    <plurals name="habit_detail_history_first_day">
+        <item quantity="one">bead on day one</item>
+        <item quantity="other">beads on day one</item>
+    </plurals>
+    <plurals name="habit_detail_history_on_days">
+        <item quantity="one">bead, on %1$d of %2$d days</item>
+        <item quantity="other">beads, on %1$d of %2$d days</item>
+    </plurals>
+    <string name="habit_detail_history_days">%1$s</string>
+    <plurals name="habit_detail_history_streak">
+        <item quantity="one">day in a row</item>
+        <item quantity="other">days in a row</item>
+    </plurals>
+    <string name="habit_detail_history_longest">longest run</string>
+    <string name="habit_detail_history_per_week">days a week</string>
+    <string name="habit_detail_history_months">Day by day</string>
+    <string name="habit_detail_history_months_hint">Tap a bead to look back at that day.</string>
+    <string name="habit_detail_history_months_hint_sizes">A bigger bead means a fuller day. Tap one to look back.</string>
+    <plurals name="habit_detail_history_month">
+        <item quantity="one">%1$s, %2$d bead</item>
+        <item quantity="other">%1$s, %2$d beads</item>
+    </plurals>
+    <string name="habit_detail_history_open_day">Open the latest day</string>
+    <string name="habit_detail_history_earlier">Earlier day with beads</string>
+    <string name="habit_detail_history_later">Later day with beads</string>
+    <string name="habit_detail_history_busiest">Mostly on %1$ss</string>
+    <string name="habit_detail_history_week">Through the week</string>
+    <string name="habit_detail_history_usual_hour">Usually around %1$s</string>
+    <string name="habit_detail_history_notes">Notes</string>
+    <string name="habit_detail_history_no_notes">No notes this year yet</string>
+    <plurals name="habit_detail_history_all_notes">
+        <item quantity="one">Show %1$d note</item>
+        <item quantity="other">Show all %1$d notes</item>
+    </plurals>
 </resources>

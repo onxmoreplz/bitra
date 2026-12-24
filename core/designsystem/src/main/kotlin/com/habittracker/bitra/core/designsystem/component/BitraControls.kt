@@ -1,28 +1,18 @@
 package com.habittracker.bitra.core.designsystem.component
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -32,19 +22,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import com.habittracker.bitra.core.designsystem.motion.pressFeedback
 import com.habittracker.bitra.core.designsystem.motion.rememberPressFeedback
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
@@ -140,99 +123,10 @@ fun BitraChip(
     }
 }
 
-/**
- * 버튼 아래에 뜨는 앱 전용 메뉴 (드롭다운 대신). 종이색 판에 얇은 테두리.
- * 부모 상자의 오른쪽 위에 맞춰 [anchorHeight] 만큼 아래로 내려 띄운다.
- */
-@Composable
-fun BitraMenu(
-    expanded: Boolean,
-    onDismissRequest: () -> Unit,
-    modifier: Modifier = Modifier,
-    anchorHeight: Dp = 44.dp,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    // 닫힐 때 사라지는 애니메이션이 끝날 때까지 팝업을 유지한다
-    val visibleState = remember { MutableTransitionState(false) }
-    visibleState.targetState = expanded
-    if (!expanded && visibleState.isIdle && !visibleState.currentState) return
-    // 카드 둘레의 그림자 여백(MENU_SHADOW_ROOM)만큼 올려, 카드가 버튼 바로 밑에서 시작하게 한다 (2026-12-11)
-    val offsetY = with(LocalDensity.current) { (anchorHeight - MENU_SHADOW_ROOM - MENU_TUCK).roundToPx() }
-    // 카드는 그림자 여백만큼 안쪽에 있으므로, 그만큼 오른쪽으로 밀어 카드 오른쪽 끝이 버튼 오른쪽 끝에 맞게 한다
-    val offsetX = with(LocalDensity.current) { MENU_SHADOW_ROOM.roundToPx() }
-    Popup(
-        alignment = Alignment.TopEnd,
-        offset = IntOffset(offsetX, offsetY),
-        onDismissRequest = onDismissRequest,
-        properties = PopupProperties(focusable = true),
-    ) {
-        val shape = RoundedCornerShape(MENU_CORNER)
-        AnimatedVisibility(
-            visibleState = visibleState,
-            enter = scaleIn(initialScale = MENU_START_SCALE, transformOrigin = MenuOrigin) + fadeIn(tween(MENU_MILLIS)),
-            exit = scaleOut(targetScale = MENU_START_SCALE, transformOrigin = MenuOrigin) + fadeOut(tween(MENU_MILLIS)),
-        ) {
-            Column(
-                modifier = modifier
-                    .padding(MENU_SHADOW_ROOM)
-                    .width(MENU_WIDTH)
-                    .shadow(MENU_SHADOW, shape, ambientColor = MenuShadow, spotColor = MenuShadow)
-                    .clip(shape)
-                    .background(MenuPaper)
-                    .border(BorderStroke(1.dp, MenuEdge), shape),
-                content = content,
-            )
-        }
-    }
-}
-
-@Composable
-fun BitraMenuItem(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    icon: BitraIcon? = null,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val feedback = rememberPressFeedback(interaction.collectIsPressedAsState())
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MENU_ICON_GAP),
-        modifier = modifier
-            .fillMaxWidth()
-            .height(MENU_ITEM_HEIGHT)
-            .pressFeedback(feedback)
-            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
-            .padding(horizontal = MENU_PADDING),
-    ) {
-        icon?.let { BitraIconImage(icon = it, tint = MenuInk) }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge,
-            color = MenuInk,
-        )
-    }
-}
-
 private val BUTTON_HEIGHT = 56.dp
 private val CHIP_HEIGHT = 40.dp
 private val CHIP_PADDING = 14.dp
 private val CHIP_CORNER = 20.dp
-private val MenuPaper = Color.White
-private val MenuEdge = Color(0xFFE6DEC8)
-private val MenuInk = Color(0xFF2D2926)
-private val MenuShadow = Color(0x1A2D2926)
-private val MenuOrigin = TransformOrigin(1f, 0f)
-private val MENU_SHADOW_ROOM = 8.dp
-private val MENU_TUCK = 4.dp
-private val MENU_PADDING = 16.dp
-private val MENU_ICON_GAP = 10.dp
-private const val MENU_START_SCALE = 0.9f
-private const val MENU_MILLIS = 180
-private val MENU_WIDTH = 176.dp
-private val MENU_CORNER = 16.dp
-private val MENU_SHADOW = 6.dp
-private val MENU_ITEM_HEIGHT = 46.dp
 
 @Preview(showBackground = true)
 @Composable

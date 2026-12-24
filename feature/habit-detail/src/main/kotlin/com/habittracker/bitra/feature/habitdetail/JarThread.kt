@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.habitdetail
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
@@ -28,7 +30,7 @@ import java.time.ZoneId
 
 /**
  * 실에 꿰인 한 줄: 왼쪽에 구슬([bead], 없으면 실만), 오른쪽에 글. 실은 줄마다 이어 그려 한 가닥으로 보이고,
- * 마지막 줄에서 구슬 아래로 조금 늘어져 매듭으로 끝난다.
+ * 마지막 줄에서 구슬 아래로 조금 늘어져 매듭으로 끝난다. [column] 은 실이 가운데로 지나는 왼쪽 칸의 폭이다.
  */
 @Composable
 internal fun ThreadRow(
@@ -36,7 +38,8 @@ internal fun ThreadRow(
     first: Boolean,
     last: Boolean,
     modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
+    column: Dp = THREAD_COLUMN,
+    content: @Composable RowScope.() -> Unit,
 ) {
     val top = if (first) FIRST_GAP else 0.dp
     Row(
@@ -44,7 +47,7 @@ internal fun ThreadRow(
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {}
             .drawBehind {
-                val x = THREAD_COLUMN.toPx() / 2f
+                val x = column.toPx() / 2f
                 val beadY = (top + NoteLineHeight / 2).toPx()
                 val end = if (last) beadY + (if (bead == null) 0.dp else TAIL).toPx() else size.height
                 // 첫 줄은 병이 선 선에서부터 내려온다
@@ -54,7 +57,7 @@ internal fun ThreadRow(
             }
             .padding(top = top, bottom = if (last) 0.dp else ROW_GAP),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(THREAD_COLUMN, NoteLineHeight)) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(column, NoteLineHeight)) {
             bead?.let { BeadDot(color = it, size = BEAD) }
         }
         content()
@@ -77,9 +80,12 @@ internal fun Note(drop: BeadDrop, ordinal: Int, zone: ZoneId, modifier: Modifier
 }
 
 @Composable
-internal fun NoNotes(modifier: Modifier = Modifier) {
+internal fun NoNotes(
+    modifier: Modifier = Modifier,
+    title: String = stringResource(R.string.habit_detail_shelf_jar_no_notes),
+) {
     Column(modifier = modifier) {
-        Text(text = stringResource(R.string.habit_detail_shelf_jar_no_notes), style = NoteStyle)
+        Text(text = title, style = NoteStyle)
         Text(
             text = stringResource(R.string.habit_detail_shelf_jar_no_notes_hint),
             style = MaterialTheme.typography.bodySmall.copy(lineHeight = HintLine),
@@ -111,7 +117,7 @@ private val HintLine = 19.textDp
 private val NoteLineHeight = 26.dp
 
 /** 사용자가 적은 글은 다이어리와 같은 글꼴로 보인다. */
-private val NoteStyle = TextStyle(
+internal val NoteStyle = TextStyle(
     fontFamily = GowunDodum,
     fontSize = 17.textDp,
     lineHeight = 26.textDp,

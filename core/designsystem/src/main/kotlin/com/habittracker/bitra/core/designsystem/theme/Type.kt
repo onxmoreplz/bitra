@@ -6,6 +6,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 
 /** 제목·습관 이름용 세리프 (마루부리 SemiBold, 한글 음절 전부 — scripts/fonts/subset_fonts.py). */
 val MaruBuri = FontFamily(
@@ -31,7 +32,7 @@ val GowunDodum = FontFamily(Font(R.font.gowun_dodum_regular, FontWeight.Normal))
 /** 숫자용 가는 세리프 (시안의 Fraunces). 담은 수처럼 크게 보여줄 숫자에만 쓴다. */
 val Fraunces = FontFamily(Font(R.font.fraunces_light, FontWeight.Light))
 
-val Typography = Typography(
+private val BaseTypography = Typography(
     // 쓰지 않는 크기도 기기 기본 글꼴로 떨어지지 않게 앱 글꼴로 채운다 (2026-12-17)
     displayLarge = TextStyle(
         fontFamily = Fraunces,
@@ -135,3 +136,36 @@ val Typography = Typography(
         lineHeight = 16.textDp,
     ),
 )
+
+/**
+ * 모든 글 스타일의 줄바꿈: 줄 길이를 고르게 나누고, 낱말(한국어는 어절) 안에서 끊지 않는다 (2026-12-24).
+ * `Text(style = …)` 는 테마가 깔아 둔 기본 글 스타일을 물려받지 않아, 스타일마다 적어 두어야 듣는다.
+ * 어절을 지키는 것은 Android 13 이상에서 기기가 지원할 때만이다.
+ */
+internal val BitraLineBreak = LineBreak(
+    strategy = LineBreak.Strategy.HighQuality,
+    strictness = LineBreak.Strictness.Strict,
+    wordBreak = LineBreak.WordBreak.Phrase,
+)
+
+private fun TextStyle.wrapped() = copy(lineBreak = BitraLineBreak)
+
+val Typography = with(BaseTypography) {
+    copy(
+        displayLarge = displayLarge.wrapped(),
+        displayMedium = displayMedium.wrapped(),
+        displaySmall = displaySmall.wrapped(),
+        headlineLarge = headlineLarge.wrapped(),
+        headlineMedium = headlineMedium.wrapped(),
+        headlineSmall = headlineSmall.wrapped(),
+        titleLarge = titleLarge.wrapped(),
+        titleMedium = titleMedium.wrapped(),
+        titleSmall = titleSmall.wrapped(),
+        bodyLarge = bodyLarge.wrapped(),
+        bodyMedium = bodyMedium.wrapped(),
+        bodySmall = bodySmall.wrapped(),
+        labelLarge = labelLarge.wrapped(),
+        labelMedium = labelMedium.wrapped(),
+        labelSmall = labelSmall.wrapped(),
+    )
+}

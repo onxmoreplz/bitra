@@ -226,7 +226,7 @@ private fun ListHeader(
             .padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
     ) {
         // 제목 자리에 "오늘"을 둔다: 화면이 이미 병을 보여주니 "유리병"이라고 다시 쓰지 않는다
-        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.weight(1f)) {
+        Row(modifier = Modifier.weight(1f).offset(y = DateDrop)) {
             state.today?.let {
                 // 기기 언어에 맞는 날짜 순서: 영어 "Dec 2", 한국어 "12월 2일"
                 val locale = Locale.getDefault()
@@ -239,7 +239,7 @@ private fun ListHeader(
                     text = it.format(monthDay),
                     style = MaterialTheme.typography.headlineMedium,
                     maxLines = 1,
-                    modifier = Modifier.offset(y = DateDrop),
+                    modifier = Modifier.alignByBaseline(),
                 )
                 Text(
                     text = it.dayOfWeek.getDisplayName(if (narrow) TextStyle.SHORT else TextStyle.FULL, locale),
@@ -248,7 +248,8 @@ private fun ListHeader(
                     // 좁은 폰(320dp)에서 요일이 글자 단위로 꺾이지 않게 한 줄로 두고, 모자라면 줄임표로 줄인다
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),
+                    // 날짜와 글자 크기가 달라도 같은 밑선에 앉는다 (2026-12-24)
+                    modifier = Modifier.padding(start = 8.dp).alignByBaseline(),
                 )
             }
         }
@@ -293,7 +294,7 @@ private const val DATE_SKELETON = "MMMd"
 /** 머리줄 요일을 줄여 쓰기 시작하는 화면 폭. */
 private const val NARROW_HEADER_DP = 360
 
-/** 마루부리 글 상자의 아래 여백만큼 날짜를 내려 요일·아이콘과 높이를 맞춘다 (2026-12-24). */
+/** 마루부리 글 상자의 아래 여백만큼 날짜 줄을 내려 아이콘과 높이를 맞춘다 (2026-12-24). */
 private val DateDrop = 2.5.dp
 
 /** 44dp 누름 자리 가운데의 아이콘을 왼쪽 날짜 글자의 가운데 높이로 내린다. */

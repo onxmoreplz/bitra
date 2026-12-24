@@ -151,14 +151,7 @@ internal fun HabitDetailScreen(
         if (state.confirmingDelete) {
             DeleteHabitDialog(title = state.title, onIntent = onIntent)
         }
-        if (state.boardYear != null) {
-            YearBoardOverlay(
-                state = state,
-                beadDays = remember(state.beadsByDay) { BeadDays(state.beadsByDay.keys) },
-                onIntent = onIntent,
-                modifier = Modifier.zIndex(2f),
-            )
-        }
+        HistoryOverlay(state = state, onIntent = onIntent, modifier = Modifier.zIndex(2f))
         EditHabitOverlay(state = state, onIntent = onIntent, modifier = Modifier.zIndex(2f))
     }
 }

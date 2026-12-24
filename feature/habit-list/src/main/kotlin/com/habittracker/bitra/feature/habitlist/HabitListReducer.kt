@@ -5,6 +5,7 @@ import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.JarProgress
 import com.habittracker.bitra.core.model.SharedJar
+import com.habittracker.bitra.core.model.nameWithoutId
 import java.time.LocalDate
 
 /** 저장소에서 온 데이터를 화면 상태로 바꾼다. ViewModel 없이 테스트한다 (MVI-03). */
@@ -60,12 +61,12 @@ internal object HabitListReducer {
         val perMember = SharedJar.beadsPerMember(active.takeLast(inJar), members)
         val counts = members.sortedBy { it.uid != myUid }
             .filter { it.isActive || (perMember[it.uid] ?: 0) > 0 }
-            .map { MemberBeads(it.color, perMember[it.uid] ?: 0, it.displayName) }
+            .map { MemberBeads(it.color, perMember[it.uid] ?: 0, nameWithoutId(it.displayName)) }
         val partner = members.firstOrNull { it.uid != myUid && it.isActive }
         return SharedCardUi(
             woodShare = SharedJar.woodShare(active, members, habit.beadStyle.colorAt(0), inJar),
             counts = counts,
-            partnerName = partner?.displayName?.takeIf(String::isNotBlank),
+            partnerName = partner?.displayName?.let(::nameWithoutId)?.takeIf(String::isNotEmpty),
         )
     }
 }

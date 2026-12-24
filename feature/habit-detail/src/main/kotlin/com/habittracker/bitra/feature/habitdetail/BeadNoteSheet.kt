@@ -1,11 +1,13 @@
 package com.habittracker.bitra.feature.habitdetail
 
-import android.text.format.DateFormat
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -19,36 +21,37 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.theme.textDp
-import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
-import com.habittracker.bitra.core.designsystem.theme.GowunDodum
+import com.habittracker.bitra.core.designsystem.component.drawBead
+import com.habittracker.bitra.core.designsystem.component.rememberBeadSprites
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 import kotlinx.coroutines.launch
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
 
 /**
- * 구슬 한 알에 메모를 쓰는 시트 (2026-12-22, 가운데 팝업을 바꿈). 어느 구슬인지 머리에 보이고, 그 아래 종이에 바로 쓴다.
+ * 구슬 한 알에 메모를 쓰는 시트 (2026-12-24 개편, 면지 그림을 없앰). 어느 구슬인지 머리에 보이고, 그 아래 흰 바탕에 바로 쓴다.
  * 새 메모면 바로 키보드가 뜬다. 시트는 키보드 위로 올라온다. 바깥을 누르거나 끌어내리면 저장하지 않고 닫는다.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -124,22 +127,13 @@ internal fun BeadNoteContent(
             .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
     ) {
         BeadHeading(bead = bead)
-        NotePaper(modifier = Modifier.padding(top = 20.dp).fillMaxWidth()) {
-            Column(modifier = Modifier.padding(start = 20.dp, end = 16.dp, top = 20.dp, bottom = 12.dp)) {
-                NoteField(
-                    text = form.text,
-                    onType = onType,
-                    onDone = { if (canSave) onSave() },
-                    modifier = Modifier.focusRequester(focusRequester),
-                )
-                Text(
-                    text = "${form.text.length} / ${BeadDrop.NOTE_MAX_LENGTH}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = PaperInk.copy(alpha = COUNT_ALPHA),
-                    modifier = Modifier.align(Alignment.End).padding(top = 8.dp),
-                )
-            }
-        }
+        NoteField(
+            text = form.text,
+            onType = onType,
+            onDone = { if (canSave) onSave() },
+            modifier = Modifier.padding(top = 26.dp).focusRequester(focusRequester),
+        )
+        NoteThread(length = form.text.length, color = bead.color, modifier = Modifier.padding(top = 14.dp))
         BitraButton(
             // 있던 메모를 비우면 저장이 곧 지우기다. 안내 글 대신 버튼이 그렇게 말한다
             text = stringResource(if (removes) R.string.habit_detail_note_remove else R.string.habit_detail_note_save),
@@ -147,43 +141,31 @@ internal fun BeadNoteContent(
             enabled = canSave,
             containerColor = BitraWalnut,
             contentColor = Color.White,
-            modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 26.dp),
         )
     }
 }
 
-/** 어느 구슬인지: 구슬 사진, "4번째 구슬", 담은 날짜와 시각. */
+/** 어느 구슬인지: "4번째 구슬", 담은 날짜와 시각. 구슬은 아래 실에 꿰여 있다. */
 @Composable
 private fun BeadHeading(bead: NotedBead, modifier: Modifier = Modifier) {
-    val locale = LocalConfiguration.current.locales[0]
-    val date = remember(locale) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DATE_SKELETON), locale)
-    }
-    val time = remember(locale) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, TIME_SKELETON), locale)
-    }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier,
-    ) {
-        BeadDot(color = bead.color, size = 32.dp)
-        Column {
-            Text(
-                text = beadOrdinalText(bead.ordinal),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                text = date.format(bead.at) + DATE_TIME_SEPARATOR + time.format(bead.at),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
+    val date = rememberDateFormat(DATE_SKELETON).format(bead.at)
+    val time = rememberTimeFormat().format(bead.at)
+    Column(modifier = modifier) {
+        Text(
+            text = beadOrdinalText(bead.ordinal),
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = HeadingSize),
+        )
+        Text(
+            text = date + DATE_TIME_SEPARATOR + time,
+            style = MaterialTheme.typography.bodyMedium,
+            color = QuietInk,
+            modifier = Modifier.padding(top = 2.dp),
+        )
     }
 }
 
-/** 종이 가운데에 쓰는 칸. 길어지면 줄이 바뀌며 종이가 함께 길어진다. */
+/** 흰 바탕에 바로 쓰는 칸. 길어지면 줄이 바뀌며 아래 실이 함께 내려간다. */
 @Composable
 private fun NoteField(
     text: String,
@@ -191,18 +173,11 @@ private fun NoteField(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val style = TextStyle(
-        fontFamily = GowunDodum,
-        fontSize = NOTE_TEXT,
-        lineHeight = NOTE_LINE,
-        textAlign = TextAlign.Center,
-        color = PaperInk,
-    )
     BasicTextField(
         value = text,
         // 한 줄 메모라 붙여 넣은 줄바꿈은 띄어쓰기로 편다
         onValueChange = { onType(it.replace('\n', ' ')) },
-        textStyle = style,
+        textStyle = WritingStyle,
         cursorBrush = SolidColor(BitraWalnut),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,
@@ -211,13 +186,12 @@ private fun NoteField(
         keyboardActions = KeyboardActions(onDone = { onDone() }),
         modifier = modifier.fillMaxWidth(),
         decorationBox = { inner ->
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = NOTE_MIN_HEIGHT)) {
+            Box(modifier = Modifier.heightIn(min = NOTE_MIN_HEIGHT)) {
                 if (text.isEmpty()) {
                     Text(
                         text = stringResource(R.string.habit_detail_note_placeholder),
-                        style = style,
-                        color = PaperInk.copy(alpha = HINT_ALPHA),
-                        modifier = Modifier.fillMaxWidth(),
+                        style = WritingStyle,
+                        color = FaintInk,
                     )
                 }
                 inner()
@@ -226,13 +200,52 @@ private fun NoteField(
     )
 }
 
-private const val DATE_SKELETON = "MMMMd"
-private const val TIME_SKELETON = "jm"
-private const val DATE_TIME_SEPARATOR = " · "
-private const val HINT_ALPHA = 0.45f
-private const val COUNT_ALPHA = 0.6f
-private val NOTE_TEXT = 18.textDp
-private val NOTE_LINE = 28.textDp
+/**
+ * 글 아래의 실 (2026-12-24): 메모를 쓰는 구슬이 왼쪽 끝에 꿰여 있다가 쓴 만큼 오른쪽으로 미끄러지고, 다 채우면 매듭에 닿는다.
+ * 글자 수를 늘 적어 두는 대신 구슬이 알려 주고, 숫자는 얼마 남지 않았을 때만 나온다.
+ */
+@Composable
+private fun NoteThread(length: Int, color: BeadColor, modifier: Modifier = Modifier) {
+    val sprites = rememberBeadSprites()
+    val written = length.toFloat() / BeadDrop.NOTE_MAX_LENGTH
+    val slid by animateFloatAsState(
+        targetValue = written,
+        animationSpec = spring(dampingRatio = SLIDE_BOUNCE, stiffness = Spring.StiffnessMediumLow),
+        label = "noteBead",
+    )
+    val left by animateFloatAsState(if (length >= COUNT_FROM) 1f else 0f, label = "noteCount")
+    val count = "$length / ${BeadDrop.NOTE_MAX_LENGTH}"
+    Box(modifier = modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = count }) {
+        Canvas(modifier = Modifier.fillMaxWidth().height(THREAD_HEIGHT)) {
+            val y = size.height / 2f
+            val bead = NOTE_BEAD.toPx()
+            val knot = KNOT_RADIUS.toPx()
+            drawLine(HistoryThread, Offset(0f, y), Offset(size.width - knot, y), strokeWidth = 1.dp.toPx())
+            drawCircle(HistoryThread, radius = knot, center = Offset(size.width - knot, y))
+            val x = bead / 2f + (size.width - bead) * slid.coerceIn(0f, 1f)
+            drawBead(sprites, color, Offset(x, y), bead)
+        }
+        Text(
+            text = count,
+            style = MaterialTheme.typography.labelSmall,
+            color = QuietInk,
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = THREAD_HEIGHT).graphicsLayer { alpha = left },
+        )
+    }
+}
 
-/** 두 줄 높이보다 조금 넉넉하게. */
+private const val DATE_SKELETON = "MMMMd"
+private const val DATE_TIME_SEPARATOR = " · "
+
+/** 남은 글자가 열 자쯤일 때부터 숫자를 보인다. */
+private const val COUNT_FROM = BeadDrop.NOTE_MAX_LENGTH - 12
+private const val SLIDE_BOUNCE = 0.75f
+private val NOTE_BEAD = 26.dp
+private val THREAD_HEIGHT = 34.dp
+private val KNOT_RADIUS = 2.dp
+
+/** 두 줄 높이. 짧은 글과 긴 글에서 시트 높이가 달라지지 않는다. */
 private val NOTE_MIN_HEIGHT = 64.dp
+
+/** 완성 병과 기록 화면에서 메모를 보일 때와 같은 글꼴로, 더 크게 쓴다. */
+private val WritingStyle = NoteStyle.copy(fontSize = 22.textDp, lineHeight = 32.textDp)

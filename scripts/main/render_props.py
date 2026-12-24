@@ -2,7 +2,7 @@
 
   wall_shelf_1~3.webp   메인 벽 선반 (판자 363×20dp + 둘레 그림자). 왼쪽 위 빛
   diary_book.webp       북클로스 다이어리   jar_coaster.webp  황마 코스터
-  jar_tag.webp          삼끈 나비 매듭과 이름표      shelf_mini_jar.webp  코르크 병
+  jar_tag.webp          삼끈 나비 매듭과 이름표
   baseboard.webp        걸레받이 단면 (가로로 늘여 쓴다)
 
 사진·AI 그림은 쓰지 않는다.
@@ -503,35 +503,6 @@ def tag(tmp):
 
 # ---------------------------------------------------------------- 코르크 병
 
-def mini_jar(tmp):
-    """빈 보관 선반의 본보기: 코르크 마개를 닫은 병에 나무·흰 구슬. 31×59dp. 병 밑 그림자까지 담는다."""
-    w, h = 195, 370
-    pile = room.pile()
-    fits = np.hypot(pile[:, 0], pile[:, 1]) + 1.33 < room.jar_radius(pile[:, 2] + 0.8) - 0.3
-    room.PILE = pile[fits & (pile[:, 2] < room.JAR_H * 0.70)]
-    room.FRONT = -11.0
-    layers = []
-    for cast in (False, True):
-        sc = reset()
-        k = (h - 22) / (room.JAR_H + 2.6)
-        camera(sc, w, h, k, 640, 84, h - 13 - 0.258 * room.JAR_H * k * 84 / 640)
-        room.jar("mixed", 0, 0)
-        for ob in list(bpy.data.objects):
-            if ob.name.startswith(("twine", "tag")):
-                bpy.data.objects.remove(ob)
-        sc.cycles.film_transparent_glass = True
-        if cast:
-            catcher((-60, -20, -1), (60, 14, 0))
-        daylight(1.05, 1.1)
-        layers.append(shoot(sc, f"{tmp}/mini_{int(cast)}.png", 256 if not cast else 64))
-    jar = layers[0].astype(np.float32)
-    jar[..., :3] *= (0.955, 0.965, 0.99)          # 유리의 초록 기운을 덜어 다른 병과 맞춘다
-    shade = shade_only(layers[1], 0.9, 0.08, (20, 5))
-    ground = np.clip((np.arange(h) - (h - 36)) / 14, 0, 1)      # 유리 너머로 비친 그늘은 빼고 바닥 그림자만
-    shade[..., 3] = (shade[..., 3] * ground[:, None]).astype(np.uint8)
-    save(DETAIL, "shelf_mini_jar.webp", over(jar.astype(np.uint8), shade), 93)
-
-
 def baseboard(tmp):
     """걸레받이 단면: 위 6dp 는 벽에 지는 그늘, 아래 24dp 가 몰딩. 가로는 한결같아 8px 만 남긴다."""
     s = 6
@@ -572,7 +543,7 @@ def baseboard(tmp):
 
 
 ALL = {"wall_shelf": wall_shelf, "diary": diary, "coaster": coaster,
-       "tag": tag, "mini_jar": mini_jar, "baseboard": baseboard}
+       "tag": tag, "baseboard": baseboard}
 
 if __name__ == "__main__":
     folder = sys.argv[1]

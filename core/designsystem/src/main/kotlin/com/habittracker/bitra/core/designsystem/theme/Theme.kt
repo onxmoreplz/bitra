@@ -10,7 +10,6 @@ import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -91,9 +90,8 @@ fun HabitTrackerTheme(
             LocalOverscrollConfiguration provides null,
         ) {
             // 글꼴을 따로 정하지 않은 글자도 기기 기본 글꼴이 아니라 앱 글꼴(Pretendard)로 그린다 (2026-12-17).
-            // 줄바꿈은 문단 방식(LineBreak.Paragraph)으로 줄 길이를 고르게 나눠, 마지막 줄에 한두 글자만 남거나
-            // 어절 중간에서 갑자기 끊기는 것을 줄인다 (2026-12-21)
-            ProvideTextStyle(TextStyle(fontFamily = Pretendard, lineBreak = LineBreak.Paragraph), content = content)
+            // 줄바꿈은 [BitraLineBreak]: 스타일을 따로 준 글은 [Typography] 가 맡는다
+            ProvideTextStyle(TextStyle(fontFamily = Pretendard, lineBreak = BitraLineBreak), content = content)
         }
     }
 }

@@ -13,8 +13,8 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "record"))
-from render_record_boards import camera  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "main"))
+from flat_camera import camera  # noqa: E402
 from render_props import save, shade_only  # noqa: E402
 from render_room import (  # noqa: E402
     add, catcher, lathe, light, material, mesh_object, over, ramp, reset, rounded, shoot, world, Tubes)

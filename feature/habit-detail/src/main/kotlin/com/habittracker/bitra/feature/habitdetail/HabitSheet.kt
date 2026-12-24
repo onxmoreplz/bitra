@@ -102,10 +102,11 @@ private fun Drawer(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = if (state.isJarFullPending) {
-                        stringResource(R.string.habit_detail_jar_full)
-                    } else {
-                        stringResource(R.string.habit_detail_pace, state.dailyLimit, state.streakDays)
+                    text = when {
+                        state.isJarFullPending -> stringResource(R.string.habit_detail_jar_full)
+                        // 끊긴 연속을 "0일"이라고 적지 않는다: 이어질 때만 말한다 (2026-12-24)
+                        state.streakDays == 0 -> stringResource(R.string.habit_detail_pace_only, state.dailyLimit)
+                        else -> stringResource(R.string.habit_detail_pace, state.dailyLimit, state.streakDays)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = PaceInk,

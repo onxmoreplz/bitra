@@ -22,8 +22,8 @@ from mathutils import Vector
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "record"))
-from render_record_boards import TILT, camera  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "main"))
+from flat_camera import TILT, camera  # noqa: E402
 from render_props import jute, resample, save, shade_only, strand  # noqa: E402
 from render_room import (  # noqa: E402
     add, box, catcher, lathe, light, material, math_node, mesh_object, mix, oak, over, ramp, reset, rounded, shoot, world, Tubes)

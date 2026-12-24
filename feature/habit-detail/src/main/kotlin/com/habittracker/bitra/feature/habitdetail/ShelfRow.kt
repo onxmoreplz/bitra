@@ -1,14 +1,12 @@
 package com.habittracker.bitra.feature.habitdetail
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -44,6 +42,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarStill
@@ -71,14 +70,9 @@ private const val FIRST_SLOT = 12f
 
 /** 마지막 병의 그림자가 잘리지 않게 오른쪽에 남기는 거리. */
 private const val LAST_GAP = 24f
-private const val MINI_JAR_WIDTH = 36f
-private const val MINI_JAR_HEIGHT = 68f
-private const val MINI_JAR_START = 24f
-private const val MINI_JAR_SINK = 3f
-private const val GHOST_ALPHA = 0.34f
 
-/** 글줄을 칸의 안쪽 벽 높이로 올린다. */
-private const val HINT_BOTTOM = 34f
+/** 칸의 열린 자리 한가운데에 글줄이 오게 하는 위 여백. */
+private const val HINT_TOP = 28f
 private val HintInk = Color(0xFFFFF4E2)
 private val HintShadow = Shadow(color = Color(0x8C2A190C), offset = Offset(0f, 1f), blurRadius = 6f)
 
@@ -95,7 +89,7 @@ private val FootShadows = listOf(
 
 /**
  * 다 채워 봉인한 병이 놓이는 콘솔의 열린 칸 (2026-12-23, 벽 선반을 바꿈). 개수 제한 없이 가로로 넘긴다.
- * 비어 있으면 작은 코르크 병의 옅은 잔상과 "100알을 모으면 이곳에 보관됩니다" 글줄을 보인다.
+ * 비어 있으면 "100알을 모으면 이곳에 보관됩니다" 글줄만 가운데에 보인다.
  */
 @Composable
 internal fun ShelfRow(
@@ -134,7 +128,6 @@ internal fun ShelfRow(
             EmptyShelfHint(
                 capacity = jarSize.beads,
                 metrics = metrics,
-                modifier = Modifier.align(Alignment.BottomStart),
             )
         } else {
             ShelvedJars(
@@ -270,28 +263,20 @@ internal fun Modifier.jarFootShadow(jarHeight: Dp, shown: () -> Float): Modifier
 /** 병 높이의 배수로 적은 바닥 그림자 하나. */
 private class FootShadow(val width: Float, val height: Float, val shift: Float, val alpha: Float)
 
-/** 빈 칸: 다 채운 병의 옅은 잔상(코르크 병)과, 그 옆 안쪽 벽에 바로 적은 밝은 글줄 (2026-12-23, 쪽지 바탕을 뺌). */
+/** 빈 칸: 안쪽 벽과 바닥이 보이는 열린 자리 한가운데에 밝은 글줄만 둔다 (2026-12-24 사용자 요청, 옅은 병 잔상을 뺌). */
 @Composable
 private fun EmptyShelfHint(capacity: Int, metrics: ConsoleMetrics, modifier: Modifier = Modifier) {
-    Row(
-        verticalAlignment = Alignment.Bottom,
-        modifier = modifier.fillMaxWidth().padding(start = metrics.at(MINI_JAR_START), end = 16.dp),
+    Box(
+        contentAlignment = Alignment.Center,
+        // 이 상자는 칸의 윗판부터 병 바닥줄까지다. 보이는 자리의 가운데는 그보다 아래라 위를 비워 맞춘다
+        modifier = modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = metrics.at(HINT_TOP)),
     ) {
-        Image(
-            painter = painterResource(R.drawable.shelf_mini_jar),
-            contentDescription = null,
-            alpha = GHOST_ALPHA,
-            // 그림에 담긴 병 밑 그림자가 바닥에 얹히도록 조금 내린다
-            modifier = Modifier
-                .offset(y = metrics.at(MINI_JAR_SINK))
-                .size(metrics.at(MINI_JAR_WIDTH), metrics.at(MINI_JAR_HEIGHT)),
-        )
         Text(
             text = stringResource(R.string.habit_detail_shelf_empty_hint, capacity),
             // 나뭇결 위에서도 또렷하게 옅은 그림자를 받친다
             style = MaterialTheme.typography.bodyMedium.copy(shadow = HintShadow),
             color = HintInk,
-            modifier = Modifier.padding(start = 18.dp, bottom = metrics.at(HINT_BOTTOM)),
+            textAlign = TextAlign.Center,
         )
     }
 }

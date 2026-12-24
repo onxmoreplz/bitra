@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 
 /**
  * 병 수정 화면 (2026-12-22): 좁은 대화상자 안에서 글이 여러 줄로 꺾이던 것을, 새 병 만들기와 같은 결의 한 화면으로 바꿨다.
- * 한 해 보기처럼 상세 화면 위에 겹쳐 그리고 [HabitDetailState.edit] 로 열고 닫는다. 뒤로 가면 저장하지 않고 닫는다.
+ * 기록 화면처럼 상세 화면 위에 겹쳐 그리고 [HabitDetailState.edit] 로 열고 닫는다. 뒤로 가면 저장하지 않고 닫는다.
  */
 @Composable
 internal fun EditHabitOverlay(

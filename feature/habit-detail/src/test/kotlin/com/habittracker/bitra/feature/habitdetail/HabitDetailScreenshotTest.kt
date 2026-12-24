@@ -28,7 +28,16 @@ class HabitDetailScreenshotTest {
     val compose = createComposeRule()
 
     @Test
-    fun yearBoardPage() = capture("year_board_page") { YearBoardPagePreview() }
+    fun historyPage() = capture("year_board_page") { HistoryPagePreview() }
+
+    @Test
+    fun historyFirstMonth() = capture("history_first_month") { HistoryFirstMonthPreview() }
+
+    @Test
+    fun historyEmpty() = capture("history_empty") { HistoryEmptyPreview() }
+
+    @Test
+    fun historyDay() = capture("history_day") { HistoryDayPreview() }
 
     @Test
     fun habitDetail() = capture("habit_detail") { HabitDetailScreenPreview() }
@@ -68,7 +77,7 @@ class HabitDetailScreenshotTest {
     fun sharedHabitSheetWaiting() = capture("shared_habit_sheet_waiting") { SharedHabitSheetWaitingPreview() }
 
     @Test
-    fun sharedYearBoardPage() = capture("shared_year_board_page") { SharedYearBoardPagePreview() }
+    fun sharedHistoryPage() = capture("shared_year_board_page") { SharedHistoryPagePreview() }
 
     @Test
     fun partnerArrivalToast() = capture("partner_arrival_toast") { PartnerArrivalToastPreview() }

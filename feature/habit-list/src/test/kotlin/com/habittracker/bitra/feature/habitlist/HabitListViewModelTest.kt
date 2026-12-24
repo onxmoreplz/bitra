@@ -65,6 +65,9 @@ class HabitListViewModelTest {
         account.account.value = Account.SignedIn("me", displayName = "Ada")
         assertEquals("Ada", viewModel.state.value.userName)
 
+        account.account.value = Account.SignedIn("me", displayName = "Ada(ada95)")
+        assertEquals("Ada", viewModel.state.value.userName)
+
         account.account.value = Account.SignedIn("me", displayName = " ")
         assertNull(viewModel.state.value.userName)
 

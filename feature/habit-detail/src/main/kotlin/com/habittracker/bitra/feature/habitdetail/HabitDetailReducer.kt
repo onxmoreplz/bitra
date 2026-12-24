@@ -43,17 +43,20 @@ internal object HabitDetailReducer {
 
     private fun reduceBoard(state: HabitDetailState, intent: HabitDetailBoardIntent): HabitDetailState =
         when (intent) {
-            // 올해를 펴고 마지막으로 담은 날을 골라 카드를 채운다
-            HabitDetailIntent.OpenYearBoard ->
-                state.copy(boardYear = state.today?.year, selectedBoardDay = state.latestBeadDayIn(state.today?.year))
+            HabitDetailIntent.OpenYearBoard -> state.copy(boardYear = state.today?.year, selectedBoardDay = null)
             HabitDetailIntent.CloseYearBoard -> state.copy(boardYear = null, selectedBoardDay = null)
             HabitDetailIntent.ShowPreviousYear -> state.moveBoardYear(-1)
             HabitDetailIntent.ShowNextYear -> state.moveBoardYear(+1)
             is HabitDetailIntent.SelectBoardDay -> {
-                // 막대가 꽂힌 날(구슬을 담은 날)만 고를 수 있다
+                // 구슬을 담은 날만 열 수 있다
                 val selectable = intent.date.year == state.boardYear && intent.date in state.beadsByDay
                 if (selectable) state.copy(selectedBoardDay = intent.date) else state
             }
+            HabitDetailIntent.CloseBoardDay -> state.copy(selectedBoardDay = null)
+            HabitDetailIntent.ShowEarlierBoardDay ->
+                state.copy(selectedBoardDay = state.earlierBoardDay ?: state.selectedBoardDay)
+            HabitDetailIntent.ShowLaterBoardDay ->
+                state.copy(selectedBoardDay = state.laterBoardDay ?: state.selectedBoardDay)
         }
 
     private fun reduceDialog(state: HabitDetailState, intent: HabitDetailDialogIntent): HabitDetailState =
@@ -90,16 +93,10 @@ internal object HabitDetailReducer {
         val first = firstBoardYear ?: year
         val last = today?.year ?: year
         val moved = (year + delta).coerceIn(minOf(first, last), last)
-        // 올해로 돌아오면 오늘을, 지난해로 가면 고른 날을 비운다
-        return copy(boardYear = moved, selectedBoardDay = latestBeadDayIn(moved))
+        return copy(boardYear = moved, selectedBoardDay = null)
     }
 
-    /** 그 해에 마지막으로 구슬을 담은 날. 한 해 보기를 열거나 해를 넘길 때 처음 고른 날이 된다. */
-    private fun HabitDetailState.latestBeadDayIn(year: Int?): LocalDate? =
-        beadsByDay.keys.filter { it.year == year }.maxOrNull()
-
     /** 무더기가 멈췄을 때 저장할 위치: 장면과 병의 구슬 수가 같고, 아직 위치가 없는 구슬만. */
-
     fun positionsToSave(state: HabitDetailState, positions: List<BeadPosition>): Map<String, BeadPosition> {
         val jar = state.jarDrops
         if (positions.size != jar.size) return emptyMap()

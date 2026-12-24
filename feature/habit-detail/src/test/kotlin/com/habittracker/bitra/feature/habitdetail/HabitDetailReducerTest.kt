@@ -301,15 +301,30 @@ class HabitDetailReducerTest {
     }
 
     @Test
-    fun openingTheRecordsSelectsTheLatestBeadDayOfThisYear() {
-        val lastBead = today.withDayOfMonth(1)
-        val state = boardState.copy(beadsByDay = mapOf(LocalDate.of(2026, 3, 2) to 1, lastBead to 2))
+    fun openingTheRecordsLeavesTheDaySheetClosed() {
+        val state = boardState.copy(beadsByDay = mapOf(today to 2))
         val opened = HabitDetailReducer.reduce(state, HabitDetailIntent.OpenYearBoard)
-        assertEquals(lastBead, opened.selectedBoardDay)
-        assertEquals(null, HabitDetailReducer.reduce(opened, HabitDetailIntent.CloseYearBoard).selectedBoardDay)
-        // 올해 담은 날이 없으면 고른 날도 없다
-        val earlier = boardState.copy(beadsByDay = mapOf(LocalDate.of(2025, 3, 2) to 1))
-        assertEquals(null, HabitDetailReducer.reduce(earlier, HabitDetailIntent.OpenYearBoard).selectedBoardDay)
+        assertEquals(null, opened.selectedBoardDay)
+        val picked = HabitDetailReducer.reduce(opened, HabitDetailIntent.SelectBoardDay(today))
+        assertEquals(today, picked.selectedBoardDay)
+        val lowered = HabitDetailReducer.reduce(picked, HabitDetailIntent.CloseBoardDay)
+        assertEquals(null, lowered.selectedBoardDay)
+        assertEquals("the page stays open", 2026, lowered.boardYear)
+        assertEquals(null, HabitDetailReducer.reduce(picked, HabitDetailIntent.CloseYearBoard).selectedBoardDay)
+    }
+
+    @Test
+    fun theDaySheetTurnsToTheNearestDaysWithBeads() {
+        val days = listOf(LocalDate.of(2025, 12, 31), LocalDate.of(2026, 3, 2), LocalDate.of(2026, 3, 9), today)
+        val state = boardState.copy(boardYear = 2026, beadsByDay = days.associateWith { 1 }, selectedBoardDay = days[2])
+        val earlier = HabitDetailReducer.reduce(state, HabitDetailIntent.ShowEarlierBoardDay)
+        assertEquals(days[1], earlier.selectedBoardDay)
+        // 다른 해로는 넘어가지 않는다
+        val first = HabitDetailReducer.reduce(earlier, HabitDetailIntent.ShowEarlierBoardDay)
+        assertEquals(days[1], first.selectedBoardDay)
+        val later = HabitDetailReducer.reduce(state, HabitDetailIntent.ShowLaterBoardDay)
+        assertEquals(today, later.selectedBoardDay)
+        assertEquals(today, HabitDetailReducer.reduce(later, HabitDetailIntent.ShowLaterBoardDay).selectedBoardDay)
     }
 
     @Test
@@ -333,27 +348,9 @@ class HabitDetailReducerTest {
     }
 
     @Test
-    fun changingTheYearSelectsThatYearsLatestBeadDay() {
-        val lastYear = LocalDate.of(2025, 12, 30)
-        val thisYear = LocalDate.of(2026, 2, 1)
-        val state = boardState.copy(boardYear = 2026, beadsByDay = mapOf(lastYear to 1, thisYear to 1))
-        val previous = HabitDetailReducer.reduce(state, HabitDetailIntent.ShowPreviousYear)
-        assertEquals(lastYear, previous.selectedBoardDay)
-        assertEquals(thisYear, HabitDetailReducer.reduce(previous, HabitDetailIntent.ShowNextYear).selectedBoardDay)
-    }
-
-    @Test
-    fun statsCountTheBoardYearAndStreaks() {
-        val counts = mapOf(
-            LocalDate.of(2025, 12, 30) to 1,
-            LocalDate.of(2025, 12, 31) to 1,
-            LocalDate.of(2026, 1, 1) to 2,
-            LocalDate.of(2026, 1, 2) to 1,
-            LocalDate.of(2026, 11, 30) to 1,
-            today to 3,
-        )
-        val stats = boardState.copy(beadsByDay = counts, boardYear = 2026).boardStats
-        assertEquals(YearStats(beads = 7, days = 4, currentStreak = 2, bestStreak = 2), stats)
+    fun changingTheYearClosesTheDaySheet() {
+        val state = boardState.copy(boardYear = 2026, beadsByDay = mapOf(today to 1), selectedBoardDay = today)
+        assertEquals(null, HabitDetailReducer.reduce(state, HabitDetailIntent.ShowPreviousYear).selectedBoardDay)
     }
 
     @Test
