@@ -4,7 +4,15 @@
     <string name="habit_list_create">+ Create a new habit</string>
     <string name="habit_list_archive_label">View the cabinet</string>
     <string name="habit_list_archive_description">Cabinet of sealed jars, %1$d</string>
-    <string name="habit_list_today_progress">Today’s habits %1$d / %2$d done</string>
+    <!-- %1$s: the user's name, %2$s: one of the three messages below -->
+    <string name="habit_list_today_named">Hi, %1$s. %2$s</string>
+    <plurals name="habit_list_today_waiting">
+        <item quantity="one">%1$d habit is waiting for you today.</item>
+        <item quantity="other">%1$d habits are waiting for you today.</item>
+    </plurals>
+    <!-- %1$d: today's habits, %2$d: done so far -->
+    <string name="habit_list_today_some_done">You’ve done %2$d of today’s %1$d habits.</string>
+    <string name="habit_list_today_all_done">You’ve done all of today’s habits.</string>
     <string name="habit_list_of_jar" translatable="false">/ %1$d</string>
     <string name="habit_list_today_beads">+%1$d today</string>
     <string name="habit_list_today_none">Not yet today</string>

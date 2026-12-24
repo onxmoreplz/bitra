@@ -121,7 +121,7 @@ internal fun HabitListScreen(
         // 엣지투엣지: 머리줄이 상태 바 뒤까지 깔리고, 내용은 바(내비게이션 포함)만큼 안쪽으로 들인다
         Column(modifier = Modifier.fillMaxSize()) {
             ListHeader(state = state, onIntent = onIntent)
-            if (!state.isLoading && state.habits.isNotEmpty()) TodayProgress(state)
+            if (!state.isLoading && state.habits.isNotEmpty()) TodayMessage(state)
             if (state.isLoading) {
                 // 기기 DB라 대개 금방 끝나고, 그때는 병이 나타나기 전에 책장이 뜬다 (BitraLoadingIndicator 가 늦게 나타남)
                 BitraLoadingIndicator(
@@ -209,17 +209,6 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
             )
         }
     }
-}
-
-/** 머리줄 아래 작은 글줄 "오늘의 습관 3 / 8 완료" (2026-12-17, 아래쪽 알약에서 옮김). 알림용이라 누르지 않는다. */
-@Composable
-private fun TodayProgress(state: HabitListState, modifier: Modifier = Modifier) {
-    Text(
-        text = stringResource(R.string.habit_list_today_progress, state.habitsDoneToday, state.habitsToDoToday),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(start = 24.dp, bottom = 4.dp),
-    )
 }
 
 @Composable

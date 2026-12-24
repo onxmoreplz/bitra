@@ -8,6 +8,8 @@ data class HabitListState(
     val isLoading: Boolean = true,
     val today: LocalDate? = null,
     val habits: List<HabitCardUi> = emptyList(),
+    /** 날짜 아래 글줄에서 부를 이름(Google 표시 이름). 로그인하지 않았거나 이름이 비었으면 null (2026-12-24). */
+    val userName: String? = null,
     /** 구독이 끝나 구슬을 담을 수 없는 습관. 선반에는 그대로 두고 오늘의 완료 수에서만 뺀다 (2026-12-23). */
     val lockedIds: Set<String> = emptySet(),
     /** 앱을 연 횟수. 올리브나무가 [OliveGrowth] 로 아주 조금씩 자라는 데만 쓴다. */
@@ -21,7 +23,7 @@ data class HabitListState(
 ) {
     private val openHabits: List<HabitCardUi> get() = habits.filter { it.id !in lockedIds }
 
-    /** "오늘의 습관 n / m 완료" 의 m. 담을 수 없는 습관까지 세면 하루를 다 채워도 완료가 되지 않는다. */
+    /** 날짜 아래 글줄 "오늘의 습관 m개 중 n개" 의 m. 담을 수 없는 습관까지 세면 하루를 다 채워도 완료가 되지 않는다. */
     val habitsToDoToday: Int get() = openHabits.size
 
     /** 그 가운데 오늘 한 알이라도 담은 습관 수(n). */

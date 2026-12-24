@@ -61,6 +61,18 @@ class HabitListViewModelTest {
     }
 
     @Test
+    fun theStateCarriesTheSignedInNameOnly() = runTest {
+        account.account.value = Account.SignedIn("me", displayName = "Ada")
+        assertEquals("Ada", viewModel.state.value.userName)
+
+        account.account.value = Account.SignedIn("me", displayName = " ")
+        assertNull(viewModel.state.value.userName)
+
+        account.account.value = Account.Guest
+        assertNull(viewModel.state.value.userName)
+    }
+
+    @Test
     fun theStateKnowsWhichHabitsAreLocked() = runTest {
         locks.lockedIds.value = setOf("b")
         assertEquals(setOf("b"), viewModel.state.value.lockedIds)

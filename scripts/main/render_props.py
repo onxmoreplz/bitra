@@ -292,14 +292,11 @@ def diary(tmp):
         sb = st.modifiers.new("b", "BEVEL")
         sb.width, sb.segments = 0.07, 3
         parts.append(st)
-        # 돌려 놓아 오른쪽 종이 단면이 보이게
-        turn = Matrix.Translation((-1.0, 1.9, 0)) @ Matrix.Rotation(math.radians(-13), 4, "Z")
-        for p in parts:
-            p.matrix_world = turn @ p.matrix_basis
+        # 책등이 정면을 보게 선반과 나란히 놓는다 (2026-12-24, 13도 돌려 놓았던 것을 바꿈)
         if cast:
             catcher((-60, -1.6, -1), (60, 17, 0))
         else:
-            room_around(-1.6, 23)      # 돌려 놓은 책의 뒤 모서리가 벽에 파묻히지 않게
+            room_around(-1.6)
         world(0.62)
         light("AREA", (-250, -230, 330), (0, 0, 0), 400000, 90)
         layers.append(shoot(sc, f"{tmp}/diary_{int(cast)}.png", 200 if not cast else 64))

@@ -15,6 +15,7 @@ internal fun HabitListScreenPreview() {
             state = HabitListState(
                 isLoading = false,
                 today = LocalDate.of(2026, 12, 2),
+                userName = "Ada",
                 habits = listOf(
                     HabitCardUi(
                         "1",

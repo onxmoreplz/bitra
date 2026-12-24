@@ -5,7 +5,12 @@
     <string name="habit_list_create">+ 새 습관 만들기</string>
     <string name="habit_list_archive_label">보관함 보러가기</string>
     <string name="habit_list_archive_description">완성한 병을 모아 둔 보관함, %1$d개</string>
-    <string name="habit_list_today_progress">오늘의 습관 %1$d / %2$d 완료</string>
+    <string name="habit_list_today_named">%1$s님, %2$s</string>
+    <plurals name="habit_list_today_waiting">
+        <item quantity="other">오늘의 습관 %1$d개가 기다리고 있어요</item>
+    </plurals>
+    <string name="habit_list_today_some_done">오늘의 습관 %1$d개 중 %2$d개를 했어요</string>
+    <string name="habit_list_today_all_done">오늘의 습관을 모두 마쳤어요</string>
     <string name="habit_list_today_beads">오늘 +%1$d</string>
     <string name="habit_list_today_none">오늘은 아직</string>
     <string name="habit_list_settings">설정</string>

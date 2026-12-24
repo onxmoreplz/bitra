@@ -69,6 +69,11 @@ class HabitListViewModel @Inject constructor(
                 HabitListReducer.withSharedCards(cards, sharedCards)
             }
         }.launchIn(viewModelScope)
+        accountRepository.account
+            .map { account -> (account as? Account.SignedIn)?.displayName?.trim()?.takeIf(String::isNotEmpty) }
+            .distinctUntilChanged()
+            .onEach { name -> mutableState.update { it.copy(userName = name) } }
+            .launchIn(viewModelScope)
         services.locks.lockedIds
             .onEach { locked -> mutableState.update { it.copy(lockedIds = locked) } }
             .launchIn(viewModelScope)
