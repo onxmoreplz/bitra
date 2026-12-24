@@ -1,18 +1,14 @@
 package com.habittracker.bitra.feature.account
 
-import com.habittracker.bitra.core.designsystem.component.BitraDialogSystemBars
+import com.habittracker.bitra.core.designsystem.component.BitraDialogSheet
 import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
-import androidx.compose.foundation.layout.windowInsetsTopHeight
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.foundation.layout.WindowInsets
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import androidx.compose.ui.text.style.TextDecoration
@@ -25,9 +21,6 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.shape.CircleShape
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
@@ -40,7 +33,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
@@ -113,7 +105,7 @@ internal fun SignInRoute(
 
 /**
  * 로그인 시트: 무엇이 좋아지는지 세 줄로 보여주고 Google 로그인 하나만 둔다.
- * 시트 바깥(어두운 곳)을 누르면 닫힌다. 바깥의 어두움은 대화상자 창이 그린다.
+ * 시트 바깥(어두운 곳)을 누르면 닫힌다.
  */
 @Composable
 internal fun SignInSheet(
@@ -122,34 +114,8 @@ internal fun SignInSheet(
     modifier: Modifier = Modifier,
     visible: Boolean = true,
 ) {
-    BitraDialogSystemBars()
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = { onIntent(SignInIntent.Dismiss) },
-            ),
-    ) {
-        // 상태 바 자리는 흰색 (모든 화면의 상태 바를 흰색으로)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsTopHeight(WindowInsets.statusBars)
-                .background(MaterialTheme.colorScheme.background),
-        )
-        AnimatedVisibility(
-            visible = visible,
-            enter = slideInVertically(animationSpec = BitraMotion.sheet()) { it },
-            exit = slideOutVertically(animationSpec = BitraMotion.sheet()) { it },
-            // 글씨가 아주 크면 시트가 상태 바 밑까지 올라가지 못하게 하고, 넘치는 만큼은 시트 안에서 스크롤한다
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .statusBarsPadding(),
-        ) {
-            SheetContent(state = state, onIntent = onIntent)
-        }
+    BitraDialogSheet(visible = visible, onDismissRequest = { onIntent(SignInIntent.Dismiss) }, modifier = modifier) {
+        SheetContent(state = state, onIntent = onIntent)
     }
 }
 
@@ -174,7 +140,7 @@ private fun SheetContent(
     ) {
         SheetHeader()
         Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 24.dp)) {
-            Benefit(R.string.account_sign_in_benefit_jars)
+            Benefit(R.string.account_sign_in_benefit_together)
             Benefit(R.string.account_sign_in_benefit_backup)
             Benefit(R.string.account_sign_in_benefit_new_phone)
         }
@@ -339,10 +305,8 @@ private val CheckEnd = Offset(14f, 7.4f)
 @Composable
 internal fun SignInSheetPreview() {
     HabitTrackerTheme {
-        Box(modifier = Modifier.background(PreviewScrim)) {
+        Box(modifier = Modifier.background(Color.White)) {
             SignInSheet(state = SignInState(), onIntent = {})
         }
     }
 }
-
-private val PreviewScrim = Color(0x732F2C28)

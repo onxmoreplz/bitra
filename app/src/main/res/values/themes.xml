@@ -8,6 +8,8 @@
              이 테마 값으로 다시 덮어써서 Android 12+ 에서 흰 바탕에 흰 아이콘이 되었다 (2026-12-22) -->
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <!-- 다크 모드에서도 밝은 화면 그대로 둔다. 일부 제조사와 Android 16 은 밝은 앱을 강제로 뒤집어 구슬·종이 그림이 네거티브가 된다 (2026-12-24) -->
+        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
     </style>
 
     <!-- 앱 시작 화면 (Android 12 SplashScreen API, 낮은 버전은 core-splashscreen 이 흉내 낸다). 흰 바탕에 병 아이콘 -->
@@ -16,5 +18,8 @@
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_jar</item>
         <item name="windowSplashScreenIconBackgroundColor">@color/white</item>
         <item name="postSplashScreenTheme">@style/Theme.HabitTracker</item>
+        <!-- 다크 모드에서 시작 화면의 상태 바 아이콘이 흰 바탕에 흰색으로 묻히지 않게 -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
     </style>
 </resources>

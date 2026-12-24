@@ -53,5 +53,7 @@ fun BitraSheetHandle(modifier: Modifier = Modifier) {
 }
 
 private val SheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-private val SheetScrim = Color(0x662D2926)
+
+/** 시트 뒤 가림막. */
+internal val SheetScrim = Color(0x662D2926)
 private val HandleColor = Color(0xFFE0DAD2)

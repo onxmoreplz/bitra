@@ -26,22 +26,27 @@ fun NavController.navigateToDiaryEntry(date: LocalDate) = navigate("diary/$date"
 fun NavController.navigateToDiaryFeed() = navigate(DIARY_FEED_ROUTE)
 
 fun NavGraphBuilder.diaryScreens(
-    onBack: () -> Unit,
-    onOpenEntry: (LocalDate) -> Unit,
+    onBack: (from: String) -> Unit,
+    onOpenEntry: (from: String, date: LocalDate) -> Unit,
     onOpenFeed: () -> Unit,
 ) {
     composable(route = DIARY_ROUTE) {
-        DiaryLockGate(onBack = onBack) {
-            DiaryListRoute(onBack = onBack, onOpenEntry = onOpenEntry, onOpenFeed = onOpenFeed)
+        val back = { onBack(DIARY_ROUTE) }
+        DiaryLockGate(onBack = back) {
+            DiaryListRoute(onBack = back, onOpenEntry = { onOpenEntry(DIARY_ROUTE, it) }, onOpenFeed = onOpenFeed)
         }
     }
     composable(route = DIARY_FEED_ROUTE) {
-        DiaryLockGate(onBack = onBack) { DiaryFeedRoute(onBack = onBack, onOpenEntry = onOpenEntry) }
+        val back = { onBack(DIARY_FEED_ROUTE) }
+        DiaryLockGate(onBack = back) {
+            DiaryFeedRoute(onBack = back, onOpenEntry = { onOpenEntry(DIARY_FEED_ROUTE, it) })
+        }
     }
     composable(
         route = DIARY_ENTRY_ROUTE,
         arguments = listOf(navArgument(DATE_ARG) { type = NavType.StringType }),
     ) {
-        DiaryLockGate(onBack = onBack) { DiaryEditorRoute(onBack = onBack) }
+        val back = { onBack(DIARY_ENTRY_ROUTE) }
+        DiaryLockGate(onBack = back) { DiaryEditorRoute(onBack = back) }
     }
 }

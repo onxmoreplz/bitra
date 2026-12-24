@@ -5,6 +5,7 @@ import com.habittracker.bitra.core.data.sync.SharedJarRemote
 import com.habittracker.bitra.core.data.sync.SyncKind
 import com.habittracker.bitra.core.data.sync.SyncOutbox
 import com.habittracker.bitra.core.data.sync.Synchronizer
+import com.habittracker.bitra.core.data.sync.answeredInTime
 import com.habittracker.bitra.core.data.sync.attempt
 import com.habittracker.bitra.core.data.time.IdGenerator
 import com.habittracker.bitra.core.data.time.TimeSource
@@ -38,7 +39,7 @@ internal class SharedJarLeaving @Inject constructor(
             return@whilePaused LeaveResult.Failed
         }
         val now = timeSource.now()
-        val leftOnServer = attempt { remote.leave(jarId, uid, now, forAccountDeletion = false) }
+        val leftOnServer = attempt { answeredInTime { remote.leave(jarId, uid, now, forAccountDeletion = false) } }
             .onFailure { Log.w(TAG, "leave failed", it) }
             .isSuccess
         if (!leftOnServer) return@whilePaused LeaveResult.Failed

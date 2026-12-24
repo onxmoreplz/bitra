@@ -2,9 +2,9 @@
 <resources>
     <string name="account_back">뒤로</string>
 
-    <string name="account_sign_in_title">병을 하나 더 두려면</string>
-    <string name="account_sign_in_body">로그인하면 두 번째 습관을 시작할 수 있어요. 첫 번째 병도 그대로 함께 가요.</string>
-    <string name="account_sign_in_benefit_jars">병을 원하는 만큼 둘 수 있어요</string>
+    <string name="account_sign_in_title">로그인하고 이어가요</string>
+    <string name="account_sign_in_body">지금 병도 그대로 함께 가요. 병을 더 두려면 로그인한 뒤 Bitra Plus를 구독해 주세요.</string>
+    <string name="account_sign_in_benefit_together">누군가와 병 하나를 함께 채울 수 있어요</string>
     <string name="account_sign_in_benefit_backup">담은 구슬이 백업돼요</string>
     <string name="account_sign_in_benefit_new_phone">새 휴대폰에서도 이어서 할 수 있어요</string>
     <string name="account_sign_in_google">Google로 계속하기</string>
@@ -32,5 +32,5 @@
     <string name="account_deleted_title">계정이 삭제됐어요</string>
     <string name="account_deleted_body">이 휴대폰과 백업에서 모든 기록을 지웠어요.</string>
     <string name="account_deleted_start">새 병 시작하기</string>
-    <string name="account_delete_web">앱을 열 수 없나요? %1$s 에서 삭제를 요청할 수 있어요</string>
+    <string name="account_delete_web">앱을 열 수 없다면 %1$s 에서 요청해 주세요</string>
 </resources>

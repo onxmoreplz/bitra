@@ -9,7 +9,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -27,7 +26,7 @@ import javax.inject.Singleton
  *
  * - 앱을 켤 때와 로그인한 직후: 서버의 새 기록을 받고 남은 변경을 올린다.
  * - 이 기기에서 기록이 바뀔 때: 잠깐 모았다가(구슬을 연달아 담거나, 담은 뒤 정지 위치가 저장되는 것) 한 번에 올린다.
- * - 실패하면(오프라인 등) 간격을 늘려 가며 다시 시도한다. 그 사이 새 변경이 생기면 그때 바로 다시 시도한다.
+ * - 실패하면(오프라인 등) 간격을 늘려 가며 다시 시도한다. 그 사이 네트워크가 돌아오거나 새 변경이 생기면 그때 바로 다시 시도한다.
  *
  * - 함께 채우는 병: 앱이 화면에 있는 동안 상대의 변경이 서버에 올라오면 받는다 ([SharedJarWatcher], 2026-12-07).
  *
@@ -39,6 +38,7 @@ class SyncManager @Inject constructor(
     private val synchronizer: Synchronizer,
     private val outbox: SyncOutbox,
     private val sharedJarWatcher: SharedJarWatcher,
+    private val networkReturn: NetworkReturn,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -69,7 +69,7 @@ class SyncManager @Inject constructor(
             retry = failure != null && !failure.isPermanent()
             failure?.let { Log.w(TAG, "sync failed", it) }
             if (retry) {
-                delay(wait)
+                networkReturn.waitUpTo(wait)
                 wait = (wait * 2).coerceAtMost(MAX_RETRY_MILLIS)
             }
         }

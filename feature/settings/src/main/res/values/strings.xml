@@ -12,7 +12,7 @@
     <string name="settings_analytics_detail">Sends how often features are used and crash reports, never what you write</string>
     <string name="settings_section_account">Account</string>
     <string name="settings_sign_in">Sign in with Google</string>
-    <string name="settings_sign_in_detail">Keep more jars and back up your beads</string>
+    <string name="settings_sign_in_detail">Back up your beads and bring them to a new phone</string>
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_delete_account">Delete account</string>
     <string name="settings_sign_out_title">Sign out?</string>

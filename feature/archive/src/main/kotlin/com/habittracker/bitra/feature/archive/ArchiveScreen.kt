@@ -13,7 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -87,7 +93,13 @@ internal fun ArchiveScreen(
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         WallBackdrop(modifier = Modifier.matchParentSize(), bright = true)
-        Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                ),
+        ) {
             ArchiveTopBar(onBack = onBack)
             when {
                 state.isLoading -> Unit
@@ -148,7 +160,11 @@ private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (Archiv
             ArchiveShelf(key = "row-${row.first().habitId}-${row.first().number}", jars = row)
         }
     }
-    LazyColumn(contentPadding = PaddingValues(bottom = LIST_BOTTOM_PADDING), modifier = Modifier.fillMaxSize()) {
+    val bottomBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    LazyColumn(
+        contentPadding = PaddingValues(bottom = LIST_BOTTOM_PADDING + bottomBar),
+        modifier = Modifier.fillMaxSize(),
+    ) {
         item(key = "summary") {
             Text(
                 text = pluralStringResource(R.plurals.archive_summary, state.jarCount, state.jarCount),

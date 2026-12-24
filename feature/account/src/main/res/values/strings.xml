@@ -2,9 +2,9 @@
 <resources>
     <string name="account_back">Back</string>
 
-    <string name="account_sign_in_title">Keep more than one jar</string>
-    <string name="account_sign_in_body">Sign in to start your second habit. Your first jar comes with you.</string>
-    <string name="account_sign_in_benefit_jars">Keep as many jars as you like</string>
+    <string name="account_sign_in_title">Keep your beads safe</string>
+    <string name="account_sign_in_body">The jar you have now comes with you. To keep more jars, add Bitra Plus once you’re in.</string>
+    <string name="account_sign_in_benefit_together">Fill one jar together with someone</string>
     <string name="account_sign_in_benefit_backup">Your beads are backed up</string>
     <string name="account_sign_in_benefit_new_phone">Pick up where you left off on a new phone</string>
     <string name="account_sign_in_google">Continue with Google</string>
@@ -33,5 +33,5 @@
     <string name="account_deleted_title">Your account is deleted</string>
     <string name="account_deleted_body">Everything has been removed from this phone and from your backup.</string>
     <string name="account_deleted_start">Start a new jar</string>
-    <string name="account_delete_web">Can’t open the app? Request deletion at %1$s</string>
+    <string name="account_delete_web">Can’t open the app? Ask at %1$s</string>
 </resources>

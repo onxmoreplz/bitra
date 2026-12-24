@@ -10,7 +10,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -77,7 +84,13 @@ internal fun DiaryFeedScreen(
 ) {
     DiaryTypography {
         Surface(color = Color.White, contentColor = PressInk, modifier = modifier.fillMaxSize()) {
-            Column(modifier = Modifier.safeDrawingPadding()) {
+            Column(
+                modifier = Modifier
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                    )
+                    .imePadding(),
+            ) {
                 FeedTopBar(onBack = onBack)
                 SearchField(
                     query = state.query,
@@ -141,7 +154,12 @@ private fun Feed(state: DiaryFeedState, onIntent: (DiaryFeedIntent) -> Unit, mod
             list.scrollToItem(0)
         }
     }
-    LazyColumn(state = list, contentPadding = PaddingValues(bottom = ListBottom), modifier = modifier.fillMaxWidth()) {
+    val bottomBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    LazyColumn(
+        state = list,
+        contentPadding = PaddingValues(bottom = ListBottom + bottomBar),
+        modifier = modifier.fillMaxWidth(),
+    ) {
         if (state.memory != null && !state.isSearching) {
             item(key = MEMORY_KEY) {
                 MemoryCard(

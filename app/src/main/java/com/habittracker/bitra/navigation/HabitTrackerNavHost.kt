@@ -21,6 +21,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.habittracker.bitra.core.designsystem.component.LargeScreenFrame
 import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.component.WIDE_SHELF_WIDTH_DP
+import com.habittracker.bitra.feature.paywall.navigation.PAYWALL_ROUTE
+import com.habittracker.bitra.feature.account.navigation.DELETE_ACCOUNT_ROUTE
+import com.habittracker.bitra.feature.account.navigation.SIGN_IN_ROUTE
+import com.habittracker.bitra.feature.calendar.navigation.CALENDAR_ROUTE
+import com.habittracker.bitra.feature.settings.navigation.LICENSES_ROUTE
+import com.habittracker.bitra.feature.settings.navigation.SETTINGS_ROUTE
 import com.habittracker.bitra.feature.archive.navigation.ARCHIVE_ROUTE
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -113,26 +119,26 @@ fun HabitTrackerNavHost(
             habitListDestination(navController)
             joinJarDestination(navController)
             settingsScreen(
-                onBack = { navController.popBackStack() },
-                onOpenSignIn = { navController.navigateToSignIn() },
-                onOpenDeleteAccount = { navController.navigateToDeleteAccount() },
-                onOpenLicenses = { navController.navigateToLicenses() },
-                onOpenPaywall = { navController.navigateToPaywall() },
+                onBack = { navController.leave(SETTINGS_ROUTE) },
+                onOpenSignIn = { navController.from(SETTINGS_ROUTE) { navigateToSignIn() } },
+                onOpenDeleteAccount = { navController.from(SETTINGS_ROUTE) { navigateToDeleteAccount() } },
+                onOpenLicenses = { navController.from(SETTINGS_ROUTE) { navigateToLicenses() } },
+                onOpenPaywall = { navController.from(SETTINGS_ROUTE) { navigateToPaywall() } },
             )
-            licensesScreen(onBack = { navController.popBackStack() })
+            licensesScreen(onBack = { navController.leave(LICENSES_ROUTE) })
             archiveDestination(navController)
             calendarScreen(
-                onBack = { navController.popBackStack() },
-                onRequireUpgrade = { navController.navigateToPaywall() },
+                onBack = { navController.leave(CALENDAR_ROUTE) },
+                onRequireUpgrade = { navController.from(CALENDAR_ROUTE) { navigateToPaywall() } },
             )
             diaryDestination(navController)
-            signInSheet(onClose = { navController.popBackStack() })
+            signInSheet(onClose = { navController.leave(SIGN_IN_ROUTE) })
             paywallSheet(
-                onClose = { navController.popBackStack() },
-                onRequireSignIn = { navController.navigateToSignIn() },
+                onClose = { navController.leave(PAYWALL_ROUTE) },
+                onRequireSignIn = { navController.from(PAYWALL_ROUTE) { navigateToSignIn() } },
             )
             deleteAccountScreen(
-                onClose = { navController.popBackStack() },
+                onClose = { navController.leave(DELETE_ACCOUNT_ROUTE) },
                 // 계정을 지우면 쌓인 화면을 모두 비우고 빈 목록 위에 새 병 만들기를 연다
                 onStartNewJar = {
                     navController.navigate(HABIT_LIST_ROUTE) { popUpTo(navController.graph.id) { inclusive = true } }
@@ -140,15 +146,15 @@ fun HabitTrackerNavHost(
                 },
             )
             habitCreateScreen(
-                onBack = { navController.popBackStack() },
+                onBack = { navController.leave(HABIT_CREATE_ROUTE) },
                 onOpenCreatedHabit = { habitId, openInvite ->
                     // 만들고 나면 뒤로 가기 시 만들기 화면이 아니라 목록으로 돌아가게 한다
                     navController.navigateToHabitDetail(habitId, openInvite) {
                         popUpTo(HABIT_CREATE_ROUTE) { inclusive = true }
                     }
                 },
-                onRequireSignIn = { navController.navigateToSignIn() },
-                onRequireUpgrade = { navController.navigateToPaywall() },
+                onRequireSignIn = { navController.from(HABIT_CREATE_ROUTE) { navigateToSignIn() } },
+                onRequireUpgrade = { navController.from(HABIT_CREATE_ROUTE) { navigateToPaywall() } },
             )
             habitDetailDestination(navController)
         }
@@ -208,46 +214,46 @@ private fun NavGraphBuilder.onboardingDestination(navController: NavController) 
 /** 습관 목록. 한도에 닿으면 비회원은 로그인, 로그인한 사람은 결제 시트로 보낸다. */
 private fun NavGraphBuilder.habitListDestination(navController: NavController) {
     habitListScreen(
-        onOpenHabit = { habitId -> navController.navigateToHabitDetail(habitId) },
-        onCreateHabit = { navController.navigateToHabitCreate() },
+        onOpenHabit = { habitId -> navController.from(HABIT_LIST_ROUTE) { navigateToHabitDetail(habitId) } },
+        onCreateHabit = { navController.from(HABIT_LIST_ROUTE) { navigateToHabitCreate() } },
         shortcuts = HabitListShortcuts(
-            onOpenSettings = { navController.navigateToSettings() },
-            onOpenCalendar = { navController.navigateToCalendar() },
-            onOpenDiary = { navController.navigateToDiary() },
-            onOpenArchive = { navController.navigateToArchive() },
+            onOpenSettings = { navController.from(HABIT_LIST_ROUTE) { navigateToSettings() } },
+            onOpenCalendar = { navController.from(HABIT_LIST_ROUTE) { navigateToCalendar() } },
+            onOpenDiary = { navController.from(HABIT_LIST_ROUTE) { navigateToDiary() } },
+            onOpenArchive = { navController.from(HABIT_LIST_ROUTE) { navigateToArchive() } },
         ),
-        onJoinWithCode = { navController.navigateToJoinJar() },
+        onJoinWithCode = { navController.from(HABIT_LIST_ROUTE) { navigateToJoinJar() } },
         limits = HabitLimitDestinations(
-            onRequireSignIn = { navController.navigateToSignIn() },
-            onRequireUpgrade = { navController.navigateToPaywall() },
+            onRequireSignIn = { navController.from(HABIT_LIST_ROUTE) { navigateToSignIn() } },
+            onRequireUpgrade = { navController.from(HABIT_LIST_ROUTE) { navigateToPaywall() } },
         ),
     )
 }
 
 private fun NavGraphBuilder.diaryDestination(navController: NavController) {
     diaryScreens(
-        onBack = { navController.popBackStack() },
-        onOpenEntry = { date -> navController.navigateToDiaryEntry(date) },
-        onOpenFeed = { navController.navigateToDiaryFeed() },
+        onBack = { route -> navController.leave(route) },
+        onOpenEntry = { route, date -> navController.from(route) { navigateToDiaryEntry(date) } },
+        onOpenFeed = { navController.from(DIARY_ROUTE) { navigateToDiaryFeed() } },
     )
 }
 
 /** 보관함: 봉인한 병을 누르면 그 습관 상세로 간다 (뒤로 가면 보관함). */
 private fun NavGraphBuilder.archiveDestination(navController: NavController) {
     archiveScreen(
-        onBack = { navController.popBackStack() },
-        onOpenHabit = { habitId -> navController.navigateToHabitDetail(habitId) },
+        onBack = { navController.leave(ARCHIVE_ROUTE) },
+        onOpenHabit = { habitId -> navController.from(ARCHIVE_ROUTE) { navigateToHabitDetail(habitId) } },
     )
 }
 
 /** 습관 상세. 함께 채우던 병을 떠나면 그 화면을 걷고 새 개인 병을 연다 (뒤로 가면 목록). */
 private fun NavGraphBuilder.habitDetailDestination(navController: NavController) {
     habitDetailScreen(
-        onBack = { navController.popBackStack() },
+        onBack = { navController.leave(HABIT_DETAIL_ROUTE) },
         onOpenHabit = { habitId ->
             navController.navigateToHabitDetail(habitId) { popUpTo(HABIT_DETAIL_ROUTE) { inclusive = true } }
         },
-        onRequireUpgrade = { navController.navigateToPaywall() },
+        onRequireUpgrade = { navController.from(HABIT_DETAIL_ROUTE) { navigateToPaywall() } },
     )
 }
 
@@ -257,7 +263,7 @@ private fun NavGraphBuilder.joinJarDestination(navController: NavController) {
         onOpenJar = { jarId ->
             navController.navigateToHabitDetail(jarId) { popUpTo(JOIN_JAR_ROUTE) { inclusive = true } }
         },
-        onRequireSignIn = { navController.navigateToSignIn() },
-        onClose = { navController.popBackStack() },
+        onRequireSignIn = { navController.from(JOIN_JAR_ROUTE) { navigateToSignIn() } },
+        onClose = { navController.leave(JOIN_JAR_ROUTE) },
     )
 }

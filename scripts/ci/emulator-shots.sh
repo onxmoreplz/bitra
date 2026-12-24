@@ -106,6 +106,10 @@ tap "책 읽기" && sleep 30 && shot 06_detail || true
 # 한 알 담으면 접시에서 빠지고 안내가 내려온다. 되돌려 두어 뒤 장면의 기록은 그대로 둔다
 tap "구슬 담기" && sleep 10 && shot 33_detail_added && tap "되돌리기" && sleep 5 || true
 tap "기록 보기" && sleep 12 && shot 10_record_year || true
+# 기록 화면을 내려 달·요일·메모까지 보고, 메모를 눌러 쓰는 시트를 연다
+adb shell input swipe 540 1700 540 700 400; sleep 4; shot 10_record_year_2
+adb shell input swipe 540 1700 540 500 400; sleep 4; shot 10_record_year_3
+bottom; shot 10_record_year_4
 adb shell am force-stop "$PKG"
 start 30
 tap "물 마시기" && sleep 30 && shot 34_detail_small_jar || true
@@ -172,8 +176,32 @@ tap "물 마시기" && sleep 20 && tap "1번째 병" && sleep 8 && shot 51_big_f
 adb shell am force-stop "$PKG"
 start 25
 tap "설정" && sleep 6 && tap "Google로 로그인" && sleep 8 && shot 52_big_font_sign_in || true
+# 시트를 닫으면 상태 바가 그대로인지
+tap "나중에" && sleep 4 && shot 53_sign_in_closed || true
 adb shell am force-stop "$PKG"
 adb shell settings put system user_rotation 0; adb shell settings put system font_scale 1.0; sleep 4
+# 다크 모드로 바꾸고 밝은 앱을 강제로 뒤집는 설정까지 켜도 화면이 그대로인지, 켜 둔 화면이 이어지는지 본다
+start 25
+tap "책 읽기" && sleep 25 || true
+adb shell cmd uimode night yes; adb shell setprop debug.hwui.force_dark true; sleep 12
+shot 60_dark_detail_kept
+adb shell am force-stop "$PKG"
+adb shell am start -n "$PKG/.MainActivity" > /dev/null; sleep 1; shot 61_dark_splash; sleep 30
+shot 62_dark_main
+tap "설정" && sleep 6 && shot 63_dark_settings || true
+adb shell setprop debug.hwui.force_dark false; adb shell cmd uimode night no
+adb shell am force-stop "$PKG"
+# 네트워크 없이: 켜지고, 담고, 로그인은 실패를 알려 주는지 본다
+adb shell cmd connectivity airplane-mode enable; sleep 6
+start 30
+shot 64_offline_main
+tap "물 마시기" && sleep 20 && tap "구슬 담기" && sleep 8 && shot 65_offline_added && tap "되돌리기" && sleep 4 || true
+adb shell am force-stop "$PKG"
+start 25
+# 뒤로를 연달아 눌러도 빈 화면이 남지 않는지
+tap "설정" && sleep 5 && adb shell "input tap 70 200 & input tap 70 200 & wait" && sleep 5 && shot 66_double_back || true
+adb shell am force-stop "$PKG"
+adb shell cmd connectivity airplane-mode disable; sleep 6
 # 카메라 구멍이 커서 상태 바가 높은 기기 (겹침·간격 확인용)
 adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall || true
 # 이미 떠 있는 시스템은 상태 바 높이를 바로 바꾸지 않아, 안드로이드 화면 계층을 다시 띄운다
