@@ -68,7 +68,7 @@ internal fun DaySchedules(
             .fillMaxWidth()
             .shadow(elevation, shape, ambientColor = SheetShadow, spotColor = SheetShadow)
             .background(Color.White, shape)
-            .then(if (beside) Modifier.padding(top = 6.dp) else Modifier.navigationBarsPadding())
+            .then(if (beside) Modifier.padding(top = 6.dp, bottom = CARD_BOTTOM) else Modifier.navigationBarsPadding())
             .heightIn(min = SHEET_MIN_HEIGHT)
             .padding(horizontal = SHEET_SIDE),
     ) {
@@ -212,6 +212,9 @@ private const val SHEET_PATTERN = "EEEEMMMd"
 private val SHEET_SIDE = 24.dp
 private val SHEET_ELEVATION = 8.dp
 private val CARD_ELEVATION = 5.dp
+
+/** 줄 안쪽 여백(8dp)과 더해 날짜 위 여백과 비슷해진다. 일정 이름이 두 줄이어도 카드 끝에 붙지 않는다. */
+private val CARD_BOTTOM = 16.dp
 private val CardShape = RoundedCornerShape(18.dp)
 private val SheetShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
 private val SheetShadow = Color(0xFF2A1C10).copy(alpha = 0.5f)
