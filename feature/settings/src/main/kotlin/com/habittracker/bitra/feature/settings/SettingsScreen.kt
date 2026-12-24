@@ -187,7 +187,8 @@ internal fun SwitchRow(
             .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(vertical = 8.dp),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        // 영어 설명은 한 줄을 꽉 채운다: 스위치에 붙지 않게 띄운다 (2026-12-24)
+        Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
             Text(text = stringResource(title), style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = stringResource(detail),

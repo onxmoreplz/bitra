@@ -47,7 +47,8 @@ internal fun InviteSheetView(
         Column(modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 28.dp)) {
             Text(
                 text = stringResource(R.string.habit_detail_invite_title),
-                style = MaterialTheme.typography.headlineSmall,
+                // 다른 시트 제목과 같은 마루부리. 전에 쓰던 숫자용 글꼴에는 한글이 없어 기기 글꼴로 보였다 (2026-12-24)
+                style = MaterialTheme.typography.titleLarge,
             )
             Text(
                 text = stringResource(R.string.habit_detail_invite_body),
