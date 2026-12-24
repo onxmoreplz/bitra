@@ -110,7 +110,7 @@ class HabitDetailKoScreenshotTest {
         compose.setContent { HabitTrackerTheme(content = content) }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
         // 병 속 구슬은 다른 스레드에서 쌓는다. 실제 시간을 나눠 기다려야 병이 빠진 채 찍히지 않는다
-        repeat(PILE_WAITS) {
+        repeat(if (name.startsWith(JAR_SCREEN)) JAR_WAITS else PILE_WAITS) {
             Thread.sleep(PILE_MILLIS)
             compose.mainClock.advanceTimeBy(PILE_MILLIS)
         }
@@ -134,5 +134,9 @@ class HabitDetailKoScreenshotTest {
         const val SETTLE_MILLIS = 700L
         const val PILE_MILLIS = 300L
         const val PILE_WAITS = 5
+
+        /** 큰 병이 있는 상세 화면. CI 가 느리면 1.5초 안에 구슬이 다 쌓이지 않아 이따금 실패했다 (2026-12-24). */
+        const val JAR_SCREEN = "habit_detail"
+        const val JAR_WAITS = 14
     }
 }
