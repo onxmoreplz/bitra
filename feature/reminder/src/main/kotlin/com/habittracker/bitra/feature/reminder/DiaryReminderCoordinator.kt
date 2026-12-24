@@ -41,7 +41,7 @@ class DiaryReminderCoordinator @Inject internal constructor(
         set(value) = preferences.edit().putLong(KEY_PENDING, value?.toEpochMilli() ?: NOTHING).apply()
 
     fun start() {
-        scope.launch { settings.diaryReminder.collect { plan(it, now()) } }
+        scope.launch { timeSource.recheck(settings.diaryReminder).collect { plan(it, now()) } }
     }
 
     /** 재부팅·시각 변경 뒤에 다시 예약한다. */
@@ -71,7 +71,7 @@ class DiaryReminderCoordinator @Inject internal constructor(
         if (at == null) {
             alarms.cancel(alarm())
         } else {
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), alarm())
+            alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, timeSource.elapsedAt(at), alarm())
         }
     }
 

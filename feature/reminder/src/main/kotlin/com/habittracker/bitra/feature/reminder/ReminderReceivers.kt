@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.habittracker.bitra.core.data.time.TrustedClockSync
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -26,6 +27,8 @@ internal interface ReminderEntryPoint {
     fun schedules(): ScheduleReminderCoordinator
 
     fun diary(): DiaryReminderCoordinator
+
+    fun clock(): TrustedClockSync
 }
 
 private fun Context.reminders(): ReminderEntryPoint =
@@ -64,6 +67,8 @@ class ReminderReceiver : BroadcastReceiver() {
 class RescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val entryPoint = context.reminders()
+        // 기기 시각이 바뀐 것이면 앱의 시계(서버 시각 기준)는 그대로 두고 기기 시계와의 차이만 새로 적는다
+        entryPoint.clock().onDeviceTimeChanged()
         runAsync {
             entryPoint.coordinator().rescheduleAll()
             entryPoint.schedules().reschedule()

@@ -65,7 +65,7 @@ class ScheduleReminderCoordinator @Inject internal constructor(
         if (at == null) {
             alarms.cancel(alarm())
         } else {
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), alarm())
+            alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, timeSource.elapsedAt(at), alarm())
         }
     }
 

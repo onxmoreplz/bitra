@@ -32,3 +32,9 @@
 - Verified by: 리뷰 (스키마)
 - Origin: 2026-11-29 2D→3D 확장성 논의, 2026-11-30 하루 횟수 제한 없음 결정, 2026-12-01 로그인 동기화 도입으로 소프트 삭제로 변경
 - 구현 (2026-12-01): 무더기가 멈추면 장면이 위치를 알리고, 화면은 **아직 위치가 없는 구슬만** 저장한다. 이후 새 구슬 때문에 무더기가 밀려도 다시 저장하지 않는다(한 알마다 최대 100행 갱신·서버 쓰기를 피하려고). 그래서 다시 열면 오래된 구슬은 처음 멈춘 자리에 놓이고, 무더기 모양이 1mm 안팎으로 다를 수 있다.
+
+### ARCH-06 지금 시각은 `TimeSource` 로만 읽는다 (서버 시각 기준)
+- Rule: `Instant.now()`, `LocalDate.now()`, `System.currentTimeMillis()` 처럼 기기 시계를 직접 읽지 않는다. 날짜·시각이 필요하면 `TimeSource`(DI 의 `Clock` = `TrustedClock`)를 주입받는다. "오늘"을 계산해 두는 흐름은 `TimeSource.recheck` 나 `corrections` 로 시계가 바로잡힐 때 다시 계산한다. 알람은 기기 시각(`RTC`)이 아니라 부팅 후 경과 시간(`ELAPSED_REALTIME`, `elapsedAt`)으로 예약한다. 연출의 경과 시간(`uptimeMillis`, 프레임 시각)은 해당하지 않는다.
+- Why: 기기 날짜를 앞뒤로 돌려 하루 한도를 넘기거나, 뒷날로 적힌 구슬이 병을 망가뜨리는 것을 막기 위해. 한 곳이라도 기기 시계를 읽으면 같은 기능 안에서 "오늘"이 둘이 된다.
+- Verified by: `scripts/agent/quality-gate.sh` 의 rule guard (변경분 검사), `TrustedClockTest`, `FutureBeadRepairTest`
+- Origin: 2026-12-24 100알 병을 닫은 뒤 옛 메모가 뜨는 제보에서, 뒷날로 적힌 구슬이 하루 한도를 풀어 둔 것을 발견 (사용자 결정: 모든 기능은 서버 시각)

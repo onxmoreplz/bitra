@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.habittracker.bitra.core.data.repository.AppEntryRepository
+import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.data.repository.OnboardingRepository
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.designsystem.theme.fixFontScale
@@ -56,6 +57,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var appEntryRepository: AppEntryRepository
+
+    @Inject
+    lateinit var timeSource: TimeSource
 
     @Inject
     lateinit var installReferrerInvites: InstallReferrerInvites
@@ -98,7 +102,7 @@ class MainActivity : ComponentActivity() {
         // 회전 등으로 다시 만들어질 때는 이미 그곳으로 이동했으므로 다시 이동하지 않는다
         if (savedInstanceState == null) {
             // 화면(ViewModel)이 읽기 전에 센다
-            appEntryRepository.recordEntry()
+            appEntryRepository.recordEntry(timeSource.now().toEpochMilli())
             pending = intent.pendingDestination()
             // 링크 없이 켜졌으면, 초대 링크로 설치한 첫 실행인지 Play 에 한 번 묻는다
             if (pending == null) {

@@ -36,7 +36,11 @@ class ReminderCoordinator @Inject internal constructor(
 
     fun start() {
         scope.launch {
-            combine(habitRepository.observeHabits(), reminderRepository.observeAll()) { habits, reminders ->
+            combine(
+                habitRepository.observeHabits(),
+                reminderRepository.observeAll(),
+                timeSource.corrections,
+            ) { habits, reminders, _ ->
                 ReminderPlan.next(habits, reminders, now(), pending.all())
             }.collect { applyPlan(it) }
         }

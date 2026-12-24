@@ -70,6 +70,13 @@ rule_guard() {
       { prev = $0 }' "$f"
   done
 
+  # (e) ARCH-06: 기기 시계를 직접 읽는 코드. 시계를 만드는 core/data 의 time 패키지만 예외다
+  git diff -U0 HEAD -- '*/src/main/*.kt' 2>/dev/null | awk '
+    /^\+\+\+ b\// { file = substr($0, 7); next }
+    /^\+/ && file !~ /core\/data\/time\// && /(Instant|LocalDate|LocalTime|LocalDateTime|ZonedDateTime|YearMonth)\.now\(\)|System\.currentTimeMillis\(\)|AlarmManager\.RTC/ {
+      print "[ARCH-06] 기기 시계를 직접 읽음 (TimeSource 를 쓴다): " file ": " substr($0, 2)
+    }'
+
   # (d) 테스트 파일 삭제
   git diff --name-only --diff-filter=D HEAD 2>/dev/null | grep -E '/src/(test|androidTest)/' | while read -r f; do
     echo "[WF-02] 테스트 파일 삭제: $f"

@@ -33,7 +33,8 @@ internal class SharedJarDeviceStore @Inject constructor(
     suspend fun isActiveJar(jarId: String): Boolean = habit(jarId)?.isActive == true
 
     suspend fun activeBeadCount(jarId: String): Int =
-        beadDropDao.observeActiveCounts().first().firstOrNull { it.habitId == jarId }?.beadCount ?: 0
+        beadDropDao.observeActiveCountsSince(Long.MIN_VALUE).first()
+            .firstOrNull { it.habitId == jarId }?.beadCount ?: 0
 
     /** 그 병의 활성 구슬 (병 순서). */
     suspend fun activeDrops(jarId: String): List<BeadDrop> =

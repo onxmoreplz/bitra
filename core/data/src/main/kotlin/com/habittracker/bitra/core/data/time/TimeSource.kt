@@ -7,14 +7,27 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 
 /**
  * 시각과 id를 만드는 곳을 한 군데로 모아 테스트에서 고정할 수 있게 한다.
  *
+ * 기기 시계가 아니라 서버 시각 기준이다 ([TrustedClock], ARCH-06).
  * 시각은 밀리초로 자른다. DB와 Firestore에 epoch millis로 저장하므로,
  * 자르지 않으면 같은 기록이 저장 전후로 다른 값이 되어 동기화 비교가 어긋난다.
  */
-class TimeSource @Inject constructor(private val clock: Clock) {
+class TimeSource @Inject constructor(
+    private val clock: Clock,
+    timeCorrections: TimeCorrections = TimeCorrections(),
+) {
+    /** 시계가 바로잡힌 횟수 ([TimeCorrections]). */
+    val corrections: StateFlow<Int> = timeCorrections.count
+
+    /** [source] 의 마지막 값을 시계가 바로잡힐 때마다 다시 흘린다. 받는 쪽은 그때 "오늘"을 다시 읽는다. */
+    fun <T> recheck(source: Flow<T>): Flow<T> = combine(source, corrections) { value, _ -> value }
+
     fun now(): Instant = Instant.now(clock).truncatedTo(ChronoUnit.MILLIS)
 
     /**

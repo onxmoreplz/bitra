@@ -50,14 +50,6 @@ class FakeBeadDropDao : BeadDropDao {
             .sortedWith(compareBy<BeadDropEntity> { it.droppedAt }.thenBy { it.id })
     }
 
-    override fun observeActiveCounts(): Flow<List<HabitBeadCount>> = rows.map { all ->
-        all.values
-            .filter { it.deletedAt == null }
-            .groupingBy { it.habitId }
-            .eachCount()
-            .map { (habitId, count) -> HabitBeadCount(habitId, count) }
-    }
-
     override fun observeActiveCountsSince(since: Long): Flow<List<HabitBeadCount>> = rows.map { all ->
         all.values
             .filter { it.deletedAt == null && it.droppedAt >= since }
@@ -65,6 +57,9 @@ class FakeBeadDropDao : BeadDropDao {
             .eachCount()
             .map { (habitId, count) -> HabitBeadCount(habitId, count) }
     }
+
+    override suspend fun activeSince(since: Long): List<BeadDropEntity> =
+        rows.value.values.filter { it.deletedAt == null && it.droppedAt >= since }
 
     override suspend fun getByIds(ids: List<String>): List<BeadDropEntity> = ids.mapNotNull { rows.value[it] }
 

@@ -33,10 +33,11 @@ internal class OfflineFirstBeadRepository @Inject constructor(
 ) : BeadRepository {
 
     override fun observeDrops(habitId: String): Flow<List<BeadDrop>> =
-        beadDropDao.observeActive(habitId).map { drops -> drops.map { it.asModel() } }
+        timeSource.recheck(beadDropDao.observeActive(habitId)).map { drops -> drops.map { it.asModel() } }
 
     override fun observeActiveCounts(): Flow<Map<String, Int>> =
-        beadDropDao.observeActiveCounts().map { counts -> counts.associate { it.habitId to it.beadCount } }
+        beadDropDao.observeActiveCountsSince(Long.MIN_VALUE)
+            .map { counts -> counts.associate { it.habitId to it.beadCount } }
 
     override fun observeActiveCountsSince(since: Instant): Flow<Map<String, Int>> =
         beadDropDao.observeActiveCountsSince(since.toEpochMilli())

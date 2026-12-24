@@ -21,7 +21,8 @@ internal class OfflineFirstScheduleRepository @Inject constructor(
 ) : ScheduleRepository {
 
     override fun observeAll(): Flow<List<Schedule>> =
-        scheduleDao.observeActive().map { rows -> rows.map { it.asModel() }.sortedWith(Schedule.ORDER) }
+        timeSource.recheck(scheduleDao.observeActive())
+            .map { rows -> rows.map { it.asModel() }.sortedWith(Schedule.ORDER) }
 
     override fun today(): LocalDate = timeSource.today()
 

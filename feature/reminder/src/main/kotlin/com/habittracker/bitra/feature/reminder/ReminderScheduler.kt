@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
+import com.habittracker.bitra.core.data.time.TimeSource
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
 import javax.inject.Inject
@@ -17,13 +18,17 @@ import javax.inject.Singleton
  * 기기가 Doze 에 들어가 있으면 시스템 제한으로 더 늦어질 수 있다 (보통 최대 십여 분).
  */
 @Singleton
-internal class ReminderScheduler @Inject constructor(@ApplicationContext private val context: Context) {
+internal class ReminderScheduler @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val timeSource: TimeSource,
+) {
     private val alarms: AlarmManager = requireNotNull(context.getSystemService(AlarmManager::class.java))
 
     fun schedule(habitId: String, at: Instant) {
         // 알림이 안 온다는 제보를 추적할 수 있게 남긴다 (adb logcat -s Reminder)
         Log.i("Reminder", "schedule habit=$habitId at=$at")
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), pendingIntent(habitId))
+        val fireAt = timeSource.elapsedAt(at)
+        alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, fireAt, pendingIntent(habitId))
     }
 
     fun cancel(habitId: String) {

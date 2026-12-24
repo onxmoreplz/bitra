@@ -1,10 +1,13 @@
 package com.habittracker.bitra.core.data.time
 
 import android.util.Log
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import com.habittracker.bitra.core.domain.ServerClock
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.time.Duration
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
@@ -13,32 +16,63 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * 서버 시각을 받아 [TrustedClock] 의 기준점으로 저장한다 (2026-12-22).
  * 우리 호스팅(HTTPS)에 본문 없는 HEAD 요청을 보내 응답 헤더의 Date 만 읽는다. 계정과 무관해 비로그인도 쓴다.
- * 앱이 떠 있는 동안 [REFRESH_MILLIS] 마다 다시 받고, 실패하면 [RETRY_MILLIS] 뒤에 다시 시도한다.
+ * 앱이 떠 있는 동안 [REFRESH_MILLIS] 마다 다시 받는다. 실패하면 [FIRST_RETRY_MILLIS] 부터 간격을 늘려 다시 시도하고,
+ * 화면에 다시 나타나면 기다리지 않고 바로 시도한다 (최근 [FRESH] 안에 받았으면 건너뛴다).
  */
 @Singleton
-class TrustedClockSync @Inject constructor(
-    private val anchors: TimeAnchorStore,
+class TrustedClockSync @Inject internal constructor(
+    private val clock: TrustedClock,
     private val uptime: Uptime,
+    private val corrections: TimeCorrections,
+    private val repair: FutureBeadRepair,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val wake = Channel<Unit>(Channel.CONFLATED)
     private var started = false
 
     fun start() {
         if (started) return
         started = true
+        // 서버에 닿기 전에도 지난번 기준을 이어 쓴다 (다시 부팅했어도)
+        clock.hold()
         scope.launch {
+            ProcessLifecycleOwner.get().lifecycle.currentStateFlow
+                .map { it.isAtLeast(Lifecycle.State.STARTED) }
+                .distinctUntilChanged()
+                .collect { visible -> if (visible) wake.trySend(Unit) }
+        }
+        scope.launch {
+            var retry = FIRST_RETRY_MILLIS
             while (true) {
-                val anchor = fetch()
-                if (anchor != null) anchors.write(anchor)
-                delay(if (anchor != null) REFRESH_MILLIS else RETRY_MILLIS)
+                val known = clock.isVerifiedWithin(FRESH) || refresh()
+                if (known) repairBeads()
+                val wait = if (known) REFRESH_MILLIS else retry
+                retry = if (known) FIRST_RETRY_MILLIS else (retry * 2).coerceAtMost(MAX_RETRY_MILLIS)
+                withTimeoutOrNull(wait) { wake.receive() }
             }
         }
+    }
+
+    /** 사용자가 기기 날짜·시각을 바꿨다. 시계는 그대로 두고, 다음 부팅에 쓸 차이만 새로 적는다. */
+    fun onDeviceTimeChanged() = clock.hold()
+
+    private fun refresh(): Boolean {
+        val server = fetch() ?: return false
+        if (clock.accept(server)) corrections.corrected()
+        return true
+    }
+
+    private suspend fun repairBeads() {
+        runCatching { repair.run() }.onFailure { Log.w(TAG, "뒷날로 적힌 구슬을 고치지 못했다", it) }
     }
 
     private fun fetch(): ServerClock? {
@@ -76,6 +110,8 @@ class TrustedClockSync @Inject constructor(
         const val SERVER_URL = "https://bitra-e7025.web.app/"
         const val TIMEOUT_MILLIS = 5_000
         const val REFRESH_MILLIS = 6 * 60 * 60 * 1000L
-        const val RETRY_MILLIS = 5 * 60 * 1000L
+        const val FIRST_RETRY_MILLIS = 10_000L
+        const val MAX_RETRY_MILLIS = 5 * 60 * 1000L
+        val FRESH: Duration = Duration.ofHours(1)
     }
 }

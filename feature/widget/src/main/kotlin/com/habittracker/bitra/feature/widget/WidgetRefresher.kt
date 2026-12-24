@@ -6,6 +6,7 @@ import androidx.glance.appwidget.updateAll
 import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.data.repository.HabitLocks
 import com.habittracker.bitra.core.data.repository.HabitRepository
+import com.habittracker.bitra.core.data.time.TimeSource
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +30,7 @@ class WidgetRefresher @Inject constructor(
     private val habitRepository: HabitRepository,
     private val beadRepository: BeadRepository,
     private val habitLocks: HabitLocks,
+    private val timeSource: TimeSource,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -39,7 +41,8 @@ class WidgetRefresher @Inject constructor(
                 habitRepository.observeHabits(),
                 beadRepository.observeActiveCounts(),
                 habitLocks.lockedIds,
-            ) { habits, counts, locked -> Triple(habits, counts, locked) }
+                timeSource.corrections,
+            ) { habits, counts, locked, corrections -> listOf(habits, counts, locked, corrections) }
                 // 앱을 켤 때의 첫 값은 위젯이 이미 그린 내용과 같다
                 .drop(1)
                 .debounce(REFRESH_DEBOUNCE_MILLIS)

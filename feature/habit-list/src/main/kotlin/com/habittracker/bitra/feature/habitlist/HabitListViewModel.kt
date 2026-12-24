@@ -35,7 +35,7 @@ class HabitListViewModel @Inject constructor(
     private val sharedJarRepository: SharedJarRepository,
     private val accountRepository: AccountRepository,
     services: HabitListServices,
-    timeSource: TimeSource,
+    private val timeSource: TimeSource,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(HabitListState())
@@ -55,20 +55,7 @@ class HabitListViewModel @Inject constructor(
         mutableState.update {
             it.copy(activeHours = hours, oliveGrewTo = stage.takeIf { seen != null && stage > seen })
         }
-        // 자정을 넘겨 화면을 켜 두면 "오늘"이 갱신되지 않는다. 화면에 다시 들어오면 새로 만든다
-        val today = timeSource.today()
-        val startOfToday = today.atStartOfDay(timeSource.zone()).toInstant()
-        combine(
-            habitRepository.observeHabits(),
-            beadRepository.observeActiveCounts(),
-            beadRepository.observeActiveCountsSince(startOfToday),
-            observeSharedCards(),
-        ) { habits, counts, todayCounts, sharedCards ->
-            mutableState.update {
-                val cards = HabitListReducer.reduce(it, habits, counts, todayCounts, today)
-                HabitListReducer.withSharedCards(cards, sharedCards)
-            }
-        }.launchIn(viewModelScope)
+        observeCards()
         accountRepository.account
             .map { account -> (account as? Account.SignedIn)?.displayName?.trim()?.takeIf(String::isNotEmpty) }
             .distinctUntilChanged()
@@ -80,6 +67,26 @@ class HabitListViewModel @Inject constructor(
         habitRepository.droppedGuestHabits
             .onEach { count -> mutableState.update { it.copy(droppedGuestHabits = count) } }
             .launchIn(viewModelScope)
+    }
+
+    /** 자정을 넘겨 화면을 켜 두면 "오늘"이 갱신되지 않는다. 화면에 다시 들어오거나 서버 시각이 도착하면 새로 센다. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeCards() {
+        timeSource.corrections.flatMapLatest {
+            val today = timeSource.today()
+            val startOfToday = today.atStartOfDay(timeSource.zone()).toInstant()
+            combine(
+                habitRepository.observeHabits(),
+                beadRepository.observeActiveCounts(),
+                beadRepository.observeActiveCountsSince(startOfToday),
+                observeSharedCards(),
+            ) { habits, counts, todayCounts, sharedCards ->
+                mutableState.update {
+                    val cards = HabitListReducer.reduce(it, habits, counts, todayCounts, today)
+                    HabitListReducer.withSharedCards(cards, sharedCards)
+                }
+            }
+        }.launchIn(viewModelScope)
     }
 
     /** 함께 채우는 병마다 두 색 비율과 몫. 함께 채우는 병이 없으면 구슬·멤버를 지켜보지 않는다. */

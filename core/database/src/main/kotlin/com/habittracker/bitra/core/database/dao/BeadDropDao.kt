@@ -17,11 +17,10 @@ interface BeadDropDao {
     )
     fun observeActive(habitId: String): Flow<List<BeadDropEntity>>
 
-    /** 습관별 담긴 구슬 수. 구슬이 없는 습관은 결과에 없다. */
-    @Query("SELECT habit_id, COUNT(*) AS bead_count FROM bead_drops WHERE deleted_at IS NULL GROUP BY habit_id")
-    fun observeActiveCounts(): Flow<List<HabitBeadCount>>
-
-    /** [since](epoch millis) 이후에 담은 습관별 구슬 수. 목록 화면의 "오늘 담았는지"에 쓴다. */
+    /**
+     * [since](epoch millis) 이후에 담은 습관별 구슬 수. 구슬이 없는 습관은 결과에 없다.
+     * 목록 화면의 "오늘 담았는지"에 쓰고, 전체 수는 [Long.MIN_VALUE] 로 센다.
+     */
     @Query(
         "SELECT habit_id, COUNT(*) AS bead_count FROM bead_drops " +
             "WHERE deleted_at IS NULL AND dropped_at >= :since GROUP BY habit_id",
@@ -41,6 +40,10 @@ interface BeadDropDao {
             "ORDER BY dropped_at DESC, id DESC LIMIT 1",
     )
     suspend fun latestActiveOwnedBy(habitId: String, ownerUid: String): BeadDropEntity?
+
+    /** [since](epoch millis) 이후로 적힌 모든 습관의 활성 구슬. 뒷날로 적힌 구슬을 찾는다. */
+    @Query("SELECT * FROM bead_drops WHERE deleted_at IS NULL AND dropped_at >= :since")
+    suspend fun activeSince(since: Long): List<BeadDropEntity>
 
     @Query("SELECT * FROM bead_drops WHERE id IN (:ids)")
     suspend fun getByIds(ids: List<String>): List<BeadDropEntity>

@@ -21,6 +21,7 @@ import com.habittracker.bitra.core.data.repository.PreferencesSettingsRepository
 import com.habittracker.bitra.core.data.repository.ReminderRepository
 import com.habittracker.bitra.core.data.repository.SettingsRepository
 import android.content.Context
+import com.habittracker.bitra.core.data.time.DeviceClock
 import com.habittracker.bitra.core.data.time.DeviceUptime
 import com.habittracker.bitra.core.data.time.IdGenerator
 import com.habittracker.bitra.core.data.time.PreferencesTimeAnchorStore
@@ -88,8 +89,11 @@ internal abstract class DataModule {
         /** 기기 날짜를 바꿔도 영향받지 않는 시계 (서버 시각 기준, [TrustedClock]). */
         @Provides
         @Singleton
-        fun provideClock(anchors: TimeAnchorStore, uptime: Uptime): Clock =
-            TrustedClock(Clock.systemDefaultZone(), anchors, uptime)
+        fun provideTrustedClock(anchors: TimeAnchorStore, uptime: Uptime): TrustedClock =
+            TrustedClock(DeviceClock, anchors, uptime)
+
+        @Provides
+        fun provideClock(trusted: TrustedClock): Clock = trusted
 
         @Provides
         fun provideIdGenerator(): IdGenerator = IdGenerator.Uuid
