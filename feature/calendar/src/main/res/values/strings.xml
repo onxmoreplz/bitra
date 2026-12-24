@@ -16,6 +16,8 @@
     <string name="calendar_form_cancel">Cancel</string>
     <string name="calendar_form_save">Save</string>
     <string name="calendar_form_delete">Delete event</string>
+    <!-- Date pattern: y = year, EEEE = day of the week. "Thursday, 2026" -->
+    <string name="calendar_form_year_pattern">EEEE, y</string>
     <string name="calendar_form_day_before">One day earlier</string>
     <string name="calendar_form_day_after">One day later</string>
     <string name="calendar_substitute">%1$s (observed)</string>

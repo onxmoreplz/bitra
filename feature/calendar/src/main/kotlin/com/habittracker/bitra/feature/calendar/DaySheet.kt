@@ -51,6 +51,7 @@ import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.component.TimeWheel
 import com.habittracker.bitra.core.designsystem.component.drawDayTile
 import com.habittracker.bitra.core.model.Schedule
+import java.time.format.DateTimeFormatter
 
 /**
  * 날짜를 누르면 올라오는 그날의 창 (2026-12-23): 맨 위에 그날의 도자기 타일, 이미 적은 일정, 그 아래에 새 일정을 적는 칸.
@@ -127,8 +128,12 @@ private fun DayHeader(look: DayLook, art: CalendarDayArt, onIntent: (CalendarInt
                 text = remember(look.day, locale) { dayFormatter(locale, "MMMd").format(look.day) },
                 style = MaterialTheme.typography.titleLarge,
             )
+            // 기기 형식은 영어를 "2026 Thursday" 로 늘어놓아 순서를 언어팩에서 정한다 (2026-12-24)
+            val yearPattern = stringResource(R.string.calendar_form_year_pattern)
             Text(
-                text = remember(look.day, locale) { dayFormatter(locale, "yEEEE").format(look.day) },
+                text = remember(look.day, locale, yearPattern) {
+                    DateTimeFormatter.ofPattern(yearPattern, locale).format(look.day)
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
