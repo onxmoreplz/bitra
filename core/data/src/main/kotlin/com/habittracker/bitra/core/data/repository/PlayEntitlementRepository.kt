@@ -33,6 +33,6 @@ internal class PlayEntitlementRepository @Inject constructor(
         }.distinctUntilChanged()
 
     private companion object {
-        val SUBSCRIBER = Entitlements(setOf(Feature.UNLIMITED_HABITS))
+        val SUBSCRIBER = Entitlements(setOf(Feature.UNLIMITED_HABITS, Feature.CALENDAR_ICONS))
     }
 }

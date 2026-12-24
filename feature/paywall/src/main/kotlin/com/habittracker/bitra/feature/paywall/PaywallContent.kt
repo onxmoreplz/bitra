@@ -75,6 +75,7 @@ internal fun OfferBody(state: PaywallState, onIntent: (PaywallIntent) -> Unit, m
         Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 20.dp)) {
             Benefit(R.string.paywall_benefit_jars)
             Benefit(R.string.paywall_benefit_shared)
+            Benefit(R.string.paywall_benefit_calendar)
         }
         Text(
             text = stringResource(R.string.paywall_free_plan),

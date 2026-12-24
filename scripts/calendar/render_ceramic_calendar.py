@@ -3,7 +3,8 @@
   calendar_board.webp        유약 바른 도자기 판 + 오크 막대 + 삼끈 + 황동 못 42개 (달력 화면)
   day_tiles.webp             1~31 이 눌려 찍힌 도자기 타일 (7×5 칸)      day_tile_ink.webp  그 홈에 스민 안료 (앱이 색을 입힌다)
   day_pin / day_hoop / day_bud.webp   타일을 건 황동 못 · 특별한 날의 붉은 흙 고리 · 일정이 있는 날의 흙 구슬
-  month_plaque_<1~12>.webp   월 명패 (영어 / drawable-ko 는 한국어)       weekday_stamps.webp   판에 찍은 요일 (월~일)
+  month_plaque_<1~12>.webp   월 명패 (영어 / drawable-ko 는 한국어)       weekday_stamps.webp   판에 찍은 요일 (월~일, 영어는 한 글자)
+  holiday_bar.webp           연휴에 걸치는 붉은 흙 막대
 
 모양은 모두 이 파일의 좌표와 도장 글꼴(scripts/calendar/fonts: Cutive, Hahmlet — 둘 다 SIL OFL 1.1)로 만들었다. 사진·AI 그림은 쓰지 않는다.
 단위 1 = 화면 폭 411dp 에서 1dp. 빛은 다른 화면과 같은 왼쪽 위.
@@ -74,7 +75,7 @@ IVORY, CLAY = (0.835, 0.800, 0.735), (0.44, 0.250, 0.130)
 
 
 def glaze(name, seed, body=IVORY, clay=CLAY, speck=1.0, edge=1.0, warp=1.0, dome=0.0):
-    """반광택 백유: 얇게 발린 모서리에서 붉은 흙이 비치고, 철점이 드문드문 피며, 면이 손으로 민 듯 울렁인다."""
+    """무광 백유 (2026-12-23 사용자 요청, 반광택에서 한 단계 낮춤): 빛이 맺히지 않고 분처럼 번진다. 얇게 발린 모서리에서 붉은 흙이 비치고, 철점이 드문드문 핀다."""
     m, nt, out = material(name)
     co = add(nt, "ShaderNodeVectorMath", {0: add(nt, "ShaderNodeNewGeometry").outputs["Position"], 1: (seed * 37.1, 0, seed * 91.7)}).outputs[0]
     noise = lambda scale, detail=3.0, rough=0.5: add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": scale, "Detail": detail, "Roughness": rough}).outputs[0]
@@ -93,15 +94,16 @@ def glaze(name, seed, body=IVORY, clay=CLAY, speck=1.0, edge=1.0, warp=1.0, dome
     thin = math_node(nt, "MULTIPLY", thin, math_node(nt, "ADD", 0.45, math_node(nt, "MULTIPLY", fine, 1.1)))
     col = mix(nt, math_node(nt, "MINIMUM", math_node(nt, "MULTIPLY", thin, 0.62 * edge), 0.8), col, clay)
     wave = math_node(nt, "ADD", math_node(nt, "MULTIPLY", noise(0.020, 1.0), 1.7 * warp), math_node(nt, "MULTIPLY", noise(0.075, 1.0), 0.50 * warp))
-    wave = math_node(nt, "ADD", wave, math_node(nt, "MULTIPLY", fine, 0.012))
+    wave = math_node(nt, "ADD", wave, math_node(nt, "MULTIPLY", fine, 0.030))
+    wave = math_node(nt, "ADD", wave, math_node(nt, "MULTIPLY", noise(1.3, 3.0, 0.7), 0.11))      # 손끝에 걸리는 고운 결
     if dome:      # 큰 판은 아주 조금 배가 불러 창이 한 자리에만 비친다
         p = add(nt, "ShaderNodeSeparateXYZ", {0: add(nt, "ShaderNodeNewGeometry").outputs["Position"]})
         r2 = math_node(nt, "ADD", math_node(nt, "MULTIPLY", p.outputs[0], p.outputs[0]), math_node(nt, "MULTIPLY", p.outputs[2], p.outputs[2]))
         wave = math_node(nt, "SUBTRACT", wave, math_node(nt, "MULTIPLY", r2, dome))
     bump = add(nt, "ShaderNodeBump", {"Strength": 1.0, "Distance": 1.0, "Height": wave}).outputs[0]
     b = add(nt, "ShaderNodeBsdfPrincipled", {
-        "Base Color": col, "Roughness": math_node(nt, "ADD", 0.24, math_node(nt, "MULTIPLY", fine, 0.12)), "Specular IOR Level": 0.42,
-        "Coat Weight": 0.85, "Coat Roughness": 0.055, "Normal": bump})
+        "Base Color": col, "Roughness": math_node(nt, "ADD", 0.58, math_node(nt, "MULTIPLY", fine, 0.18)), "Specular IOR Level": 0.30,
+        "Coat Weight": 0.10, "Coat Roughness": 0.45, "Normal": bump})
     nt.links.new(b.outputs[0], out.inputs[0])
     return m
 
@@ -132,6 +134,7 @@ def red_clay(name):
 
 # ---------------------------------------------------------------- 흙을 눌러 만든 판
 
+BAR_ART_W, BAR_ART_H, BAR_LEN, BAR_THIN = 340, 14, 328, 5.0      # 연휴 막대 그림과 막대 (HolidayBar.kt 와 같은 값)
 PRESS = 12            # 도장 그림의 단위당 px
 
 
@@ -422,6 +425,29 @@ def bud():
     ob.rotation_euler = (math.pi / 2, 0, 0)
 
 
+def holiday_bar(tmp):
+    """연휴 막대: 이어진 날짜 타일 아래쪽에 가로로 걸치는 가는 붉은 흙 막대. 앱이 필요한 길이만큼 잘라 이어 붙인다."""
+    s = 4
+    pw, ph = round(BAR_ART_W * s), round(BAR_ART_H * s)
+    layers = []
+    for cast in (False, True):
+        sc = reset()
+        camera(sc, pw, ph, s)
+        # 손으로 민 가락: 둥근 끝, 고르지 않은 굵기, 타일에 닿게 납작하다
+        t, r, rng = Tubes(), BAR_THIN / 2, random.Random(6)
+        ends = [(BAR_LEN / 2 - r + r * math.sin(a), r * math.cos(a)) for a in np.linspace(math.pi / 2 - 0.12, 0, 7)]
+        xs = np.linspace(-BAR_LEN / 2 + r + 3, BAR_LEN / 2 - r - 3, 60)
+        spine = [(-x, k) for x, k in ends] + [(x, r + rng.uniform(-0.13, 0.13)) for x in xs] + ends[::-1]
+        t.add([Vector((x, 0, rng.uniform(-0.06, 0.06))) for x, _ in spine], [k for _, k in spine], 20)
+        roll = mesh_object("roll", t.v, t.f, red_clay("clay"))
+        roll.scale, roll.location = (1, 0.55, 1), (0, -r * 0.5, 0)
+        if cast:
+            catcher((-600, 0.02, -600), (600, 3, 600))
+        lamp(200)
+        layers.append(shoot(sc, f"{tmp}/bar_{int(cast)}.png", 72 if not cast else 48))
+    save(CORE, "holiday_bar.webp", over(layers[0], shade_only(layers[1], 0.55, 0.08, (2 * s, 2 * s))), 93)
+
+
 def marks(tmp):
     shot(tmp, "day_pin", 18, 7, lambda: pin(0, 0, 3.0, 9.0, brass("b")), strength=0.62)
     shot(tmp, "day_hoop", 46, 4, hoop)
@@ -473,7 +499,7 @@ def plaques(tmp, languages=(False, True)):
             save(CORE_KO if korean else CORE, f"month_plaque_{i + 1}.webp", over(top, shade_only(low, 0.62, 0.08, (5 * s, 5 * s))), 91)
 
 
-WEEK = {False: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], True: list("월화수목금토일")}
+WEEK = {False: list("MTWTFSS"), True: list("월화수목금토일")}
 WEEK_INK = {5: (0x34, 0x59, 0x7F), 6: (0xA8, 0x34, 0x26)}
 
 
@@ -483,7 +509,7 @@ def weekdays(_tmp):
     for korean, names in WEEK.items():
         sheet = np.zeros((h * s, w * s * 7, 4), np.float32)
         for i, name in enumerate(names):
-            mark = centred(name, HANGUL if korean else LATIN, 12.5 if korean else 12.0, 0, 0, 0.0 if korean else 0.22)
+            mark = centred(name, HANGUL if korean else LATIN, 12.5 if korean else 13.2, 0, 0, 0.0 if korean else 0.26)
             press = stamp(w, h, [mark])
             a = cv2.resize(ink_mask(press, i), (w * s, h * s), interpolation=cv2.INTER_AREA)
             g = cv2.resize(cv2.GaussianBlur(press, (0, 0), 3), (w * s, h * s), interpolation=cv2.INTER_AREA)
@@ -496,11 +522,11 @@ def weekdays(_tmp):
         save(CORE_KO if korean else CORE, "weekday_stamps.webp", (sheet * 255).astype(np.uint8), 92)
 
 
-JOBS = {"board": board, "tiles": tiles, "marks": marks, "plaques": plaques, "plaques_en": lambda tmp: plaques(tmp, (False,)), "weekdays": weekdays}
+JOBS = {"board": board, "tiles": tiles, "marks": marks, "bar": holiday_bar, "plaques": plaques, "plaques_en": lambda tmp: plaques(tmp, (False,)), "weekdays": weekdays}
 
 if __name__ == "__main__":
     folder = sys.argv[1]
     os.makedirs(folder, exist_ok=True)
     os.makedirs(CORE_KO, exist_ok=True)
-    for one in [a for a in sys.argv[2:] if not a.startswith("--")] or ["board", "tiles", "marks", "plaques", "weekdays"]:
+    for one in [a for a in sys.argv[2:] if not a.startswith("--")] or ["board", "tiles", "marks", "bar", "plaques", "weekdays"]:
         JOBS[one](folder)

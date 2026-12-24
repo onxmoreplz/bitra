@@ -43,6 +43,12 @@ class CalendarKoScreenshotTest {
     @Test
     fun formNew() = capture("day_sheet_new") { DaySheetNewPreview() }
 
+    @Test
+    fun formLocked() = capture("day_sheet_locked") { DaySheetLockedPreview() }
+
+    @Test
+    fun holidayMenu() = capture("holiday_menu") { HolidayMenuPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }

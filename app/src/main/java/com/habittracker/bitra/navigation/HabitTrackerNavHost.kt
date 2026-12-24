@@ -121,7 +121,10 @@ fun HabitTrackerNavHost(
             )
             licensesScreen(onBack = { navController.popBackStack() })
             archiveDestination(navController)
-            calendarScreen(onBack = { navController.popBackStack() })
+            calendarScreen(
+                onBack = { navController.popBackStack() },
+                onRequireUpgrade = { navController.navigateToPaywall() },
+            )
             diaryDestination(navController)
             signInSheet(onClose = { navController.popBackStack() })
             paywallSheet(

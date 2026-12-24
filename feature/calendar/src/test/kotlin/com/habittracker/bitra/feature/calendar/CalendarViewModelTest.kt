@@ -3,13 +3,22 @@ package com.habittracker.bitra.feature.calendar
 import com.habittracker.bitra.core.designsystem.component.CalendarLayout
 import com.habittracker.bitra.core.designsystem.component.monthWeeks
 import com.habittracker.bitra.core.data.repository.ScheduleDraft
+import com.habittracker.bitra.core.domain.Entitlements
+import com.habittracker.bitra.core.domain.Feature
+import com.habittracker.bitra.core.model.Holiday
+import com.habittracker.bitra.core.model.HolidaySpan
+import com.habittracker.bitra.core.model.HolidayType
+import com.habittracker.bitra.core.designsystem.component.CalendarPiece
+import com.habittracker.bitra.core.designsystem.component.HolidayBar
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.model.HolidayName
 import com.habittracker.bitra.core.model.HolidayRegion
 import com.habittracker.bitra.core.model.ScheduleKind
 import com.habittracker.bitra.core.model.ScheduleReminder
+import com.habittracker.bitra.core.testing.repository.TestEntitlementRepository
 import com.habittracker.bitra.core.testing.repository.TestHolidayRepository
 import com.habittracker.bitra.core.testing.repository.TestScheduleRepository
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -30,11 +39,12 @@ class CalendarViewModelTest {
     private val today = LocalDate.of(2026, 12, 22)
     private val repository = TestScheduleRepository(today)
     private val holidays = TestHolidayRepository()
+    private val entitlements = TestEntitlementRepository(Feature.CALENDAR_ICONS)
     private lateinit var viewModel: CalendarViewModel
 
     @Before
     fun setUp() {
-        viewModel = CalendarViewModel(repository, holidays)
+        viewModel = CalendarViewModel(repository, holidays, entitlements)
     }
 
     private val state get() = viewModel.state.value
@@ -65,7 +75,7 @@ class CalendarViewModelTest {
             ScheduleFormIntent.TypeTitle("저녁 약속"),
             ScheduleFormIntent.TurnTime(true),
             ScheduleFormIntent.ChooseTime(LocalTime.of(19, 0)),
-            ScheduleFormIntent.Save,
+            ScheduleFormIntent.Save(),
         )
         assertNull(state.form)
         val saved = state.selectedMarks.schedules.single()
@@ -83,11 +93,10 @@ class CalendarViewModelTest {
     }
 
     @Test
-    fun turningTheIconOnStartsWithAStarAndOffRemovesIt() = runTest {
-        send(CalendarIntent.SelectDay(today), ScheduleFormIntent.TurnIcon(true))
-        assertEquals(ScheduleKind.SPECIAL, state.form?.kind)
-        assertEquals(false, state.form?.yearly)
-        send(ScheduleFormIntent.ChooseKind(ScheduleKind.BIRTHDAY), ScheduleFormIntent.TurnIcon(false))
+    fun takingTheIconOffMakesItAPlainEventAgain() = runTest {
+        send(CalendarIntent.SelectDay(today), ScheduleFormIntent.ChooseKind(ScheduleKind.BIRTHDAY))
+        assertEquals(true, state.form?.yearly)
+        send(ScheduleFormIntent.ChooseKind(ScheduleKind.EVENT))
         assertEquals(ScheduleKind.EVENT, state.form?.kind)
         assertEquals(false, state.form?.yearly)
     }
@@ -98,10 +107,64 @@ class CalendarViewModelTest {
             CalendarIntent.SelectDay(today),
             ScheduleFormIntent.TurnTime(true),
             ScheduleFormIntent.TurnYearly(true),
-            ScheduleFormIntent.TurnIcon(true),
+            ScheduleFormIntent.ChooseKind(ScheduleKind.HOSPITAL),
         )
         assertEquals(CalendarReducer.DEFAULT_TIME, state.form?.time)
         assertEquals(true, state.form?.yearly)
+    }
+
+    /** 병원 조각만 붙이고 바로 저장해도 된다. */
+    @Test
+    fun anIconWithoutATitleIsSavedUnderItsName() = runTest {
+        send(
+            CalendarIntent.SelectDay(today),
+            ScheduleFormIntent.ChooseKind(ScheduleKind.HOSPITAL),
+            ScheduleFormIntent.Save(untitled = "병원"),
+        )
+        val saved = repository.schedules.value.single()
+        assertEquals("병원", saved.title)
+        assertEquals(ScheduleKind.HOSPITAL, saved.kind)
+        assertEquals(false, state.selectedMarks.hasRing)
+    }
+
+    @Test
+    fun withoutTheSubscriptionAnIconOpensThePaywall() = runTest {
+        entitlements.state.value = Entitlements.NONE
+        send(CalendarIntent.SelectDay(today), ScheduleFormIntent.ChooseKind(ScheduleKind.LUNCH))
+        assertEquals(ScheduleKind.EVENT, state.form?.kind)
+        assertEquals(CalendarSideEffect.OpenPaywall, viewModel.sideEffect.first())
+    }
+
+    /** 구독이 끝나도 이미 붙인 아이콘은 남고, 이름을 고치거나 아이콘을 뗄 수 있다. */
+    @Test
+    fun iconsAlreadyPinnedStayAfterTheSubscriptionEnds() = runTest {
+        repository.save(ScheduleDraft("a", today, null, "엄마", ScheduleKind.BIRTHDAY, yearly = true))
+        entitlements.state.value = Entitlements.NONE
+        send(
+            CalendarIntent.OpenSchedule("a"),
+            ScheduleFormIntent.TypeTitle("엄마 생신"),
+            ScheduleFormIntent.Save(),
+        )
+        assertEquals(ScheduleKind.BIRTHDAY, repository.schedules.value.single().kind)
+        send(CalendarIntent.OpenSchedule("a"), ScheduleFormIntent.ChooseKind(ScheduleKind.EVENT))
+        assertEquals(ScheduleKind.EVENT, state.form?.kind)
+    }
+
+    @Test
+    fun everyIconHasAPieceAndALabel() {
+        assertEquals(ScheduleKind.entries.toSet() - ScheduleKind.EVENT, CalendarPiece.kinds.keys)
+        assertEquals(ScheduleKind.entries.toSet(), KindLabels.keys)
+    }
+
+    /** 설날 연휴 2027-02-06(토)~09(화): 일요일에 시작하는 달력에서는 두 줄에 걸친다. */
+    @Test
+    fun aHolidayBarRunsAcrossTheWeeks() {
+        val days = (6..9).map { Holiday(LocalDate.of(2027, 2, it), HolidayName.SEOLLAL, HolidayType.DAY_OFF) }
+        val marks = MonthMarks(emptyMap(), HolidaySpan.of(days))
+        val weeks = monthWeeks(YearMonth.of(2027, 2), DayOfWeek.SUNDAY).map(::MonthWeek)
+        assertEquals(listOf(HolidayBar(first = 6, last = 6, intoLater = true)), marks.barsIn(weeks[0]))
+        assertEquals(listOf(HolidayBar(first = 0, last = 2, fromEarlier = true)), marks.barsIn(weeks[1]))
+        assertTrue(marks.barsIn(weeks[2]).isEmpty())
     }
 
     @Test
@@ -110,7 +173,7 @@ class CalendarViewModelTest {
         send(CalendarIntent.SelectDay(today))
         assertEquals(state.formDay, state.formPreview)
         send(ScheduleFormIntent.ChooseKind(ScheduleKind.CAT))
-        assertEquals(ScheduleKind.CAT, state.formPreview.special)
+        assertEquals(ScheduleKind.CAT, state.formPreview.icon)
         assertEquals(listOf("점심"), state.formDay.schedules.map { it.title })
         // 고치는 중인 일정은 목록에서 빠진다
         send(CalendarIntent.OpenSchedule("a"))
@@ -119,7 +182,7 @@ class CalendarViewModelTest {
 
     @Test
     fun aBlankTitleIsNotSaved() = runTest {
-        send(CalendarIntent.AddSchedule, ScheduleFormIntent.TypeTitle("  "), ScheduleFormIntent.Save)
+        send(CalendarIntent.AddSchedule, ScheduleFormIntent.TypeTitle("  "), ScheduleFormIntent.Save())
         assertTrue(state.form != null)
         assertTrue(repository.schedules.value.isEmpty())
     }
@@ -135,7 +198,7 @@ class CalendarViewModelTest {
     @Test
     fun movingTheDateShowsTheDayItWasSavedOn() = runTest {
         repository.save(ScheduleDraft("a", LocalDate.of(2026, 12, 31), null, "송년회"))
-        send(CalendarIntent.OpenSchedule("a"), ScheduleFormIntent.MoveDate(1), ScheduleFormIntent.Save)
+        send(CalendarIntent.OpenSchedule("a"), ScheduleFormIntent.MoveDate(1), ScheduleFormIntent.Save())
         assertEquals(YearMonth.of(2027, 1), state.month)
         assertEquals(LocalDate.of(2027, 1, 1), state.selected)
         assertEquals("a", state.selectedMarks.schedules.single().id)
@@ -148,7 +211,7 @@ class CalendarViewModelTest {
             ScheduleFormIntent.ChooseKind(ScheduleKind.BIRTHDAY),
             ScheduleFormIntent.TypeTitle("엄마"),
             ScheduleFormIntent.ChooseReminder(ScheduleReminder.DAY_BEFORE),
-            ScheduleFormIntent.Save,
+            ScheduleFormIntent.Save(),
         )
         val saved = repository.schedules.value.single()
         assertEquals(ScheduleKind.BIRTHDAY, saved.kind)
@@ -156,7 +219,7 @@ class CalendarViewModelTest {
         assertEquals(ScheduleReminder.DAY_BEFORE, saved.reminder)
         repeat(12) { send(CalendarIntent.ShowNextMonth) }
         send(CalendarIntent.SelectDay(today.plusYears(1)))
-        assertEquals(ScheduleKind.BIRTHDAY, state.selectedMarks.special)
+        assertEquals(ScheduleKind.BIRTHDAY, state.selectedMarks.icon)
     }
 
     @Test
@@ -178,7 +241,7 @@ class CalendarViewModelTest {
             CalendarIntent.SelectDay(nextYear),
             CalendarIntent.OpenSchedule("a"),
             ScheduleFormIntent.TypeTitle("엄마 생신"),
-            ScheduleFormIntent.Save,
+            ScheduleFormIntent.Save(),
         )
         assertEquals(nextYear, state.selected)
         assertEquals("엄마 생신", state.selectedMarks.schedules.single().title)

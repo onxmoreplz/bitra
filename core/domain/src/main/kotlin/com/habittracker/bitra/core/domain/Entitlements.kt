@@ -8,6 +8,9 @@ enum class Feature {
     UNLIMITED_HABITS,
     PREMIUM_SKINS,
 
+    /** 달력 일정에 아이콘(생일·병원·점심 등) 붙이기 (2026-12-23 결정). */
+    CALENDAR_ICONS,
+
     /** 습관 알림(푸시). 유료 로그인 회원 전용 (2026-12-02 결정). */
     HABIT_REMINDERS,
 }

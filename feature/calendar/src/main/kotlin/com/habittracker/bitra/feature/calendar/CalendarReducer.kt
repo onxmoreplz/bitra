@@ -38,10 +38,15 @@ internal object CalendarReducer {
 
     private fun reduceForm(state: CalendarState, form: ScheduleForm, intent: ScheduleFormIntent): CalendarState =
         when (intent) {
-            ScheduleFormIntent.Save -> if (form.canSave) state.afterSaving(form) else state
+            is ScheduleFormIntent.Save -> if (form.canSave) state.afterSaving(form) else state
             ScheduleFormIntent.Delete, ScheduleFormIntent.Close -> state.copy(form = null)
-            else -> state.copy(form = editForm(form, intent))
+            else -> if (needsUpgrade(state, intent)) state else state.copy(form = editForm(form, intent))
         }
+
+    /** 구독 없이 아이콘을 새로 붙이려 하나. 떼거나, 이미 붙은 아이콘을 두고 다른 것을 고치는 일은 막지 않는다. */
+    fun needsUpgrade(state: CalendarState, intent: CalendarIntent): Boolean =
+        intent is ScheduleFormIntent.ChooseKind && intent.kind.hasIcon &&
+            !state.iconsUnlocked && state.form != null && state.form.kind != intent.kind
 
     private fun editForm(form: ScheduleForm, intent: ScheduleFormIntent): ScheduleForm = when (intent) {
         is ScheduleFormIntent.TypeTitle -> form.copy(title = Schedule.clip(intent.text))
@@ -50,7 +55,6 @@ internal object CalendarReducer {
         is ScheduleFormIntent.ChooseTime -> form.copy(time = intent.time)
         is ScheduleFormIntent.TurnYearly -> form.copy(yearly = intent.on)
         is ScheduleFormIntent.ChooseReminder -> form.copy(reminder = intent.reminder)
-        is ScheduleFormIntent.TurnIcon -> form.withKind(if (intent.on) ScheduleKind.SPECIAL else ScheduleKind.EVENT)
         is ScheduleFormIntent.ChooseKind -> form.withKind(intent.kind)
         else -> form
     }

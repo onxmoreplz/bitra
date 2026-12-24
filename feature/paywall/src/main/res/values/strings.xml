@@ -4,6 +4,7 @@
     <string name="paywall_body">Bitra Plus lifts the limits on how many jars you can have.</string>
     <string name="paywall_benefit_jars">As many jars as you like</string>
     <string name="paywall_benefit_shared">Join more than one shared jar</string>
+    <string name="paywall_benefit_calendar">Pin icons to your calendar days</string>
     <string name="paywall_plan_monthly">Monthly</string>
     <string name="paywall_plan_yearly">Yearly</string>
     <string name="paywall_plan_other">Bitra Plus</string>

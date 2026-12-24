@@ -39,12 +39,14 @@ private val Holidays = HolidayCalendar(
 )
 
 private val Samples = listOf(
-    schedule(1, LocalDate.of(2026, 12, 4), "Dentist", LocalTime.of(14, 30)),
-    schedule(2, LocalDate.of(2026, 12, 15), "Team lunch", LocalTime.of(12, 0)),
+    schedule(1, LocalDate.of(2026, 12, 4), "Dentist", LocalTime.of(14, 30)).copy(kind = ScheduleKind.HOSPITAL),
+    schedule(2, LocalDate.of(2026, 12, 15), "Team lunch", LocalTime.of(12, 0)).copy(kind = ScheduleKind.LUNCH),
     schedule(3, Today, "Buy a cake"),
     schedule(4, ChristmasEve, "Day off"),
     schedule(5, ChristmasEve, "Dinner with Mina", LocalTime.of(19, 0)),
-    schedule(6, LocalDate.of(2026, 12, 31), "Year-end party", LocalTime.of(20, 0)),
+    schedule(6, LocalDate.of(2026, 12, 31), "Year-end party", LocalTime.of(20, 0)).copy(kind = ScheduleKind.DRINK),
+    schedule(12, LocalDate.of(2026, 12, 2), "Call the landlord"),
+    schedule(13, LocalDate.of(2026, 12, 19), "Jeju", LocalTime.of(9, 0)).copy(kind = ScheduleKind.TRIP),
     special(7, LocalDate.of(2026, 12, 8), "First birthday", ScheduleKind.BABY),
     special(8, LocalDate.of(2026, 12, 10), "Nabi", ScheduleKind.CAT),
     special(9, LocalDate.of(2026, 12, 17), "Our wedding day", ScheduleKind.WEDDING),

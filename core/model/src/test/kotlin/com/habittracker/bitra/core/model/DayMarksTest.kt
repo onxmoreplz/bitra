@@ -21,7 +21,7 @@ class DayMarksTest {
     @Test
     fun aYearlyBirthdayGetsARingEveryYear() {
         val marks = DayMarks.of(month, listOf(schedule("엄마", ScheduleKind.BIRTHDAY, yearly = true)), emptyList())
-        assertEquals(ScheduleKind.BIRTHDAY, marks.getValue(day).special)
+        assertEquals(ScheduleKind.BIRTHDAY, marks.getValue(day).icon)
         assertTrue(marks.getValue(day).hasRing)
         assertFalse(marks.getValue(day).hasPlans)
     }
@@ -36,7 +36,7 @@ class DayMarksTest {
         val marks = DayMarks.of(month, emptyList(), listOf(Holiday(day, HolidayName.SEOLLAL, HolidayType.DAY_OFF)))
         assertTrue(marks.getValue(day).isDayOff)
         assertFalse(marks.getValue(day).hasRing)
-        assertNull(marks.getValue(day).special)
+        assertNull(marks.getValue(day).icon)
     }
 
     @Test
@@ -53,5 +53,18 @@ class DayMarksTest {
         val marks = DayMarks.of(month, listOf(plan, birthday), emptyList()).getValue(day)
         assertEquals(listOf("생일", "점심"), marks.schedules.map { it.id })
         assertTrue(marks.hasPlans)
+    }
+
+    @Test
+    fun everydayIconsHaveNoRingAndComeAfterAnniversaries() {
+        val lunch = schedule("점심", ScheduleKind.LUNCH, yearly = true)
+        val birthday = schedule("생일", ScheduleKind.BIRTHDAY, yearly = true)
+        val lunchOnly = DayMarks.of(month, listOf(lunch), emptyList()).getValue(day)
+        assertEquals(ScheduleKind.LUNCH, lunchOnly.icon)
+        assertFalse(lunchOnly.hasRing)
+        assertFalse(lunchOnly.hasPlans)
+        val both = DayMarks.of(month, listOf(lunch, birthday), emptyList()).getValue(day)
+        assertEquals(ScheduleKind.BIRTHDAY, both.icon)
+        assertTrue(both.hasRing)
     }
 }

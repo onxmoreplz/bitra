@@ -18,8 +18,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,9 +36,6 @@ import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import com.habittracker.bitra.core.designsystem.component.BitraMenu
-import com.habittracker.bitra.core.designsystem.component.BitraMenuItem
-import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
 import com.habittracker.bitra.core.designsystem.component.WallBackdrop
 import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
@@ -45,9 +44,21 @@ import com.habittracker.bitra.core.model.HolidayRegion
 import com.habittracker.bitra.core.model.ScheduleReminder
 
 @Composable
-internal fun CalendarRoute(onBack: () -> Unit, viewModel: CalendarViewModel = hiltViewModel()) {
+internal fun CalendarRoute(
+    onBack: () -> Unit,
+    onRequireUpgrade: () -> Unit,
+    viewModel: CalendarViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val currentOnRequireUpgrade by rememberUpdatedState(onRequireUpgrade)
+    LaunchedEffect(viewModel) {
+        viewModel.sideEffect.collect { effect ->
+            when (effect) {
+                CalendarSideEffect.OpenPaywall -> currentOnRequireUpgrade()
+            }
+        }
+    }
     // 알림을 켤 때 권한이 없으면 안내 → 권한 창을 거친 뒤에만 켠다
     var asking by remember { mutableStateOf<ScheduleFormIntent.ChooseReminder?>(null) }
     val onIntent: (CalendarIntent) -> Unit = { intent ->
@@ -88,7 +99,7 @@ internal fun CalendarScreen(
         Column(modifier = Modifier.windowInsetsPadding(TopAndSides)) {
             CalendarTopBar(region = state.holidays.region, onIntent = onIntent, onBack = onBack)
             if (month != null && today != null && selected != null) {
-                val marks = remember(month, state.schedules, state.holidays) { MonthMarks(state.marks) }
+                val marks = remember(month, state.schedules, state.holidays) { MonthMarks(state.marks, state.spans) }
                 val board: @Composable () -> Unit = {
                     CeramicBoard(
                         month = month,
@@ -178,32 +189,7 @@ private fun CalendarTopBar(region: HolidayRegion, onIntent: (CalendarIntent) -> 
                 contentDescription = stringResource(R.string.calendar_add),
                 onClick = { onIntent(CalendarIntent.AddSchedule) },
             )
-            RegionMenu(region = region, onChoose = { onIntent(CalendarIntent.ChooseRegion(it)) })
-        }
-    }
-}
-
-/** ⋯ 메뉴: 공휴일을 어느 나라 기준으로 볼지. 지금 고른 줄 앞에 체크가 붙는다. */
-@Composable
-private fun RegionMenu(region: HolidayRegion, onChoose: (HolidayRegion) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        BitraRoundButton(
-            symbol = stringResource(R.string.calendar_menu_symbol),
-            contentDescription = stringResource(R.string.calendar_menu),
-            onClick = { open = true },
-        )
-        BitraMenu(expanded = open, onDismissRequest = { open = false }) {
-            HolidayRegion.entries.forEach { choice ->
-                val label = stringResource(choice.label)
-                BitraMenuItem(
-                    text = if (choice == region) "✓ $label" else label,
-                    onClick = {
-                        open = false
-                        onChoose(choice)
-                    },
-                )
-            }
+            HolidayMenu(region = region, onChoose = { onIntent(CalendarIntent.ChooseRegion(it)) })
         }
     }
 }

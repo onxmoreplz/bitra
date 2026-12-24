@@ -1,6 +1,7 @@
 """달력 타일에 붙는 작은 도자기 조각을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22, 2026-12-23 색 유약 도자기로 바꿈).
 
-  piece_<이름>.webp     특별한 날·명절 조각: 케이크, 반지, 젖병, 강아지, 고양이, 별, 하트, 사탕, 트리, 복주머니, 보름달, 바람개비, 호박
+  piece_<이름>.webp     특별한 날·명절 조각: 케이크, 반지, 젖병, 강아지, 고양이, 별, 하트, 사탕, 트리, 복주머니, 보름달, 바람개비, 호박,
+                        청진기, 선물, 점심, 저녁, 커피, 술잔, 비행기, 아령, 동전, 책, 가위, 영화, 꽃, 집
 
 판·타일·고리는 render_ceramic_calendar.py 가 만든다. 모양은 모두 이 파일의 좌표로 만들었다. 사진·AI 그림은 쓰지 않는다. 빛은 판과 같은 왼쪽 위.
 사용: python scripts/calendar/render_calendar_pieces.py <임시폴더> [이름 ...] [--quick]   (저장소 루트에서)
@@ -46,13 +47,13 @@ def shot(tmp, name, side, scale, build, back=0.0, strength=0.62, quality=93, sam
 # ---------------------------------------------------------------- 도자기 조각 (20 단위 안팎)
 
 def paint(name, color, rough=0.62):
-    """색 유약을 발라 구운 도자기: 고인 자리는 짙고, 반들거리는 면에 창빛이 맺힌다 (2026-12-23, 칠한 나무에서 바꿈)."""
+    """색 유약을 발라 구운 무광 도자기: 고인 자리는 짙고, 빛은 맺히지 않고 부드럽게 번진다 (2026-12-23, 판·타일과 같은 무광)."""
     m, nt, out = material(name)
     co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
     n = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 0.30, "Detail": 4.0, "Roughness": 0.6}).outputs[0]
     b = add(nt, "ShaderNodeBsdfPrincipled", {
-        "Base Color": ramp(nt, n, [(0.32, tuple(c * 0.80 for c in color)), (0.62, color)]), "Roughness": 0.34, "Specular IOR Level": 0.4,
-        "Coat Weight": 0.9, "Coat Roughness": 0.08,
+        "Base Color": ramp(nt, n, [(0.32, tuple(c * 0.80 for c in color)), (0.62, color)]), "Roughness": 0.56, "Specular IOR Level": 0.32,
+        "Coat Weight": 0.12, "Coat Roughness": 0.40,
         "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.5, "Distance": 0.35, "Height": n}).outputs[0]})
     nt.links.new(b.outputs[0], out.inputs[0])
     return m
@@ -236,7 +237,167 @@ def pumpkin():
     cut(oval(4.2, 6.6, 3.0, 1.6, tilt=20), 3.8, 1.2, GREEN, 0.3)
 
 
-PIECES = {f.__name__: f for f in (cake, rings, bottle, dog, cat, star, heart, candy, tree, pouch, moon, pinwheel, pumpkin)}
+# ---------------------------------------------------------------- 하루하루의 일 (2026-12-23)
+
+STEEL, CLAY, NAVY, SAGE = (0.46, 0.47, 0.47), (0.47, 0.17, 0.085), (0.060, 0.115, 0.190), (0.25, 0.36, 0.22)
+
+
+def turn(points, degrees, cx=0.0, cz=0.0):
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    return [(cx + x * c - z * s, cz + x * s + z * c) for x, z in points]
+
+
+def curve(points, n=40):
+    """점들을 지나는 부드러운 선 (Catmull-Rom)."""
+    p = [points[0], *points, points[-1]]
+    out = []
+    for i in range(1, len(p) - 2):
+        a, b, c, d = (np.array(q, float) for q in p[i - 1:i + 3])
+        for t in np.linspace(0, 1, n // (len(p) - 3) + 1)[:-1]:
+            out.append(tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
+    return out + [tuple(points[-1])]
+
+
+def stethoscope():
+    for s in (-1, 1):
+        line(curve([(s * 3.4, 10.6), (s * 6.4, 8.2), (s * 5.8, 3.2), (0, -1.6)]), 1.4, 0.95, NAVY)
+        cut(oval(s * 3.0, 10.7, 1.7, 1.3, n=24, tilt=s * -28), 2.6, 2.0, CREAM, 0.4)
+    line(curve([(0, -1.6), (-0.4, -6.6), (2.6, -9.6), (6.4, -7.8), (7.6, -3.4)]), 1.4, 0.95, NAVY)
+    cut(oval(7.6, -0.6, 3.6), 3.0, 3.0, STEEL, 0.7)
+    cut(oval(7.6, -0.6, 2.3), 3.5, 0.8, WHITE, 0.3)
+
+
+def gift():
+    cut(bar(0, -4.2, 16.4, 11.6, 1.1), 3.2, 3.2, (0.80, 0.66, 0.47))
+    cut(bar(0, 2.8, 18.8, 4.4, 1.0), 3.9, 3.9, (0.86, 0.73, 0.54))
+    cut(bar(0, -4.2, 3.4, 11.8, 0.4), 3.7, 1.0, RED, 0.2)
+    cut(bar(0, 2.8, 3.6, 4.6, 0.4), 4.4, 1.0, RED, 0.2)
+    for s in (-1, 1):
+        cut(oval(s * 3.9, 7.6, 4.1, 2.7, tilt=s * 24), 3.6, 2.6, RED, 0.8)
+        cut(oval(s * 4.3, 7.8, 1.9, 1.0, tilt=s * 24), 3.75, 0.5, (0.27, 0.026, 0.020), 0.15)
+    cut(oval(0, 6.2, 1.8, 1.7, n=28), 4.6, 2.6, RED, 0.7)
+
+
+def lunch():
+    for x0, x1 in ((-1.6, 7.4), (1.4, 10.4)):
+        line([(x0, 2.0), (x1, 11.6)], 2.0, 0.62, BROWN)
+    cut(oval(0, 0.6, 8.4, 5.4), 2.8, 2.6, WHITE, 1.0)
+    for x, z in ((-3.4, 3.4), (0.4, 4.6), (3.2, 2.9)):
+        cut(oval(x, z, 0.85, 0.65, n=18), 3.1, 0.5, SAGE, 0.15)
+    cut(oval(0, 0.8, 10.4, 9.6, n=40, a0=180, a1=361), 3.6, 3.6, (0.20, 0.33, 0.42), 0.8)
+    cut(bar(0, 0.5, 21.4, 1.7, 0.8), 4.0, 3.6, (0.27, 0.42, 0.51), 0.4)
+    cut(bar(0, -9.2, 8.4, 2.2, 0.6), 3.0, 3.0, (0.20, 0.33, 0.42), 0.4)
+
+
+def dinner():
+    cut(oval(0, 0, 7.6), 2.4, 2.4, WHITE, 0.9)
+    cut(oval(0, 0, 5.0), 2.7, 0.5, (0.80, 0.74, 0.62), 0.2)
+    cut(oval(-0.4, -0.2, 3.3, 2.4, tilt=18), 3.8, 1.4, CLAY, 0.6)
+    cut(oval(1.8, 1.8, 1.7, 0.9, n=24, tilt=40), 3.9, 0.8, GREEN, 0.25)
+    cut(bar(-10.0, -4.0, 1.5, 11.0, 0.7), 2.2, 1.2, GOLD, 0.3)
+    cut(bar(-10.0, 2.8, 3.6, 3.0, 0.9), 2.5, 1.5, GOLD, 0.3)
+    for dx in (-1.35, 0, 1.35):
+        cut(bar(-10.0 + dx, 6.0, 0.85, 5.6, 0.4), 2.2, 1.2, GOLD, 0.2)
+    cut(bar(10.0, -4.4, 1.5, 10.2, 0.7), 2.2, 1.2, GOLD, 0.3)
+    cut(soft([(9.2, 0.4), (10.8, 0.4), (11.4, 4.8), (10.2, 9.0), (9.2, 9.0)], 0.6), 2.2, 1.2, GOLD, 0.3)
+
+
+def coffee():
+    ob = lathe("ear", rounded([(2.5, 0), (2.5, 2.2), (4.4, 2.2), (4.4, 0)], 0.8, 6), paint("ear", CLAY), 64)
+    ob.rotation_euler, ob.location = (math.pi / 2, 0, 0), (7.2, 0, -2.2)
+    cut(soft([(-8.2, 3.4), (-7.2, -6.6), (-4.4, -8.4), (3.6, -8.4), (6.4, -6.6), (7.4, 3.4)], 1.6), 3.6, 3.6, CLAY, 0.9)
+    cut(bar(-0.4, 3.2, 16.6, 1.9, 0.9), 4.1, 3.8, CREAM, 0.4)
+    cut(bar(-0.4, -9.4, 18.6, 1.9, 0.9), 3.2, 3.2, CREAM, 0.4)
+    for x in (-3.4, 0.2, 3.8):
+        line(curve([(x, 5.8), (x + 1.0, 7.4), (x - 0.7, 9.2), (x + 0.4, 11.0)]), 1.4, 0.62, WHITE)
+
+
+def drink():
+    cut(soft([(-5.8, 10.8), (-6.2, 4.4), (-4.0, 0.2), (0, -1.6), (4.0, 0.2), (6.2, 4.4), (5.8, 10.8)], 1.6, 7), 3.2, 3.2, (0.74, 0.78, 0.77), 0.6)
+    cut(soft([(-5.2, 5.6), (-5.0, 3.8), (-3.2, 0.9), (0, -0.4), (3.2, 0.9), (5.0, 3.8), (5.2, 5.6)], 0.9, 7), 3.7, 0.9, (0.33, 0.022, 0.040), 0.3)
+    cut(bar(0, -5.4, 1.7, 8.6, 0.6), 2.8, 2.0, (0.74, 0.78, 0.77), 0.4)
+    cut(bar(0, -10.0, 10.6, 1.9, 0.9), 3.0, 2.8, (0.74, 0.78, 0.77), 0.4)
+
+
+def plane():
+    body = lambda pts: turn(pts, -45, -0.4, -0.4)
+    cut(body(soft([(-1.8, 1.2), (-11.0, -4.2), (-11.0, -6.6), (-1.8, -3.8), (1.8, -3.8), (11.0, -6.6), (11.0, -4.2), (1.8, 1.2)], 0.9)), 2.4, 1.6, BLUE, 0.4)
+    cut(body(soft([(-1.2, -7.8), (-4.8, -10.4), (-4.8, -11.8), (4.8, -11.8), (4.8, -10.4), (1.2, -7.8)], 0.6)), 2.4, 1.6, BLUE, 0.4)
+    cut(body(oval(0, 0.6, 2.3, 12.2, n=56)), 3.8, 3.4, WHITE, 0.9)
+    cut(body(oval(0, 9.3, 1.2, 1.4, n=24)), 4.1, 0.7, INK, 0.2)
+
+
+def dumbbell():
+    tilted = lambda pts: turn(pts, 28)
+    cut(tilted(bar(0, 0, 12.0, 2.5, 1.0)), 2.8, 2.4, GOLD, 0.5)
+    for s in (-1, 1):
+        cut(tilted(bar(s * 5.9, 0, 3.5, 13.0, 1.4)), 4.0, 4.0, NAVY, 0.7)
+        cut(tilted(bar(s * 9.1, 0, 2.9, 9.0, 1.2)), 3.4, 3.4, (0.10, 0.18, 0.28), 0.6)
+
+
+def coins():
+    for x, z, y in ((4.2, 3.8, 1.8), (-3.4, -2.8, 3.8)):
+        cut(oval(x, z, 7.2, n=64), y + 0.8, 2.4, GOLD, 0.6)
+        ob = lathe("rim", rounded([(5.0, 0), (5.0, 0.7), (5.7, 0.7), (5.7, 0)], 0.25, 4), paint("rim", (0.62, 0.32, 0.055)), 64)
+        ob.rotation_euler, ob.location = (math.pi / 2, 0, 0), (x, -y - 0.6, z)
+        p = [(x + math.cos(a) * r, z + math.sin(a) * r) for i in range(10) for a, r in [(math.pi / 2 + i * math.pi / 5, 3.0 if i % 2 == 0 else 1.5)]]
+        cut(soft(p, 0.35), y + 1.3, 0.8, (0.90, 0.60, 0.20), 0.15)
+
+
+def book():
+    cut(soft([(-11.2, -6.4), (-11.2, 7.0), (0, 5.4), (11.2, 7.0), (11.2, -6.4), (0, -8.4)], 0.8), 2.0, 2.0, (0.075, 0.180, 0.150), 0.5)
+    for s in (-1, 1):
+        cut(soft([(s * 0.25, -6.7), (s * 9.8, -4.9), (s * 9.8, 8.2), (s * 5.4, 8.3), (s * 0.25, 6.4)], 0.6), 3.4, 1.6, WHITE, 0.5)
+        for k in range(3):
+            z = 4.2 - k * 3.1
+            line([(s * 2.2, z - 0.3), (s * 7.8, z + 0.7)], 3.35, 0.34, (0.42, 0.34, 0.27))
+    cut(bar(5.2, 5.0, 2.0, 7.6, 0.3), 3.8, 0.5, RED, 0.15)
+
+
+def scissors():
+    for s in (-1, 1):
+        cut(turn(soft([(-1.4, -1.0), (1.4, -1.0), (1.2, 8.0), (0.0, 12.0), (-1.1, 8.0)], 0.5), s * 17, 0, -0.6), 2.6 + 0.7 * s, 1.4, STEEL, 0.35)
+        ob = lathe("grip", rounded([(2.0, 0), (2.0, 2.6), (3.9, 2.6), (3.9, 0)], 0.8, 6), paint("grip", CLAY), 64)
+        ob.rotation_euler, ob.location = (math.pi / 2, 0, 0), (s * 4.5, 0, -7.4)
+        cut(turn(bar(0, -2.6, 2.4, 5.0, 0.8), s * -34, 0, -0.6), 2.6, 2.2, CLAY, 0.5)
+    cut(oval(0, 0, 1.1, n=24), 4.0, 1.6, GOLD, 0.3)
+
+
+def movie():
+    cut(bar(0, -3.6, 19.4, 12.6, 1.2), 3.4, 3.4, INK)
+    for k in range(3):
+        cut(bar(0 if k == 0 else -2.4, -1.4 - k * 2.9, 14.4 if k == 0 else 9.6, 0.7, 0.3), 3.6, 0.5, (0.72, 0.68, 0.60), 0.1)
+    for z, a, y in ((4.0, 0, 3.7), (6.0, 13, 3.4)):
+        base = (-9.6, z)
+        cut(turn(bar(9.7, 1.0, 19.4, 3.3, 0.6), a, *base), y, 3.0, INK, 0.3)
+        for k in range(4):
+            x, lean = 2.4 + k * 4.6, 1.6 if a else -1.6
+            cut(turn([(x, -0.4), (x + 2.1, -0.4), (x + 2.1 + lean, 2.4), (x + lean, 2.4)], a, *base), y + 0.25, 0.5, WHITE, 0.12)
+
+
+def flower():
+    line(curve([(0, 1), (0.7, -5), (-0.4, -11.4)]), 1.0, 0.85, GREEN)
+    for s, z in ((1, -7.6), (-1, -5.6)):
+        cut(oval(s * 3.5, z, 3.5, 1.6, tilt=s * 32), 1.8, 1.2, GREEN, 0.4)
+    for k in range(6):
+        a = math.radians(k * 60 + 30)
+        cut(oval(math.cos(a) * 4.5, 4.0 + math.sin(a) * 4.5, 3.4, 2.5, tilt=k * 60 + 30), 2.9 + 0.18 * (k % 2), 1.8, (0.86, 0.60, 0.53), 0.7)
+    cut(oval(0, 4.0, 2.5), 4.1, 2.0, GOLD, 0.7)
+
+
+def house():
+    cut(bar(5.6, 7.0, 2.8, 6.0, 0.4), 2.2, 2.2, CLAY)
+    cut(bar(0, -4.4, 15.4, 12.4, 0.8), 3.2, 3.2, CREAM)
+    cut(soft([(-10.8, 0.8), (0, 10.6), (10.8, 0.8)], 1.1), 4.2, 4.2, CLAY, 0.6)
+    cut(oval(-3.0, -5.4, 2.1, 2.1, n=20, a0=0, a1=181) + [(-5.1, -10.4), (-0.9, -10.4)], 3.6, 0.8, BROWN, 0.2)
+    cut(bar(3.8, -4.4, 4.2, 4.2, 0.5), 3.6, 0.8, BLUE, 0.2)
+    for w, h in ((4.2, 0.6), (0.6, 4.2)):
+        cut(bar(3.8, -4.4, w, h, 0.2), 3.9, 0.5, WHITE, 0.1)
+
+
+PIECES = {f.__name__: f for f in (
+    cake, rings, bottle, dog, cat, star, heart, candy, tree, pouch, moon, pinwheel, pumpkin,
+    stethoscope, gift, lunch, dinner, coffee, drink, plane, dumbbell, coins, book, scissors, movie, flower, house)}
 
 if __name__ == "__main__":
     folder = sys.argv[1]

@@ -1,27 +1,23 @@
 package com.habittracker.bitra.feature.calendar
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -29,33 +25,38 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
-import com.habittracker.bitra.core.designsystem.component.BitraSwitch
-import com.habittracker.bitra.core.designsystem.component.BitraTextField
+import com.habittracker.bitra.core.designsystem.component.BitraSheet
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.designsystem.component.CalendarDayArt
 import com.habittracker.bitra.core.designsystem.component.DayLook
-import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.component.TimeWheel
+import com.habittracker.bitra.core.designsystem.component.drawDayPieces
 import com.habittracker.bitra.core.designsystem.component.drawDayTile
-import com.habittracker.bitra.core.model.Schedule
+import com.habittracker.bitra.core.model.ScheduleReminder
 import java.time.format.DateTimeFormatter
 
 /**
- * 날짜를 누르면 올라오는 그날의 창 (2026-12-23): 맨 위에 그날의 도자기 타일, 이미 적은 일정, 그 아래에 새 일정을 적는 칸.
+ * 날짜를 누르면 올라오는 그날의 창 (2026-12-23): 맨 위에 그날의 도자기 타일, 이미 적은 일정, 그 아래에 새 일정을 적는 자리.
  * 타일은 지금 고르는 대로(아이콘·고리) 바로 바뀌어, 저장하면 달력에 어떻게 걸릴지 보여 준다.
+ * 상자·스위치·칩을 두지 않는다: 종이에 쓰듯 이름을 적고, 조각을 집고, 말을 고른다.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,13 +67,7 @@ internal fun DaySheet(
     onIntent: (CalendarIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ModalBottomSheet(
-        sheetMaxWidth = MAX_CONTENT_WIDTH_DP.dp,
-        onDismissRequest = { onIntent(ScheduleFormIntent.Close) },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Color.White,
-        modifier = modifier,
-    ) {
+    BitraSheet(onDismissRequest = { onIntent(ScheduleFormIntent.Close) }, modifier = modifier) {
         DaySheetContent(state = state, form = form, art = art, onIntent = onIntent)
     }
 }
@@ -102,10 +97,17 @@ internal fun DaySheetContent(
                     SheetLine()
                 }
             }
-            FormTitle(isNew = form.id == null, onDelete = { onIntent(ScheduleFormIntent.Delete) })
-            FormFields(form = form, onIntent = onIntent)
+            TitleField(form = form, onIntent = onIntent)
+            IconPicker(
+                selected = form.kind,
+                unlocked = state.iconsUnlocked,
+                onChoose = { onIntent(ScheduleFormIntent.ChooseKind(it)) },
+                modifier = Modifier.padding(top = 6.dp, bottom = 10.dp),
+            )
+            SheetLine()
+            FormChoices(form = form, onIntent = onIntent)
         }
-        FormButtons(canSave = form.canSave, onIntent = onIntent)
+        FormButtons(form = form, onIntent = onIntent)
     }
 }
 
@@ -113,33 +115,37 @@ internal fun DaySheetContent(
 @Composable
 private fun DayHeader(look: DayLook, art: CalendarDayArt, onIntent: (CalendarIntent) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
-    val holidays = look.marks.holidays.map { holidayLabel(it) }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).background(ClayFill, HeaderShape),
-    ) {
+    // 기기 형식은 영어를 "2026 Thursday" 로 늘어놓아 순서를 언어팩에서 정한다 (2026-12-24)
+    val yearPattern = stringResource(R.string.calendar_form_year_pattern)
+    val weekday = remember(look.day, locale, yearPattern) {
+        DateTimeFormatter.ofPattern(yearPattern, locale).format(look.day)
+    }
+    val holidays = look.marks.holidays.map { holidayLabel(it) }.joinToString()
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        // 타일의 그림자 여백만큼 왼쪽으로 당겨 아래 글줄과 왼쪽 끝을 맞춘다
         Spacer(
             modifier = Modifier
+                .offset(x = -TileMargin)
                 .size(TILE_SIZE)
-                .drawBehind { drawDayTile(art, look, center, size.width / TILE_UNITS) },
+                .drawBehind {
+                    val unit = size.width / TILE_UNITS
+                    drawDayTile(art, look, center, unit)
+                    drawDayPieces(art, look, center, unit)
+                },
         )
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.weight(1f)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
             Text(
-                text = remember(look.day, locale) { dayFormatter(locale, "MMMd").format(look.day) },
+                text = remember(look.day, locale) { dayFormatter(locale, "MMMMd").format(look.day) },
                 style = MaterialTheme.typography.titleLarge,
             )
-            // 기기 형식은 영어를 "2026 Thursday" 로 늘어놓아 순서를 언어팩에서 정한다 (2026-12-24)
-            val yearPattern = stringResource(R.string.calendar_form_year_pattern)
             Text(
-                text = remember(look.day, locale, yearPattern) {
-                    DateTimeFormatter.ofPattern(yearPattern, locale).format(look.day)
+                text = buildAnnotatedString {
+                    append(weekday)
+                    if (holidays.isNotEmpty()) withStyle(SpanStyle(color = HolidayInk)) { append("  $holidays") }
                 },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.textDp, lineHeight = 20.textDp),
+                color = LabelInk,
             )
-            if (holidays.isNotEmpty()) {
-                Text(text = holidays.joinToString(), style = MaterialTheme.typography.bodyMedium, color = HolidayInk)
-            }
         }
         BitraIconButton(
             icon = BitraIcon.Back,
@@ -150,107 +156,111 @@ private fun DayHeader(look: DayLook, art: CalendarDayArt, onIntent: (CalendarInt
             icon = BitraIcon.Forward,
             contentDescription = stringResource(R.string.calendar_form_day_after),
             onClick = { onIntent(ScheduleFormIntent.MoveDate(1)) },
+            modifier = Modifier.offset(x = 12.dp),
         )
     }
 }
 
+/** 일정 이름. 상자 없이 큰 마루부리로 바로 쓰고 아래에 가는 줄 하나만 긋는다. 비워 두면 고른 아이콘의 이름이 된다. */
 @Composable
-private fun FormTitle(isNew: Boolean, onDelete: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-        Text(
-            text = stringResource(if (isNew) R.string.calendar_form_new else R.string.calendar_form_edit),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.weight(1f),
-        )
-        if (!isNew) {
-            BitraIconButton(
-                icon = BitraIcon.Trash,
-                contentDescription = stringResource(R.string.calendar_form_delete),
-                onClick = onDelete,
-            )
-        }
-    }
-}
-
-/** 내용 · 아이콘 · 시간 · 반복 · 알림. */
-@Composable
-private fun ColumnScope.FormFields(form: ScheduleForm, onIntent: (CalendarIntent) -> Unit) {
-    BitraTextField(
+private fun TitleField(form: ScheduleForm, onIntent: (CalendarIntent) -> Unit) {
+    val style = MaterialTheme.typography.titleLarge.copy(
+        fontSize = 21.textDp,
+        lineHeight = 30.textDp,
+        color = MaterialTheme.colorScheme.onBackground,
+    )
+    val hint = stringResource(if (form.kind.hasIcon) form.kind.label else R.string.calendar_form_hint)
+    BasicTextField(
         value = form.title,
         onValueChange = { onIntent(ScheduleFormIntent.TypeTitle(it)) },
-        label = null,
-        placeholder = stringResource(form.kind.hint),
-        imeAction = ImeAction.Done,
-        maxLength = Schedule.MAX_LENGTH,
+        singleLine = true,
+        textStyle = style,
+        cursorBrush = SolidColor(BitraWalnut),
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences,
+            imeAction = ImeAction.Done,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+        decorationBox = { inner ->
+            Column {
+                Box(modifier = Modifier.padding(top = 18.dp, bottom = 14.dp)) {
+                    if (form.title.isEmpty()) Text(text = hint, style = style, color = FaintInk)
+                    inner()
+                }
+                SheetLine()
+            }
+        },
     )
-    FormSwitch(
-        text = stringResource(R.string.calendar_form_icon),
-        on = form.kind.isSpecial,
-        onChange = { onIntent(ScheduleFormIntent.TurnIcon(it)) },
-        modifier = Modifier.padding(top = 8.dp),
-    )
-    AnimatedVisibility(visible = form.kind.isSpecial) {
-        IconPicker(selected = form.kind, onChoose = { onIntent(ScheduleFormIntent.ChooseKind(it)) })
-    }
-    SheetLine()
-    FormSwitch(
-        text = stringResource(R.string.calendar_form_time),
-        on = form.time != null,
-        onChange = { onIntent(ScheduleFormIntent.TurnTime(it)) },
-    )
-    form.time?.let { time ->
-        // 휠을 끝까지 돌린 손짓이 창을 끌어내리지 않게 여기서 멈춘다
-        Box(modifier = Modifier.nestedScroll(KeepScrollInside)) {
-            TimeWheel(time = time, onTimeChange = { onIntent(ScheduleFormIntent.ChooseTime(it)) })
-        }
-    }
-    SheetLine()
-    FormSwitch(
-        text = stringResource(R.string.calendar_form_yearly),
-        on = form.yearly,
-        onChange = { onIntent(ScheduleFormIntent.TurnYearly(it)) },
-    )
-    SheetLine()
-    ReminderPicker(selected = form.reminder, onChoose = { onIntent(ScheduleFormIntent.ChooseReminder(it)) })
 }
 
+/** 시간 · 반복 · 알림. */
 @Composable
-private fun FormButtons(canSave: Boolean, onIntent: (CalendarIntent) -> Unit) {
+private fun FormChoices(form: ScheduleForm, onIntent: (CalendarIntent) -> Unit) {
+    Column {
+        ChoiceLine(
+            stringResource(R.string.calendar_form_time),
+            Choices(
+                Choice(stringResource(R.string.calendar_all_day), selected = form.time == null) {
+                    onIntent(ScheduleFormIntent.TurnTime(false))
+                },
+                Choice(
+                    text = form.time?.let { rememberTimeText(it) } ?: stringResource(R.string.calendar_form_time_set),
+                    selected = form.time != null,
+                ) { onIntent(ScheduleFormIntent.TurnTime(true)) },
+            ),
+        )
+        AnimatedVisibility(visible = form.time != null) {
+            // 휠을 끝까지 돌린 손짓이 창을 끌어내리지 않게 여기서 멈춘다. 닫히는 동안에도 마지막 시각을 보여 준다
+            Box(modifier = Modifier.nestedScroll(KeepScrollInside).padding(bottom = 10.dp)) {
+                TimeWheel(
+                    time = form.time ?: CalendarReducer.DEFAULT_TIME,
+                    onTimeChange = { onIntent(ScheduleFormIntent.ChooseTime(it)) },
+                )
+            }
+        }
+        ChoiceLine(
+            stringResource(R.string.calendar_form_repeat),
+            Choices(
+                Choice(stringResource(R.string.calendar_form_once), selected = !form.yearly) {
+                    onIntent(ScheduleFormIntent.TurnYearly(false))
+                },
+                Choice(stringResource(R.string.calendar_detail_yearly), selected = form.yearly) {
+                    onIntent(ScheduleFormIntent.TurnYearly(true))
+                },
+            ),
+        )
+        val reminders = ScheduleReminder.entries.map { reminder ->
+            Choice(stringResource(reminder.label), selected = reminder == form.reminder) {
+                onIntent(ScheduleFormIntent.ChooseReminder(reminder))
+            }
+        }
+        ChoiceLine(stringResource(R.string.calendar_form_reminder), Choices(reminders))
+    }
+}
+
+/** 새로 적을 때는 저장 하나, 고칠 때는 왼쪽에 지우기가 함께 있다. 닫기는 시트를 내리면 된다. */
+@Composable
+private fun FormButtons(form: ScheduleForm, onIntent: (CalendarIntent) -> Unit) {
+    val untitled = stringResource(form.kind.label)
     Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = SIDE, vertical = 14.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = SIDE, end = SIDE, top = 12.dp, bottom = 16.dp),
     ) {
-        BitraSecondaryButton(
-            text = stringResource(R.string.calendar_form_cancel),
-            onClick = { onIntent(ScheduleFormIntent.Close) },
-            modifier = Modifier.weight(1f),
-        )
+        if (form.id != null) {
+            BitraSecondaryButton(
+                text = stringResource(R.string.calendar_form_delete),
+                onClick = { onIntent(ScheduleFormIntent.Delete) },
+                modifier = Modifier.weight(1f),
+            )
+        }
         BitraButton(
             text = stringResource(R.string.calendar_form_save),
-            onClick = { onIntent(ScheduleFormIntent.Save) },
-            enabled = canSave,
+            onClick = { onIntent(ScheduleFormIntent.Save(untitled)) },
+            enabled = form.canSave,
             containerColor = BitraWalnut,
             contentColor = Color.White,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(SAVE_WEIGHT),
         )
-    }
-}
-
-@Composable
-private fun FormSwitch(text: String, on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .toggleable(value = on, role = Role.Switch, onValueChange = onChange),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f),
-        )
-        BitraSwitch(checked = on, onCheckedChange = null, checkedColor = BitraWalnut)
     }
 }
 
@@ -260,13 +270,11 @@ private object KeepScrollInside : NestedScrollConnection {
     override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity = available
 }
 
-private val SIDE = 22.dp
-private val TILE_SIZE = 96.dp
+private const val SAVE_WEIGHT = 2f
+private val SIDE = 24.dp
+private val TILE_SIZE = 92.dp
 
 /** 타일 그림 칸을 [TILE_SIZE] 안에 몇 단위로 담을지. 붙은 조각까지 들어오는 크기다. */
 private const val TILE_UNITS = 58f
-private val HeaderShape = RoundedCornerShape(18.dp)
-
-/** 달력 판과 같은 백유 색. 배경이 흰색이어야 한다는 규칙의 예외로, 타일이 놓이는 자리에만 쓴다. */
-private val ClayFill = Color(0xFFF1ECE2)
+private val TileMargin = 12.dp
 private val HolidayInk = Color(0xFFA83426)

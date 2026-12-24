@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -49,9 +50,14 @@ import com.habittracker.bitra.core.designsystem.theme.textDp
 import androidx.compose.ui.zIndex
 import com.habittracker.bitra.core.designsystem.component.CalendarDayArt
 import com.habittracker.bitra.core.designsystem.component.CalendarLayout
+import com.habittracker.bitra.core.designsystem.component.DayLook
+import com.habittracker.bitra.core.designsystem.component.HolidayBar
+import com.habittracker.bitra.core.designsystem.component.drawDayPieces
+import com.habittracker.bitra.core.designsystem.component.drawHolidayBar
 import com.habittracker.bitra.core.designsystem.component.monthPlaque
 import com.habittracker.bitra.core.designsystem.component.monthWeeks
 import com.habittracker.bitra.core.model.DayMarks
+import com.habittracker.bitra.core.model.HolidaySpan
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -169,7 +175,21 @@ private fun WeekRow(
 ) {
     // 고른 날의 바탕이 위아래 줄의 타일을 덮지 않게 그 줄을 먼저 그린다
     val picked = selectedDay in week.days
-    Row(modifier = modifier.zIndex(if (picked) -1f else 0f)) {
+    val bars = remember(week, marks) { marks.barsIn(week) }
+    val overlay = Modifier.drawWithContent {
+        drawContent()
+        // 연휴 막대는 타일들 위에, 조각은 그 막대 위에 놓인다
+        val middle = Offset(cell.width.roundToPx() / 2f, size.height / 2)
+        val step = cell.width.roundToPx().toFloat()
+        val unit = step / CalendarLayout.CELL_WIDTH
+        bars.forEach { drawHolidayBar(art, it, middle + Offset(step * it.first, 0f), step, unit) }
+        week.days.forEachIndexed { column, day ->
+            if (day != null) {
+                drawDayPieces(art, DayLook(day, day == today, marks[day]), middle + Offset(step * column, 0f), unit)
+            }
+        }
+    }
+    Row(modifier = modifier.zIndex(if (picked) -1f else 0f).then(overlay)) {
         week.days.forEach { day ->
             if (day == null) {
                 Spacer(modifier = Modifier.size(cell))
@@ -192,10 +212,22 @@ private fun WeekRow(
 @Immutable
 internal class MonthWeek(val days: List<LocalDate?>)
 
-/** 날짜마다 표시할 것. Compose 가 안정적으로 다루도록 감싼다. */
+/** 날짜마다 표시할 것과 연휴 기간. Compose 가 안정적으로 다루도록 감싼다. */
 @Immutable
-internal class MonthMarks(private val marks: Map<LocalDate, DayMarks>) {
+internal class MonthMarks(private val marks: Map<LocalDate, DayMarks>, private val spans: List<HolidaySpan>) {
     operator fun get(day: LocalDate): DayMarks = marks[day] ?: DayMarks.NONE
+
+    /** [week] 에 걸치는 연휴 막대들. */
+    fun barsIn(week: MonthWeek): List<HolidayBar> = spans.mapNotNull { span ->
+        val covered = week.days.indices.filter { i -> week.days[i]?.let { it >= span.start && it <= span.end } == true }
+        if (covered.isEmpty()) return@mapNotNull null
+        HolidayBar(
+            first = covered.first(),
+            last = covered.last(),
+            fromEarlier = week.days[covered.first()] != span.start,
+            intoLater = week.days[covered.last()] != span.end,
+        )
+    }
 }
 
 private fun DrawScope.drawFill(image: ImageBitmap) = drawImage(

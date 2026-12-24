@@ -4,6 +4,7 @@
     <string name="paywall_body">Bitra Plus로 만들 수 있는 병의 수 제한을 풉니다.</string>
     <string name="paywall_benefit_jars">병을 원하는 만큼</string>
     <string name="paywall_benefit_shared">함께 채우는 병에 여러 개 참여</string>
+    <string name="paywall_benefit_calendar">달력에 기념일·일정 아이콘 붙이기</string>
     <string name="paywall_plan_monthly">월간</string>
     <string name="paywall_plan_yearly">연간</string>
     <string name="paywall_plan_other">Bitra Plus</string>
