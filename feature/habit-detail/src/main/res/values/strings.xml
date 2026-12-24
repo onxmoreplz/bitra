@@ -4,8 +4,8 @@
     <string name="habit_detail_missing">This jar couldn’t be found.</string>
     <string name="habit_detail_undo">Undo</string>
     <plurals name="habit_detail_resurfaced_ago">
-        <item quantity="one">%1$d day ago</item>
-        <item quantity="other">%1$d days ago</item>
+        <item quantity="one">Your note, %1$d day ago</item>
+        <item quantity="other">Your note, %1$d days ago</item>
     </plurals>
     <string name="habit_detail_resurfaced_open">Open that day</string>
     <string name="habit_detail_jar_full">Full and ready to seal</string>

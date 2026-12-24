@@ -127,10 +127,17 @@ data class HabitDetailState(
             ?.takeIf { it.size == jarSize.beads }
             .orEmpty()
 
-    /** 지금 구슬을 담으면 되살릴 옛 메모. 그날 첫 구슬일 때만 고른다 ([NoteResurfacing]). */
+    /**
+     * 지금 구슬을 담으면 되살릴 옛 메모. 그날 첫 구슬일 때만, 지금 채우는 병의 메모에서 고른다 ([NoteResurfacing]).
+     * 뚜껑을 닫은 병의 메모는 그 병을 열어서 본다: 새 병을 시작하자마자 지난 병의 메모가 뜨면 어디서 온 것인지 알 수 없다 (2026-12-24).
+     */
     val resurfaceOnDrop: ResurfacedNote?
-        get() = today?.takeIf { todayBeads == 0 }
-            ?.let { NoteResurfacing.pick(habitId, drops, it, zone, shared?.myUid) }
+        get() = today?.takeIf { day -> todayBeads == 0 && !hasBeadsAfter(day) }
+            ?.let { NoteResurfacing.pick(habitId, jarDrops, it, zone, shared?.myUid) }
+
+    /** 기기 날짜를 앞으로 돌렸다 되돌린 병. 새 구슬도 뒷날로 적혀 오늘 담은 수가 늘 0 이라, 첫 구슬인지 알 수 없다. */
+    private fun hasBeadsAfter(day: LocalDate): Boolean =
+        drops.any { it.droppedAt.atZone(zone).toLocalDate().isAfter(day) }
 
     val canDropBead: Boolean
         get() = !isLoading && !isMissing && !isLocked && BeadDropRule.blockReason(

@@ -5,7 +5,7 @@
     <string name="habit_detail_missing">이 병을 찾을 수 없어요.</string>
     <string name="habit_detail_undo">되돌리기</string>
     <plurals name="habit_detail_resurfaced_ago">
-        <item quantity="other">%1$d일 전</item>
+        <item quantity="other">%1$d일 전에 남긴 메모</item>
     </plurals>
     <string name="habit_detail_resurfaced_open">그날 기록 보기</string>
     <string name="habit_detail_jar_full">가득 찼어요. 뚜껑을 닫아 보관해요.</string>

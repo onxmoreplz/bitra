@@ -51,7 +51,7 @@ internal val HabitDetailState.resurfacedColor: BeadColor
     }
 
 /**
- * 구슬을 담을 때 가끔 뜨는 옛 메모 한 조각 (2026-12-15): "47일 전 · 10월 29일 / 비 왔지만 그래도 갔다".
+ * 구슬을 담을 때 가끔 뜨는 옛 메모 한 조각 (2026-12-15): "비 왔지만 그래도 갔다 / 47일 전에 남긴 메모 · 10월 29일".
  * 그 구슬과 메모를 흰 카드 한 장에 담고, 누르면 그날 기록을 연다 (2026-12-23, 누런 종이 조각을 바꿈).
  * 사라질 때도 내용이 남아 있도록 마지막으로 보인 메모를 기억한다.
  */
@@ -141,7 +141,7 @@ internal fun ResurfacedNoteSlipPreview() {
 private const val DATE_SKELETON = "MMMd"
 private const val DATE_SEPARATOR = " · "
 private const val PREVIEW_DAYS_AGO = 47L
-private val SLIP_WIDTH: Dp = 264.dp
+private val SLIP_WIDTH: Dp = 288.dp
 private val CARD_ELEVATION = 6.dp
 private val CardShape = RoundedCornerShape(16.dp)
 private val CardShadow = Color(0xFF2A1C10).copy(alpha = 0.45f)
