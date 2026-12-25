@@ -18,7 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -35,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.OliveStages
 import com.habittracker.bitra.core.designsystem.component.rememberOliveStage
 import kotlin.math.PI
@@ -96,12 +96,11 @@ internal fun OliveGrowthDialog(
                         onClick = onDismiss,
                         modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
                     )
-                    TextButton(onClick = onOpenStatus, modifier = Modifier.padding(top = 4.dp)) {
-                        Text(
-                            text = stringResource(R.string.habit_list_olive_see_status),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    BitraTextButton(
+                        text = stringResource(R.string.habit_list_olive_see_status),
+                        onClick = onOpenStatus,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
                 }
                 Canvas(modifier = Modifier.matchParentSize()) { drawConfetti(confetti, elapsed / CONFETTI_MILLIS) }
             }

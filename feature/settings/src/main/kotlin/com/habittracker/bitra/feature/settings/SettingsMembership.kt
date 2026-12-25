@@ -2,7 +2,6 @@ package com.habittracker.bitra.feature.settings
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,10 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
+import com.habittracker.bitra.core.designsystem.component.alignTextButtonEnd
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.bitraCard
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
@@ -126,16 +125,7 @@ private fun MembershipDateRow(dateLine: String?, action: String?, onClick: () ->
             modifier = Modifier.weight(1f),
         )
         action?.let {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = FontWeight.Medium,
-                    textDecoration = TextDecoration.Underline,
-                ),
-                modifier = Modifier
-                    .clickable(role = Role.Button, onClick = onClick)
-                    .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
-            )
+            BitraTextButton(text = it, onClick = onClick, modifier = Modifier.alignTextButtonEnd())
         }
     }
 }

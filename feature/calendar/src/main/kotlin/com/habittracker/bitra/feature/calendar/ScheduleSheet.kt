@@ -28,7 +28,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -212,7 +211,7 @@ private fun MoreChoices(form: ScheduleForm, onIntent: (CalendarIntent) -> Unit) 
     }
 }
 
-/** 새로 적을 때는 저장 하나, 고칠 때는 왼쪽에 지우기가 함께 있다. 닫기는 시트를 내리면 된다. */
+/** 새로 적을 때는 저장 하나, 고칠 때는 왼쪽에 삭제가 함께 있다. 닫기는 시트를 내리면 된다. */
 @Composable
 private fun FormButtons(form: ScheduleForm, onIntent: (CalendarIntent) -> Unit) {
     val untitled = stringResource(form.kind.label)
@@ -231,8 +230,6 @@ private fun FormButtons(form: ScheduleForm, onIntent: (CalendarIntent) -> Unit) 
             text = stringResource(R.string.calendar_form_save),
             onClick = { onIntent(ScheduleFormIntent.Save(untitled)) },
             enabled = form.canSave,
-            containerColor = BitraWalnut,
-            contentColor = Color.White,
             modifier = Modifier.weight(SAVE_WEIGHT),
         )
     }

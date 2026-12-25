@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import com.habittracker.bitra.core.designsystem.component.BitraButtonText
 import com.habittracker.bitra.core.designsystem.component.BitraRollingNumber
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraButtonInk
@@ -135,7 +136,7 @@ private fun Drawer(
         ) {
             Text(
                 text = stringResource(R.string.habit_detail_open_board),
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = HandleTextSize),
+                style = BitraButtonText,
                 color = BitraButtonInk,
                 maxLines = 1,
             )
@@ -310,7 +311,6 @@ internal const val TOTAL_SIZE = 18f
 private const val TOTAL_LINE = 1.4f
 private const val TOTAL_GAP = 7f
 private const val DIGIT = "0"
-private val HandleTextSize = 13.textDp
 private val SinceSize = 13.textDp
 private val SinceLine = 18.textDp
 private val PlinthSide = 32.dp

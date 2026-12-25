@@ -20,7 +20,7 @@
     <string name="join_jar_privacy">%1$s님은 내 이름, 구슬을 담은 시각, 메모를 볼 수 있어요. 언제든 떠날 수 있고, 떠나도 내 구슬은 남아요.</string>
     <string name="join_jar_join">함께 채우기</string>
     <string name="join_jar_joining">참여하는 중…</string>
-    <string name="join_jar_not_now">다음에</string>
+    <string name="join_jar_not_now">나중에</string>
     <string name="join_jar_sign_in_title">로그인하고 참여하세요</string>
     <string name="join_jar_sign_in_body">함께 채우려면 계정이 필요해요. 그래야 두 사람이 어느 휴대폰에서든 같은 병을 봐요.</string>
     <string name="join_jar_sign_in">로그인</string>
@@ -39,7 +39,7 @@
     <string name="join_jar_enter_another">다른 코드 넣기</string>
     <string name="join_jar_ok">확인</string>
     <string name="join_jar_open_jar">병 열기</string>
-    <string name="join_jar_try_again">다시 해 보기</string>
+    <string name="join_jar_try_again">다시 시도</string>
     <string name="join_jar_limit_title">무료 계정은 함께 채우는 병에 하나만 참여할 수 있어요</string>
     <string name="join_jar_limit_body">지금 참여한 병을 떠나거나, 구독하면 더 참여할 수 있어요.</string>
     <string name="join_jar_loading">불러오는 중</string>

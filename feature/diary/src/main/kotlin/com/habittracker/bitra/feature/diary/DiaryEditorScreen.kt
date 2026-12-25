@@ -2,7 +2,6 @@ package com.habittracker.bitra.feature.diary
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -35,7 +34,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
@@ -46,6 +44,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.model.DiaryEntry
 
@@ -135,34 +134,19 @@ private fun HeaderActions(
 ) {
     Row(modifier = modifier) {
         if (state.isEditing && state.canRevert) {
-            HeaderAction(
+            BitraTextButton(
                 text = stringResource(R.string.diary_revert),
-                color = PressSoft,
                 onClick = { onIntent(DiaryEditorIntent.AskRevert) },
             )
         }
         if (state.hasAction) {
-            HeaderAction(
+            BitraTextButton(
                 text = stringResource(if (state.isEditing) R.string.diary_done else R.string.diary_edit),
-                color = BitraWalnut,
                 onClick = {
                     onIntent(if (state.isEditing) DiaryEditorIntent.Finish else DiaryEditorIntent.StartEditing)
                 },
             )
         }
-    }
-}
-
-@Composable
-private fun HeaderAction(text: String, color: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .height(HeaderHeight)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = ActionPadding),
-    ) {
-        Text(text = text, style = MaterialTheme.typography.labelLarge, color = color)
     }
 }
 
@@ -235,4 +219,3 @@ private fun BodyField(
 
 private val HeaderHeight = 48.dp
 private val HeaderPadding = 12.dp
-private val ActionPadding = 9.dp

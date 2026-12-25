@@ -45,7 +45,6 @@ import com.habittracker.bitra.core.designsystem.theme.textDp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
-import com.habittracker.bitra.core.designsystem.component.BitraDestructiveButton
 import com.habittracker.bitra.core.designsystem.component.BitraEmptyJar
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
@@ -188,11 +187,12 @@ private fun DeleteActions(
                 enabled = !state.isDeleting,
                 modifier = Modifier.weight(1f),
             )
-            BitraDestructiveButton(
+            BitraButton(
                 text = stringResource(
                     if (state.isDeleting) R.string.account_delete_progress else R.string.account_delete_confirm,
                 ),
                 onClick = { onIntent(DeleteAccountIntent.ConfirmDelete) },
+                loading = state.isDeleting,
                 modifier = Modifier.weight(1f),
             )
         }

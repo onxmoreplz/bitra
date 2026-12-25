@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
+import com.habittracker.bitra.core.designsystem.component.alignTextButtonStart
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 
@@ -67,14 +69,10 @@ internal fun HistoryNotes(
                 )
             }
             if (shown.size < noted.size) {
-                Text(
+                BitraTextButton(
                     text = pluralStringResource(R.plurals.habit_detail_history_all_notes, noted.size, noted.size),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = SoftInk,
-                    modifier = Modifier
-                        .padding(top = 28.dp)
-                        .clickable(role = Role.Button) { showAll = true }
-                        .padding(vertical = 12.dp),
+                    onClick = { showAll = true },
+                    modifier = Modifier.padding(top = 28.dp).alignTextButtonStart(),
                 )
             }
         }

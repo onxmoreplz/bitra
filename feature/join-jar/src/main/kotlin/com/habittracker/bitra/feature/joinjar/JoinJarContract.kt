@@ -60,7 +60,7 @@ sealed interface JoinJarIntent {
 
     data object NotNow : JoinJarIntent
 
-    /** 문제 카드의 버튼. 문제마다 하는 일이 다르다 (다른 코드 넣기, 다시 해 보기, 병 열기, 닫기). */
+    /** 문제 카드의 버튼. 문제마다 하는 일이 다르다 (다른 코드 넣기, 다시 시도, 병 열기, 닫기). */
     data object ResolveProblem : JoinJarIntent
 }
 

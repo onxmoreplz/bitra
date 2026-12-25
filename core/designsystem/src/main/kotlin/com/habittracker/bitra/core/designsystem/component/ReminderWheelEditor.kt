@@ -76,7 +76,7 @@ fun ReminderWheelEditor(
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
-            BitraSwitch(checked = settings.enabled, onCheckedChange = null, checkedColor = BitraWalnut)
+            BitraSwitch(checked = settings.enabled, onCheckedChange = null)
         }
         AnimatedVisibility(
             visible = settings.enabled,

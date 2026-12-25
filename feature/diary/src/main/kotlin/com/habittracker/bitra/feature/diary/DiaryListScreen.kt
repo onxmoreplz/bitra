@@ -2,7 +2,6 @@ package com.habittracker.bitra.feature.diary
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -37,7 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
-import com.habittracker.bitra.core.designsystem.component.BitraWalnut
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import com.habittracker.bitra.core.model.DiaryEntry
 import java.time.LocalDate
@@ -122,30 +120,14 @@ private fun DiaryListBody(
                 modifier = Modifier.padding(start = BackStart, top = BackTop),
             )
             if (state.entries.isNotEmpty()) {
-                FeedLink(
+                // 지난 글을 한 줄로 이어 보는 화면으로 간다
+                BitraTextButton(
+                    text = stringResource(R.string.diary_feed_open),
                     onClick = { onIntent(DiaryListIntent.OpenFeed) },
                     modifier = Modifier.align(Alignment.TopEnd).padding(end = BackStart, top = BackTop),
                 )
             }
         }
-    }
-}
-
-/** 달력 위 오른쪽의 글자 버튼: 지난 글을 한 줄로 이어 보는 화면으로 간다. */
-@Composable
-private fun FeedLink(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .height(LinkHeight)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = LinkPadding),
-    ) {
-        Text(
-            text = stringResource(R.string.diary_feed_open),
-            style = MaterialTheme.typography.labelLarge,
-            color = WalnutInk,
-        )
     }
 }
 
@@ -193,8 +175,6 @@ private fun DayPage(
                     if (entry == null) R.string.diary_button_write else R.string.diary_button_read,
                 ),
                 onClick = open,
-                containerColor = BitraWalnut,
-                contentColor = Color.White,
                 modifier = Modifier
                     .widthIn(max = MAX_CONTENT_WIDTH_DP.dp)
                     .fillMaxWidth()
@@ -225,8 +205,6 @@ private val ScreenPadding = 20.dp
 /** 뒤로 가기와 모아보기는 달력 위 양 끝에 놓인다. 제목 줄은 따로 두지 않는다. */
 private val BackStart = 4.dp
 private val BackTop = 4.dp
-private val LinkHeight = 48.dp
-private val LinkPadding = 16.dp
 private val SceneTop = 40.dp
 private val PageMinHeight = 250.dp
 private val ButtonBottom = 12.dp

@@ -1,8 +1,6 @@
 package com.habittracker.bitra.feature.diary
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -11,7 +9,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,12 +21,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 
 /** 지난 글에서 낱말을 찾는 한 줄. 적은 글은 여기서 들고 있어 한글을 조합하는 동안 끊기지 않는다. */
@@ -71,19 +68,12 @@ internal fun SearchField(query: String, onSearch: (String) -> Unit, modifier: Mo
 
 @Composable
 private fun ClearLink(onClick: () -> Unit) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .height(FieldHeight)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = FieldPadding),
-    ) {
-        Text(
-            text = stringResource(R.string.diary_search_clear),
-            style = MaterialTheme.typography.labelMedium,
-            color = WalnutInk,
-        )
-    }
+    BitraTextButton(
+        text = stringResource(R.string.diary_search_clear),
+        onClick = onClick,
+        compact = true,
+        modifier = Modifier.height(FieldHeight).padding(horizontal = ClearSide),
+    )
 }
 
 /**
@@ -111,6 +101,7 @@ private fun leadIn(body: String, first: Int): String =
 
 private val FieldHeight = 44.dp
 private val FieldCorner = 12.dp
+private val ClearSide = 4.dp
 private val FieldPadding = 14.dp
 private val FieldFill = Color(0xFFF6F4F1)
 

@@ -7,9 +7,6 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -45,26 +42,19 @@ fun NotificationPermissionGate(
         currentOnResult(granted)
     }
     if (!asking) return
-    AlertDialog(
-        onDismissRequest = { currentOnResult(false) },
-        modifier = modifier,
-        title = { Text(stringResource(R.string.reminder_permission_title)) },
-        text = { Text(stringResource(R.string.reminder_permission_body)) },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    } else {
-                        currentOnResult(true)
-                    }
-                },
-            ) { Text(stringResource(R.string.reminder_permission_continue)) }
-        },
-        dismissButton = {
-            TextButton(onClick = { currentOnResult(false) }) {
-                Text(stringResource(R.string.reminder_permission_not_now))
+    BitraConfirmDialog(
+        title = stringResource(R.string.reminder_permission_title),
+        message = stringResource(R.string.reminder_permission_body),
+        confirmText = stringResource(R.string.reminder_permission_continue),
+        dismissText = stringResource(R.string.reminder_permission_not_now),
+        onConfirm = {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                currentOnResult(true)
             }
         },
+        onDismiss = { currentOnResult(false) },
+        modifier = modifier,
     )
 }

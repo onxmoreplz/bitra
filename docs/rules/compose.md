@@ -23,3 +23,10 @@
 - Why: 이 앱의 화면은 그림과 글자의 자리를 맞춰 두어, 기기 글꼴 크기를 키우면 겹치거나 잘린다. 테마에서만 배율을 고정했더니 대화상자·바텀 시트는 따로 뜨는 창이라 기기 설정을 다시 읽어 글자가 커졌다. 대신 글씨를 키워 쓰는 사람은 이 앱에서 키울 수 없다 (사용자가 알고 정함).
 - Verified by: detekt `ForbiddenImport`, `ThemeFontScaleTest`(화면), `FixFontScaleTest`(액티비티 위에 뜨는 창)
 - Origin: 2026-12-07 글꼴 크기 고정, 2026-12-23 로그아웃·로그인·완성 병 메모·올리브 팝업에서 글자가 커지는 것을 사용자가 발견
+
+### CMP-05 버튼은 designsystem 의 세 가지만 쓰고, 부르는 쪽에서 모양을 바꾸지 않는다
+- Rule: 버튼은 `BitraButton`(주 버튼: 호두색 바탕·흰 글자, 한 화면이나 창에 하나) · `BitraSecondaryButton`(보조: 외곽선) · `BitraTextButton`(글자만) 뿐이다. 묻는 창은 `BitraConfirmDialog`, 알리는 창은 `BitraAlertDialog`, 스위치는 `BitraSwitch` 를 쓴다. 이 부품에 색·글꼴·높이 파라미터를 더하지 않는다. 버튼처럼 눌리지만 부품을 쓸 수 없는 그림 속 글자("기록 보기", 보관함 알약)는 `BitraButtonText` 와 `BitraButtonInk` 를 쓴다. 위젯(Glance)은 부품을 쓸 수 없어 `BitraWalnut` 색만 맞춘다.
+- 문구: 지우는 일은 "삭제"(글자 칸 비우기만 "지우기"), 미루는 일은 "나중에", 다시 하는 일은 "다시 시도", 그만두는 일은 "취소"로 적는다.
+- Why: `BitraButton` 이 바탕색을 파라미터로 받자, 같은 "저장"이 화면마다 원목색·호두색으로 갈리고 다이어리에서는 글꼴까지 달랐다. 고를 수 있으면 언젠가 달라진다. 고를 수 없게 하는 편이 확인하는 것보다 싸다.
+- Verified by: 색 파라미터가 없어 컴파일되지 않음(구조적 강제), detekt `ForbiddenImport`(Material 버튼·`AlertDialog`·`Switch`), `DesignSystemScreenshotTest.buttons`·`confirm`, `ButtonStyleTest`(글꼴 테마를 바꿔도 버튼 글꼴이 그대로인지)
+- Origin: 2026-12-25 사용자 지적 "모든 화면에 버튼 색상, 버튼 텍스트가 통일이 안 되어 있어서 조잡해"

@@ -5,8 +5,6 @@ import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
@@ -149,8 +147,8 @@ private fun SheetContent(
                 if (state.isSigningIn) R.string.account_sign_in_progress else R.string.account_sign_in_google,
             ),
             onClick = { onIntent(SignInIntent.ContinueWithGoogle) },
-            enabled = !state.isSigningIn,
-            leading = { if (state.isSigningIn) SigningInSpinner() else GoogleBadge() },
+            leading = if (state.isSigningIn) null else ({ GoogleBadge() }),
+            loading = state.isSigningIn,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 32.dp),
@@ -226,16 +224,6 @@ private fun LegalText(onIntent: (SignInIntent) -> Unit, modifier: Modifier = Mod
         style = MaterialTheme.typography.labelMedium.copy(lineHeight = LegalLine, textAlign = TextAlign.Center),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.fillMaxWidth(),
-    )
-}
-
-/** 로그인하는 동안 G 자리에 놓는 작은 진행 표시. 버튼 글씨 색을 따른다. */
-@Composable
-private fun SigningInSpinner(modifier: Modifier = Modifier) {
-    CircularProgressIndicator(
-        modifier = modifier.size(20.dp),
-        strokeWidth = 2.dp,
-        color = LocalContentColor.current,
     )
 }
 

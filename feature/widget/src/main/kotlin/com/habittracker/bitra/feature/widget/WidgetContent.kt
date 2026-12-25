@@ -30,6 +30,7 @@ import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
+import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.jarscene.jarStillBitmap
 import com.habittracker.bitra.core.model.BeadColor
 import kotlin.math.floor
@@ -163,11 +164,11 @@ internal fun beadColors(state: WidgetUiState.Jar): List<BeadColor> {
     }
 }
 
-// 시안의 색 (2026-12-10): 아이보리 바탕, 먹색 버튼, 연한 회갈색 보조
+// 시안의 색 (2026-12-10): 흰 바탕, 먹색 글자. 담기 버튼은 앱의 주 버튼과 같은 호두색이다 (2026-12-25)
 internal val Surface = Color(0xFFFFFFFF)
 internal val Ink = Color(0xFF2D2926)
 internal val Sub = Color(0xFF6F6D6A)
-internal val Primary = Color(0xFF2D2926)
+internal val Primary = BitraWalnut
 internal val Muted = Color(0xFFEFECE6)
 
 /** 병 그림의 비트맵 너비(px). 위젯 그림은 프로세스 밖으로 보내므로 가장 큰 위젯에 필요한 만큼만. */

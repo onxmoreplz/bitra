@@ -26,7 +26,7 @@ private val KNOB_INSET = 2.dp
 private val KNOB_SHADOW = 1.5.dp
 
 /**
- * 원목 스위치: 켜면 주색(WoodFill) 트랙, 끄면 옅은 선 색. 손잡이는 흰색.
+ * 원목 스위치: 켜면 주 버튼과 같은 호두색 트랙, 끄면 옅은 선 색. 손잡이는 흰색.
  * [onCheckedChange] 가 null 이면 그림만 그린다. 줄 전체를 누르게 할 때(설정 화면) 부모가 toggleable 을 맡는다.
  */
 @Composable
@@ -34,10 +34,8 @@ fun BitraSwitch(
     checked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
-    /** 켰을 때 트랙 색. 기본은 주색, 새 병 화면은 짙은 호두색([BitraWalnut]). */
-    checkedColor: Color = WoodFill,
 ) {
-    val track by animateColorAsState(if (checked) checkedColor else MaterialTheme.colorScheme.outline, label = "track")
+    val track by animateColorAsState(if (checked) BitraWalnut else MaterialTheme.colorScheme.outline, label = "track")
     val knobX by animateDpAsState(if (checked) TRACK_WIDTH - KNOB - KNOB_INSET else KNOB_INSET, label = "knob")
     Box(
         modifier = modifier

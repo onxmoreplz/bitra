@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,13 +27,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
+import com.habittracker.bitra.core.designsystem.component.alignTextButtonStart
 import com.habittracker.bitra.core.designsystem.component.toastSurface
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.model.BeadColor
@@ -92,13 +91,10 @@ internal fun SharedCounts(
             }
         }
         if (partner?.isActive != true && shared.hasOpenSeat) {
-            Text(
+            BitraTextButton(
                 text = stringResource(R.string.habit_detail_shared_invite),
-                style = MaterialTheme.typography.labelLarge.copy(textDecoration = TextDecoration.Underline),
-                modifier = Modifier
-                    .padding(top = 6.dp)
-                    .clickable(role = Role.Button) { onIntent(HabitDetailSharedIntent.OpenInvite) }
-                    .padding(vertical = 6.dp),
+                onClick = { onIntent(HabitDetailSharedIntent.OpenInvite) },
+                modifier = Modifier.alignTextButtonStart(),
             )
         }
     }

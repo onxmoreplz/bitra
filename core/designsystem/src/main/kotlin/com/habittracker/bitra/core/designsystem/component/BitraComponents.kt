@@ -1,23 +1,14 @@
 package com.habittracker.bitra.core.designsystem.component
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import com.habittracker.bitra.core.designsystem.motion.BitraMotion
 import com.habittracker.bitra.core.designsystem.motion.pressFeedback
 import com.habittracker.bitra.core.designsystem.motion.rememberPressFeedback
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
@@ -28,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,91 +43,24 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 // Material 기본 부품(리플, 그림자, 톤 표면, 테두리 상자 입력칸) 대신 쓰는 작은 부품들.
 // 눌림은 리플 대신 살짝 옅어지는 것으로만 보여준다: 화면이 조용해야 구슬이 돋보인다.
 private const val PLACEHOLDER_ALPHA = 0.6f
-// 주색 (primary, 2026-12-03 확정): 밝은 너도밤나무. 버튼·선택된 칩 채움, 원목 구슬 가운데 톤
+// 원목색 (2026-12-03): 고른 칩·요일 채움, 원목 구슬 가운데 톤. 버튼 바탕으로는 쓰지 않는다 (2026-12-25, CMP-05)
 internal val WoodFill = Color(0xFFE2D3BF)
 
 // 원목 채움 위 글자: 검정 대신 같은 나무의 진한 결 색 (5.5:1)
 internal val OnWood = Color(0xFF4A3828)
 
-/** 버튼·알약 글자색: 원목색 바탕·외곽선·알약 모두 같은 진한 결 색을 쓴다 (호두색 바탕만 흰색, 2026-12-18). */
+/** 바탕을 채우지 않은 버튼(보조·글자)과 알약의 글자색. 호두색으로 채운 주 버튼만 흰 글자다. */
 val BitraButtonInk = OnWood
-
-// 흰 바탕 위 원목색 글자·테두리 (보조 버튼, 라디오). OnWood 와 같은 색으로 버튼끼리 맞춘다 (7.3:1)
-internal val WoodDeep = OnWood
 
 // 선택되지 않은 칩 테두리, 옅은 원목 선 (구슬 가운데 톤)
 internal val WoodLine = Color(0xFFD3BEA0)
-private val PRIMARY_CORNER = 14.dp
 private val SYMBOL_SIZE = 26.textDp
 private val FIELD_TEXT_SIZE = 18.textDp
-private val BUTTON_PADDING = 24.dp
-private val LEADING_GAP = 10.dp
-private val SPINNER_SIZE = 18.dp
-private val SPINNER_STROKE = 2.dp
 private val HEADER_HEIGHT = 56.dp
 // 아이콘(20dp)이 44dp 누름 자리 가운데 있으므로, 화면 여백 24dp 에서 20dp 당기면 아이콘이 가장자리에서 16dp 에 온다
 private val HEADER_PULL = 20.dp
 private val HEADER_TITLE = 22.textDp
 private val HEADER_LINE = 28.textDp
-
-/** 화면의 주 행동 하나 (한 알 담기, 유리병 만들기). 원목색으로 채운 둥근 사각형, 그림자 없음. */
-@Composable
-fun BitraButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    leading: (@Composable () -> Unit)? = null,
-    /** 처리 중이면 글자 앞에 작은 스피너를 보인다. 누를 수 없게 하는 것(enabled)은 부르는 쪽이 정한다. */
-    loading: Boolean = false,
-    /** 버튼 바탕색. 기본은 앱의 주색(WoodFill). */
-    containerColor: Color = WoodFill,
-    /** 글자(와 스피너) 색. 바탕이 짙어지면 함께 짙게 한다. */
-    contentColor: Color = OnWood,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val feedback = rememberPressFeedback(interaction.collectIsPressedAsState(), enabled = enabled)
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .height(56.dp)
-            .pressFeedback(feedback)
-            .background(containerColor, RoundedCornerShape(PRIMARY_CORNER))
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                // 처리 중에는 흐려지지 않지만(스피너가 보이도록) 다시 눌리지는 않는다
-                enabled = enabled && !loading,
-                role = Role.Button,
-                onClick = onClick,
-            )
-            // 폭을 정하지 않고 쓰여도 글자가 가장자리에 붙지 않게 안쪽 여백을 둔다
-            .padding(horizontal = BUTTON_PADDING),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            // 스피너는 간격까지 한 덩어리로 넣고 빼서, 나타날 때 글자가 갑자기 밀리지 않고 부드럽게 비켜난다
-            AnimatedVisibility(
-                visible = loading,
-                enter = fadeIn(tween(BitraMotion.STATE_MILLIS)) + expandHorizontally(tween(BitraMotion.STATE_MILLIS)),
-                exit = fadeOut(tween(BitraMotion.STATE_MILLIS)) + shrinkHorizontally(tween(BitraMotion.STATE_MILLIS)),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(SPINNER_SIZE),
-                        strokeWidth = SPINNER_STROKE,
-                        color = contentColor,
-                    )
-                    Spacer(Modifier.width(LEADING_GAP))
-                }
-            }
-            leading?.let {
-                it()
-                Spacer(Modifier.width(LEADING_GAP))
-            }
-            Text(text = text, style = MaterialTheme.typography.labelLarge, color = contentColor)
-        }
-    }
-}
 
 /**
  * 배경 없는 기호 버튼 (뒤로, +). 눈에 보이는 건 기호뿐이고 누를 자리는 44dp 로 둔다.
@@ -303,7 +226,6 @@ internal fun BitraComponentsPreview() {
         Column(modifier = Modifier.padding(24.dp)) {
             BitraTextField(value = "", onValueChange = {}, label = "Habit", placeholder = "e.g. Morning stretch")
             BitraRoundButton(symbol = "+", contentDescription = "New jar", onClick = {})
-            BitraButton(text = "Add a bead", onClick = {}, modifier = Modifier.fillMaxWidth().padding(top = 16.dp))
             BitraNotice(message = "Sign in to keep more than one jar.", modifier = Modifier.padding(top = 16.dp))
         }
     }

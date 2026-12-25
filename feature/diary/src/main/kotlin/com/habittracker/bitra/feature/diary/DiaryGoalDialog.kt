@@ -2,7 +2,6 @@ package com.habittracker.bitra.feature.diary
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,14 +27,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
-import com.habittracker.bitra.core.designsystem.component.BitraButtonInk
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.model.DiaryGoals
 import java.time.format.TextStyle
@@ -148,20 +146,14 @@ private fun GoalActions(onSave: () -> Unit, onDismiss: () -> Unit, modifier: Mod
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Text(
+        BitraSecondaryButton(
             text = stringResource(R.string.diary_goal_cancel),
-            style = MaterialTheme.typography.labelLarge,
-            color = BitraButtonInk,
-            modifier = Modifier
-                .weight(1f)
-                .clickable(role = Role.Button, onClick = onDismiss)
-                .padding(vertical = 14.dp),
+            onClick = onDismiss,
+            modifier = Modifier.weight(1f),
         )
         BitraButton(
             text = stringResource(R.string.diary_goal_save),
             onClick = onSave,
-            containerColor = BitraWalnut,
-            contentColor = Color.White,
             modifier = Modifier.weight(1f),
         )
     }

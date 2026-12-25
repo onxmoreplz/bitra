@@ -87,8 +87,6 @@ fun JarFormScaffold(
                 // 처리 중에는 버튼을 흐리게 하지 않고 스피너를 또렷이 보인다 (눌리지는 않음)
                 enabled = submitEnabled || loading,
                 loading = loading,
-                containerColor = BitraWalnut,
-                contentColor = Color.White,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 16.dp),

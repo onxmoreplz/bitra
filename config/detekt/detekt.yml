@@ -18,6 +18,26 @@ style:
     imports:
       - value: 'androidx.compose.ui.unit.sp'
         reason: '글자 크기는 sp 대신 textDp 로 적는다 (CMP-04).'
+      - value: 'androidx.compose.material3.Button'
+        reason: '버튼은 BitraButton·BitraSecondaryButton·BitraTextButton 만 쓴다 (CMP-05).'
+      - value: 'androidx.compose.material3.ButtonDefaults'
+        reason: '버튼은 BitraButton·BitraSecondaryButton·BitraTextButton 만 쓴다 (CMP-05).'
+      - value: 'androidx.compose.material3.TextButton'
+        reason: '버튼은 BitraButton·BitraSecondaryButton·BitraTextButton 만 쓴다 (CMP-05).'
+      - value: 'androidx.compose.material3.OutlinedButton'
+        reason: '버튼은 BitraButton·BitraSecondaryButton·BitraTextButton 만 쓴다 (CMP-05).'
+      - value: 'androidx.compose.material3.ElevatedButton'
+        reason: '버튼은 BitraButton·BitraSecondaryButton·BitraTextButton 만 쓴다 (CMP-05).'
+      - value: 'androidx.compose.material3.FilledTonalButton'
+        reason: '버튼은 BitraButton·BitraSecondaryButton·BitraTextButton 만 쓴다 (CMP-05).'
+      - value: 'androidx.compose.material3.FloatingActionButton'
+        reason: '버튼은 BitraButton·BitraSecondaryButton·BitraTextButton 만 쓴다 (CMP-05).'
+      - value: 'androidx.compose.material3.ExtendedFloatingActionButton'
+        reason: '버튼은 BitraButton·BitraSecondaryButton·BitraTextButton 만 쓴다 (CMP-05).'
+      - value: 'androidx.compose.material3.AlertDialog'
+        reason: '묻는 창은 BitraConfirmDialog, 알리는 창은 BitraAlertDialog 를 쓴다 (CMP-05).'
+      - value: 'androidx.compose.material3.Switch'
+        reason: '스위치는 BitraSwitch 를 쓴다 (CMP-05).'
     excludes: ['**/theme/TextDp.kt']
   MagicNumber:
     # 색상 hex, dp 값 등 프로퍼티 선언의 리터럴은 허용

@@ -3,7 +3,6 @@ package com.habittracker.bitra.feature.calendar
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,7 +36,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.CalendarPiece
+import com.habittracker.bitra.core.designsystem.component.alignTextButtonEnd
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.ScheduleKind
 import kotlinx.coroutines.launch
@@ -91,7 +92,11 @@ internal fun IconSheetContent(
                 modifier = Modifier.weight(1f),
             )
             when {
-                selected.hasIcon -> TakeOff(onClick = { onChoose(ScheduleKind.EVENT) })
+                selected.hasIcon -> BitraTextButton(
+                    text = stringResource(R.string.calendar_form_icon_remove),
+                    onClick = { onChoose(ScheduleKind.EVENT) },
+                    modifier = Modifier.alignTextButtonEnd(),
+                )
                 !unlocked -> Text(
                     text = stringResource(R.string.calendar_form_icon_locked),
                     style = MaterialTheme.typography.bodySmall,
@@ -109,16 +114,6 @@ internal fun IconSheetContent(
             IconGrid(group = group, selected = selected, onChoose = onChoose)
         }
     }
-}
-
-@Composable
-private fun TakeOff(onClick: () -> Unit) {
-    Text(
-        text = stringResource(R.string.calendar_form_icon_remove),
-        style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.textDp),
-        color = LabelInk,
-        modifier = Modifier.clickable(role = Role.Button, onClick = onClick).padding(vertical = 12.dp),
-    )
 }
 
 @Composable

@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,12 +29,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.BitraConfirmDialog
 import com.habittracker.bitra.core.designsystem.theme.textDp
-import androidx.compose.ui.window.Dialog
-import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
-import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.domain.Account
 
 /** 비로그인이면 "Google로 로그인" 카드, 로그인했으면 계정 줄과 로그아웃·계정 삭제. */
@@ -178,33 +175,15 @@ internal fun ActionRow(
 /** 로그아웃하면 이 기기의 기록을 지운다. 백업에 남아 있다는 것을 먼저 알려준다. */
 @Composable
 internal fun SignOutDialog(onIntent: (SettingsIntent) -> Unit, modifier: Modifier = Modifier) {
-    Dialog(onDismissRequest = { onIntent(SettingsIntent.CancelSignOut) }) {
-        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, modifier = modifier) {
-            Column(modifier = Modifier.padding(24.dp)) {
-                Text(
-                    text = stringResource(R.string.settings_sign_out_title),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text = stringResource(R.string.settings_sign_out_message),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 24.dp)) {
-                    BitraSecondaryButton(
-                        text = stringResource(R.string.settings_sign_out_cancel),
-                        onClick = { onIntent(SettingsIntent.CancelSignOut) },
-                        modifier = Modifier.weight(1f),
-                    )
-                    BitraButton(
-                        text = stringResource(R.string.settings_sign_out_confirm),
-                        onClick = { onIntent(SettingsIntent.ConfirmSignOut) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        }
-    }
+    BitraConfirmDialog(
+        title = stringResource(R.string.settings_sign_out_title),
+        message = stringResource(R.string.settings_sign_out_message),
+        confirmText = stringResource(R.string.settings_sign_out_confirm),
+        dismissText = stringResource(R.string.settings_sign_out_cancel),
+        onConfirm = { onIntent(SettingsIntent.ConfirmSignOut) },
+        onDismiss = { onIntent(SettingsIntent.CancelSignOut) },
+        modifier = modifier,
+    )
 }
 
 /**
@@ -213,33 +192,16 @@ internal fun SignOutDialog(onIntent: (SettingsIntent) -> Unit, modifier: Modifie
  */
 @Composable
 internal fun SignOutBlockedDialog(onIntent: (SettingsIntent) -> Unit, modifier: Modifier = Modifier) {
-    Dialog(onDismissRequest = { onIntent(SettingsIntent.DismissSignOutBlocked) }) {
-        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, modifier = modifier) {
-            Column(modifier = Modifier.padding(24.dp)) {
-                Text(
-                    text = stringResource(R.string.settings_sign_out_blocked_title),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text = stringResource(R.string.settings_sign_out_blocked_message),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 24.dp)) {
-                    BitraSecondaryButton(
-                        text = stringResource(R.string.settings_sign_out_retry),
-                        onClick = { onIntent(SettingsIntent.ConfirmSignOut) },
-                        modifier = Modifier.weight(1f),
-                    )
-                    BitraButton(
-                        text = stringResource(R.string.settings_sign_out_force),
-                        onClick = { onIntent(SettingsIntent.ForceSignOut) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        }
-    }
+    BitraConfirmDialog(
+        title = stringResource(R.string.settings_sign_out_blocked_title),
+        message = stringResource(R.string.settings_sign_out_blocked_message),
+        confirmText = stringResource(R.string.settings_sign_out_force),
+        dismissText = stringResource(R.string.settings_sign_out_retry),
+        onConfirm = { onIntent(SettingsIntent.ForceSignOut) },
+        onDismiss = { onIntent(SettingsIntent.ConfirmSignOut) },
+        modifier = modifier,
+        onDismissRequest = { onIntent(SettingsIntent.DismissSignOutBlocked) },
+    )
 }
 
 private val Destructive = Color(0xFF9A4A3C)

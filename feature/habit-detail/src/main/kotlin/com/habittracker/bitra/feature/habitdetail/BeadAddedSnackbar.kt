@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,15 +23,14 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
-import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.designsystem.component.ToastFill
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadColor
@@ -76,10 +74,10 @@ internal fun BeadAddedSnackbar(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).padding(start = 8.dp, end = 2.dp),
             )
-            SnackbarAction(
+            BitraTextButton(
                 text = stringResource(R.string.habit_detail_add_note),
-                color = BitraWalnut,
                 onClick = onAddNote,
+                compact = true,
             )
             Spacer(
                 modifier = Modifier
@@ -87,36 +85,22 @@ internal fun BeadAddedSnackbar(
                     .height(16.dp)
                     .background(SnackbarDivider),
             )
-            SnackbarAction(
+            BitraTextButton(
                 text = stringResource(R.string.habit_detail_undo),
-                color = SnackbarSubInk,
                 onClick = onUndo,
+                compact = true,
             )
         }
     }
 }
 
-@Composable
-private fun SnackbarAction(text: String, color: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge.copy(fontSize = SnackbarActionSize),
-        color = color,
-        modifier = modifier
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 12.dp),
-    )
-}
-
 /** 아래 "구슬 담기" 버튼과 같은 좌우 여백(시트 24dp). */
 private val SnackbarSideMargin = 24.dp
 private val SnackbarTextSize = 13.textDp
-private val SnackbarActionSize = 13.textDp
 private val SnackbarCorner = 16.dp
 private val SnackbarShadow = 4.dp
 private const val SNACKBAR_FILL_ALPHA = 0.92f
 private val SnackbarDivider = Color(0xFFD9CDBA)
-private val SnackbarSubInk = Color(0xFF94806C)
 private val BeadDotSize = 10.dp
 
 @Preview(widthDp = 360, heightDp = 120)

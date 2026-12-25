@@ -40,7 +40,6 @@ import androidx.lifecycle.withResumed
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
-import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.component.rememberDeviceUnlock
 
@@ -111,8 +110,6 @@ internal fun DiaryLockedScreen(onUnlock: () -> Unit, onBack: () -> Unit, modifie
                     BitraButton(
                         text = stringResource(R.string.diary_unlock),
                         onClick = onUnlock,
-                        containerColor = BitraWalnut,
-                        contentColor = Color.White,
                         modifier = Modifier
                             .padding(top = 24.dp)
                             .widthIn(max = MAX_CONTENT_WIDTH_DP.dp)

@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -139,8 +138,6 @@ internal fun BeadNoteContent(
             text = stringResource(if (removes) R.string.habit_detail_note_remove else R.string.habit_detail_note_save),
             onClick = onSave,
             enabled = canSave,
-            containerColor = BitraWalnut,
-            contentColor = Color.White,
             modifier = Modifier.fillMaxWidth().padding(top = 26.dp),
         )
     }

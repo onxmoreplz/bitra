@@ -32,6 +32,12 @@ class DesignSystemScreenshotTest {
     fun controls() = capture("controls") { BitraControlsPreview() }
 
     @Test
+    fun buttons() = capture("buttons") { BitraButtonsPreview() }
+
+    @Test
+    fun confirm() = capture("confirm") { BitraConfirmCardPreview() }
+
+    @Test
     fun emptyJar() = capture("empty_jar") { BitraEmptyJarPreview() }
 
     @Test

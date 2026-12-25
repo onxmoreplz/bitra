@@ -16,7 +16,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraSwitch
-import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 
 /**
  * "Fill together" 켜기 (시안 25). 줄 전체를 눌러 켜고 끈다.
@@ -47,6 +46,6 @@ internal fun FillTogetherRow(
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
-        BitraSwitch(checked = on, onCheckedChange = null, checkedColor = BitraWalnut)
+        BitraSwitch(checked = on, onCheckedChange = null)
     }
 }

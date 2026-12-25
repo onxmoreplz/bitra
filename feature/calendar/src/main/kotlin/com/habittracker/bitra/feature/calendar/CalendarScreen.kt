@@ -1,9 +1,6 @@
 package com.habittracker.bitra.feature.calendar
 
-import com.habittracker.bitra.core.designsystem.theme.textDp
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
@@ -34,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.navigationBarsPadding
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.TWO_PANE_WIDTH_DP
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -188,13 +186,9 @@ private fun CalendarTopBar(
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.CenterEnd)) {
             // 오늘을 보고 있으면 돌아갈 곳이 없으므로 감춘다
             AnimatedVisibility(visible = awayFromToday, enter = fadeIn(), exit = fadeOut()) {
-                Text(
+                BitraTextButton(
                     text = stringResource(R.string.calendar_today),
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.textDp),
-                    color = LabelInk,
-                    modifier = Modifier
-                        .clickable(role = Role.Button) { onIntent(CalendarIntent.ShowToday) }
-                        .padding(horizontal = 12.dp, vertical = 14.dp),
+                    onClick = { onIntent(CalendarIntent.ShowToday) },
                 )
             }
             HolidayMenu(region = region, onChoose = { onIntent(CalendarIntent.ChooseRegion(it)) })

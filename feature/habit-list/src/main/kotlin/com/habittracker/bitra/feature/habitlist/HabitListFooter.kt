@@ -15,11 +15,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
-import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 
 /**
  * 선반 아래 끝맺음: 완성한 병이 있으면 바닥의 보관함, 그 아래 "새 습관 추가하기" 버튼.
@@ -69,8 +67,6 @@ internal fun HabitListFooter(
         BitraButton(
             text = stringResource(R.string.habit_list_create),
             onClick = { onIntent(HabitListIntent.CreateHabit) },
-            containerColor = BitraWalnut,
-            contentColor = Color.White,
             modifier = Modifier.padding(top = BUTTON_TOP).width(ADD_BUTTON_WIDTH),
         )
     }

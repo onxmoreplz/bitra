@@ -80,7 +80,7 @@ internal fun InvitePreviewView(
         BitraButton(
             text = stringResource(if (joining) R.string.join_jar_joining else R.string.join_jar_join),
             onClick = { onIntent(JoinJarIntent.Join) },
-            enabled = !joining,
+            loading = joining,
             modifier = Modifier.fillMaxWidth(),
         )
         BitraSecondaryButton(
