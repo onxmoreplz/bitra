@@ -9,8 +9,12 @@ const val ARCHIVE_ROUTE = "archive"
 
 fun NavController.navigateToArchive() = navigate(ARCHIVE_ROUTE)
 
-fun NavGraphBuilder.archiveScreen(onBack: () -> Unit, onOpenHabit: (String) -> Unit) {
+fun NavGraphBuilder.archiveScreen(
+    onBack: () -> Unit,
+    onOpenHabit: (String) -> Unit,
+    onOpenDiary: (year: Int) -> Unit,
+) {
     composable(route = ARCHIVE_ROUTE) {
-        ArchiveRoute(onBack = onBack, onOpenHabit = onOpenHabit)
+        ArchiveRoute(onBack = onBack, onOpenHabit = onOpenHabit, onOpenDiary = onOpenDiary)
     }
 }

@@ -1,18 +1,24 @@
 package com.habittracker.bitra.feature.archive
 
+import androidx.compose.runtime.Immutable
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DiaryVolume
 import java.time.Instant
 import java.time.ZoneId
 
-/** 보관함 화면 (2026-12-17): 완성해 봉인한 병을 선반에 모아 보여 준다. */
+/** 보관함 화면 (2026-12-17): 완성해 봉인한 병과 지난해 다이어리(2026-12-25)를 선반에 모아 보여 준다. */
 data class ArchiveState(
     val isLoading: Boolean = true,
     /** 날짜를 보여 줄 시간대. */
     val zone: ZoneId = ZoneId.of("UTC"),
+    /** 글이 있는 지난해 다이어리, 최근 해부터. 지금 쓰는 올해 것은 메인 선반에 있어 빠진다. */
+    val diaries: List<DiaryVolume> = emptyList(),
     /** 선반 한 줄(병 [JARS_PER_SHELF] 개)씩. 가장 최근에 채운 병이 맨 위 선반 왼쪽이다. */
     val shelves: List<ArchiveShelf> = emptyList(),
 ) {
     val jarCount: Int get() = shelves.sumOf { it.jars.size }
+
+    val isEmpty: Boolean get() = shelves.isEmpty() && diaries.isEmpty()
 }
 
 /** 선반 한 줄. [key] 는 목록이 줄을 알아보는 값이다. */
@@ -38,8 +44,17 @@ internal const val JARS_PER_SHELF = 3
 sealed interface ArchiveIntent {
     /** 선반의 병을 눌렀다: 그 병의 습관을 연다. */
     data class OpenJar(val habitId: String) : ArchiveIntent
+
+    /** 지난해 다이어리를 눌렀다: 그해 다이어리를 연다. */
+    data class OpenDiary(val year: Int) : ArchiveIntent
 }
 
 sealed interface ArchiveSideEffect {
     data class NavigateToHabit(val habitId: String) : ArchiveSideEffect
+
+    data class NavigateToDiary(val year: Int) : ArchiveSideEffect
 }
+
+/** 다이어리 선반 한 줄 (List 를 인자로 받으면 Compose 가 안정성을 못 안다). */
+@Immutable
+internal data class DiaryRow(val diaries: List<DiaryVolume>)

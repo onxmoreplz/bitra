@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DiaryVolume
 import java.time.Instant
 import java.time.ZoneId
 
@@ -40,6 +41,20 @@ private fun stateOf(jars: List<ArchivedJarUi>) = ArchiveState(
 @Composable
 internal fun ArchivePreview() {
     HabitTrackerTheme { ArchiveScreen(state = stateOf(Jars), pile = null, onIntent = {}, onBack = {}) }
+}
+
+/** 네 해째: 지난 세 해의 다이어리가 맨 위 선반에, 병은 그 아래. */
+@Preview
+@Composable
+internal fun ArchiveDiariesPreview() {
+    val diaries = listOf(
+        DiaryVolume(year = 2028, entries = 301),
+        DiaryVolume(year = 2027, entries = 1),
+        DiaryVolume(year = 2026, entries = 214),
+    )
+    HabitTrackerTheme {
+        ArchiveScreen(state = stateOf(Jars).copy(diaries = diaries), pile = null, onIntent = {}, onBack = {})
+    }
 }
 
 /** 병이 하나뿐일 때. */

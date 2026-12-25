@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.archive
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.BeadRepository
+import com.habittracker.bitra.core.data.repository.DiaryRepository
 import com.habittracker.bitra.core.data.repository.HabitRepository
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.model.BeadDrop
@@ -27,6 +28,7 @@ import javax.inject.Inject
 class ArchiveViewModel @Inject constructor(
     habitRepository: HabitRepository,
     beadRepository: BeadRepository,
+    diaryRepository: DiaryRepository,
     timeSource: TimeSource,
 ) : ViewModel() {
 
@@ -50,13 +52,18 @@ class ArchiveViewModel @Inject constructor(
                     combine(perHabit) { pairs -> habits to pairs.toMap<String, List<BeadDrop>>() }
                 }
             }
-            .onEach { (habits, drops) -> mutableState.value = ArchiveReducer.reduce(habits, drops, zone) }
+            .combine(diaryRepository.observeVolumes()) { (habits, drops), volumes ->
+                val jars = ArchiveReducer.reduce(habits, drops, zone)
+                ArchiveReducer.withDiaries(jars, volumes, diaryRepository.bookYear())
+            }
+            .onEach { mutableState.value = it }
             .launchIn(viewModelScope)
     }
 
     fun onIntent(intent: ArchiveIntent) {
         when (intent) {
             is ArchiveIntent.OpenJar -> sideEffects.trySend(ArchiveSideEffect.NavigateToHabit(intent.habitId))
+            is ArchiveIntent.OpenDiary -> sideEffects.trySend(ArchiveSideEffect.NavigateToDiary(intent.year))
         }
     }
 }

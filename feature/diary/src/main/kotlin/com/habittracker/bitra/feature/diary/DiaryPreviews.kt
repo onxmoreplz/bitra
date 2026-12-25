@@ -32,6 +32,7 @@ internal val PreviewEntries = listOf(
 private fun listState(entries: List<DiaryEntry>, selected: LocalDate = PreviewToday) = DiaryListState(
     isLoading = false,
     today = PreviewToday,
+    bookYear = PreviewToday.year,
     entries = entries,
     month = YearMonth.from(selected),
     selected = selected,
@@ -63,6 +64,21 @@ internal fun DiaryListPastPreview() {
     HabitTrackerTheme {
         DiaryListScreen(
             state = listState(PreviewEntries, selected = PreviewToday.minusDays(1)),
+            onIntent = {},
+            onBack = {},
+        )
+    }
+}
+
+/** 보관함에서 꺼낸 지난해 다이어리: 표지가 그해 색이고 12월까지만 넘어간다 (2026-12-25). */
+@Preview
+@Composable
+internal fun DiaryListShelvedPreview() {
+    val lastDay = LocalDate.parse("2027-12-31")
+    HabitTrackerTheme {
+        DiaryListScreen(
+            state = listState(listOf(entry(lastDay, SAMPLE_PAST)), selected = lastDay)
+                .copy(today = LocalDate.parse("2028-02-03"), bookYear = lastDay.year, isShelved = true),
             onIntent = {},
             onBack = {},
         )

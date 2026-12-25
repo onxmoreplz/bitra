@@ -4,7 +4,7 @@
     <string name="habit_list_empty">모든 습관은 구슬 한 알에서 시작해요</string>
     <string name="habit_list_create">+ 새 습관 만들기</string>
     <string name="habit_list_archive_label">보관함 보러가기</string>
-    <string name="habit_list_archive_description">완성한 병을 모아 둔 보관함, %1$d개</string>
+    <string name="habit_list_archive_description">완성한 병 %1$d개</string>
     <string name="habit_list_today_named">%1$s님,\n%2$s</string>
     <plurals name="habit_list_today_waiting">
         <item quantity="other">오늘의 습관 %1$d개가 기다리고 있어요</item>
@@ -15,6 +15,13 @@
     <string name="habit_list_today_none">오늘은 아직</string>
     <string name="habit_list_settings">설정</string>
     <string name="habit_list_calendar">달력 열기</string>
+    <plurals name="habit_list_archive_diaries">
+        <item quantity="other">지난 다이어리 %1$d권</item>
+    </plurals>
+    <plurals name="habit_list_shelved_title">
+        <item quantity="other">%1$d년이 글 %2$d편으로 남았어요</item>
+    </plurals>
+    <string name="habit_list_shelved_message">지난해 다이어리는 보관함에 꽂아 두었어요. 언제든 꺼내 볼 수 있어요. 선반에는 %1$d년 새 다이어리가 놓였어요.</string>
     <string name="habit_list_diary">다이어리 열기</string>
     <string name="habit_list_open">병 열기</string>
     <plurals name="habit_list_count_description">

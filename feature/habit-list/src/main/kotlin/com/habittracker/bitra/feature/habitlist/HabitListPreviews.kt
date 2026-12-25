@@ -5,6 +5,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DiaryVolume
 import java.time.LocalDate
 
 @Preview
@@ -98,6 +99,37 @@ private fun RoomPreview(activeHours: Int, secondJar: Boolean) {
     }
 }
 
+/** 새해 (2026-12-25): 선반에는 2027년 표지, 봉인한 병이 없어도 지난해 다이어리가 있어 보관함이 선다. */
+@Preview
+@Composable
+internal fun HabitListScreenNewYearPreview() {
+    HabitTrackerTheme {
+        HabitListScreen(
+            state = HabitListState(
+                isLoading = false,
+                today = LocalDate.parse("2027-01-02"),
+                bookYear = 2027,
+                shelvedDiaries = 1,
+                habits = listOf(HabitCardUi("1", "Morning stretch", null, BeadStyle.WOOD, WOOD_PREVIEW_BEADS, 0)),
+            ),
+            onIntent = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+internal fun ShelvedDiaryPreview() {
+    HabitTrackerTheme {
+        ShelvedDiaryContent(
+            volume = DiaryVolume(year = 2026, entries = 214),
+            newYear = 2027,
+            onOpenArchive = {},
+            onDismiss = {},
+        )
+    }
+}
+
 /** 앱을 열었더니 올리브나무가 자라 알림이 뜬 모습 (2026-12-17). */
 @Preview
 @Composable
@@ -111,5 +143,5 @@ internal fun HabitListScreenOliveGrewPreview() {
 }
 
 private const val GREW_PREVIEW_HOURS = 100
-private const val WOOD_PREVIEW_BEADS = 34
-private const val WHITE_PREVIEW_BEADS = 7
+internal const val WOOD_PREVIEW_BEADS = 34
+internal const val WHITE_PREVIEW_BEADS = 7

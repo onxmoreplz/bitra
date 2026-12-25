@@ -30,6 +30,9 @@ class ArchiveScreenshotTest {
     @Test
     fun empty() = capture("archive_empty") { ArchiveEmptyPreview() }
 
+    @Test
+    fun diaries() = capture("archive_diaries") { ArchiveDiariesPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent(content)

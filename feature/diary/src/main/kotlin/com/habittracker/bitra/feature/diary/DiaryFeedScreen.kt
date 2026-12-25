@@ -91,7 +91,7 @@ internal fun DiaryFeedScreen(
                     )
                     .imePadding(),
             ) {
-                FeedTopBar(onBack = onBack)
+                FeedTopBar(year = state.year, onBack = onBack)
                 SearchField(
                     query = state.query,
                     onSearch = { onIntent(DiaryFeedIntent.Search(it)) },
@@ -115,7 +115,7 @@ internal fun DiaryFeedScreen(
 }
 
 @Composable
-private fun FeedTopBar(onBack: () -> Unit) {
+private fun FeedTopBar(year: Int?, onBack: () -> Unit) {
     Box(modifier = Modifier.fillMaxWidth().height(TopBarHeight).padding(horizontal = BarPadding)) {
         BitraIconButton(
             icon = BitraIcon.Back,
@@ -124,7 +124,11 @@ private fun FeedTopBar(onBack: () -> Unit) {
             modifier = Modifier.align(Alignment.CenterStart),
         )
         Text(
-            text = stringResource(R.string.diary_feed_title),
+            text = if (year == null) {
+                stringResource(R.string.diary_feed_title)
+            } else {
+                stringResource(R.string.diary_feed_title_year, year)
+            },
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.align(Alignment.Center),
         )

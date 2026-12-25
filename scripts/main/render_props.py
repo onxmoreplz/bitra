@@ -1,7 +1,7 @@
 """메인·상세 화면의 소품을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22). 재질·도우미는 render_room.py 것을 쓴다.
 
   wall_shelf_1~3.webp   메인 벽 선반 (판자 363×20dp + 둘레 그림자). 왼쪽 위 빛
-  diary_book.webp       북클로스 다이어리   jar_coaster.webp  황마 코스터
+  diary_<해>.webp       해마다의 다이어리  jar_coaster.webp  황마 코스터
   jar_tag.webp          삼끈 나비 매듭과 이름표
   baseboard.webp        걸레받이 단면 (가로로 늘여 쓴다)
 
@@ -28,6 +28,8 @@ from render_room import (  # noqa: E402
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 CORE = "core/designsystem/src/main/res/drawable-nodpi"
 LIST = "feature/habit-list/src/main/res/drawable-nodpi"
+COVER = "core/designsystem/src/main/res/drawable-nodpi"
+YEARS = []
 DETAIL = "feature/habit-detail/src/main/res/drawable-nodpi"
 CM = 2.545     # 메인 화면에서 1cm = 2.545dp (보관함과 같은 배율)
 
@@ -214,8 +216,33 @@ def saddle(name, color):
     return m
 
 
+# 해마다 다른 표지 (2026-12-25 사용자 요청): 천 색, 눌러 찍은 박의 색(밝은 쪽), 여밈. 앱의 DiaryCover.kt 와 순서·색을 맞춘다.
+#   strap 넓은 가죽 끈 · cord 가는 고무 끈 · lines 책등 양 끝의 박 줄 · label 붙인 종이 이름표
+GOLD, SILVER, UMBER, CREAM = (0.80, 0.58, 0.28), (0.78, 0.77, 0.74), (0.085, 0.040, 0.020), (0.88, 0.84, 0.74)
+COVERS = {
+    2026: ((0.172, 0.072, 0.031), GOLD, "strap"),       # 고동색
+    2027: ((0.060, 0.095, 0.058), GOLD, "lines"),       # 짙은 올리브
+    2028: ((0.340, 0.098, 0.047), GOLD, "cord"),        # 테라코타
+    2029: ((0.030, 0.052, 0.098), SILVER, "strap"),     # 잉크 남색
+    2030: ((0.560, 0.470, 0.350), UMBER, "lines"),      # 생아마
+    2031: ((0.135, 0.028, 0.040), GOLD, "label"),       # 버건디
+    2032: ((0.075, 0.150, 0.155), SILVER, "cord"),      # 청록 회색
+    2033: ((0.370, 0.195, 0.040), CREAM, "strap"),      # 겨자
+    2034: ((0.045, 0.043, 0.042), GOLD, "lines"),       # 먹색
+    2035: ((0.400, 0.215, 0.185), UMBER, "label"),      # 마른 장미
+    2036: ((0.175, 0.215, 0.135), CREAM, "strap"),       # 세이지
+    None: ((0.250, 0.180, 0.125), GOLD, "cord"),        # 표에 없는 해: 숫자 없는 표지
+}
+
+
 def diary(tmp):
-    """북클로스 표지, 둥근 책등에 눌러 찍은 2026, 겹겹의 종이 단면, 가죽 끈. 116:45."""
+    """해마다의 다이어리 표지. 다 만들거나 `diary:2027,2028` 처럼 해를 골라 만든다. 2026 은 처음 만든 그림을 그대로 쓴다."""
+    for year in [y for y in COVERS if y != 2026] if not YEARS else YEARS:
+        diary_cover(tmp, year, *COVERS[year])
+
+
+def diary_cover(tmp, year, color, foil, detail):
+    """북클로스 표지, 둥근 책등에 눌러 찍은 해, 겹겹의 종이 단면, 여밈. 116:45."""
     s = 5.0
     w, h = round(116 * s), round(45 * s)
     k = s * CM
@@ -224,7 +251,7 @@ def diary(tmp):
         sc = reset()
         camera(sc, w, h, k, 640, 172, h - 11.2 * s)
         L, D, T, c = 34.5, 15.5, 6.2, 0.36      # 길이, 깊이, 두께, 표지 두께
-        cover = book_cloth("cover", (0.172, 0.072, 0.031))
+        cover = book_cloth("cover", color)
         parts = []
 
         # 표지: 책등(앞) 이 둥글게 이어지는 ㄷ자 단면을 길이로 밀어낸다
@@ -264,34 +291,47 @@ def diary(tmp):
         band_mat = plain("headband", (0.55, 0.40, 0.22), 0.7)
         parts.append(box("headband", (L / 2 - 0.52, 1.1, T * 0.24), (L / 2 - 0.22, 1.9, T * 0.76), band_mat, 0.12))
         # 눌러 찍은 옅은 금색 숫자
-        cu = bpy.data.curves.new("t", "FONT")
-        cu.body, cu.size, cu.extrude, cu.space_character = "2026", 2.9, 0.012, 1.14
-        cu.font = bpy.data.fonts.load(os.path.join(ROOT, "core/designsystem/src/main/res/font/maruburi_semibold.ttf"))
         gold, gnt, gout = material("gold")
         gn = add(gnt, "ShaderNodeTexNoise", {"Vector": add(gnt, "ShaderNodeTexCoord").outputs["Object"], "Scale": 7.0, "Detail": 4.0}).outputs[0]
         gb = add(gnt, "ShaderNodeBsdfPrincipled", {
-            "Base Color": ramp(gnt, gn, [(0.32, (0.34, 0.215, 0.090)), (0.46, (0.80, 0.58, 0.28))]), "Roughness": 0.34, "Metallic": 0.75})
+            "Base Color": ramp(gnt, gn, [(0.32, tuple(v * 0.40 for v in foil)), (0.46, foil)]), "Roughness": 0.34, "Metallic": 0.75 if foil in (GOLD, SILVER) else 0.0})
         gnt.links.new(gb.outputs[0], gout.inputs[0])
-        cu.materials.append(gold)
-        t = bpy.data.objects.new("t", cu)
-        t.location, t.rotation_euler = (-L / 2 + 2.8, -0.02, T / 2 - 1.0), (math.pi / 2, 0, 0)
-        bpy.context.collection.objects.link(t)
-        parts.append(t)
-        # 둘러 묶은 가죽 끈
-        leather = saddle("leather", (0.085, 0.030, 0.012))
-        sx = L / 2 - 7.6
-        band = [(sx, y - 0.10 * (1 if y < 2 else 0), z) for (y, z) in [(D * 0.9, T + 0.10), (5.0, T + 0.10), (2.6, T + 0.10)] + [(py - 0.12, pz + (0.09 if pz > T / 2 else 0.0)) for (py, pz) in u(0, D)[6:-6]]]
-        vv, ff = [], []
-        for (x, y, z) in band:
-            vv += [(x - 0.60, y, z), (x + 0.60, y, z)]
-        for i in range(len(band) - 1):
-            ff.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
-        st = mesh_object("strap", vv, ff, leather)
-        so = st.modifiers.new("s", "SOLIDIFY")
-        so.thickness, so.offset = 0.22, 0
-        sb = st.modifiers.new("b", "BEVEL")
-        sb.width, sb.segments = 0.07, 3
-        parts.append(st)
+        if detail == "label":
+            # 책등에 붙인 종이 이름표. 숫자는 갈색 잉크다
+            paper = plain("label", (0.83, 0.78, 0.68), 0.9)
+            parts.append(box("label", (-L / 2 + 2.2, -0.05, T / 2 - 1.55), (-L / 2 + 9.25, 0.2, T / 2 + 1.55), paper, 0.04))
+            gold = plain("ink", (0.10, 0.055, 0.030), 0.8)
+        if year:
+            cu = bpy.data.curves.new("t", "FONT")
+            cu.body, cu.size, cu.extrude, cu.space_character = str(year), 2.9, 0.012, 1.14
+            cu.font = bpy.data.fonts.load(os.path.join(ROOT, "core/designsystem/src/main/res/font/maruburi_semibold.ttf"))
+            cu.materials.append(gold)
+            t = bpy.data.objects.new("t", cu)
+            t.location, t.rotation_euler = (-L / 2 + 2.8, -0.07 if detail == "label" else -0.02, T / 2 - 1.0), (math.pi / 2, 0, 0)
+            bpy.context.collection.objects.link(t)
+            parts.append(t)
+        if detail == "lines":
+            for x in (-L / 2 + 0.95, -L / 2 + 1.45, L / 2 - 1.55, L / 2 - 1.05):
+                ribs = [(y - (0.02 if z < T * 0.8 else 0), z + 0.012) for (y, z) in u(0, D)[4:-6]]
+                vv = [(x + dx, y, z) for (y, z) in ribs for dx in (-0.06, 0.06)]
+                parts.append(mesh_object("line", vv, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(ribs) - 1)], gold))
+        if detail in ("strap", "cord"):
+            # 둘러 묶은 끈: 넓은 가죽 끈이나 가는 고무 끈
+            half = 0.60 if detail == "strap" else 0.20
+            leather = saddle("leather", tuple(v * 0.45 for v in color) if year == 2026 else tuple(v * 0.5 + 0.004 for v in color))
+            sx = L / 2 - 7.6
+            band = [(sx, y - 0.10 * (1 if y < 2 else 0), z) for (y, z) in [(D * 0.9, T + 0.10), (5.0, T + 0.10), (2.6, T + 0.10)] + [(py - 0.12, pz + (0.09 if pz > T / 2 else 0.0)) for (py, pz) in u(0, D)[6:-6]]]
+            vv, ff = [], []
+            for (x, y, z) in band:
+                vv += [(x - half, y, z), (x + half, y, z)]
+            for i in range(len(band) - 1):
+                ff.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
+            st = mesh_object("strap", vv, ff, leather)
+            so = st.modifiers.new("s", "SOLIDIFY")
+            so.thickness, so.offset = (0.22 if detail == "strap" else 0.26), 0
+            sb = st.modifiers.new("b", "BEVEL")
+            sb.width, sb.segments = 0.07, 3
+            parts.append(st)
         # 책등이 정면을 보게 선반과 나란히 놓는다 (2026-12-24, 13도 돌려 놓았던 것을 바꿈)
         if cast:
             catcher((-60, -1.6, -1), (60, 17, 0))
@@ -299,8 +339,8 @@ def diary(tmp):
             room_around(-1.6)
         world(0.62)
         light("AREA", (-250, -230, 330), (0, 0, 0), 400000, 90)
-        layers.append(shoot(sc, f"{tmp}/diary_{int(cast)}.png", 200 if not cast else 64))
-    save(LIST, "diary_book.webp", over(layers[0], shade_only(layers[1], 0.85, 0.08, (10, 6))), 94)
+        layers.append(shoot(sc, f"{tmp}/diary_{year}_{int(cast)}.png", 200 if not cast else 64))
+    save(COVER, f"diary_{year or 'plain'}.webp", over(layers[0], shade_only(layers[1], 0.85, 0.08, (10, 6))), 94)
 
 
 def room_around(front, wall=17.5):
@@ -549,4 +589,6 @@ if __name__ == "__main__":
     folder = sys.argv[1]
     os.makedirs(folder, exist_ok=True)
     for one in [a for a in sys.argv[2:] if not a.startswith("--")] or list(ALL):
-        ALL[one](folder)
+        name, _, years = one.partition(":")
+        YEARS[:] = [int(y) if y != "plain" else None for y in years.split(",") if y]
+        ALL[name](folder)

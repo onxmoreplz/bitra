@@ -1,6 +1,7 @@
 package com.habittracker.bitra.feature.archive
 
 import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarProgress
 import java.time.ZoneId
@@ -17,6 +18,10 @@ internal object ArchiveReducer {
         }
         return ArchiveState(isLoading = false, zone = zone, shelves = shelves)
     }
+
+    /** 지금 쓰는 해([bookYear])보다 앞선 권만 보관함에 꽂는다. */
+    fun withDiaries(state: ArchiveState, volumes: List<DiaryVolume>, bookYear: Int): ArchiveState =
+        state.copy(diaries = volumes.filter { it.year < bookYear })
 
     /**
      * 습관의 구슬을 병 크기로 끊어, 봉인한 병만 돌려준다. 가득 찼지만 아직 봉인하지 않은 병은 상세 화면에서

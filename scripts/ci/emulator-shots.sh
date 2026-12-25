@@ -191,6 +191,17 @@ shot 62_dark_main
 tap "설정" && sleep 6 && shot 63_dark_settings || true
 adb shell setprop debug.hwui.force_dark false; adb shell cmd uimode night no
 adb shell am force-stop "$PKG"
+# 해가 바뀐 모습: 지난해(2025) 글을 넣으면 새해 안내가 뜨고, 보관함에 다이어리가 꽂히고, 꺼내면 그해 다이어리가 열린다
+adb shell "sqlite3 $DATA/databases/$DB \"INSERT OR REPLACE INTO diary_entries (id,date_epoch_day,body,created_at,updated_at) VALUES ('2025-12-30',20452,'한 해의 끝에서 두 번째 날. 오래 걸었다.',1767052800000,1767052800000),('2025-11-02',20394,'가을 산책을 했다.',1762041600000,1762041600000)\"" || true
+start 40
+shot 70_new_year_notice
+tap "보관함 보러가기" && sleep 20 && shot 71_archive_diary || true
+tap "2025년" && sleep 10 && shot 72_shelved_diary || true
+tap "모아보기" && sleep 6 && shot 73_shelved_feed || true
+adb shell am force-stop "$PKG"
+start 30
+shot 74_notice_gone
+adb shell am force-stop "$PKG"
 # 네트워크 없이: 켜지고, 담고, 로그인은 실패를 알려 주는지 본다
 adb shell cmd connectivity airplane-mode enable; sleep 6
 start 30

@@ -61,10 +61,12 @@ import com.habittracker.bitra.feature.onboarding.navigation.ONBOARDING_ROUTE
 import com.habittracker.bitra.feature.onboarding.navigation.onboardingScreen
 import com.habittracker.bitra.feature.paywall.navigation.navigateToPaywall
 import com.habittracker.bitra.feature.paywall.navigation.paywallSheet
+import com.habittracker.bitra.feature.diary.navigation.DIARY_BOOK_ROUTE
 import com.habittracker.bitra.feature.diary.navigation.DIARY_ENTRY_ROUTE
 import com.habittracker.bitra.feature.diary.navigation.DIARY_ROUTE
 import com.habittracker.bitra.feature.diary.navigation.diaryScreens
 import com.habittracker.bitra.feature.diary.navigation.navigateToDiary
+import com.habittracker.bitra.feature.diary.navigation.navigateToDiaryBook
 import com.habittracker.bitra.feature.diary.navigation.navigateToDiaryEntry
 import com.habittracker.bitra.feature.diary.navigation.navigateToDiaryFeed
 import com.habittracker.bitra.feature.settings.navigation.licensesScreen
@@ -162,7 +164,7 @@ fun HabitTrackerNavHost(
 }
 
 /** 벽 선반이나 책상처럼 화면을 가득 채우는 장면이라 넓은 틀을 쓰는 화면. */
-private val WideRoutes = setOf(HABIT_LIST_ROUTE, ARCHIVE_ROUTE, DIARY_ROUTE, DIARY_ENTRY_ROUTE)
+private val WideRoutes = setOf(HABIT_LIST_ROUTE, ARCHIVE_ROUTE, DIARY_ROUTE, DIARY_BOOK_ROUTE, DIARY_ENTRY_ROUTE)
 
 /**
  * 옆으로 눕힌 폰에서 화면 틀의 최대 폭. 선반 화면(목록·보관함)과 책상 화면(다이어리)만 넓은 화면에서 더 넓게 쓰고, 그 위에 뜨는 시트(대화상자)는
@@ -234,15 +236,16 @@ private fun NavGraphBuilder.diaryDestination(navController: NavController) {
     diaryScreens(
         onBack = { route -> navController.leave(route) },
         onOpenEntry = { route, date -> navController.from(route) { navigateToDiaryEntry(date) } },
-        onOpenFeed = { navController.from(DIARY_ROUTE) { navigateToDiaryFeed() } },
+        onOpenFeed = { route, year -> navController.from(route) { navigateToDiaryFeed(year) } },
     )
 }
 
-/** 보관함: 봉인한 병을 누르면 그 습관 상세로 간다 (뒤로 가면 보관함). */
+/** 보관함: 봉인한 병을 누르면 그 습관 상세로, 지난해 다이어리를 누르면 그해 다이어리로 간다 (뒤로 가면 보관함). */
 private fun NavGraphBuilder.archiveDestination(navController: NavController) {
     archiveScreen(
         onBack = { navController.leave(ARCHIVE_ROUTE) },
         onOpenHabit = { habitId -> navController.from(ARCHIVE_ROUTE) { navigateToHabitDetail(habitId) } },
+        onOpenDiary = { year -> navController.from(ARCHIVE_ROUTE) { navigateToDiaryBook(year) } },
     )
 }
 

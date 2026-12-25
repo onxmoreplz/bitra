@@ -34,6 +34,9 @@ class ArchiveKoScreenshotTest {
     @Config(sdk = [34], qualifiers = FOLD_OPEN)
     fun shelvesFoldOpen() = capture("archive_foldopen") { ArchivePreview() }
 
+    @Test
+    fun diaries() = capture("archive_diaries") { ArchiveDiariesPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent(content)

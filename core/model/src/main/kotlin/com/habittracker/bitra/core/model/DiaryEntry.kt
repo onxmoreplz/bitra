@@ -36,7 +36,7 @@ data class DiaryEntry(
 
         fun dateOf(id: String): LocalDate? = runCatching { LocalDate.parse(id) }.getOrNull()
 
-        /** 다이어리가 시작하는 날. 표지가 2026 이라 2026-01-01 부터 보고 쓴다 (2026-12-21). */
+        /** 다이어리가 시작하는 날. 첫 권이 2026년이라 2026-01-01 부터 보고 쓴다 (2026-12-21). */
         val FIRST_DATE: LocalDate = LocalDate.of(2026, 1, 1)
 
         /** [FIRST_DATE] 부터 오늘까지의 날에 쓰고 고칠 수 있다. 아직 오지 않은 날과 그 이전은 쓰지 못한다. */
@@ -48,7 +48,12 @@ data class DiaryEntry(
         fun nightDay(today: LocalDate, time: LocalTime): LocalDate =
             if (time < NIGHT_ENDS) today.minusDays(1) else today
 
-        private val NIGHT_ENDS: LocalTime = LocalTime.of(4, 0)
+        /** 지금 쓰는 다이어리의 해. 새해 첫날도 새벽 4시까지는 지난해의 밤이라 지난해 권에 쓴다 (2026-12-25). */
+        fun bookYear(today: LocalDate, time: LocalTime): Int =
+            nightDay(today, time).year.coerceAtLeast(FIRST_DATE.year)
+
+        /** 밤이 끝나는 시각. */
+        val NIGHT_ENDS: LocalTime = LocalTime.of(4, 0)
 
         /** 저장할 글: 줄 끝 공백과 끝의 빈 줄을 지우고 [MAX_LENGTH] 자로 자른다 (이모지를 반만 남기지 않는다). */
         fun normalize(text: String): String = clip(text.lines().joinToString("\n") { it.trimEnd() }.trimEnd())

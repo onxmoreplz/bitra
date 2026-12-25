@@ -18,4 +18,9 @@ interface AppEntryRepository {
     fun seenGrowthStage(): Int?
 
     fun markGrowthStageSeen(stage: Int)
+
+    /** 새 다이어리로 바뀌었다는 안내를 마지막으로 읽은 해. 한 번도 없으면 null (2026-12-25). */
+    fun seenBookYear(): Int?
+
+    fun markBookYearSeen(year: Int)
 }

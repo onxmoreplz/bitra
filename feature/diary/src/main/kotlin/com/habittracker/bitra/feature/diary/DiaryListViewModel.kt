@@ -1,10 +1,12 @@
 package com.habittracker.bitra.feature.diary
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.DiaryGoalRepository
 import com.habittracker.bitra.core.data.repository.DiaryRepository
 import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.feature.diary.navigation.YEAR_ARG
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -22,9 +24,14 @@ class DiaryListViewModel @Inject constructor(
     private val repository: DiaryRepository,
     private val goalRepository: DiaryGoalRepository,
     private val lock: DiaryLockSession,
+    savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    private val mutableState = MutableStateFlow(DiaryListState())
+    /** 보관함에서 꺼낸 권의 해. 선반의 올해 다이어리면 null. */
+    private val shelvedYear: Int? = savedStateHandle[YEAR_ARG]
+
+    private val mutableState =
+        MutableStateFlow(DiaryListState(bookYear = shelvedYear, isShelved = shelvedYear != null))
     val state: StateFlow<DiaryListState> = mutableState.asStateFlow()
 
     private val effects = Channel<DiaryListSideEffect>(Channel.BUFFERED)
@@ -52,7 +59,7 @@ class DiaryListViewModel @Inject constructor(
                     ?.takeIf { (today != null && DiaryEntry.canEdit(it, today)) || state.entryOn(it) != null }
                     ?.let { effects.trySend(DiaryListSideEffect.NavigateToEntry(it)) }
             }
-            DiaryListIntent.OpenFeed -> effects.trySend(DiaryListSideEffect.NavigateToFeed)
+            DiaryListIntent.OpenFeed -> effects.trySend(DiaryListSideEffect.NavigateToFeed(shelvedYear))
             DiaryListIntent.Return ->
                 mutableState.update { DiaryListReducer.returned(it, repository.today(), repository.time()) }
             DiaryListIntent.SaveGoal -> {

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -64,6 +65,7 @@ import java.util.Locale
 internal fun ArchiveRoute(
     onBack: () -> Unit,
     onOpenHabit: (String) -> Unit,
+    onOpenDiary: (year: Int) -> Unit,
     viewModel: ArchiveViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -72,17 +74,19 @@ internal fun ArchiveRoute(
         value = settledPile(SETTLED_CAPACITY)
     }
     val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
+    val currentOnOpenDiary by rememberUpdatedState(onOpenDiary)
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 is ArchiveSideEffect.NavigateToHabit -> currentOnOpenHabit(effect.habitId)
+                is ArchiveSideEffect.NavigateToDiary -> currentOnOpenDiary(effect.year)
             }
         }
     }
     ArchiveScreen(state = state, pile = pile, onIntent = viewModel::onIntent, onBack = onBack)
 }
 
-/** 보관함 (2026-12-17): 메인 화면과 같은 벽 선반에 봉인한 병이 3개씩 놓인다. 병을 누르면 그 습관을 연다. */
+/** 보관함 (2026-12-17): 메인 화면과 같은 벽 선반에 지난해 다이어리와 봉인한 병이 3개씩 놓인다. 누르면 그해 다이어리나 그 습관을 연다. */
 @Composable
 internal fun ArchiveScreen(
     state: ArchiveState,
@@ -103,7 +107,7 @@ internal fun ArchiveScreen(
             ArchiveTopBar(onBack = onBack)
             when {
                 state.isLoading -> Unit
-                state.shelves.isEmpty() -> EmptyArchive()
+                state.isEmpty -> EmptyArchive()
                 else -> ShelfList(state = state, pile = pile, onIntent = onIntent)
             }
         }
@@ -160,23 +164,33 @@ private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (Archiv
             ArchiveShelf(key = "row-${row.first().habitId}-${row.first().number}", jars = row)
         }
     }
+    val diaryRows = remember(state.diaries, slots) { state.diaries.chunked(slots).map(::DiaryRow) }
     val bottomBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     LazyColumn(
         contentPadding = PaddingValues(bottom = LIST_BOTTOM_PADDING + bottomBar),
         modifier = Modifier.fillMaxSize(),
     ) {
-        item(key = "summary") {
-            Text(
-                text = pluralStringResource(R.plurals.archive_summary, state.jarCount, state.jarCount),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = SIDE_PADDING, bottom = SUMMARY_GAP),
-            )
+        // 지난해 다이어리가 맨 위다. 한 해가 병 하나보다 큰 기록이고, 해마다 한 권이라 줄이 거의 늘지 않는다
+        if (state.diaries.isNotEmpty()) {
+            item(key = "diaries") {
+                ShelfSummary(pluralStringResource(R.plurals.archive_diaries, state.diaries.size, state.diaries.size))
+            }
+            items(diaryRows, key = { row -> "diary-${row.diaries.first().year}" }) { row ->
+                DiaryShelf(row = row, slots = slots, onOpen = { onIntent(ArchiveIntent.OpenDiary(it)) })
+            }
+        }
+        if (state.jarCount > 0) {
+            item(key = "jars") {
+                ShelfSummary(
+                    text = pluralStringResource(R.plurals.archive_summary, state.jarCount, state.jarCount),
+                    modifier = Modifier.padding(top = if (state.diaries.isEmpty()) 0.dp else GROUP_GAP),
+                )
+            }
         }
         itemsIndexed(shelves, key = { _, shelf -> shelf.key }) { index, shelf ->
             ShelfWithCaptions(
                 shelf = shelf,
-                grain = index,
+                grain = diaryRows.size + index,
                 slots = slots,
                 pile = pile,
                 zone = state.zone,
@@ -310,13 +324,16 @@ private const val SHORT_SKELETON = "Md"
 private const val SPOKEN_SKELETON = "MMMd"
 private val TOP_BAR_HEIGHT = 56.dp
 private val TOP_BAR_PADDING = 12.dp
-private val SIDE_PADDING = 24.dp
-private val SUMMARY_GAP = 12.dp
-private val SHELF_GAP = 8.dp
+internal val SIDE_PADDING = 24.dp
+internal val SUMMARY_GAP = 12.dp
+internal val SHELF_GAP = 8.dp
+
+/** 다이어리 선반과 그 아래 병 묶음 사이를 더 띄우는 거리. */
+private val GROUP_GAP = 14.dp
 private val LIST_BOTTOM_PADDING = 32.dp
-private val CAPTION_SIDE = 26.dp
-private val CAPTION_TOP = 6.dp
-private val CAPTION_INNER = 4.dp
+internal val CAPTION_SIDE = 26.dp
+internal val CAPTION_TOP = 6.dp
+internal val CAPTION_INNER = 4.dp
 private val EMPTY_PADDING = 40.dp
 private val EMPTY_GAP = 8.dp
 

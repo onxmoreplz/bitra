@@ -2,10 +2,13 @@ package com.habittracker.bitra.feature.archive
 
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarSize
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
+import com.habittracker.bitra.core.testing.repository.TestDiaryRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -26,13 +29,14 @@ class ArchiveViewModelTest {
 
     private val habits = TestHabitRepository()
     private val beads = TestBeadRepository()
+    private val diary = TestDiaryRepository(today = LocalDate.parse("2027-01-02"))
     private lateinit var viewModel: ArchiveViewModel
 
     // 필드 초기화로 만들면 MainDispatcherRule이 적용되기 전에 init의 viewModelScope(Main)가 실행된다 (TEST-03)
     @Before
     fun setUp() {
         val clock = Clock.fixed(Instant.parse("2026-12-17T12:00:00Z"), ZoneOffset.UTC)
-        viewModel = ArchiveViewModel(habits, beads, TimeSource(clock))
+        viewModel = ArchiveViewModel(habits, beads, diary, TimeSource(clock))
     }
 
     private fun tinyHabit(sealedAtBeads: Int?): Habit {
@@ -65,6 +69,21 @@ class ArchiveViewModelTest {
 
         habits.habits.value = listOf(tinyHabit(sealedAtBeads = JarSize.TINY.beads))
         assertEquals(1, viewModel.state.value.jarCount)
+    }
+
+    @Test
+    fun onlyPastYearsDiariesAreInTheCabinet() = runTest {
+        val created = Instant.parse("2026-12-30T09:00:00Z")
+        diary.entries.value = listOf("2026-12-30", "2026-03-01", "2027-01-01")
+            .map { DiaryEntry(LocalDate.parse(it), "글", created) }
+        assertEquals(listOf(DiaryVolume(2026, 2)), viewModel.state.value.diaries)
+        assertFalse(viewModel.state.value.isEmpty)
+    }
+
+    @Test
+    fun openDiaryNavigatesToThatYear() = runTest {
+        viewModel.onIntent(ArchiveIntent.OpenDiary(2026))
+        assertEquals(ArchiveSideEffect.NavigateToDiary(2026), viewModel.sideEffect.first())
     }
 
     @Test

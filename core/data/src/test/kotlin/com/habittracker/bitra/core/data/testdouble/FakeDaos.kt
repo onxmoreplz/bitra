@@ -98,9 +98,18 @@ class FakeDiaryDao : DiaryDao {
     override fun observeActive(): Flow<List<DiaryEntryEntity>> =
         rows.map { all -> all.values.filter { it.deletedAt == null }.sortedByDescending { it.dateEpochDay } }
 
-    override fun observeLatest(limit: Int, pattern: String): Flow<List<DiaryEntryEntity>> {
+    override fun observeWrittenDays(): Flow<List<Long>> = observeActive().map { rows -> rows.map { it.dateEpochDay } }
+
+    override fun observeLatest(
+        limit: Int,
+        pattern: String,
+        fromDay: Long,
+        toDay: Long,
+    ): Flow<List<DiaryEntryEntity>> {
         val word = pattern.removeSurrounding("%").replace(Regex("""\\(.)"""), "$1")
-        return observeActive().map { rows -> rows.filter { word in it.body }.take(limit) }
+        return observeActive().map { rows ->
+            rows.filter { word in it.body && it.dateEpochDay in fromDay..toDay }.take(limit)
+        }
     }
 
     override suspend fun get(id: String): DiaryEntryEntity? = rows.value[id]

@@ -82,7 +82,16 @@ class HabitListSizesScreenshotTest {
     @Config(sdk = [34], qualifiers = TALL)
     fun roomWithoutTree() = capture("habit_list_room_cabinet") { HabitListScreenRoomCabinetPreview() }
 
+    /** 새해: 병은 아직 없고 지난해 다이어리만 있는 보관함, 선반에는 새 표지. */
+    @Test
+    @Config(sdk = [34], qualifiers = TALL)
+    fun roomNewYear() = capture("habit_list_new_year") { HabitListScreenNewYearPreview() }
+
+    @Test
+    fun shelvedDiary() = capture("shelved_diary") { ShelvedDiaryPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
+        warmPiles()
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme { LargeScreenFrame { frame -> Box(frame) { content() } } } }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)

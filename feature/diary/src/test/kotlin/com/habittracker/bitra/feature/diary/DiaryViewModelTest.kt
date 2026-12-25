@@ -7,6 +7,7 @@ import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestDiaryGoalRepository
 import com.habittracker.bitra.core.testing.repository.TestDiaryRepository
 import com.habittracker.bitra.feature.diary.navigation.DATE_ARG
+import com.habittracker.bitra.feature.diary.navigation.YEAR_ARG
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -35,7 +36,7 @@ class DiaryViewModelTest {
 
     private val goals = TestDiaryGoalRepository()
 
-    private fun list() = DiaryListViewModel(repository, goals, DiaryLockSession())
+    private fun list() = DiaryListViewModel(repository, goals, DiaryLockSession(), SavedStateHandle())
 
     @Test
     fun listStartsOnTodaysMonthWithTodaySelected() {
@@ -80,6 +81,14 @@ class DiaryViewModelTest {
         assertFalse(viewModel.state.value.canGoPrevious)
         viewModel.onIntent(DiaryListIntent.PreviousMonth)
         assertEquals(YearMonth.of(2026, 1), viewModel.state.value.month)
+    }
+
+    @Test
+    fun seeAllFromAShelvedBookKeepsItsYear() = runTest {
+        val handle = SavedStateHandle(mapOf(YEAR_ARG to 2026))
+        val viewModel = DiaryListViewModel(repository, goals, DiaryLockSession(), handle)
+        viewModel.onIntent(DiaryListIntent.OpenFeed)
+        assertEquals(DiaryListSideEffect.NavigateToFeed(year = 2026), viewModel.sideEffect.first())
     }
 
     @Test
@@ -165,7 +174,7 @@ class DiaryViewModelTest {
     fun seeAllOpensTheFeed() = runTest {
         val viewModel = list()
         viewModel.onIntent(DiaryListIntent.OpenFeed)
-        assertEquals(DiaryListSideEffect.NavigateToFeed, viewModel.sideEffect.first())
+        assertEquals(DiaryListSideEffect.NavigateToFeed(year = null), viewModel.sideEffect.first())
     }
 
     @Test

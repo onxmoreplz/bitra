@@ -1,6 +1,7 @@
 package com.habittracker.bitra.feature.habitlist
 
 import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.JarProgress
@@ -45,6 +46,24 @@ internal object HabitListReducer {
         HabitListIntent.DismissOliveStatus -> state.copy(oliveStatusOpen = false)
         HabitListIntent.DismissOliveGrowthNotice -> state.copy(oliveGrewTo = null)
         else -> state
+    }
+
+    /**
+     * 선반의 다이어리와 보관함에 꽂힌 지난해 권. [seenYear] 는 새해 안내를 마지막으로 읽은 해라, 올해 것을 아직 읽지 않았고
+     * 바로 지난해에 쓴 글이 있을 때만 안내한다.
+     */
+    fun withDiaries(
+        state: HabitListState,
+        bookYear: Int,
+        volumes: List<DiaryVolume>,
+        seenYear: Int?,
+    ): HabitListState {
+        val shelved = volumes.filter { it.year < bookYear }
+        return state.copy(
+            bookYear = bookYear,
+            shelvedDiaries = shelved.size,
+            justShelved = shelved.firstOrNull { it.year == bookYear - 1 && seenYear != bookYear },
+        )
     }
 
     /** 함께 채우는 병마다 몫을 카드에 붙인다 (습관 id → [sharedCardOf]). 없는 카드는 개인 병이다. */

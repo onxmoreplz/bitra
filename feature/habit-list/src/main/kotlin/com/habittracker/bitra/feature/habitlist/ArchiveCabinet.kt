@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -42,13 +43,17 @@ import com.habittracker.bitra.core.model.BeadStyle
 @Composable
 internal fun ArchiveCabinet(
     sealedJars: Int,
-    firstJar: BeadStyle,
+    diaries: Int,
+    firstJar: BeadStyle?,
     secondJar: BeadStyle?,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
     width: Dp = CabinetWidth,
 ) {
-    val description = stringResource(R.string.habit_list_archive_description, sealedJars)
+    val description = listOfNotNull(
+        diaries.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.habit_list_archive_diaries, it, it) },
+        sealedJars.takeIf { it > 0 }?.let { stringResource(R.string.habit_list_archive_description, it) },
+    ).joinToString()
     val label = stringResource(R.string.habit_list_archive_label)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -67,12 +72,9 @@ internal fun ArchiveCabinet(
         ) {
             CabinetLayer(R.drawable.archive_cabinet, modifier = Modifier.fillMaxSize())
             // 병은 오른쪽 칸에만 선다. 하나면 칸 가운데, 둘이면 나란히 (List 를 인자로 받으면 Compose 가 안정성을 못 안다)
-            if (secondJar == null) {
-                JarLayer(firstJar, JarSlot.CENTER, width)
-            } else {
-                JarLayer(firstJar, JarSlot.LEFT, width)
-                JarLayer(secondJar, JarSlot.RIGHT, width)
-            }
+            // 지난해 다이어리만 있으면 오른쪽 칸은 비어 있다
+            firstJar?.let { JarLayer(it, if (secondJar == null) JarSlot.CENTER else JarSlot.LEFT, width) }
+            secondJar?.let { JarLayer(it, JarSlot.RIGHT, width) }
         }
     }
 }

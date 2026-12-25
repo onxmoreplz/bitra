@@ -35,7 +35,7 @@ class HabitListViewModel @Inject constructor(
     private val beadRepository: BeadRepository,
     private val sharedJarRepository: SharedJarRepository,
     private val accountRepository: AccountRepository,
-    services: HabitListServices,
+    private val services: HabitListServices,
     private val timeSource: TimeSource,
 ) : ViewModel() {
 
@@ -57,6 +57,7 @@ class HabitListViewModel @Inject constructor(
             it.copy(activeHours = hours, oliveGrewTo = stage.takeIf { seen != null && stage > seen })
         }
         observeCards()
+        observeDiaries()
         accountRepository.account
             .map { account -> (account as? Account.SignedIn)?.displayName?.let(::nameWithoutId) }
             .map { name -> name?.takeIf(String::isNotEmpty) }
@@ -71,7 +72,7 @@ class HabitListViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    /** 자정을 넘겨 화면을 켜 두면 "오늘"이 갱신되지 않는다. 화면에 다시 들어오거나 서버 시각이 도착하면 새로 센다. */
+    /** "오늘"은 여기서 한 번 계산해 둔다. 날이 바뀌거나 서버 시각이 도착하면 새로 센다 ([TimeSource.corrections]). */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeCards() {
         timeSource.corrections.flatMapLatest {
@@ -89,6 +90,24 @@ class HabitListViewModel @Inject constructor(
                 }
             }
         }.launchIn(viewModelScope)
+    }
+
+    /** 선반의 다이어리는 해가 바뀌면 새 권이 되고, 글이 있는 지난해 권은 보관함에 꽂힌다 (2026-12-25). */
+    private fun observeDiaries() {
+        services.diary.observeVolumes()
+            .onEach { volumes ->
+                val year = services.diary.bookYear()
+                mutableState.update {
+                    HabitListReducer.withDiaries(it, year, volumes, services.appEntry.seenBookYear())
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun closeShelvedNotice(openArchive: Boolean) {
+        services.appEntry.markBookYearSeen(mutableState.value.bookYear)
+        mutableState.update { it.copy(justShelved = null) }
+        if (openArchive) sideEffects.trySend(HabitListSideEffect.NavigateToArchive)
     }
 
     /** 함께 채우는 병마다 두 색 비율과 몫. 함께 채우는 병이 없으면 구슬·멤버를 지켜보지 않는다. */
@@ -122,6 +141,9 @@ class HabitListViewModel @Inject constructor(
             HabitListIntent.DismissOliveStatus,
             HabitListIntent.DismissOliveGrowthNotice,
             -> mutableState.update { HabitListReducer.reduceOlive(it, intent) }
+            HabitListIntent.DismissShelvedDiary,
+            HabitListIntent.OpenShelvedDiary,
+            -> closeShelvedNotice(openArchive = intent == HabitListIntent.OpenShelvedDiary)
             HabitListIntent.DismissDroppedGuestHabits -> habitRepository.acknowledgeDroppedGuestHabits()
             HabitListIntent.CreateHabit -> viewModelScope.launch {
                 val effect = when (habitRepository.checkCreate()) {

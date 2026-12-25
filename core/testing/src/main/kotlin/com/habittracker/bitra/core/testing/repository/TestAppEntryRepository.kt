@@ -20,4 +20,12 @@ class TestAppEntryRepository(var hours: Int = 0, var seenStage: Int? = null) : A
     override fun markGrowthStageSeen(stage: Int) {
         seenStage = stage
     }
+
+    var seenYear: Int? = null
+
+    override fun seenBookYear(): Int? = seenYear
+
+    override fun markBookYearSeen(year: Int) {
+        seenYear = year
+    }
 }

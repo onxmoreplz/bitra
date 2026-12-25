@@ -1,9 +1,11 @@
 package com.habittracker.bitra.feature.diary
 
+import androidx.lifecycle.SavedStateHandle
 import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestDiaryRepository
 import com.habittracker.bitra.feature.diary.DiaryFeedViewModel.Companion.PAGE_SIZE
+import com.habittracker.bitra.feature.diary.navigation.YEAR_ARG
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -32,7 +34,7 @@ class DiaryFeedViewModelTest {
     @Before
     fun setUp() {
         repository.entries.value = entries(PAGE_SIZE + 5)
-        viewModel = DiaryFeedViewModel(repository)
+        viewModel = DiaryFeedViewModel(repository, SavedStateHandle())
     }
 
     @Test
@@ -51,6 +53,16 @@ class DiaryFeedViewModelTest {
         assertFalse(viewModel.state.value.hasMore)
         viewModel.onIntent(DiaryFeedIntent.ScrollNearEnd)
         assertEquals(PAGE_SIZE + 5, viewModel.state.value.entries.size)
+    }
+
+    @Test
+    fun aShelvedBookShowsOnlyThatYear() {
+        repository.today = LocalDate.parse("2027-01-12")
+        repository.entries.value = entries(PAGE_SIZE)
+        val shelved = DiaryFeedViewModel(repository, SavedStateHandle(mapOf(YEAR_ARG to "2026"))).state.value
+        assertEquals(2026, shelved.year)
+        assertEquals(LocalDate.parse("2026-12-31"), shelved.entries.first().date)
+        assertEquals(PAGE_SIZE - repository.today.dayOfMonth, shelved.entries.size)
     }
 
     @Test

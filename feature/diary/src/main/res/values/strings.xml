@@ -19,6 +19,7 @@
     <string name="diary_done">Done</string>
     <string name="diary_feed_open">See all</string>
     <string name="diary_feed_title">All entries</string>
+    <string name="diary_feed_title_year">Entries of %1$d</string>
     <string name="diary_older_entry">Older entry</string>
     <string name="diary_newer_entry">Newer entry</string>
     <string name="diary_hint_past">How was this day?</string>

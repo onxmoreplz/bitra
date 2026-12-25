@@ -19,6 +19,7 @@
     <string name="diary_done">완료</string>
     <string name="diary_feed_open">모아보기</string>
     <string name="diary_feed_title">지난 일기</string>
+    <string name="diary_feed_title_year">%1$d년 일기</string>
     <string name="diary_older_entry">이전 일기</string>
     <string name="diary_newer_entry">다음 일기</string>
     <string name="diary_hint_past">이 날은 어땠나요?</string>

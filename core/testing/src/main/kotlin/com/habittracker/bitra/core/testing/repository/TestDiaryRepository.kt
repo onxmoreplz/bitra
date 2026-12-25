@@ -2,6 +2,7 @@ package com.habittracker.bitra.core.testing.repository
 
 import com.habittracker.bitra.core.data.repository.DiaryRepository
 import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.core.model.DiaryVolume
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -21,9 +22,14 @@ class TestDiaryRepository(var today: LocalDate = LocalDate.parse("2026-12-12")) 
         list.filter { it.isActive }.sortedByDescending { it.date }
     }
 
-    override fun observeLatest(limit: Int, query: String): Flow<List<DiaryEntry>> = observeEntries().map { list ->
-        list.filter { it.body.contains(query.trim(), ignoreCase = true) }.take(limit)
-    }
+    override fun observeLatest(limit: Int, query: String, year: Int?): Flow<List<DiaryEntry>> =
+        observeEntries().map { list ->
+            list.filter { it.body.contains(query.trim(), ignoreCase = true) && (year == null || it.date.year == year) }
+                .take(limit)
+        }
+
+    override fun observeVolumes(): Flow<List<DiaryVolume>> =
+        observeEntries().map { list -> DiaryVolume.of(list.map { it.date }) }
 
     override fun observe(date: LocalDate): Flow<DiaryEntry?> =
         entries.map { list -> list.firstOrNull { it.date == date && it.isActive } }

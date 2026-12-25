@@ -143,6 +143,14 @@ internal fun HabitListScreen(
                 onDismiss = { onIntent(HabitListIntent.DismissOliveGrowthNotice) },
             )
         }
+        state.shelvedNotice?.let { volume ->
+            ShelvedDiaryDialog(
+                volume = volume,
+                newYear = state.bookYear,
+                onOpenArchive = { onIntent(HabitListIntent.OpenShelvedDiary) },
+                onDismiss = { onIntent(HabitListIntent.DismissShelvedDiary) },
+            )
+        }
         if (state.oliveStatusOpen) {
             OliveStatusDialog(
                 activeHours = state.activeHours,
@@ -181,7 +189,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
             }
         }
         item(key = "top") {
-            BookcaseTop(onOpenDiary = { onIntent(HabitListIntent.OpenDiary) })
+            BookcaseTop(year = state.bookYear, onOpenDiary = { onIntent(HabitListIntent.OpenDiary) })
         }
         itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "empty-$index" }) { rowIndex, row ->
             WallShelf(grain = rowIndex + 1) {

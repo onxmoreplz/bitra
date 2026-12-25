@@ -2,6 +2,8 @@ package com.habittracker.bitra.feature.habitlist
 
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.core.model.DiaryVolume
 import java.time.LocalDate
 
 data class HabitListState(
@@ -20,6 +22,12 @@ data class HabitListState(
     val oliveGrewTo: Int? = null,
     /** 올리브나무를 눌러 성장 현황 창을 열어 두었다. */
     val oliveStatusOpen: Boolean = false,
+    /** 맨 위 선반에 놓인 다이어리의 해 (2026-12-25). */
+    val bookYear: Int = DiaryEntry.FIRST_DATE.year,
+    /** 보관함에 꽂힌 지난해 다이어리의 수. */
+    val shelvedDiaries: Int = 0,
+    /** 해가 바뀌어 방금 보관함에 꽂은 다이어리. 안내를 읽을 때까지 값이 있다. */
+    val justShelved: DiaryVolume? = null,
 ) {
     private val openHabits: List<HabitCardUi> get() = habits.filter { it.id !in lockedIds }
 
@@ -31,6 +39,12 @@ data class HabitListState(
 
     /** 완성해 봉인한 병의 총수. 목록 맨 아래 보관함에 쓴다 (2026-12-17). 가득 찼지만 봉인 전인 병은 세지 않는다. */
     val sealedJarCount: Int get() = habits.sumOf { it.sealedJars }
+
+    /** 보관함에 넣어 둔 것이 있어 바닥에 장이 서는지: 봉인한 병이나 지난해 다이어리. */
+    val hasCabinet: Boolean get() = sealedJarCount > 0 || shelvedDiaries > 0
+
+    /** 다른 축하 창이 떠 있지 않을 때만 보일 새해 안내. 창이 겹쳐 뜨지 않게 한다. */
+    val shelvedNotice: DiaryVolume? get() = justShelved.takeIf { oliveGrewTo == null && droppedGuestHabits == 0 }
 
     /** 보관함 유리 안에 보이는 병의 구슬 모양. 완성한 병이 있는 습관 순서대로 최대 [ARCHIVE_VISIBLE_JARS] 개. */
     val archiveJarStyles: List<BeadStyle>
@@ -96,6 +110,12 @@ sealed interface HabitListIntent {
 
     /** "자랐어요" 알림이 저절로 사라졌다. */
     data object DismissOliveGrowthNotice : HabitListIntent
+
+    /** 새해 안내를 읽고 닫았다. */
+    data object DismissShelvedDiary : HabitListIntent
+
+    /** 새해 안내에서 "보관함 보기". */
+    data object OpenShelvedDiary : HabitListIntent
 
     /** 옮기지 못한 비회원 습관 안내를 읽고 닫았다. */
     data object DismissDroppedGuestHabits : HabitListIntent

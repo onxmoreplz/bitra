@@ -6,6 +6,8 @@ import java.time.LocalDate
 /** 모아보기 (2026-12-22 요청): 지난 글을 최근 날짜부터 이어 보고, 낱말로 찾는 화면. */
 data class DiaryFeedState(
     val isLoading: Boolean = true,
+    /** 보관함에서 꺼낸 권이면 그해. 그해 글만 모아 보고 찾는다 (2026-12-25). 올해 권에서는 null 이라 모든 해를 본다. */
+    val year: Int? = null,
     /** 찾는 말. 비어 있으면 모든 글을 보인다. */
     val query: String = "",
     /** 지금까지 읽은 글, 최근 날짜부터. */

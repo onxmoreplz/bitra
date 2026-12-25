@@ -36,6 +36,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
+import com.habittracker.bitra.core.designsystem.component.DiaryCover
 import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import com.habittracker.bitra.core.model.DiaryEntry
 import java.time.LocalDate
@@ -44,7 +45,7 @@ import java.time.LocalDate
 internal fun DiaryListRoute(
     onBack: () -> Unit,
     onOpenEntry: (LocalDate) -> Unit,
-    onOpenFeed: () -> Unit,
+    onOpenFeed: (year: Int?) -> Unit,
     viewModel: DiaryListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -54,7 +55,7 @@ internal fun DiaryListRoute(
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 is DiaryListSideEffect.NavigateToEntry -> currentOnOpenEntry(effect.date)
-                DiaryListSideEffect.NavigateToFeed -> currentOnOpenFeed()
+                is DiaryListSideEffect.NavigateToFeed -> currentOnOpenFeed(effect.year)
             }
         }
     }
@@ -153,6 +154,7 @@ private fun DayPage(
     val open = { onIntent(DiaryListIntent.OpenSelected) }
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxWidth()) {
         BookPage(
+            cover = DiaryCover.of(state.bookYear ?: today.year),
             modifier = Modifier.weight(1f).clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

@@ -6,6 +6,16 @@
         <item quantity="one">%1$d completed jar</item>
         <item quantity="other">%1$d completed jars</item>
     </plurals>
+    <plurals name="archive_diaries">
+        <item quantity="one">%1$d diary</item>
+        <item quantity="other">%1$d diaries</item>
+    </plurals>
+    <string name="archive_diary_year">%1$d</string>
+    <plurals name="archive_diary_entries">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <string name="archive_diary_open">Open this diary</string>
     <string name="archive_range">%1$s – %2$s</string>
     <string name="archive_jar_description">%1$s, jar %2$d, %3$s</string>
     <string name="archive_jar_open">Open this habit</string>

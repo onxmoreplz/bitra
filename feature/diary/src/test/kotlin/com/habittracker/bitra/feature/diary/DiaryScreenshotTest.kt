@@ -32,6 +32,9 @@ class DiaryScreenshotTest {
     fun listPast() = capture("diary_list_past") { DiaryListPastPreview() }
 
     @Test
+    fun listShelved() = capture("diary_list_shelved") { DiaryListShelvedPreview() }
+
+    @Test
     fun editor() = capture("diary_editor") { DiaryEditorPreview() }
 
     @Test

@@ -15,10 +15,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -32,22 +35,26 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.DiaryCover
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
 import kotlin.math.roundToInt
 
 /**
  * 줄 노트의 오른쪽 한 쪽 (2026-12-22 사진 시안): 달력과 같은 질감의 밝은 종이에 가는 줄, 둥근 모서리. 표지는 메인 화면
- * 다이어리와 같은 고동색 리넨이다. 목록 화면이 쓴다. 왼쪽 쪽은 화면 밖으로 이어지므로 화면 왼쪽 끝에 붙여 놓고, 넓은 화면에서는
+ * 다이어리와 같은 천이고 해마다 색이 다르다([cover]). 목록 화면이 쓴다. 왼쪽 쪽은 화면 밖으로 이어지므로 화면 왼쪽 끝에 붙여 놓고, 넓은 화면에서는
  * [PageMaxWidth] 까지만 키운다. 첫 줄은 날짜다.
  * 높이는 부르는 쪽이 정하고, 책장 가운데를 위아래로 이어 붙여 맞춘다.
  */
 @Composable
 internal fun BookPage(
+    cover: DiaryCover,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val image = ImageBitmap.imageResource(R.drawable.diary_book_page)
+    val cloth = ImageBitmap.imageResource(R.drawable.diary_book_cloth)
+    val dye = remember(cover) { ColorFilter.tint(cover.cloth, BlendMode.Modulate) }
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val width = minOf(maxWidth, PageMaxWidth)
         val unit = width / PageWidth
@@ -58,6 +65,7 @@ internal fun BookPage(
                 .height(maxHeight)
                 .drawBehind {
                     drawPage(image)
+                    drawPage(cloth, dye)
                     drawPageRules(unit)
                 }
                 .padding(
@@ -136,8 +144,11 @@ private fun DrawScope.drawCloseUpRules(unit: Float, scrolled: Int, height: Float
     }
 }
 
-/** 휘어진 위·아래 끝은 그대로 두고, 가운데는 한 칸씩 뒤집어 이어 붙인다. 늘이면 종이 결이 번진다. */
-private fun DrawScope.drawPage(image: ImageBitmap) {
+/**
+ * 휘어진 위·아래 끝은 그대로 두고, 가운데는 한 칸씩 뒤집어 이어 붙인다. 늘이면 종이 결이 번진다.
+ * 표지 천만 담은 무채색 그림은 [dye] 로 물들여 그 위에 겹친다.
+ */
+private fun DrawScope.drawPage(image: ImageBitmap, dye: ColorFilter? = null) {
     val unit = size.width / image.width
     val source = (image.width * END_FRACTION).roundToInt()
     val shown = (source * unit).roundToInt()
@@ -151,6 +162,7 @@ private fun DrawScope.drawPage(image: ImageBitmap) {
         srcSize = IntSize(image.width, count),
         dstOffset = IntOffset(0, y),
         dstSize = IntSize(width, height),
+        colorFilter = dye,
         filterQuality = FilterQuality.Medium,
     )
     clipRect(top = shown.toFloat(), bottom = bottom.toFloat()) {

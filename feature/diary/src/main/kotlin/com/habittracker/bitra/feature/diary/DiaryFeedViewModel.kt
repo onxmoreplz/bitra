@@ -1,8 +1,10 @@
 package com.habittracker.bitra.feature.diary
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.DiaryRepository
+import com.habittracker.bitra.feature.diary.navigation.YEAR_ARG
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -29,9 +31,12 @@ import javax.inject.Inject
 @HiltViewModel
 class DiaryFeedViewModel @Inject constructor(
     private val repository: DiaryRepository,
+    savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    private val mutableState = MutableStateFlow(DiaryFeedState())
+    private val year: Int? = savedStateHandle.get<String>(YEAR_ARG)?.toIntOrNull()
+
+    private val mutableState = MutableStateFlow(DiaryFeedState(year = year))
     val state: StateFlow<DiaryFeedState> = mutableState.asStateFlow()
 
     private val effects = Channel<DiaryFeedSideEffect>(Channel.BUFFERED)
@@ -41,7 +46,8 @@ class DiaryFeedViewModel @Inject constructor(
 
     init {
         observePages()
-        observeMemory()
+        // 지난 오늘은 올해 권에서만 떠올린다
+        if (year == null) observeMemory()
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -51,7 +57,8 @@ class DiaryFeedViewModel @Inject constructor(
                 flow {
                     // 한글은 낱자마다 글이 바뀐다. 잠깐 멈췄을 때 찾아야 결과가 깜박이지 않는다
                     if (page.query.isNotBlank()) delay(TYPING_PAUSE_MILLIS)
-                    emitAll(repository.observeLatest(page.limit + 1, page.query).map { rows -> rows to page.limit })
+                    val latest = repository.observeLatest(page.limit + 1, page.query, year)
+                    emitAll(latest.map { rows -> rows to page.limit })
                 }
             }
             .onEach { (rows, limit) -> mutableState.update { DiaryFeedReducer.loaded(it, rows, limit) } }

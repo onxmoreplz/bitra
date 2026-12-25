@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 
 /**
- * 선반 아래 끝맺음: 완성한 병이 있으면 바닥의 보관함, 그 아래 "새 습관 추가하기" 버튼.
+ * 선반 아래 끝맺음: 완성한 병이나 지난해 다이어리가 있으면 바닥의 보관함, 그 아래 "새 습관 추가하기" 버튼.
  * (2026-12-17: 오늘의 습관 알약과 "다음 구슬 채우기"는 버튼과 겹쳐 잘 안 보여 머리줄 아래 글줄로 옮겼다.)
  */
 @Composable
@@ -32,7 +32,7 @@ internal fun HabitListFooter(
     modifier: Modifier = Modifier,
 ) {
     val jars = state.archiveJarStyles
-    val hasCabinet = state.sealedJarCount > 0 && jars.isNotEmpty()
+    val hasCabinet = state.hasCabinet
     // 보관함이 있으면 걸레받이가 보관함 다리 뒤를 지나고, 없으면 마지막 선반 아래 벽을 조금 두고 시작한다
     val cabinetFloorLine = if (hasCabinet) archiveFloorLine(CabinetWidth) else BARE_FLOOR_TOP
     // 왼쪽에 선 올리브나무의 키만큼 벽이 필요하다. 모자라는 만큼 보관함과 마루를 함께 내린다
@@ -45,7 +45,8 @@ internal fun HabitListFooter(
             if (hasCabinet) {
                 ArchiveCabinet(
                     sealedJars = state.sealedJarCount,
-                    firstJar = jars[0],
+                    diaries = state.shelvedDiaries,
+                    firstJar = jars.getOrNull(0),
                     secondJar = jars.getOrNull(1),
                     onOpen = { onIntent(HabitListIntent.OpenArchive) },
                     // 왼쪽은 나무 자리라 장은 오른쪽에 선다

@@ -11,7 +11,10 @@ import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestAppEntryRepository
+import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
+import com.habittracker.bitra.core.testing.repository.TestDiaryRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitLocks
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
 import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
@@ -20,6 +23,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -38,6 +43,7 @@ class HabitListViewModelTest {
     private val sharedJars = TestSharedJarRepository()
     private val account = TestAccountRepository(Account.SignedIn("me"))
     private val locks = TestHabitLocks()
+    private val diary = TestDiaryRepository(today = LocalDate.parse("2027-01-01"))
     private val activeHours = 7
     private lateinit var viewModel: HabitListViewModel
 
@@ -50,7 +56,7 @@ class HabitListViewModelTest {
             beads,
             sharedJars,
             account,
-            HabitListServices(TestAppEntryRepository(activeHours), locks),
+            HabitListServices(TestAppEntryRepository(activeHours), locks, diary),
             TimeSource(clock),
         )
     }
@@ -92,9 +98,42 @@ class HabitListViewModelTest {
         beads,
         sharedJars,
         account,
-        HabitListServices(entry, locks),
+        HabitListServices(entry, locks, diary),
         TimeSource(Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC)),
     )
+
+    private fun writeLastYear() {
+        val written = LocalDate.parse("2026-12-30")
+        diary.entries.value = listOf(DiaryEntry(written, "지난해", Instant.parse("2026-12-30T09:00:00Z")))
+    }
+
+    @Test
+    fun aNewYearPutsLastYearsDiaryInTheCabinetAndSaysSoOnce() = runTest {
+        val entry = TestAppEntryRepository()
+        val model = viewModelWith(entry)
+        assertEquals(2027, model.state.value.bookYear)
+        assertNull(model.state.value.justShelved)
+        assertFalse(model.state.value.hasCabinet)
+
+        writeLastYear()
+        assertEquals(DiaryVolume(2026, 1), model.state.value.shelvedNotice)
+        assertTrue(model.state.value.hasCabinet)
+
+        model.onIntent(HabitListIntent.DismissShelvedDiary)
+        assertNull(model.state.value.justShelved)
+        assertEquals(1, model.state.value.shelvedDiaries)
+        assertNull(viewModelWith(entry).state.value.justShelved)
+    }
+
+    @Test
+    fun theNewYearNoticeOpensTheCabinet() = runTest {
+        writeLastYear()
+        val entry = TestAppEntryRepository()
+        val model = viewModelWith(entry)
+        model.onIntent(HabitListIntent.OpenShelvedDiary)
+        assertEquals(HabitListSideEffect.NavigateToArchive, model.sideEffect.first())
+        assertEquals(2027, entry.seenYear)
+    }
 
     @Test
     fun noGrowthNoticeOnTheFirstEverOpen() = runTest {

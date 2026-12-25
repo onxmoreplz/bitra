@@ -5,6 +5,14 @@
     <plurals name="archive_summary">
         <item quantity="other">완성한 병 %1$d개</item>
     </plurals>
+    <plurals name="archive_diaries">
+        <item quantity="other">다이어리 %1$d권</item>
+    </plurals>
+    <string name="archive_diary_year">%1$d년</string>
+    <plurals name="archive_diary_entries">
+        <item quantity="other">글 %1$d편</item>
+    </plurals>
+    <string name="archive_diary_open">이 다이어리 열기</string>
     <string name="archive_range">%1$s ~ %2$s</string>
     <string name="archive_jar_description">%1$s, %2$d번째 병, %3$s</string>
     <string name="archive_jar_open">이 습관 열기</string>
