@@ -62,7 +62,7 @@ internal fun BeadAddedSnackbar(
                 .padding(horizontal = SnackbarSideMargin)
                 .shadow(SnackbarShadow, RoundedCornerShape(SnackbarCorner))
                 .background(ToastFill.copy(alpha = SNACKBAR_FILL_ALPHA), RoundedCornerShape(SnackbarCorner))
-                .padding(start = 16.dp, end = 2.dp, top = 4.dp, bottom = 4.dp)
+                .padding(start = 16.dp, end = 2.dp, top = 1.dp, bottom = 1.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         ) {
             BeadDot(color = color, size = BeadDotSize)

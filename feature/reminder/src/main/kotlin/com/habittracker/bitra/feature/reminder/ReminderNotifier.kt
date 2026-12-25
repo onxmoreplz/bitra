@@ -71,6 +71,7 @@ internal class ReminderNotifier @Inject constructor(
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_reminder)
+            .setColor(context.getColor(R.color.notification_accent))
             .setContentTitle(habit.title)
             .setContentText(context.getString(R.string.reminder_notification_text, beadsInJar, habit.jarSize.beads))
             .setContentIntent(openHabit(habit.id))

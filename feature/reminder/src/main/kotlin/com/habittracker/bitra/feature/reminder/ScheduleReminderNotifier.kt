@@ -41,6 +41,7 @@ internal class ScheduleReminderNotifier @Inject constructor(@ApplicationContext 
             val text = if (schedule.startsOn(today)) R.string.schedule_today else R.string.schedule_tomorrow
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_reminder)
+                .setColor(context.getColor(R.color.notification_accent))
                 .setContentTitle(schedule.title)
                 .setContentText(context.getString(text))
                 .setContentIntent(openCalendar())

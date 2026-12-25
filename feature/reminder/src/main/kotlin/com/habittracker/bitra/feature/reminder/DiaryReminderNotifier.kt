@@ -37,6 +37,7 @@ internal class DiaryReminderNotifier @Inject constructor(@ApplicationContext pri
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_reminder)
+            .setColor(context.getColor(R.color.notification_accent))
             .setContentTitle(context.getString(R.string.diary_reminder_title))
             .setContentText(context.getString(R.string.diary_reminder_text))
             .setContentIntent(openDiary())
