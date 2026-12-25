@@ -519,7 +519,8 @@ internal fun JarSceneView(
     val painter = remember(art, simulation) { JarPainter(art, simulation.world.capacity) }
     val currentOnFirstFrame by rememberUpdatedState(onFirstFrame)
     LaunchedEffect(simulation) {
-        if (simulation.targetBeadCount > 0) snapshotFlow { simulation.frame }.first { it > 0L }
+        // 마개를 얹는 것만으로도 프레임이 오르므로, 구슬이 놓였는지를 본다 (빈 병이 먼저 나타나지 않게)
+        if (simulation.targetBeadCount > 0) snapshotFlow { simulation.beadCount }.first { it > 0 }
         withFrameNanos { }
         currentOnFirstFrame()
     }

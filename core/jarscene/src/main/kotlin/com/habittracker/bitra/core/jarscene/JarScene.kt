@@ -6,8 +6,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
@@ -62,9 +64,11 @@ fun JarScene(
         LaunchedEffect(simulation, state.beadCount) {
             simulation.showBeads(state.beadCount)
         }
+        var lidPlaced by remember(simulation) { mutableStateOf(false) }
         LaunchedEffect(simulation, state.sealed) {
             // 이미 닫힌 채 열린 병은 바로 보이고, 화면에서 닫히는 순간만 위에서 내려온다
-            if (state.sealed && simulation.frame > 0L) simulation.closeLid() else simulation.showLid(state.sealed)
+            if (state.sealed && lidPlaced) simulation.closeLid() else simulation.showLid(state.sealed)
+            lidPlaced = true
         }
         JarSceneView(
             simulation = simulation,

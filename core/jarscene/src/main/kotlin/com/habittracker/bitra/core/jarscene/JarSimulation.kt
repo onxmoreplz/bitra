@@ -330,8 +330,11 @@ private object SettledWorlds {
 
     fun compute(config: PhysicsConfig, capacity: Int, count: Int, saved: List<Vec3?>, random: Random): BeadWorld {
         val world = settledWorld(config, capacity, count, saved, random)
+        val settled = world.positions()
         if (cache.size >= MAX_ENTRIES) cache.clear()
-        cache[Key(config, capacity, count, saved)] = world.positions()
+        cache[Key(config, capacity, count, saved)] = settled
+        // 이 더미를 받아 그대로 놓는 병([SettledPile])이 물리를 한 번 더 돌리지 않게 한다 (2026-12-25)
+        cache[Key(config, capacity, count, settled)] = settled
         return world
     }
 }
