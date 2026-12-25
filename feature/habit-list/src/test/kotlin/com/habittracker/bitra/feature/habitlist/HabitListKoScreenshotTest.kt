@@ -39,6 +39,7 @@ class HabitListKoScreenshotTest {
     fun habitListOliveGrew() = capture("habit_list_olive_grew") { HabitListScreenOliveGrewPreview() }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
+        warmPiles()
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)

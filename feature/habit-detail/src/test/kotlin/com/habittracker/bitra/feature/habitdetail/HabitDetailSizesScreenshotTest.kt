@@ -107,6 +107,7 @@ class HabitDetailSizesScreenshotTest {
     fun sharedHistoryWhole() = capture("shared_year_board_page_whole") { SharedHistoryPagePreview() }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
+        warmPiles()
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme { LargeScreenFrame { frame -> Box(frame) { content() } } } }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)

@@ -115,6 +115,7 @@ class HabitDetailKoScreenshotTest {
     fun habitDetailSmallJarFoldOpen() = capture("habit_detail_small_jar_foldopen") { HabitDetailSmallJarPreview() }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
+        warmPiles()
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)

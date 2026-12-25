@@ -120,6 +120,7 @@ class HabitDetailScreenshotTest {
     fun habitMenuShared() = capture("habit_menu_shared") { HabitMenuSharedPreview() }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
+        warmPiles()
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)

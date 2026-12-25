@@ -38,6 +38,7 @@ class HabitListScreenshotTest {
     fun habitListOliveGrew() = capture("habit_list_olive_grew") { HabitListScreenOliveGrewPreview() }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
+        warmPiles()
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
@@ -49,6 +50,7 @@ class HabitListScreenshotTest {
      * 멈춘 시계만 흘려서는 준비되지 않는다 — 실제 시간을 조금씩 기다리며 시계를 흘린다.
      */
     private fun captureWithJars(name: String, content: @Composable () -> Unit) {
+        warmPiles()
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }
         repeat(JAR_WAIT_ROUNDS) {
