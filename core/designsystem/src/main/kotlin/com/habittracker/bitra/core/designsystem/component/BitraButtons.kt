@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -103,7 +105,7 @@ fun BitraSecondaryButton(
         enabled = enabled,
         clickable = enabled,
         filled = false,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier,
     ) {
         Text(text = text, style = BitraButtonText, color = BitraButtonInk, textAlign = TextAlign.Center)
     }
@@ -145,7 +147,18 @@ fun Modifier.alignTextButtonStart(): Modifier = offset(x = -TextButtonPadding)
 /** 글자 버튼을 오른쪽 끝에 맞춘다. */
 fun Modifier.alignTextButtonEnd(): Modifier = offset(x = TextButtonPadding)
 
-/** 채운 버튼과 외곽선 버튼이 같이 쓰는 틀: 높이 56dp, 모서리 14dp, 눌리면 살짝 옅어진다. */
+/**
+ * 버튼이 놓이는 폭 (2026-12-26): 받은 자리를 채우되 [ButtonMaxWidth] 를 넘지 않고 가운데에 선다. 폰에서는 늘 꽉 차고,
+ * 펼친 폴드·태블릿에서는 어느 화면이든 같은 폭이다 (Google 적응형 앱 품질 지침: 큰 화면에서 버튼을 전체 폭으로 늘이지 않는다).
+ * 버튼에는 이미 들어 있다. 나란한 두 버튼은 줄에 이것을 걸어, 한 쌍이 버튼 하나와 같은 폭을 쓰게 한다.
+ */
+fun Modifier.buttonWidth(): Modifier = this
+    .fillMaxWidth()
+    .wrapContentWidth()
+    .widthIn(max = ButtonMaxWidth)
+    .fillMaxWidth()
+
+/** 채운 버튼과 외곽선 버튼이 같이 쓰는 틀: 높이 56dp, 모서리 14dp, 폭은 [buttonWidth], 눌리면 살짝 옅어진다. */
 @Composable
 private fun ButtonFrame(
     onClick: () -> Unit,
@@ -160,6 +173,7 @@ private fun ButtonFrame(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
+            .buttonWidth()
             .height(ButtonHeight)
             .pressFeedback(feedback)
             .then(if (filled) FilledSurface else OutlinedSurface)
@@ -179,6 +193,7 @@ private fun ButtonFrame(
 
 private val ButtonShape = RoundedCornerShape(14.dp)
 private val ButtonHeight = 56.dp
+private val ButtonMaxWidth = 400.dp
 private val ButtonPadding = 8.dp
 private val LeadingGap = 10.dp
 private val SpinnerSize = 18.dp
@@ -202,7 +217,10 @@ internal fun BitraButtonsPreview() {
             BitraButton(text = "Add a bead", onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth())
             BitraButton(text = "Saving…", onClick = {}, loading = true, modifier = Modifier.fillMaxWidth())
             BitraSecondaryButton(text = "Cancel", onClick = {})
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.buttonWidth(),
+            ) {
                 BitraSecondaryButton(text = "Cancel", onClick = {}, modifier = Modifier.weight(1f))
                 BitraButton(text = "Delete", onClick = {}, modifier = Modifier.weight(1f))
             }

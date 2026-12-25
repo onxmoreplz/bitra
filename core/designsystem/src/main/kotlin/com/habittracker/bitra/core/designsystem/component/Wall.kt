@@ -24,7 +24,8 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.R
 
 /** 벽에 단 선반 판자가 양옆 화면 가장자리에서 떨어진 거리. */
-private val WallShelfInset = 24.dp
+/** 벽 선반의 좌우 여백. 바닥의 러그와 버튼도 이 선에 맞춘다. */
+val WallShelfInset = 24.dp
 private val WallTop = Color(0xFFFFFFFF)
 private val WallBottom = Color(0xFFFFFFFF)
 private val BrightWallTop = Color(0xFFFFFFFF)

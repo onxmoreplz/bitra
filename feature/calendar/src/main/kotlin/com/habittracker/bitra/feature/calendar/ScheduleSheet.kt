@@ -41,6 +41,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
+import com.habittracker.bitra.core.designsystem.component.buttonWidth
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.designsystem.component.CalendarPiece
@@ -217,7 +218,7 @@ private fun FormButtons(form: ScheduleForm, onIntent: (CalendarIntent) -> Unit) 
     val untitled = stringResource(form.kind.label)
     Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxWidth().padding(start = SIDE, end = SIDE, top = 12.dp, bottom = 16.dp),
+        modifier = Modifier.padding(start = SIDE, end = SIDE, top = 12.dp, bottom = 16.dp).buttonWidth(),
     ) {
         if (form.id != null) {
             BitraSecondaryButton(

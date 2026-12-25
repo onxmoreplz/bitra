@@ -48,6 +48,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraEmptyJar
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
+import com.habittracker.bitra.core.designsystem.component.buttonWidth
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.AppLinks
 import kotlin.coroutines.cancellation.CancellationException
@@ -180,7 +181,7 @@ private fun DeleteActions(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.buttonWidth()) {
             BitraSecondaryButton(
                 text = stringResource(R.string.account_delete_cancel),
                 onClick = { onIntent(DeleteAccountIntent.Cancel) },

@@ -29,10 +29,13 @@ private const val UNFOLDED_MIN_SIDE_DP = 520
 private const val NARROW_SHELF_SLOTS = 3
 private const val WIDE_SHELF_SLOTS = 5
 
+/** 선반이 넓게 펼쳐지는 화면인지 (폴드 펼침·태블릿·옆으로 눕힌 폰). */
+@Composable
+fun isWideShelf(): Boolean = LocalConfiguration.current.screenWidthDp >= WIDE_SHELF_BREAKPOINT_DP
+
 /** 선반 한 줄에 놓는 병 수: 일반 단말기는 3개, 넓은 단말기(폴드 펼침·태블릿)는 5개. */
 @Composable
-fun shelfSlotsPerRow(): Int =
-    if (LocalConfiguration.current.screenWidthDp >= WIDE_SHELF_BREAKPOINT_DP) WIDE_SHELF_SLOTS else NARROW_SHELF_SLOTS
+fun shelfSlotsPerRow(): Int = if (isWideShelf()) WIDE_SHELF_SLOTS else NARROW_SHELF_SLOTS
 
 /** 펼친 폴드나 태블릿처럼 가로세로가 모두 넓은 창인지. 분할 화면이면 나눠 받은 창 크기로 따진다. */
 @Composable
