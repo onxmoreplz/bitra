@@ -17,6 +17,7 @@
     <string name="diary_goal_count">%1$d / %2$d</string>
     <string name="diary_edit">수정</string>
     <string name="diary_done">완료</string>
+    <string name="diary_month_empty">이 달에 쓴 글이 여기에 모여요.</string>
     <string name="diary_feed_open">모아보기</string>
     <string name="diary_feed_title">지난 일기</string>
     <string name="diary_feed_title_year">%1$d년 일기</string>

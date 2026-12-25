@@ -17,6 +17,7 @@
     <string name="diary_goal_count">%1$d / %2$d</string>
     <string name="diary_edit">Edit</string>
     <string name="diary_done">Done</string>
+    <string name="diary_month_empty">What you write this month gathers here.</string>
     <string name="diary_feed_open">See all</string>
     <string name="diary_feed_title">All entries</string>
     <string name="diary_feed_title_year">Entries of %1$d</string>

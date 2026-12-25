@@ -8,10 +8,8 @@ import android.view.WindowManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -40,7 +38,6 @@ import androidx.lifecycle.withResumed
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
-import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.component.rememberDeviceUnlock
 
 /**
@@ -110,10 +107,7 @@ internal fun DiaryLockedScreen(onUnlock: () -> Unit, onBack: () -> Unit, modifie
                     BitraButton(
                         text = stringResource(R.string.diary_unlock),
                         onClick = onUnlock,
-                        modifier = Modifier
-                            .padding(top = 24.dp)
-                            .widthIn(max = MAX_CONTENT_WIDTH_DP.dp)
-                            .fillMaxWidth(),
+                        modifier = Modifier.padding(top = 24.dp),
                     )
                 }
             }

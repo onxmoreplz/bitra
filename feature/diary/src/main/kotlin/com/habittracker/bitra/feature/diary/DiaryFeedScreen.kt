@@ -54,7 +54,6 @@ import com.habittracker.bitra.core.model.DiaryEntry
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import java.time.format.TextStyle as WeekdayStyle
 
 @Composable
 internal fun DiaryFeedRoute(
@@ -220,12 +219,7 @@ private fun FeedRow(entry: DiaryEntry, query: String, onClick: () -> Unit) {
             .padding(horizontal = SidePadding, vertical = RowPadding),
     ) {
         Text(
-            text = stringResource(
-                R.string.diary_feed_day,
-                entry.date.monthValue,
-                entry.date.dayOfMonth,
-                entry.date.dayOfWeek.getDisplayName(WeekdayStyle.SHORT, Locale.getDefault()),
-            ),
+            text = shortDate(entry.date),
             style = DayStyle,
             modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
         )

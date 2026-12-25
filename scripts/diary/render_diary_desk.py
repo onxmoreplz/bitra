@@ -2,11 +2,12 @@
 
   diary_card.webp         받침에 비스듬히 기댄 달력 종이 묶음 (글자는 앱이 얹는다)
   diary_stand.webp        종이 앞을 덮는 원목 받침과 책상 그림자
+  diary_book_spread.webp  펼친 폴드·태블릿에서 두 쪽이 다 보이는 노트
   diary_book_page.webp    목록과 글 화면의 노트 오른쪽 쪽 (표지는 고동색이고 앱이 해마다 다르게 물들인다 — make_book_cloth.py). 왼쪽 쪽은 화면 밖으로 이어진다. 가운데는 세로로 이어 붙일 수 있다
 
 모두 같은 카메라(60도로 내려다보는 직교)와 같은 왼쪽 위 창빛으로 찍어 한 책상 위에 놓인 것처럼 맞는다. 책상은 흰색이라 그리지 않고 그림자만 남긴다.
 1cm = 33dp, 그림은 1dp = 3px. 사진·AI 그림은 재료로 쓰지 않는다.
-사용: python scripts/diary/render_diary_desk.py <임시폴더> [month|page ...] [--quick]   (저장소 루트에서)
+사용: python scripts/diary/render_diary_desk.py <임시폴더> [month|page|spread ...] [--quick]   (저장소 루트에서)
 """
 import math
 import os
@@ -37,7 +38,7 @@ def save(name, bgra, quality=92):
     print(name, bgra.shape[1], "x", bgra.shape[0], os.path.getsize(path) // 1024, "KB", flush=True)
 
 
-def view(sc, w_dp, h_dp, x_dp, y_dp, px=PX):
+def view(sc, w_dp, h_dp, x_dp, y_dp):
     """직교 카메라. 책상 위의 원점 (0,0,0) 이 그림의 (x_dp, y_dp) 에 온다."""
     cam = bpy.data.cameras.new("c")
     cam.type, cam.sensor_fit, cam.ortho_scale = "ORTHO", "HORIZONTAL", w_dp / DP
@@ -49,7 +50,7 @@ def view(sc, w_dp, h_dp, x_dp, y_dp, px=PX):
     ob.rotation_euler = (math.pi / 2 - PITCH, 0, 0)
     bpy.context.collection.objects.link(ob)
     sc.camera = ob
-    sc.render.resolution_x, sc.render.resolution_y = round(w_dp * px), round(h_dp * px)
+    sc.render.resolution_x, sc.render.resolution_y = round(w_dp * PX), round(h_dp * PX)
 
 
 def window(k=1.0):
@@ -380,7 +381,22 @@ def close_page(tmp):
     report("page", reach, x, y, length)
 
 
-ALL = {"month": month, "page": close_page}
+def spread(tmp):
+    """펼친 폴드·태블릿의 노트: 두 쪽이 다 보이고 책등이 가운데(접히는 자리)에 온다 (2026-12-26). 760×372dp, 1dp = 2px."""
+    global PX
+    PX = 1.0 if QUICK else 2.0
+    reach, length, lap = 10.55, 11.0, 0.16
+    w, h, x, y = 760, 372, 380, 344
+
+    def build():
+        half(-1, reach, 0, length, 3)
+        half(1, reach, 0, length, 8)
+        cover(-reach - FAN - lap, reach + FAN + lap, -lap, length + lap)
+    save("diary_book_spread.webp", layered(tmp, "spread", (w, h, x, y), build, rim=(6, 6)), 92)
+    report("spread", reach, x, y, length)
+
+
+ALL = {"month": month, "page": close_page, "spread": spread}
 
 if __name__ == "__main__":
     folder = sys.argv[1]

@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,11 +58,28 @@ internal fun DeskCalendar(
         modifier = modifier,
         fit = fit,
     ) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = PaperSide)) {
-            MonthHeading(month = month, state = state, onIntent = onIntent)
-            WeekdayRow()
-            MonthDays(month = month, state = state, onIntent = onIntent)
-        }
+        MonthGrid(
+            month = month,
+            state = state,
+            onIntent = onIntent,
+            modifier = Modifier.fillMaxSize().padding(horizontal = PaperSide),
+        )
+    }
+}
+
+/** 해·달, 요일, 날짜 칸. 탁상 달력의 종이와, 펼친 화면의 노트 왼쪽 쪽(칸이 넉넉해 [dayHeight] 가 크다)이 같이 쓴다. */
+@Composable
+internal fun MonthGrid(
+    month: YearMonth,
+    state: DiaryListState,
+    onIntent: (DiaryListIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    dayHeight: Dp = DayHeight,
+) {
+    Column(modifier = modifier) {
+        MonthHeading(month = month, state = state, onIntent = onIntent)
+        WeekdayRow()
+        MonthDays(month = month, state = state, onIntent = onIntent, dayHeight = dayHeight)
     }
 }
 
@@ -87,13 +105,18 @@ private fun WeekdayRow() {
 }
 
 @Composable
-private fun MonthDays(month: YearMonth, state: DiaryListState, onIntent: (DiaryListIntent) -> Unit) {
+private fun MonthDays(
+    month: YearMonth,
+    state: DiaryListState,
+    onIntent: (DiaryListIntent) -> Unit,
+    dayHeight: Dp,
+) {
     val locale = Locale.getDefault()
     val weeks = remember(month, locale) { monthWeeks(month, WeekFields.of(locale).firstDayOfWeek) }
     val written = remember(state.entries) { state.entries.mapTo(HashSet()) { it.date } }
     Column {
         weeks.forEach { week ->
-            Row(modifier = Modifier.fillMaxWidth().height(DayHeight)) {
+            Row(modifier = Modifier.fillMaxWidth().height(dayHeight)) {
                 week.forEach { date ->
                     Box(modifier = Modifier.weight(1f).fillMaxSize()) {
                         if (date != null) {
@@ -101,6 +124,8 @@ private fun MonthDays(month: YearMonth, state: DiaryListState, onIntent: (DiaryL
                                 date = date,
                                 state = state,
                                 hasEntry = date in written,
+                                // 칸이 높아져도 구슬은 숫자 바로 아래, 도장 안에 놓인다
+                                beadBottom = EntryBeadBottom + (dayHeight - DayHeight) / 2,
                                 onClick = { onIntent(DiaryListIntent.SelectDate(date)) },
                             )
                         }
@@ -113,7 +138,13 @@ private fun MonthDays(month: YearMonth, state: DiaryListState, onIntent: (DiaryL
 
 /** 한 칸: 고른 날은 표지색 도장, 오늘은 연필로 두른 동그라미, 글이 있는 날은 숫자 아래 구슬. */
 @Composable
-private fun DayCell(date: LocalDate, state: DiaryListState, hasEntry: Boolean, onClick: () -> Unit) {
+private fun DayCell(
+    date: LocalDate,
+    state: DiaryListState,
+    hasEntry: Boolean,
+    beadBottom: Dp,
+    onClick: () -> Unit,
+) {
     val isSelected = date == state.selected
     val isFuture = state.today?.let { date > it } == true
     val entryLabel = stringResource(R.string.diary_has_entry)
@@ -146,7 +177,7 @@ private fun DayCell(date: LocalDate, state: DiaryListState, hasEntry: Boolean, o
             BeadDot(
                 color = if (isSelected) BeadColor.WHITE else BeadColor.WOOD,
                 size = EntryBead,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = EntryBeadBottom),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = beadBottom),
             )
         }
     }

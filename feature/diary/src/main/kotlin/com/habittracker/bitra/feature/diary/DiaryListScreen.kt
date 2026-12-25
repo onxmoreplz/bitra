@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.diary
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -37,8 +37,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.DiaryCover
-import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
-import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.core.designsystem.component.isUnfolded
 import java.time.LocalDate
 
 @Composable
@@ -64,7 +63,10 @@ internal fun DiaryListRoute(
     DiaryListScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
 }
 
-/** 다이어리 목록 (2026-12-22 사진 시안): 위에는 받침에 기댄 종이 달력, 아래 남은 자리는 고른 날의 노트 한 쪽. */
+/**
+ * 다이어리 목록 (2026-12-22 사진 시안): 위에는 받침에 기댄 종이 달력, 아래 남은 자리는 고른 날의 노트 한 쪽.
+ * 펼친 폴드·태블릿에서는 노트가 두 쪽으로 펼쳐져 화면을 채운다 (2026-12-26, [DiarySpread]).
+ */
 @Composable
 internal fun DiaryListScreen(
     state: DiaryListState,
@@ -90,28 +92,12 @@ private fun DiaryListBody(
         val today = state.today
         val selected = state.selected
         DiaryGoalDialog(state = state, onIntent = onIntent)
-        BoxWithConstraints(modifier = Modifier.safeDrawingPadding()) {
+        Box(modifier = Modifier.safeDrawingPadding()) {
             if (state.month != null && today != null && selected != null) {
-                val fit = calendarFit(maxWidth, maxHeight)
-                val calendar = MonthDesk.height * (maxWidth / MonthDesk.width).coerceAtMost(1f) * fit
-                Column(
-                    modifier = Modifier
-                        .verticalScroll(rememberScrollState())
-                        .height(maxOf(maxHeight, SceneTop + calendar + PageMinHeight + ButtonArea)),
-                ) {
-                    DeskCalendar(
-                        state = state,
-                        onIntent = onIntent,
-                        fit = fit,
-                        modifier = Modifier.padding(top = SceneTop),
-                    )
-                    DayPage(
-                        state = state,
-                        today = today,
-                        selected = selected,
-                        onIntent = onIntent,
-                        modifier = Modifier.weight(1f),
-                    )
+                if (isUnfolded()) {
+                    DiarySpread(state = state, today = today, selected = selected, onIntent = onIntent)
+                } else {
+                    DeskAndPage(state = state, today = today, selected = selected, onIntent = onIntent)
                 }
             }
             BitraIconButton(
@@ -132,6 +118,39 @@ private fun DiaryListBody(
     }
 }
 
+/** 폰: 위에 탁상 달력, 아래 남은 자리에 노트 한 쪽. 높이가 모자라면 스크롤한다. */
+@Composable
+private fun DeskAndPage(
+    state: DiaryListState,
+    today: LocalDate,
+    selected: LocalDate,
+    onIntent: (DiaryListIntent) -> Unit,
+) {
+    BoxWithConstraints {
+        val fit = calendarFit(maxWidth, maxHeight)
+        val calendar = MonthDesk.height * (maxWidth / MonthDesk.width).coerceAtMost(1f) * fit
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .height(maxOf(maxHeight, SceneTop + calendar + PageMinHeight + ButtonArea)),
+        ) {
+            DeskCalendar(
+                state = state,
+                onIntent = onIntent,
+                fit = fit,
+                modifier = Modifier.padding(top = SceneTop),
+            )
+            DayPage(
+                state = state,
+                today = today,
+                selected = selected,
+                onIntent = onIntent,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
 /** 책장이 [PageMinHeight] 는 보이도록 달력을 줄일 배율. [MIN_FIT] 보다 작아져야 하면 거기서 멈추고 스크롤한다. */
 private fun calendarFit(width: Dp, height: Dp): Float {
     val calendar = MonthDesk.height * (width / MonthDesk.width).coerceAtMost(1f)
@@ -147,11 +166,7 @@ private fun DayPage(
     onIntent: (DiaryListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val entry = state.selectedEntry
-    // 쓴 글은 읽기 모드로 열리고(고치기는 그 안에서), 쓸 수 없는 날은 글이 있을 때만 열린다
-    val canWrite = DiaryEntry.canEdit(selected, today)
-    val canOpen = canWrite || entry != null
-    val open = { onIntent(DiaryListIntent.OpenSelected) }
+    val canOpen = state.canOpenSelected
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxWidth()) {
         BookPage(
             cover = DiaryCover.of(state.bookYear ?: today.year),
@@ -159,32 +174,43 @@ private fun DayPage(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 enabled = canOpen,
-                onClick = open,
+                onClick = { onIntent(DiaryListIntent.OpenSelected) },
             ),
         ) {
             PageDate(date = selected)
-            PagePreview(
-                text = entry?.body ?: stringResource(
-                    if (selected == today) R.string.diary_empty_today else R.string.diary_empty_past,
-                ),
-                color = if (entry == null) PressSoft else PressInk,
-                modifier = Modifier.weight(1f),
-            )
+            SelectedPreview(state = state, modifier = Modifier.weight(1f))
         }
-        if (canOpen) {
-            BitraButton(
-                text = stringResource(
-                    if (entry == null) R.string.diary_button_write else R.string.diary_button_read,
-                ),
-                onClick = open,
-                modifier = Modifier
-                    .widthIn(max = MAX_CONTENT_WIDTH_DP.dp)
-                    .fillMaxWidth()
-                    .padding(horizontal = ScreenPadding)
-                    .padding(bottom = ButtonBottom),
-            )
-        }
+        if (canOpen) OpenButton(state = state, onIntent = onIntent)
     }
+}
+
+/** 고른 날의 글, 없으면 빈 종이의 한 마디. */
+@Composable
+internal fun SelectedPreview(state: DiaryListState, modifier: Modifier = Modifier) {
+    val entry = state.selectedEntry
+    PagePreview(
+        text = entry?.body ?: stringResource(
+            if (state.selected == state.today) R.string.diary_empty_today else R.string.diary_empty_past,
+        ),
+        color = if (entry == null) PressSoft else PressInk,
+        modifier = modifier,
+    )
+}
+
+/** 글을 여는 하나뿐인 버튼. 쓴 글은 읽기 모드로, 빈 날은 쓰기로 열린다. */
+@Composable
+internal fun OpenButton(
+    state: DiaryListState,
+    onIntent: (DiaryListIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BitraButton(
+        text = stringResource(
+            if (state.selectedEntry == null) R.string.diary_button_write else R.string.diary_button_read,
+        ),
+        onClick = { onIntent(DiaryListIntent.OpenSelected) },
+        modifier = modifier.padding(horizontal = ScreenPadding).padding(bottom = ButtonBottom),
+    )
 }
 
 /** 종이에 들어가는 줄까지만 보이는 글. 다 보이지 않으면 끝을 줄임표로 맺는다. */
@@ -202,7 +228,7 @@ private fun PagePreview(text: String, color: Color, modifier: Modifier = Modifie
     }
 }
 
-private val ScreenPadding = 20.dp
+private val ScreenPadding = 24.dp
 
 /** 뒤로 가기와 모아보기는 달력 위 양 끝에 놓인다. 제목 줄은 따로 두지 않는다. */
 private val BackStart = 4.dp

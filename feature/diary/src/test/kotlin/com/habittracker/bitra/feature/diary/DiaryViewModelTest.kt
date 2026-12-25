@@ -57,6 +57,26 @@ class DiaryViewModelTest {
         assertEquals("어제", viewModel.state.value.selectedEntry?.body)
     }
 
+    /** 펼친 화면의 왼쪽 쪽에는 달력이 보여 주는 달의 글만 최근 날짜부터 적힌다. */
+    @Test
+    fun theOpenBookListsOnlyTheMonthOnTheCalendar() {
+        val lastMonth = entry(today.minusMonths(1), "지난달")
+        repository.entries.value = listOf(entry(today, "오늘"), entry(yesterday, "어제"), lastMonth)
+        val viewModel = list()
+        assertEquals(listOf(today, yesterday), viewModel.state.value.monthEntries.map { it.date })
+        viewModel.onIntent(DiaryListIntent.PreviousMonth)
+        assertEquals(listOf(lastMonth), viewModel.state.value.monthEntries)
+    }
+
+    @Test
+    fun aDayThatCannotBeWrittenOpensOnlyWhenItHasAnEntry() {
+        val before = DiaryEntry.FIRST_DATE.minusDays(1)
+        val state = DiaryListState(today = today, selected = before)
+        assertFalse(state.canOpenSelected)
+        assertTrue(state.copy(entries = listOf(entry(before, "옛 글"))).canOpenSelected)
+        assertTrue(state.copy(selected = today).canOpenSelected)
+    }
+
     @Test
     fun futureDaysCannotBeSelected() {
         val viewModel = list()

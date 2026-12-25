@@ -70,6 +70,18 @@ class DiaryKoScreenshotTest {
 
     @Test
     @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun listEmptyFoldOpen() = capture("diary_list_empty_foldopen") { DiaryListEmptyPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_ROTATED)
+    fun listFoldRotated() = capture("diary_list_foldrotated") { DiaryListPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = TABLET)
+    fun listTablet() = capture("diary_list_tablet") { DiaryListPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
     fun editorFoldOpen() = capture("diary_editor_foldopen") { DiaryEditorPreview() }
 
     @Test
@@ -86,6 +98,8 @@ class DiaryKoScreenshotTest {
     private companion object {
         /** 펼친 폴드: 모든 화면이 창을 끝까지 채운다 (2026-12-23). */
         const val FOLD_OPEN = "ko-w673dp-h841dp-xhdpi"
+        const val FOLD_ROTATED = "ko-w841dp-h673dp-land-xhdpi"
+        const val TABLET = "ko-w800dp-h1280dp-xhdpi"
         const val SETTLE_MILLIS = 700L
     }
 }

@@ -31,6 +31,13 @@ data class DiaryListState(
 
     val selectedEntry: DiaryEntry? get() = selected?.let(::entryOn)
 
+    /** 고른 날을 열 수 있는지. 쓸 수 없는 날은 글이 있을 때만 읽기로 열린다. */
+    val canOpenSelected: Boolean
+        get() = selectedEntry != null || (selected != null && today != null && DiaryEntry.canEdit(selected, today))
+
+    /** 달력이 보여 주는 달에 쓴 글, 최근 날짜부터. 펼친 화면의 왼쪽 쪽에 적는다. */
+    val monthEntries: List<DiaryEntry> get() = entries.filter { YearMonth.from(it.date) == month }
+
     /** 넘길 수 있는 가장 이른 달: 이 권의 1월. 그 앞은 지난해 권이고 보관함에서 연다. */
     private val firstMonth: YearMonth? get() = bookYear?.let { YearMonth.of(it, 1) }
 

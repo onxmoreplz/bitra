@@ -146,11 +146,11 @@ private fun DrawScope.drawCloseUpRules(unit: Float, scrolled: Int, height: Float
 
 /**
  * 휘어진 위·아래 끝은 그대로 두고, 가운데는 한 칸씩 뒤집어 이어 붙인다. 늘이면 종이 결이 번진다.
- * 표지 천만 담은 무채색 그림은 [dye] 로 물들여 그 위에 겹친다.
+ * 표지 천만 담은 무채색 그림은 [dye] 로 물들여 그 위에 겹친다. [end] 는 그대로 두는 끝의 높이(그림 폭의 비율)다.
  */
-private fun DrawScope.drawPage(image: ImageBitmap, dye: ColorFilter? = null) {
+internal fun DrawScope.drawPage(image: ImageBitmap, dye: ColorFilter? = null, end: Float = END_FRACTION) {
     val unit = size.width / image.width
-    val source = (image.width * END_FRACTION).roundToInt()
+    val source = (image.width * end).roundToInt()
     val shown = (source * unit).roundToInt()
     val tileSource = image.height - source * 2
     val tile = (tileSource * unit).roundToInt()
@@ -207,11 +207,11 @@ private val PageWidth = 412.dp
 private val PageMaxWidth = 560.dp
 private val PageStart = 62.dp
 private val PageEnd = 52.dp
-private val PageTop = 34.dp
-private val PageBottom = 54.dp
+internal val PageTop = 34.dp
+internal val PageBottom = 54.dp
 private val PageSpine = 30.dp
-private val PageReach = 348.2.dp
-private const val PAGE_CM = 10.55f
+internal val PageReach = 348.2.dp
+internal const val PAGE_CM = 10.55f
 
 // 글 화면에서 종이를 당겨 볼 때: 책등과 바깥 가장자리를 이만큼만 보이고 위·아래 끝은 숨긴다
 private val SpineShown = 10.dp
