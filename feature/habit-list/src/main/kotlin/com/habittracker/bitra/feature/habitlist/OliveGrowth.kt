@@ -21,4 +21,11 @@ internal object OliveGrowth {
         val needed = ((stage + 1) * MAX_HOURS + steps - 1) / steps
         return needed - current
     }
+
+    /** 지금 단계에서 다음 단계까지 온 만큼 (0~1). 다 자랐으면 0. */
+    fun progressToNext(hours: Int): Float {
+        val remaining = hoursToNext(hours) ?: return 0f
+        val step = MAX_HOURS / (OliveStages.COUNT - 1f)
+        return (1f - remaining / step).coerceIn(0f, 1f)
+    }
 }

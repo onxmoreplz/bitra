@@ -244,9 +244,9 @@ def pack_floor(tmp):
 
 # ---------------------------------------------------------------- 러그
 
-def rug_mesh():
-    """평직 러그: 굵은 씨실·날실이 번갈아 오르내리는 높이 지도를 그대로 형상으로 만든다."""
-    w, d = 82.0, 97.0
+def rug_mesh(w=82.0):
+    """평직 러그: 굵은 씨실·날실이 번갈아 오르내리는 높이 지도를 그대로 형상으로 만든다. w 는 폭 (cm)."""
+    d = 97.0
     top = -78.0                      # 러그 뒤 끝 (벽에서 78cm)
     step = 0.22 if QUICK else 0.115
     nx, ny = int(w / step), int(d / step)
@@ -281,7 +281,7 @@ def rug_mesh():
     a = np.abs(u)
     band = np.zeros_like(a, bool)
     for c, half in ((31.0, 1.9), (35.0, 0.42), (36.9, 0.42), (27.0, 0.42), (25.1, 0.42)):
-        band |= np.abs(a - c) < half
+        band |= np.abs(a - c - (w - 82.0) / 2) < half
     # 줄무늬는 씨실만 물들어 날실 사이로 크림색이 비친다
     dyed = band & (np.where(over == 1, weft, warp * 0.5) > 0.22)
     col = np.where(dyed[..., None], brown * yarn[..., None] * (1 + 0.12 * noise(0.8, 0.8))[..., None], col)
@@ -351,19 +351,24 @@ def catcher(lo, hi):
     return ob
 
 
-def rug(tmp):
-    s = 2 if QUICK else 4
-    w, h = 330 * s, 105 * s
+def rug(tmp, name="floor_rug", dp=330, cm=82.0, px=4):
+    s = 2 if QUICK else px
+    w, h = dp * s, 105 * s
     layers = []
     for sun in (True, False):
         sc = reset()
         camera(sc, w, h, FOCAL * s, -(FLOOR_LINE + 40) * s)
-        rug_mesh()
+        rug_mesh(cm)
         room_light(sun)
         if not sun:      # 바닥에 지는 그림자만 (창살 그림자는 마루 그림에 이미 있다)
             catcher((-400, -500, -1), (400, 0, 0))
-        layers.append(shoot(sc, f"{tmp}/rug_{int(sun)}.png", 64 if sun else 40))
-    save("floor_rug.webp", over(layers[0], layers[1]), 90)
+        layers.append(shoot(sc, f"{tmp}/{name}_{int(sun)}.png", 64 if sun else 40))
+    save(f"{name}.webp", over(layers[0], layers[1]), 90)
+
+
+def rug_wide(tmp):
+    """펼친 폴드·태블릿의 긴 러그 (2026-12-26): 줄무늬와 술은 그대로 두고 가운데만 길다."""
+    rug(tmp, "floor_rug_wide", 590, 147.0, 3)
 
 
 # ---------------------------------------------------------------- 보관함
@@ -726,4 +731,4 @@ if __name__ == "__main__":
     os.makedirs(folder, exist_ok=True)
     wanted = [a for a in sys.argv[2:] if not a.startswith("--")] or ["floor", "rug", "cabinet", "jars"]
     for one in wanted:
-        {"floor": floor, "rug": rug, "cabinet": cabinet, "jars": jars, "pack": pack}[one](folder)
+        {"floor": floor, "rug": rug, "rug_wide": rug_wide, "cabinet": cabinet, "jars": jars, "pack": pack}[one](folder)

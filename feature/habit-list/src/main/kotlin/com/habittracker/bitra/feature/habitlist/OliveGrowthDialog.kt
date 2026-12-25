@@ -1,17 +1,19 @@
 package com.habittracker.bitra.feature.habitlist
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -19,16 +21,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,14 +32,11 @@ import androidx.compose.ui.window.Dialog
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.OliveStages
-import com.habittracker.bitra.core.designsystem.component.rememberOliveStage
-import kotlin.math.PI
-import kotlin.math.sin
-import kotlin.random.Random
 
 /**
- * 앱을 열었더니 올리브나무가 자랐을 때 띄우는 축하 팝업 (2026-12-21). 머리줄 아래 잠깐 뜨던 알림을 대신한다.
- * 색종이는 놓치지 않게 [CONFETTI_CYCLE_MILLIS] 마다 다시 내린다. 확인·바깥 누르기·뒤로 가기는 [onDismiss], 성장 현황 보기는 [onOpenStatus] 다.
+ * 앱을 열었더니 올리브나무가 자랐을 때 띄우는 팝업 (2026-12-21, 2026-12-26 다시 만듦).
+ * 색종이 대신, 어제까지의 나무가 눈앞에서 지금 모습으로 자라고 잎 몇 장이 천천히 내린다. 글은 그 단계에 실제로 달라진 것을 말한다.
+ * 확인·바깥 누르기·뒤로 가기는 [onDismiss], 성장 현황 보기는 [onOpenStatus] 다.
  */
 @Composable
 internal fun OliveGrowthDialog(
@@ -52,112 +45,106 @@ internal fun OliveGrowthDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val complete = stage == OliveStages.COUNT - 1
-    // InfiniteTransition 은 UI 테스트가 끝없는 애니메이션을 기다리다 멈추지 않게 해 준다
-    val elapsed by rememberInfiniteTransition(label = "confetti").animateFloat(
-        initialValue = 0f,
-        targetValue = CONFETTI_CYCLE_MILLIS.toFloat(),
-        animationSpec = infiniteRepeatable(tween(CONFETTI_CYCLE_MILLIS, easing = LinearEasing)),
-        label = "confettiElapsed",
-    )
-    val confetti = remember(stage) { confettiPieces(stage) }
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface,
-            modifier = modifier.fillMaxWidth(),
+    Dialog(onDismissRequest = onDismiss) { OliveGrowthContent(stage, onOpenStatus, onDismiss, modifier) }
+}
+
+@Composable
+internal fun OliveGrowthContent(
+    stage: Int,
+    onOpenStatus: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val growth = remember(stage) { Animatable(0f) }
+    LaunchedEffect(stage) {
+        growth.animateTo(1f, tween(GROW_MILLIS, delayMillis = GROW_DELAY_MILLIS, easing = FastOutSlowInEasing))
+    }
+    Surface(
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = modifier.widthIn(max = OliveCardWidth).fillMaxWidth(),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.verticalScroll(rememberScrollState()),
         ) {
-            Box {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 24.dp, vertical = 24.dp),
-                ) {
-                    GrowthMessage(complete)
-                    Image(
-                        bitmap = rememberOliveStage(stage),
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier
-                            .padding(top = 20.dp)
-                            .height(200.dp)
-                            .fillMaxWidth(),
-                    )
-                    Text(
-                        text = stringResource(oliveStageName(stage)) + " · " +
-                            stringResource(R.string.habit_list_olive_stage, stage + 1, OliveStages.COUNT),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 12.dp),
-                    )
-                    BitraButton(
-                        text = stringResource(R.string.habit_list_olive_ok),
-                        onClick = onDismiss,
-                        modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
-                    )
-                    BitraTextButton(
-                        text = stringResource(R.string.habit_list_olive_see_status),
-                        onClick = onOpenStatus,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-                Canvas(modifier = Modifier.matchParentSize()) { drawConfetti(confetti, elapsed / CONFETTI_MILLIS) }
-            }
+            OliveScene(stage = stage, height = SceneHeight, growth = { growth.value }) { FallingLeaves(stage) }
+            GrowthMessage(stage, modifier = Modifier.padding(horizontal = CardSide).padding(top = 24.dp))
+            BitraButton(
+                text = stringResource(R.string.habit_list_olive_ok),
+                onClick = onDismiss,
+                modifier = Modifier.padding(horizontal = CardSide).padding(top = 24.dp),
+            )
+            BitraTextButton(
+                text = stringResource(R.string.habit_list_olive_see_status),
+                onClick = onOpenStatus,
+                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
+            )
         }
     }
 }
 
 @Composable
-private fun GrowthMessage(complete: Boolean, modifier: Modifier = Modifier) {
+private fun GrowthMessage(stage: Int, modifier: Modifier = Modifier) {
+    val complete = stage == OliveStages.COUNT - 1
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
         Text(
-            text = stringResource(R.string.habit_list_olive_congrats),
-            style = MaterialTheme.typography.titleLarge,
+            text = stringResource(oliveStageName(stage)) + " · " +
+                stringResource(R.string.habit_list_olive_stage, stage + 1, OliveStages.COUNT),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
         )
         Text(
             text = stringResource(
                 if (complete) R.string.habit_list_olive_grew_complete else R.string.habit_list_olive_grew,
             ),
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        Text(
+            text = stringResource(oliveChange(stage)),
             style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp),
         )
     }
 }
 
-/** 색종이 한 조각. 가로 자리와 출발 시각·흔들림은 0~1 비율이다. */
-private class Confetti(val x: Float, val delay: Float, val phase: Float, val color: Color)
-
-private fun confettiPieces(seed: Int): List<Confetti> {
-    val random = Random(seed)
-    return List(CONFETTI_COUNT) {
-        Confetti(
-            x = random.nextFloat(),
-            delay = random.nextFloat() * CONFETTI_SPREAD,
-            phase = random.nextFloat(),
-            color = ConfettiColors[it % ConfettiColors.size],
-        )
+/** 잎 몇 장이 바람에 뒤집히며 천천히 내린다. */
+@Composable
+private fun FallingLeaves(seed: Int) {
+    val leaves = remember(seed) { oliveLeaves(seed) }
+    // InfiniteTransition 은 UI 테스트가 끝없는 애니메이션을 기다리다 멈추지 않게 해 준다
+    val fall = rememberInfiniteTransition(label = "leaves").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(LEAF_CYCLE_MILLIS, easing = LinearEasing)),
+        label = "fall",
+    )
+    Box(modifier = Modifier.fillMaxSize()) {
+        Canvas(modifier = Modifier.matchParentSize()) { drawLeaves(leaves, fall.value) }
     }
 }
 
-private fun DrawScope.drawConfetti(pieces: List<Confetti>, progress: Float) {
-    val piece = Size(6.dp.toPx(), 10.dp.toPx())
-    pieces.forEach {
-        val t = (progress - it.delay) / (1f - CONFETTI_SPREAD)
-        if (t <= 0f || t >= 1f) return@forEach
-        val sway = sin((t * 2f + it.phase) * 2f * PI.toFloat()) * 10.dp.toPx()
-        val at = Offset(it.x * size.width + sway, t * size.height)
-        rotate(degrees = (t + it.phase) * 540f, pivot = at) {
-            drawRect(color = it.color, topLeft = at, size = piece, alpha = 1f - t * t)
-        }
-    }
-}
+/** 단계마다 그림에서 실제로 달라진 것: 잎 → 가지 → 줄기 → 흰 꽃 → 초록 열매 → 검은 열매 → 큰 화분. [stage] 는 0부터다. */
+private fun oliveChange(stage: Int): Int = STAGE_CHANGES.last { stage >= it.first }.second
 
-private val ConfettiColors = listOf(Color(0xFF8A9A5B), Color(0xFFD9A441), Color(0xFFC0745A), Color(0xFFB9C4A0))
-private const val CONFETTI_COUNT = 48
-private const val CONFETTI_MILLIS = 2600
+private val STAGE_CHANGES = listOf(
+    0 to R.string.habit_list_olive_change_leaves,
+    3 to R.string.habit_list_olive_change_branches,
+    6 to R.string.habit_list_olive_change_trunk,
+    7 to R.string.habit_list_olive_change_flowers,
+    12 to R.string.habit_list_olive_change_fruit,
+    13 to R.string.habit_list_olive_change_ripe,
+    16 to R.string.habit_list_olive_change_pot,
+    17 to R.string.habit_list_olive_change_full,
+    20 to R.string.habit_list_olive_change_complete,
+)
 
-/** 한 번 내리는 시간과 쉬는 시간을 더한 반복 주기. */
-private const val CONFETTI_CYCLE_MILLIS = 4000
-private const val CONFETTI_SPREAD = 0.35f
+private val SceneHeight = 320.dp
+private const val GROW_MILLIS = 1800
+private const val GROW_DELAY_MILLIS = 500
+private const val LEAF_CYCLE_MILLIS = 9000

@@ -18,9 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.WallShelfInset
+import com.habittracker.bitra.core.designsystem.component.isWideShelf
 
 /**
- * 선반 아래 끝맺음: 완성한 병이나 지난해 다이어리가 있으면 바닥의 보관함, 그 아래 "새 습관 추가하기" 버튼.
+ * 선반 아래 끝맺음: 바닥의 보관함과 올리브나무, 그 아래 "새 습관 추가하기" 버튼. 보관함은 비어 있어도 늘 있다 (2026-12-26 사용자 요청).
  * (2026-12-17: 오늘의 습관 알약과 "다음 구슬 채우기"는 버튼과 겹쳐 잘 안 보여 머리줄 아래 글줄로 옮겼다.)
  */
 @Composable
@@ -32,43 +34,47 @@ internal fun HabitListFooter(
     modifier: Modifier = Modifier,
 ) {
     val jars = state.archiveJarStyles
-    val hasCabinet = state.hasCabinet
-    // 보관함이 있으면 걸레받이가 보관함 다리 뒤를 지나고, 없으면 마지막 선반 아래 벽을 조금 두고 시작한다
-    val cabinetFloorLine = if (hasCabinet) archiveFloorLine(CabinetWidth) else BARE_FLOOR_TOP
+    val wide = isWideShelf()
+    val cabinetWidth = if (wide) WideCabinetWidth else CabinetWidth
+    // 걸레받이가 보관함 다리 뒤를 지난다
+    val cabinetFloorLine = archiveFloorLine(cabinetWidth)
     // 왼쪽에 선 올리브나무의 키만큼 벽이 필요하다. 모자라는 만큼 보관함과 마루를 함께 내린다
     val floorTop = maxOf(cabinetFloorLine, oliveWallNeeded(oliveStage))
     val wallExtra = floorTop - cabinetFloorLine
     FloorScene(floorTop = floorTop, modifier = modifier) {
         // 러그 자리는 늘 같다: 마루가 시작하는 줄 아래 [RUG_BELOW_FLOOR] 에 놓이고, 보관함·나무 크기에 따라 움직이지 않는다 (2026-12-22)
         Box(modifier = Modifier.fillMaxWidth().height(floorTop + RUG_BELOW_FLOOR)) {
-            OliveWallShadow(stage = oliveStage, floorTop = floorTop)
-            if (hasCabinet) {
-                ArchiveCabinet(
-                    sealedJars = state.sealedJarCount,
-                    diaries = state.shelvedDiaries,
-                    firstJar = jars.getOrNull(0),
-                    secondJar = jars.getOrNull(1),
-                    onOpen = { onIntent(HabitListIntent.OpenArchive) },
-                    // 왼쪽은 나무 자리라 장은 오른쪽에 선다
-                    modifier = Modifier
-                        .wrapContentHeight(align = Alignment.Top, unbounded = true)
-                        .padding(top = wallExtra, end = CABINET_END)
-                        .align(Alignment.TopEnd),
-                )
-            }
+            OliveWallShadow(
+                stage = oliveStage,
+                floorTop = floorTop,
+                modifier = Modifier.padding(start = if (wide) WIDE_TREE_START else 0.dp),
+            )
+            ArchiveCabinet(
+                sealedJars = state.sealedJarCount,
+                diaries = state.shelvedDiaries,
+                firstJar = jars.getOrNull(0),
+                secondJar = jars.getOrNull(1),
+                onOpen = { onIntent(HabitListIntent.OpenArchive) },
+                // 왼쪽은 나무 자리라 장은 오른쪽에 선다
+                modifier = Modifier
+                    .wrapContentHeight(align = Alignment.Top, unbounded = true)
+                    .padding(top = wallExtra, end = if (wide) WIDE_CABINET_END else CABINET_END)
+                    .align(Alignment.TopEnd),
+                width = cabinetWidth,
+            )
             // 올리브나무는 늘 장 왼쪽 앞 마루에 선다 (장보다 뒤에 그려 앞에 보인다)
             OliveFloor(
                 stage = oliveStage,
                 floorTop = floorTop,
                 onOpen = onOpenOlive,
-                modifier = Modifier.align(Alignment.TopStart),
+                modifier = Modifier.align(Alignment.TopStart).padding(start = if (wide) WIDE_TREE_START else 0.dp),
             )
         }
-        FloorRug()
+        FloorRug(wide = wide)
         BitraButton(
             text = stringResource(R.string.habit_list_create),
             onClick = { onIntent(HabitListIntent.CreateHabit) },
-            modifier = Modifier.padding(top = BUTTON_TOP).width(ADD_BUTTON_WIDTH),
+            modifier = Modifier.padding(top = BUTTON_TOP).padding(horizontal = WallShelfInset),
         )
     }
 }
@@ -91,8 +97,10 @@ internal fun rememberFooterMinHeight(listState: LazyListState): Dp {
     return with(density) { minHeightPx.toDp() }
 }
 
-private val ADD_BUTTON_WIDTH = 280.dp
-private val BARE_FLOOR_TOP = 56.dp
 private val RUG_BELOW_FLOOR = 40.dp
 private val BUTTON_TOP = 20.dp
 private val CABINET_END = 4.dp
+
+/** 펼친 화면에서 장과 나무를 선반 양 끝 안쪽으로 들이는 거리. */
+private val WIDE_CABINET_END = 28.dp
+private val WIDE_TREE_START = 34.dp

@@ -3,6 +3,7 @@
 <resources>
     <string name="habit_list_empty">모든 습관은 구슬 한 알에서 시작해요</string>
     <string name="habit_list_create">+ 새 습관 만들기</string>
+    <string name="habit_list_archive_empty">아직 비어 있어요</string>
     <string name="habit_list_archive_label">보관함 보러가기</string>
     <string name="habit_list_archive_description">완성한 병 %1$d개</string>
     <string name="habit_list_today_named">%1$s님,\n%2$s</string>
@@ -36,15 +37,25 @@
     </plurals>
     <string name="habit_list_guest_dropped_ok">확인</string>
     <string name="habit_list_olive_grew">올리브나무가 자랐어요</string>
-    <string name="habit_list_olive_congrats">축하해요!</string>
     <string name="habit_list_olive_grew_complete">올리브나무가 다 자랐어요</string>
     <string name="habit_list_olive_see_status">성장 현황 보기</string>
     <string name="habit_list_olive_description">올리브나무, %2$d단계 중 %1$d단계. 눌러서 성장 현황 보기</string>
     <string name="habit_list_olive_stage">%1$d / %2$d단계</string>
     <plurals name="habit_list_olive_next">
-        <item quantity="other">다음 단계까지 앱을 다른 시간에 %1$d번 더 열어주세요.</item>
+        <item quantity="other">다음 단계까지 앱을 다른 시간에\n%1$d번 더 열어주세요.</item>
     </plurals>
     <string name="habit_list_olive_full">다 자랐어요.</string>
+    <string name="habit_list_olive_rule">같은 시간에 여러 번 열면 한 번으로 세요.\n며칠 쉬어도 시들지 않아요.</string>
+    <string name="habit_list_olive_rule_full">한 시간 한 시간, 함께 키워 주셔서 고마워요.</string>
+    <string name="habit_list_olive_change_leaves">여린 잎이 몇 장 더 돋았어요</string>
+    <string name="habit_list_olive_change_branches">새 가지를 뻗고 있어요</string>
+    <string name="habit_list_olive_change_trunk">줄기가 한결 단단해졌어요</string>
+    <string name="habit_list_olive_change_flowers">작고 흰 꽃이 피었어요</string>
+    <string name="habit_list_olive_change_fruit">초록 열매가 처음 맺혔어요</string>
+    <string name="habit_list_olive_change_ripe">열매가 까맣게 익어 가요</string>
+    <string name="habit_list_olive_change_pot">더 큰 화분으로 옮겨 심었어요</string>
+    <string name="habit_list_olive_change_full">가지마다 열매가 가득해요</string>
+    <string name="habit_list_olive_change_complete">처음 연 날부터 함께 자란 나무예요</string>
     <string name="habit_list_olive_name_sapling">유목</string>
     <string name="habit_list_olive_name_branching">가지 뻗기</string>
     <string name="habit_list_olive_name_young">어린 나무</string>

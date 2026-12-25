@@ -53,7 +53,7 @@ internal fun ArchiveCabinet(
     val description = listOfNotNull(
         diaries.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.habit_list_archive_diaries, it, it) },
         sealedJars.takeIf { it > 0 }?.let { stringResource(R.string.habit_list_archive_description, it) },
-    ).joinToString()
+    ).joinToString().ifEmpty { stringResource(R.string.habit_list_archive_empty) }
     val label = stringResource(R.string.habit_list_archive_label)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -72,7 +72,7 @@ internal fun ArchiveCabinet(
         ) {
             CabinetLayer(R.drawable.archive_cabinet, modifier = Modifier.fillMaxSize())
             // 병은 오른쪽 칸에만 선다. 하나면 칸 가운데, 둘이면 나란히 (List 를 인자로 받으면 Compose 가 안정성을 못 안다)
-            // 지난해 다이어리만 있으면 오른쪽 칸은 비어 있다
+            // 봉인한 병이 없으면 오른쪽 칸은 비어 있다
             firstJar?.let { JarLayer(it, if (secondJar == null) JarSlot.CENTER else JarSlot.LEFT, width) }
             secondJar?.let { JarLayer(it, JarSlot.RIGHT, width) }
         }
@@ -155,6 +155,9 @@ private val ArchiveTop = 36.dp
 private val LabelGap = 14.dp
 private val LabelHeight = 40.dp
 internal val CabinetWidth = 232.dp
+
+/** 펼친 폴드·태블릿에서는 벽이 넓어 장도 크게 선다 (2026-12-26). */
+internal val WideCabinetWidth = 300.dp
 
 /**
  * 걸레받이 아래 끝(마루가 시작하는 줄)이 오는 높이: 장 그림을 렌더링한 방의 벽 모서리(그림 568px)라, 다리가 마루에 원근대로 선다.

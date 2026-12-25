@@ -23,8 +23,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -113,11 +111,11 @@ class HabitListViewModelTest {
         val model = viewModelWith(entry)
         assertEquals(2027, model.state.value.bookYear)
         assertNull(model.state.value.justShelved)
-        assertFalse(model.state.value.hasCabinet)
+        assertEquals(0, model.state.value.shelvedDiaries)
 
         writeLastYear()
         assertEquals(DiaryVolume(2026, 1), model.state.value.shelvedNotice)
-        assertTrue(model.state.value.hasCabinet)
+        assertEquals(1, model.state.value.shelvedDiaries)
 
         model.onIntent(HabitListIntent.DismissShelvedDiary)
         assertNull(model.state.value.justShelved)

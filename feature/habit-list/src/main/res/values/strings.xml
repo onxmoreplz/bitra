@@ -2,6 +2,7 @@
 <resources>
     <string name="habit_list_empty">Every habit starts with a single bead</string>
     <string name="habit_list_create">+ Create a new habit</string>
+    <string name="habit_list_archive_empty">Nothing in it yet</string>
     <string name="habit_list_archive_label">View the cabinet</string>
     <string name="habit_list_archive_description">Sealed jars: %1$d</string>
     <!-- %1$s: the user's name, %2$s: one of the three messages below -->
@@ -43,7 +44,6 @@
     </plurals>
     <string name="habit_list_guest_dropped_ok">OK</string>
     <string name="habit_list_olive_grew">Your olive tree grew</string>
-    <string name="habit_list_olive_congrats">Congratulations!</string>
     <string name="habit_list_olive_grew_complete">Your olive tree is fully grown</string>
     <string name="habit_list_olive_see_status">See how it grows</string>
     <string name="habit_list_olive_description">Olive tree, stage %1$d of %2$d. Tap to see how it grows</string>
@@ -53,6 +53,17 @@
         <item quantity="other">Open the app at %1$d more different times to reach the next stage.</item>
     </plurals>
     <string name="habit_list_olive_full">It is fully grown.</string>
+    <string name="habit_list_olive_rule">Opening it many times in the same hour counts as once. It never withers, even if you take a break.</string>
+    <string name="habit_list_olive_rule_full">Thank you for growing it, one hour at a time.</string>
+    <string name="habit_list_olive_change_leaves">A few more tender leaves have opened</string>
+    <string name="habit_list_olive_change_branches">New branches are reaching out</string>
+    <string name="habit_list_olive_change_trunk">The trunk has grown sturdier</string>
+    <string name="habit_list_olive_change_flowers">Small white flowers are in bloom</string>
+    <string name="habit_list_olive_change_fruit">The first green olives have appeared</string>
+    <string name="habit_list_olive_change_ripe">The olives are ripening to black</string>
+    <string name="habit_list_olive_change_pot">It moved into a bigger pot</string>
+    <string name="habit_list_olive_change_full">The branches are heavy with olives</string>
+    <string name="habit_list_olive_change_complete">This tree has been with you since the day you began</string>
     <string name="habit_list_olive_name_sapling">Sapling</string>
     <string name="habit_list_olive_name_branching">Branching out</string>
     <string name="habit_list_olive_name_young">Young tree</string>

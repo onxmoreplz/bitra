@@ -83,6 +83,7 @@ shot 01_main_top
 bottom
 shot 02_main_room_tree
 adb shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|Graphics|Native Heap" > "$OUT/meminfo.txt" || true
+tap "올리브나무, 21단계" && sleep 6 && shot 36_olive_status && adb shell input keyevent 4 && sleep 4 || true
 tap "보관함 보러가기" && sleep 25 && shot 03_archive || true
 adb shell am force-stop "$PKG"
 start 30

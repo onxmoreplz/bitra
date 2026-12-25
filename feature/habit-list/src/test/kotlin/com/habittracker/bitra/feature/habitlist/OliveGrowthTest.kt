@@ -61,6 +61,20 @@ class OliveGrowthTest {
     }
 
     @Test
+    fun progressStartsOverAtEveryStage() {
+        assertEquals(0f, OliveGrowth.progressToNext(0), 0f)
+        assertEquals(0.5f, OliveGrowth.progressToNext(25), 0f)
+        assertEquals(0f, OliveGrowth.progressToNext(50), 0f)
+        assertEquals(0f, OliveGrowth.progressToNext(OliveGrowth.MAX_HOURS), 0f)
+    }
+
+    /** 현황의 길에 세우는 작은 나무 그림은 일곱 칸이다 (make_olive_timeline.py 의 NAMED). */
+    @Test
+    fun theTimelineStandsATreeAtEveryNamedStage() {
+        assertEquals(listOf(0, 3, 6, 9, 12, 16, 20), OliveNamedStages)
+    }
+
+    @Test
     fun nothingIsLeftToGrowAtTheLimit() {
         assertEquals(null, OliveGrowth.hoursToNext(OliveGrowth.MAX_HOURS))
         assertEquals(null, OliveGrowth.hoursToNext(10_000))

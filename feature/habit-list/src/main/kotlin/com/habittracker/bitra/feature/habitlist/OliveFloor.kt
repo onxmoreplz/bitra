@@ -94,7 +94,7 @@ internal fun OliveWallShadow(stage: Int, floorTop: Dp, modifier: Modifier = Modi
 }
 
 /** 화분에서 오른쪽 뒤로 길게 눕는 부드러운 바닥 그림자. */
-private fun DrawScope.drawFloorShadow(base: Offset, potWidth: Float) {
+internal fun DrawScope.drawFloorShadow(base: Offset, potWidth: Float) {
     val size = Size(potWidth * SHADOW_LENGTH, potWidth * SHADOW_THICKNESS)
     val topLeft = Offset(base.x - potWidth * SHADOW_START, base.y - size.height * SHADOW_RISE)
     drawOval(

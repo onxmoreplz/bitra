@@ -40,9 +40,6 @@ data class HabitListState(
     /** 완성해 봉인한 병의 총수. 목록 맨 아래 보관함에 쓴다 (2026-12-17). 가득 찼지만 봉인 전인 병은 세지 않는다. */
     val sealedJarCount: Int get() = habits.sumOf { it.sealedJars }
 
-    /** 보관함에 넣어 둔 것이 있어 바닥에 장이 서는지: 봉인한 병이나 지난해 다이어리. */
-    val hasCabinet: Boolean get() = sealedJarCount > 0 || shelvedDiaries > 0
-
     /** 다른 축하 창이 떠 있지 않을 때만 보일 새해 안내. 창이 겹쳐 뜨지 않게 한다. */
     val shelvedNotice: DiaryVolume? get() = justShelved.takeIf { oliveGrewTo == null && droppedGuestHabits == 0 }
 

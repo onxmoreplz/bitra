@@ -6,17 +6,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,22 +30,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.habittracker.bitra.core.designsystem.component.shelfSlotsPerRow
+import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
 import com.habittracker.bitra.core.designsystem.component.WallBackdrop
 import com.habittracker.bitra.core.designsystem.component.WallShelf
-import androidx.compose.foundation.layout.offset
+import com.habittracker.bitra.core.designsystem.component.shelfSlotsPerRow
 import com.habittracker.bitra.core.designsystem.motion.entrance
 import com.habittracker.bitra.core.designsystem.motion.rememberEntrance
 import java.time.format.DateTimeFormatter
@@ -170,7 +172,9 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
     val slots = shelfSlotsPerRow()
     val rows = remember(state.habits, slots) {
         val filled = state.habits.chunked(slots)
-        filled + List((MIN_ROWS - filled.size).coerceAtLeast(0)) { emptyList() }
+        // 첫 습관이 없을 때는 한 줄만 둔다: 보관함까지 늘 서 있어, 두 줄이면 "새 습관 만들기"가 첫 화면 밖으로 밀린다 (2026-12-26)
+        val least = if (filled.isEmpty()) 1 else MIN_ROWS
+        filled + List((least - filled.size).coerceAtLeast(0)) { emptyList() }
     }
     val oliveStage = OliveGrowth.stage(state.activeHours)
     // 병 둘레 그림은 병마다 디코딩하지 않고 목록에서 한 번만 읽어 나눠 쓴다 (2026-12-17)
@@ -193,7 +197,10 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
         }
         itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "empty-$index" }) { rowIndex, row ->
             WallShelf(grain = rowIndex + 1) {
-                if (row.isEmpty()) Spacer(modifier = Modifier.height(EMPTY_ROW_HEIGHT))
+                if (row.isEmpty()) {
+                    val height = if (state.habits.isEmpty()) FIRST_ROW_HEIGHT else EMPTY_ROW_HEIGHT
+                    Spacer(modifier = Modifier.height(height))
+                }
                 row.forEachIndexed { column, habit ->
                     // 처음 열면 병이 앞에서부터 차례로 떠오른다
                     val entrance = rememberEntrance(key = habit.id, order = rowIndex * slots + column)
@@ -243,8 +250,10 @@ private fun ListHeader(
                 val monthDay = remember(locale) {
                     DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DATE_SKELETON), locale)
                 }
+                val date = it.format(monthDay)
+                val drop = if (date.any(::isHangul)) with(LocalDensity.current) { HangulDrop.roundToPx() } else 0
                 Text(
-                    text = it.format(monthDay),
+                    text = date,
                     style = MaterialTheme.typography.headlineMedium,
                     maxLines = 1,
                     modifier = Modifier.alignByBaseline(),
@@ -256,8 +265,10 @@ private fun ListHeader(
                     // 좁은 폰(320dp)에서 요일이 글자 단위로 꺾이지 않게 한 줄로 두고, 모자라면 줄임표로 줄인다
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    // 날짜와 글자 크기가 달라도 같은 밑선에 앉는다 (2026-12-24)
-                    modifier = Modifier.padding(start = 8.dp).alignByBaseline(),
+                    // 한글은 글자가 밑선 아래로 내려와, 밑선만 맞추면 작은 요일이 떠 보인다. 글자의 아래 끝을 맞춘다 (2026-12-26)
+                    modifier = Modifier.padding(start = 8.dp).alignBy { text ->
+                        text[FirstBaseline] - drop
+                    },
                 )
             }
         }
@@ -294,6 +305,10 @@ private const val MIN_ROWS = 2
 
 /** 병이 없는 빈 선반 줄의 높이: 병이 선 줄과 비슷하게 맞춘다. */
 private val EMPTY_ROW_HEIGHT = 155.dp
+
+/** 아직 습관이 하나도 없을 때의 빈 줄. 펼친 폴드(높이 841dp)에서도 버튼이 첫 화면에 들어오게 낮다. */
+private val FIRST_ROW_HEIGHT = 110.dp
+
 /** 머리줄 아이콘: 검정 대신 짙은 호두색 잉크 (2026-12-12). */
 private val HeaderIconInk = Color(0xFF373029)
 
@@ -301,6 +316,11 @@ private const val DATE_SKELETON = "MMMd"
 
 /** 머리줄 요일을 줄여 쓰기 시작하는 화면 폭. */
 private const val NARROW_HEADER_DP = 360
+
+/** 26dp 마루부리 한글이 14dp Pretendard 한글보다 밑선 아래로 더 내려오는 길이 (글꼴에서 잰 값, 4.5dp - 1.1dp). */
+private val HangulDrop = 3.4.dp
+
+private fun isHangul(char: Char): Boolean = char in '가'..'힣'
 
 /** 마루부리 글 상자의 아래 여백만큼 날짜 줄을 내려 아이콘과 높이를 맞춘다 (2026-12-24). */
 private val DateDrop = 2.5.dp

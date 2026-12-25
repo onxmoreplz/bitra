@@ -1,29 +1,23 @@
 package com.habittracker.bitra.feature.habitlist
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.background
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -32,13 +26,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.OliveStages
-import com.habittracker.bitra.core.designsystem.component.rememberOliveStage
 
 /** 올리브나무 둘레에 더하는 눌림 여유 (나무 그림 밖 가장자리까지 누르기 쉽게). */
 internal val OliveTapMargin = 12.dp
@@ -64,92 +58,80 @@ internal fun Modifier.oliveTappable(
 internal fun oliveDescription(stage: Int): String =
     stringResource(R.string.habit_list_olive_description, stage + 1, OliveStages.COUNT)
 
-/** 올리브나무 성장 현황: 지금 단계와 다음 단계까지 남은 시간대 수, 자라는 규칙. */
+/** 올리브나무 성장 현황 (2026-12-26 다시 만듦): 방에 선 지금 나무와 이름, 묘목부터 다 자란 나무까지의 길, 다음 단계까지 남은 것. */
 @Composable
 internal fun OliveStatusDialog(activeHours: Int, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    Dialog(onDismissRequest = onDismiss) { OliveStatusContent(activeHours, onDismiss, modifier) }
+}
+
+@Composable
+internal fun OliveStatusContent(activeHours: Int, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val stage = OliveGrowth.stage(activeHours)
     val remaining = OliveGrowth.hoursToNext(activeHours)
-    val next = if (remaining == null) {
-        stringResource(R.string.habit_list_olive_full)
-    } else {
-        pluralStringResource(R.plurals.habit_list_olive_next, remaining, remaining)
-    }
-    val plant = rememberOliveStage(stage)
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface,
-            modifier = modifier.fillMaxWidth(),
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 22.dp),
-            ) {
-                Image(
-                    bitmap = plant,
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.height(140.dp).fillMaxWidth(),
-                )
-                StageChip(stage, modifier = Modifier.padding(top = 10.dp))
-                StageBar(stage, modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 18.dp))
-                Text(
-                    text = next,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = OliveInk,
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                )
-                BitraButton(
-                    text = stringResource(R.string.habit_list_olive_ok),
-                    onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
-                )
+    Surface(
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = modifier.widthIn(max = OliveCardWidth).fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            OliveScene(stage = stage, height = StatusSceneHeight, treeAt = TREE_AT) {
+                StageTitle(stage, modifier = Modifier.padding(start = CardSide, top = 26.dp))
             }
+            OliveTimeline(
+                stage = stage,
+                progress = OliveGrowth.progressToNext(activeHours),
+                modifier = Modifier.padding(horizontal = 8.dp).padding(top = 22.dp),
+            )
+            NextStage(remaining, modifier = Modifier.padding(horizontal = CardSide).padding(top = 20.dp))
+            BitraButton(
+                text = stringResource(R.string.habit_list_olive_ok),
+                onClick = onDismiss,
+                modifier = Modifier.padding(start = CardSide, end = CardSide, top = 24.dp, bottom = CardSide),
+            )
         }
     }
 }
 
-/** "3 / 21단계" 알약. */
+/** 벽의 빈 왼쪽 위에 적는 이름과 단계. */
 @Composable
-private fun StageChip(stage: Int, modifier: Modifier = Modifier) {
-    Surface(
-        shape = CircleShape,
-        color = OliveTrack,
-        modifier = modifier,
-    ) {
+private fun StageTitle(stage: Int, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth(TITLE_WIDTH)) {
+        Text(
+            text = stringResource(oliveStageName(stage)),
+            style = MaterialTheme.typography.headlineMedium,
+            color = OliveInk,
+        )
         Text(
             text = stringResource(R.string.habit_list_olive_stage, stage + 1, OliveStages.COUNT),
-            style = MaterialTheme.typography.labelMedium,
-            color = OliveInk,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 6.dp),
         )
     }
 }
 
-/** 마지막 단계까지 얼마나 왔는지 보여 주는 가는 줄과 점. */
+/** 다음 단계까지 남은 수와, 어떻게 자라는지. */
 @Composable
-private fun StageBar(stage: Int, modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier = modifier) {
-        val progressWidth = maxWidth * ((stage + 1f) / OliveStages.COUNT)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(3.dp)
-                .clip(CircleShape)
-                .background(OliveTrack),
+private fun NextStage(remaining: Int?, modifier: Modifier = Modifier) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = if (remaining == null) {
+                stringResource(R.string.habit_list_olive_full)
+            } else {
+                pluralStringResource(R.plurals.habit_list_olive_next, remaining, remaining)
+            },
+            style = MaterialTheme.typography.titleMedium,
+            color = OliveInk,
+            textAlign = TextAlign.Center,
         )
-        Box(
-            modifier = Modifier
-                .width(progressWidth)
-                .height(3.dp)
-                .clip(CircleShape)
-                .background(OliveProgress),
-        )
-        Box(
-            modifier = Modifier
-                .offset(x = progressWidth - 3.dp, y = (-1.5).dp)
-                .size(6.dp)
-                .background(OliveProgress, CircleShape),
+        Text(
+            text = stringResource(
+                if (remaining == null) R.string.habit_list_olive_rule_full else R.string.habit_list_olive_rule,
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp),
         )
     }
 }
@@ -167,6 +149,15 @@ private val STAGE_NAMES = listOf(
 
 internal fun oliveStageName(stage: Int): Int = STAGE_NAMES.last { stage >= it.first }.second
 
+/** 이름이 바뀌는 단계들. [OliveTimeline] 의 작은 나무가 서는 자리다. */
+internal val OliveNamedStages: List<Int> = STAGE_NAMES.map { it.first }
+
+/** 올리브나무 팝업 두 개의 최대 폭. */
+internal val OliveCardWidth = 400.dp
+internal val CardSide = 24.dp
+private val StatusSceneHeight = 286.dp
 private val OliveInk = Color(0xFF302923)
-private val OliveProgress = Color(0xFF98745C)
-private val OliveTrack = Color(0xFFECE6DE)
+
+/** 이름이 왼쪽 벽에 놓이도록 나무는 오른쪽으로 비켜선다. */
+private const val TREE_AT = 0.66f
+private const val TITLE_WIDTH = 0.5f

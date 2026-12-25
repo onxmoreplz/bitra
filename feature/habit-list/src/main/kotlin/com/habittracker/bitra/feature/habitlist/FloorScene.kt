@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.WallShelfInset
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -56,20 +59,30 @@ internal fun FloorScene(
     }
 }
 
-/** 러그: 보관함 아래(다리 앞)에 놓이고 새 습관 버튼이 그 앞에 선다. */
+/**
+ * 러그: 보관함 아래(다리 앞)에 놓이고 새 습관 버튼이 그 앞에 선다.
+ * [wide] 면 펼친 화면의 폭에 맞춘 긴 러그다 (2026-12-26). 짧은 러그를 늘이면 실과 줄무늬가 뭉개져 따로 렌더링했다.
+ */
 @Composable
-internal fun FloorRug(modifier: Modifier = Modifier) {
+internal fun FloorRug(modifier: Modifier = Modifier, wide: Boolean = false) {
     Image(
-        painter = painterResource(R.drawable.floor_rug),
+        painter = painterResource(if (wide) R.drawable.floor_rug_wide else R.drawable.floor_rug),
         contentDescription = null,
         contentScale = ContentScale.FillBounds,
-        modifier = modifier
-            .width(RUG_WIDTH)
-            .aspectRatio(RUG_ASPECT),
+        modifier = if (wide) {
+            modifier
+                .padding(horizontal = WallShelfInset)
+                .widthIn(max = WIDE_RUG_MAX)
+                .fillMaxWidth()
+                .aspectRatio(WIDE_RUG_ASPECT)
+        } else {
+            modifier.width(RUG_WIDTH).aspectRatio(RUG_ASPECT)
+        },
     )
 }
 
-private fun DrawScope.drawRoom(floor: ImageBitmap, board: ImageBitmap, floorTopPx: Float) {
+/** 걸레받이와 마루. 올리브나무 팝업의 장면도 같은 바닥을 쓴다. */
+internal fun DrawScope.drawRoom(floor: ImageBitmap, board: ImageBitmap, floorTopPx: Float) {
     drawBaseboard(board, floorTopPx)
     drawFloor(floor, floorTopPx)
 }
@@ -133,4 +146,8 @@ private const val BASE_LIGHT_SLANT = 0.6f
 
 private val FLOOR_BOTTOM = 36.dp
 private val RUG_WIDTH = 330.dp
-private const val RUG_ASPECT = 1320f / 420f
+private const val RUG_ASPECT = 330f / 105f
+
+/** 긴 러그 그림(590×105dp)을 이보다 크게 늘이지 않는다. */
+private val WIDE_RUG_MAX = 760.dp
+private const val WIDE_RUG_ASPECT = 590f / 105f
