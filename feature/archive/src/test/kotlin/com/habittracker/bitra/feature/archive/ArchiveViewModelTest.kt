@@ -77,7 +77,6 @@ class ArchiveViewModelTest {
         diary.entries.value = listOf("2026-12-30", "2026-03-01", "2027-01-01")
             .map { DiaryEntry(LocalDate.parse(it), "글", created) }
         assertEquals(listOf(DiaryVolume(2026, 2)), viewModel.state.value.diaries)
-        assertFalse(viewModel.state.value.isEmpty)
     }
 
     @Test

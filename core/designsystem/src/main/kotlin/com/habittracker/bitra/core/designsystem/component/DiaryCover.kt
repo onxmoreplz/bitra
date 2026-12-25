@@ -17,8 +17,8 @@ import com.habittracker.bitra.core.designsystem.R
  */
 enum class DiaryCover(@DrawableRes internal val art: Int, val cloth: Color, private val year: Int? = null) {
     Walnut(R.drawable.diary_2026, Color(color = 0xFF634533), year = 2026),
-    Olive(R.drawable.diary_2027, Color(color = 0xFF414D3F), year = 2027),
-    Terracotta(R.drawable.diary_2028, Color(color = 0xFF854E3B), year = 2028),
+    Terracotta(R.drawable.diary_2027, Color(color = 0xFF854E3B), year = 2027),
+    Olive(R.drawable.diary_2028, Color(color = 0xFF414D3F), year = 2028),
     Ink(R.drawable.diary_2029, Color(color = 0xFF333E4E), year = 2029),
     Flax(R.drawable.diary_2030, Color(color = 0xFFA59986), year = 2030),
     Burgundy(R.drawable.diary_2031, Color(color = 0xFF5A3238), year = 2031),

@@ -43,7 +43,7 @@ internal fun ArchivePreview() {
     HabitTrackerTheme { ArchiveScreen(state = stateOf(Jars), pile = null, onIntent = {}, onBack = {}) }
 }
 
-/** 네 해째: 지난 세 해의 다이어리가 맨 위 선반에, 병은 그 아래. */
+/** 네 해째: 지난 세 해의 다이어리가 맨 위 책꽂이에, 병은 그 아래. */
 @Preview
 @Composable
 internal fun ArchiveDiariesPreview() {
@@ -64,9 +64,19 @@ internal fun ArchiveSinglePreview() {
     HabitTrackerTheme { ArchiveScreen(state = stateOf(Jars.take(1)), pile = null, onIntent = {}, onBack = {}) }
 }
 
-/** 봉인한 병이 없을 때. */
+/** 처음 쓰는 사람: 지난해 다이어리도 봉인한 병도 없다. */
 @Preview
 @Composable
 internal fun ArchiveEmptyPreview() {
     HabitTrackerTheme { ArchiveScreen(state = stateOf(emptyList()), pile = null, onIntent = {}, onBack = {}) }
+}
+
+/** 열한 해째: 마련한 표지가 모두 꽂혀 한 줄을 넘긴다. */
+@Preview
+@Composable
+internal fun ArchiveManyDiariesPreview() {
+    val diaries = (2026..2036).map { DiaryVolume(year = it, entries = 200) }.reversed()
+    HabitTrackerTheme {
+        ArchiveScreen(state = stateOf(Jars).copy(diaries = diaries), pile = null, onIntent = {}, onBack = {})
+    }
 }

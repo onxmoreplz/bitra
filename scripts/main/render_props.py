@@ -1,7 +1,8 @@
 """메인·상세 화면의 소품을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22). 재질·도우미는 render_room.py 것을 쓴다.
 
   wall_shelf_1~3.webp   메인 벽 선반 (판자 363×20dp + 둘레 그림자). 왼쪽 위 빛
-  diary_<해>.webp       해마다의 다이어리  jar_coaster.webp  황마 코스터
+  diary_<해>.webp       해마다의 다이어리  diary_spine_<해>.webp, book_rack*.webp  보관함 책꽂이
+  jar_coaster.webp  황마 코스터
   jar_tag.webp          삼끈 나비 매듭과 이름표
   baseboard.webp        걸레받이 단면 (가로로 늘여 쓴다)
 
@@ -29,6 +30,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 CORE = "core/designsystem/src/main/res/drawable-nodpi"
 LIST = "feature/habit-list/src/main/res/drawable-nodpi"
 COVER = "core/designsystem/src/main/res/drawable-nodpi"
+ARCHIVE = "feature/archive/src/main/res/drawable-nodpi"
 YEARS = []
 DETAIL = "feature/habit-detail/src/main/res/drawable-nodpi"
 CM = 2.545     # 메인 화면에서 1cm = 2.545dp (보관함과 같은 배율)
@@ -221,8 +223,8 @@ def saddle(name, color):
 GOLD, SILVER, UMBER, CREAM = (0.80, 0.58, 0.28), (0.78, 0.77, 0.74), (0.085, 0.040, 0.020), (0.88, 0.84, 0.74)
 COVERS = {
     2026: ((0.172, 0.072, 0.031), GOLD, "strap"),       # 고동색
-    2027: ((0.060, 0.095, 0.058), GOLD, "lines"),       # 짙은 올리브
-    2028: ((0.340, 0.098, 0.047), GOLD, "cord"),        # 테라코타
+    2027: ((0.340, 0.098, 0.047), GOLD, "cord"),        # 테라코타 (2026-12-26 사용자 결정)
+    2028: ((0.060, 0.095, 0.058), GOLD, "lines"),       # 짙은 올리브
     2029: ((0.030, 0.052, 0.098), SILVER, "strap"),     # 잉크 남색
     2030: ((0.560, 0.470, 0.350), UMBER, "lines"),      # 생아마
     2031: ((0.135, 0.028, 0.040), GOLD, "label"),       # 버건디
@@ -241,15 +243,28 @@ def diary(tmp):
         diary_cover(tmp, year, *COVERS[year])
 
 
-def diary_cover(tmp, year, color, foil, detail):
-    """북클로스 표지, 둥근 책등에 눌러 찍은 해, 겹겹의 종이 단면, 여밈. 116:45."""
-    s = 5.0
-    w, h = round(116 * s), round(45 * s)
-    k = s * CM
+def spine(tmp):
+    """보관함 책꽂이에 세워 꽂은 같은 책 (2026-12-26). 책등이 정면을 보고 해는 위에서 아래로 읽는다. 2026 도 만든다."""
+    for year in [y for y in COVERS] if not YEARS else YEARS:
+        diary_cover(tmp, year, *COVERS[year], stand=True)
+
+
+SPINE_CM = 4.1                         # 책꽂이에서는 1cm = 4.1dp (책등 25×141dp)
+SPINE_FRAME = (78, 188, 14, 172)       # 그림 폭·높이, 책등 왼쪽 끝, 책 바닥 (dp)
+
+
+def diary_cover(tmp, year, color, foil, detail, stand=False):
+    """북클로스 표지, 둥근 책등에 눌러 찍은 해, 겹겹의 종이 단면, 여밈. 116:45. stand 면 같은 책을 세운다."""
+    s = 5.0 if not stand else 3.5
+    w, h = (round(116 * s), round(45 * s)) if not stand else (round(SPINE_FRAME[0] * s), round(SPINE_FRAME[1] * s))
+    k = s * (CM if not stand else SPINE_CM)
     layers = []
     for cast in (False, True):
         sc = reset()
-        camera(sc, w, h, k, 640, 172, h - 11.2 * s)
+        if stand:
+            camera(sc, w, h, k, 640, 172, SPINE_FRAME[3] * s, x=(SPINE_FRAME[0] / 2 - SPINE_FRAME[2]) / SPINE_CM - 3.1)
+        else:
+            camera(sc, w, h, k, 640, 172, h - 11.2 * s)
         L, D, T, c = 34.5, 15.5, 6.2, 0.36      # 길이, 깊이, 두께, 표지 두께
         cover = book_cloth("cover", color)
         parts = []
@@ -332,21 +347,95 @@ def diary_cover(tmp, year, color, foil, detail):
             sb = st.modifiers.new("b", "BEVEL")
             sb.width, sb.segments = 0.07, 3
             parts.append(st)
+        if stand:
+            # 왼쪽 끝이 위로 오게 세운다: 두께 T 가 폭이 되고 가운데가 x=0 이다
+            up = Matrix.Translation((-T / 2, 0, L / 2)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
+            for one in parts:
+                one.matrix_world = up @ one.matrix_basis
         # 책등이 정면을 보게 선반과 나란히 놓는다 (2026-12-24, 13도 돌려 놓았던 것을 바꿈)
-        if cast:
+        if stand and cast:
+            catcher((-60, -1.6, -1), (60, 17, 0))
+            catcher((-60, 17, -1), (60, 18, 60))
+        elif cast:
             catcher((-60, -1.6, -1), (60, 17, 0))
         else:
             room_around(-1.6)
         world(0.62)
         light("AREA", (-250, -230, 330), (0, 0, 0), 400000, 90)
-        layers.append(shoot(sc, f"{tmp}/diary_{year}_{int(cast)}.png", 200 if not cast else 64))
-    save(COVER, f"diary_{year or 'plain'}.webp", over(layers[0], shade_only(layers[1], 0.85, 0.08, (10, 6))), 94)
+        name = f"diary_{'spine_' if stand else ''}{year or 'plain'}"
+        layers.append(shoot(sc, f"{tmp}/{name}_{int(cast)}.png", (200 if not stand else 120) if not cast else 64))
+    if stand:
+        save(ARCHIVE, f"{name}.webp", over(layers[0], shade_only(layers[1], 0.55, 0.10, (14 * s, 14 * s))), 94)
+        return
+    save(COVER, f"{name}.webp", over(layers[0], shade_only(layers[1], 0.85, 0.08, (10, 6))), 94)
 
 
 def room_around(front, wall=17.5):
     """물건이 선 선반과 뒤쪽 벽 (카메라에는 안 보인다)."""
     unseen(box("shelf", (-70, front, -3), (70, wall, 0), plain("shelf", (0.56, 0.37, 0.20), 0.6), 0))
     unseen(box("wall", (-200, wall, -60), (200, wall + 1, 200), plain("wall", (0.86, 0.86, 0.85), 1), 0))
+
+
+# ---------------------------------------------------------------- 보관함 책꽂이
+
+RACK_W, RACK_FRAME = 363, (395, 142, 104)     # 책꽂이 폭, 그림 폭·높이, 밑판 앞 윗모서리의 y (dp)
+
+
+def rack(tmp):
+    """벽에 단 오크 책꽂이 (2026-12-26): 밑판과, 앞이 둥글게 깎인 낮은 옆판 둘, 뒤를 받치는 가는 막대. 가운데는 앱이 결을 따라 늘인다."""
+    s, k = 3.5, SPINE_CM
+    w, h = round(RACK_FRAME[0] * s), round(RACK_FRAME[1] * s)
+    half, deep, side, tall = RACK_W / 2 / k, 17.0, 2.0, 18.5
+    layers = []
+    for cast in (False, True):
+        sc = reset()
+        camera(sc, w, h, k * s, 640, 172, RACK_FRAME[2] * s)
+        board("base", -half, half, deep, -2.6, timber("oak", 33, core=(8.0, -26.0), dye=(1.10, 1.03, 0.93)), 5)
+        curve = [(0.0, 0.0), (0.0, 2.5)] + [(8.5 - 8.5 * math.cos(a), 2.5 + (tall - 2.5) * math.sin(a)) for a in np.linspace(0.08, math.pi / 2, 18)] + [(deep, tall), (deep, 0.0)]
+        n = len(curve)
+        for sign in (-1, 1):
+            x0 = -half if sign < 0 else half - side
+            v = [(x0, y + 0.15, z) for y, z in curve] + [(x0 + side, y + 0.15, z) for y, z in curve]
+            f = [tuple(range(n)), tuple(range(n, 2 * n))[::-1]] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)]
+            ob = mesh_object("side", v, f, timber(f"side{sign}", 50 + sign, axis="z", core=(9.0, -22.0), dye=(1.10, 1.03, 0.93)), smooth=False)
+            b = ob.modifiers.new("b", "BEVEL")
+            b.width, b.segments, b.limit_method, b.angle_limit = 0.28, 4, "ANGLE", 0.7
+        brass = plain("brass", (0.62, 0.42, 0.18), 0.30)
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.42, depth=2 * half - side, location=(0, deep - 1.4, 11.5), rotation=(0, math.pi / 2, 0), vertices=48)
+        bpy.context.object.data.materials.append(brass)
+        if cast:
+            catcher((-900, deep + 0.2, -600), (900, deep + 3, 400))
+        else:
+            unseen(box("wall", (-900, deep + 0.2, -600), (900, deep + 3, 400), plain("wall", (0.86, 0.86, 0.85), 1), 0))
+        world(0.68)
+        light("AREA", (-250, -230, 330), (0, 0, 0), 400000, 90)
+        layers.append(shoot(sc, f"{tmp}/rack_{int(cast)}.png", 160 if not cast else 64))
+    save(ARCHIVE, "book_rack.webp", over(layers[0], shade_only(layers[1], 0.62, 0.10, (14 * s, 22 * s))), 93)
+
+
+def bookend(tmp):
+    """책이 넘어지지 않게 받치는 큰 나무 구슬과 작은 흰 구슬."""
+    s, k = 3.5, SPINE_CM
+    w, h = round(88 * s), round(64 * s)
+    layers = []
+    for cast in (False, True):
+        sc = reset()
+        camera(sc, w, h, k * s, 640, 172, 50 * s, x=(88 / 2 - 6) / k)
+        for name, x, y, r, mat in (("big", 4.7, 6.4, 4.7, timber("oak", 71, axis="z", ring=0.75, core=(7.0, 2.0), dye=(1.06, 0.98, 0.88), rough=0.38)),
+                                   ("small", 11.6, 5.0, 2.7, plain("ivory", (0.80, 0.765, 0.69), 0.42))):
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=(x, y, r), segments=96, ring_count=64)
+            ob = bpy.context.object
+            bpy.ops.object.shade_smooth()
+            ob.data.materials.append(mat)
+            ob.rotation_euler = (0.5, 0.35, 0.3)
+        if cast:
+            catcher((-60, -0.4, -1), (90, 17, 0))
+        else:
+            room_around(-0.4)
+        world(0.62)
+        light("AREA", (-250, -230, 330), (0, 0, 0), 400000, 90)
+        layers.append(shoot(sc, f"{tmp}/bookend_{int(cast)}.png", 160 if not cast else 64))
+    save(ARCHIVE, "book_rack_beads.webp", over(layers[0], shade_only(layers[1], 0.80, 0.08, (8, 6))), 94)
 
 
 # ---------------------------------------------------------------- 코스터
@@ -582,7 +671,7 @@ def baseboard(tmp):
     save(LIST, "baseboard.webp", out_img.astype(np.uint8), 101)
 
 
-ALL = {"wall_shelf": wall_shelf, "diary": diary, "coaster": coaster,
+ALL = {"wall_shelf": wall_shelf, "diary": diary, "spine": spine, "rack": rack, "bookend": bookend, "coaster": coaster,
        "tag": tag, "baseboard": baseboard}
 
 if __name__ == "__main__":

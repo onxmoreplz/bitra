@@ -37,6 +37,13 @@ class ArchiveKoScreenshotTest {
     @Test
     fun diaries() = capture("archive_diaries") { ArchiveDiariesPreview() }
 
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun diariesFoldOpen() = capture("archive_diaries_foldopen") { ArchiveDiariesPreview() }
+
+    @Test
+    fun manyDiaries() = capture("archive_many_diaries") { ArchiveManyDiariesPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent(content)

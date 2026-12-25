@@ -10,6 +10,9 @@
         <item quantity="one">%1$d diary</item>
         <item quantity="other">%1$d diaries</item>
     </plurals>
+    <string name="archive_books">Diaries</string>
+    <string name="archive_jars">Completed jars</string>
+    <string name="archive_diaries_empty">When the year turns, this year’s diary will stand here.</string>
     <string name="archive_diary_year">%1$d</string>
     <plurals name="archive_diary_entries">
         <item quantity="one">%1$d entry</item>
@@ -19,6 +22,5 @@
     <string name="archive_range">%1$s – %2$s</string>
     <string name="archive_jar_description">%1$s, jar %2$d, %3$s</string>
     <string name="archive_jar_open">Open this habit</string>
-    <string name="archive_empty_title">No sealed jars yet</string>
     <string name="archive_empty_hint">Fill a jar and seal it, and it will be kept here.</string>
 </resources>

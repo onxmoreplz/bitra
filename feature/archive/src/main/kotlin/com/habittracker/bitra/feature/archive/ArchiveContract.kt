@@ -17,8 +17,6 @@ data class ArchiveState(
     val shelves: List<ArchiveShelf> = emptyList(),
 ) {
     val jarCount: Int get() = shelves.sumOf { it.jars.size }
-
-    val isEmpty: Boolean get() = shelves.isEmpty() && diaries.isEmpty()
 }
 
 /** 선반 한 줄. [key] 는 목록이 줄을 알아보는 값이다. */
@@ -55,6 +53,6 @@ sealed interface ArchiveSideEffect {
     data class NavigateToDiary(val year: Int) : ArchiveSideEffect
 }
 
-/** 다이어리 선반 한 줄 (List 를 인자로 받으면 Compose 가 안정성을 못 안다). */
+/** 책꽂이 한 줄 (List 를 인자로 받으면 Compose 가 안정성을 못 안다). */
 @Immutable
 internal data class DiaryRow(val diaries: List<DiaryVolume>)

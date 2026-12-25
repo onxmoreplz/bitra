@@ -2,28 +2,27 @@ package com.habittracker.bitra.feature.archive
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,11 +46,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.habittracker.bitra.core.designsystem.component.shelfSlotsPerRow
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.WallBackdrop
 import com.habittracker.bitra.core.designsystem.component.WallShelf
+import com.habittracker.bitra.core.designsystem.component.shelfSlotsPerRow
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarStill
 import com.habittracker.bitra.core.jarscene.SettledPile
@@ -86,7 +85,7 @@ internal fun ArchiveRoute(
     ArchiveScreen(state = state, pile = pile, onIntent = viewModel::onIntent, onBack = onBack)
 }
 
-/** 보관함 (2026-12-17): 메인 화면과 같은 벽 선반에 지난해 다이어리와 봉인한 병이 3개씩 놓인다. 누르면 그해 다이어리나 그 습관을 연다. */
+/** 보관함 (2026-12-17): 맨 위 책꽂이에 지난해 다이어리가 꽂히고, 그 아래 벽 선반에 봉인한 병이 3개씩 놓인다. 누르면 그해 다이어리나 그 습관을 연다. */
 @Composable
 internal fun ArchiveScreen(
     state: ArchiveState,
@@ -105,11 +104,7 @@ internal fun ArchiveScreen(
                 ),
         ) {
             ArchiveTopBar(onBack = onBack)
-            when {
-                state.isLoading -> Unit
-                state.isEmpty -> EmptyArchive()
-                else -> ShelfList(state = state, pile = pile, onIntent = onIntent)
-            }
+            if (!state.isLoading) ShelfList(state = state, pile = pile, onIntent = onIntent)
         }
     }
 }
@@ -132,28 +127,6 @@ private fun ArchiveTopBar(onBack: () -> Unit) {
 }
 
 @Composable
-private fun EmptyArchive() {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-        modifier = Modifier.fillMaxSize().padding(horizontal = EMPTY_PADDING),
-    ) {
-        Text(
-            text = stringResource(R.string.archive_empty_title),
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = stringResource(R.string.archive_empty_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = EMPTY_GAP),
-        )
-    }
-}
-
-@Composable
 private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (ArchiveIntent) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val dateFormats = remember(locale) { RangeFormats.of(locale) }
@@ -164,33 +137,36 @@ private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (Archiv
             ArchiveShelf(key = "row-${row.first().habitId}-${row.first().number}", jars = row)
         }
     }
-    val diaryRows = remember(state.diaries, slots) { state.diaries.chunked(slots).map(::DiaryRow) }
+    val perRack = booksPerRack(LocalConfiguration.current.screenWidthDp.dp)
+    val racks = remember(state.diaries, perRack) {
+        // 책꽂이는 비어 있어도 늘 하나 걸려 있다
+        state.diaries.sortedBy { it.year }.chunked(perRack).ifEmpty { listOf(emptyList()) }.map(::DiaryRow)
+    }
     val bottomBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     LazyColumn(
         contentPadding = PaddingValues(bottom = LIST_BOTTOM_PADDING + bottomBar),
         modifier = Modifier.fillMaxSize(),
     ) {
-        // 지난해 다이어리가 맨 위다. 한 해가 병 하나보다 큰 기록이고, 해마다 한 권이라 줄이 거의 늘지 않는다
-        if (state.diaries.isNotEmpty()) {
-            item(key = "diaries") {
-                ShelfSummary(pluralStringResource(R.plurals.archive_diaries, state.diaries.size, state.diaries.size))
-            }
-            items(diaryRows, key = { row -> "diary-${row.diaries.first().year}" }) { row ->
-                DiaryShelf(row = row, slots = slots, onOpen = { onIntent(ArchiveIntent.OpenDiary(it)) })
-            }
+        // 다이어리 책꽂이가 맨 위다. 한 해가 병 하나보다 큰 기록이고, 해마다 한 권이라 줄이 거의 늘지 않는다
+        item(key = "diaries") { DiarySummary(state.diaries.size, state.diaries.sumOf { it.entries }) }
+        itemsIndexed(racks, key = { index, _ -> "rack-$index" }) { _, row ->
+            BookRack(row = row, onOpen = { onIntent(ArchiveIntent.OpenDiary(it)) })
         }
-        if (state.jarCount > 0) {
-            item(key = "jars") {
-                ShelfSummary(
-                    text = pluralStringResource(R.plurals.archive_summary, state.jarCount, state.jarCount),
-                    modifier = Modifier.padding(top = if (state.diaries.isEmpty()) 0.dp else GROUP_GAP),
-                )
-            }
+        item(key = "jars") {
+            ShelfSummary(
+                text = if (state.jarCount == 0) {
+                    stringResource(R.string.archive_jars)
+                } else {
+                    pluralStringResource(R.plurals.archive_summary, state.jarCount, state.jarCount)
+                },
+                modifier = Modifier.padding(top = GROUP_GAP),
+            )
         }
+        if (state.jarCount == 0) item(key = "no-jars") { EmptyJarShelf() }
         itemsIndexed(shelves, key = { _, shelf -> shelf.key }) { index, shelf ->
             ShelfWithCaptions(
                 shelf = shelf,
-                grain = diaryRows.size + index,
+                grain = index,
                 slots = slots,
                 pile = pile,
                 zone = state.zone,
@@ -198,6 +174,24 @@ private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (Archiv
                 onOpen = { habitId -> onIntent(ArchiveIntent.OpenJar(habitId)) },
             )
         }
+    }
+}
+
+/** 봉인한 병이 아직 없을 때: 빈 선반과, 병이 설 자리에 적은 안내. */
+@Composable
+private fun EmptyJarShelf() {
+    WallShelf(grain = 1) {
+        Text(
+            text = stringResource(R.string.archive_empty_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .weight(1f)
+                .height(jarVisible(JAR_WIDTH))
+                .wrapContentHeight(Alignment.CenterVertically)
+                .padding(horizontal = SIDE_PADDING),
+        )
     }
 }
 
@@ -325,17 +319,14 @@ private const val SPOKEN_SKELETON = "MMMd"
 private val TOP_BAR_HEIGHT = 56.dp
 private val TOP_BAR_PADDING = 12.dp
 internal val SIDE_PADDING = 24.dp
-internal val SUMMARY_GAP = 12.dp
-internal val SHELF_GAP = 8.dp
+private val SHELF_GAP = 8.dp
 
-/** 다이어리 선반과 그 아래 병 묶음 사이를 더 띄우는 거리. */
-private val GROUP_GAP = 14.dp
+/** 책꽂이와 그 아래 병 묶음 사이. */
+private val GROUP_GAP = 28.dp
 private val LIST_BOTTOM_PADDING = 32.dp
-internal val CAPTION_SIDE = 26.dp
-internal val CAPTION_TOP = 6.dp
-internal val CAPTION_INNER = 4.dp
-private val EMPTY_PADDING = 40.dp
-private val EMPTY_GAP = 8.dp
+private val CAPTION_SIDE = 26.dp
+private val CAPTION_TOP = 6.dp
+private val CAPTION_INNER = 4.dp
 
 /** 메인 화면 선반 병과 같은 크기 (그림 가로 104dp, 가로:세로 = 220:300). */
 private val JAR_WIDTH = 104.dp
