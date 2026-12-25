@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * 서버 시각이 도착해 시계가 눈에 띄게 바로잡힌 횟수.
+ * 서버 시각이 도착해 시계가 눈에 띄게 바로잡혔거나, 날이 바뀐([DayTurn]) 횟수.
  * 기기 시계로 "오늘"을 계산해 둔 화면·알림이 이 값을 보고 다시 계산한다 ([TimeSource.recheck]).
  */
 @Singleton

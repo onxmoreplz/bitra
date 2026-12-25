@@ -34,6 +34,7 @@ class TrustedClockSync @Inject internal constructor(
     private val uptime: Uptime,
     private val corrections: TimeCorrections,
     private val repair: FutureBeadRepair,
+    private val dayTurn: DayTurn,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val wake = Channel<Unit>(Channel.CONFLATED)
@@ -53,11 +54,14 @@ class TrustedClockSync @Inject internal constructor(
         scope.launch {
             var retry = FIRST_RETRY_MILLIS
             while (true) {
+                dayTurn.check()
                 val known = clock.isVerifiedWithin(FRESH) || refresh()
                 if (known) repairBeads()
                 val wait = if (known) REFRESH_MILLIS else retry
                 retry = if (known) FIRST_RETRY_MILLIS else (retry * 2).coerceAtMost(MAX_RETRY_MILLIS)
-                withTimeoutOrNull(wait) { wake.receive() }
+                // 켜 둔 채 자정을 넘기면 그때 깨어나 "오늘"을 바꾼다
+                val nextDay = dayTurn.untilNext().toMillis() + DAY_TURN_MARGIN
+                withTimeoutOrNull(minOf(wait, nextDay)) { wake.receive() }
             }
         }
     }
@@ -112,6 +116,7 @@ class TrustedClockSync @Inject internal constructor(
         const val REFRESH_MILLIS = 6 * 60 * 60 * 1000L
         const val FIRST_RETRY_MILLIS = 10_000L
         const val MAX_RETRY_MILLIS = 5 * 60 * 1000L
+        const val DAY_TURN_MARGIN = 200L
         val FRESH: Duration = Duration.ofHours(1)
     }
 }
