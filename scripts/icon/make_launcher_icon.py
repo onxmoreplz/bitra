@@ -1,245 +1,198 @@
 #!/usr/bin/env python3
-"""앱 아이콘을 만든다 (2026-12-09).
+"""앱 아이콘·스플래시·워드마크를 만든다 (2026-12-25, 로고 시안 3 "빈자리": 병 모양의 빈자리와 구슬 한 알).
 
-앱 안의 병 그림(core/jarscene 의 jar_glass.webp)과 나무·흰 구슬 그림으로 같은 병을 한 번 더 그린다.
-구슬은 앱의 물리 병처럼 중력으로 쌓은 3D 더미(수치 모사)를 앱과 같은 비스듬한 시점으로 옮겨 그리고,
-뒤에는 어두운 호두나무 탁상과 병 뒤의 부드러운 빛을 깐다. 그래서 아이콘이 앱 안의 병과 같은 물건으로 보인다.
+render_icon.py 가 찍은 그림 한 장(108dp, 가운데 72dp 가 보이는 자리)에서 모두 잘라 낸다.
+- drawable-*dpi/ic_launcher_background.webp: 적응형 아이콘의 그림 전체. 앞 그림은 투명이라 런처가 두 장을 따로 움직여도 어긋나지 않는다.
+- mipmap-*dpi/ic_launcher{,_round}.webp, ic_launcher-playstore.png, docs/store/icon-512.png
+- drawable/ic_launcher_monochrome.xml: 테마 아이콘. 병 자리를 채우고 구슬은 비운다.
+- drawable-nodpi/ic_splash_jar.webp: 흰 화면을 도자기 판으로 보고 병 자리만 파 놓은 스플래시 그림.
+- drawable/ic_splash_branding.xml: 워드마크 "bitra" (Marcellus, SIL OFL. fonts/ 에는 쓰는 다섯 글자만 이름을 바꿔 둔다)
 
-사용: python3 scripts/icon/make_launcher_icon.py   (저장소 루트에서. Pillow, numpy 필요)
-결과: app/src/main/res/drawable-*dpi/ic_launcher_{foreground,background}.webp, mipmap-*dpi/ic_launcher*.webp,
-      docs/store/icon-512.png, drawable-nodpi/ic_splash_jar.webp (스플래시 아이콘, 2026-12-10)
+사용: python3 scripts/icon/make_launcher_icon.py <render_icon.py 의 출력>   (Pillow, numpy, fonttools)
 """
 import math
 import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.ttLib import TTFont
+from PIL import Image, ImageDraw, ImageFilter
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-ART = os.path.join(ROOT, "core/jarscene/src/main/res/drawable-nodpi")
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 RES = os.path.join(ROOT, "app/src/main/res")
+DENSITIES = {"mdpi": 1.0, "hdpi": 1.5, "xhdpi": 2.0, "xxhdpi": 3.0, "xxxhdpi": 4.0}
 
-CANVAS = 1080            # 108dp 의 10배
-JAR_H = 630              # 병 그림 높이(픽셀). 안전 영역(지름 660) 안에 든다
-BEADS = 46
-SEED = 11
+# render_icon.py 와 같은 치수 (그림 한 변 = 15)
+CANVAS = 15.0
+JAR_HEIGHT, JAR_HALF_WIDTH, FOOT_ROUND, BEAD = 6.9, 2.08, 0.62, 1.12
+HEIGHTS = [0, .03, .08, .18, .30, .42, .55, .62, .70, .78, .84, .88, .92, .97, 1]
+RADII = [1, 1, 1, 1, 1, 1, .994, .965, .862, .703, .623, .624, .658, .764, .789]
 
-# core/jarscene/JarCanvas.kt 와 같은 기준점 (병 그림 픽셀)
-IMG_W, IMG_H = 640, 1000
-CX, FLOOR_Y, SILL_Y = 320.0, 905.0, 980.0
-BEAD_LIFT = 34.0         # 앞쪽 구슬이 바닥 앞 모서리 위에 놓인다
-BEAD_R = 54.6
-TILT = 0.12
-FAR_BRIGHTNESS = 0.86
-
-# 아이콘은 작게 보이고 바탕이 희어서 앱 안보다 또렷해야 한다 (2026-12-14)
-GLASS_ALPHA = 1.35       # 유리 윤곽·반사를 진하게
-GLASS_SHADE = 0.80       # 옅은 유리 가장자리를 어둡게
-BEAD_CONTRAST = 1.14
-BEAD_SATURATION = 1.22
-CLEAR = 0.88             # 구슬 위에서 지우는 유리의 비율 (반사가 조금 남아야 병 안에 있어 보인다)
-WALL_KEEP, WALL_FADE = 30, 16
-BEAD_GAMMA = 1.12        # 흰 구슬이 바탕에 묻히지 않게 살짝 가라앉힌다
+SPLASH_PX = 864
+INK = "#2B2926"
+WORD_WIDTH_DP = 92.0
+# 글자 사이 (글꼴 단위, 2048 em)
+TRACKING = {"b": 70, "i": 80, "t": 52, "r": 34, "a": 0}
 
 
-def load(name):
-    return Image.open(os.path.join(ART, name)).convert("RGBA")
+def save_lossy(image, path, quality=92):
+    image.convert("RGB").save(path, quality=quality, method=6)
 
 
-def crisp_glass(glass):
-    r, g, b, a = glass.split()
-    shade = lambda c: c.point(lambda v: int(v * (GLASS_SHADE + (1 - GLASS_SHADE) * (v / 255) ** 2)))
-    return Image.merge("RGBA", (shade(r), shade(g), shade(b), a.point(lambda v: min(255, int(v * GLASS_ALPHA)))))
+def smoothed(image, size):
+    return image.resize((size, size), Image.LANCZOS)
 
 
-def rich_bead(sprite):
-    alpha = sprite.getchannel("A")
-    rgb = sprite.convert("RGB").point(lambda v: int(255 * (v / 255) ** BEAD_GAMMA))
-    rgb = ImageEnhance.Contrast(rgb).enhance(BEAD_CONTRAST)
-    rgb = ImageEnhance.Color(rgb).enhance(BEAD_SATURATION)
-    rgb.putalpha(alpha)
-    return rgb
-
-
-def shrink(image, px):
-    """무손실 축소 후 작은 크기에서도 유리와 구슬이 읽히도록 색·윤곽을 보강한다."""
-    small = image.convert("RGBA").convert("RGBa").resize((px, px), Image.LANCZOS)
-    sharp = small.convert("RGBA")
-    rgb = ImageEnhance.Contrast(sharp.convert("RGB")).enhance(1.045)
-    rgb = ImageEnhance.Color(rgb).enhance(1.04)
-    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=1.25, percent=55, threshold=1))
-    rgb.putalpha(sharp.getchannel("A"))
-    return rgb if image.mode == "RGBA" else rgb.convert("RGB")
-
-
-def clear_over_beads(glass, beads_layer):
-    """유리 바닥의 안쪽 테는 구슬 뒤에 있는 면이므로 구슬이 있는 곳에서는 지운다.
-    병 옆벽(윤곽에서 WALL_KEEP 안쪽)은 구슬 앞에 있으므로 그대로 둔다."""
-    alpha = np.array(glass.getchannel("A"), dtype=np.float32)
-    inside = np.zeros_like(alpha)
-    for y in range(IMG_H):
-        xs = np.where(alpha[y] > 40)[0]
-        if len(xs):
-            x = np.arange(IMG_W)
-            depth = np.minimum(x - xs.min(), xs.max() - x)
-            inside[y] = np.clip((depth - WALL_KEEP) / WALL_FADE, 0, 1)
-    covered = beads_layer.getchannel("A").point(lambda v: 255 if v > 200 else 0).filter(ImageFilter.GaussianBlur(2))
-    fade = 1 - CLEAR * inside * (np.array(covered, dtype=np.float32) / 255)
-    result = glass.copy()
-    result.putalpha(Image.fromarray(np.rint(alpha * fade).astype(np.uint8)))
+def masked(tile, round_icon):
+    """옛 런처용: 모서리를 깎거나 동그랗게 자른 투명 바탕 그림."""
+    size = tile.width
+    big = Image.new("L", (size * 4, size * 4), 0)
+    pad = size * 4 // 24
+    box = (pad, pad, size * 4 - pad, size * 4 - pad)
+    if round_icon:
+        ImageDraw.Draw(big).ellipse(box, fill=255)
+    else:
+        ImageDraw.Draw(big).rounded_rectangle(box, radius=size * 4 * 0.18, fill=255)
+    result = tile.convert("RGBA")
+    result.putalpha(big.resize((size, size), Image.LANCZOS))
     return result
 
 
-def inner_radius(glass):
-    """병 그림 높이(y)마다 안쪽 반지름: 불투명한 가로 폭의 절반에서 유리 두께를 뺀다."""
-    alpha = np.array(glass)[:, :, 3]
-    radius = np.zeros(IMG_H)
-    for y in range(IMG_H):
-        xs = np.where(alpha[y] > 40)[0]
-        radius[y] = (xs.max() - xs.min()) / 2 - 17 if len(xs) else 0
-    return radius
+def jar_radius(t):
+    last = len(HEIGHTS) - 1
+
+    def slope(k):
+        lo, hi = max(k - 1, 0), min(k + 1, last)
+        return (RADII[hi] - RADII[lo]) / (HEIGHTS[hi] - HEIGHTS[lo])
+
+    i = next((k for k in range(last) if HEIGHTS[k + 1] >= t), last - 1)
+    h = HEIGHTS[i + 1] - HEIGHTS[i]
+    s = (t - HEIGHTS[i]) / h
+    return ((2 * s ** 3 - 3 * s * s + 1) * RADII[i] + (s ** 3 - 2 * s * s + s) * h * slope(i)
+            + (-2 * s ** 3 + 3 * s * s) * RADII[i + 1] + (s ** 3 - s * s) * h * slope(i + 1))
 
 
-def pour(radius, count):
-    """구슬을 하나씩 떨어뜨려 쌓는다 (위치 보정 방식, 앱의 물리와 같은 계열). 좌표는 (x, 바닥에서의 높이, z)."""
-    rng = np.random.default_rng(SEED)
-    pos = np.zeros((0, 3))
-    floor = BEAD_R
-
-    def wall(y_up):
-        y_img = FLOOR_Y - y_up
-        return radius[int(np.clip(y_img, 0, IMG_H - 1))] - BEAD_R
-
-    for n in range(count):
-        a = rng.uniform(0, 2 * math.pi)
-        r = rng.uniform(0, 70)
-        pos = np.vstack([pos, [r * math.cos(a), 760.0, r * math.sin(a)]])
-        vel = np.zeros_like(pos)
-        steps = 90 if n < count - 1 else 500
-        for _ in range(steps):
-            vel[:, 1] -= 1.6
-            vel *= 0.985
-            prev = pos.copy()
-            pos += vel
-            for _ in range(6):
-                pos[:, 1] = np.maximum(pos[:, 1], floor)
-                for i in range(len(pos)):
-                    limit = wall(pos[i, 1])
-                    d = math.hypot(pos[i, 0], pos[i, 2])
-                    if d > limit > 0:
-                        pos[i, 0] *= limit / d
-                        pos[i, 2] *= limit / d
-                diff = pos[:, None, :] - pos[None, :, :]
-                dist = np.linalg.norm(diff, axis=2) + np.eye(len(pos)) * 1e9
-                overlap = np.clip(2 * BEAD_R - dist, 0, None)
-                push = (diff / dist[:, :, None]) * (overlap[:, :, None] / 2)
-                pos += push.sum(axis=1) * 0.5
-            vel = (pos - prev) * 0.9
-    return pos
+def jar_outline(to_x, to_y, steps=60):
+    floor = -JAR_HEIGHT / 2
+    side = []
+    for i in range(10):
+        a = -math.pi / 2 + math.pi / 2 * i / 9
+        side.append((JAR_HALF_WIDTH - FOOT_ROUND + FOOT_ROUND * math.cos(a), floor + FOOT_ROUND * (1 + math.sin(a))))
+    start = FOOT_ROUND / JAR_HEIGHT + .005
+    for i in range(steps):
+        t = start + (1 - start) * i / (steps - 1)
+        side.append((JAR_HALF_WIDTH * jar_radius(t), floor + JAR_HEIGHT * t))
+    return [(to_x(x), to_y(y)) for x, y in side + [(-x, y) for x, y in reversed(side)]]
 
 
-def render_jar(glass, beads):
-    """병 그림 크기(640×1000) 위에 구슬과 병 바닥 그림자를 그리고 유리를 얹는다."""
-    wood = [rich_bead(load(f"bead_wood_{i}.webp")) for i in range(1, 7)]
-    white = [rich_bead(load(f"bead_white_{i}.webp")) for i in range(1, 4)]
-    layer = Image.new("RGBA", (IMG_W, IMG_H), (0, 0, 0, 0))
-    d = int(BEAD_R * 2 * 1.04)
-    order = np.argsort(beads[:, 2])
-    for rank, i in enumerate(order):
-        x, y_up, z = beads[i]
-        sx = CX + x
-        sy = FLOOR_Y - BEAD_LIFT + z * TILT - y_up
-        shade = FAR_BRIGHTNESS + (1 - FAR_BRIGHTNESS) * float(np.clip((z / 258) * 0.5 + 0.5, 0, 1))
-        sprites = wood if i % 2 == 0 else white
-        sprite = sprites[(i * 7) % len(sprites)].resize((d, d), Image.LANCZOS)
-        r, g, b, a = sprite.split()
-        tint = lambda c: c.point(lambda v: int(v * shade))
-        sprite = Image.merge("RGBA", (tint(r), tint(g), tint(b), a))
-        shadow = Image.new("RGBA", (IMG_W, IMG_H), (0, 0, 0, 0))
-        ImageDraw.Draw(shadow).ellipse(
-            [sx + BEAD_R * 0.12 - BEAD_R * 0.95, sy + BEAD_R * 0.16 - BEAD_R * 0.95,
-             sx + BEAD_R * 0.12 + BEAD_R * 0.95, sy + BEAD_R * 0.16 + BEAD_R * 0.95],
-            fill=(0, 0, 0, 56),
-        )
-        layer.alpha_composite(shadow)
-        layer.alpha_composite(sprite, (int(round(sx - d / 2)), int(round(sy - d / 2))))
-    layer.alpha_composite(clear_over_beads(crisp_glass(glass), layer))
-    return layer
+def write(path, text):
+    with open(path, "w", encoding="utf-8") as file:
+        file.write(text)
 
 
-def foreground(jar):
-    """투명 바탕에 병과 병 밑 그림자. 그림자는 병 뒤 탁상에 닿는 느낌을 위해 여러 겹으로 번지게 한다."""
-    scale = JAR_H / IMG_H
-    w, h = int(IMG_W * scale), int(IMG_H * scale)
-    jar = jar.resize((w, h), Image.LANCZOS)
-    canvas = Image.new("RGBA", (CANVAS, CANVAS), (0, 0, 0, 0))
-    left = CANVAS // 2 - int(CX * scale)
-    top = int(CANVAS * 0.5 - JAR_H * 0.5) + 14
-    sill_y = top + SILL_Y * scale
-    shadow = Image.new("RGBA", (CANVAS, CANVAS), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(shadow)
-    for k, (width, alpha) in enumerate([(1.40, 22), (1.15, 34), (0.92, 50)]):
-        half = 258 * scale * width
-        flat = half * 0.20
-        sd.ellipse([CANVAS / 2 - half + 26, sill_y - 8 - flat, CANVAS / 2 + half + 26, sill_y - 8 + flat],
-                   fill=(70, 48, 32, alpha))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(14))
-    canvas.alpha_composite(shadow)
-    canvas.alpha_composite(jar, (left, top))
-    return canvas
+def monochrome():
+    scale = 108 / CANVAS
+    outline = jar_outline(lambda x: 54 + x * scale, lambda y: 54 - y * scale)
+    jar = "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in outline) + " Z"
+    r = BEAD * scale
+    cx = 54 + (JAR_HALF_WIDTH - BEAD - .03) * scale
+    cy = 54 + (JAR_HEIGHT / 2 - BEAD) * scale
+    # 구슬 둘레에 병 바닥이 가늘게 남도록 조금 작게 비운다
+    r *= .90
+    bead = f"M{cx - r:.2f},{cy:.2f} a{r:.2f},{r:.2f} 0 1,0 {2 * r:.2f},0 a{r:.2f},{r:.2f} 0 1,0 {-2 * r:.2f},0 Z"
+    write(os.path.join(RES, "drawable/ic_launcher_monochrome.xml"), f"""<?xml version="1.0" encoding="utf-8"?>
+<!-- 테마 아이콘(Android 13+): 병 모양을 채우고 구슬 한 알을 비운다. scripts/icon/make_launcher_icon.py 가 만든다 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="{jar} {bead}" />
+</vector>
+""")
 
 
-def background():
-    """흰 바탕 (2026-12-09, 어두운 호두나무 바탕이 너무 어두워 바꿈). 병 그림자만 바닥 느낌을 낸다."""
-    return Image.new("RGB", (CANVAS, CANVAS), (255, 255, 255))
+def wordmark():
+    font = TTFont(os.path.join(HERE, "fonts/bitra_wordmark.ttf"))
+    glyphs, names = font.getGlyphSet(), font.getBestCmap()
+
+    def draw(pen, scale=1.0, dx=0.0, dy=0.0):
+        x = 0
+        for letter in "bitra":
+            glyph = glyphs[names[ord(letter)]]
+            glyph.draw(TransformPen(pen, (scale, 0, 0, -scale, dx + x * scale, dy)))
+            x += glyph.width + TRACKING[letter]
+
+    bounds = BoundsPen(glyphs)
+    draw(bounds)
+    left, top, right, bottom = bounds.bounds
+    scale = WORD_WIDTH_DP / (right - left)
+    path = SVGPathPen(glyphs, ntos=lambda v: f"{v:.2f}")
+    draw(path, scale, 100 - (left + right) / 2 * scale, 40 - (top + bottom) / 2 * scale)
+    write(os.path.join(RES, "drawable/ic_splash_branding.xml"), f"""<?xml version="1.0" encoding="utf-8"?>
+<!-- 스플래시 하단 워드마크 (Android 12+ 의 브랜딩 이미지, 200x80dp). 글자 경로는 Marcellus(SIL OFL)의 "bitra".
+     scripts/icon/make_launcher_icon.py 가 만든다 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="80dp"
+    android:viewportWidth="200"
+    android:viewportHeight="80">
+    <path
+        android:fillColor="{INK}"
+        android:pathData="{path.getCommands()}" />
+</vector>
+""")
 
 
-def save_all(fg, bg):
-    flat = bg.convert("RGBA")
-    flat.alpha_composite(fg)
-    for density, px in {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}.items():
-        folder = os.path.join(RES, f"drawable-{density}")
-        os.makedirs(folder, exist_ok=True)
-        shrink(fg, px).save(os.path.join(folder, "ic_launcher_foreground.webp"), lossless=True, method=6)
-        bg.resize((px, px), Image.LANCZOS).save(os.path.join(folder, "ic_launcher_background.webp"), quality=92, method=6)
-    crop = flat.crop((180, 180, 900, 900))  # 72dp: 어떤 모양 마스크로 잘려도 보이는 가운데 부분
-    for density, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
-        square = shrink(crop, px).convert("RGB")
-        folder = os.path.join(RES, f"mipmap-{density}")
-        square.save(os.path.join(folder, "ic_launcher.webp"), lossless=True, method=6)
-        mask = Image.new("L", (px * 4, px * 4), 0)
-        ImageDraw.Draw(mask).ellipse([0, 0, px * 4 - 1, px * 4 - 1], fill=255)
-        round_icon = square.convert("RGBA")
-        round_icon.putalpha(mask.resize((px, px), Image.LANCZOS))
-        round_icon.save(os.path.join(folder, "ic_launcher_round.webp"), lossless=True, method=6)
-    store = os.path.join(ROOT, "docs/store")
-    os.makedirs(store, exist_ok=True)
-    shrink(crop.convert("RGB"), 512).save(os.path.join(store, "icon-512.png"))
-
-
-def save_splash(fg):
-    """스플래시 아이콘: 앱 아이콘 앞면과 같은 병 그림을 288dp(3배 해상도 864px) 투명 캔버스로 둔다.
-    Android 12 시작 화면은 배경 없는 아이콘을 288dp 안의 지름 192dp 원으로 가리는데, 병은 그 안(안전 영역 61%)에 든다."""
-    folder = os.path.join(RES, "drawable-nodpi")
-    os.makedirs(folder, exist_ok=True)
-    shrink(fg, 864).save(os.path.join(folder, "ic_splash_jar.webp"), lossless=True, method=6)
+def splash(art):
+    """판의 색을 흰색으로 끌어올려 화면 바탕과 잇고, 파인 자리와 그 모서리만 남긴다."""
+    size = art.width
+    unit = size / CANVAS
+    pixels = np.asarray(art.convert("RGB"), dtype=np.float32)
+    # 판은 왼쪽 위가 밝다. 자리 둘레의 밝기를 기울어진 면으로 재서 나눠야 어두운 쪽 둘레에 테가 남지 않는다
+    y, x = np.mgrid[0:size, 0:size].astype(np.float32) / size - 0.5
+    ring = (np.maximum(np.abs(x) / 0.24, np.abs(y) / 0.31) > 1) & (np.abs(x) < 0.33) & (np.abs(y) < 0.40)
+    basis = np.stack([np.ones(ring.sum(), np.float32), x[ring], y[ring]], axis=1)
+    plane = np.linalg.lstsq(basis, pixels[ring], rcond=None)[0]
+    slab = plane[0] + x[..., None] * plane[1] + y[..., None] * plane[2]
+    white = np.clip(pixels * (255.0 / (slab * 0.975)), 0, 255).astype(np.uint8)
+    mask = Image.new("L", (size, size), 0)
+    outline = jar_outline(lambda x: size / 2 + x * unit, lambda y: size / 2 - y * unit, steps=200)
+    ImageDraw.Draw(mask).polygon(outline, fill=255)
+    # 모서리의 둥근 턱(0.1)까지 온전히 담고 그 밖에서 부드럽게 사라진다
+    grow = int(unit * 0.16) * 2 + 1
+    mask = mask.filter(ImageFilter.MaxFilter(grow)).filter(ImageFilter.GaussianBlur(unit * 0.035))
+    result = Image.fromarray(white).convert("RGBA")
+    result.putalpha(mask)
+    result = smoothed(result, SPLASH_PX)
+    result.save(os.path.join(RES, "drawable-nodpi/ic_splash_jar.webp"), quality=94, method=6)
 
 
 def main():
-    glass = load("jar_glass.webp")
-    radius = inner_radius(glass)
-    beads = pour(radius, BEADS)
-    jar = render_jar(glass, beads)
-    fg, bg = foreground(jar), background()
-    if "--preview" in sys.argv:
-        flat = bg.convert("RGBA")
-        flat.alpha_composite(fg)
-        os.makedirs("/tmp/v", exist_ok=True)
-        flat.convert("RGB").save("/tmp/v/icon_preview.png")
-        return
-    save_all(fg, bg)
-    save_splash(fg)
+    art = Image.open(sys.argv[1]).convert("RGB")
+    size = art.width
+    cut = round(size * (1 - 72 / 108) / 2)
+    tile = art.crop((cut, cut, size - cut, size - cut))
+    for name, density in DENSITIES.items():
+        save_lossy(smoothed(art, round(108 * density)), os.path.join(RES, f"drawable-{name}/ic_launcher_background.webp"))
+        small = smoothed(tile, round(48 * density))
+        for suffix, round_icon in (("", False), ("_round", True)):
+            masked(small, round_icon).save(
+                os.path.join(RES, f"mipmap-{name}/ic_launcher{suffix}.webp"), quality=95, method=6,
+            )
+    store = smoothed(tile, 512)
+    store.save(os.path.join(ROOT, "docs/store/icon-512.png"))
+    store.save(os.path.join(ROOT, "app/src/main/ic_launcher-playstore.png"))
+    splash(art)
+    monochrome()
+    wordmark()
 
 
 if __name__ == "__main__":
