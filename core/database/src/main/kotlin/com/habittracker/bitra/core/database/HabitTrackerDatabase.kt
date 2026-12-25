@@ -21,7 +21,7 @@ import com.habittracker.bitra.core.database.model.ScheduleEntity
         DiaryEntryEntity::class,
         ScheduleEntity::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = true,
 )
 abstract class HabitTrackerDatabase : RoomDatabase() {

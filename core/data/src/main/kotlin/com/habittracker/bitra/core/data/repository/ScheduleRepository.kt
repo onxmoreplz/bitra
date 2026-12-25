@@ -30,4 +30,6 @@ data class ScheduleDraft(
     val kind: ScheduleKind = ScheduleKind.EVENT,
     val yearly: Boolean = false,
     val reminder: ScheduleReminder = ScheduleReminder.NONE,
+    val moreDays: Long = 0,
+    val endTime: LocalTime? = null,
 )

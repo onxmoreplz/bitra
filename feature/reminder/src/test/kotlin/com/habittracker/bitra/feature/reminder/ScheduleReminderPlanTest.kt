@@ -52,6 +52,14 @@ class ScheduleReminderPlanTest {
     }
 
     @Test
+    fun aLongScheduleIsRemindedOnlyWhenItStarts() {
+        val trip = listOf(schedule("2026-12-22", ScheduleReminder.SAME_DAY).copy(moreDays = 3))
+        assertEquals(1, ScheduleReminderPlan.dueOn(trip, LocalDate.of(2026, 12, 22)).size)
+        assertEquals(0, ScheduleReminderPlan.dueOn(trip, LocalDate.of(2026, 12, 23)).size)
+        assertNull(ScheduleReminderPlan.next(trip, at("2026-12-22T10:00")))
+    }
+
+    @Test
     fun dueSchedulesAreGatheredByDay() {
         val plan = listOf(
             schedule("2026-12-23", ScheduleReminder.DAY_BEFORE),

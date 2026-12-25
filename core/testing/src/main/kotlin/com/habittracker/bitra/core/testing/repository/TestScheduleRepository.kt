@@ -21,6 +21,7 @@ class TestScheduleRepository(private val today: LocalDate = LocalDate.parse("202
         val id = draft.id ?: "s${schedules.value.size + 1}"
         val saved = Schedule(id, draft.date, draft.time, Schedule.normalize(draft.title), Instant.EPOCH)
             .copy(kind = draft.kind, yearly = draft.yearly, reminder = draft.reminder)
+            .copy(moreDays = draft.moreDays, endTime = draft.endTime)
         schedules.value = schedules.value.filterNot { it.id == id } + saved
     }
 

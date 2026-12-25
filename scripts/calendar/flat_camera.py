@@ -4,7 +4,7 @@ import math
 import bpy
 from mathutils import Vector
 
-TILT = math.radians(6)       # 살짝 아래에서 본다: 판·타일의 아래 옆면(두께)이 얇게 보인다
+TILT = math.radians(6)       # 살짝 아래에서 본다: 물건의 아래 옆면(두께)이 얇게 보인다
 
 
 def camera(sc, w, h, scale, centre=(0, 0)):

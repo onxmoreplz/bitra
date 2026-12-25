@@ -10,9 +10,9 @@ import java.time.ZonedDateTime
 internal object ScheduleReminderPlan {
     val REMIND_AT: LocalTime = LocalTime.of(9, 0)
 
-    /** 알림이 [day] 에 오는 일정. */
+    /** 알림이 [day] 에 오는 일정. 여러 날에 걸친 일정도 시작할 때 한 번만 알린다. */
     fun dueOn(schedules: List<Schedule>, day: LocalDate): List<Schedule> = schedules.filter { schedule ->
-        schedule.reminder.daysBefore?.let { schedule.occursOn(day.plusDays(it)) } == true
+        schedule.reminder.daysBefore?.let { schedule.startsOn(day.plusDays(it)) } == true
     }
 
     /**

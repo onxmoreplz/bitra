@@ -23,12 +23,16 @@ data class ScheduleEntity(
     @ColumnInfo(defaultValue = "EVENT") val kind: String = ScheduleKind.EVENT.name,
     @ColumnInfo(defaultValue = "0") val yearly: Boolean = false,
     @ColumnInfo(defaultValue = "NONE") val reminder: String = ScheduleReminder.NONE.name,
+    /** 시작일 뒤로 더 이어지는 날 수. */
+    @ColumnInfo(name = "more_days", defaultValue = "0") val moreDays: Long = 0,
+    /** 마지막 날에 끝나는 분. 정하지 않았으면 NULL. */
+    @ColumnInfo(name = "end_minute_of_day") val endMinuteOfDay: Int? = null,
 )
 
 fun ScheduleEntity.asModel(): Schedule = Schedule(
     id = id,
     date = LocalDate.ofEpochDay(dateEpochDay),
-    time = minuteOfDay?.let { LocalTime.of(it / MINUTES_PER_HOUR, it % MINUTES_PER_HOUR) },
+    time = minuteOfDay?.asTime(),
     title = title,
     createdAt = Instant.ofEpochMilli(createdAt),
     updatedAt = Instant.ofEpochMilli(updatedAt),
@@ -36,12 +40,14 @@ fun ScheduleEntity.asModel(): Schedule = Schedule(
     kind = ScheduleKind.fromStored(kind),
     yearly = yearly,
     reminder = ScheduleReminder.fromStored(reminder),
+    moreDays = moreDays,
+    endTime = endMinuteOfDay?.asTime(),
 )
 
 fun Schedule.asEntity(): ScheduleEntity = ScheduleEntity(
     id = id,
     dateEpochDay = date.toEpochDay(),
-    minuteOfDay = time?.let { it.hour * MINUTES_PER_HOUR + it.minute },
+    minuteOfDay = time?.asMinute(),
     title = title,
     createdAt = createdAt.toEpochMilli(),
     updatedAt = updatedAt.toEpochMilli(),
@@ -49,6 +55,12 @@ fun Schedule.asEntity(): ScheduleEntity = ScheduleEntity(
     kind = kind.name,
     yearly = yearly,
     reminder = reminder.name,
+    moreDays = moreDays,
+    endMinuteOfDay = endTime?.asMinute(),
 )
+
+private fun Int.asTime(): LocalTime = LocalTime.of(this / MINUTES_PER_HOUR, this % MINUTES_PER_HOUR)
+
+private fun LocalTime.asMinute(): Int = hour * MINUTES_PER_HOUR + minute
 
 private const val MINUTES_PER_HOUR = 60

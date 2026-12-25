@@ -41,8 +41,17 @@ class ScheduleTest {
     @Test
     fun leapDayFallsOnTheTwentyEighthInCommonYears() {
         val leap = Schedule("a", LocalDate.of(2028, 2, 29), null, "생일", at, yearly = true)
-        assertEquals(true, leap.occursOn(LocalDate.of(2029, 2, 28)))
+        assertEquals(true, leap.startsOn(LocalDate.of(2029, 2, 28)))
         assertEquals(LocalDate.of(2032, 2, 29), leap.dayIn(2032))
+    }
+
+    @Test
+    fun aLongScheduleKnowsWhichDayItStartedOn() {
+        val trip = Schedule("a", LocalDate.of(2026, 12, 30), null, "여행", at, yearly = true, moreDays = 3)
+        assertEquals(LocalDate.of(2026, 12, 30), trip.startCovering(LocalDate.of(2027, 1, 2)))
+        assertEquals(LocalDate.of(2027, 12, 30), trip.startCovering(LocalDate.of(2027, 12, 31)))
+        assertEquals(null, trip.startCovering(LocalDate.of(2027, 1, 3)))
+        assertEquals(false, trip.startsOn(LocalDate.of(2026, 12, 31)))
     }
 
     @Test

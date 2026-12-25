@@ -55,7 +55,7 @@ internal fun HolidayMenu(region: HolidayRegion, onChoose: (HolidayRegion) -> Uni
     }
 }
 
-/** 나라마다 그 나라 명절의 도자기 조각을, 숨기기에는 아무것도 걸리지 않은 빈 못을 둔다. */
+/** 나라마다 그 나라 명절의 도자기 조각을, 숨기기에는 빈 못을 둔다. */
 @Composable
 internal fun HolidayMenuContent(
     region: HolidayRegion,

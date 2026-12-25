@@ -2,7 +2,9 @@ package com.habittracker.bitra.core.designsystem.component
 
 import androidx.annotation.DrawableRes
 import com.habittracker.bitra.core.designsystem.R
+import com.habittracker.bitra.core.model.DayMarks
 import com.habittracker.bitra.core.model.HolidayName
+import com.habittracker.bitra.core.model.HolidayType
 import com.habittracker.bitra.core.model.ScheduleKind
 
 /** 달력의 날짜에 붙는 작은 도자기 조각 (`scripts/calendar/render_calendar_pieces.py`). */
@@ -81,3 +83,7 @@ enum class CalendarPiece(@DrawableRes val image: Int) {
         fun of(holiday: HolidayName): CalendarPiece? = HOLIDAYS[holiday]
     }
 }
+
+/** 명절·기념일의 조각 (연휴·대체공휴일 말고 당일). 내 아이콘과 나란히 놓인다. */
+val DayMarks.holidayPiece: CalendarPiece?
+    get() = holidays.filter { it.type != HolidayType.SUBSTITUTE }.firstNotNullOfOrNull { CalendarPiece.of(it.name) }

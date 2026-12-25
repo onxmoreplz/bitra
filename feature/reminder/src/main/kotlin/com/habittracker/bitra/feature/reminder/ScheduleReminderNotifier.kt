@@ -38,7 +38,7 @@ internal class ScheduleReminderNotifier @Inject constructor(@ApplicationContext 
                 .build(),
         )
         due.forEach { schedule ->
-            val text = if (schedule.occursOn(today)) R.string.schedule_today else R.string.schedule_tomorrow
+            val text = if (schedule.startsOn(today)) R.string.schedule_today else R.string.schedule_tomorrow
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_reminder)
                 .setContentTitle(schedule.title)

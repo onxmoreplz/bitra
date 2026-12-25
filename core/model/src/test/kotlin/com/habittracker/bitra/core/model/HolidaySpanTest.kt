@@ -14,7 +14,7 @@ class HolidaySpanTest {
     fun daysOffInARowBecomeOneSpan() {
         val seollal = listOf(off(2027, 2, 9, HolidayType.SUBSTITUTE), off(2027, 2, 6), off(2027, 2, 7), off(2027, 2, 8))
         val span = HolidaySpan.of(seollal).single()
-        assertEquals(HolidaySpan(LocalDate.of(2027, 2, 6), LocalDate.of(2027, 2, 9)), span)
+        assertEquals(HolidaySpan(LocalDate.of(2027, 2, 6), LocalDate.of(2027, 2, 9), HolidayName.SEOLLAL), span)
     }
 
     /** 2026년 광복절은 토요일이라 월요일이 대체공휴일이다: 사이의 일요일까지 이어진다. */
@@ -23,6 +23,12 @@ class HolidaySpanTest {
         val span = HolidaySpan.of(listOf(off(2026, 8, 15), off(2026, 8, 17, HolidayType.SUBSTITUTE))).single()
         assertEquals(LocalDate.of(2026, 8, 15), span.start)
         assertEquals(LocalDate.of(2026, 8, 17), span.end)
+    }
+
+    @Test
+    fun theBreakNamesTheWholeSpan() {
+        val days = listOf(off(2027, 2, 7), off(2027, 2, 8).copy(name = HolidayName.SEOLLAL_BREAK))
+        assertEquals(HolidayName.SEOLLAL_BREAK, HolidaySpan.of(days).single().name)
     }
 
     @Test

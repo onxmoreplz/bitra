@@ -11,17 +11,12 @@
     <string name="calendar_all_day">All day</string>
     <string name="calendar_form_hint">What’s happening?</string>
     <string name="calendar_form_time">Time</string>
-    <string name="calendar_form_icon_none">None</string>
-    <string name="calendar_form_icon_locked">With Bitra Plus</string>
+    <string name="calendar_form_icon_locked">With a subscription</string>
     <string name="calendar_form_time_set">Set a time</string>
     <string name="calendar_form_repeat">Repeat</string>
     <string name="calendar_form_once">Once</string>
     <string name="calendar_form_save">Save</string>
     <string name="calendar_form_delete">Delete</string>
-    <!-- Date pattern: y = year, EEEE = day of the week. "Thursday, 2026" -->
-    <string name="calendar_form_year_pattern">EEEE, y</string>
-    <string name="calendar_form_day_before">One day earlier</string>
-    <string name="calendar_form_day_after">One day later</string>
     <string name="calendar_substitute">%1$s (observed)</string>
     <string name="calendar_holiday">Holiday</string>
     <string name="calendar_observance">Special day</string>
@@ -86,8 +81,17 @@
     <string name="calendar_detail_yearly">Every year</string>
     <string name="calendar_detail_same_day">Reminder on the day</string>
     <string name="calendar_detail_day_before">Reminder the day before</string>
-    <plurals name="calendar_day_schedules">
-        <item quantity="one">%1$d event</item>
-        <item quantity="other">%1$d events</item>
+    <string name="calendar_range">%1$s – %2$s</string>
+    <string name="calendar_form_start">Start</string>
+    <string name="calendar_form_end">End</string>
+    <string name="calendar_form_icon_add">Add an icon</string>
+    <string name="calendar_form_icon_change">Icon: %1$s. Change</string>
+    <string name="calendar_form_icon_remove">Remove</string>
+    <string name="calendar_icons_anniversary">Anniversaries</string>
+    <string name="calendar_icons_together">Out and about</string>
+    <string name="calendar_icons_todo">To take care of</string>
+    <plurals name="calendar_form_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
     </plurals>
 </resources>

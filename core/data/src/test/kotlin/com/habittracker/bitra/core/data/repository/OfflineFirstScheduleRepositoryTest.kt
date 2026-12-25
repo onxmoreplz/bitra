@@ -63,6 +63,18 @@ class OfflineFirstScheduleRepositoryTest {
     }
 
     @Test
+    fun theLastDayAndEndTimeAreKept() = runBlocking {
+        val evening = LocalTime.of(19, 0)
+        repository.save(ScheduleDraft(null, day, evening, "송년회", moreDays = 1, endTime = LocalTime.of(1, 0)))
+        val saved = all().single()
+        assertEquals(1L, saved.moreDays)
+        assertEquals(LocalTime.of(1, 0), saved.endTime)
+        // 하루 종일로 바꾸면 끝나는 시각도 함께 지운다
+        repository.save(ScheduleDraft(saved.id, day, null, "송년회", moreDays = 1, endTime = LocalTime.of(1, 0)))
+        assertEquals(null, all().single().endTime)
+    }
+
+    @Test
     fun aBlankTitleIsIgnored() = runBlocking {
         repository.save(ScheduleDraft(null, day, null, "  "))
         assertTrue(all().isEmpty())

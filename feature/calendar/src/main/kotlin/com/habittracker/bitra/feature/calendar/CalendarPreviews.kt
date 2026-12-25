@@ -46,7 +46,8 @@ private val Samples = listOf(
     schedule(5, ChristmasEve, "Dinner with Mina", LocalTime.of(19, 0)),
     schedule(6, LocalDate.of(2026, 12, 31), "Year-end party", LocalTime.of(20, 0)).copy(kind = ScheduleKind.DRINK),
     schedule(12, LocalDate.of(2026, 12, 2), "Call the landlord"),
-    schedule(13, LocalDate.of(2026, 12, 19), "Jeju", LocalTime.of(9, 0)).copy(kind = ScheduleKind.TRIP),
+    schedule(13, LocalDate.of(2026, 12, 12), "Jeju", LocalTime.of(9, 0)).copy(kind = ScheduleKind.TRIP, moreDays = 3),
+    schedule(14, LocalDate.of(2026, 12, 29), "Winter break").copy(moreDays = 5),
     special(7, LocalDate.of(2026, 12, 8), "First birthday", ScheduleKind.BABY),
     special(8, LocalDate.of(2026, 12, 10), "Nabi", ScheduleKind.CAT),
     special(9, LocalDate.of(2026, 12, 17), "Our wedding day", ScheduleKind.WEDDING),
@@ -68,7 +69,7 @@ private fun CalendarFrame(state: CalendarState) {
     HabitTrackerTheme { CalendarScreen(state = state, onIntent = {}, onBack = {}) }
 }
 
-/** 이틀 뒤(일정 둘)를 고른 달력. 오늘(22일)에도 조각이 걸려 있다. */
+/** 이틀 뒤(일정 둘)를 고른 달력. 오늘(22일)에도 일정이 있다. */
 @Preview(widthDp = 390, heightDp = 805)
 @Composable
 internal fun CalendarPreview() = CalendarFrame(december(selected = ChristmasEve))

@@ -11,17 +11,12 @@
     <string name="calendar_all_day">하루 종일</string>
     <string name="calendar_form_hint">어떤 일정인가요?</string>
     <string name="calendar_form_time">시간</string>
-    <string name="calendar_form_icon_none">없음</string>
     <string name="calendar_form_icon_locked">구독하면 붙일 수 있어요</string>
     <string name="calendar_form_time_set">시각 정하기</string>
     <string name="calendar_form_repeat">반복</string>
     <string name="calendar_form_once">한 번</string>
     <string name="calendar_form_save">저장</string>
     <string name="calendar_form_delete">지우기</string>
-    <!-- 날짜 형식: "2026년 목요일" -->
-    <string name="calendar_form_year_pattern">y년 EEEE</string>
-    <string name="calendar_form_day_before">하루 앞으로</string>
-    <string name="calendar_form_day_after">하루 뒤로</string>
     <string name="calendar_substitute">%1$s 대체공휴일</string>
     <string name="calendar_holiday">공휴일</string>
     <string name="calendar_observance">기념일</string>
@@ -86,7 +81,16 @@
     <string name="calendar_detail_yearly">매년</string>
     <string name="calendar_detail_same_day">당일 알림</string>
     <string name="calendar_detail_day_before">하루 전 알림</string>
-    <plurals name="calendar_day_schedules">
-        <item quantity="other">일정 %1$d개</item>
+    <string name="calendar_range">%1$s – %2$s</string>
+    <string name="calendar_form_start">시작</string>
+    <string name="calendar_form_end">종료</string>
+    <string name="calendar_form_icon_add">아이콘 붙이기</string>
+    <string name="calendar_form_icon_change">아이콘 %1$s, 바꾸기</string>
+    <string name="calendar_form_icon_remove">떼기</string>
+    <string name="calendar_icons_anniversary">기념하는 날</string>
+    <string name="calendar_icons_together">만남과 나들이</string>
+    <string name="calendar_icons_todo">챙길 일</string>
+    <plurals name="calendar_form_days">
+        <item quantity="other">%d일</item>
     </plurals>
 </resources>

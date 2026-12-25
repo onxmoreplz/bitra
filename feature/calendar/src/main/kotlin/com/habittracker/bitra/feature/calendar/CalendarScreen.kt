@@ -1,5 +1,12 @@
 package com.habittracker.bitra.feature.calendar
 
+import com.habittracker.bitra.core.designsystem.theme.textDp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -27,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.width
 import com.habittracker.bitra.core.designsystem.component.TWO_PANE_WIDTH_DP
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,11 +41,10 @@ import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
-import com.habittracker.bitra.core.designsystem.component.WallBackdrop
 import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
-import com.habittracker.bitra.core.designsystem.component.rememberCalendarDayArt
 import com.habittracker.bitra.core.model.HolidayRegion
 import com.habittracker.bitra.core.model.ScheduleReminder
 
@@ -77,9 +82,9 @@ internal fun CalendarRoute(
 }
 
 /**
- * 달력 (2026-12-22, 2026-12-23 도자기 벽걸이로 바꿈): 위에 뒤로 가기·제목·+·⋯, 메인과 같은 햇살 드는 벽에 건 달력, 맨 아래에 고른 날의 공휴일과 일정.
- * 날짜를 누르면 그날의 창([DaySheet])이 올라온다.
- * 폰에서는 판 아래에, 펼친 폴드·태블릿에서는 판 옆에 그날의 일정을 둔다.
+ * 달력 (2026-12-22, 2026-12-25 장식을 다 빼고 달력 기능만 남김): 위에 뒤로 가기·제목·오늘·⋯, 흰 바탕에 한 달, 그 아래 고른 날의 공휴일과 일정.
+ * 날짜를 누르면 아래에 그날 일정이 보이고, 고른 날을 한 번 더 누르거나 + 를 누르면 적는 창([ScheduleSheet])이 올라온다 (2026-12-24).
+ * 폰에서는 달력 아래에, 펼친 폴드·태블릿에서는 달력 옆에 그날의 일정을 둔다.
  */
 @Composable
 internal fun CalendarScreen(
@@ -88,89 +93,86 @@ internal fun CalendarScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val month = state.month
-    val today = state.today
-    val selected = state.selected
-    // 판과 날짜 창의 타일이 같은 그림 한 벌을 나눠 쓴다
-    val art = rememberCalendarDayArt()
-    Box(modifier = modifier.fillMaxSize()) {
-        WallBackdrop(modifier = Modifier.matchParentSize(), bright = true)
-        // 아래쪽 시스템 바 자리는 시트가 흰 바탕으로 채운다
-        Column(modifier = Modifier.windowInsetsPadding(TopAndSides)) {
-            CalendarTopBar(region = state.holidays.region, onIntent = onIntent, onBack = onBack)
-            if (month != null && today != null && selected != null) {
-                val marks = remember(month, state.schedules, state.holidays) { MonthMarks(state.marks, state.spans) }
-                val board: @Composable () -> Unit = {
-                    CeramicBoard(
-                        month = month,
-                        art = art,
-                        marks = marks,
-                        today = today,
-                        selectedDay = selected,
-                        onIntent = onIntent,
-                        modifier = Modifier.padding(bottom = BOARD_BOTTOM_GAP),
-                    )
-                }
-                val marksOfDay = state.selectedMarks
-                BoxWithConstraints(modifier = Modifier.weight(1f)) {
-                    if (maxWidth >= TWO_PANE_WIDTH_DP.dp) {
-                        BoardBesideDay(board = board) {
-                            DaySchedules(selected, marksOfDay, onIntent, modifier = it, beside = true)
+    Column(modifier = modifier.fillMaxSize().background(Color.White).windowInsetsPadding(TopAndSides)) {
+        CalendarTopBar(
+            region = state.holidays.region,
+            awayFromToday = state.selected != state.today,
+            onIntent = onIntent,
+            onBack = onBack,
+        )
+        if (state.month != null && state.today != null && state.selected != null) {
+            BoxWithConstraints(modifier = Modifier.weight(1f)) {
+                when {
+                    maxWidth >= TWO_PANE_WIDTH_DP.dp -> MonthBesideDay(state = state, onIntent = onIntent)
+                    // 한 화면에 다 들어가지 않을 만큼 낮으면 한 장으로 스크롤한다
+                    maxHeight < MonthCalendarHeight + DAY_MIN_HEIGHT ->
+                        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                            Month(state = state, onIntent = onIntent)
+                            Day(state = state, onIntent = onIntent, scrolls = false)
                         }
-                    } else {
-                        BoardAboveDay(board = board) { DaySchedules(selected, marksOfDay, onIntent, modifier = it) }
+                    else -> Column(modifier = Modifier.fillMaxSize()) {
+                        Month(state = state, onIntent = onIntent)
+                        Day(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
                     }
                 }
             }
         }
     }
-    state.form?.let { DaySheet(state = state, form = it, art = art, onIntent = onIntent) }
+    state.form?.let { ScheduleSheet(state = state, form = it, onIntent = onIntent) }
 }
 
-/** 폰: 벽에 건 판 아래에 고른 날의 시트. 한 화면에 다 들어가지 않을 만큼 낮으면 한 장으로 스크롤한다. */
+/** 펼친 폴드·태블릿 (2026-12-23): 왼쪽에 달력, 오른쪽에 고른 날. 낮은 가로 화면이면 달력만 따로 스크롤한다. */
 @Composable
-private fun BoardAboveDay(
-    board: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    day: @Composable (Modifier) -> Unit,
-) {
-    BoxWithConstraints(modifier = modifier) {
-        val fits = maxHeight >= ceramicBoardHeight(maxWidth) + BOARD_BOTTOM_GAP + SHEET_MIN_HEIGHT
-        val page = Modifier.fillMaxSize()
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = if (fits) page else page.verticalScroll(rememberScrollState()),
-        ) {
-            board()
-            day(if (fits) Modifier.weight(1f) else Modifier)
-        }
-    }
-}
-
-/** 펼친 폴드·태블릿 (2026-12-23): 벽에 건 판 오른쪽에 고른 날의 카드. 판은 화면 높이에 다 들어가는 폭까지만 키우고 카드는 일정만큼만 길어진다. */
-@Composable
-private fun BoardBesideDay(
-    board: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    day: @Composable (Modifier) -> Unit,
-) {
-    BoxWithConstraints(modifier = modifier) {
-        val fitting = (maxHeight - BOARD_BOTTOM_GAP) / ceramicBoardHeight(1.dp).value
-        val boardWidth = minOf(maxWidth * BOARD_PANE_SHARE, fitting)
-        Row(modifier = Modifier.fillMaxSize()) {
-            Box(contentAlignment = Alignment.TopCenter, modifier = Modifier.width(boardWidth)) { board() }
-            day(
-                Modifier
-                    .weight(1f)
-                    .navigationBarsPadding()
-                    .padding(start = 4.dp, end = 20.dp, top = 12.dp, bottom = 20.dp),
-            )
-        }
+private fun MonthBesideDay(state: CalendarState, onIntent: (CalendarIntent) -> Unit) {
+    Row(modifier = Modifier.fillMaxSize()) {
+        Month(
+            state = state,
+            onIntent = onIntent,
+            modifier = Modifier.weight(MONTH_PANE).verticalScroll(rememberScrollState()).navigationBarsPadding(),
+        )
+        Day(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun CalendarTopBar(region: HolidayRegion, onIntent: (CalendarIntent) -> Unit, onBack: () -> Unit) {
+private fun Month(state: CalendarState, onIntent: (CalendarIntent) -> Unit, modifier: Modifier = Modifier) {
+    val month = state.month
+    val today = state.today
+    val selected = state.selected
+    if (month == null || today == null || selected == null) return
+    val marks = remember(month, state.schedules, state.holidays) { MonthMarks(month, state.marks, state.spans) }
+    MonthCalendar(
+        marks = marks,
+        today = today,
+        selected = selected,
+        onIntent = onIntent,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun Day(
+    state: CalendarState,
+    onIntent: (CalendarIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    scrolls: Boolean = true,
+) {
+    DaySchedules(
+        day = state.selected ?: return,
+        marks = state.selectedMarks,
+        onIntent = onIntent,
+        modifier = modifier,
+        scrolls = scrolls,
+    )
+}
+
+@Composable
+private fun CalendarTopBar(
+    region: HolidayRegion,
+    awayFromToday: Boolean,
+    onIntent: (CalendarIntent) -> Unit,
+    onBack: () -> Unit,
+) {
     Box(modifier = Modifier.fillMaxWidth().height(TOP_BAR_HEIGHT).padding(horizontal = 10.dp)) {
         BitraIconButton(
             icon = BitraIcon.Back,
@@ -184,11 +186,17 @@ private fun CalendarTopBar(region: HolidayRegion, onIntent: (CalendarIntent) -> 
             modifier = Modifier.align(Alignment.Center),
         )
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.CenterEnd)) {
-            BitraIconButton(
-                icon = BitraIcon.Plus,
-                contentDescription = stringResource(R.string.calendar_add),
-                onClick = { onIntent(CalendarIntent.AddSchedule) },
-            )
+            // 오늘을 보고 있으면 돌아갈 곳이 없으므로 감춘다
+            AnimatedVisibility(visible = awayFromToday, enter = fadeIn(), exit = fadeOut()) {
+                Text(
+                    text = stringResource(R.string.calendar_today),
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.textDp),
+                    color = LabelInk,
+                    modifier = Modifier
+                        .clickable(role = Role.Button) { onIntent(CalendarIntent.ShowToday) }
+                        .padding(horizontal = 12.dp, vertical = 14.dp),
+                )
+            }
             HolidayMenu(region = region, onChoose = { onIntent(CalendarIntent.ChooseRegion(it)) })
         }
     }
@@ -198,7 +206,9 @@ private val TopAndSides: WindowInsets
     @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
 
 private val TOP_BAR_HEIGHT = 56.dp
-private val BOARD_BOTTOM_GAP = 8.dp
 
-/** 나란히 놓을 때 판이 쓰는 화면 폭의 몫. */
-private const val BOARD_PANE_SHARE = 0.6f
+/** 날짜·구분선·일정 한 줄이 들어가는 높이. 이보다 좁으면 화면 전체를 스크롤한다. */
+private val DAY_MIN_HEIGHT = 140.dp
+
+/** 나란히 놓을 때 달력이 쓰는 몫 (그날의 일정이 1). */
+private const val MONTH_PANE = 1.4f

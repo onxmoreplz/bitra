@@ -35,16 +35,22 @@ class CalendarScreenshotTest {
     fun calendarHolidays() = capture("calendar_holidays") { CalendarHolidaysPreview() }
 
     @Test
-    fun formBirthday() = capture("day_sheet_birthday") { DaySheetBirthdayPreview() }
+    fun formBirthday() = capture("schedule_sheet_birthday") { ScheduleSheetBirthdayPreview() }
 
     @Test
-    fun formEdit() = capture("day_sheet_edit") { DaySheetEditPreview() }
+    fun formTrip() = capture("schedule_sheet_trip") { ScheduleSheetTripPreview() }
 
     @Test
-    fun formNew() = capture("day_sheet_new") { DaySheetNewPreview() }
+    fun formEdit() = capture("schedule_sheet_edit") { ScheduleSheetEditPreview() }
 
     @Test
-    fun formLocked() = capture("day_sheet_locked") { DaySheetLockedPreview() }
+    fun formNew() = capture("schedule_sheet_new") { ScheduleSheetNewPreview() }
+
+    @Test
+    fun icons() = capture("icon_sheet") { IconSheetPreview() }
+
+    @Test
+    fun iconsLocked() = capture("icon_sheet_locked") { IconSheetLockedPreview() }
 
     @Test
     fun holidayMenu() = capture("holiday_menu") { HolidayMenuPreview() }

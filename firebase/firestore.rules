@@ -86,6 +86,9 @@ service cloud.firestore {
         && request.resource.data.title.size() <= 60
         && request.resource.data.epochDay is int
         && optionalInt('secondOfDay')
+        // 2026-12-24: 여러 날에 걸친 일정과 끝나는 시각
+        && optionalInt('moreDays')
+        && optionalInt('endSecondOfDay')
         && shortText('kind')
         && shortText('reminder')
         && request.resource.data.get('yearly', false) is bool;

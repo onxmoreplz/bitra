@@ -53,6 +53,8 @@ internal class FirestoreScheduleStore @Inject constructor(
         KIND to kind.name,
         YEARLY to yearly,
         REMINDER to reminder.name,
+        MORE_DAYS to moreDays,
+        END_SECOND_OF_DAY to endTime?.toSecondOfDay(),
         FirestoreDocuments.CREATED_AT to createdAt.toEpochMilli(),
         FirestoreDocuments.UPDATED_AT to updatedAt.toEpochMilli(),
         FirestoreDocuments.DELETED_AT to deletedAt?.toEpochMilli(),
@@ -72,6 +74,8 @@ internal class FirestoreScheduleStore @Inject constructor(
             kind = ScheduleKind.fromStored(getString(KIND)),
             yearly = getBoolean(YEARLY) ?: false,
             reminder = ScheduleReminder.fromStored(getString(REMINDER)),
+            moreDays = (getLong(MORE_DAYS) ?: 0).coerceIn(0, Schedule.MAX_MORE_DAYS),
+            endTime = getLong(END_SECOND_OF_DAY)?.let(LocalTime::ofSecondOfDay),
         )
     }.getOrNull()
 
@@ -83,6 +87,8 @@ internal class FirestoreScheduleStore @Inject constructor(
         private const val KIND = "kind"
         private const val YEARLY = "yearly"
         private const val REMINDER = "reminder"
+        private const val MORE_DAYS = "moreDays"
+        private const val END_SECOND_OF_DAY = "endSecondOfDay"
 
         /** 한 번에 묶을 수 있는 쓰기 수(500)보다 작게 나눈다. */
         private const val BATCH_LIMIT = 400

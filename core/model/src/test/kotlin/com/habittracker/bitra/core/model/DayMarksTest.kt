@@ -2,7 +2,6 @@ package com.habittracker.bitra.core.model
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
@@ -19,11 +18,9 @@ class DayMarksTest {
         Schedule(id, day.withYear(2026), LocalTime.of(9, 0), id, Instant.EPOCH, kind = kind, yearly = yearly)
 
     @Test
-    fun aYearlyBirthdayGetsARingEveryYear() {
+    fun aYearlyBirthdayComesEveryYear() {
         val marks = DayMarks.of(month, listOf(schedule("엄마", ScheduleKind.BIRTHDAY, yearly = true)), emptyList())
-        assertEquals(ScheduleKind.BIRTHDAY, marks.getValue(day).icon)
-        assertTrue(marks.getValue(day).hasRing)
-        assertFalse(marks.getValue(day).hasPlans)
+        assertEquals(ScheduleKind.BIRTHDAY, marks.getValue(day).schedules.single().kind)
     }
 
     @Test
@@ -32,17 +29,14 @@ class DayMarksTest {
     }
 
     @Test
-    fun aHolidayIsADayOffWithoutARing() {
+    fun aHolidayIsADayOff() {
         val marks = DayMarks.of(month, emptyList(), listOf(Holiday(day, HolidayName.SEOLLAL, HolidayType.DAY_OFF)))
         assertTrue(marks.getValue(day).isDayOff)
-        assertFalse(marks.getValue(day).hasRing)
-        assertNull(marks.getValue(day).icon)
     }
 
     @Test
-    fun valentinesDayGetsARingButIsNotADayOff() {
+    fun valentinesDayIsNotADayOff() {
         val marks = DayMarks.of(month, emptyList(), listOf(Holiday(day, HolidayName.VALENTINE, HolidayType.OBSERVANCE)))
-        assertTrue(marks.getValue(day).hasRing)
         assertFalse(marks.getValue(day).isDayOff)
     }
 
@@ -52,19 +46,24 @@ class DayMarksTest {
         val birthday = schedule("생일", ScheduleKind.BIRTHDAY, yearly = true)
         val marks = DayMarks.of(month, listOf(plan, birthday), emptyList()).getValue(day)
         assertEquals(listOf("생일", "점심"), marks.schedules.map { it.id })
-        assertTrue(marks.hasPlans)
+    }
+
+    /** 해를 넘기는 여행: 12월과 1월 모두에, 걸친 날마다 보인다. */
+    @Test
+    fun aLongScheduleMarksEveryDayItCovers() {
+        val trip = Schedule("여행", LocalDate.of(2026, 12, 30), null, "여행", Instant.EPOCH, moreDays = 3)
+        val december = DayMarks.of(YearMonth.of(2026, 12), listOf(trip), emptyList())
+        assertEquals(setOf(LocalDate.of(2026, 12, 30), LocalDate.of(2026, 12, 31)), december.keys)
+        val january = DayMarks.of(YearMonth.of(2027, 1), listOf(trip), emptyList())
+        assertEquals(setOf(LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 2)), january.keys)
+        assertTrue(DayMarks.of(YearMonth.of(2027, 12), listOf(trip), emptyList()).isEmpty())
     }
 
     @Test
-    fun everydayIconsHaveNoRingAndComeAfterAnniversaries() {
+    fun plansWithAnIconComeBeforePlainOnes() {
+        val plain = schedule("장보기", yearly = true)
         val lunch = schedule("점심", ScheduleKind.LUNCH, yearly = true)
-        val birthday = schedule("생일", ScheduleKind.BIRTHDAY, yearly = true)
-        val lunchOnly = DayMarks.of(month, listOf(lunch), emptyList()).getValue(day)
-        assertEquals(ScheduleKind.LUNCH, lunchOnly.icon)
-        assertFalse(lunchOnly.hasRing)
-        assertFalse(lunchOnly.hasPlans)
-        val both = DayMarks.of(month, listOf(lunch, birthday), emptyList()).getValue(day)
-        assertEquals(ScheduleKind.BIRTHDAY, both.icon)
-        assertTrue(both.hasRing)
+        val marks = DayMarks.of(month, listOf(plain, lunch), emptyList()).getValue(day)
+        assertEquals(listOf("점심", "장보기"), marks.schedules.map { it.id })
     }
 }

@@ -23,7 +23,7 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "calendar")]
 import render_room as room  # noqa: E402
-from render_ceramic_calendar import brass, glaze  # noqa: E402
+from render_calendar_marks import brass, glaze  # noqa: E402
 from render_props import CORE, DETAIL, board, camera, save, timber  # noqa: E402
 from render_room import (  # noqa: E402
     JAR, JAR_H, add, box, catcher, lathe, light, material, math_node, mesh_object, over, plain, ramp, reset, rounded, shoot, world)

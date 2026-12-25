@@ -51,8 +51,7 @@ class CalendarViewModel @Inject constructor(
         mutableState.update { CalendarReducer.reduce(it, intent) }
         when (intent) {
             is ScheduleFormIntent.Save -> before.form?.takeIf { it.canSave }?.let { form ->
-                val named = form.copy(title = form.title.ifBlank { intent.untitled })
-                viewModelScope.launch { repository.save(named.toDraft()) }
+                viewModelScope.launch { repository.save(form.named(intent.untitled).toDraft()) }
             }
             ScheduleFormIntent.Delete -> before.form?.id?.let { viewModelScope.launch { repository.delete(it) } }
             is CalendarIntent.ChooseRegion -> holidayRepository.choose(intent.region)

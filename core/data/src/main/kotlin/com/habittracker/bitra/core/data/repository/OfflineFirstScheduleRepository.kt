@@ -39,6 +39,8 @@ internal class OfflineFirstScheduleRepository @Inject constructor(
             kind = draft.kind,
             yearly = draft.yearly,
             reminder = draft.reminder,
+            moreDays = draft.moreDays.coerceIn(0, Schedule.MAX_MORE_DAYS),
+            endTime = draft.endTime.takeIf { draft.time != null },
         )
         when {
             existing == null -> write(next)
