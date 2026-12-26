@@ -147,7 +147,13 @@ private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (Archiv
         modifier = Modifier.fillMaxSize(),
     ) {
         // 다이어리 책꽂이가 맨 위다. 한 해가 병 하나보다 큰 기록이고, 해마다 한 권이라 줄이 거의 늘지 않는다
-        item(key = "diaries") { DiaryHeading(state.diaries.size, state.diaries.sumOf { it.entries }) }
+        item(key = "diaries") {
+            DiaryHeading(
+                diaries = state.diaries.size,
+                entries = state.diaries.sumOf { it.entries },
+                modifier = Modifier.padding(top = FIRST_GAP),
+            )
+        }
         itemsIndexed(racks, key = { index, _ -> "rack-$index" }) { _, row ->
             BookRack(row = row, onOpen = { onIntent(ArchiveIntent.OpenDiary(it)) })
         }
@@ -312,6 +318,9 @@ private val TOP_BAR_HEIGHT = 56.dp
 private val TOP_BAR_PADDING = 12.dp
 internal val SIDE_PADDING = 24.dp
 private val SHELF_GAP = 8.dp
+
+/** 화면 제목과 첫 묶음 제목 사이. 붙어 있으면 두 제목이 한 덩어리로 보인다. */
+private val FIRST_GAP = 16.dp
 
 /** 책꽂이와 그 아래 병 묶음 사이. */
 private val GROUP_GAP = 40.dp
