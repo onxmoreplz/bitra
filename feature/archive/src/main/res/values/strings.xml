@@ -2,13 +2,14 @@
 <resources>
     <string name="archive_title">Cabinet</string>
     <string name="archive_back">Back</string>
-    <plurals name="archive_summary">
-        <item quantity="one">%1$d completed jar</item>
-        <item quantity="other">%1$d completed jars</item>
+    <string name="archive_jar_count">%1$d sealed</string>
+    <plurals name="archive_jar_notes">
+        <item quantity="one">%1$d note</item>
+        <item quantity="other">%1$d notes</item>
     </plurals>
     <plurals name="archive_diaries">
-        <item quantity="one">%1$d diary</item>
-        <item quantity="other">%1$d diaries</item>
+        <item quantity="one">%1$d volume</item>
+        <item quantity="other">%1$d volumes</item>
     </plurals>
     <string name="archive_books">Diaries</string>
     <string name="archive_jars">Completed jars</string>

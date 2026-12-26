@@ -2,11 +2,12 @@
 <resources>
     <string name="archive_title">보관함</string>
     <string name="archive_back">뒤로</string>
-    <plurals name="archive_summary">
-        <item quantity="other">완성한 병 %1$d개</item>
+    <string name="archive_jar_count">%1$d개</string>
+    <plurals name="archive_jar_notes">
+        <item quantity="other">메모 %1$d개</item>
     </plurals>
     <plurals name="archive_diaries">
-        <item quantity="other">다이어리 %1$d권</item>
+        <item quantity="other">%1$d권</item>
     </plurals>
     <string name="archive_books">다이어리</string>
     <string name="archive_jars">완성한 병</string>

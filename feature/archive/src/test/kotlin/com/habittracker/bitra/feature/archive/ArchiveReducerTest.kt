@@ -69,6 +69,7 @@ class ArchiveReducerTest {
         assertEquals(t0.plusSeconds(13), jars[0].lastAt)
         assertEquals(2, jars[0].noteCount)
         assertEquals(0, jars[1].noteCount)
+        assertEquals(2, state.noteCount)
     }
 
     @Test

@@ -35,7 +35,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -148,19 +147,12 @@ private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (Archiv
         modifier = Modifier.fillMaxSize(),
     ) {
         // 다이어리 책꽂이가 맨 위다. 한 해가 병 하나보다 큰 기록이고, 해마다 한 권이라 줄이 거의 늘지 않는다
-        item(key = "diaries") { DiarySummary(state.diaries.size, state.diaries.sumOf { it.entries }) }
+        item(key = "diaries") { DiaryHeading(state.diaries.size, state.diaries.sumOf { it.entries }) }
         itemsIndexed(racks, key = { index, _ -> "rack-$index" }) { _, row ->
             BookRack(row = row, onOpen = { onIntent(ArchiveIntent.OpenDiary(it)) })
         }
         item(key = "jars") {
-            ShelfSummary(
-                text = if (state.jarCount == 0) {
-                    stringResource(R.string.archive_jars)
-                } else {
-                    pluralStringResource(R.plurals.archive_summary, state.jarCount, state.jarCount)
-                },
-                modifier = Modifier.padding(top = GROUP_GAP),
-            )
+            JarHeading(state.jarCount, state.noteCount, modifier = Modifier.padding(top = GROUP_GAP))
         }
         if (state.jarCount == 0) item(key = "no-jars") { EmptyJarShelf() }
         itemsIndexed(shelves, key = { _, shelf -> shelf.key }) { index, shelf ->
@@ -322,7 +314,7 @@ internal val SIDE_PADDING = 24.dp
 private val SHELF_GAP = 8.dp
 
 /** 책꽂이와 그 아래 병 묶음 사이. */
-private val GROUP_GAP = 28.dp
+private val GROUP_GAP = 40.dp
 private val LIST_BOTTOM_PADDING = 32.dp
 private val CAPTION_SIDE = 26.dp
 private val CAPTION_TOP = 6.dp

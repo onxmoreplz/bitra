@@ -17,6 +17,9 @@ data class ArchiveState(
     val shelves: List<ArchiveShelf> = emptyList(),
 ) {
     val jarCount: Int get() = shelves.sumOf { it.jars.size }
+
+    /** 봉인한 병에 남긴 메모의 수. */
+    val noteCount: Int get() = shelves.sumOf { shelf -> shelf.jars.sumOf { it.noteCount } }
 }
 
 /** 선반 한 줄. [key] 는 목록이 줄을 알아보는 값이다. */
