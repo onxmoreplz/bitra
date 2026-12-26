@@ -23,6 +23,7 @@
         <item quantity="other">%1$d년이 글 %2$d편으로 남았어요</item>
     </plurals>
     <string name="habit_list_shelved_message">지난해 다이어리는 보관함에 꽂아 두었어요. 언제든 꺼내 볼 수 있어요. 선반에는 %1$d년 새 다이어리가 놓였어요.</string>
+    <string name="habit_list_hourglass">모래시계 타이머 열기</string>
     <string name="habit_list_diary">다이어리 열기</string>
     <string name="habit_list_open">병 열기</string>
     <plurals name="habit_list_count_description">

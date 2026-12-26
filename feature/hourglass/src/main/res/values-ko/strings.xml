@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hourglass_back">뒤로</string>
+    <string name="hourglass_minutes">분</string>
+    <string name="hourglass_hint">위로 밀면 모래가 늘어요</string>
+    <string name="hourglass_turn">뒤집기</string>
+    <string name="hourglass_stop">멈추기</string>
+    <string name="hourglass_again">한 번 더</string>
+    <string name="hourglass_hours">%1$s – %2$s</string>
+    <string name="hourglass_sand">모래시계에 담은 모래</string>
+    <string name="hourglass_time_left">%1$d분 %2$d초 남음</string>
+    <plurals name="hourglass_minutes_spoken">
+        <item quantity="other">%d분</item>
+    </plurals>
+    <string name="hourglass_channel_running">모래시계 진행</string>
+    <string name="hourglass_channel_done">모래시계 끝</string>
+    <string name="hourglass_running_title">모래가 흐르고 있어요</string>
+    <string name="hourglass_running_text">%1$d분 · %2$s까지</string>
+    <string name="hourglass_done_title">모래가 다 흘렀어요</string>
+    <plurals name="hourglass_done_text">
+        <item quantity="other">%d분이 지났어요.</item>
+    </plurals>
+</resources>

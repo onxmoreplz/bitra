@@ -1,6 +1,7 @@
 package com.habittracker.bitra.core.data.time
 
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -37,6 +38,12 @@ class TimeSource @Inject constructor(
     fun after(previous: Instant): Instant = maxOf(now(), previous.plusMillis(1))
 
     fun today(): LocalDate = LocalDate.now(clock)
+
+    /**
+     * [at] 을 기기 시계로 옮긴 epoch millis. 알림의 카운트다운은 시스템이 기기 시계로 그리므로 그 시계에 맞춰야 남은 시간이 맞는다.
+     * 그 밖의 곳에서는 쓰지 않는다 (ARCH-06).
+     */
+    fun onDeviceClock(at: Instant): Long = System.currentTimeMillis() + Duration.between(now(), at).toMillis()
 
     /** "오늘 담은 수"처럼 날짜 경계를 정할 때 쓰는 시간대. */
     fun zone(): ZoneId = clock.zone

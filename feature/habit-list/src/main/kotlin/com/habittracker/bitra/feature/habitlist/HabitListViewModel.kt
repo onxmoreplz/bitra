@@ -14,6 +14,7 @@ import com.habittracker.bitra.core.model.nameWithoutId
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -64,6 +66,7 @@ class HabitListViewModel @Inject constructor(
         }
         observeCards()
         observeDiaries()
+        observeHourglass()
         // 시간대가 바뀌는 시각에는 DayTurn 이 시계를 다시 읽게 한다
         timeSource.recheck(services.settings.daylight)
             .onEach { on -> mutableState.update { it.copy(dayPart = dayPart(on)) } }
@@ -118,6 +121,26 @@ class HabitListViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
+    /** 모래시계가 흐르는 동안에는 선반의 모래시계도 같은 속도로 줄어든다. 그림이 다섯 장이라 그만큼만 나눠 바꾼다. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeHourglass() {
+        services.hourglass.run
+            .flatMapLatest { run ->
+                flow {
+                    var left = run?.left(timeSource.now()) ?: 0f
+                    while (run != null && left > 0f) {
+                        emit(HabitListReducer.sandLevel(left))
+                        delay(minOf(run.remaining(timeSource.now()).toMillis(), SAND_CHECK_MILLIS))
+                        left = run.left(timeSource.now())
+                    }
+                    emit(null)
+                }
+            }
+            .distinctUntilChanged()
+            .onEach { level -> mutableState.update { it.copy(runningSand = level) } }
+            .launchIn(viewModelScope)
+    }
+
     private fun closeShelvedNotice(openArchive: Boolean) {
         services.appEntry.markBookYearSeen(mutableState.value.bookYear)
         mutableState.update { it.copy(justShelved = null) }
@@ -149,6 +172,7 @@ class HabitListViewModel @Inject constructor(
             HabitListIntent.OpenSettings -> sideEffects.trySend(HabitListSideEffect.NavigateToSettings)
             HabitListIntent.OpenCalendar -> sideEffects.trySend(HabitListSideEffect.NavigateToCalendar)
             HabitListIntent.OpenDiary -> sideEffects.trySend(HabitListSideEffect.NavigateToDiary)
+            HabitListIntent.OpenHourglass -> sideEffects.trySend(HabitListSideEffect.NavigateToHourglass)
             HabitListIntent.OpenArchive -> sideEffects.trySend(HabitListSideEffect.NavigateToArchive)
             HabitListIntent.JoinWithCode -> sideEffects.trySend(HabitListSideEffect.NavigateToJoin)
             HabitListIntent.OpenOliveStatus,
@@ -159,14 +183,18 @@ class HabitListViewModel @Inject constructor(
             HabitListIntent.OpenShelvedDiary,
             -> closeShelvedNotice(openArchive = intent == HabitListIntent.OpenShelvedDiary)
             HabitListIntent.DismissDroppedGuestHabits -> habitRepository.acknowledgeDroppedGuestHabits()
-            HabitListIntent.CreateHabit -> viewModelScope.launch {
-                val effect = when (habitRepository.checkCreate()) {
-                    HabitCreation.Allowed -> HabitListSideEffect.NavigateToCreate
-                    HabitCreation.NeedsSignIn -> HabitListSideEffect.ShowSignInRequired
-                    HabitCreation.NeedsUpgrade -> HabitListSideEffect.ShowUpgradeRequired
-                }
-                sideEffects.send(effect)
-            }
+            HabitListIntent.CreateHabit -> viewModelScope.launch { sideEffects.send(createEffect()) }
         }
+    }
+
+    private suspend fun createEffect(): HabitListSideEffect = when (habitRepository.checkCreate()) {
+        HabitCreation.Allowed -> HabitListSideEffect.NavigateToCreate
+        HabitCreation.NeedsSignIn -> HabitListSideEffect.ShowSignInRequired
+        HabitCreation.NeedsUpgrade -> HabitListSideEffect.ShowUpgradeRequired
+    }
+
+    private companion object {
+        /** 선반의 모래가 얼마나 남았는지 다시 보는 간격. */
+        const val SAND_CHECK_MILLIS = 5_000L
     }
 }

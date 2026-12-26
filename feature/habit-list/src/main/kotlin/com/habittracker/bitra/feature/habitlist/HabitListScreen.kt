@@ -64,6 +64,7 @@ internal fun HabitListRoute(
     onOpenCalendar: () -> Unit,
     onOpenDiary: () -> Unit,
     onOpenArchive: () -> Unit,
+    onOpenHourglass: () -> Unit,
     onJoinWithCode: () -> Unit,
     onRequireSignIn: () -> Unit,
     onRequireUpgrade: () -> Unit,
@@ -76,6 +77,7 @@ internal fun HabitListRoute(
     val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
     val currentOnOpenCalendar by rememberUpdatedState(onOpenCalendar)
     val currentOnOpenDiary by rememberUpdatedState(onOpenDiary)
+    val currentOnOpenHourglass by rememberUpdatedState(onOpenHourglass)
     val currentOnOpenArchive by rememberUpdatedState(onOpenArchive)
     val currentOnJoinWithCode by rememberUpdatedState(onJoinWithCode)
     val currentOnRequireSignIn by rememberUpdatedState(onRequireSignIn)
@@ -88,6 +90,7 @@ internal fun HabitListRoute(
                 HabitListSideEffect.NavigateToCreate -> currentOnCreateHabit()
                 HabitListSideEffect.NavigateToSettings -> currentOnOpenSettings()
                 HabitListSideEffect.NavigateToCalendar -> currentOnOpenCalendar()
+                HabitListSideEffect.NavigateToHourglass -> currentOnOpenHourglass()
                 HabitListSideEffect.NavigateToDiary -> currentOnOpenDiary()
                 HabitListSideEffect.NavigateToArchive -> currentOnOpenArchive()
                 HabitListSideEffect.NavigateToJoin -> currentOnJoinWithCode()
@@ -201,9 +204,10 @@ private fun Bookcase(
         item(key = "top") {
             BookcaseTop(
                 year = state.bookYear,
-                dayPart = state.dayPart,
+                sand = state.runningSand ?: state.dayPart,
                 light = light,
                 onOpenDiary = { onIntent(HabitListIntent.OpenDiary) },
+                onOpenHourglass = { onIntent(HabitListIntent.OpenHourglass) },
             )
         }
         itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "empty-$index" }) { rowIndex, row ->

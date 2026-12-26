@@ -10,4 +10,7 @@ object AppIntents {
 
     /** 다이어리를 바로 연다 (일기 알림). */
     const val EXTRA_OPEN_DIARY = "com.habittracker.bitra.extra.OPEN_DIARY"
+
+    /** 모래시계를 바로 연다 (타이머 알림). */
+    const val EXTRA_OPEN_HOURGLASS = "com.habittracker.bitra.extra.OPEN_HOURGLASS"
 }

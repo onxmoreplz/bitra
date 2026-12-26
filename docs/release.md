@@ -160,6 +160,15 @@ firebase deploy --only hosting  # https://bitra-e7025.web.app 에 올라간다
   - [에이전트] 영/한 설명문 초안, 스크린샷 구성안(첫 장은 병이 차오르는 상세 화면), 그래픽 이미지 시안을 만들어 줄 수 있다. 스크린샷은 실기기에서 직접 찍는 게 가장 깨끗하다.
 - [ ] 무료 앱이지만 **구독이 있으므로** 결제 프로필(판매자 정보)을 만든다. 구독 상품은 7단계에서 만든다.
 
+**포그라운드 서비스 신고 (모래시계 타이머, 2026-12-27)**
+
+aab 를 올리면 Play Console › 앱 콘텐츠에 "포그라운드 서비스 권한" 신고가 생긴다. 하지 않으면 심사에 올릴 수 없다.
+
+- 유형: **특수 용도**(`FOREGROUND_SERVICE_SPECIAL_USE`). 쓰는 곳은 모래시계 타이머(`HourglassService`) 하나다.
+- 설명(영문 초안): "The user turns over an on-screen hourglass to start a countdown of 1 to 60 minutes. The service keeps the countdown on time while the screen is off, shows the time left in an ongoing notification with a Stop action, and rings when it ends. It never starts by itself and stops when the countdown ends."
+- 미뤄지거나 중단되면: 타이머가 제때 울리지 않는다. 앱은 정확한 알람 권한(`SCHEDULE_EXACT_ALARM`)을 쓰지 않는다.
+- **시연 영상 링크**가 필요하다: 모래시계를 뒤집고 → 홈으로 나가 진행 알림을 보이고 → 끝나 울리는 것까지 (1분으로 맞추면 짧다).
+
 **데이터 보안 설문 입력값 (앱 동작 기준 초안 — 제출 전에 앱과 다시 맞춰 본다)**
 
 | 항목 | 입력 |

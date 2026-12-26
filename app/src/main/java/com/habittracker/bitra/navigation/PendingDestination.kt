@@ -19,16 +19,21 @@ sealed interface PendingDestination {
 
     /** 저녁 일기 알림을 눌렀다. */
     data object OpenDiary : PendingDestination
+
+    /** 모래시계 알림을 눌렀다. */
+    data object OpenHourglass : PendingDestination
 }
 
 fun Intent?.pendingDestination(): PendingDestination? {
     if (this == null) return null
     val calendar = PendingDestination.OpenCalendar.takeIf { getBooleanExtra(AppIntents.EXTRA_OPEN_CALENDAR, false) }
     val diary = PendingDestination.OpenDiary.takeIf { getBooleanExtra(AppIntents.EXTRA_OPEN_DIARY, false) }
+    val hourglass = PendingDestination.OpenHourglass.takeIf { getBooleanExtra(AppIntents.EXTRA_OPEN_HOURGLASS, false) }
     val habitId = getStringExtra(AppIntents.EXTRA_OPEN_HABIT_ID)
     val inviteCode = if (action == Intent.ACTION_VIEW) dataString?.let(InviteCode::fromLink) else null
     return calendar
         ?: diary
+        ?: hourglass
         ?: habitId?.let(PendingDestination::OpenHabit)
         ?: inviteCode?.let(PendingDestination::JoinJar)
 }

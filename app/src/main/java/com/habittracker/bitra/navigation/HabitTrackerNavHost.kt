@@ -54,6 +54,9 @@ import com.habittracker.bitra.feature.habitlist.navigation.HABIT_LIST_ROUTE
 import com.habittracker.bitra.feature.habitlist.navigation.HabitLimitDestinations
 import com.habittracker.bitra.feature.habitlist.navigation.HabitListShortcuts
 import com.habittracker.bitra.feature.habitlist.navigation.habitListScreen
+import com.habittracker.bitra.feature.hourglass.navigation.HOURGLASS_ROUTE
+import com.habittracker.bitra.feature.hourglass.navigation.hourglassScreen
+import com.habittracker.bitra.feature.hourglass.navigation.navigateToHourglass
 import com.habittracker.bitra.feature.joinjar.navigation.JOIN_JAR_ROUTE
 import com.habittracker.bitra.feature.joinjar.navigation.joinJarScreen
 import com.habittracker.bitra.feature.joinjar.navigation.navigateToJoinJar
@@ -129,6 +132,7 @@ fun HabitTrackerNavHost(
             )
             licensesScreen(onBack = { navController.leave(LICENSES_ROUTE) })
             archiveDestination(navController)
+            hourglassScreen(onBack = { navController.leave(HOURGLASS_ROUTE) })
             calendarScreen(
                 onBack = { navController.leave(CALENDAR_ROUTE) },
                 onRequireUpgrade = { navController.from(CALENDAR_ROUTE) { navigateToPaywall() } },
@@ -164,7 +168,14 @@ fun HabitTrackerNavHost(
 }
 
 /** 벽 선반이나 책상처럼 화면을 가득 채우는 장면이라 넓은 틀을 쓰는 화면. */
-private val WideRoutes = setOf(HABIT_LIST_ROUTE, ARCHIVE_ROUTE, DIARY_ROUTE, DIARY_BOOK_ROUTE, DIARY_ENTRY_ROUTE)
+private val WideRoutes = setOf(
+    HABIT_LIST_ROUTE,
+    ARCHIVE_ROUTE,
+    DIARY_ROUTE,
+    DIARY_BOOK_ROUTE,
+    DIARY_ENTRY_ROUTE,
+    HOURGLASS_ROUTE,
+)
 
 /**
  * 옆으로 눕힌 폰에서 화면 틀의 최대 폭. 선반 화면(목록·보관함)과 책상 화면(다이어리)만 넓은 화면에서 더 넓게 쓰고, 그 위에 뜨는 시트(대화상자)는
@@ -198,6 +209,7 @@ private fun OpenPendingDestination(
             is PendingDestination.JoinJar -> navController.navigateToJoinJar(destination.code)
             PendingDestination.OpenCalendar -> navController.navigateToCalendar()
             PendingDestination.OpenDiary -> navController.navigateToDiary()
+            PendingDestination.OpenHourglass -> navController.navigateToHourglass()
             null -> return@LaunchedEffect
         }
         currentOnPendingConsume()
@@ -223,6 +235,7 @@ private fun NavGraphBuilder.habitListDestination(navController: NavController) {
             onOpenCalendar = { navController.from(HABIT_LIST_ROUTE) { navigateToCalendar() } },
             onOpenDiary = { navController.from(HABIT_LIST_ROUTE) { navigateToDiary() } },
             onOpenArchive = { navController.from(HABIT_LIST_ROUTE) { navigateToArchive() } },
+            onOpenHourglass = { navController.from(HABIT_LIST_ROUTE) { navigateToHourglass() } },
         ),
         onJoinWithCode = { navController.from(HABIT_LIST_ROUTE) { navigateToJoinJar() } },
         limits = HabitLimitDestinations(

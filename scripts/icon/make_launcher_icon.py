@@ -5,7 +5,7 @@ render_icon.py 가 찍은 그림 한 장(108dp, 가운데 72dp 가 보이는 자
 - drawable-*dpi/ic_launcher_background.webp: 적응형 아이콘의 그림 전체. 앞 그림은 투명이라 런처가 두 장을 따로 움직여도 어긋나지 않는다.
 - mipmap-*dpi/ic_launcher{,_round}.webp, ic_launcher-playstore.png, docs/store/icon-512.png
 - drawable/ic_launcher_monochrome.xml: 테마 아이콘. 병 자리를 채우고 구슬은 비운다.
-- feature/reminder 의 drawable/ic_stat_reminder.xml: 상태 바·알림의 작은 아이콘 (24dp, 같은 모양)
+- feature/reminder·feature/hourglass 의 drawable/ic_stat_reminder.xml: 상태 바·알림의 작은 아이콘 (24dp, 같은 모양)
 - drawable-nodpi/ic_splash_jar.webp: 흰 화면을 도자기 판으로 보고 병 자리만 파 놓은 스플래시 그림.
 - drawable/ic_splash_branding.xml: 워드마크 "bitra" (Marcellus, SIL OFL. fonts/ 에는 쓰는 다섯 글자만 이름을 바꿔 둔다)
 
@@ -128,9 +128,10 @@ def monochrome():
     write(os.path.join(RES, "drawable/ic_launcher_monochrome.xml"), mark_vector(
         108, 108 / CANVAS, "#FF000000", "테마 아이콘(Android 13+): 병 모양을 채우고 구슬 한 알을 비운다.",
     ))
-    write(os.path.join(ROOT, "feature/reminder/src/main/res/drawable/ic_stat_reminder.xml"), mark_vector(
-        24, 20 / JAR_HEIGHT, "#FFFFFFFF", "상태 바·알림의 작은 아이콘: 앱 아이콘과 같은 병과 구슬 한 알.",
-    ))
+    for feature in ("reminder", "hourglass"):
+        write(os.path.join(ROOT, f"feature/{feature}/src/main/res/drawable/ic_stat_reminder.xml"), mark_vector(
+            24, 20 / JAR_HEIGHT, "#FFFFFFFF", "상태 바·알림의 작은 아이콘: 앱 아이콘과 같은 병과 구슬 한 알.",
+        ))
 
 
 def wordmark():

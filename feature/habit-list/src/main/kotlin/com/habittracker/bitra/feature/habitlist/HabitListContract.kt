@@ -25,6 +25,8 @@ data class HabitListState(
     val oliveStatusOpen: Boolean = false,
     /** 방에 드는 빛과 모래시계의 시간대. 설정에서 시간대 배경을 껐으면 null (2026-12-26). */
     val dayPart: DayPart? = null,
+    /** 모래시계가 흐르는 동안 선반의 모래시계에 남은 모래. 흐르지 않으면 null 이고 시간대를 따른다 (2026-12-27). */
+    val runningSand: DayPart? = null,
     /** 맨 위 선반에 놓인 다이어리의 해 (2026-12-25). */
     val bookYear: Int = DiaryEntry.FIRST_DATE.year,
     /** 보관함에 꽂힌 지난해 다이어리의 수. */
@@ -94,6 +96,9 @@ sealed interface HabitListIntent {
     /** 책장 위의 다이어리를 눌렀다. */
     data object OpenDiary : HabitListIntent
 
+    /** 맨 위 선반의 모래시계를 눌렀다. */
+    data object OpenHourglass : HabitListIntent
+
     /** 머리줄의 달력 아이콘을 눌렀다. */
     data object OpenCalendar : HabitListIntent
 
@@ -129,6 +134,8 @@ sealed interface HabitListSideEffect {
     data object NavigateToSettings : HabitListSideEffect
 
     data object NavigateToDiary : HabitListSideEffect
+
+    data object NavigateToHourglass : HabitListSideEffect
 
     data object NavigateToCalendar : HabitListSideEffect
 

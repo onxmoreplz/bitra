@@ -17,10 +17,11 @@ import com.habittracker.bitra.core.model.DayPart
 /**
  * 맨 위 선반의 모래시계 (2026-12-26 사용자 결정). 하루가 지날수록 위의 모래가 아래로 내려간다.
  * 시간대 배경을 껐으면([part] 가 null) 모래가 반쯤 남은 채로 서 있다.
+ * 타이머가 흐르는 동안에는 남은 시간에 가장 가까운 그림을 [part] 로 받는다 (2026-12-27).
  * 그림은 `scripts/main/render_hourglass.py` 가 3D 로 만든다: 유리 뒤의 벽이 비치도록 투명하다.
  */
 @Composable
-fun Hourglass(part: DayPart?, modifier: Modifier = Modifier) {
+fun Hourglass(part: DayPart?, contentDescription: String?, modifier: Modifier = Modifier) {
     Crossfade(
         targetState = hourglassArt(part),
         animationSpec = tween(LIGHT_TURN_MILLIS),
@@ -29,7 +30,7 @@ fun Hourglass(part: DayPart?, modifier: Modifier = Modifier) {
     ) { art ->
         Image(
             painter = painterResource(art),
-            contentDescription = null,
+            contentDescription = contentDescription,
             // 선반 칸보다 키가 크다: 줄이지 않고 바닥을 맞춘 채 위로 넘치게 둔다
             modifier = Modifier
                 .wrapContentHeight(align = Alignment.Bottom, unbounded = true)

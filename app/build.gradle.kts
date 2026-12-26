@@ -61,6 +61,7 @@ dependencies {
     implementation(projects.feature.habitList)
     implementation(projects.feature.habitCreate)
     implementation(projects.feature.habitDetail)
+    implementation(projects.feature.hourglass)
     implementation(projects.feature.joinJar)
     implementation(projects.feature.paywall)
     implementation(projects.feature.widget)

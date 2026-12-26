@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hourglass_back">Back</string>
+    <string name="hourglass_minutes">min</string>
+    <string name="hourglass_hint">Slide up for more sand</string>
+    <string name="hourglass_turn">Turn over</string>
+    <string name="hourglass_stop">Stop</string>
+    <string name="hourglass_again">Once more</string>
+    <string name="hourglass_hours">%1$s – %2$s</string>
+    <!-- 화면을 읽어 주는 글 -->
+    <string name="hourglass_sand">Sand in the hourglass</string>
+    <string name="hourglass_time_left">%1$d min %2$d sec left</string>
+    <plurals name="hourglass_minutes_spoken">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <!-- 알림 -->
+    <string name="hourglass_channel_running">Hourglass running</string>
+    <string name="hourglass_channel_done">Hourglass finished</string>
+    <string name="hourglass_running_title">The sand is falling</string>
+    <string name="hourglass_running_text">%1$d min · until %2$s</string>
+    <string name="hourglass_done_title">The sand has run out</string>
+    <plurals name="hourglass_done_text">
+        <item quantity="one">%d minute has passed.</item>
+        <item quantity="other">%d minutes have passed.</item>
+    </plurals>
+</resources>

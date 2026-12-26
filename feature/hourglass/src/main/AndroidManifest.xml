@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 다 떨어지면 알리고, 흐르는 동안 남은 시간을 보인다 (Android 13 이상은 처음 뒤집을 때 한 번 묻는다) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 화면을 꺼 두어도 제때 끝나게, 모래가 흐르는 동안만(최대 한 시간) 서비스를 돌린다 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <application>
+        <service
+            android:name=".HourglassService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <!-- Play 심사가 읽는 설명. Play Console 의 신고 내용과 맞춘다 (docs/release.md) -->
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Countdown timer the user starts by turning over an on-screen hourglass (1 to 60 minutes). Shows the time left and rings when it ends; stops by itself or from the notification." />
+        </service>
+    </application>
+
+</manifest>

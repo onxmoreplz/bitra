@@ -18,6 +18,7 @@ import com.habittracker.bitra.core.testing.repository.TestBeadRepository
 import com.habittracker.bitra.core.testing.repository.TestDiaryRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitLocks
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
+import com.habittracker.bitra.core.testing.repository.TestHourglassRepository
 import com.habittracker.bitra.core.testing.repository.TestSettingsRepository
 import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
 import kotlinx.coroutines.flow.filter
@@ -45,6 +46,7 @@ class HabitListViewModelTest {
     private val locks = TestHabitLocks()
     private val diary = TestDiaryRepository(today = LocalDate.parse("2027-01-01"))
     private val settings = TestSettingsRepository()
+    private val hourglass = TestHourglassRepository { Instant.parse("2026-12-01T12:00:00Z") }
     private val activeHours = 7
     private lateinit var viewModel: HabitListViewModel
 
@@ -57,7 +59,7 @@ class HabitListViewModelTest {
             beads,
             sharedJars,
             account,
-            HabitListServices(TestAppEntryRepository(activeHours), locks, diary, settings),
+            HabitListServices(TestAppEntryRepository(activeHours), locks, diary, settings, hourglass),
             TimeSource(clock),
         )
     }
@@ -72,6 +74,22 @@ class HabitListViewModelTest {
         assertEquals(DayPart.NOON, viewModel.state.value.dayPart)
         settings.daylight.value = false
         assertNull(viewModel.state.value.dayPart)
+    }
+
+    @Test
+    fun tappingTheHourglassOpensTheTimer() = runTest {
+        viewModel.onIntent(HabitListIntent.OpenHourglass)
+        assertEquals(HabitListSideEffect.NavigateToHourglass, viewModel.sideEffect.first())
+    }
+
+    /** 흐르기 시작하면 선반의 모래시계가 가득 차고, 멈추면 다시 시간대를 따른다. */
+    @Test
+    fun theShelfHourglassFollowsTheRunningTimer() = runTest {
+        assertNull(viewModel.state.value.runningSand)
+        hourglass.turnOver(minutes = 25)
+        assertEquals(DayPart.MORNING, viewModel.state.value.runningSand)
+        hourglass.clear()
+        assertNull(viewModel.state.value.runningSand)
     }
 
     @Test
@@ -106,7 +124,7 @@ class HabitListViewModelTest {
         beads,
         sharedJars,
         account,
-        HabitListServices(entry, locks, diary, settings),
+        HabitListServices(entry, locks, diary, settings, hourglass),
         TimeSource(Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC)),
     )
 

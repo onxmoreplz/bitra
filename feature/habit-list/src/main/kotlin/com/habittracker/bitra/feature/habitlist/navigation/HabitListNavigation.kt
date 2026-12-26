@@ -15,6 +15,7 @@ class HabitListShortcuts(
     val onOpenCalendar: () -> Unit,
     val onOpenDiary: () -> Unit,
     val onOpenArchive: () -> Unit,
+    val onOpenHourglass: () -> Unit,
 )
 
 fun NavGraphBuilder.habitListScreen(
@@ -32,6 +33,7 @@ fun NavGraphBuilder.habitListScreen(
             onOpenCalendar = shortcuts.onOpenCalendar,
             onOpenDiary = shortcuts.onOpenDiary,
             onOpenArchive = shortcuts.onOpenArchive,
+            onOpenHourglass = shortcuts.onOpenHourglass,
             onJoinWithCode = onJoinWithCode,
             onRequireSignIn = limits.onRequireSignIn,
             onRequireUpgrade = limits.onRequireUpgrade,

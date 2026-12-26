@@ -103,7 +103,8 @@ def sand():
     return m
 
 
-def build(left):
+def shell():
+    """모래가 없는 유리."""
     mid = H / 2
     clear = glass("glass", tint=(0.985, 0.992, 0.99))
     outside = [(outer(d), mid - d) for d in PROFILE[::-1]] + [(outer(d), mid + d) for d in PROFILE[1:]]
@@ -112,6 +113,11 @@ def build(left):
     fit = lambda d: inner(d) * (1 if d < H / 2 - 1.0 else 0.9)
     turned("in", [(0, H - WALL - 0.2)] + [(fit(d), mid + d) for d in near[:0:-1]] + [(fit(d), mid - d) for d in near] + [(0, WALL + 0.35)], clear)
 
+
+def build(left):
+    """위 칸에 모래가 [left] 만큼 남은 모래시계."""
+    shell()
+    mid = H / 2
     grain, gap = sand(), 0.05
     level = upper_level(FULL * left)
     r = inner(level) - gap
@@ -173,20 +179,25 @@ def layer(tmp, name, kind, left):
     return shoot(sc, f"{tmp}/{name}_{kind}.png", 60 if kind == "shadow" else 220).astype(np.float32)
 
 
-def hourglass(tmp, part, left):
-    white, black, shadow = (layer(tmp, part, k, left) for k in ("white", "black", "shadow"))
+def clear_picture(white, black, shade, half_width):
+    """흰 벽과 검은 벽 앞에서 찍은 두 장으로 뒤가 비치는 그림을 만든다. [half_width] 밖은 유리가 없는 곳이다 (px)."""
     linear = lambda x: np.where(x / 255 <= 0.04045, x / 255 / 12.92, ((x / 255 + 0.055) / 1.055) ** 2.4)
     back = linear(black[..., :3])
     through = np.clip(linear(white[..., :3]) - back, 0, 1)
     through[through > 0.985] = 1
-    beside = np.abs(np.arange(white.shape[1]) - white.shape[1] / 2) > R * 1.007 * SCALE * CM
+    beside = np.abs(np.arange(white.shape[1]) - white.shape[1] / 2) > half_width
     through[:, beside], back[:, beside] = 1, 0
-    shade = shade_only(shadow.astype(np.uint8), 0.62, 0.10, (60, 50))[..., 3:].astype(np.float32) / 255
     # 흰 벽 위에서 보이는 색이 그대로 나오도록 투명도와 색을 정한다
     alpha = 1 - (1 - shade) * through.mean(2, keepdims=True) ** (1 / 2.2)
     seen = np.clip((1 - shade) ** 2.2 * through + back, 0, 1) ** (1 / 2.2)
     colour = np.clip((seen - (1 - alpha)) / np.maximum(alpha, 1e-3), 0, 1)
-    img = (np.dstack([colour, alpha]) * 255 + 0.5).astype(np.uint8)
+    return (np.dstack([colour, alpha]) * 255 + 0.5).astype(np.uint8)
+
+
+def hourglass(tmp, part, left):
+    white, black, shadow = (layer(tmp, part, k, left) for k in ("white", "black", "shadow"))
+    shade = shade_only(shadow.astype(np.uint8), 0.62, 0.10, (60, 50))[..., 3:].astype(np.float32) / 255
+    img = clear_picture(white, black, shade, R * 1.007 * SCALE * CM)
     save(CORE, f"hourglass_{part}.webp", img[:-round(CROP_BOTTOM * SCALE)], 94)
 
 
