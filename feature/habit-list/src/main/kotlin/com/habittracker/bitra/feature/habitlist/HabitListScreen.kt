@@ -163,19 +163,14 @@ internal fun HabitListScreen(
 }
 
 /**
- * 벽 선반: 맨 위에 다이어리가 놓인 선반, 아래로 선반 줄(한 줄에 병 3개, 넓은 화면은 5개, 최소 [MIN_ROWS] 줄).
+ * 벽 선반: 맨 위에 다이어리가 놓인 선반, 아래로 선반 줄(한 줄에 병 3개, 넓은 화면은 5개).
+ * 병이 놓이지 않은 빈 선반은 두지 않는다 (2026-12-26 사용자 요청). 첫 습관을 만들기 전에만 병이 설 자리로 한 줄을 둔다.
  * 맨 아래 "새 습관/병 추가하기" 버튼이 새 병을 만든다. 병이 많으면 세로로 스크롤한다.
  */
 @Composable
 private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit, modifier: Modifier = Modifier) {
-    // 처음 쓰는 사람에게 책장이 비어 보이지 않도록 선반은 최소 [MIN_ROWS] 줄을 둔다
     val slots = shelfSlotsPerRow()
-    val rows = remember(state.habits, slots) {
-        val filled = state.habits.chunked(slots)
-        // 첫 습관이 없을 때는 한 줄만 둔다: 보관함까지 늘 서 있어, 두 줄이면 "새 습관 만들기"가 첫 화면 밖으로 밀린다 (2026-12-26)
-        val least = if (filled.isEmpty()) 1 else MIN_ROWS
-        filled + List((least - filled.size).coerceAtLeast(0)) { emptyList() }
-    }
+    val rows = remember(state.habits, slots) { state.habits.chunked(slots).ifEmpty { listOf(emptyList()) } }
     val oliveStage = OliveGrowth.stage(state.activeHours)
     // 병 둘레 그림은 병마다 디코딩하지 않고 목록에서 한 번만 읽어 나눠 쓴다 (2026-12-17)
     val art = rememberShelfJarArt()
@@ -197,10 +192,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
         }
         itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "empty-$index" }) { rowIndex, row ->
             WallShelf(grain = rowIndex + 1) {
-                if (row.isEmpty()) {
-                    val height = if (state.habits.isEmpty()) FIRST_ROW_HEIGHT else EMPTY_ROW_HEIGHT
-                    Spacer(modifier = Modifier.height(height))
-                }
+                if (row.isEmpty()) Spacer(modifier = Modifier.height(FIRST_ROW_HEIGHT))
                 row.forEachIndexed { column, habit ->
                     // 처음 열면 병이 앞에서부터 차례로 떠오른다
                     val entrance = rememberEntrance(key = habit.id, order = rowIndex * slots + column)
@@ -301,10 +293,6 @@ private fun ListHeader(
 
 /** 목록 전체를 불러오는 동안의 로딩 구슬 폭 (기본 64dp 보다 작게, 2026-12-16 요청). */
 private val LIST_LOADING_SIZE = 48.dp
-private const val MIN_ROWS = 2
-
-/** 병이 없는 빈 선반 줄의 높이: 병이 선 줄과 비슷하게 맞춘다. */
-private val EMPTY_ROW_HEIGHT = 155.dp
 
 /** 아직 습관이 하나도 없을 때의 빈 줄. 펼친 폴드(높이 841dp)에서도 버튼이 첫 화면에 들어오게 낮다. */
 private val FIRST_ROW_HEIGHT = 110.dp
