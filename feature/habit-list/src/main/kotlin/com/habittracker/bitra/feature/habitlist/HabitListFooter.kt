@@ -18,8 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.WallShelfInset
 import com.habittracker.bitra.core.designsystem.component.isWideShelf
+import com.habittracker.bitra.core.designsystem.component.litBy
 
 /**
  * 선반 아래 끝맺음: 바닥의 보관함과 올리브나무, 그 아래 "새 습관 추가하기" 버튼. 보관함은 비어 있어도 늘 있다 (2026-12-26 사용자 요청).
@@ -28,6 +30,7 @@ import com.habittracker.bitra.core.designsystem.component.isWideShelf
 @Composable
 internal fun HabitListFooter(
     state: HabitListState,
+    light: RoomLight,
     onIntent: (HabitListIntent) -> Unit,
     oliveStage: Int,
     onOpenOlive: () -> Unit,
@@ -41,7 +44,7 @@ internal fun HabitListFooter(
     // 왼쪽에 선 올리브나무의 키만큼 벽이 필요하다. 모자라는 만큼 보관함과 마루를 함께 내린다
     val floorTop = maxOf(cabinetFloorLine, oliveWallNeeded(oliveStage))
     val wallExtra = floorTop - cabinetFloorLine
-    FloorScene(floorTop = floorTop, modifier = modifier) {
+    FloorScene(floorTop = floorTop, light = light, modifier = modifier) {
         // 러그 자리는 늘 같다: 마루가 시작하는 줄 아래 [RUG_BELOW_FLOOR] 에 놓이고, 보관함·나무 크기에 따라 움직이지 않는다 (2026-12-22)
         Box(modifier = Modifier.fillMaxWidth().height(floorTop + RUG_BELOW_FLOOR)) {
             OliveWallShadow(
@@ -50,6 +53,7 @@ internal fun HabitListFooter(
                 modifier = Modifier.padding(start = if (wide) WIDE_TREE_START else 0.dp),
             )
             ArchiveCabinet(
+                light = light,
                 sealedJars = state.sealedJarCount,
                 diaries = state.shelvedDiaries,
                 firstJar = jars.getOrNull(0),
@@ -66,11 +70,12 @@ internal fun HabitListFooter(
             OliveFloor(
                 stage = oliveStage,
                 floorTop = floorTop,
+                light = light,
                 onOpen = onOpenOlive,
                 modifier = Modifier.align(Alignment.TopStart).padding(start = if (wide) WIDE_TREE_START else 0.dp),
             )
         }
-        FloorRug(wide = wide)
+        FloorRug(wide = wide, modifier = Modifier.litBy(light))
         BitraButton(
             text = stringResource(R.string.habit_list_create),
             onClick = { onIntent(HabitListIntent.CreateHabit) },

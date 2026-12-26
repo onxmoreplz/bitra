@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.habittracker.bitra.core.designsystem.component.LargeScreenFrame
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.model.DayPart
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,6 +33,10 @@ class HabitListSizesScreenshotTest {
     @Test
     @Config(sdk = [34], qualifiers = FOLD_OPEN)
     fun habitListFoldOpen() = capture("habit_list_foldopen") { HabitListScreenPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun habitListNightFoldOpen() = capture("habit_list_night_foldopen") { HabitListScreenPreview(DayPart.NIGHT) }
 
     @Test
     @Config(sdk = [34], qualifiers = TABLET)

@@ -7,6 +7,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
@@ -35,6 +36,15 @@ internal class PreferencesSettingsRepository @Inject constructor(
     override suspend fun setHapticsEnabled(enabled: Boolean) {
         state.update { it.copy(hapticsEnabled = enabled) }
         withContext(Dispatchers.IO) { preferences.edit().putBoolean(KEY_HAPTICS, enabled).apply() }
+    }
+
+    private val light = MutableStateFlow(preferences.getBoolean(KEY_DAYLIGHT, true))
+
+    override val daylight: StateFlow<Boolean> = light.asStateFlow()
+
+    override suspend fun setDaylight(enabled: Boolean) {
+        light.value = enabled
+        withContext(Dispatchers.IO) { preferences.edit().putBoolean(KEY_DAYLIGHT, enabled).apply() }
     }
 
     private val lock = MutableStateFlow(preferences.getBoolean(KEY_DIARY_LOCK, false))
@@ -71,6 +81,7 @@ internal class PreferencesSettingsRepository @Inject constructor(
         const val FILE = "bitra_app"
         const val KEY_SOUNDS = "feedback_sounds"
         const val KEY_HAPTICS = "feedback_haptics"
+        const val KEY_DAYLIGHT = "daylight"
         const val KEY_DIARY_LOCK = "diary_lock"
         const val KEY_DIARY_REMINDER = "diary_reminder"
         const val KEY_DIARY_REMINDER_TIME = "diary_reminder_time"

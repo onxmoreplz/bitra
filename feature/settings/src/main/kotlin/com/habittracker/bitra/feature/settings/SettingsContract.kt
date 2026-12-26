@@ -9,6 +9,8 @@ import java.time.LocalTime
 data class SettingsState(
     val soundsEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
+    /** 메인 화면의 빛과 모래시계를 시간대에 맞춰 바꾸는지 (2026-12-26). */
+    val daylightEnabled: Boolean = true,
     /** 이용 통계를 보내는지 (기본 켬). 끄면 사건도, 앱이 자동으로 재는 값도 나가지 않는다. */
     val analyticsEnabled: Boolean = true,
     /** 다이어리를 열 때 휴대폰 잠금을 확인하는지. */
@@ -30,6 +32,8 @@ sealed interface SettingsIntent {
     data class TurnSounds(val on: Boolean) : SettingsIntent
 
     data class TurnHaptics(val on: Boolean) : SettingsIntent
+
+    data class TurnDaylight(val on: Boolean) : SettingsIntent
 
     data class TurnAnalytics(val on: Boolean) : SettingsIntent
 

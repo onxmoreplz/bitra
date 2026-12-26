@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
+import com.habittracker.bitra.core.designsystem.component.RoomLight
 
 internal val BookInk = Color(0xFF3A2E24)
 internal val BookInkSoft = Color(0xFF7A6652)
@@ -43,7 +44,7 @@ private const val SEPARATOR = " · "
 
 /** 병 위의 글줄: 이름 → 담은 수. 오늘 담았는지는 병의 이름표와 밝기, 접근성 설명으로 알린다 (2026-12-10 시안). */
 @Composable
-internal fun JarCaption(habit: HabitCardUi) {
+internal fun JarCaption(habit: HabitCardUi, light: RoomLight) {
     val countDescription = pluralStringResource(
         R.plurals.habit_list_count_description,
         habit.beadsInCurrentJar,
@@ -51,7 +52,7 @@ internal fun JarCaption(habit: HabitCardUi) {
         habit.jarCapacity,
     )
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        NameRow(habit)
+        NameRow(habit, light)
         Row(
             verticalAlignment = Alignment.Bottom,
             // "86" "/100" 을 따로 읽지 않고 한 문장으로
@@ -60,12 +61,12 @@ internal fun JarCaption(habit: HabitCardUi) {
             Text(
                 text = habit.beadsInCurrentJar.toString(),
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = COUNT_SIZE, lineHeight = COUNT_LINE),
-                color = BookInk,
+                color = light.look.ink ?: BookInk,
             )
             Text(
                 text = stringResource(R.string.habit_list_of_jar, habit.jarCapacity),
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = COUNT_SIZE, lineHeight = COUNT_LINE),
-                color = BookInkSoft,
+                color = light.look.inkSoft ?: BookInkSoft,
                 modifier = Modifier.padding(start = 2.dp),
             )
         }
@@ -75,7 +76,7 @@ internal fun JarCaption(habit: HabitCardUi) {
 
 /** 이름 한 줄: 병 이름 + (함께 채우는 병이면) 두 사람의 얼굴 원 (2026-12-14 시안). 사진 대신 이름 첫 글자를 구슬 색 위에 얹는다. */
 @Composable
-private fun NameRow(habit: HabitCardUi, modifier: Modifier = Modifier) {
+private fun NameRow(habit: HabitCardUi, light: RoomLight, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         // 얼굴 원이 없는 병도 같은 높이로 두어, 한 줄에 놓인 이름들의 밑선이 맞는다 (2026-12-24)
@@ -88,7 +89,7 @@ private fun NameRow(habit: HabitCardUi, modifier: Modifier = Modifier) {
                 lineHeight = NAME_LINE,
                 fontWeight = FontWeight.Bold,
             ),
-            color = BookInk,
+            color = light.look.ink ?: BookInk,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),

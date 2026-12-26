@@ -8,9 +8,11 @@ import com.habittracker.bitra.core.model.ReminderSettings
 /** 상태 전이 (MVI-03). 스위치는 누르는 즉시 바뀌고, 저장·로그아웃은 ViewModel 이 한다. */
 object SettingsReducer {
     fun reduce(state: SettingsState, intent: SettingsIntent): SettingsState = when (intent) {
-        is SettingsIntent.TurnSounds -> state.copy(soundsEnabled = intent.on)
-        is SettingsIntent.TurnHaptics -> state.copy(hapticsEnabled = intent.on)
-        is SettingsIntent.TurnAnalytics -> state.copy(analyticsEnabled = intent.on)
+        is SettingsIntent.TurnSounds,
+        is SettingsIntent.TurnHaptics,
+        is SettingsIntent.TurnDaylight,
+        is SettingsIntent.TurnAnalytics,
+        -> switched(state, intent)
         is SettingsIntent.TurnDiaryLock -> state.copy(diaryLockEnabled = intent.on)
         is SettingsIntent.TurnDiaryReminder ->
             state.copy(diaryReminder = state.diaryReminder.copy(enabled = intent.on))
@@ -33,10 +35,21 @@ object SettingsReducer {
         -> state
     }
 
+    /** 누르는 즉시 바뀌는 스위치. 위 네 가지만 여기로 온다. */
+    private fun switched(state: SettingsState, intent: SettingsIntent): SettingsState = when (intent) {
+        is SettingsIntent.TurnSounds -> state.copy(soundsEnabled = intent.on)
+        is SettingsIntent.TurnHaptics -> state.copy(hapticsEnabled = intent.on)
+        is SettingsIntent.TurnDaylight -> state.copy(daylightEnabled = intent.on)
+        is SettingsIntent.TurnAnalytics -> state.copy(analyticsEnabled = intent.on)
+        else -> state
+    }
+
     fun withFeedback(state: SettingsState, feedback: FeedbackSettings): SettingsState =
         state.copy(soundsEnabled = feedback.soundsEnabled, hapticsEnabled = feedback.hapticsEnabled)
 
     fun withAnalytics(state: SettingsState, enabled: Boolean): SettingsState = state.copy(analyticsEnabled = enabled)
+
+    fun withDaylight(state: SettingsState, enabled: Boolean): SettingsState = state.copy(daylightEnabled = enabled)
 
     fun withDiaryLock(state: SettingsState, enabled: Boolean): SettingsState = state.copy(diaryLockEnabled = enabled)
 

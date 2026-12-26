@@ -141,6 +141,13 @@ private fun PreferenceSections(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
+        SectionLabel(R.string.settings_section_home)
+        SwitchRow(
+            title = R.string.settings_daylight,
+            detail = R.string.settings_daylight_detail,
+            checked = state.daylightEnabled,
+            onCheckedChange = { onIntent(SettingsIntent.TurnDaylight(it)) },
+        )
         SectionLabel(R.string.settings_section_feel)
         SwitchRow(
             title = R.string.settings_sounds,

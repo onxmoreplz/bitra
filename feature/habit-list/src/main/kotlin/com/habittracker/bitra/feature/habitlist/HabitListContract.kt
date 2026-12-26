@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.habitlist
 
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.DiaryVolume
 import java.time.LocalDate
@@ -22,6 +23,8 @@ data class HabitListState(
     val oliveGrewTo: Int? = null,
     /** 올리브나무를 눌러 성장 현황 창을 열어 두었다. */
     val oliveStatusOpen: Boolean = false,
+    /** 방에 드는 빛과 모래시계의 시간대. 설정에서 시간대 배경을 껐으면 null (2026-12-26). */
+    val dayPart: DayPart? = null,
     /** 맨 위 선반에 놓인 다이어리의 해 (2026-12-25). */
     val bookYear: Int = DiaryEntry.FIRST_DATE.year,
     /** 보관함에 꽂힌 지난해 다이어리의 수. */

@@ -55,6 +55,14 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun theLightOfTheDayStartsOnAndTurningItOffIsShownAndSaved() {
+        assertTrue(viewModel.state.value.daylightEnabled)
+        viewModel.onIntent(SettingsIntent.TurnDaylight(false))
+        assertFalse(viewModel.state.value.daylightEnabled)
+        assertFalse(settings.daylight.value)
+    }
+
+    @Test
     fun analyticsStartsOnAndTurningItOffIsShownAndApplied() {
         assertTrue(viewModel.state.value.analyticsEnabled)
         viewModel.onIntent(SettingsIntent.TurnAnalytics(false))

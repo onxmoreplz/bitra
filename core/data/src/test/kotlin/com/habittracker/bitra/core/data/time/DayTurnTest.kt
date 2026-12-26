@@ -37,4 +37,14 @@ class DayTurnTest {
         now = Instant.parse("2027-01-01T01:00:00Z")
         assertEquals(Duration.ofHours(3), turn.untilNext())
     }
+
+    @Test
+    fun theLightOfTheRoomTurnsWithTheHours() {
+        now = Instant.parse("2026-12-31T17:00:00Z")
+        val evening = DayTurn(TimeSource(clock, corrections), corrections)
+        assertEquals(Duration.ofMinutes(90), evening.untilNext())
+        now = Instant.parse("2026-12-31T18:30:00Z")
+        evening.check()
+        assertEquals(1, corrections.count.value)
+    }
 }
