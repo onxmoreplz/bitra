@@ -30,7 +30,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.WallShelfInset
+import com.habittracker.bitra.core.designsystem.component.litBy
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -43,13 +45,16 @@ import kotlin.math.roundToInt
 @Composable
 internal fun FloorScene(
     floorTop: Dp,
+    light: RoomLight,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val floor = ImageBitmap.imageResource(R.drawable.floor_oak)
     val board = ImageBitmap.imageResource(R.drawable.baseboard)
     Box(modifier = modifier.fillMaxWidth()) {
-        Canvas(modifier = Modifier.matchParentSize().clipToBounds()) { drawRoom(floor, board, floorTop.toPx()) }
+        Canvas(modifier = Modifier.matchParentSize().clipToBounds().litBy(light)) {
+            drawRoom(floor, board, floorTop.toPx())
+        }
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
             content()
             // 마루는 내비게이션 바 뒤까지 이어진다

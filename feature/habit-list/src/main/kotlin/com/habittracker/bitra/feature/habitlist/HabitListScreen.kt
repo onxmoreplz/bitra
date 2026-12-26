@@ -43,11 +43,15 @@ import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
-import com.habittracker.bitra.core.designsystem.component.WallBackdrop
+import com.habittracker.bitra.core.designsystem.component.NightSystemBars
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.RoomWall
 import com.habittracker.bitra.core.designsystem.component.WallShelf
+import com.habittracker.bitra.core.designsystem.component.rememberRoomLight
 import com.habittracker.bitra.core.designsystem.component.shelfSlotsPerRow
 import com.habittracker.bitra.core.designsystem.motion.entrance
 import com.habittracker.bitra.core.designsystem.motion.rememberEntrance
+import com.habittracker.bitra.core.model.DayPart
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
@@ -96,6 +100,7 @@ internal fun HabitListRoute(
     }
 
     HabitListScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    NightSystemBars(night = state.dayPart == DayPart.NIGHT)
     if (state.droppedGuestHabits > 0) {
         // 로그인한 계정이 이미 무료 한도만큼 습관이 있어, 비회원으로 만든 습관을 옮기지 못했다 (2026-12-16)
         BitraAlertDialog(
@@ -117,13 +122,14 @@ internal fun HabitListScreen(
     onIntent: (HabitListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 방에 드는 빛은 하루의 다섯 시간대를 따라간다 (2026-12-26)
+    val light = rememberRoomLight(state.dayPart)
     Box(modifier = modifier.fillMaxSize()) {
-        // 따뜻한 크림색 벽 (2026-12-10 시안, 흰 바탕을 바꿈). 선반은 이 벽에 단다
-        WallBackdrop(modifier = Modifier.matchParentSize(), bright = true)
+        RoomWall(light = light, modifier = Modifier.matchParentSize())
         // 엣지투엣지: 머리줄이 상태 바 뒤까지 깔리고, 내용은 바(내비게이션 포함)만큼 안쪽으로 들인다
         Column(modifier = Modifier.fillMaxSize()) {
-            ListHeader(state = state, onIntent = onIntent)
-            if (!state.isLoading && state.habits.isNotEmpty()) TodayMessage(state)
+            ListHeader(state = state, light = light, onIntent = onIntent)
+            if (!state.isLoading && state.habits.isNotEmpty()) TodayMessage(state, light)
             if (state.isLoading) {
                 // 기기 DB라 대개 금방 끝나고, 그때는 병이 나타나기 전에 책장이 뜬다 (BitraLoadingIndicator 가 늦게 나타남)
                 BitraLoadingIndicator(
@@ -134,7 +140,7 @@ internal fun HabitListScreen(
                         .fillMaxWidth(),
                 )
             } else {
-                Bookcase(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
+                Bookcase(state = state, light = light, onIntent = onIntent, modifier = Modifier.weight(1f))
             }
         }
         // 앱을 열었더니 올리브나무가 자랐으면 축하 팝업을 띄운다 (2026-12-21)
@@ -163,12 +169,17 @@ internal fun HabitListScreen(
 }
 
 /**
- * 벽 선반: 맨 위에 다이어리가 놓인 선반, 아래로 선반 줄(한 줄에 병 3개, 넓은 화면은 5개).
+ * 벽 선반: 맨 위에 모래시계와 다이어리가 놓인 선반, 아래로 선반 줄(한 줄에 병 3개, 넓은 화면은 5개).
  * 병이 놓이지 않은 빈 선반은 두지 않는다 (2026-12-26 사용자 요청). 첫 습관을 만들기 전에만 병이 설 자리로 한 줄을 둔다.
  * 맨 아래 "새 습관/병 추가하기" 버튼이 새 병을 만든다. 병이 많으면 세로로 스크롤한다.
  */
 @Composable
-private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit, modifier: Modifier = Modifier) {
+private fun Bookcase(
+    state: HabitListState,
+    light: RoomLight,
+    onIntent: (HabitListIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val slots = shelfSlotsPerRow()
     val rows = remember(state.habits, slots) { state.habits.chunked(slots).ifEmpty { listOf(emptyList()) } }
     val oliveStage = OliveGrowth.stage(state.activeHours)
@@ -184,14 +195,19 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
     ) {
         if (state.habits.isEmpty()) {
             item(key = "empty") {
-                EmptyShelfHint(modifier = Modifier.fillMaxWidth())
+                EmptyShelfHint(light = light, modifier = Modifier.fillMaxWidth())
             }
         }
         item(key = "top") {
-            BookcaseTop(year = state.bookYear, onOpenDiary = { onIntent(HabitListIntent.OpenDiary) })
+            BookcaseTop(
+                year = state.bookYear,
+                dayPart = state.dayPart,
+                light = light,
+                onOpenDiary = { onIntent(HabitListIntent.OpenDiary) },
+            )
         }
         itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "empty-$index" }) { rowIndex, row ->
-            WallShelf(grain = rowIndex + 1) {
+            WallShelf(grain = rowIndex + 1, light = light) {
                 if (row.isEmpty()) Spacer(modifier = Modifier.height(FIRST_ROW_HEIGHT))
                 row.forEachIndexed { column, habit ->
                     // 처음 열면 병이 앞에서부터 차례로 떠오른다
@@ -199,6 +215,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
                     ShelfJar(
                         habit = habit,
                         art = art,
+                        light = light,
                         onClick = { onIntent(HabitListIntent.OpenHabit(habit.id)) },
                         modifier = Modifier.weight(1f).entrance(entrance),
                     )
@@ -209,6 +226,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
         item(key = "footer") {
             HabitListFooter(
                 state = state,
+                light = light,
                 onIntent = onIntent,
                 oliveStage = oliveStage,
                 onOpenOlive = { onIntent(HabitListIntent.OpenOliveStatus) },
@@ -221,6 +239,7 @@ private fun Bookcase(state: HabitListState, onIntent: (HabitListIntent) -> Unit,
 @Composable
 private fun ListHeader(
     state: HabitListState,
+    light: RoomLight,
     onIntent: (HabitListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -247,13 +266,14 @@ private fun ListHeader(
                 Text(
                     text = date,
                     style = MaterialTheme.typography.headlineMedium,
+                    color = light.look.ink ?: Color.Unspecified,
                     maxLines = 1,
                     modifier = Modifier.alignByBaseline(),
                 )
                 Text(
                     text = it.dayOfWeek.getDisplayName(if (narrow) TextStyle.SHORT else TextStyle.FULL, locale),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = light.look.inkSoft ?: MaterialTheme.colorScheme.onSurfaceVariant,
                     // 좁은 폰(320dp)에서 요일이 글자 단위로 꺾이지 않게 한 줄로 두고, 모자라면 줄임표로 줄인다
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -264,29 +284,33 @@ private fun ListHeader(
                 )
             }
         }
+        HeaderIcons(ink = light.look.ink ?: HeaderIconInk, onIntent = onIntent)
+    }
+}
+
+@Composable
+private fun HeaderIcons(ink: Color, onIntent: (HabitListIntent) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier = modifier.offset(y = HeaderIconDrop)) {
         // 달력은 화면을 채우지 않게 아이콘으로만 둔다 (2026-12-23, 벽에 걸었던 작은 달력을 옮김)
         BitraIconButton(
             icon = BitraIcon.Calendar,
             contentDescription = stringResource(R.string.habit_list_calendar),
             onClick = { onIntent(HabitListIntent.OpenCalendar) },
-            tint = HeaderIconInk,
-            modifier = Modifier.offset(y = HeaderIconDrop),
+            tint = ink,
         )
         // 초대 코드로 참여: 예전의 아래쪽 버튼을 머리줄 아이콘으로 옮겼다
         BitraIconButton(
             icon = BitraIcon.Mail,
             contentDescription = stringResource(R.string.habit_list_join_with_code),
             onClick = { onIntent(HabitListIntent.JoinWithCode) },
-            tint = HeaderIconInk,
-            modifier = Modifier.offset(y = HeaderIconDrop),
+            tint = ink,
         )
         BitraIconButton(
             icon = BitraIcon.Settings,
             contentDescription = stringResource(R.string.habit_list_settings),
             onClick = { onIntent(HabitListIntent.OpenSettings) },
             contentAlignment = Alignment.Center,
-            tint = HeaderIconInk,
-            modifier = Modifier.offset(y = HeaderIconDrop),
+            tint = ink,
         )
     }
 }

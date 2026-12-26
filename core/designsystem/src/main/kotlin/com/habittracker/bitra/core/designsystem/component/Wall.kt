@@ -1,10 +1,13 @@
 package com.habittracker.bitra.core.designsystem.component
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -14,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -66,6 +70,37 @@ fun WallBackdrop(modifier: Modifier = Modifier, bright: Boolean = false) {
     }
 }
 
+/**
+ * 메인 화면의 벽 (2026-12-26): 그늘진 벽색 위에 빛이 드는 모양을 빛 색으로 얹는다. 시간대가 바뀌면 서서히 넘어간다.
+ * 시간대 배경을 껐으면 [WallBackdrop] 의 밝은 벽과 같다.
+ */
+@Composable
+fun RoomWall(light: RoomLight, modifier: Modifier = Modifier) {
+    Crossfade(
+        targetState = light.look,
+        animationSpec = tween(LIGHT_TURN_MILLIS),
+        label = "wall",
+        modifier = modifier,
+    ) { look ->
+        if (look == RoomLook.Steady) {
+            WallBackdrop(modifier = Modifier.fillMaxSize(), bright = true)
+        } else {
+            Box(modifier = Modifier.fillMaxSize().background(look.wall)) {
+                look.pattern?.let { pattern ->
+                    Image(
+                        painter = painterResource(pattern),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        alignment = Alignment.TopCenter,
+                        colorFilter = ColorFilter.tint(look.lit),
+                        modifier = Modifier.matchParentSize(),
+                    )
+                }
+            }
+        }
+    }
+}
+
 private fun DrawScope.drawLightBands() {
     val slope = size.height * BAND_SLOPE
     BANDS.forEach { (start, width, light) ->
@@ -91,16 +126,21 @@ private const val BAND_SLOPE = 0.35f
 
 /**
  * 벽에 달린 선반 한 줄: 기둥 없이 판자만 떠 있고, 판자 아래 오른쪽 벽에 비스듬한 그림자가 진다.
- * [content] 의 병은 판자 윗면 한가운데에 서도록 아래가 겹친다. [grain] 은 몇 번째 줄인지: 줄마다 결이 다른 판자를 돌려 쓴다.
+ * [light] 는 판자만 받는다. [content] 의 병은 판자 윗면 한가운데에 서도록 아래가 겹친다. [grain] 은 몇 번째 줄인지: 줄마다 결이 다른 판자를 돌려 쓴다.
  */
 @Composable
-fun WallShelf(modifier: Modifier = Modifier, grain: Int = 0, content: @Composable RowScope.() -> Unit) {
+fun WallShelf(
+    modifier: Modifier = Modifier,
+    grain: Int = 0,
+    light: RoomLight? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = WallShelfInset),
     ) {
-        WallPlank(grain = grain, modifier = Modifier.align(Alignment.BottomCenter))
+        WallPlank(grain = grain, modifier = Modifier.align(Alignment.BottomCenter).litBy(light))
         Row(
             modifier = Modifier
                 .fillMaxWidth()

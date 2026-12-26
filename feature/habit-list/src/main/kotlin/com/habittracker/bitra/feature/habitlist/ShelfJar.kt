@@ -22,12 +22,16 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.habittracker.bitra.core.designsystem.component.PlankFace
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.litBy
 import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -54,6 +58,7 @@ import androidx.compose.runtime.produceState
 internal fun ShelfJar(
     habit: HabitCardUi,
     art: ShelfJarArt,
+    light: RoomLight,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -84,6 +89,7 @@ internal fun ShelfJar(
         contentAlignment = Alignment.BottomCenter,
         modifier = modifier.jarBackdrop(
             art = art,
+            light = light,
             jarScale = JarSceneLayout.jarScale(habit.jarCapacity),
             shown = { shownAlpha },
         ),
@@ -99,11 +105,12 @@ internal fun ShelfJar(
                 )
                 .semantics { stateDescription = todayState },
         ) {
-            JarCaption(habit = habit)
+            JarCaption(habit = habit, light = light)
             ShelfJarBody(
                 habit = habit,
                 lit = done,
                 art = art,
+                light = light,
                 tagAlpha = { tagAlpha },
                 shownBefore = shownBefore,
                 onShow = { jarShown = true },
@@ -120,6 +127,7 @@ private fun ShelfJarBody(
     habit: HabitCardUi,
     lit: Boolean,
     art: ShelfJarArt,
+    light: RoomLight,
     tagAlpha: () -> Float,
     shownBefore: Boolean,
     onShow: () -> Unit,
@@ -141,6 +149,7 @@ private fun ShelfJarBody(
             .size(SHELF_JAR_WIDTH, shelfJarVisible(SHELF_JAR_WIDTH))
             .wrapContentSize(Alignment.BottomCenter)
             .size(width, shelfJarVisible(width))
+            .litBy(light, near = true)
             .jarOnShelf(lit = lit, art = art, tagAlpha = tagAlpha),
     ) {
         // 100알 병은 미리 쌓아 둔 더미가 준비된 뒤에 그린다. 준비 전에 그리면 구슬이 하나씩 떨어지며 생긴다 (2026-12-10)
@@ -181,8 +190,14 @@ private fun ShelfJarLoading(modifier: Modifier = Modifier) {
  * 병 그림 높이 1000px 이 [shelfJarVisible] − [FLOOR_GAP] 에 맞고, 그림의 밑면(980px)이 바닥선에,
  * 그림 x 320px 가 가운데에 온다.
  */
-private fun Modifier.jarBackdrop(art: ShelfJarArt, jarScale: Float, shown: () -> Float): Modifier = drawBehind {
+private fun Modifier.jarBackdrop(
+    art: ShelfJarArt,
+    light: RoomLight,
+    jarScale: Float,
+    shown: () -> Float,
+): Modifier = drawBehind {
     val floor = size.height - FLOOR_GAP.toPx()
+    drawNightHalo(floor, shelfJarVisible(SHELF_JAR_WIDTH * jarScale).toPx(), light.darkness * shown())
     val scale = (shelfJarVisible(SHELF_JAR_WIDTH * jarScale) - FLOOR_GAP).toPx() / GLASS_IMAGE_HEIGHT
     val glassLeft = size.width / 2f - GLASS_CENTER_X * scale
     val glassTop = floor - GLASS_SILL_Y * scale
@@ -209,7 +224,25 @@ private fun Modifier.jarBackdrop(art: ShelfJarArt, jarScale: Float, shown: () ->
             (floor - coasterHeight * COASTER_CENTER).roundToInt(),
         ),
         dstSize = IntSize(coasterWidth.roundToInt(), coasterHeight.roundToInt()),
+        colorFilter = light.filter(near = true),
         filterQuality = FilterQuality.High,
+    )
+}
+
+/** 밤에는 병이 어두운 벽에 묻히지 않게 둘레에 은은한 빛을 둔다 (2026-12-26). */
+private fun DrawScope.drawNightHalo(floor: Float, jarHeight: Float, strength: Float) {
+    if (strength == 0f) return
+    val center = Offset(size.width / 2f, floor - jarHeight * HALO_CENTER)
+    val radius = jarHeight * HALO_RADIUS
+    drawCircle(
+        brush = Brush.radialGradient(
+            colorStops = HaloFade.map { (at, share) -> at to HaloLight.copy(alpha = HALO_ALPHA * share * strength) }
+                .toTypedArray(),
+            center = center,
+            radius = radius,
+        ),
+        radius = radius,
+        center = center,
     )
 }
 
@@ -238,6 +271,13 @@ private fun Modifier.jarOnShelf(
         drawJarTag(art.tag, tagAlpha())
     }
 
+private val HaloLight = Color(0xFFFFF4E6)
+
+/** 가운데서 멀어질수록 옅어지는 정도 (거리, 짙기). 끝이 동그랗게 보이지 않게 천천히 사라진다. */
+private val HaloFade = listOf(0f to 1f, 0.25f to 0.80f, 0.5f to 0.40f, 0.75f to 0.11f, 1f to 0f)
+private const val HALO_ALPHA = 0.28f
+private const val HALO_CENTER = 0.42f
+private const val HALO_RADIUS = 1.0f
 private const val SETTLED_CAPACITY = 100
 private const val TAG_FADE_MILLIS = 300
 private val SHELF_LOADING_SIZE = 30.dp

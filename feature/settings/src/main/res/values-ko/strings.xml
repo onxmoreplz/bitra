@@ -3,6 +3,9 @@
 <resources>
     <string name="settings_title">설정</string>
     <string name="settings_back">뒤로</string>
+    <string name="settings_section_home">메인 화면</string>
+    <string name="settings_daylight">시간대 배경</string>
+    <string name="settings_daylight_detail">방에 드는 빛과 모래시계가 하루를 따라 바뀌어요</string>
     <string name="settings_section_feel">소리 및 진동</string>
     <string name="settings_sounds">소리</string>
     <string name="settings_sounds_detail">유리와 구슬이 부딪히는 소리</string>

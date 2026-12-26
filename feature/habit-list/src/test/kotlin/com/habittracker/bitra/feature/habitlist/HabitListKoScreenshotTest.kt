@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.model.DayPart
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,6 +29,21 @@ class HabitListKoScreenshotTest {
 
     @Test
     fun habitList() = capture("habit_list") { HabitListScreenPreview() }
+
+    @Test
+    fun habitListMorning() = capture("habit_list_morning") { HabitListScreenPreview(DayPart.MORNING) }
+
+    @Test
+    fun habitListNoon() = capture("habit_list_noon") { HabitListScreenPreview(DayPart.NOON) }
+
+    @Test
+    fun habitListEvening() = capture("habit_list_evening") { HabitListScreenPreview(DayPart.EVENING) }
+
+    @Test
+    fun habitListDusk() = capture("habit_list_dusk") { HabitListScreenPreview(DayPart.DUSK) }
+
+    @Test
+    fun habitListNight() = capture("habit_list_night") { HabitListScreenPreview(DayPart.NIGHT) }
 
     @Test
     fun habitListEmpty() = capture("habit_list_empty") { HabitListScreenEmptyPreview() }

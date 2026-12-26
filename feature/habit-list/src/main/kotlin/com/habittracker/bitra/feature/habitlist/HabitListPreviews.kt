@@ -5,18 +5,20 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.DiaryVolume
 import java.time.LocalDate
 
 @Preview
 @Composable
-internal fun HabitListScreenPreview() {
+internal fun HabitListScreenPreview(dayPart: DayPart? = null) {
     HabitTrackerTheme {
         HabitListScreen(
             state = HabitListState(
                 isLoading = false,
                 today = LocalDate.of(2026, 12, 2),
                 userName = "Ada",
+                dayPart = dayPart,
                 habits = listOf(
                     HabitCardUi(
                         "1",

@@ -9,6 +9,7 @@ import com.habittracker.bitra.core.data.repository.SharedJarRepository
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.HabitCreation
+import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.nameWithoutId
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -54,10 +55,19 @@ class HabitListViewModel @Inject constructor(
         // 처음 켠 사람은 알리지 않고 지금 단계만 기억한다. 이전에 본 단계보다 자랐을 때만 알린다 (2026-12-17)
         if (seen != stage) appEntryRepository.markGrowthStageSeen(stage)
         mutableState.update {
-            it.copy(activeHours = hours, oliveGrewTo = stage.takeIf { seen != null && stage > seen })
+            it.copy(
+                activeHours = hours,
+                oliveGrewTo = stage.takeIf { seen != null && stage > seen },
+                // 첫 화면부터 맞는 빛이라야 흰 벽이 번쩍이지 않는다
+                dayPart = dayPart(services.settings.daylight.value),
+            )
         }
         observeCards()
         observeDiaries()
+        // 시간대가 바뀌는 시각에는 DayTurn 이 시계를 다시 읽게 한다
+        timeSource.recheck(services.settings.daylight)
+            .onEach { on -> mutableState.update { it.copy(dayPart = dayPart(on)) } }
+            .launchIn(viewModelScope)
         accountRepository.account
             .map { account -> (account as? Account.SignedIn)?.displayName?.let(::nameWithoutId) }
             .map { name -> name?.takeIf(String::isNotEmpty) }
@@ -71,6 +81,10 @@ class HabitListViewModel @Inject constructor(
             .onEach { count -> mutableState.update { it.copy(droppedGuestHabits = count) } }
             .launchIn(viewModelScope)
     }
+
+    /** 지금의 시간대. 시간대 배경을 껐으면 null. */
+    private fun dayPart(on: Boolean): DayPart? =
+        if (on) DayPart.at(timeSource.now().atZone(timeSource.zone()).toLocalTime()) else null
 
     /** "오늘"은 여기서 한 번 계산해 둔다. 날이 바뀌거나 서버 시각이 도착하면 새로 센다 ([TimeSource.corrections]). */
     @OptIn(ExperimentalCoroutinesApi::class)

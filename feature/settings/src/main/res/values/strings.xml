@@ -2,6 +2,9 @@
 <resources>
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
+    <string name="settings_section_home">Main screen</string>
+    <string name="settings_daylight">Light of the day</string>
+    <string name="settings_daylight_detail">The room and the hourglass change with the hours</string>
     <string name="settings_section_feel">Sound &amp; Haptics</string>
     <string name="settings_sounds">Sounds</string>
     <string name="settings_sounds_detail">Glass and bead clinks</string>

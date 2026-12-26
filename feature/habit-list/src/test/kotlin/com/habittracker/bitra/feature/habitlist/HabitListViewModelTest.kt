@@ -11,12 +11,14 @@ import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestAppEntryRepository
+import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
 import com.habittracker.bitra.core.testing.repository.TestDiaryRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitLocks
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
+import com.habittracker.bitra.core.testing.repository.TestSettingsRepository
 import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -42,6 +44,7 @@ class HabitListViewModelTest {
     private val account = TestAccountRepository(Account.SignedIn("me"))
     private val locks = TestHabitLocks()
     private val diary = TestDiaryRepository(today = LocalDate.parse("2027-01-01"))
+    private val settings = TestSettingsRepository()
     private val activeHours = 7
     private lateinit var viewModel: HabitListViewModel
 
@@ -54,7 +57,7 @@ class HabitListViewModelTest {
             beads,
             sharedJars,
             account,
-            HabitListServices(TestAppEntryRepository(activeHours), locks, diary),
+            HabitListServices(TestAppEntryRepository(activeHours), locks, diary, settings),
             TimeSource(clock),
         )
     }
@@ -62,6 +65,13 @@ class HabitListViewModelTest {
     @Test
     fun stateCarriesTheActiveHours() = runTest {
         assertEquals(activeHours, viewModel.state.value.activeHours)
+    }
+
+    @Test
+    fun theRoomFollowsTheHourUnlessTurnedOff() = runTest {
+        assertEquals(DayPart.NOON, viewModel.state.value.dayPart)
+        settings.daylight.value = false
+        assertNull(viewModel.state.value.dayPart)
     }
 
     @Test
@@ -96,7 +106,7 @@ class HabitListViewModelTest {
         beads,
         sharedJars,
         account,
-        HabitListServices(entry, locks, diary),
+        HabitListServices(entry, locks, diary, settings),
         TimeSource(Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC)),
     )
 

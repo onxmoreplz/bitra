@@ -32,6 +32,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraButtonText
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.designsystem.component.toastSurface
+import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.model.BeadStyle
 
 /**
@@ -42,6 +43,7 @@ import com.habittracker.bitra.core.model.BeadStyle
  */
 @Composable
 internal fun ArchiveCabinet(
+    light: RoomLight,
     sealedJars: Int,
     diaries: Int,
     firstJar: BeadStyle?,
@@ -59,6 +61,7 @@ internal fun ArchiveCabinet(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .width(width)
+            .lampSpill(light, cabinetHeight = width / CABINET_ASPECT)
             .padding(top = ArchiveTop)
             .clickable(role = Role.Button, onClickLabel = label, onClick = onOpen),
     ) {
@@ -68,6 +71,7 @@ internal fun ArchiveCabinet(
                 .padding(top = LabelGap)
                 .width(width)
                 .aspectRatio(CABINET_ASPECT)
+                .cabinetLight(light)
                 .semantics { contentDescription = description },
         ) {
             CabinetLayer(R.drawable.archive_cabinet, modifier = Modifier.fillMaxSize())

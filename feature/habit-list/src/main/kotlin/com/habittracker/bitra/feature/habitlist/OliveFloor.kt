@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.designsystem.component.OliveStages
 import com.habittracker.bitra.core.designsystem.component.drawOliveStage
 import com.habittracker.bitra.core.designsystem.component.drawOliveStageContactShadow
@@ -43,7 +45,13 @@ internal fun oliveWallNeeded(stage: Int): Dp = oliveFloorHeight(stage) - POT_DEP
  * 창(왼쪽 위)에서 들어온 빛에 맞춰 마루에 오른쪽으로 그림자를 드리운다. 벽 그림자는 [OliveWallShadow] 가 따로 그린다.
  */
 @Composable
-internal fun OliveFloor(stage: Int, floorTop: Dp, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+internal fun OliveFloor(
+    stage: Int,
+    floorTop: Dp,
+    light: RoomLight,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val plant = rememberOliveStage(stage)
     val description = oliveDescription(stage)
     val tree = oliveFloorHeight(stage)
@@ -58,7 +66,8 @@ internal fun OliveFloor(stage: Int, floorTop: Dp, onOpen: () -> Unit, modifier: 
                 description = description,
                 bounds = { size -> Rect(0f, 0f, size.width.toFloat(), size.height.toFloat()) },
                 onOpen = onOpen,
-            ),
+            )
+            .litBy(light),
     ) {
         // 그림 표의 크기로 그린 뒤 바닥 가운데를 기준으로 줄인다
         val shrink = tree / OliveStages.heightDp(stage).dp

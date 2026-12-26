@@ -18,42 +18,53 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.DiaryBook
 import com.habittracker.bitra.core.designsystem.component.DiaryBookSink
+import com.habittracker.bitra.core.designsystem.component.Hourglass
+import com.habittracker.bitra.core.designsystem.component.HourglassSink
 import com.habittracker.bitra.core.designsystem.component.PlankHeight
+import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.WallShelf
+import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.designsystem.component.shelfSlotsPerRow
+import com.habittracker.bitra.core.model.DayPart
 
 /** 습관이 하나도 없을 때 선반 위에 두는 한 줄. */
 @Composable
-internal fun EmptyShelfHint(modifier: Modifier = Modifier) {
+internal fun EmptyShelfHint(light: RoomLight, modifier: Modifier = Modifier) {
     Text(
         text = stringResource(R.string.habit_list_empty),
         style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = light.look.inkSoft ?: MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
         modifier = modifier.padding(horizontal = 24.dp, vertical = 8.dp),
     )
 }
 
 /**
- * 맨 위 선반: 다이어리 한 권만 놓는다 (2026-12-24 사용자 결정, 사진 액자를 뺌).
+ * 맨 위 선반: 왼쪽 첫 칸에 모래시계, 오른쪽 끝 칸에 다이어리 한 권 (2026-12-26 사용자 결정, 그 전에는 다이어리만 두었다).
  * 표지는 해마다 다르다([year], 2026-12-25). 책등이 정면을 보고, 아래 줄의 마지막 병과 같은 칸 가운데에 선다.
  */
 @Composable
 internal fun BookcaseTop(
     year: Int,
+    dayPart: DayPart?,
+    light: RoomLight,
     onOpenDiary: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val slots = shelfSlotsPerRow()
     Box(modifier = modifier.fillMaxWidth().height(TopSpace + PlankHeight)) {
-        WallShelf(modifier = Modifier.align(Alignment.BottomCenter)) {
-            Spacer(modifier = Modifier.weight(slots - 1f))
+        WallShelf(modifier = Modifier.align(Alignment.BottomCenter), light = light) {
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) {
+                Hourglass(part = dayPart, modifier = Modifier.offset(y = HourglassSink).litBy(light, near = true))
+            }
+            Spacer(modifier = Modifier.weight(slots - 2f))
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) {
                 DiaryBook(
                     year = year,
                     contentDescription = stringResource(R.string.habit_list_diary),
                     modifier = Modifier
                         .offset(y = DiaryBookSink)
+                        .litBy(light)
                         .clickable(role = Role.Button, onClick = onOpenDiary),
                 )
             }

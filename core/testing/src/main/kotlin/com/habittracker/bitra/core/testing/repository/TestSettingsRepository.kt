@@ -9,12 +9,17 @@ import kotlinx.coroutines.flow.update
 /** 메모리에만 남기는 기기 설정. */
 class TestSettingsRepository : SettingsRepository {
     override val feedback = MutableStateFlow(FeedbackSettings())
+    override val daylight = MutableStateFlow(true)
     override val diaryLock = MutableStateFlow(false)
 
     override val diaryReminder = MutableStateFlow(SettingsRepository.DEFAULT_DIARY_REMINDER)
 
     override suspend fun setDiaryReminder(reminder: ReminderSettings) {
         diaryReminder.value = reminder
+    }
+
+    override suspend fun setDaylight(enabled: Boolean) {
+        daylight.value = enabled
     }
 
     override suspend fun setDiaryLock(enabled: Boolean) {
