@@ -2,6 +2,8 @@ package com.habittracker.bitra.feature.account
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.habittracker.bitra.core.data.notice.AppNotice
+import com.habittracker.bitra.core.data.notice.AppNotices
 import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.data.repository.GoogleCredentialRequester
 import com.habittracker.bitra.core.data.repository.SignInResult
@@ -22,6 +24,7 @@ class SignInViewModel @Inject constructor(
     private val accountRepository: AccountRepository,
     /** 화면(Route)이 계정 선택 창을 띄울 때 쓴다. ViewModel은 Activity를 들지 않는다. */
     val googleAccountPicker: GoogleCredentialRequester,
+    private val notices: AppNotices,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(SignInState())
@@ -39,7 +42,11 @@ class SignInViewModel @Inject constructor(
                 val result = accountRepository.signIn(intent.credential)
                 val succeeded = result == SignInResult.SIGNED_IN
                 mutableState.update { SignInReducer.signInFinished(it, succeeded) }
-                if (succeeded) effects.send(SignInSideEffect.Close)
+                if (succeeded) {
+                    // 시트가 닫히면 아래 화면은 그대로라, 로그인됐는지 말로 알린다
+                    notices.post(AppNotice.SignedIn(intent.credential.displayName?.takeIf { it.isNotBlank() }))
+                    effects.send(SignInSideEffect.Close)
+                }
             }
             SignInIntent.Dismiss -> effects.trySend(SignInSideEffect.Close)
             SignInIntent.OpenTerms -> effects.trySend(SignInSideEffect.OpenLink(AppLinks.TERMS))

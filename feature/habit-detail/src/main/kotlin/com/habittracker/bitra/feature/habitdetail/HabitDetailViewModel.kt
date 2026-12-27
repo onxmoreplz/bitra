@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.habitdetail
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.habittracker.bitra.core.data.notice.AppNotice
 import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.data.repository.HabitEdit
 import com.habittracker.bitra.core.data.repository.HabitRepository
@@ -119,7 +120,10 @@ class HabitDetailViewModel @Inject constructor(
 
     private fun leaveJar() = viewModelScope.launch {
         when (val result = services.sharedJars.leave(habitId)) {
-            is LeaveResult.Left -> sideEffects.send(HabitDetailSideEffect.LeftJar(result.personalHabitId))
+            is LeaveResult.Left -> {
+                services.notices.post(AppNotice.LeftJar(ownJar = result.personalHabitId != null))
+                sideEffects.send(HabitDetailSideEffect.LeftJar(result.personalHabitId))
+            }
             LeaveResult.Failed -> mutableState.update(SharedJarReducer::withLeaveFailed)
         }
     }
@@ -168,6 +172,7 @@ class HabitDetailViewModel @Inject constructor(
             HabitDetailIntent.SaveEditHabit -> before.edit?.takeIf { it.canSave }?.let { save(it) }
             HabitDetailIntent.ConfirmDeleteHabit -> viewModelScope.launch {
                 habitRepository.deleteHabit(habitId)
+                services.notices.post(AppNotice.JarDeleted(before.title))
                 sideEffects.send(HabitDetailSideEffect.HabitDeleted)
             }
             // 봉인을 저장해야 다시 열어도, 위젯·다른 기기에서도 새 병이 이어진다

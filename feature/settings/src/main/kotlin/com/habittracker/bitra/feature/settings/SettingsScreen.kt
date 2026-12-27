@@ -72,8 +72,6 @@ internal fun SettingsRoute(
                 SettingsSideEffect.OpenSignIn -> currentOnOpenSignIn()
                 SettingsSideEffect.ConfirmOwner -> confirmOwner()
                 SettingsSideEffect.OpenDeleteAccount -> currentOnOpenDeleteAccount()
-                SettingsSideEffect.TellRecordsKept ->
-                    Toast.makeText(context, R.string.settings_signed_out_keeping, Toast.LENGTH_LONG).show()
                 SettingsSideEffect.OpenLicenses -> currentOnOpenLicenses()
                 SettingsSideEffect.OpenPaywall -> currentOnOpenPaywall()
                 is SettingsSideEffect.OpenLink -> runCatching { uriHandler.openUri(effect.url) }

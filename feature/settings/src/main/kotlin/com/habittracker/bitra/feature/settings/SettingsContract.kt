@@ -75,9 +75,6 @@ sealed interface SettingsSideEffect {
 
     data object OpenDeleteAccount : SettingsSideEffect
 
-    /** 로그아웃했고, 아직 백업되지 않은 기록은 이 휴대폰에 보관했다고 알린다. */
-    data object TellRecordsKept : SettingsSideEffect
-
     data object OpenPaywall : SettingsSideEffect
 
     /** 브라우저로 연다. */

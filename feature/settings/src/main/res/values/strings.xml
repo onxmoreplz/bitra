@@ -22,7 +22,6 @@
     <string name="settings_sign_out_message">Your jars stay in your backup and come back when you sign in again. Until then, they’ll be removed from this phone.</string>
     <string name="settings_sign_out_confirm">Sign out</string>
     <string name="settings_sign_out_cancel">Cancel</string>
-    <string name="settings_signed_out_keeping">You’re signed out. Records that weren’t backed up yet are kept on this phone and come back when you sign in again.</string>
     <string name="settings_signing_out">Signing out…</string>
     <string name="settings_privacy">Privacy Policy</string>
     <string name="settings_terms">Terms of Service</string>

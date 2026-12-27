@@ -1,5 +1,7 @@
 package com.habittracker.bitra.feature.account
 
+import com.habittracker.bitra.core.data.notice.AppNotice
+import com.habittracker.bitra.core.data.notice.AppNotices
 import com.habittracker.bitra.core.data.repository.GoogleCredential
 import com.habittracker.bitra.core.data.repository.SignInResult
 import com.habittracker.bitra.core.domain.Account
@@ -23,11 +25,12 @@ class SignInViewModelTest {
 
     private val account = TestAccountRepository()
     private val credential = GoogleCredential("token", "Ada", "ada@example.com")
+    private val notices = AppNotices()
     private lateinit var viewModel: SignInViewModel
 
     @Before
     fun setUp() {
-        viewModel = SignInViewModel(account, TestGoogleCredentialRequester())
+        viewModel = SignInViewModel(account, TestGoogleCredentialRequester(), notices)
     }
 
     @Test
@@ -46,6 +49,7 @@ class SignInViewModelTest {
         assertFalse(viewModel.state.value.isSigningIn)
         viewModel.sideEffect.first() // 창 열기
         assertEquals(SignInSideEffect.Close, viewModel.sideEffect.first())
+        assertEquals(AppNotice.SignedIn("Ada"), notices.posted.first())
     }
 
     @Test

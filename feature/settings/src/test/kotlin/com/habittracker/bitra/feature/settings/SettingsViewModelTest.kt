@@ -1,5 +1,7 @@
 package com.habittracker.bitra.feature.settings
 
+import com.habittracker.bitra.core.data.notice.AppNotice
+import com.habittracker.bitra.core.data.notice.AppNotices
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.SubscriptionStatus
@@ -33,10 +35,11 @@ class SettingsViewModelTest {
 
     private val subscriptions = TestSubscriptionStore()
     private val analytics = TestAnalyticsTracker()
+    private val notices = AppNotices()
 
     @Before
     fun setUp() {
-        viewModel = SettingsViewModel(settings, account, subscriptions, analytics)
+        viewModel = SettingsViewModel(settings, account, subscriptions, analytics, notices)
     }
 
     @Test
@@ -105,7 +108,7 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun signOutAsksFirstAndThenSignsOut() {
+    fun signOutAsksFirstThenSignsOutAndSaysSo() = runTest {
         viewModel.onIntent(SettingsIntent.SignOut)
         assertTrue(viewModel.state.value.confirmingSignOut)
         assertEquals(0, account.signOutCount)
@@ -113,6 +116,7 @@ class SettingsViewModelTest {
         assertFalse(viewModel.state.value.confirmingSignOut)
         assertEquals(1, account.signOutCount)
         assertEquals(Account.Guest, viewModel.state.value.account)
+        assertEquals(AppNotice.SignedOut, notices.posted.first())
     }
 
     @Test
@@ -121,7 +125,7 @@ class SettingsViewModelTest {
         viewModel.onIntent(SettingsIntent.ConfirmSignOut)
         assertEquals(Account.Guest, viewModel.state.value.account)
         assertFalse(viewModel.state.value.signingOut)
-        assertEquals(SettingsSideEffect.TellRecordsKept, viewModel.sideEffect.first())
+        assertEquals(AppNotice.SignedOutKeeping, notices.posted.first())
     }
 
     @Test

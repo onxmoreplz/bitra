@@ -1,5 +1,6 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import com.habittracker.bitra.core.data.notice.AppNotices
 import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.data.repository.HabitLocks
 import com.habittracker.bitra.core.data.repository.ReminderRepository
@@ -17,4 +18,5 @@ class HabitDetailServices @Inject constructor(
     val sharedJars: SharedJarRepository,
     val account: AccountRepository,
     val locks: HabitLocks,
+    val notices: AppNotices,
 )

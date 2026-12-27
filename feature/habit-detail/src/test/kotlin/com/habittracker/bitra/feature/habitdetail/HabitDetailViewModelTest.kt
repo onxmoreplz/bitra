@@ -1,6 +1,8 @@
 package com.habittracker.bitra.feature.habitdetail
 
 import androidx.lifecycle.SavedStateHandle
+import com.habittracker.bitra.core.data.notice.AppNotice
+import com.habittracker.bitra.core.data.notice.AppNotices
 import com.habittracker.bitra.core.data.repository.HabitDraft
 import com.habittracker.bitra.core.data.repository.HabitEdit
 import com.habittracker.bitra.core.data.time.TimeSource
@@ -45,6 +47,7 @@ class HabitDetailViewModelTest {
     private val sharedJars = TestSharedJarRepository(habits)
     private val account = TestAccountRepository()
     private val locks = TestHabitLocks()
+    private val notices = AppNotices()
     private lateinit var viewModel: HabitDetailViewModel
 
     @Before
@@ -56,7 +59,7 @@ class HabitDetailViewModelTest {
             habits,
             beads,
             timeSource,
-            HabitDetailServices(settings, reminders, sharedJars, account, locks),
+            HabitDetailServices(settings, reminders, sharedJars, account, locks, notices),
         )
     }
 
@@ -88,7 +91,7 @@ class HabitDetailViewModelTest {
             habits,
             beads,
             TimeSource(clock),
-            HabitDetailServices(settings, reminders, sharedJars, account, locks),
+            HabitDetailServices(settings, reminders, sharedJars, account, locks, notices),
         )
         assertEquals(LocalDate.of(2026, 12, 1), movingViewModel.state.value.today)
         clock.now = Instant.parse("2026-12-02T01:00:00Z")
@@ -171,11 +174,13 @@ class HabitDetailViewModelTest {
 
     @Test
     fun confirmingDeletesTheHabitAndLeaves() = runTest {
+        val title = habits.habits.value.first { it.id == "habit-1" }.title
         viewModel.onIntent(HabitDetailIntent.AskDeleteHabit)
         viewModel.onIntent(HabitDetailIntent.ConfirmDeleteHabit)
         assertEquals(listOf("habit-1"), habits.deletedIds)
         assertFalse(viewModel.state.value.confirmingDelete)
         assertEquals(HabitDetailSideEffect.HabitDeleted, viewModel.sideEffect.first())
+        assertEquals(AppNotice.JarDeleted(title), notices.posted.first())
     }
 
     @Test
@@ -186,7 +191,7 @@ class HabitDetailViewModelTest {
             habits,
             beads,
             timeSource,
-            HabitDetailServices(settings, reminders, sharedJars, account, locks),
+            HabitDetailServices(settings, reminders, sharedJars, account, locks, notices),
         )
         smallViewModel.onIntent(HabitDetailIntent.DropBead)
         beads.saveRestingPositions(mapOf("bead-0" to BeadPosition(0f, 0f, 0f)))
@@ -254,6 +259,7 @@ class HabitDetailViewModelTest {
 
         assertEquals(HabitDetailSideEffect.LeftJar("personal-1"), viewModel.sideEffect.first())
         assertEquals(listOf("habit-1"), sharedJars.left)
+        assertEquals(AppNotice.LeftJar(ownJar = true), notices.posted.first())
     }
 
     @Test

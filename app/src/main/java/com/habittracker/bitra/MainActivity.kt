@@ -36,15 +36,19 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.habittracker.bitra.core.data.notice.AppNotices
 import com.habittracker.bitra.core.data.repository.AppEntryRepository
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.data.repository.OnboardingRepository
+import com.habittracker.bitra.core.designsystem.component.BitraNoticeHost
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.designsystem.theme.fixFontScale
 import com.habittracker.bitra.navigation.HabitTrackerNavHost
 import com.habittracker.bitra.navigation.PendingDestination
 import com.habittracker.bitra.navigation.pendingDestination
+import com.habittracker.bitra.notice.text
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -63,6 +67,12 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var installReferrerInvites: InstallReferrerInvites
+
+    @Inject
+    lateinit var appNotices: AppNotices
+
+    /** 앱이 보일 때만 받는다. 가려진 동안 온 알림은 다시 보일 때 뜬다. */
+    private val visibleNotices by lazy { appNotices.posted.flowWithLifecycle(lifecycle) }
 
     /** 위젯의 병이나 초대 링크처럼 앱 밖에서 열라고 한 화면. 화면이 그곳으로 이동하면 비운다. */
     private var pending by mutableStateOf<PendingDestination?>(null)
@@ -125,6 +135,7 @@ class MainActivity : ComponentActivity() {
                                 .only(WindowInsetsSides.Horizontal),
                         ),
                     )
+                    BitraNoticeHost(visibleNotices, Modifier.align(Alignment.BottomCenter)) { it.text() }
                     if (showComposeSplash) {
                         ComposeSplashCover(
                             shouldFade = fadeComposeSplash,

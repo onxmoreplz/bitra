@@ -2,6 +2,8 @@ package com.habittracker.bitra.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.habittracker.bitra.core.data.notice.AppNotice
+import com.habittracker.bitra.core.data.notice.AppNotices
 import com.habittracker.bitra.core.data.analytics.AnalyticsTracker
 import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.data.repository.SettingsRepository
@@ -11,6 +13,7 @@ import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.SubscriptionStatus
 import com.habittracker.bitra.core.model.AppLinks
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +24,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -29,6 +33,7 @@ class SettingsViewModel @Inject constructor(
     private val accountRepository: AccountRepository,
     private val subscriptionStore: SubscriptionStore,
     private val analytics: AnalyticsTracker,
+    private val notices: AppNotices,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(SettingsState())
@@ -126,8 +131,11 @@ class SettingsViewModel @Inject constructor(
     private fun signOut() {
         viewModelScope.launch {
             try {
-                val result = accountRepository.signOut()
-                if (result == SignOutResult.SIGNED_OUT_KEEPING) effects.send(SettingsSideEffect.TellRecordsKept)
+                // 로그아웃하는 사이 설정을 떠나도 끝까지 하고, 끝났다고 알린다
+                withContext(NonCancellable) {
+                    val kept = accountRepository.signOut() == SignOutResult.SIGNED_OUT_KEEPING
+                    notices.post(if (kept) AppNotice.SignedOutKeeping else AppNotice.SignedOut)
+                }
             } finally {
                 mutableState.update(SettingsReducer::signOutFinished)
             }
