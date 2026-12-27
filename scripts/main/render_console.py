@@ -4,7 +4,7 @@
   detail_console.webp       오크 상판, 황동 손잡이 서랍, 열린 칸, 아래 판. 412×500dp. 앱이 가로로 잘라 높이를 맞춘다
   detail_jar_shadow_*.webp  병(14·30·100알)이 벽과 상판에 드리우는 그림자. 412×602dp 벽 + 상판 자리
   detail_dish.webp          오늘 담을 구슬을 놓는 도자 접시 (그림자 포함). 190×50dp
-  detail_tag.webp           시작한 날을 적는, 벽에 끈으로 건 광목 조각 (그림자 포함). 60×78dp, 글자는 앱이 얹는다
+  detail_tag.webp           시작한 날을 적는, 벽에 끈으로 건 종이 (그림자 포함). 60×74dp, 글자는 앱이 얹는다
   detail_dish_front.webp    그 접시의 앞쪽 테. 구슬 앞에 덧그려 구슬이 접시 안에 앉아 보이게 한다
 
 치수는 폭 412dp 화면 기준이고 앱은 화면 폭에 맞춰 통째로 늘이고 줄인다 (ConsoleArt.kt 의 숫자와 맞춘다).
@@ -270,84 +270,76 @@ def dish(tmp):
     save(DETAIL, "detail_dish_front.webp", front_layer, 94)
 
 
-# ---------------------------------------------------------------- 시작한 날을 적은 천
+# ---------------------------------------------------------------- 시작한 날을 적은 종이
 
-TAG = (36, 42, 17)         # 천의 폭과 높이, 못에서 천 윗단까지 늘어진 끈 (dp)
-HEM, HOLE = 8.0, 3.6       # 천 윗단에서 박음질까지, 끈을 꿴 구멍까지
+TAG = (36, 36, 17)         # 종이의 폭과 높이, 못에서 종이 윗단까지 늘어진 끈 (dp)
+HOLE = 3.8                 # 종이 윗단에서 끈을 꿴 구멍까지
 
 
-def cotton(name):
-    """바래지 않은 광목: 고르지 않은 올과 드문드문 박힌 목화씨 부스러기."""
+def handmade(name):
+    """손으로 뜬 도톰한 종이: 고르지 않은 살결과 드문드문 박힌 섬유. 따뜻한 미색이라 흰 벽과 구분된다."""
     m, nt, out = material(name)
     M = lambda op, p, q=0.0: math_node(nt, op, p, q)
     co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
 
-    def noise(scale, detail=2.0):
-        return add(nt, "ShaderNodeTexNoise", {"Vector": add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": scale}).outputs[0], "Scale": 1.0, "Detail": detail}).outputs[0]
-    weave = M("MULTIPLY", M("ADD", noise((26, 26, 2.2)), noise((2.2, 2.2, 26))), 0.5)
-    cloud, fleck = noise((0.35, 0.35, 0.35), 3.0), noise((9, 9, 7), 1.0)
-    tone = M("ADD", M("MULTIPLY", weave, 0.75), M("MULTIPLY", cloud, 0.25))
-    col = ramp(nt, tone, [(0.30, (0.70, 0.63, 0.515)), (0.52, (0.80, 0.74, 0.635)), (0.74, (0.87, 0.82, 0.73))])
-    col = mix(nt, ramp(nt, fleck, [(0.735, (0, 0, 0)), (0.76, (0.55, 0.55, 0.55))]), col, (0.36, 0.26, 0.16))
+    def noise(scale, detail=3.0, distortion=0.0):
+        return add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": scale, "Detail": detail, "Roughness": 0.6, "Distortion": distortion}).outputs[0]
+    pulp, tooth, cloud = noise(2.4, 5.0, 0.8), noise(13.0), noise(0.5)
+    col = ramp(nt, M("ADD", M("MULTIPLY", pulp, 0.6), M("MULTIPLY", cloud, 0.4)),
+               [(0.34, (0.775, 0.715, 0.615)), (0.52, (0.83, 0.78, 0.69)), (0.70, (0.875, 0.835, 0.76))])
+    fibre = add(nt, "ShaderNodeTexNoise", {"Vector": add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": (2.0, 2.0, 9.0), "Rotation": (0, 0.7, 0)}).outputs[0], "Scale": 1.6, "Detail": 1.0, "Distortion": 1.4}).outputs[0]
+    col = mix(nt, ramp(nt, fibre, [(0.70, (0, 0, 0)), (0.735, (0.38, 0.38, 0.38))]), col, (0.52, 0.40, 0.27))
+    height = M("ADD", M("MULTIPLY", pulp, 0.8), M("MULTIPLY", tooth, 0.2))
     b = add(nt, "ShaderNodeBsdfPrincipled", {
-        "Base Color": col, "Roughness": 0.95, "Specular IOR Level": 0.1, "Sheen Weight": 0.2,
-        "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.45, "Distance": 0.03, "Height": weave}).outputs[0]})
+        "Base Color": col, "Roughness": 0.93, "Specular IOR Level": 0.12,
+        "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.55, "Distance": 0.09, "Height": height}).outputs[0]})
     nt.links.new(b.outputs[0], out.inputs[0])
     return m
 
 
 def drape(x, down):
-    """천의 앞면이 벽에서 뜬 거리: 끈에 걸린 윗단은 붙고, 아래로 갈수록 느슨하게 들리며 왼쪽 아래 귀가 조금 말린다."""
+    """종이의 앞면이 벽에서 뜬 거리: 끈에 걸린 윗단은 붙고, 살짝 휘어 아래로 갈수록 들리며 오른쪽 아래 귀가 조금 말린다."""
     w, h, _ = TAG
     u, v = x / w, down / h
-    lift = 0.22 + 0.10 * v + 0.05 * math.sin(5.2 * u + 1.9 * v + 0.6) * v
-    return lift + 0.42 * max(0.0, v - 0.62 - 0.5 * (u + 0.5)) ** 1.5 * 4 + 0.05 * math.sin(math.pi * (u + 0.5))
+    corner = max(0.0, v - 0.55 - 0.7 * (0.5 - u))
+    return 0.20 + 0.16 * v + 0.10 * (2 * u) ** 2 * v + 0.9 * corner ** 1.6
 
 
-def cloth(mat, rng, sheet):
-    """천 한 장. 맨 뒤 장은 왼쪽 아래로 살짝 비켜 있다. 마름질한 가장자리는 곧지 않고 올이 풀려 있다."""
+def deckle(rng, n):
+    """뜯어낸 듯 고르지 않은 가장자리: 느린 굴곡 위에 잔 요철."""
+    waves = [(rng.uniform(1.5, 4), rng.uniform(0, 6.3), 0.24), (rng.uniform(6, 10), rng.uniform(0, 6.3), 0.16), (rng.uniform(15, 24), rng.uniform(0, 6.3), 0.10)]
+    return [sum(a * math.sin(f * 6.283 * i / n + ph) for f, ph, a in waves) + rng.uniform(-0.13, 0.13) for i in range(n + 1)]
+
+
+def sheet(mat, rng):
+    """끈을 꿴 종이 한 장. 가장자리로 갈수록 얇아진다."""
     w, h, cord = TAG
-    nx, nz = 88, 112
-    ragged = [[rng.uniform(-0.22, 0.22) for _ in range(nz + 1)] for _ in range(4)]
-    spot = lambda x, down: (x / U, -drape(x, down) + 0.12 * sheet, -(cord + down) / U)
+    nx, nz = 128, 140
+    left, right, top, foot = deckle(rng, nz), deckle(rng, nz), deckle(rng, nx), deckle(rng, nx)
     verts = []
     for j in range(nz + 1):
         for i in range(nx + 1):
             s, t = i / nx, j / nz
-            x = -w / 2 + w * s + (1 - s) ** 24 * ragged[0][j] + s ** 24 * ragged[1][j] - 0.9 * sheet
-            down = h * t + (1 - t) ** 24 * ragged[2][i] + t ** 24 * ragged[3][i] + 0.7 * sheet
-            verts.append(spot(x, down))
+            x = (-w / 2 + left[j]) * (1 - s) + (w / 2 + right[j]) * s
+            down = top[i] * (1 - t) + (h + foot[i]) * t
+            thin = max(0.0, 1 - min(s, 1 - s) * w / 1.1, 1 - min(t, 1 - t) * h / 1.1)
+            verts.append((x / U, -drape(x, down) + 0.05 * thin * thin, -(cord + down) / U))
     faces = []
     for j in range(nz):
         for i in range(nx):
             x, down = -w / 2 + w * (i + 0.5) / nx, h * (j + 0.5) / nz
-            if math.hypot(x, down - HOLE) > 0.75:      # 끈을 꿴 구멍
+            if math.hypot(x, down - HOLE) > 0.8:
                 k = j * (nx + 1) + i
                 faces.append((k, k + 1, k + nx + 2, k + nx + 1))
-    parts = [mesh_object(f"cloth{sheet}", verts, faces, mat)]
-    parts[0].modifiers.new("thick", "SOLIDIFY").thickness = 0.035
-    loose = Tubes()
-    for _ in range(28):
-        side = rng.choice("lllbbr")
-        a, r = rng.random(), rng.uniform(0.5, 2.1)
-        x, down, dx, dz = {"l": (-w / 2, h * a, -1, 0), "r": (w / 2, h * a, 1, 0), "b": (w * (a - 0.5), h, 0, 1)}[side]
-        bend = rng.uniform(-1.0, 1.0)
-        pts = [Vector(spot(x + dx * r * k + (bend * k * k if dz else 0), down + dz * r * k + (bend * k * k if dx else 0) + 0.5 * k * k)) for k in (-0.2, 0.3, 0.7, 1.0)]
-        loose.add(pts, [0.018, 0.016, 0.013, 0.008], 4)
-    parts.append(mesh_object(f"loose{sheet}", loose.v, loose.f, mat))
-    return parts
+    ob = mesh_object("sheet", verts, faces, mat)
+    ob.modifiers.new("thick", "SOLIDIFY").thickness = 0.05
+    return ob
 
 
 def hanging(rng):
-    """황동 못에 삼끈으로 건 천 두 장. 원점은 벽의 못 자리다."""
-    w, h, cord = TAG
-    parts = [ob for sheet in (0, 1) for ob in cloth(cotton(f"cotton{sheet}"), rng, sheet)]
-    seam = Tubes()
-    for i in range(17):
-        x = -w / 2 + 1.9 + i * (w - 3.8) / 17
-        pts = [Vector(((x + d) / U, -drape(x + d, HEM) - out, -(cord + HEM) / U)) for d, out in ((0, -0.02), (0.3, 0.03), (1.0, 0.03), (1.3, -0.02))]
-        seam.add(pts, [0.024] * 4, 5)
-    parts.append(mesh_object("seam", seam.v, seam.f, plain("thread", (0.90, 0.86, 0.78), 0.8)))
+    """황동 못에 삼끈으로 건 종이. 원점은 벽의 못 자리다."""
+    cord = TAG[2]
+    parts = [sheet(handmade("paper"), rng)]
     twine = Tubes()
     hole = -(cord + HOLE) / U
     front = -drape(0, HOLE)
@@ -361,9 +353,9 @@ def hanging(rng):
 
 
 def tag(tmp):
-    """벽 왼쪽 위에 걸린 천. 글자는 앱이 얹는다. 벽에 지는 그림자까지 한 장이다."""
+    """벽 왼쪽 위에 걸린 종이. 글자는 앱이 얹는다. 벽에 지는 그림자까지 한 장이다."""
     scale = 2 if QUICK else 5
-    w, h, nail = 60, 78, 11
+    w, h, nail = 60, 74, 11
     layers = []
     for part in ("tag", "shadow", "bare"):
         sc = reset()

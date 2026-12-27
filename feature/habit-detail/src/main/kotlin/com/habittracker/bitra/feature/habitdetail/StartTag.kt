@@ -28,8 +28,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /**
- * 담기 시작한 날을 적어 벽 왼쪽 위에 끈으로 건 광목 조각 (2026-12-28 사용자 요청, 상판에 세운 종이를 바꿈).
- * 천·끈·못·그림자는 그림 한 장이고 글자만 얹는다. 글자도 그림처럼 화면 폭에 맞춰 커지고 작아지며, 못을 축으로 함께 살짝 기운다.
+ * 담기 시작한 날을 적어 벽 왼쪽 위에 끈으로 건 손으로 뜬 종이 (2026-12-28 사용자 요청, 상판에 세운 종이 → 천 조각 → 이것).
+ * 종이·끈·못·그림자는 그림 한 장이고 글자만 얹는다. 글자도 그림처럼 화면 폭에 맞춰 커지고 작아지며, 못을 축으로 함께 살짝 기운다.
  */
 @Composable
 internal fun StartTag(startDate: LocalDate, metrics: ConsoleMetrics, modifier: Modifier = Modifier) {
@@ -54,7 +54,7 @@ internal fun StartTag(startDate: LocalDate, metrics: ConsoleMetrics, modifier: M
     }
 }
 
-/** 천 가운데에 적은 한 줄. [centerY] 는 그림 맨 위에서 글줄 가운데까지다 (그림 dp). */
+/** 종이 가운데에 적은 한 줄. [centerY] 는 그림 맨 위에서 글줄 가운데까지다 (그림 dp). */
 @Composable
 private fun TagLine(text: String, size: Float, centerY: Float, metrics: ConsoleMetrics) {
     val fontSize = metrics.at(size).toTextDp()
@@ -93,10 +93,10 @@ private fun spokenDate(date: LocalDate): String {
     }
 }
 
-/** 천 그림(`detail_tag.webp`)의 치수 (그림 dp). `scripts/main/render_console.py` 의 `tag` 와 같아야 한다. */
+/** 종이 그림(`detail_tag.webp`)의 치수 (그림 dp). `scripts/main/render_console.py` 의 `tag` 와 같아야 한다. */
 internal object StartTagArt {
     const val WIDTH = 60f
-    const val HEIGHT = 78f
+    const val HEIGHT = 74f
 
     /** 그림 맨 위에서 못까지. */
     const val NAIL_Y = 11f
@@ -111,6 +111,6 @@ private const val TILT = 1.5f
 private const val LABEL_SIZE = 6f
 private const val DATE_SIZE = 7f
 private const val LINE = 1.35f
-private const val LABEL_Y = 48.5f
-private const val DATE_Y = 58f
+private const val LABEL_Y = 41.5f
+private const val DATE_Y = 51f
 private val TagInk = Color(0xFF3C342D)
