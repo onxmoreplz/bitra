@@ -137,7 +137,10 @@ private fun TableTop(
                     beadDiameter = beadDiameter,
                     onDrop = { onIntent(HabitDetailIntent.DropBead) },
                     modifier = Modifier.standOnFloor(
-                        centerX = min(metrics.at(metrics.kind.spots.dishX), maxWidth - ScreenEdge - dish.touch.width / 2),
+                        centerX = min(
+                            metrics.at(metrics.kind.spots.dishX),
+                            maxWidth - ScreenEdge - dish.touch.width / 2,
+                        ),
                         size = dish.touch,
                         below = dish.belowCenter,
                     ),
