@@ -53,7 +53,7 @@ internal fun OnStone(
     val shown by animateFloatAsState(if (sceneReady) 1f else 0f, tween(SCENE_FADE_MILLIS), label = "sceneFadeIn")
     val spots = metrics.kind.spots
     Box(modifier = modifier) {
-        if (!state.isLoading && !state.isMissing) {
+        if (state.isReady) {
             JarShadow(jarSize = state.jarSize, kind = metrics.kind, light = light, shown = { shown * sealing.jarAlpha })
             // 구독이 끝나 잠긴 습관은 담을 구슬이 없다. 돌에 파인 빈자리만 남는다
             if (!state.isLocked) {
@@ -134,7 +134,7 @@ private fun JarOnStone(
 ) {
     Box(modifier = modifier) {
         // 처음 그릴 때의 구슬 수로 미리 쌓으므로, 데이터가 오기 전에는 장면을 만들지 않는다
-        if (!state.isLoading && !state.isMissing) {
+        if (state.isReady) {
             JarScene(
                 state = sceneStateOf(state, clearance),
                 calloutStyle = MaterialTheme.typography.bodySmall.copy(

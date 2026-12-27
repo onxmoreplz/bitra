@@ -83,7 +83,7 @@
     <string name="habit_detail_leave_confirm">Leave</string>
     <string name="habit_detail_leave_leaving">Leaving…</string>
     <string name="habit_detail_leave_failed">Couldn’t leave. Check your connection and try again.</string>
-    <string name="habit_detail_shared_today">today: you %1$d · %2$s %3$d</string>
+    <string name="habit_detail_shared_today">%1$d today</string>
     <string name="habit_detail_missing_body">It may have been deleted, or it isn’t on this device yet.</string>
     <string name="habit_detail_missing_back">Go back</string>
     <string name="habit_detail_locked">Your subscription has ended, so you can\'t add new beads here. Your records stay as they are.</string>

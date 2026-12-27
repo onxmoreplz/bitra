@@ -71,6 +71,9 @@ data class HabitDetailState(
     /** 구독이 끝나 한도를 넘는 습관이다. 기록은 그대로 보고 고칠 수 있지만 구슬은 담지 못한다 (2026-12-23). */
     val isLocked: Boolean = false,
 ) {
+    /** 기록을 다 불러왔고 병이 있다. */
+    val isReady: Boolean get() = !isLoading && !isMissing
+
     val progress: JarProgress get() = JarProgress(totalBeads, jarSize.beads)
 
     /** 병이 막 찼고 아직 봉인하지 않았다. 이때는 담기 대신 "Seal the jar" 를 보여준다. */
@@ -140,7 +143,7 @@ data class HabitDetailState(
         drops.any { it.droppedAt.atZone(zone).toLocalDate().isAfter(day) }
 
     val canDropBead: Boolean
-        get() = !isLoading && !isMissing && !isLocked && BeadDropRule.blockReason(
+        get() = isReady && !isLocked && BeadDropRule.blockReason(
             totalBeads = totalBeads,
             todayBeads = todayBeads,
             capacity = jarSize.beads,

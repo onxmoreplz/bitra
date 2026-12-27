@@ -238,7 +238,7 @@ private fun SceneTopBar(
                 .statusBarsPadding()
                 .padding(top = if (state.showUndo) TOAST_TOP_PADDING + SNACKBAR_STACK_OFFSET else TOAST_TOP_PADDING),
         )
-        if (!state.isLoading && !state.isMissing) {
+        if (state.isReady) {
             HabitMenu(
                 shared = state.shared != null,
                 canInvite = state.shared?.hasOpenSeat == true,

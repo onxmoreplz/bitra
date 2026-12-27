@@ -20,9 +20,9 @@ internal object NicheArt {
     /** 돌 선반 앞면의 높이. 이름은 이 아래부터 적는다. */
     const val STONE_FACE = 12.4f
 
-    /** 병 바닥과 구슬 바닥이 닿는 줄: 돌 앞 모서리에서 위로. */
-    const val JAR_FLOOR = 10f
-    const val SEAT_FLOOR = 6.5f
+    /** 병 밑의 앞쪽과 구슬 바닥이 닿는 줄: 돌 앞 모서리에서 위로. */
+    const val JAR_FLOOR = 5f
+    const val SEAT_FLOOR = 5.5f
 
     /** 벽감 그림([NichePictures.niche])이 열린 자리보다 넓게 담는 둘레와, 돌 앞 모서리에서 그 아래 끝까지. */
     const val EDGE = 14f

@@ -12,11 +12,13 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Dp
@@ -82,15 +84,22 @@ internal fun looseMiddle(count: Int): Offset {
     return Offset(onFloor.map { it.x }.average().toFloat(), onFloor.map { it.z }.average().toFloat())
 }
 
-/** 구슬이 바닥에 닿은 자리의 옅은 그늘과, 빛 반대쪽(오른쪽, 조금 뒤)으로 눕는 그림자 (2026-12-27). */
+/** 구슬이 바닥에 닿은 자리의 그늘과, 빛 반대쪽(오른쪽, 조금 뒤)으로 눕는 옅은 그림자 (2026-12-27). */
 private fun DrawScope.drawFloorShade(at: Offset, r: Float, alpha: Float) {
-    repeat(SHADE_LAYERS) { layer ->
-        val w = r * 2f * (1f - layer * SHADE_STEP)
-        val h = w * SHADE_FLATTEN
-        drawOval(ShadeColor, Offset(at.x - w * HALF, at.y - h * HALF), Size(w, h), alpha = alpha)
-        val long = r * CAST_LENGTH * (1f - layer * SHADE_STEP)
-        val center = Offset(at.x + r * CAST_DX, at.y - r * CAST_DY)
-        drawOval(ShadeColor, center - Offset(long * HALF, h * HALF), Size(long, h), alpha = alpha)
+    drawSoftShade(at + Offset(r * CAST_DX, -r * CAST_DY), Size(r * CAST_LENGTH, r * CAST_HEIGHT), CAST_ALPHA * alpha)
+    drawSoftShade(at, Size(r * CONTACT_WIDTH, r * CONTACT_HEIGHT), CONTACT_ALPHA * alpha)
+}
+
+/** 가운데가 짙고 둘레로 갈수록 스러지는 납작한 그늘. 겹쳐 그린 타원의 테가 층으로 보이던 것을 바꿈 (2026-12-28). */
+private fun DrawScope.drawSoftShade(center: Offset, size: Size, alpha: Float) {
+    val radius = size.width * HALF
+    val fade = ShadeFade.map { (at, share) -> at to ShadeColor.copy(alpha = alpha * share) }.toTypedArray()
+    withTransform({ scale(scaleX = 1f, scaleY = size.height / size.width, pivot = center) }) {
+        drawCircle(
+            brush = Brush.radialGradient(colorStops = fade, center = center, radius = radius),
+            radius = radius,
+            center = center,
+        )
     }
 }
 
@@ -152,12 +161,15 @@ private const val FADE_MILLIS = 800
 /** 돌을 내려다보는 기울기. 벽감 그림의 카메라와 같다 (`scripts/main/render_niche.py`). */
 private const val FLOOR_TILT = 0.166f
 private const val HALF = 0.5f
-private const val SHADE_LAYERS = 3
-private const val SHADE_STEP = 0.26f
-private const val SHADE_FLATTEN = 0.3f
 
-/** 눕는 그림자의 길이와 가운데 자리 (구슬 반지름의 배수). 벽감 그림의 해와 같은 쪽이다. */
-private const val CAST_LENGTH = 2.9f
+/** 바닥에 닿은 그늘과 눕는 그림자의 크기·짙기 (구슬 반지름의 배수). 눕는 쪽은 벽감 그림의 해와 같다. */
+private const val CONTACT_WIDTH = 2.1f
+private const val CONTACT_HEIGHT = 0.62f
+private const val CONTACT_ALPHA = 0.62f
+private const val CAST_LENGTH = 3.6f
+private const val CAST_HEIGHT = 0.74f
+private const val CAST_ALPHA = 0.34f
 private const val CAST_DX = 0.95f
 private const val CAST_DY = 0.12f
-private val ShadeColor = Color(0x1A4A3A2A)
+private val ShadeFade = listOf(0f to 1f, 0.35f to 0.82f, 0.6f to 0.42f, 0.82f to 0.1f, 1f to 0f)
+private val ShadeColor = Color(0xFF4A3A2A)

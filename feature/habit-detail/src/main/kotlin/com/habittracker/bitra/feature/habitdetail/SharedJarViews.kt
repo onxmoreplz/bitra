@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +16,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,7 +34,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
@@ -43,8 +45,8 @@ import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.nameWithoutId
 
 /**
- * 함께 채우는 병의 몫 (시안 30, 2026-12-28 벽감 아래 가운데로 옮기며 가늘게): 두 색으로 나눈 선, "● 나 41 ● Mina 35", 오늘 각자 담은 수.
- * 아직 아무도 참여하지 않았으면 초대를 권한다.
+ * 함께 채우는 병의 몫 (시안 30, 2026-12-28 벽감 아래 가운데로 옮기며 가늘게): 두 색으로 나눈 선 아래에
+ * 두 사람이 나란히 서고, 이름과 담은 수 밑에 오늘 담은 수를 적는다. 아직 혼자면 옆자리가 비어 있고 초대를 권한다.
  */
 @Composable
 internal fun SharedCounts(
@@ -55,54 +57,61 @@ internal fun SharedCounts(
     val shared = state.shared ?: return
     val me = shared.member(shared.myUid)
     val partner = shared.partner
-    val counts = state.jarBeadsPerMember
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxWidth()) {
         ShareBar(state)
         Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            verticalAlignment = if (partner == null) Alignment.CenterVertically else Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
+            modifier = Modifier.fillMaxWidth().padding(top = if (partner == null) 0.dp else 12.dp),
         ) {
-            me?.let { MemberCount(it.color, stringResource(R.string.habit_detail_shared_you), counts[it.uid] ?: 0) }
-            if (partner != null) {
-                MemberCount(
-                    color = partner.color,
-                    name = partner.displayLabel(),
-                    count = counts[partner.uid] ?: 0,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-            } else {
-                Text(
+            me?.let { MemberShare(state, it, stringResource(R.string.habit_detail_shared_you)) }
+            when {
+                partner != null ->
+                    MemberShare(state, partner, partner.displayLabel(), Modifier.weight(1f, fill = false))
+                shared.hasOpenSeat -> OpenSeat(onInvite = { onIntent(HabitDetailSharedIntent.OpenInvite) })
+                else -> Text(
                     text = stringResource(R.string.habit_detail_shared_waiting),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
-        if (partner != null) {
-            // 오늘 각자 담은 수: 하루 한도가 사람마다라 내 몫만으로는 둘의 하루가 보이지 않는다 (시안 30)
-            val today = state.todayBeadsPerMember
-            Text(
-                text = stringResource(
-                    R.string.habit_detail_shared_today,
-                    today[shared.myUid] ?: 0,
-                    partner.displayLabel(),
-                    today[partner.uid] ?: 0,
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 6.dp),
-            )
-        }
-        if (partner?.isActive != true && shared.hasOpenSeat) {
+        // 상대가 나가 자리가 다시 났다
+        if (partner != null && !partner.isActive && shared.hasOpenSeat) {
             BitraTextButton(
                 text = stringResource(R.string.habit_detail_shared_invite),
                 onClick = { onIntent(HabitDetailSharedIntent.OpenInvite) },
             )
         }
+    }
+}
+
+/** 한 사람의 몫: "● 나 41" 과 그 아래 "오늘 1". 하루 한도가 사람마다라 내 몫만으로는 둘의 하루가 보이지 않는다 (시안 30). */
+@Composable
+private fun MemberShare(state: HabitDetailState, member: JarMember, name: String, modifier: Modifier = Modifier) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
+        MemberCount(member.color, name, state.jarBeadsPerMember[member.uid] ?: 0)
+        if (state.shared?.partner != null) {
+            Text(
+                text = stringResource(R.string.habit_detail_shared_today, state.todayBeadsPerMember[member.uid] ?: 0),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 3.dp),
+            )
+        }
+    }
+}
+
+/** 비어 있는 옆자리: 속이 빈 구슬과 "초대하기". */
+@Composable
+private fun OpenSeat(onInvite: () -> Unit, modifier: Modifier = Modifier) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
+        Box(modifier = Modifier.size(10.dp).border(1.dp, MaterialTheme.colorScheme.onSurfaceVariant, CircleShape))
+        BitraTextButton(
+            text = stringResource(R.string.habit_detail_shared_invite),
+            onClick = onInvite,
+            modifier = Modifier.offset(x = -SeatPull),
+        )
     }
 }
 
@@ -201,6 +210,8 @@ internal fun Context.shareInvite(effect: HabitDetailSideEffect.ShareInvite) {
     startActivity(Intent.createChooser(send, getString(R.string.habit_detail_invite_share_title)))
 }
 
+/** 글자 버튼의 안쪽 여백을 덜어, 빈 구슬과 글자 사이를 이름 줄과 같게 한다. */
+private val SeatPull = 6.dp
 private val BarWidth = 200.dp
 private val BarHeight = 4.dp
 private val BarTrack = DayNight(Color(0xFFE2DED8), Color(0xFF807A73))

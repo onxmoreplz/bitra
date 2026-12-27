@@ -58,10 +58,11 @@ internal fun JarCaption(
             .fillMaxWidth()
             .padding(start = CaptionSide, end = CaptionSide, top = metrics.at(TITLE_TOP)),
     ) {
-        if (state.isLoading || state.isMissing) return@Column
+        if (!state.isReady) return@Column
         Text(
             text = state.title,
             style = titleStyleFor(state.title.length),
+            color = light.ink(StrongInk),
             textAlign = TextAlign.Center,
             maxLines = TITLE_MAX_LINES,
             overflow = TextOverflow.Ellipsis,
@@ -88,15 +89,16 @@ internal fun JarCaption(
 /** 숫자 아래의 한 줄 "오늘 2알 남음 · 연속 12일". 끊긴 연속을 "0일"이라고 적지 않는다 (2026-12-24). */
 @Composable
 private fun todayLine(state: HabitDetailState): String {
-    if (state.isJarFullPending) return stringResource(R.string.habit_detail_jar_full)
     val left = state.seatColors.size
     val today = when {
+        state.isJarFullPending -> stringResource(R.string.habit_detail_jar_full)
         state.isLocked -> stringResource(R.string.habit_detail_pace_only, state.dailyLimit)
         left > 0 -> pluralStringResource(R.plurals.habit_detail_left_today, left, left)
         else -> stringResource(R.string.habit_detail_done_today)
     }
     val streak = state.streakDays
-    if (streak == 0) return today
+    // 뚜껑을 닫으라는 말에는 다른 말을 붙이지 않는다
+    if (streak == 0 || state.isJarFullPending) return today
     return today + SEPARATOR + pluralStringResource(R.plurals.habit_detail_streak, streak, streak)
 }
 
@@ -161,7 +163,7 @@ private fun BeadCount(
             liveRegion = LiveRegionMode.Polite
         },
     ) {
-        BitraRollingNumber(value = state.beadsInJar, style = countStyle, color = light.ink(CountInk))
+        BitraRollingNumber(value = state.beadsInJar, style = countStyle, color = light.ink(StrongInk))
         Text(
             text = stringResource(R.string.habit_detail_count_total, state.jarSize.beads),
             style = totalStyle,
@@ -237,4 +239,4 @@ private const val DIVIDER_ALPHA = 0.4f
 private const val FADE_END = 0.22f
 private val CaptionSide = 24.dp
 private val WallTone = Color(0xFFF1F0EE)
-private val CountInk = Color(0xFF2B2926)
+private val StrongInk = Color(0xFF2B2926)

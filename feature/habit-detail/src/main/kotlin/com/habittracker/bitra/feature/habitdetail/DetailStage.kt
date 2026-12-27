@@ -140,8 +140,8 @@ private fun WallSlice(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize().nicheWall(scenery, slice, light)) {
-        val start = state.startDate
-        if (slice == NicheSlice.CROWN && start != null && !state.isLoading && !state.isMissing) {
+        val start = state.startDate.takeIf { slice == NicheSlice.CROWN && state.isReady }
+        if (start != null) {
             StartTag(
                 startDate = start,
                 metrics = metrics,
