@@ -4,12 +4,13 @@
   detail_console.webp       오크 상판, 황동 손잡이 서랍, 열린 칸, 아래 판. 412×500dp. 앱이 가로로 잘라 높이를 맞춘다
   detail_jar_shadow_*.webp  병(14·30·100알)이 벽과 상판에 드리우는 그림자. 412×602dp 벽 + 상판 자리
   detail_dish.webp          오늘 담을 구슬을 놓는 도자 접시 (그림자 포함). 190×50dp
+  detail_card.webp          시작한 날을 적는 종이와 황동 받침 (그림자 포함). 260×96dp, 글자는 앱이 얹는다
   detail_dish_front.webp    그 접시의 앞쪽 테. 구슬 앞에 덧그려 구슬이 접시 안에 앉아 보이게 한다
 
 치수는 폭 412dp 화면 기준이고 앱은 화면 폭에 맞춰 통째로 늘이고 줄인다 (ConsoleArt.kt 의 숫자와 맞춘다).
   *_wide.webp               펼친 폴드·태블릿용 (폭 700dp 기준). 세로 치수는 같고 상판·서랍·칸이 옆으로 길다
 
-사용: python scripts/main/render_console.py <임시폴더> [scene|shadows|dish ...] [--wide] [--quick]   (저장소 루트에서)
+사용: python scripts/main/render_console.py <임시폴더> [scene|shadows|dish|card ...] [--wide] [--quick]   (저장소 루트에서)
 """
 import math
 import os
@@ -39,8 +40,8 @@ FY = 660                   # 상판 앞 모서리의 y (dp). 이 위는 벽, 아
 OLIVE_UP = 190            # 올리브 가지 그림자를 병과 접시의 그림자가 지는 벽 아래쪽에서 비켜 올린 만큼 (창 그림 px)
 CUT = 600                  # 벽 그림과 콘솔 그림을 나누는 y
 DIST, EYE, DEPTH = 230, 40, 30
-JAR_X, JAR_Y = 236 if WIDE else 150, 12.0   # 병 가운데 (dp, 앞에서 안쪽으로)
-JARS = {100: 240, 30: 188, 14: 156}   # 병 크기별 보이는 높이 (dp)
+JAR_X, JAR_Y = 246 if WIDE else 162, 12.0   # 병 가운데 (dp, 앞에서 안쪽으로)
+JARS = {100: 200, 30: 157, 14: 130}   # 병 크기별 보이는 높이 (dp)
 
 
 def px(x):
@@ -267,7 +268,54 @@ def dish(tmp):
     save(DETAIL, "detail_dish_front.webp", front_layer, 94)
 
 
-ALL = {"scene": scene, "shadows": shadows, "dish": dish}
+# ---------------------------------------------------------------- 시작한 날을 적은 종이
+
+CARD_Y = 13.5              # 종이가 선 자리 (앞에서 안쪽으로). 병 가운데보다 조금 뒤다
+CARD = (9.0, 6.6, 0.75)    # 종이의 폭과 높이, 받침에 꽂힌 바닥의 높이
+
+
+def paper(name):
+    """도톰한 면 종이: 결이 거의 보이지 않는 따뜻한 흰색."""
+    m, nt, out = material(name)
+    co = add(nt, "ShaderNodeNewGeometry").outputs["Position"]
+    n = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 5.0, "Detail": 6.0, "Roughness": 0.7}).outputs[0]
+    b = add(nt, "ShaderNodeBsdfPrincipled", {
+        "Base Color": ramp(nt, n, [(0.3, (0.84, 0.815, 0.775)), (0.7, (0.90, 0.88, 0.845))]), "Roughness": 0.9, "Specular IOR Level": 0.15,
+        "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.22, "Distance": 0.05, "Height": n}).outputs[0]})
+    nt.links.new(b.outputs[0], out.inputs[0])
+    return m
+
+
+def card(tmp):
+    """황동 받침에 꽂은 종이. 글자는 앱이 얹는다. 병 뒤로 지나는 긴 그림자까지 한 장이다."""
+    scale = 2 if QUICK else 4
+    w, h, front = 260, 96, 88
+    layers = []
+    for part in ("card", "shadow", "bare"):
+        sc = stage(tmp, scale, w, h, front)
+        if part != "bare":
+            foot = lathe("foot", rounded([(0.001, 0), (1.75, 0), (1.75, 1.05), (0.001, 1.05)], 0.16, 4), brass("brass"), 96)
+            foot.location = (0, CARD_Y, 0)
+            cw, ch, low = CARD
+            sheet = box("sheet", (-cw / 2, -0.07, 0), (cw / 2, 0.07, ch), paper("paper"), 0.03)
+            sheet.location, sheet.rotation_euler = (0, CARD_Y, low), (math.radians(-5), 0, 0)
+            if part == "shadow":
+                hidden(foot), hidden(sheet)
+        if part != "card":
+            catcher((-60, 0, -1), (60, DEPTH, 0))
+        morning(tmp)
+        if part == "card":
+            hidden(box("table", (-60, 0, -1), (60, DEPTH, 0), plain("table", (0.56, 0.37, 0.20), 0.6), 0))
+        layers.append(shoot(sc, f"{tmp}/card_{part}.png", 200))
+    body, shade, bare = layers
+    a = cast_only(shade, bare)
+    ys, xs = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32)
+    edge = np.minimum(np.minimum(xs, a.shape[1] - 1 - xs), a.shape[0] - 1 - ys) / (6 * scale)
+    shade[..., :3], shade[..., 3] = (22, 30, 38), (np.clip(a - 8, 0, 255) * np.clip(edge, 0, 1)).astype(np.uint8)
+    save(DETAIL, "detail_card.webp", over(body, shade), 94)
+
+
+ALL = {"scene": scene, "shadows": shadows, "dish": dish, "card": card}
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]

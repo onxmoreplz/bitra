@@ -54,7 +54,8 @@ internal object ConsoleArt {
 internal class ConsoleKind(
     /** 그림이 뜻하는 화면 폭. */
     val width: Float,
-    /** 병 가운데, 접시 가운데, 벽의 숫자가 오른쪽 끝에서 떨어지는 거리. */
+    /** 시작한 날 종이의 가운데, 병 가운데, 접시 가운데, 벽의 숫자가 오른쪽 끝에서 떨어지는 거리. */
+    val cardX: Float,
     val jarX: Float,
     val dishX: Float,
     val countEnd: Float,
@@ -64,7 +65,8 @@ internal class ConsoleKind(
 
 private val PhoneConsole = ConsoleKind(
     width = 412f,
-    jarX = 150f,
+    cardX = 50f,
+    jarX = 162f,
     dishX = 322f,
     countEnd = 22f,
     wall = R.drawable.detail_wall,
@@ -74,7 +76,8 @@ private val PhoneConsole = ConsoleKind(
 /** 펼친 폴드·태블릿 (2026-12-23): 폰 그림을 늘리지 않고 상판·서랍·칸이 옆으로 긴 콘솔을 따로 그렸다. */
 private val WideConsole = ConsoleKind(
     width = 700f,
-    jarX = 236f,
+    cardX = 122f,
+    jarX = 246f,
     dishX = 548f,
     countEnd = 62f,
     wall = R.drawable.detail_wall_wide,
@@ -99,8 +102,8 @@ internal data class ConsoleMetrics(val width: Dp) {
     private companion object {
         val WideConsoleFrom = 520.dp
 
-        /** 100알 병의 높이. 상판의 병은 병 그림자 그림(`render_console.py` 의 `JARS`)과 맞춘 값이다. */
-        const val TABLE_JAR = 240f
+        /** 100알 병의 높이 (2026-12-27 사용자 요청으로 240 에서 줄임: 구슬이 커 보였다). 상판의 병은 병 그림자 그림(`render_console.py` 의 `JARS`)과 맞춘 값이다. */
+        const val TABLE_JAR = 200f
         const val SHELVED_JAR = 78f
     }
 }
