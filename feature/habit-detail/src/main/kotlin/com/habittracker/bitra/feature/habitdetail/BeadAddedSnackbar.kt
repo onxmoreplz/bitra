@@ -54,7 +54,7 @@ import kotlin.math.roundToInt
  * 구슬을 담은 직후 날짜 아래에서 위→아래로 내려오는 스낵바 "N번째 구슬이 추가되었습니다 | 메모 남기기 | 되돌리기" (2026-12-21 시안).
  * 자동으로 닫히지 않는다: 닫히면 메모도 되돌리기도 못 하기 때문이다. 다시 담거나 되돌리거나 메모 창을 열거나 화면을 떠나면 사라진다.
  * 위로 밀면 그 자리에서 치운다 (2026-12-27 사용자 요청).
- * 토스트와 같은 크림 바탕(`toastSurface`)에 투명도를 살짝 주고(92%), 좌우 여백은 아래 버튼과 같다(2026-12-21).
+ * 토스트와 같은 크림 바탕(`toastSurface`)이고 좌우 여백은 아래 버튼과 같다(2026-12-21).
  * 시트 안에 두면 선반을 밀어 시트가 스크롤되므로(2026-12-03) 시트 위에 띄운다.
  */
 @Composable
@@ -91,8 +91,8 @@ private fun SnackbarRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = SnackbarSideMargin)
-            .toastSurface(RoundedCornerShape(SnackbarCorner), alpha = SNACKBAR_FILL_ALPHA)
-            .padding(start = 16.dp, end = 2.dp, top = 1.dp, bottom = 1.dp)
+            .toastSurface(RoundedCornerShape(SnackbarCorner))
+            .padding(start = 16.dp, end = 8.dp, top = 1.dp, bottom = 1.dp)
             .semantics {
                 liveRegion = LiveRegionMode.Polite
                 // 밀 수 없는 화면 읽기 사용자도 치울 수 있게 한다
@@ -170,7 +170,6 @@ private val DismissFlick = 300.dp
 private val SnackbarSideMargin = 24.dp
 private val SnackbarTextSize = 13.textDp
 private val SnackbarCorner = 16.dp
-private const val SNACKBAR_FILL_ALPHA = 0.92f
 private val SnackbarDivider = DayNight(Color(0xFFD9CDBA), Color(0xFF8B8176))
 private val BeadDotSize = 10.dp
 

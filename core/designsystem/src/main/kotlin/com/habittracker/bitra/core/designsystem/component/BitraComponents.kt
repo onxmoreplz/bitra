@@ -201,11 +201,14 @@ fun BitraTextField(
     }
 }
 
-/** 모든 토스트가 같이 쓰는 바탕: 따뜻한 크림색 판 + 옅은 그림자 (2026-12-17, 흰색은 흰 벽에 겹쳐 따뜻한 색으로 바꿈). */
+/**
+ * 모든 토스트가 같이 쓰는 바탕: 따뜻한 크림색 판 + 옅은 그림자 (2026-12-17, 흰색은 흰 벽에 겹쳐 따뜻한 색으로 바꿈).
+ * 조금이라도 비치면 제 그림자가 판 안쪽에 네모로 드러나므로 비치지 않게 칠한다 (2026-12-28).
+ */
 @Composable
-fun Modifier.toastSurface(shape: Shape, alpha: Float = 1f): Modifier = this
+fun Modifier.toastSurface(shape: Shape): Modifier = this
     .shadow(TOAST_SHADOW, shape)
-    .background(ToastFill.now.copy(alpha = alpha), shape)
+    .background(ToastFill.now, shape)
     .border(1.dp, ToastEdge.now, shape)
 
 /** 토스트 바탕. 흰 벽·유리병과 겹쳐 보이지 않게 크림색으로 둔다. 밤에는 어두워진 벽보다 더 짙은 갈색에 가는 테를 두른다. */

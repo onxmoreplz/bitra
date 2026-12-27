@@ -165,7 +165,7 @@ private fun statusBarHeight(): Dp = WindowInsets.statusBars.asPaddingValues().ca
 private val HeaderHeight = 56.dp
 
 /** 시작한 날을 건 핀은 벽감 윗선보다 이만큼 위에 있다 (그림 dp). */
-private const val NAIL_ABOVE_NICHE = 18f
+private const val NAIL_ABOVE_NICHE = 6f
 
 /** 벽에 건 종이는 밤에도 글자가 읽히게 온통 등 아래에 둔다. */
 private const val TAG_LAMP_REACH = 3f
