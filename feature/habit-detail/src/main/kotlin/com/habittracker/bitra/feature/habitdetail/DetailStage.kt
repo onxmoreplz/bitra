@@ -111,7 +111,7 @@ private fun StageLayout(
     }
 }
 
-/** 상판 위의 것들: 시작한 날을 적은 종이, 병과 그 그림자, 오늘 몫의 접시, 벽에 적힌 숫자. 아래 끝이 병 바닥줄이다. */
+/** 상판 위의 병과 그 그림자, 오늘 몫의 접시, 그리고 벽에 걸고 적은 것들. 아래 끝이 병 바닥줄이다. */
 @Composable
 private fun TableTop(
     state: HabitDetailState,
@@ -128,7 +128,6 @@ private fun TableTop(
         val ready = !state.isLoading && !state.isMissing
         if (ready) {
             JarShadow(jarSize = state.jarSize, kind = metrics.kind, visible = sceneReady && !state.isSealing)
-            StartDate(state = state, metrics = metrics)
             // 구독이 끝나 잠긴 습관은 담을 구슬이 없으므로 접시도 치운다
             if (!state.isLocked) {
                 val dish = DishSize(beadDiameter, state.dailyLimit)
@@ -146,7 +145,7 @@ private fun TableTop(
                     ),
                 )
             }
-            WallCount(state = state, metrics = metrics, floor = maxHeight)
+            OnWall(state = state, metrics = metrics, floor = maxHeight)
         }
         JarOnTable(
             state = state,
@@ -170,30 +169,24 @@ private fun TableTop(
     }
 }
 
-/** 병 왼쪽에 세운 시작한 날 종이. */
+/** 벽 왼쪽 위에 건 시작한 날과 오른쪽 위에 적힌 담은 수. [floor] 는 병 바닥줄의 높이다. */
 @Composable
-private fun StartDate(state: HabitDetailState, metrics: ConsoleMetrics, modifier: Modifier = Modifier) {
-    val start = state.startDate ?: return
-    StartCard(
-        startDate = start,
-        today = state.today,
-        metrics = metrics,
-        modifier = modifier.standOnFloor(
-            centerX = metrics.at(metrics.kind.spots.cardX),
-            size = StartCardArt.size(metrics),
-            below = metrics.at(StartCardArt.BELOW_FLOOR),
-        ),
-    )
-}
-
-/** 벽 오른쪽 위에 적힌 담은 수. [floor] 는 병 바닥줄의 높이다. */
-@Composable
-private fun WallCount(state: HabitDetailState, metrics: ConsoleMetrics, floor: Dp, modifier: Modifier = Modifier) {
+private fun OnWall(state: HabitDetailState, metrics: ConsoleMetrics, floor: Dp, modifier: Modifier = Modifier) {
     // 담기 안내(스낵바)가 내려와도 가리지 않는 높이에 둔다. 벽이 낮은 화면에서는 접시·지시선 위까지만 올린다
     val clearance = metrics.at(CALLOUT_CLEARANCE) + metrics.at(COUNT_SIZE) + CountGap
     val countTop = min(statusBarHeight() + CountTop, floor - clearance)
         .coerceAtLeast(statusBarHeight() + TopBarRoom)
     Box(modifier = modifier.fillMaxSize()) {
+        state.startDate?.let { start ->
+            StartTag(
+                startDate = start,
+                metrics = metrics,
+                modifier = Modifier.offset(
+                    x = metrics.at(metrics.kind.spots.tagX - StartTagArt.WIDTH / 2),
+                    y = countTop + metrics.at(NAIL_BELOW_COUNT - StartTagArt.NAIL_Y),
+                ),
+            )
+        }
         BeadCount(
             state = state,
             metrics = metrics,
@@ -325,6 +318,9 @@ private val TopBarRoom = 64.dp
 /** 숫자는 담기 안내(상태 바 아래 60dp, 높이 약 48dp)보다 아래에 둔다. */
 private val CountTop = 116.dp
 private val CountGap = 16.dp
+
+/** 시작한 날을 건 못은 숫자의 맨 위보다 이만큼 아래에 있다 (콘솔 그림 dp). */
+private const val NAIL_BELOW_COUNT = 6f
 
 /** 지시선 글줄이 병 바닥줄에서 떨어지는 최소 높이: 접시와 그 위 글줄을 비켜 간다 (콘솔 그림 dp). */
 private const val CALLOUT_CLEARANCE = 104f

@@ -49,9 +49,9 @@ internal object ConsoleArt {
     const val SHADOW_BELOW = 11f
 }
 
-/** 상판에 놓인 것들의 가로 가운데 (그림 dp): 시작한 날 종이, 병, 접시. */
+/** 가로 가운데 (그림 dp): 벽에 건 시작한 날, 상판의 병과 접시. */
 @Immutable
-internal class TableSpots(val cardX: Float, val jarX: Float, val dishX: Float)
+internal class TableSpots(val tagX: Float, val jarX: Float, val dishX: Float)
 
 /** 폭에 따라 바뀌는 그림 한 벌과 그 안의 가로 자리 (그림 dp). */
 @Immutable
@@ -67,7 +67,7 @@ internal class ConsoleKind(
 
 private val PhoneConsole = ConsoleKind(
     width = 412f,
-    spots = TableSpots(cardX = 50f, jarX = 162f, dishX = 322f),
+    spots = TableSpots(tagX = 60f, jarX = 162f, dishX = 322f),
     countEnd = 22f,
     wall = R.drawable.detail_wall,
     console = R.drawable.detail_console,
@@ -76,7 +76,7 @@ private val PhoneConsole = ConsoleKind(
 /** 펼친 폴드·태블릿 (2026-12-23): 폰 그림을 늘리지 않고 상판·서랍·칸이 옆으로 긴 콘솔을 따로 그렸다. */
 private val WideConsole = ConsoleKind(
     width = 700f,
-    spots = TableSpots(cardX = 122f, jarX = 246f, dishX = 548f),
+    spots = TableSpots(tagX = 110f, jarX = 246f, dishX = 548f),
     countEnd = 62f,
     wall = R.drawable.detail_wall_wide,
     console = R.drawable.detail_console_wide,

@@ -4,16 +4,17 @@
   detail_console.webp       오크 상판, 황동 손잡이 서랍, 열린 칸, 아래 판. 412×500dp. 앱이 가로로 잘라 높이를 맞춘다
   detail_jar_shadow_*.webp  병(14·30·100알)이 벽과 상판에 드리우는 그림자. 412×602dp 벽 + 상판 자리
   detail_dish.webp          오늘 담을 구슬을 놓는 도자 접시 (그림자 포함). 190×50dp
-  detail_card.webp          시작한 날을 적는 종이와 황동 받침 (그림자 포함). 260×96dp, 글자는 앱이 얹는다
+  detail_tag.webp           시작한 날을 적는, 벽에 끈으로 건 광목 조각 (그림자 포함). 100×128dp, 글자는 앱이 얹는다
   detail_dish_front.webp    그 접시의 앞쪽 테. 구슬 앞에 덧그려 구슬이 접시 안에 앉아 보이게 한다
 
 치수는 폭 412dp 화면 기준이고 앱은 화면 폭에 맞춰 통째로 늘이고 줄인다 (ConsoleArt.kt 의 숫자와 맞춘다).
   *_wide.webp               펼친 폴드·태블릿용 (폭 700dp 기준). 세로 치수는 같고 상판·서랍·칸이 옆으로 길다
 
-사용: python scripts/main/render_console.py <임시폴더> [scene|shadows|dish|card ...] [--wide] [--quick]   (저장소 루트에서)
+사용: python scripts/main/render_console.py <임시폴더> [scene|shadows|dish|tag ...] [--wide] [--quick]   (저장소 루트에서)
 """
 import math
 import os
+import random
 import sys
 
 import bpy
@@ -25,9 +26,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "calendar")]
 import render_room as room  # noqa: E402
 from render_calendar_marks import brass, glaze  # noqa: E402
-from render_props import CORE, DETAIL, board, camera, save, timber  # noqa: E402
+from render_props import CORE, DETAIL, board, camera, jute, resample, save, strand, timber  # noqa: E402
 from render_room import (  # noqa: E402
-    JAR, JAR_H, add, box, catcher, lathe, light, material, math_node, mesh_object, over, plain, ramp, reset, rounded, shoot, world)
+    JAR, JAR_H, add, box, catcher, lathe, light, material, math_node, mesh_object, mix, over, plain, ramp, reset, rounded, shoot, world, Tubes)
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OLIVE = os.path.join(ROOT, CORE, "olive_stage_16.webp")
@@ -41,6 +42,7 @@ OLIVE_UP = 190            # 올리브 가지 그림자를 병과 접시의 그�
 CUT = 600                  # 벽 그림과 콘솔 그림을 나누는 y
 DIST, EYE, DEPTH = 230, 40, 30
 JAR_X, JAR_Y = 246 if WIDE else 162, 12.0   # 병 가운데 (dp, 앞에서 안쪽으로)
+SUN = Vector((0.80, 0.62, -0.50)).normalized()   # 해가 나아가는 쪽: 왼쪽 앞 위에서 든다
 JARS = {100: 200, 30: 157, 14: 130}   # 병 크기별 보이는 높이 (dp)
 
 
@@ -114,7 +116,7 @@ def window_mask(path):
 
 def window_sun(tmp, strength):
     """왼쪽 위 창으로 비스듬히 드는 아침 해. 창 그림을 해와 벽 사이에 세워 그림자를 만든다."""
-    d = Vector((0.80, 0.62, -0.50)).normalized()
+    d = SUN
     right = d.cross(Vector((0, 0, 1))).normalized()
     up = right.cross(d).normalized()
     w, h = 94.3 if WIDE else 64.0, 82.0 * 1190 / 900
@@ -268,54 +270,123 @@ def dish(tmp):
     save(DETAIL, "detail_dish_front.webp", front_layer, 94)
 
 
-# ---------------------------------------------------------------- 시작한 날을 적은 종이
+# ---------------------------------------------------------------- 시작한 날을 적은 천
 
-CARD_Y = 13.5              # 종이가 선 자리 (앞에서 안쪽으로). 병 가운데보다 조금 뒤다
-CARD = (9.0, 6.6, 0.75)    # 종이의 폭과 높이, 받침에 꽂힌 바닥의 높이
+TAG = (58, 74, 26)         # 천의 폭과 높이, 못에서 천 윗단까지 늘어진 끈 (dp)
+HEM = 13                   # 천 윗단에서 박음질까지
 
 
-def paper(name):
-    """도톰한 면 종이: 결이 거의 보이지 않는 따뜻한 흰색."""
+def cotton(name):
+    """바래지 않은 광목: 고르지 않은 올과 드문드문 박힌 목화씨 부스러기."""
     m, nt, out = material(name)
-    co = add(nt, "ShaderNodeNewGeometry").outputs["Position"]
-    n = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 5.0, "Detail": 6.0, "Roughness": 0.7}).outputs[0]
+    M = lambda op, p, q=0.0: math_node(nt, op, p, q)
+    co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
+
+    def noise(scale, detail=2.0):
+        return add(nt, "ShaderNodeTexNoise", {"Vector": add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": scale}).outputs[0], "Scale": 1.0, "Detail": detail}).outputs[0]
+    weave = M("MULTIPLY", M("ADD", noise((26, 26, 2.2)), noise((2.2, 2.2, 26))), 0.5)
+    cloud, fleck = noise((0.35, 0.35, 0.35), 3.0), noise((9, 9, 7), 1.0)
+    tone = M("ADD", M("MULTIPLY", weave, 0.75), M("MULTIPLY", cloud, 0.25))
+    col = ramp(nt, tone, [(0.30, (0.70, 0.63, 0.515)), (0.52, (0.80, 0.74, 0.635)), (0.74, (0.87, 0.82, 0.73))])
+    col = mix(nt, ramp(nt, fleck, [(0.735, (0, 0, 0)), (0.76, (0.55, 0.55, 0.55))]), col, (0.36, 0.26, 0.16))
     b = add(nt, "ShaderNodeBsdfPrincipled", {
-        "Base Color": ramp(nt, n, [(0.3, (0.84, 0.815, 0.775)), (0.7, (0.90, 0.88, 0.845))]), "Roughness": 0.9, "Specular IOR Level": 0.15,
-        "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.22, "Distance": 0.05, "Height": n}).outputs[0]})
+        "Base Color": col, "Roughness": 0.95, "Specular IOR Level": 0.1, "Sheen Weight": 0.2,
+        "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.45, "Distance": 0.03, "Height": weave}).outputs[0]})
     nt.links.new(b.outputs[0], out.inputs[0])
     return m
 
 
-def card(tmp):
-    """황동 받침에 꽂은 종이. 글자는 앱이 얹는다. 병 뒤로 지나는 긴 그림자까지 한 장이다."""
+def drape(x, down):
+    """천의 앞면이 벽에서 뜬 거리: 끈에 걸린 윗단은 붙고, 아래로 갈수록 느슨하게 들리며 왼쪽 아래 귀가 조금 말린다."""
+    w, h, _ = TAG
+    u, v = x / w, down / h
+    lift = 0.22 + 0.10 * v + 0.05 * math.sin(5.2 * u + 1.9 * v + 0.6) * v
+    return lift + 0.42 * max(0.0, v - 0.62 - 0.5 * (u + 0.5)) ** 1.5 * 4 + 0.05 * math.sin(math.pi * (u + 0.5))
+
+
+def cloth(mat, rng, sheet):
+    """천 한 장. 맨 뒤 장은 왼쪽 아래로 살짝 비켜 있다. 마름질한 가장자리는 곧지 않고 올이 풀려 있다."""
+    w, h, cord = TAG
+    nx, nz = 88, 112
+    ragged = [[rng.uniform(-0.22, 0.22) for _ in range(nz + 1)] for _ in range(4)]
+    spot = lambda x, down: (x / U, -drape(x, down) + 0.12 * sheet, -(cord + down) / U)
+    verts = []
+    for j in range(nz + 1):
+        for i in range(nx + 1):
+            s, t = i / nx, j / nz
+            x = -w / 2 + w * s + (1 - s) ** 24 * ragged[0][j] + s ** 24 * ragged[1][j] - 0.9 * sheet
+            down = h * t + (1 - t) ** 24 * ragged[2][i] + t ** 24 * ragged[3][i] + 0.7 * sheet
+            verts.append(spot(x, down))
+    faces = []
+    for j in range(nz):
+        for i in range(nx):
+            x, down = -w / 2 + w * (i + 0.5) / nx, h * (j + 0.5) / nz
+            if math.hypot(x, down - 5.5) > 1.05:      # 끈을 꿴 구멍
+                k = j * (nx + 1) + i
+                faces.append((k, k + 1, k + nx + 2, k + nx + 1))
+    parts = [mesh_object(f"cloth{sheet}", verts, faces, mat)]
+    parts[0].modifiers.new("thick", "SOLIDIFY").thickness = 0.035
+    loose = Tubes()
+    for _ in range(46):
+        side = rng.choice("lllbbr")
+        a, r = rng.random(), rng.uniform(0.8, 3.4)
+        x, down, dx, dz = {"l": (-w / 2, h * a, -1, 0), "r": (w / 2, h * a, 1, 0), "b": (w * (a - 0.5), h, 0, 1)}[side]
+        bend = rng.uniform(-1.4, 1.4)
+        pts = [Vector(spot(x + dx * r * k + (bend * k * k if dz else 0), down + dz * r * k + (bend * k * k if dx else 0) + 0.5 * k * k)) for k in (-0.2, 0.3, 0.7, 1.0)]
+        loose.add(pts, [0.018, 0.016, 0.013, 0.008], 4)
+    parts.append(mesh_object(f"loose{sheet}", loose.v, loose.f, mat))
+    return parts
+
+
+def hanging(rng):
+    """황동 못에 삼끈으로 건 천 두 장. 원점은 벽의 못 자리다."""
+    w, h, cord = TAG
+    parts = [ob for sheet in (0, 1) for ob in cloth(cotton(f"cotton{sheet}"), rng, sheet)]
+    seam = Tubes()
+    for i in range(24):
+        x = -w / 2 + 2.6 + i * (w - 5.2) / 24
+        pts = [Vector(((x + d) / U, -drape(x + d, HEM) - out, -(cord + HEM) / U)) for d, out in ((0, -0.02), (0.35, 0.035), (1.15, 0.035), (1.5, -0.02))]
+        seam.add(pts, [0.028] * 4, 5)
+    parts.append(mesh_object("seam", seam.v, seam.f, plain("thread", (0.90, 0.86, 0.78), 0.8)))
+    twine = Tubes()
+    hole = -(cord + 5.5) / U
+    front = -drape(0, 5.5)
+    loop = [Vector(p) for p in ((0.02, front + 0.25, hole + 0.02), (-0.03, front - 0.10, hole + 0.12), (-0.20, front - 0.10, hole + 1.1), (-0.27, -0.42, hole + 2.3),
+                                (-0.17, -0.48, -0.10), (0.0, -0.48, 0.17), (0.17, -0.48, -0.10), (0.25, -0.40, hole + 2.2), (0.16, front - 0.14, hole + 1.0), (0.04, front - 0.12, hole + 0.12), (0.03, front + 0.25, hole))]
+    strand(twine, resample(loop, 0.05), 0.085, rng, plies=2, twist=0.5, hair=3)
+    parts.append(mesh_object("twine", twine.v, twine.f, jute("jute", (0.62, 0.48, 0.31), (0.36, 0.25, 0.14))))
+    nail = lathe("nail", rounded([(0.001, -0.3), (0.11, -0.3), (0.11, 0.55), (0.27, 0.58), (0.25, 0.70), (0.001, 0.76)], 0.03, 4), brass("brass"), 64)
+    nail.rotation_euler = (math.pi / 2, 0, 0)
+    return parts + [nail]
+
+
+def tag(tmp):
+    """벽 왼쪽 위에 걸린 천. 글자는 앱이 얹는다. 벽에 지는 그림자까지 한 장이다."""
     scale = 2 if QUICK else 4
-    w, h, front = 260, 96, 88
+    w, h, nail = 100, 128, 14
     layers = []
-    for part in ("card", "shadow", "bare"):
-        sc = stage(tmp, scale, w, h, front)
+    for part in ("tag", "shadow", "bare"):
+        sc = reset()
+        camera(sc, w * scale, h * scale, U * scale, DIST + DEPTH, -(h / 2 - nail) / U, nail * scale)
         if part != "bare":
-            foot = lathe("foot", rounded([(0.001, 0), (1.75, 0), (1.75, 1.05), (0.001, 1.05)], 0.16, 4), brass("brass"), 96)
-            foot.location = (0, CARD_Y, 0)
-            cw, ch, low = CARD
-            sheet = box("sheet", (-cw / 2, -0.07, 0), (cw / 2, 0.07, ch), paper("paper"), 0.03)
-            sheet.location, sheet.rotation_euler = (0, CARD_Y, low), (math.radians(-5), 0, 0)
-            if part == "shadow":
-                hidden(foot), hidden(sheet)
-        if part != "card":
-            catcher((-60, 0, -1), (60, DEPTH, 0))
-        morning(tmp)
-        if part == "card":
-            hidden(box("table", (-60, 0, -1), (60, DEPTH, 0), plain("table", (0.56, 0.37, 0.20), 0.6), 0))
-        layers.append(shoot(sc, f"{tmp}/card_{part}.png", 200))
+            for ob in hanging(random.Random(5)):
+                if part == "shadow":
+                    hidden(ob)
+        if part != "tag":
+            catcher((-60, 0, -60), (60, 2, 60))
+        world(0.74, (0.95, 0.98, 1.0))
+        light("AREA", (-190, -290, 190), (0, 0, -5), 205000, 140, (0.965, 0.98, 1))
+        light("SUN", tuple(-SUN * 500), (0, 0, 0), 1.75, 0.09, (1, 0.965, 0.91))
+        if part == "tag":
+            hidden(box("wall", (-60, 0, -60), (60, 2, 60), plain("wall", (0.86, 0.855, 0.845), 0.9), 0))
+        layers.append(shoot(sc, f"{tmp}/tag_{part}.png", 200))
     body, shade, bare = layers
     a = cast_only(shade, bare)
-    ys, xs = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32)
-    edge = np.minimum(np.minimum(xs, a.shape[1] - 1 - xs), a.shape[0] - 1 - ys) / (6 * scale)
-    shade[..., :3], shade[..., 3] = (22, 30, 38), (np.clip(a - 8, 0, 255) * np.clip(edge, 0, 1)).astype(np.uint8)
-    save(DETAIL, "detail_card.webp", over(body, shade), 94)
+    shade[..., :3], shade[..., 3] = (22, 30, 38), np.clip(a - 6, 0, 255).astype(np.uint8)
+    save(DETAIL, "detail_tag.webp", over(body, shade), 94)
 
 
-ALL = {"scene": scene, "shadows": shadows, "dish": dish, "card": card}
+ALL = {"scene": scene, "shadows": shadows, "dish": dish, "tag": tag}
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
