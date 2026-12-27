@@ -141,7 +141,7 @@ internal fun HabitDetailScreen(
     light: RoomLight = rememberCloseUpLight(null),
 ) {
     Box(modifier = modifier.fillMaxSize().drawBehind { drawRect(light.shade(Color.White)) }) {
-        // 햇살 드는 벽 앞의 오크 콘솔 한 채: 상판의 병·접시, 서랍의 이름, 열린 칸의 완성 병
+        // 흰 벽을 파낸 벽감: 병과 오늘 담을 구슬, 그 아래의 이름과 담은 수
         RoomInk(light) { DetailStage(state = state, light = light, onIntent = onIntent) }
         SceneTopBar(state = state, light = light, onIntent = onIntent, onBack = onBack)
         if (state.isMissing) {
@@ -269,15 +269,13 @@ private fun BackButton(
     )
 }
 
-
 /** 다른 화면의 머리줄과 같은 높이. 날짜는 그 가운데에 온다 (2026-12-27). */
 private val DATE_ROW_HEIGHT = 56.dp
 
 /** 스낵바 높이(약 48)와 간격. 도착 안내가 스낵바 아래로 내려가는 거리. */
 private val SNACKBAR_STACK_OFFSET = 56.dp
 
-/** 담기·도착 안내가 상태 바 아래에서 떨어지는 거리 (2026-12-14, 12dp → 28dp: 너무 붙어 보임) */
-/** 날짜 줄([DATE_ROW_HEIGHT]) 아래로 띄운다. */
+/** 담기·도착 안내가 상태 바에서 떨어지는 거리: 날짜 줄([DATE_ROW_HEIGHT]) 바로 아래, 벽감 위 여백에 뜬다. */
 private val TOAST_TOP_PADDING = 60.dp
 
 /** 담기 안내(위 [TOAST_TOP_PADDING]) 바로 아래. */

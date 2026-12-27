@@ -9,20 +9,15 @@
     </plurals>
     <string name="habit_detail_resurfaced_open">그날 기록 보기</string>
     <string name="habit_detail_jar_full">가득 찼어요. 뚜껑을 닫아 보관해요.</string>
-    <plurals name="habit_detail_shelf_label">
-        <item quantity="other">선반 · %1$d병</item>
-    </plurals>
-    <string name="habit_detail_shelf_empty_hint">%1$d알을 모으면 이곳에 보관됩니다.</string>
-    <string name="habit_detail_shelf_empty_label">선반</string>
     <string name="habit_detail_shelf_jar_title">%1$d번째 병</string>
     <string name="habit_detail_shelf_jar_range">%1$s – %2$s</string>
     <plurals name="habit_detail_shelf_jar_notes">
         <item quantity="other">구슬 %2$d알 · 메모 %1$d개</item>
     </plurals>
-    <plurals name="habit_detail_dish_left">
+    <plurals name="habit_detail_left_today">
         <item quantity="other">오늘 %1$d알 남음</item>
     </plurals>
-    <string name="habit_detail_dish_empty">오늘은 다 담았어요</string>
+    <string name="habit_detail_done_today">오늘은 다 담았어요</string>
     <string name="habit_detail_drop">구슬 담기</string>
     <string name="habit_detail_seal">뚜껑 닫기</string>
     <string name="habit_detail_open_board">기록 보기</string>
@@ -84,9 +79,14 @@
     <string name="habit_detail_shared_today">오늘 나 %1$d · %2$s %3$d</string>
     <string name="habit_detail_missing_body">지워졌거나 아직 이 기기에 없는 병이에요.</string>
     <string name="habit_detail_missing_back">돌아가기</string>
-    <string name="habit_detail_pace">매일 %1$d알 · 연속 %2$d일</string>
     <string name="habit_detail_locked">구독이 끝나 새 구슬은 담을 수 없어요. 기록은 계속 볼 수 있어요.</string>
     <string name="habit_detail_upgrade">구독하고 계속 담기</string>
+    <string name="habit_detail_finished_jars">완성한 병 %1$d</string>
+    <string name="habit_detail_jar_previous">이전 병</string>
+    <string name="habit_detail_jar_next">다음 병</string>
+    <plurals name="habit_detail_streak">
+        <item quantity="other">연속 %1$d일</item>
+    </plurals>
     <string name="habit_detail_pace_only">매일 %1$d알</string>
     <string name="habit_detail_history_empty">아직 이 해에 담은 구슬이 없어요</string>
     <plurals name="habit_detail_history_first_day">

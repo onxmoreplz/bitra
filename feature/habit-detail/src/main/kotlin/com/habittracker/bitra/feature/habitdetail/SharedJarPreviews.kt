@@ -22,7 +22,6 @@ import java.time.ZoneId
 
 /*
  * 함께 채우는 병 화면의 프리뷰 (시안 26·30·31). 캡처 테스트(TEST-05)도 이 프리뷰를 그린다.
- * 위쪽 3D 장면은 Robolectric 에서 그릴 수 없어 시트·창·안내만 따로 그린다.
  */
 
 private val PreviewZone: ZoneId = ZoneId.of("Asia/Seoul")
@@ -66,35 +65,31 @@ private fun sharedPreviewState(): HabitDetailState {
 
 private const val HOURS_8 = 8L * 60 * 60
 
-@Preview(heightDp = 420)
-@Composable
-internal fun SharedHabitSheetPreview() {
-    HabitTrackerTheme { HabitSheet(state = sharedPreviewState(), onIntent = {}) }
-}
-
-/** 밤에 함께 채우는 병: 서랍에 적힌 두 사람의 몫이 읽히는지 본다 (2026-12-28). */
 @Preview
 @Composable
-internal fun SharedHabitDetailNightPreview() {
-    HabitTrackerTheme(night = true) {
-        HabitDetailScreen(
-            state = sharedPreviewState(),
-            onIntent = {},
-            onBack = {},
-            light = rememberCloseUpLight(DayPart.NIGHT),
-        )
+internal fun SharedHabitDetailPreview() = SharedCase(sharedPreviewState())
+
+/** 밤에 함께 채우는 병: 벽에 적힌 두 사람의 몫이 읽히는지 본다 (2026-12-28). */
+@Preview
+@Composable
+internal fun SharedHabitDetailNightPreview() = SharedCase(sharedPreviewState(), DayPart.NIGHT)
+
+@Composable
+private fun SharedCase(state: HabitDetailState, dayPart: DayPart? = null) {
+    HabitTrackerTheme(night = dayPart == DayPart.NIGHT) {
+        HabitDetailScreen(state = state, onIntent = {}, onBack = {}, light = rememberCloseUpLight(dayPart))
     }
 }
 
 /** 아직 아무도 참여하지 않은 병: "Waiting for someone" 과 초대 링크. */
-@Preview(heightDp = 420)
+@Preview
 @Composable
-internal fun SharedHabitSheetWaitingPreview() {
+internal fun SharedHabitDetailWaitingPreview() {
     val state = sharedPreviewState().let { full ->
         val mine = full.drops.filter { it.ownerUid == Me.uid }.take(3)
         full.copy(drops = mine, totalBeads = mine.size, shared = SharedJarInfo(listOf(Me), myUid = Me.uid))
     }
-    HabitTrackerTheme { HabitSheet(state = state, onIntent = {}) }
+    SharedCase(state)
 }
 
 @Preview(widthDp = 411, heightDp = 1800)

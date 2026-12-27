@@ -26,7 +26,7 @@ import com.habittracker.bitra.core.model.BeadColor
 import kotlin.math.roundToInt
 
 /**
- * 병 밖에 가만히 놓인 구슬 몇 알 (2026-12-23, 상세 화면의 접시). 병 안 구슬과 같은 그림이다.
+ * 병 밖에 가만히 놓인 구슬 몇 알 (2026-12-23, 상세 화면의 오늘 담을 구슬). 병 안 구슬과 같은 그림이다.
  * 한 알을 가운데 두고 여섯 알이 둘러앉고, 여덟째부터는 그 위에 얹힌다. 굴러다니지 않으므로 물리를 돌리지 않는다.
  * 집어 간 구슬은 그 자리에서 천천히 옅어지고, 남은 구슬은 그동안 가운데로 조금씩 모인다 (2026-12-23).
  *
@@ -122,7 +122,7 @@ private fun DrawScope.drawLooseBead(
     )
 }
 
-/** 접시에 놓을 수 있는 가장 많은 구슬 수 (하루 최대 구슬 수의 가장 큰 값과 같다). */
+/** 병 밖에 놓을 수 있는 가장 많은 구슬 수 (하루 최대 구슬 수의 가장 큰 값과 같다). */
 const val MAX_LOOSE = 10
 
 /** 정삼각형으로 맞닿은 구슬 사이의 앞뒤 간격 √3, 세 알의 무게중심까지 √3/3, 그 위 구슬의 높이 2√(2/3). */
@@ -149,14 +149,14 @@ private val DrawOrder = LoosePlaces.indices.sortedWith(compareBy({ LoosePlaces[i
 /** 집어 간 구슬이 옅어지는 시간. 담은 구슬이 병에 떨어져 멎을 즈음 다 사라진다. */
 private const val FADE_MILLIS = 800
 
-/** 상판을 내려다보는 기울기. 콘솔 그림의 카메라와 같다 (`scripts/main/render_console.py`). */
+/** 돌을 내려다보는 기울기. 벽감 그림의 카메라와 같다 (`scripts/main/render_niche.py`). */
 private const val FLOOR_TILT = 0.166f
 private const val HALF = 0.5f
 private const val SHADE_LAYERS = 3
 private const val SHADE_STEP = 0.26f
 private const val SHADE_FLATTEN = 0.3f
 
-/** 눕는 그림자의 길이와 가운데 자리 (구슬 반지름의 배수). 콘솔 그림의 해와 같은 쪽이다. */
+/** 눕는 그림자의 길이와 가운데 자리 (구슬 반지름의 배수). 벽감 그림의 해와 같은 쪽이다. */
 private const val CAST_LENGTH = 2.9f
 private const val CAST_DX = 0.95f
 private const val CAST_DY = 0.12f

@@ -326,7 +326,9 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             drawBeads(world, simulation.positions, paint, simulation.previousPositions, simulation.renderAlpha)
             drawGlassFront(world.beadCount)
             val calloutReady = overlayAlpha > 0f && simulation.settled
-            if (callout != null && calloutReady && world.beadCount > 0) {
+            // 방금 담은 구슬을 짚어 주는 화면에서는 그 구슬이 있을 때만 글줄을 단다 (2026-12-28)
+            val hasSubject = if (highlightLatest) highlighted >= 0 else world.beadCount > 0
+            if (callout != null && calloutReady && hasSubject) {
                 drawCallout(projection, world, simulation.positions, callout, overlayAlpha)
             }
             if (simulation.lidShown) drawLid(simulation.lidProgress)

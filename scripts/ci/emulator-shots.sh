@@ -120,7 +120,7 @@ tap "모래가 다 흘렀어요" && sleep 10 && shot 88_hourglass_done || true
 adb shell am force-stop "$PKG"
 start 30
 tap "책 읽기" && sleep 30 && shot 06_detail || true
-# 한 알 담으면 접시에서 빠지고 안내가 내려온다. 되돌려 두어 뒤 장면의 기록은 그대로 둔다
+# 한 알 담으면 돌 위의 구슬이 하나 줄고 안내가 내려온다. 되돌려 두어 뒤 장면의 기록은 그대로 둔다
 tap "구슬 담기" && sleep 10 && shot 33_detail_added && tap "되돌리기" && sleep 5 || true
 tap "기록 보기" && sleep 12 && shot 10_record_year || true
 # 기록 화면을 내려 달·요일·메모까지 보고, 메모를 눌러 쓰는 시트를 연다
@@ -130,7 +130,7 @@ bottom; shot 10_record_year_4
 adb shell am force-stop "$PKG"
 start 30
 tap "물 마시기" && sleep 30 && shot 34_detail_small_jar || true
-tap "1번째 병" && sleep 8 && shot 35_jar_notes || true
+tap "완성한 병" && sleep 8 && shot 35_jar_notes || true
 adb shell am force-stop "$PKG"
 start 30
 tap "달력 열기" && sleep 12 && shot 09_calendar || true
@@ -189,7 +189,7 @@ adb shell settings put system font_scale 2.0
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 5
 start 30
 shot 50_big_font_rotated_main
-tap "물 마시기" && sleep 20 && tap "1번째 병" && sleep 8 && shot 51_big_font_jar_notes || true
+tap "물 마시기" && sleep 20 && tap "완성한 병" && sleep 8 && shot 51_big_font_jar_notes || true
 adb shell am force-stop "$PKG"
 start 25
 tap "설정" && sleep 6 && tap "Google로 로그인" && sleep 8 && shot 52_big_font_sign_in || true
