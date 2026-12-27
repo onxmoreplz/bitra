@@ -137,7 +137,7 @@ private fun TableTop(
                     beadDiameter = beadDiameter,
                     onDrop = { onIntent(HabitDetailIntent.DropBead) },
                     modifier = Modifier.standOnFloor(
-                        centerX = min(metrics.at(metrics.kind.dishX), maxWidth - ScreenEdge - dish.touch.width / 2),
+                        centerX = min(metrics.at(metrics.kind.spots.dishX), maxWidth - ScreenEdge - dish.touch.width / 2),
                         size = dish.touch,
                         below = dish.belowCenter,
                     ),
@@ -154,10 +154,10 @@ private fun TableTop(
             shelfSlot = shelfSlot,
             onIntent = onIntent,
             modifier = Modifier.standOnFloor(
-                centerX = metrics.at(metrics.kind.jarX),
+                centerX = metrics.at(metrics.kind.spots.jarX),
                 // 병 오른쪽 지시선이 화면 끝까지 쓸 수 있게, 병을 가운데 둔 채 장면을 화면보다 넓게 잡는다
                 size = DpSize(
-                    width = (maxWidth - metrics.at(metrics.kind.jarX)) * 2,
+                    width = (maxWidth - metrics.at(metrics.kind.spots.jarX)) * 2,
                     height = jarHeight / JarSceneLayout.VISIBLE_JAR_FRACTION,
                 ),
                 floorFraction = JarSceneLayout.FLOOR_FRACTION,
@@ -176,7 +176,7 @@ private fun StartDate(state: HabitDetailState, metrics: ConsoleMetrics, modifier
         today = state.today,
         metrics = metrics,
         modifier = modifier.standOnFloor(
-            centerX = metrics.at(metrics.kind.cardX),
+            centerX = metrics.at(metrics.kind.spots.cardX),
             size = StartCardArt.size(metrics),
             below = metrics.at(StartCardArt.BELOW_FLOOR),
         ),

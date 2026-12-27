@@ -107,7 +107,7 @@ internal object StartCardArt {
 }
 
 private const val LABEL_SIZE = 10f
-private const val DATE_SIZE = 13f
+private const val DATE_SIZE = 12f
 private const val LINE = 1.35f
 private val LabelInk = Color(0xFF84705C)
 private val DateInk = Color(0xFF3C342D)
