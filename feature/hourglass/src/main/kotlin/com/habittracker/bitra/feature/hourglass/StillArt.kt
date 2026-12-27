@@ -11,13 +11,13 @@ import androidx.compose.ui.res.imageResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** 모래시계 화면의 그림 한 벌. 해가 높을 때([high])와 낮을 때([low])의 정물, 눈금이 아래·위에 있는 유리, 모래 알갱이. */
+/** 모래시계 화면의 그림 한 벌. 해가 높을 때([high])와 낮을 때([low])의 정물, 빈 유리, 모래 알갱이와 줄기. */
 internal class StillArt(
     val high: ImageBitmap,
     val low: ImageBitmap,
-    val glassDown: ImageBitmap,
-    val glassUp: ImageBitmap,
+    val glass: ImageBitmap,
     val grain: ImageBitmap,
+    val stream: ImageBitmap,
 ) {
     companion object {
         fun load(resources: Resources, wide: Boolean): StillArt {
@@ -25,9 +25,9 @@ internal class StillArt(
             return StillArt(
                 high = read(if (wide) R.drawable.still_wide_high else R.drawable.still_phone_high),
                 low = read(if (wide) R.drawable.still_wide_low else R.drawable.still_phone_low),
-                glassDown = read(R.drawable.glass_down),
-                glassUp = read(R.drawable.glass_up),
+                glass = read(R.drawable.hourglass_glass),
                 grain = read(R.drawable.sand_grain),
+                stream = read(R.drawable.sand_stream),
             )
         }
     }

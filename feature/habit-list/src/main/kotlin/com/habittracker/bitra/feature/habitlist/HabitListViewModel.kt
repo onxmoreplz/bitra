@@ -121,7 +121,7 @@ class HabitListViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    /** 모래시계가 흐르는 동안에는 선반의 모래시계도 같은 속도로 줄어든다. 그림이 다섯 장이라 그만큼만 나눠 바꾼다. */
+    /** 모래시계가 흐르는 동안에는 선반의 모래시계도 같은 속도로 줄어든다. 그림이 다섯 장이라 4분의 1씩 나눠 바꾼다. */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeHourglass() {
         services.hourglass.run
@@ -129,15 +129,15 @@ class HabitListViewModel @Inject constructor(
                 flow {
                     var left = run?.left(timeSource.now()) ?: 0f
                     while (run != null && left > 0f) {
-                        emit(HabitListReducer.sandLevel(left))
+                        emit(HabitListReducer.sandQuarters(left))
                         delay(minOf(run.remaining(timeSource.now()).toMillis(), SAND_CHECK_MILLIS))
                         left = run.left(timeSource.now())
                     }
-                    emit(null)
+                    emit(0)
                 }
             }
             .distinctUntilChanged()
-            .onEach { level -> mutableState.update { it.copy(runningSand = level) } }
+            .onEach { quarters -> mutableState.update { it.copy(sandQuarters = quarters) } }
             .launchIn(viewModelScope)
     }
 

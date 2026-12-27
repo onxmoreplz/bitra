@@ -1,6 +1,5 @@
 package com.habittracker.bitra.core.designsystem.component
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -12,18 +11,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.R
-import com.habittracker.bitra.core.model.DayPart
 
 /**
- * 맨 위 선반의 모래시계 (2026-12-26 사용자 결정). 하루가 지날수록 위의 모래가 아래로 내려간다.
- * 시간대 배경을 껐으면([part] 가 null) 모래가 반쯤 남은 채로 서 있다.
- * 타이머가 흐르는 동안에는 남은 시간에 가장 가까운 그림을 [part] 로 받는다 (2026-12-27).
+ * 맨 위 선반의 모래시계. 평소에는 모래가 모두 아래에 내려와 있다 (2026-12-27 사용자 결정, 시간대마다 내려가던 것을 바꿈).
+ * 타이머가 흐르는 동안에는 위 칸에 남은 모래를 [quarters] 로 받아 4분의 1씩 줄어든다.
  * 그림은 `scripts/main/render_hourglass.py` 가 3D 로 만든다: 유리 뒤의 벽이 비치도록 투명하다.
  */
 @Composable
-fun Hourglass(part: DayPart?, contentDescription: String?, modifier: Modifier = Modifier) {
+fun Hourglass(quarters: Int, contentDescription: String?, modifier: Modifier = Modifier) {
     Crossfade(
-        targetState = hourglassArt(part),
+        targetState = HourglassArt[quarters.coerceIn(HourglassArt.indices)],
         animationSpec = tween(LIGHT_TURN_MILLIS),
         label = "hourglass",
         modifier = modifier,
@@ -39,14 +36,14 @@ fun Hourglass(part: DayPart?, contentDescription: String?, modifier: Modifier = 
     }
 }
 
-@DrawableRes
-private fun hourglassArt(part: DayPart?): Int = when (part) {
-    DayPart.MORNING -> R.drawable.hourglass_morning
-    DayPart.NOON, null -> R.drawable.hourglass_noon
-    DayPart.EVENING -> R.drawable.hourglass_evening
-    DayPart.DUSK -> R.drawable.hourglass_dusk
-    DayPart.NIGHT -> R.drawable.hourglass_night
-}
+/** 위 칸에 모래가 없는 것부터 가득 찬 것까지, 4분의 1씩. */
+private val HourglassArt = listOf(
+    R.drawable.hourglass_empty,
+    R.drawable.hourglass_quarter,
+    R.drawable.hourglass_half,
+    R.drawable.hourglass_three_quarters,
+    R.drawable.hourglass_full,
+)
 
 /** 둘레의 그림자까지 담은 그림 크기. */
 private val HourglassWidth = 60.dp

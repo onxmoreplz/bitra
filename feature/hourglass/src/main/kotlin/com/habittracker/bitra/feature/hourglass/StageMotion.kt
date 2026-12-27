@@ -25,28 +25,23 @@ internal class StageMotion(state: HourglassState) {
     /** 줄기가 목에서 바닥까지 내려온 정도. */
     val pour = Animatable(1f)
 
-    /** 눈금이 위 칸에 있는 유리로 바뀐 정도. */
-    val marksUp = Animatable(if (state.turnedAt == null) 0f else 1f)
-
     /** 해가 낮아진 정도: 모래가 떨어진 만큼 그림자가 길어진다. */
     val sun = Animatable(state.sunset)
 
     private var turnedAt: Instant? = state.turnedAt
 
-    /** 새로 뒤집었으면 유리를 돌리고, 멈췄으면 눈금을 아래로 되돌린다. 보던 중이면 그대로 둔다. */
+    /** 새로 뒤집었으면 유리를 돌린다. 보던 중이면 그대로 둔다. */
     suspend fun turn(state: HourglassState) {
         val before = turnedAt
         turnedAt = state.turnedAt
         if (state.turnedAt == null) {
             flip.snapTo(1f)
-            marksUp.animateTo(0f, tween(SETTLE_MILLIS))
         } else if (state.turnedAt != before) {
             pour.snapTo(0f)
             flip.snapTo(0f)
             upper.snapTo(state.sand)
             lower.snapTo(0f)
             flip.animateTo(1f, tween(FLIP_MILLIS, easing = FastOutSlowInEasing))
-            marksUp.snapTo(1f)
             pour.animateTo(1f, tween(POUR_MILLIS, easing = FastOutLinearInEasing))
         }
     }
@@ -65,7 +60,7 @@ internal class StageMotion(state: HourglassState) {
     }
 
     private companion object {
-        const val FLIP_MILLIS = 1_100
+        const val FLIP_MILLIS = 1_500
         const val POUR_MILLIS = 320
         const val TICK_MILLIS = 1_000
         const val SETTLE_MILLIS = 800

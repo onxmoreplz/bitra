@@ -1,11 +1,11 @@
 """모래시계 화면의 정물을 3D 로 렌더링한다 (Blender Cycles, 2026-12-27). 모래시계 모양은 render_hourglass.py 와 같다.
 
   still_{phone,wide}_{high,low}.webp   회벽과 트래버틴 돌, 나무 구슬, 모래시계의 그림자. 해가 높을 때와 낮을 때
-  glass_{up,down}.webp                 모래가 없는 유리. 눈금이 위 칸에 있는 것과 아래 칸에 있는 것
-  sand_grain.webp                      모래 알갱이 (이어 붙이는 타일)
+  hourglass_glass.webp                 모래가 없는 유리
+  sand_grain.webp, sand_stream.webp    모래 알갱이와 떨어지는 줄기 (이어 붙이는 타일)
 
 모래는 넣지 않는다: 남은 시간만큼 앱이 그린다 (feature:hourglass 의 SandShape).
-치수는 dp 이고 앱의 StillLayout.kt 와 같아야 한다. 원점은 모래시계 가운데(가로)와 돌 앞 모서리(세로)다.
+치수는 dp 이고 앱의 StillScene.kt 와 같아야 한다. 원점은 모래시계 가운데(가로)와 돌 앞 모서리(세로)다.
 사용: python3 scripts/main/render_hourglass_still.py <임시폴더> [이름 ...]   (저장소 루트에서)
 """
 import math
@@ -22,16 +22,19 @@ sys.path.insert(0, HERE)
 import render_hourglass as hg  # noqa: E402
 from render_props import camera, eased, save, timber  # noqa: E402
 from render_room import (  # noqa: E402
-    add, box, light, material, math_node, mesh_object, mix, plain, ramp, reset, shoot, Tubes, world)
+    add, box, light, material, math_node, mesh_object, mix, plain, ramp, reset, shoot, world)
 
 OUT = "feature/hourglass/src/main/res/drawable-nodpi"
 CM = 17.2                          # 1cm = 17.2dp
 DIST, EYE = 330, 62                # 카메라 거리와 높이 (cm)
 # (모래시계 왼쪽, 오른쪽, 돌 모서리 위, 아래, 1dp 의 픽셀)
-FRAMES = {"phone": (290, 190, 800, 230, 2.25), "wide": (560, 360, 800, 230, 1.6)}
+FRAMES = {"phone": (290, 190, 720, 330, 2.25), "wide": (560, 360, 720, 330, 1.6)}
 GLASS = (125, 125, 500, 20, 2.5)
+# 새긴 글자의 자리: 모래시계 가운데에서 왼쪽으로, 돌 모서리에서 아래로, 반 너비 (dp)
+ENGRAVED = {"phone": (58, 129, 100), "wide": (125, 123, 130)}
 SUNS = {"high": (38, 36), "low": (29, 22)}
 FULL_MINUTES = 60
+SAMPLES = {"glass": 140, "still": 56}
 
 
 def plaster():
@@ -133,86 +136,93 @@ def still(tmp, name, size, sun):
     world(0.22)
     sun_through_leaves(*SUNS[sun])
     light("AREA", (-150, -160, 120), (0, 8, 10), 24000, 120)
-    save(OUT, f"{name}.webp", shoot(sc, f"{tmp}/{name}.png", 56)[..., :3], 90)
+    save(OUT, f"{name}.webp", smoothed(shoot(sc, f"{tmp}/{name}.png", SAMPLES["still"])[..., :3], size), 90)
+
+
+def smoothed(picture, size):
+    """글자를 새기는 자리의 돌 구멍을 메운다: 구멍이 글자 획처럼 읽혔다. 자리는 앱의 StillScene 과 같다."""
+    left, _, above, _, px = FRAMES[size]
+    aside, down, half = ENGRAVED[size]
+    x, y, w, h = ((left - aside) * px, (above + down) * px, half * px, 24 * px)
+    grey = cv2.cvtColor(picture, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    # 돌의 층은 가로로 흐르므로 가로로만 흐린 것과 견주어 구멍만 고른다
+    holes = (np.abs(cv2.GaussianBlur(grey, (0, 0), 26 * px / 2, sigmaY=0.6) - grey) > 6).astype(np.uint8)
+    holes = cv2.dilate(holes, np.ones((7, 11), np.uint8))
+    kept = np.zeros_like(holes)
+    kept[round(y - h):round(y + h), round(x - w):round(x + w)] = 1
+    return cv2.inpaint(picture, holes * kept, 4, cv2.INPAINT_TELEA)
 
 
 def fill_lower(minutes):
     """아래 칸에 [minutes] 분어치 모래. 그림자를 만드는 데만 쓴다."""
     m = hg.lower_level(hg.FULL * minutes / FULL_MINUTES)
-    reach = hg.R - hg.WALL
     # 유리 바닥이 비었을 때 밑이 새까맣게 비치지 않게, 빛을 반쯤 통과시켜 그림자를 옅게 한다
     veil, nt, out = material("veil")
-    nt.links.new(add(nt, "ShaderNodeBsdfTransparent", {"Color": (0.52, 0.52, 0.52, 1)}).outputs[0], out.inputs[0])
-    hg.turned("heap", [(0, hg.WALL + 0.4), (reach - 0.3, hg.WALL + 0.6), (reach - 0.1, hg.WALL + max(0.7, m)), (0, hg.WALL + m + hg.HEAP * reach)], veil)
+    nt.links.new(add(nt, "ShaderNodeBsdfTransparent", {"Color": (0.74, 0.74, 0.74, 1)}).outputs[0], out.inputs[0])
+    hs = np.linspace(hg.FLOOR + 0.05, m + hg.HEAP * (hg.R - hg.WALL) - 0.05, 40)
+    hg.turned("heap", [(0, hg.WALL + hs[0])] + [(hg.heap_radius(m, q) - 0.05, hg.WALL + q) for q in hs], veil)
 
 
-def etched(marks_up):
-    """유리에 새긴 눈금: 5분마다, 모래 부피로 잰 자리라 간격이 고르지 않다."""
-    ink = plain("etch", (0.16, 0.13, 0.11), 0.6)
-    t = Tubes()
-    for minute in range(5, FULL_MINUTES + 1, 5):
-        level = hg.upper_level(hg.FULL * minute / FULL_MINUTES)
-        z, r = hg.H / 2 + (level if marks_up else -level), hg.outer(level) + 0.012
-        half, middle = math.radians(17 if minute % 10 == 0 else 8), -math.pi / 2 - math.radians(38)
-        arc = [Vector((hg.CENTRE[0] + r * math.cos(a), hg.CENTRE[1] + r * math.sin(a), z)) for a in np.linspace(middle - half, middle + half, 14)]
-        t.add(arc, [0.020] * len(arc), 8)
-    mesh_object("marks", t.v, t.f, ink)
-
-
-def glass(tmp, name, marks_up):
+def glass(tmp):
     layers = []
     for kind, value in (("white", 1.0), ("black", 0.0)):
         sc = frame(GLASS, False)
         hg.shell()
-        etched(marks_up)
         box("wall", (-8.8, 16.9, -60), (8.8, 17.0, 60), hg.glow(value), 0)
-        for x in (-11.4, 11.4):
-            hg.unseen(box("edge", (x - 2.4, 16, -10), (x + 2.4, 17, 60), plain("dark", (0.10, 0.10, 0.105), 1), 0))
-        hg.room_light()
-        light("AREA", (-150, -160, 120), (0, 8, 10), 24000, 120)
-        layers.append(shoot(sc, f"{tmp}/{name}_{kind}.png", 140).astype(np.float32))
-    save(OUT, f"{name}.webp", thinner(clear_from(*layers)), 94)
+        for x in (-11.0, 11.0):
+            hg.unseen(box("edge", (x - 2.0, 16, -10), (x + 2.0, 17, 60), plain("dark", (0.22, 0.22, 0.22), 1), 0))
+        hg.window_light()
+        layers.append(shoot(sc, f"{tmp}/glass_{kind}.png", SAMPLES["glass"]).astype(np.float32))
+    save(OUT, "hourglass_glass.webp", clear_from(*layers), 94)
 
 
 def clear_from(white, black):
-    return hg.clear_picture(white, black, np.zeros(white.shape[:2] + (1,), np.float32), hg.R * 1.012 * CM * GLASS[4])
+    return hg.clear_picture(white, black, np.zeros(white.shape[:2] + (1,), np.float32), hg.R * 1.012 * CM * GLASS[4], GLASS[4])
 
 
-def thinner(picture):
-    """벽이 얇아 보이게 옆선의 검은 테를 옅게 하고, 모래 앞에 비치는 바닥의 둥근 줄도 줄인다."""
-    left, _, above, _, px = GLASS
-    h, w = picture.shape[:2]
-    cm = CM * DIST / (DIST + hg.CENTRE[1])
-    x = np.abs(np.arange(w) / px - left)[None, :] / cm
-    drop = np.arange(h)[:, None] / px - above
-    z = EYE - (drop / (CM * DIST) + EYE / DIST) * (DIST + hg.CENTRE[1])
-    ramp_ = lambda v, a, b: np.clip((v - a) / (b - a), 0, 1)
-    side = ramp_(x, 4.55, 4.95) * ramp_(z, 0.6, 1.6) * ramp_(z, 23.6, 22.6)
-    foot = ramp_(x, 4.6, 4.0) * ramp_(z, 0.2, 0.5) * ramp_(z, 2.6, 2.0)
-    dark = ramp_(picture[..., :3].astype(np.float32).mean(2), 150, 60)
-    out = picture.copy()
-    out[..., 3] = (picture[..., 3] * (1 - dark * np.maximum(side * 0.5, foot * 0.7))).astype(picture.dtype)
-    return out
+SAND = np.array((107, 128, 151)) / 255    # 모래색 (BGR)
+
+
+def looped(rng, shape, blur):
+    """위아래·좌우가 이어지는 무늬. 평균 0, 표준편차 1."""
+    f = np.hypot(*np.meshgrid(np.fft.fftfreq(shape[1]), np.fft.fftfreq(shape[0])))
+    n = np.real(np.fft.ifft2(np.fft.fft2(rng.normal(0, 1, shape)) * np.exp(-(f * blur) ** 2)))
+    return n / n.std()
 
 
 def grain():
-    """이어 붙여도 티가 나지 않는 모래 알갱이."""
+    """이어 붙여도 티가 나지 않는 모래. 알갱이마다 밝기가 다르고, 드문드문 맑은 알과 검은 알이 섞였다."""
     rng = np.random.default_rng(5)
-    n = 256
-    f = np.fft.fftfreq(n)
-    r = np.hypot(*np.meshgrid(f, f))
-    layer = lambda s: np.real(np.fft.ifft2(np.fft.fft2(rng.normal(0, 1, (n, n))) * np.exp(-(r * s) ** 2)))
-    a, b = layer(1.9), layer(5.0)
-    v = 1 + 0.13 * a / a.std() + 0.07 * b / b.std()
-    c = np.clip(np.array((0.030, 0.043, 0.064)) * v[..., None], 0, 1) ** (1 / 2.2)
-    save(OUT, "sand_grain.webp", (c * 255).astype(np.uint8), 90)
+    n = (384, 384)
+    a, b, c, d = looped(rng, n, 2.6), looped(rng, n, 60), looped(rng, n, 3.4), looped(rng, n, 3.4)
+    v = 1 + 0.115 * a + 0.02 * b + 0.34 * np.clip(c - 2.0, 0, 1) - 0.45 * np.clip(d - 1.9, 0, 1)
+    warm = np.clip(looped(rng, n, 3.0), -1.5, 1.5)[..., None] * np.array((-0.030, 0.0, 0.025))
+    save(OUT, "sand_grain.webp", (np.clip(SAND * v[..., None] + warm, 0, 1) * 255).astype(np.uint8), 90)
+
+
+def stream():
+    """떨어지는 줄기 (8×300dp, 1dp = 3px, 위아래로 이어진다). 굵기와 자리가 조금씩 흔들리고 둘레에 흩어진 알이 있다."""
+    rng = np.random.default_rng(11)
+    w, h = 24, 900
+    line = lambda blur: looped(rng, (h, 1), blur)[:, 0]
+    x = np.arange(w)[None, :] + 0.5
+    middle = w / 2 + 0.55 * line(160) + 0.35 * line(30)
+    half = np.clip(1.75 + 0.45 * line(40) + 0.30 * line(9), 0.7, 3.0)
+    alpha = np.clip(half[:, None] - np.abs(x - middle[:, None]) + 0.5, 0, 1) * np.clip(0.86 + 0.20 * looped(rng, (h, w), 3.0), 0.35, 1)
+    for _ in range(150):
+        cy, cx, r = rng.uniform(0, h), w / 2 + rng.normal(0, 2.6), rng.uniform(0.6, 1.1)
+        dy = np.abs(np.arange(h) + 0.5 - cy)
+        away = np.hypot(np.minimum(dy, h - dy)[:, None], x - cx)
+        alpha = np.maximum(alpha, np.clip(r - away + 0.5, 0, 1) * 0.8)
+    v = 0.86 + 0.13 * looped(rng, (h, w), 2.6)
+    save(OUT, "sand_stream.webp", np.dstack([np.clip(SAND * v[..., None], 0, 1), alpha]).__mul__(255).astype(np.uint8), 92)
 
 
 if __name__ == "__main__":
     folder, wanted = sys.argv[1], sys.argv[2:]
     os.makedirs(folder, exist_ok=True)
     os.makedirs(os.path.join(HERE, "..", "..", OUT), exist_ok=True)
-    jobs = {"sand_grain": grain, "glass_up": lambda: glass(folder, "glass_up", True), "glass_down": lambda: glass(folder, "glass_down", False)}
+    jobs = {"sand_grain": grain, "sand_stream": stream, "glass": lambda: glass(folder)}
     for size in FRAMES:
         for sun in SUNS:
             name = f"still_{size}_{sun}"

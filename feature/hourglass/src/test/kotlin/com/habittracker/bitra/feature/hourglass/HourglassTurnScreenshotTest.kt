@@ -19,7 +19,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
 import java.time.Instant
 
-/** 뒤집는 동안의 순간들 (TEST-05): 모래가 유리 안에 있고 넓이가 이어지는지 본다. 움직임을 보는 그림이라 절반 크기로 둔다. */
+/** 뒤집는 동안과 그 뒤의 순간들 (TEST-05): 모래가 유리 안에 있고 넓이가 이어지는지 본다. 움직임을 보는 그림이라 절반 크기로 둔다. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "ko-${RobolectricDeviceQualifiers.Pixel7}")
@@ -42,10 +42,15 @@ class HourglassTurnScreenshotTest {
             turnedAt = Instant.parse("2026-12-27T00:53:00Z"),
             left = Duration.ofMinutes(40),
         )
-        listOf(300L, 150L, 150L, 250L, 700L).forEachIndexed { i, step ->
+        listOf(420L, 200L, 200L, 340L, 900L).forEachIndexed { i, step ->
             compose.mainClock.advanceTimeBy(step)
             capture("hourglass_turn_${i + 1}")
         }
+        // 첫 숨: 벽이 밝아지고 말이 떠오른다. 그 뒤로는 숫자와 글자가 물러나 모래와 빛만 남는다
+        compose.mainClock.advanceTimeBy(BREATH_MILLIS)
+        capture("hourglass_breath")
+        compose.mainClock.advanceTimeBy(QUIET_MILLIS)
+        capture("hourglass_quiet")
     }
 
     @OptIn(ExperimentalRoborazziApi::class)
@@ -56,6 +61,8 @@ class HourglassTurnScreenshotTest {
 
     private companion object {
         const val SETTLE_MILLIS = 700L
+        const val BREATH_MILLIS = 2_200L
+        const val QUIET_MILLIS = 34_000L
         const val HALF = 0.5
     }
 }

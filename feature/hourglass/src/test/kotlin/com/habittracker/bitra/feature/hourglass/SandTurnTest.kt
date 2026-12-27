@@ -18,7 +18,7 @@ class SandTurnTest {
     /** 바닥 모서리까지의 거리보다 멀리 나가는 모래는 유리를 뚫은 것이다. */
     @Test
     fun theSandNeverLeavesTheGlass() {
-        val corner = hypot(GlassShape.MIDDLE, GlassShape.outside(GlassShape.REACH / 2))
+        val corner = hypot(GlassShape.MIDDLE, GlassShape.RADIUS)
         (0..180 step 15).forEach { degrees ->
             SandTurn.leaning(degrees.toFloat(), 40f).forEach { assertTrue(hypot(it.x, it.z) < corner) }
         }

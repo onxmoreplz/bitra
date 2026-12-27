@@ -9,7 +9,7 @@ import java.time.LocalTime
 data class SettingsState(
     val soundsEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
-    /** 메인 화면의 빛과 모래시계를 시간대에 맞춰 바꾸는지 (2026-12-26). */
+    /** 메인 화면의 빛을 시간대에 맞춰 바꾸는지 (2026-12-26). */
     val daylightEnabled: Boolean = true,
     /** 이용 통계를 보내는지 (기본 켬). 끄면 사건도, 앱이 자동으로 재는 값도 나가지 않는다. */
     val analyticsEnabled: Boolean = true,
