@@ -274,6 +274,7 @@ until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 3
 sleep 30
 adb shell input keyevent 82
 adb shell dumpsys window | grep -m2 "type=statusBars frame" || true
+local_hour 12
 start 45
 shot 07_main_tall_status_bar
 tap "책 읽기" && sleep 30 && shot 08_detail_tall_status_bar || true

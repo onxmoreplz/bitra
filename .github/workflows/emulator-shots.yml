@@ -14,7 +14,7 @@ on:
         default: ''
       gpu:
         description: '에뮬레이터가 화면을 그리는 방식 (-gpu)'
-        default: swiftshader_indirect
+        default: lavapipe
   push:
     branches: ['**']
 
@@ -50,7 +50,8 @@ jobs:
           profile: pixel_7
           ram-size: 4096M
           disable-animations: false
-          emulator-options: -no-window -gpu ${{ inputs.gpu || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
+          # swiftshader_indirect 로 그리면 도중에 에뮬레이터가 통째로 죽는다 (2026-12-28)
+          emulator-options: -no-window -gpu ${{ inputs.gpu || 'lavapipe' }} -no-snapshot -noaudio -no-boot-anim
           script: scripts/ci/emulator-shots.sh emulator-shots
       - uses: actions/upload-artifact@v4
         if: always()
