@@ -193,7 +193,9 @@ private fun WallCount(state: HabitDetailState, metrics: ConsoleMetrics, floor: D
         BeadCount(
             state = state,
             metrics = metrics,
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = countTop, end = metrics.at(metrics.kind.countEnd)),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = countTop, end = metrics.at(metrics.kind.countEnd)),
         )
     }
 }

@@ -102,7 +102,10 @@ internal data class ConsoleMetrics(val width: Dp) {
     private companion object {
         val WideConsoleFrom = 520.dp
 
-        /** 100알 병의 높이 (2026-12-27 사용자 요청으로 240 에서 줄임: 구슬이 커 보였다). 상판의 병은 병 그림자 그림(`render_console.py` 의 `JARS`)과 맞춘 값이다. */
+        /**
+         * 100알 병의 높이 (2026-12-27 사용자 요청으로 240 에서 줄임: 구슬이 커 보였다).
+         * 상판의 병은 병 그림자 그림(`render_console.py` 의 `JARS`)과 맞춘 값이다.
+         */
         const val TABLE_JAR = 200f
         const val SHELVED_JAR = 78f
     }
