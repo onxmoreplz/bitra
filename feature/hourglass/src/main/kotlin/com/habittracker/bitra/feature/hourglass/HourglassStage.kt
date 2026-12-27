@@ -15,14 +15,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -42,14 +40,12 @@ internal fun HourglassStage(
     scene: StillScene,
     art: StillArt?,
     motion: StageMotion,
-    breath: Breath,
     running: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize().background(WallColor)) {
         if (art == null) return@Box
         val painter = remember(scene, art) { SandPainter(scene, art) }
-        val glow = remember(scene) { scene.glow() }
         val high = remember(art) { art.high.mirrored() }
         val low = remember(art) { art.low.mirrored() }
         Canvas(modifier = Modifier.fillMaxSize().graphicsLayer()) {
@@ -57,15 +53,11 @@ internal fun HourglassStage(
             drawStill(low, scene, alpha = motion.sun.value)
         }
         Canvas(modifier = Modifier.fillMaxSize().graphicsLayer()) {
-            // 벽에만 번진다: 돌 앞면까지 밝아지면 화면 전체가 깜박이는 것처럼 보인다
-            clipRect(bottom = scene.ledge) { drawRect(glow, alpha = breath.light.value) }
-        }
-        Canvas(modifier = Modifier.fillMaxSize().graphicsLayer()) {
             with(painter) {
-                if (motion.flip.value < 1f) {
-                    lifted(scene, motion.flip.value) {
-                        drawTurning(motion.upper.value, motion.flip.value * SandPainter.HALF_TURN)
-                    }
+                val moment = SandSlide.at(motion.flip.value)
+                val turning = motion.turning
+                if (motion.flip.value < 1f && turning != null) {
+                    lifted(scene, moment.turned) { drawTurning(turning, moment) }
                 } else {
                     drawHeap(motion.lower.value)
                     drawHeld(motion.upper.value)
@@ -111,21 +103,30 @@ private fun DrawScope.drawStill(picture: ShaderBrush, scene: StillScene, alpha: 
 }
 
 /** 도는 동안 바닥 모서리가 돌에 닿지 않게 살짝 들린다. */
-private inline fun DrawScope.lifted(scene: StillScene, flip: Float, draw: DrawScope.() -> Unit) =
-    translate(top = -sin(flip * PI.toFloat()) * LIFT * scene.cm) { draw() }
+private inline fun DrawScope.lifted(scene: StillScene, degrees: Float, draw: DrawScope.() -> Unit) =
+    translate(top = -sin(degrees / HALF_TURN * PI.toFloat()) * LIFT * scene.cm) { draw() }
 
-/** 유리 위아래는 내려다보이는 정도가 달라, 거의 다 돌았을 때 바로 선 그림으로 바꿔 끼운다. */
+/**
+ * 유리 위아래는 내려다보이는 정도가 달라, 반쯤 돌았을 때 바로 설 그림으로 바꿔 끼운다.
+ * 창이 비친 자국은 유리를 따라 돌지 않는다: 돌기 시작하면 사라졌다가 거의 다 돌면 제자리에 다시 비친다.
+ */
 private fun DrawScope.drawGlass(scene: StillScene, art: StillArt, motion: StageMotion) {
-    val flip = motion.flip.value
-    if (flip >= 1f) {
+    if (motion.flip.value >= 1f) {
         drawGlass(scene, art.glass, alpha = 1f)
+        drawGlass(scene, art.panes, alpha = 1f)
         return
     }
-    val degrees = flip * SandPainter.HALF_TURN
+    val degrees = SandSlide.at(motion.flip.value).turned
     val changed = SandPainter.fraction(degrees, CHANGES_FROM, CHANGES_TO)
-    lifted(scene, flip) {
-        rotate(degrees, scene.neck) { drawGlass(scene, art.glass, 1f - changed) }
-        rotate(degrees - SandPainter.HALF_TURN, scene.neck) { drawGlass(scene, art.glass, changed) }
+    lifted(scene, degrees) {
+        rotate(degrees, scene.neck) {
+            drawGlass(scene, art.glass, 1f - changed)
+            drawGlass(scene, art.panes, 1f - SandPainter.fraction(degrees, 0f, SHINES_UNTIL))
+        }
+        rotate(degrees - HALF_TURN, scene.neck) {
+            drawGlass(scene, art.glass, changed)
+            drawGlass(scene, art.panes, SandPainter.fraction(degrees, SHINES_FROM, HALF_TURN))
+        }
     }
 }
 
@@ -142,21 +143,11 @@ private fun DrawScope.drawGlass(scene: StillScene, glass: ImageBitmap, alpha: Fl
     )
 }
 
-/** 숨을 들이쉴 때 유리 뒤의 벽에 번지는 빛. */
-private fun StillScene.glow(): Brush = Brush.radialGradient(
-    0f to Color.White.copy(alpha = 0.55f),
-    GLOW_MIDDLE to Color.White.copy(alpha = 0.22f),
-    1f to Color.Transparent,
-    center = Offset(centreX - GLOW_ASIDE * unit, neck.y),
-    radius = GLOW_REACH * unit,
-)
-
 /** 그림을 읽는 동안 보이는 벽 색. */
 private val WallColor = Color(0xFFD5D1CA)
 private const val STREAM_MILLIS = 1_500
-private const val GLOW_ASIDE = 24f
-private const val GLOW_REACH = 400f
-private const val GLOW_MIDDLE = 0.45f
 private const val LIFT = 1.7f
-private const val CHANGES_FROM = 120f
-private const val CHANGES_TO = 172f
+private const val CHANGES_FROM = 60f
+private const val CHANGES_TO = 120f
+private const val SHINES_UNTIL = 25f
+private const val SHINES_FROM = 150f

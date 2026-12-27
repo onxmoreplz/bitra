@@ -19,7 +19,7 @@ class SandShapeTest {
     fun aFullHourStaysInsideTheGlass() {
         assertTrue(SandShape.upperLevel(1f) < GlassShape.REACH)
         assertTrue(SandShape.peak(1f) < GlassShape.MIDDLE)
-        assertTrue(SandTurn.resting(1f).all { it.x < GlassShape.RADIUS - GlassShape.WALL })
+        assertTrue(SandTurn.resting(1f)!!.outline.all { it.x < GlassShape.RADIUS - GlassShape.WALL })
     }
 
     /** 그림을 만든 스크립트(`render_hourglass.py`)로 잰 값과 같아야 모래가 유리에 맞는다. */
@@ -33,14 +33,15 @@ class SandShapeTest {
     @Test
     fun theHeapMeetsTheGlassAtItsRim() {
         listOf(10, 25, 60).forEach { minutes ->
-            val level = SandShape.lowerLevel(minutes / 60f)
-            val rim = SandShape.rim(level)
-            assertEquals(GlassShape.reach(GlassShape.REACH - rim), SandShape.heapRadius(level, rim), 0.02f)
+            val rim = SandTurn.resting(minutes / 60f)!!.top.last()
+            // 살짝 내려다보이므로 벽에 닿은 자리는 제 높이보다 조금 낮게 그려진다
+            val wall = listOf(GlassShape.reach(-rim.z), GlassShape.reach(-rim.z - 0.3f))
+            assertTrue("$minutes", rim.x > wall.min() - 0.05f && rim.x < wall.max() + 0.05f)
         }
     }
 
     private companion object {
-        val UPPER = listOf(5 to 3.80f, 25 to 6.61f, 60 to 9.33f)
-        val PEAKS = listOf(5 to 2.28f, 25 to 4.52f, 60 to 7.30f)
+        val UPPER = listOf(5 to 4.11f, 25 to 6.84f, 60 to 9.53f)
+        val PEAKS = listOf(5 to 2.14f, 25 to 4.28f, 60 to 6.97f)
     }
 }

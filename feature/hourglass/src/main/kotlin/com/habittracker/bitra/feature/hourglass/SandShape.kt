@@ -14,10 +14,11 @@ import kotlin.math.sqrt
 internal object SandShape {
     /** 쌓인 모래의 기울기와, 빠지는 모래 윗면이 파이는 기울기. */
     const val HEAP = 0.52f
+    const val HEAP_DEGREES = 27.47f
     const val DIP = 0.42f
 
     /** 아래 모래의 바닥 (유리 두께 위에서 잰 높이). */
-    const val FLOOR = 0.36f
+    const val FLOOR = 0.14f
 
     /** 한 칸의 62% 를 채우면 가득이다. 그 위로는 뒤집을 때 모래가 움직일 자리다. */
     private const val FILL = 0.62f
@@ -26,7 +27,7 @@ internal object SandShape {
     private const val ROUNDS = 24
 
     /** 쌓인 모래의 꼭대기를 둥글리는 정도. */
-    private const val PEAK_ROUND = 0.35f
+    const val PEAK_ROUND = 0.35f
     private const val CONE = 1f / 3f
     private const val CUBE = 3
 
@@ -54,22 +55,9 @@ internal object SandShape {
     fun peak(share: Float): Float = GlassShape.WALL + heapHeight(lowerLevel(share), r = 0f)
 
     /** 높이가 [level] 인 더미에서 [z] 높이의 반지름. 둘 다 [GlassShape.WALL] 위에서 잰다. */
-    fun heapRadius(level: Float, z: Float): Float {
+    private fun heapRadius(level: Float, z: Float): Float {
         val slope = (level - z) / HEAP + GlassShape.RADIUS - GlassShape.WALL
         return min(GlassShape.reach(GlassShape.REACH - z), max(0f, slope))
-    }
-
-    /** 더미가 유리벽에서 떨어져 비탈이 시작되는 높이. 벽에 닿지 않을 만큼 적으면 [FLOOR] 다. */
-    fun rim(level: Float): Float {
-        val slope = { z: Float -> (level - z) / HEAP + GlassShape.RADIUS - GlassShape.WALL }
-        var low = FLOOR
-        var high = max(FLOOR, level + HEAP * GlassShape.RADIUS)
-        if (slope(low) <= GlassShape.reach(GlassShape.REACH - low)) return FLOOR
-        repeat(ROUNDS) {
-            val middle = (low + high) / 2f
-            if (slope(middle) > GlassShape.reach(GlassShape.REACH - middle)) low = middle else high = middle
-        }
-        return low
     }
 
     private fun disc(radius: Float): Double = PI * radius * radius * SLICE

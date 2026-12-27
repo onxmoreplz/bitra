@@ -19,8 +19,12 @@ internal class StageMotion(state: HourglassState) {
     val upper = Animatable(state.sandLeft)
     val lower = Animatable(state.sand - state.sandLeft)
 
-    /** 0 이면 막 뒤집기 시작했고 1 이면 다 돌았다. */
+    /** 0 이면 막 뒤집기 시작했고 1 이면 유리도 모래도 가라앉았다. 시간에 고르게 흐르고, 도는 빠르기는 [SandSlide] 가 정한다. */
     val flip = Animatable(1f)
+
+    /** 뒤집히는 중의 모래. 뒤집은 적이 없으면 null. */
+    var turning: SandTurn? = null
+        private set
 
     /** 줄기가 목에서 바닥까지 내려온 정도. */
     val pour = Animatable(1f)
@@ -37,11 +41,12 @@ internal class StageMotion(state: HourglassState) {
         if (state.turnedAt == null) {
             flip.snapTo(1f)
         } else if (state.turnedAt != before) {
+            turning = SandTurn(state.sand)
             pour.snapTo(0f)
             flip.snapTo(0f)
             upper.snapTo(state.sand)
             lower.snapTo(0f)
-            flip.animateTo(1f, tween(FLIP_MILLIS, easing = FastOutSlowInEasing))
+            flip.animateTo(1f, tween(SandSlide.MILLIS, easing = LinearEasing))
             pour.animateTo(1f, tween(POUR_MILLIS, easing = FastOutLinearInEasing))
         }
     }
@@ -60,7 +65,6 @@ internal class StageMotion(state: HourglassState) {
     }
 
     private companion object {
-        const val FLIP_MILLIS = 1_500
         const val POUR_MILLIS = 320
         const val TICK_MILLIS = 1_000
         const val SETTLE_MILLIS = 800

@@ -4,8 +4,6 @@
     <string name="hourglass_minutes">min</string>
     <string name="hourglass_hint">Slide up for more sand</string>
     <string name="hourglass_turn">Turn over</string>
-    <string name="hourglass_breathe_in">Breathe in</string>
-    <string name="hourglass_breathe_out">Breathe out</string>
     <string name="hourglass_stop">Stop</string>
     <string name="hourglass_again">Once more</string>
     <string name="hourglass_hours">%1$s – %2$s</string>

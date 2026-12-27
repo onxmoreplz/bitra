@@ -28,35 +28,36 @@ SHELF_FILL = 0.85                 # 선반의 모래시계에 담는 모래 (한
 SAND_LEFT = {"full": 1.0, "three_quarters": 0.75, "half": 0.5, "quarter": 0.25, "empty": 0.0}
 
 # 모양 (cm): 전체 높이, 가장 불룩한 곳의 반지름, 유리 두께. 앱의 GlassShape.kt 와 같아야 한다.
-# 목에는 두꺼운 유리 고리가 있고, 그 위아래로 물방울처럼 불룩해졌다가 납작한 끝으로 오므라든다.
+# 불어서 만든 유리처럼 모서리가 없다: 잘록한 허리에서 물방울처럼 불룩해졌다가 둥근 어깨를 지나 납작한 끝으로 이어진다.
 H, R, WALL = 25.0, 5.5, 0.17
-COLLAR, RING, BORE = 0.55, 0.86, 0.15   # 고리의 반높이, 바깥 반지름, 가장 좁은 구멍
-BELLY, CURVE = 8.0, 5.5                 # 목에서 불룩한 곳까지, 거기서 끝으로 오므라드는 타원의 반길이
-SWELL = 1.06
+WAIST, BORE = 0.62, 0.14                # 허리의 바깥 반지름, 가장 좁은 구멍. 그 사이는 두꺼운 유리다
+THICK = 0.55                            # 허리의 두꺼운 유리가 얇아지는 거리
+BELLY, SWELL = 8.0, 0.8                 # 허리에서 불룩한 곳까지, 허리에서 벌어지는 빠르기
+SHOULDER, SQUARE = H / 2 - BELLY, 3.3    # 불룩한 곳에서 끝으로 오므라드는 초타원의 반길이와 지수
+BASE = 0.22                             # 끝의 유리 두께
 CENTRE = (0, 8.0)
 HEAP = 0.52                       # 쌓인 모래의 기울기
 DIP = 0.42                        # 빠지는 모래 윗면이 파이는 기울기
-FLOOR = 0.36                      # 아래 모래의 바닥 (유리 두께 위)
+FLOOR = 0.14                      # 아래 모래의 바닥 (유리 두께 위)
 INK = 0.10                        # 유리 옆선의 밝기
 FILL = 0.62                       # 한 칸을 이만큼 채우면 한 시간
 
 
 def outer(d):
-    """목에서 [d] 만큼 떨어진 곳의 바깥 반지름."""
-    if d < COLLAR:
-        return RING - 0.07 * (1 - (d / COLLAR) ** 2)
+    """허리에서 [d] 만큼 떨어진 곳의 바깥 반지름."""
     if d < BELLY:
-        return RING + (R - RING) * math.sin(math.pi / 2 * ((d - COLLAR) / (BELLY - COLLAR)) ** SWELL)
-    return R * math.sqrt(1 - ((d - BELLY) / CURVE) ** 2)
+        return WAIST + (R - WAIST) * math.sin(math.pi / 2 * (d / BELLY) ** SWELL) ** 2
+    return R * (1 - ((d - BELLY) / SHOULDER) ** SQUARE) ** (1 / SQUARE)
 
 
 def inner(d):
-    if d < COLLAR:
-        return BORE + (RING - WALL - BORE) * (d / COLLAR) ** 1.6
-    return outer(d) - WALL
+    if d < BELLY:
+        return outer(d) - WALL - (WAIST - WALL - BORE) * math.exp(-(d / THICK) ** 2)
+    return (R - WALL) * max(0, 1 - ((d - BELLY) / (SHOULDER - BASE)) ** SQUARE) ** (1 / SQUARE)
 
 
-PROFILE = np.r_[np.linspace(0, COLLAR, 9), np.linspace(COLLAR + 0.04, BELLY, 48), np.linspace(BELLY + 0.15, H / 2 - 0.06, 40)]
+# 끝으로 갈수록 빨리 오므라들어 촘촘히 나눈다
+PROFILE = np.r_[np.linspace(0, 1.2, 25)[:-1], np.linspace(1.2, BELLY, 48), BELLY + (H / 2 - BELLY) * np.sin(np.linspace(0, math.pi / 2, 49)[1:])]
 
 
 def volume(a, b, n=400):
@@ -113,16 +114,12 @@ def sand():
 
 
 def shell():
-    """모래가 없는 유리. 위아래 끝은 불어 만든 유리처럼 가운데가 살짝 오목하다."""
+    """모래가 없는 유리. 위아래 끝은 어깨에서 꺾이지 않고 그대로 이어지다 납작해진다."""
     mid = H / 2
     clear = glass("glass", tint=(0.988, 0.994, 0.992))
-    rim = outer(PROFILE[-1])
-    end = [(0, 0.34), (0.35, 0.28), (0.75, 0.15), (1.2, 0.10), (rim - 0.65, 0.09), (rim - 0.35, 0.0), (rim - 0.12, 0.01)]
-    outside = [(outer(d), mid - d) for d in PROFILE[::-1]] + [(outer(d), mid + d) for d in PROFILE[1:]]
-    turned("out", end + outside + [(r, H - z) for r, z in end[::-1]], clear)
-    near = [d for d in PROFILE if d < mid - WALL - FLOOR]
-    cap = [(0, WALL + 0.38), (inner(near[-1]) - 0.35, WALL + 0.33), (inner(near[-1]) - 0.10, WALL + 0.35)]
-    turned("in", [(r, H - z) for r, z in cap] + [(inner(d), mid + d) for d in near[:0:-1]] + [(inner(d), mid - d) for d in near] + cap[::-1], clear)
+    turned("out", [(outer(d), mid - d) for d in PROFILE[::-1]] + [(outer(d), mid + d) for d in PROFILE[1:]], clear)
+    reach = (mid - BASE) / mid
+    turned("in", [(inner(d * reach), mid + d * reach) for d in PROFILE[::-1]] + [(inner(d * reach), mid - d * reach) for d in PROFILE[1:]], clear)
 
 
 def build(left):
@@ -145,17 +142,32 @@ def build(left):
     turned("stream", [(0.055, WALL + heap_top(m, 0)), (0.055, mid)], grain, 12)
 
 
-def window_light():
-    """물건에는 고른 빛, 유리에 비치는 것은 왼쪽 앞의 넓은 창과 오른쪽의 좁은 창."""
+def window_light(panes=True):
+    """물건에는 고른 빛, 유리에 비치는 것은 왼쪽 앞의 넓은 창과 오른쪽의 좁은 창. [panes] 가 거짓이면 창이 비치지 않는다."""
     world(0.62)
     nt = bpy.context.scene.world.node_tree
     bg = next(n for n in nt.nodes if n.type == "BACKGROUND")
     glossy = add(nt, "ShaderNodeLightPath").outputs["Is Glossy Ray"]
     even = math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", 1.0, glossy), 0.62)
     nt.links.new(math_node(nt, "ADD", even, math_node(nt, "MULTIPLY", glossy, 0.24)), bg.inputs[1])
-    for x, y, z, w, h, e in ((-62, -62, 44, 52, 120, 90000), (84, -30, 40, 24, 110, 26000)):
+    for x, y, z, w, h, e in () if not panes else ((-62, -62, 44, 52, 120, 90000), (84, -30, 40, 24, 110, 26000)):
         lamp = light("AREA", (x, y, z), (0, 8, 13), e, w)
         lamp.data.shape, lamp.data.size_y, lamp.visible_diffuse = "RECTANGLE", h, False
+
+
+def edges():
+    """유리 뒤에 윗선을 따라 둘러 세운 어두운 띠. 화면에는 보이지 않고, 유리 가장자리에서 꺾여 옆선과 윗선을 또렷하게 한다."""
+    top = [(outer(d), H / 2 + d) for d in np.linspace(BELLY, H / 2 - 1e-4, 200)]
+    line = [(R, -14.0)] + top[::4] + [(0.0, H)]
+    side = []
+    for i, (r, z) in enumerate(line):
+        (r0, z0), (r1, z1) = line[max(i - 1, 0)], line[min(i + 1, len(line) - 1)]
+        n = math.hypot(r1 - r0, z1 - z0)
+        side.append([(r + (z1 - z0) / n * far, 16.5, z - (r1 - r0) / n * far) for far in (3.4, 9.0)])
+    ring = side + [[(-x, y, z) for x, y, z in pair] for pair in side[-2::-1]]
+    v = [p for pair in ring for p in pair]
+    f = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(ring) - 1)]
+    unseen(mesh_object("edge", v, f, plain("dark", (0.22, 0.22, 0.22), 1), smooth=False))
 
 
 def glow(v):
@@ -188,8 +200,7 @@ def layer(tmp, name, kind, left):
     else:
         unseen(box("shelf", (-120, -1.6, -3), (120, 17, -0.02), plain("shelf", (0.62, 0.44, 0.27), 0.6), 0))
         box("wall", (-8.6, 16.9, -60), (8.6, 17.0, 60), glow(1.0 if kind == "white" else 0.0), 0)
-        for x in (-11.2, 11.2):
-            unseen(box("edge", (x - 2.4, 16, -10), (x + 2.4, 17, 60), plain("dark", (0.22, 0.22, 0.22), 1), 0))
+        edges()
         window_light()
     light("AREA", (-250, -230, 330), (0, 0, 0), 400000, 90)
     return shoot(sc, f"{tmp}/{name}_{kind}.png", 60 if kind == "shadow" else 220).astype(np.float32)

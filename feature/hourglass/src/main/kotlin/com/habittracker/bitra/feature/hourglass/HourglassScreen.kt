@@ -4,7 +4,6 @@ import android.view.HapticFeedbackConstants
 import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,7 +23,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
@@ -104,28 +102,24 @@ internal fun HourglassScreen(
         val art by rememberStillArt(wide = scene.wide, blocking = loadedAtOnce)
         val motion = rememberStageMotion(state)
         val running = state.phase == HourglassPhase.Running
-        val quiet = rememberQuiet(running)
-        val breath = rememberBreath(running)
-        val fading = Modifier.graphicsLayer { alpha = quiet.words.value }
-        HourglassStage(scene = scene, art = art, motion = motion, breath = breath, running = running)
+        HourglassStage(scene = scene, art = art, motion = motion, running = running)
         if (!running) {
             // 유리 위에서 밀기 시작해도 모래가 담기도록 유리를 미는 자리 안에 둔다
             PouringArea(state = state, onIntent = onIntent) {
                 TurningGlass(scene = scene, onTurn = { onIntent(HourglassIntent.TurnOver) })
             }
         }
-        BreathWords(breath = breath, scene = scene)
-        SandLabels(state = state, scene = scene, motion = motion, modifier = fading)
+        SandLabels(state = state, scene = scene, motion = motion)
         BitraIconButton(
             icon = BitraIcon.Back,
             contentDescription = stringResource(R.string.hourglass_back),
             onClick = onBack,
-            modifier = fading.statusBarsPadding().padding(start = 10.dp, top = 6.dp),
+            modifier = Modifier.statusBarsPadding().padding(start = 10.dp, top = 6.dp),
         )
         Crossfade(
             targetState = state.phase,
             label = "engraving",
-            modifier = fading.layout { measurable, limits ->
+            modifier = Modifier.layout { measurable, limits ->
                 val placeable = measurable.measure(limits.copy(minWidth = 0, minHeight = 0))
                 layout(placeable.width, placeable.height) {
                     placeable.place(
@@ -143,7 +137,6 @@ internal fun HourglassScreen(
                 },
             )
         }
-        if (quiet.hushed) Hush(onTouch = quiet::wake)
     }
 }
 
@@ -209,13 +202,6 @@ private fun TurningGlass(scene: StillScene, onTurn: () -> Unit, modifier: Modifi
             .clearAndSetSemantics {}
             .clickable(interactionSource = null, indication = null, onClick = onTurn),
     )
-}
-
-/** 글자가 물러난 동안 화면을 덮는다. 첫 손길은 글자를 다시 부르기만 한다: 안 보이는 "멈추기"가 눌리지 않게. */
-@Composable
-private fun Hush(onTouch: () -> Unit, modifier: Modifier = Modifier) {
-    val currentOnTouch by rememberUpdatedState(onTouch)
-    Box(modifier = modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures(onPress = { currentOnTouch() }) })
 }
 
 /** 이만큼 밀 때마다 1분이 바뀐다. */

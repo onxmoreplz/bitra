@@ -42,15 +42,10 @@ class HourglassTurnScreenshotTest {
             turnedAt = Instant.parse("2026-12-27T00:53:00Z"),
             left = Duration.ofMinutes(40),
         )
-        listOf(420L, 200L, 200L, 340L, 900L).forEachIndexed { i, step ->
+        listOf(400L, 160L, 160L, 160L, 160L, 200L, 900L).forEachIndexed { i, step ->
             compose.mainClock.advanceTimeBy(step)
             capture("hourglass_turn_${i + 1}")
         }
-        // 첫 숨: 벽이 밝아지고 말이 떠오른다. 그 뒤로는 숫자와 글자가 물러나 모래와 빛만 남는다
-        compose.mainClock.advanceTimeBy(BREATH_MILLIS)
-        capture("hourglass_breath")
-        compose.mainClock.advanceTimeBy(QUIET_MILLIS)
-        capture("hourglass_quiet")
     }
 
     @OptIn(ExperimentalRoborazziApi::class)
@@ -61,8 +56,6 @@ class HourglassTurnScreenshotTest {
 
     private companion object {
         const val SETTLE_MILLIS = 700L
-        const val BREATH_MILLIS = 2_200L
-        const val QUIET_MILLIS = 34_000L
         const val HALF = 0.5
     }
 }

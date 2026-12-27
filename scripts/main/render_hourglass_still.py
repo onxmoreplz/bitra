@@ -2,6 +2,7 @@
 
   still_{phone,wide}_{high,low}.webp   회벽과 트래버틴 돌, 나무 구슬, 모래시계의 그림자. 해가 높을 때와 낮을 때
   hourglass_glass.webp                 모래가 없는 유리
+  hourglass_panes.webp                 그 유리에 비친 창
   sand_grain.webp, sand_stream.webp    모래 알갱이와 떨어지는 줄기 (이어 붙이는 타일)
 
 모래는 넣지 않는다: 남은 시간만큼 앱이 그린다 (feature:hourglass 의 SandShape).
@@ -164,16 +165,26 @@ def fill_lower(minutes):
 
 
 def glass(tmp):
-    layers = []
-    for kind, value in (("white", 1.0), ("black", 0.0)):
-        sc = frame(GLASS, False)
-        hg.shell()
-        box("wall", (-8.8, 16.9, -60), (8.8, 17.0, 60), hg.glow(value), 0)
-        for x in (-11.0, 11.0):
-            hg.unseen(box("edge", (x - 2.0, 16, -10), (x + 2.0, 17, 60), plain("dark", (0.22, 0.22, 0.22), 1), 0))
-        hg.window_light()
-        layers.append(shoot(sc, f"{tmp}/glass_{kind}.png", SAMPLES["glass"]).astype(np.float32))
-    save(OUT, "hourglass_glass.webp", clear_from(*layers), 94)
+    """모래가 없는 유리와 거기 비친 창. 뒤집히는 동안 창 모양이 유리를 따라 돌면 안 되므로 앱이 따로 겹친다."""
+    layers = {}
+    for panes in (False, True):
+        for kind, value in (("white", 1.0), ("black", 0.0)):
+            sc = frame(GLASS, False)
+            hg.shell()
+            box("wall", (-8.8, 16.9, -60), (8.8, 17.0, 60), hg.glow(value), 0)
+            hg.edges()
+            hg.window_light(panes)
+            layers[panes, kind] = shoot(sc, f"{tmp}/glass_{kind}_{panes}.png", SAMPLES["glass"]).astype(np.float32)
+    save_glass(*(clear_from(layers[panes, "white"], layers[panes, "black"]) for panes in (False, True)))
+
+
+def save_glass(plain, lit):
+    """[lit] 은 [plain] 위에 흰 막을 겹친 것과 같다. 그 막만 떼어 낸다."""
+    clear = lambda picture: 1 - picture[..., 3].astype(np.float32) / 255
+    shine = np.clip(1 - clear(lit) / np.maximum(clear(plain), 1e-3), 0, 1)
+    shine = np.where(shine > 0.02, shine, 0)
+    save(OUT, "hourglass_glass.webp", plain, 94)
+    save(OUT, "hourglass_panes.webp", np.dstack([np.full(shine.shape + (3,), 255.0), shine * 255]).astype(np.uint8), 92)
 
 
 def clear_from(white, black):

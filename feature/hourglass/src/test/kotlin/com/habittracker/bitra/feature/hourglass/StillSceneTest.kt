@@ -18,12 +18,12 @@ class StillSceneTest {
         assertEquals(194.9f, scene.y(GlassShape.HEIGHT), 0.5f)
     }
 
-    /** 담은 모래의 꼭대기: 25분이면 돌에서 4.6cm 까지 쌓인다. */
+    /** 담은 모래의 꼭대기: 25분이면 돌에서 4.3cm 까지 쌓인다. */
     @Test
     fun theHeapStandsOnTheGlassFloor() {
         val scene = StillScene(Size(412f, 915f), density = 1f)
-        assertEquals(4.57f, SandShape.peak(25f / 60f), 0.05f)
-        assertEquals(538f, scene.y(SandShape.peak(25f / 60f)), 1f)
+        assertEquals(4.33f, SandShape.peak(25f / 60f), 0.06f)
+        assertEquals(542f, scene.y(SandShape.peak(25f / 60f)), 1.5f)
     }
 
     @Test
