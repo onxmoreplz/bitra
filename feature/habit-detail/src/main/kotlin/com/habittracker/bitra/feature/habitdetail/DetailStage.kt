@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
+import com.habittracker.bitra.core.designsystem.component.beadOrdinalText
 import com.habittracker.bitra.core.jarscene.JarScene
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarSceneState

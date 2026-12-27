@@ -253,7 +253,7 @@ private fun NavGraphBuilder.diaryDestination(navController: NavController) {
     )
 }
 
-/** 보관함: 봉인한 병을 누르면 그 습관 상세로, 지난해 다이어리를 누르면 그해 다이어리로 간다 (뒤로 가면 보관함). */
+/** 보관함: 크게 연 병에서 "습관 열기"를 누르면 그 습관 상세로, 지난해 다이어리를 누르면 그해 다이어리로 간다 (뒤로 가면 보관함). */
 private fun NavGraphBuilder.archiveDestination(navController: NavController) {
     archiveScreen(
         onBack = { navController.leave(ARCHIVE_ROUTE) },

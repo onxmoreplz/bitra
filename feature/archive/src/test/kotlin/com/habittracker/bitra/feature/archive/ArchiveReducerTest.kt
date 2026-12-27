@@ -1,11 +1,14 @@
 package com.habittracker.bitra.feature.archive
 
+import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.Habit
+import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.JarSize
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
@@ -32,43 +35,44 @@ class ArchiveReducerTest {
         List(count) { BeadDrop(id = "$habitId-$it", habitId = habitId, droppedAt = from.plusSeconds(it.toLong())) }
 
     private fun reduce(habits: List<Habit>, drops: Map<String, List<BeadDrop>>) =
-        ArchiveReducer.reduce(habits, drops, ZoneOffset.UTC)
+        ArchiveReducer.reduce(habits.map { HabitBeads(it, drops[it.id].orEmpty()) }, ZoneOffset.UTC)
 
     @Test
     fun noHabitsIsAnEmptyLoadedCabinet() {
         val state = reduce(emptyList(), emptyMap())
         assertFalse(state.isLoading)
-        assertEquals(0, state.jarCount)
+        assertEquals(0, state.jars.size)
     }
 
     @Test
     fun aFullJarIsNotInTheCabinetUntilItIsSealed() {
         val waiting = reduce(listOf(habit("a")), mapOf("a" to drops("a", 14)))
-        assertEquals(0, waiting.jarCount)
+        assertEquals(0, waiting.jars.size)
 
         val sealed = reduce(listOf(habit("a", sealedAtBeads = 14)), mapOf("a" to drops("a", 14)))
-        assertEquals(1, sealed.jarCount)
+        assertEquals(1, sealed.jars.size)
     }
 
     @Test
     fun aJarStillFillingIsNotInTheCabinet() {
         // 14알 병에 20알: 첫 병은 봉인해 선반에 있고 둘째 병은 채우는 중이다
         val state = reduce(listOf(habit("a", sealedAtBeads = 14)), mapOf("a" to drops("a", 20)))
-        assertEquals(listOf(1), state.shelves.flatMap { it.jars }.map { it.number })
+        assertEquals(listOf(1), state.jars.map { it.number })
     }
 
     @Test
-    fun eachSealedJarKeepsItsPeriodAndNoteCount() {
+    fun eachSealedJarKeepsItsPeriodAndNotes() {
         val first = drops("a", 14).mapIndexed { index, drop -> if (index % 7 == 0) drop.copy(note = "메모") else drop }
         val second = drops("a", 14, from = t0.plusSeconds(1_000)).map { it.copy(id = "b-${it.id}") }
         val state = reduce(listOf(habit("a", sealedAtBeads = 28)), mapOf("a" to first + second))
 
-        val jars = state.shelves.flatMap { it.jars }.sortedBy { it.number }
+        val jars = state.jars.sortedBy { it.number }
         assertEquals(listOf(1, 2), jars.map { it.number })
         assertEquals(t0, jars[0].firstAt)
         assertEquals(t0.plusSeconds(13), jars[0].lastAt)
-        assertEquals(2, jars[0].noteCount)
-        assertEquals(0, jars[1].noteCount)
+        // 메모 없는 구슬도 순서에는 센다
+        assertEquals(listOf(1, 8), jars[0].notes.map { it.ordinal })
+        assertEquals(emptyList<JarNote>(), jars[1].notes)
         assertEquals(2, state.noteCount)
     }
 
@@ -77,22 +81,18 @@ class ArchiveReducerTest {
         val all = drops("a", 14)
         val reverted = all.mapIndexed { index, drop -> if (index == 0) drop.copy(deletedAt = t0) else drop }
         val state = reduce(listOf(habit("a", sealedAtBeads = 14)), mapOf("a" to reverted))
-        assertEquals(0, state.jarCount)
+        assertEquals(0, state.jars.size)
     }
 
     @Test
-    fun theNewestJarComesFirstAndShelvesHoldThreeEach() {
+    fun theNewestJarComesFirst() {
         val habits = listOf(habit("a", sealedAtBeads = 14), habit("b", sealedAtBeads = 14))
         val byHabit = mapOf(
             "a" to drops("a", 14, from = t0.plusSeconds(5_000)),
             "b" to drops("b", 14, from = t0),
         )
         val state = reduce(habits, byHabit)
-        assertEquals(listOf("a", "b"), state.shelves.flatMap { it.jars }.map { it.habitId })
-
-        val many = (1..4).map { habit("h$it", sealedAtBeads = 14) }
-        val manyDrops = many.associate { it.id to drops(it.id, 14) }
-        assertEquals(listOf(3, 1), reduce(many, manyDrops).shelves.map { it.jars.size })
+        assertEquals(listOf("a", "b"), state.jars.map { it.habitId })
     }
 
     @Test
@@ -100,7 +100,56 @@ class ArchiveReducerTest {
         val habits = listOf(habit("a", sealedAtBeads = 14, style = BeadStyle.WOOD), habit("b"))
         val state = reduce(habits, mapOf("a" to drops("a", 14), "b" to drops("b", 14)))
         // b 는 가득 찼지만 봉인 전이라 보관함에 없다
-        assertEquals(listOf("a"), state.shelves.flatMap { it.jars }.map { it.habitId })
-        assertEquals(BeadStyle.WOOD, state.shelves.first().jars.first().beadStyle)
+        assertEquals(listOf("a"), state.jars.map { it.habitId })
+        assertEquals(BeadStyle.WOOD, state.jars.first().beadStyle)
+    }
+
+    @Test
+    fun notesKeepTheColorOfTheirBead() {
+        val noted = drops("a", 14).map { it.copy(note = "메모") }
+        val alternating = habit("a", sealedAtBeads = 14, style = BeadStyle.ALTERNATING)
+        val colors = reduce(listOf(alternating), mapOf("a" to noted)).jars.single().notes.map { it.color }
+        assertEquals(listOf(BeadColor.WOOD, BeadColor.WHITE), colors.take(2))
+    }
+
+    @Test
+    fun aSharedJarIsPaintedByWhoDroppedEachBead() {
+        val shared = habit("a", sealedAtBeads = 14).copy(sharedJarId = "a")
+        val beads = drops("a", 14).mapIndexed { index, drop ->
+            drop.copy(ownerUid = if (index < 7) "me" else "you", note = "메모")
+        }
+        val members = listOf(
+            JarMember(jarId = "a", uid = "me", displayName = "나", color = BeadColor.WOOD, joinedAt = t0),
+            JarMember(jarId = "a", uid = "you", displayName = "너", color = BeadColor.WHITE, joinedAt = t0),
+        )
+        val jar = ArchiveReducer.reduce(listOf(HabitBeads(shared, beads, members)), ZoneOffset.UTC).jars.single()
+        val expected = List(7) { BeadColor.WOOD } + List(7) { BeadColor.WHITE }
+        assertEquals(expected, jar.beadColors)
+        assertEquals(expected, jar.notes.map { it.color })
+    }
+
+    @Test
+    fun openingAJarShowsItUntilItIsClosed() {
+        val state = reduce(listOf(habit("a", sealedAtBeads = 14)), mapOf("a" to drops("a", 14)))
+        val key = state.jars.single().key
+        val opened = ArchiveReducer.reduce(state, ArchiveIntent.OpenJar(key))
+        assertEquals(state.jars.single(), opened.openJar)
+        assertEquals(null, ArchiveReducer.reduce(opened, ArchiveIntent.CloseJar).openJar)
+    }
+
+    @Test
+    fun aJarThatIsNotThereDoesNotOpen() {
+        val state = reduce(listOf(habit("a", sealedAtBeads = 14)), mapOf("a" to drops("a", 14)))
+        assertEquals(null, ArchiveReducer.reduce(state, ArchiveIntent.OpenJar("b#1")).openKey)
+    }
+
+    @Test
+    fun theYearIsShownOnlyWhenJarsSpanYears() {
+        val same = reduce(listOf(habit("a", sealedAtBeads = 14)), mapOf("a" to drops("a", 14)))
+        assertFalse(same.spansYears)
+        val across = drops("a", 14).mapIndexed { index, drop ->
+            if (index == 13) drop.copy(droppedAt = Instant.parse("2027-01-03T00:00:00Z")) else drop
+        }
+        assertTrue(reduce(listOf(habit("a", sealedAtBeads = 14)), mapOf("a" to across)).spansYears)
     }
 }

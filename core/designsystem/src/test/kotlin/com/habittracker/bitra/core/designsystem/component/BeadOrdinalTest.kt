@@ -1,9 +1,9 @@
-package com.habittracker.bitra.feature.habitdetail
+package com.habittracker.bitra.core.designsystem.component
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class OrdinalTest {
+class BeadOrdinalTest {
 
     private val suffixes = listOf("th", "st", "nd", "rd")
 

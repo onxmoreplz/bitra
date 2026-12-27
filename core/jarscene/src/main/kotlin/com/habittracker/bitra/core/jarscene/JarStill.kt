@@ -1,6 +1,7 @@
 package com.habittracker.bitra.core.jarscene
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -44,16 +45,21 @@ fun JarStill(
      * 목록에서 스크롤로 화면 밖에 나갔다 돌아온 병이 매번 로딩을 다시 보이던 것을 막는다.
      */
     skipIntro: Boolean = false,
+    /** 병 밑의 옅은 그늘을 그릴지. 빛에 맞춘 병 그림자를 밖에서 따로 깔면 끈다 ([JarSceneState.footShadow]). */
+    footShadow: Boolean = true,
+    /** 구슬마다의 색. 함께 채운 병처럼 [beadStyle] 로 정해지지 않을 때만 준다. */
+    beadColors: BeadColors? = null,
 ) {
-    val state = remember(beadCount, beadStyle, capacity, sealed, pile) {
+    val state = remember(beadCount, beadStyle, capacity, sealed, pile, footShadow, beadColors) {
         JarSceneState(
             beadCount = beadCount,
-            beadColors = List(beadCount) { colorAt(beadStyle, it) },
+            beadColors = beadColors?.colors ?: List(beadCount) { colorAt(beadStyle, it) },
             beadCapacity = capacity,
             sealed = sealed,
             restingPositions = pile?.positions.orEmpty(),
             soundsEnabled = false,
             hapticsEnabled = false,
+            footShadow = footShadow,
         )
     }
     var ready by remember(capacity) { mutableStateOf(skipIntro) }
@@ -74,6 +80,10 @@ fun JarStill(
         }
     }
 }
+
+/** 병에 든 구슬마다의 색, 담은 순서 (List 를 인자로 받으면 Compose 가 안정성을 못 안다). */
+@Immutable
+data class BeadColors(val colors: List<BeadColor>)
 
 /** 0에서 1(또는 반대)로 [FADE_MILLIS] 동안 부드럽게 바뀌는 값. 그리기 단계에서만 읽는다 (CMP-03). */
 private class Fade(initial: Float) {

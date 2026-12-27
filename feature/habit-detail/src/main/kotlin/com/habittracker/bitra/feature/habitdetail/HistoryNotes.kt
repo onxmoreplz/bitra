@@ -28,7 +28,12 @@ import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
+import com.habittracker.bitra.core.designsystem.component.NoThreadNotes
+import com.habittracker.bitra.core.designsystem.component.NoteStyle
+import com.habittracker.bitra.core.designsystem.component.ThreadRow
 import com.habittracker.bitra.core.designsystem.component.alignTextButtonStart
+import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
+import com.habittracker.bitra.core.designsystem.component.rememberTimeFormat
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 
@@ -51,7 +56,7 @@ internal fun HistoryNotes(
         Column(modifier = Modifier.padding(start = HISTORY_SIDE, end = HISTORY_SIDE, top = 14.dp)) {
             if (noted.isEmpty()) {
                 ThreadRow(bead = null, first = true, last = true, column = NARROW_THREAD) {
-                    NoNotes(
+                    NoThreadNotes(
                         title = stringResource(R.string.habit_detail_history_no_notes),
                         modifier = Modifier.padding(start = THREAD_TEXT_GAP),
                     )

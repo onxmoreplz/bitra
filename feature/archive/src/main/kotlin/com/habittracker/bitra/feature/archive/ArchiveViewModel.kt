@@ -5,8 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.data.repository.DiaryRepository
 import com.habittracker.bitra.core.data.repository.HabitRepository
+import com.habittracker.bitra.core.data.repository.SharedJarRepository
 import com.habittracker.bitra.core.data.time.TimeSource
-import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.Habit
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -21,13 +22,15 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ArchiveViewModel @Inject constructor(
     habitRepository: HabitRepository,
-    beadRepository: BeadRepository,
+    private val beadRepository: BeadRepository,
+    private val sharedJarRepository: SharedJarRepository,
     diaryRepository: DiaryRepository,
     timeSource: TimeSource,
 ) : ViewModel() {
@@ -40,30 +43,37 @@ class ArchiveViewModel @Inject constructor(
 
     init {
         val zone = timeSource.zone()
-        // 습관마다 구슬 기록을 묶어 읽는다: 병 하나를 채운 기간·메모 수는 구슬 기록에서 나온다
+        // 습관마다 구슬 기록을 묶어 읽는다: 병 하나를 채운 기간·메모는 구슬 기록에서 나온다
         habitRepository.observeHabits()
             .flatMapLatest { habits ->
                 if (habits.isEmpty()) {
-                    flowOf(habits to emptyMap<String, List<BeadDrop>>())
+                    flowOf(emptyList<HabitBeads>())
                 } else {
-                    val perHabit = habits.map { habit ->
-                        beadRepository.observeDrops(habit.id).map { habit.id to it }
-                    }
-                    combine(perHabit) { pairs -> habits to pairs.toMap<String, List<BeadDrop>>() }
+                    combine(habits.map(::beadsOf)) { it.toList() }
                 }
             }
-            .combine(diaryRepository.observeVolumes()) { (habits, drops), volumes ->
-                val jars = ArchiveReducer.reduce(habits, drops, zone)
-                ArchiveReducer.withDiaries(jars, volumes, diaryRepository.bookYear())
+            .combine(diaryRepository.observeVolumes()) { records, volumes ->
+                ArchiveReducer.withDiaries(ArchiveReducer.reduce(records, zone), volumes, diaryRepository.bookYear())
             }
-            .onEach { mutableState.value = it }
+            // 기록이 바뀌어도 크게 열어 둔 병은 그대로 열려 있다
+            .onEach { loaded -> mutableState.update { loaded.copy(openKey = it.openKey) } }
             .launchIn(viewModelScope)
     }
 
+    private fun beadsOf(habit: Habit): Flow<HabitBeads> {
+        val drops = beadRepository.observeDrops(habit.id)
+        val jarId = habit.sharedJarId ?: return drops.map { HabitBeads(habit, it) }
+        return combine(drops, sharedJarRepository.observeMembers(jarId)) { beads, members ->
+            HabitBeads(habit, beads, members)
+        }
+    }
+
     fun onIntent(intent: ArchiveIntent) {
+        mutableState.update { ArchiveReducer.reduce(it, intent) }
         when (intent) {
-            is ArchiveIntent.OpenJar -> sideEffects.trySend(ArchiveSideEffect.NavigateToHabit(intent.habitId))
+            is ArchiveIntent.OpenHabit -> sideEffects.trySend(ArchiveSideEffect.NavigateToHabit(intent.habitId))
             is ArchiveIntent.OpenDiary -> sideEffects.trySend(ArchiveSideEffect.NavigateToDiary(intent.year))
+            is ArchiveIntent.OpenJar, ArchiveIntent.CloseJar -> Unit
         }
     }
 }

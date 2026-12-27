@@ -20,8 +20,9 @@
         <item quantity="other">%1$d entries</item>
     </plurals>
     <string name="archive_diary_open">Open this diary</string>
-    <string name="archive_range">%1$s – %2$s</string>
     <string name="archive_jar_description">%1$s, jar %2$d, %3$s</string>
-    <string name="archive_jar_open">Open this habit</string>
-    <string name="archive_empty_hint">Fill a jar and seal it, and it will be kept here.</string>
+    <string name="archive_jar_open">See its notes</string>
+    <string name="archive_empty_hint">Fill a jar and seal it, and it will stand here.</string>
+    <string name="archive_open_habit">Open habit</string>
+    <string name="archive_jar_number">Jar %1$d · %2$d beads</string>
 </resources>

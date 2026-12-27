@@ -11,14 +11,15 @@
     </plurals>
     <string name="archive_books">다이어리</string>
     <string name="archive_jars">완성한 병</string>
-    <string name="archive_diaries_empty">해가 바뀌면 올해의 다이어리가\n이곳에 꽂혀요.</string>
+    <string name="archive_diaries_empty">해가 바뀌면 올해의 다이어리가 이곳에 꽂혀요.</string>
     <string name="archive_diary_year">%1$d년</string>
     <plurals name="archive_diary_entries">
         <item quantity="other">글 %1$d편</item>
     </plurals>
     <string name="archive_diary_open">이 다이어리 열기</string>
-    <string name="archive_range">%1$s ~ %2$s</string>
     <string name="archive_jar_description">%1$s, %2$d번째 병, %3$s</string>
-    <string name="archive_jar_open">이 습관 열기</string>
-    <string name="archive_empty_hint">병을 가득 채워 봉인하면 이곳에 보관돼요.</string>
+    <string name="archive_jar_open">이 병의 메모 보기</string>
+    <string name="archive_empty_hint">병을 가득 채워 봉인하면 이곳에 놓여요.</string>
+    <string name="archive_open_habit">습관 열기</string>
+    <string name="archive_jar_number">%1$d번째 병 · 구슬 %2$d알</string>
 </resources>

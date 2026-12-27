@@ -1,8 +1,9 @@
 package com.habittracker.bitra.feature.archive
 
-import android.text.format.DateFormat
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,45 +19,31 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
-import com.habittracker.bitra.core.designsystem.component.WallBackdrop
-import com.habittracker.bitra.core.designsystem.component.WallShelf
-import com.habittracker.bitra.core.designsystem.component.shelfSlotsPerRow
-import com.habittracker.bitra.core.jarscene.JarSceneLayout
-import com.habittracker.bitra.core.jarscene.JarStill
-import com.habittracker.bitra.core.jarscene.SettledPile
-import com.habittracker.bitra.core.jarscene.cachedSettledPile
-import com.habittracker.bitra.core.jarscene.settledPile
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import com.habittracker.bitra.core.designsystem.component.isWideShelf
 
 @Composable
 internal fun ArchiveRoute(
@@ -66,10 +53,6 @@ internal fun ArchiveRoute(
     viewModel: ArchiveViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    // 100알 병은 미리 쌓은 더미를 나눠 쓴다 (메인 화면 선반과 같다). 준비되기 전에는 병을 그리지 않는다
-    val pile by produceState(initialValue = cachedSettledPile(SETTLED_CAPACITY)) {
-        value = settledPile(SETTLED_CAPACITY)
-    }
     val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
     val currentOnOpenDiary by rememberUpdatedState(onOpenDiary)
     LaunchedEffect(viewModel) {
@@ -80,243 +63,196 @@ internal fun ArchiveRoute(
             }
         }
     }
-    ArchiveScreen(state = state, pile = pile, onIntent = viewModel::onIntent, onBack = onBack)
+    ArchiveScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
 }
 
-/** 보관함 (2026-12-17): 맨 위 책꽂이에 지난해 다이어리가 꽂히고, 그 아래 벽 선반에 봉인한 병이 3개씩 놓인다. 누르면 그해 다이어리나 그 습관을 연다. */
+/**
+ * 보관함 (2026-12-27 다시 짬, 메인 화면과 같던 벽 선반을 바꿈): 흰 벽에서 돌이 왼쪽·오른쪽으로 번갈아 나오고,
+ * 돌마다 봉인한 병이 하나씩 크게 선다. 병을 누르면 [JarPageOverlay] 가 그 병과 메모를 보인다.
+ * 지난해 다이어리는 맨 위의 긴 돌에 세워 꽂는다. 아직 한 권도 없으면 병 아래에 책을 기다리는 돌이 있다.
+ */
 @Composable
 internal fun ArchiveScreen(
     state: ArchiveState,
-    pile: SettledPile?,
     onIntent: (ArchiveIntent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
-        WallBackdrop(modifier = Modifier.matchParentSize(), bright = true)
+        PlasterWall(modifier = Modifier.matchParentSize())
+        val images = rememberStoneImages()
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-                ),
+            modifier = Modifier.fillMaxSize().windowInsetsPadding(
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+            ),
         ) {
             BitraScreenHeader(
                 backDescription = stringResource(R.string.archive_back),
                 onBack = onBack,
                 title = stringResource(R.string.archive_title),
             )
-            if (!state.isLoading) ShelfList(state = state, pile = pile, onIntent = onIntent)
+            Box(modifier = Modifier.weight(1f).clipToBounds()) {
+                if (!state.isLoading) Stones(state = state, images = images, onIntent = onIntent)
+                UnderHeader()
+            }
         }
+        JarPageOverlay(state = state, images = images, onIntent = onIntent)
     }
 }
 
 @Composable
-private fun ShelfList(state: ArchiveState, pile: SettledPile?, onIntent: (ArchiveIntent) -> Unit) {
-    val locale = LocalConfiguration.current.locales[0]
-    val dateFormats = remember(locale) { RangeFormats.of(locale) }
-    // 선반 한 줄의 병 수는 화면 폭에 따라 다르다(넓은 단말기는 5개). 줄을 화면에서 다시 나눈다 (2026-12-21)
-    val slots = shelfSlotsPerRow()
-    val shelves = remember(state.shelves, slots) {
-        state.shelves.flatMap { it.jars }.chunked(slots).map { row ->
-            ArchiveShelf(key = "row-${row.first().habitId}-${row.first().number}", jars = row)
-        }
+private fun Stones(state: ArchiveState, images: StoneImages, onIntent: (ArchiveIntent) -> Unit) {
+    val perStone = booksPerStone(LocalConfiguration.current.screenWidthDp.dp)
+    val diaries = remember(state.diaries, perStone) {
+        state.diaries.sortedBy { it.year }.chunked(perStone).map(::DiaryRow)
     }
-    val perRack = booksPerRack(LocalConfiguration.current.screenWidthDp.dp)
-    val racks = remember(state.diaries, perRack) {
-        // 책꽂이는 비어 있어도 늘 하나 걸려 있다
-        state.diaries.sortedBy { it.year }.chunked(perRack).ifEmpty { listOf(emptyList()) }.map(::DiaryRow)
-    }
+    // 폭이 넓으면 양쪽 벽의 돌이 한 줄에 나란하다. 오른쪽은 조금 낮게 두어 계단처럼 엇갈린다
+    val pairs = remember(state.jars) { state.jars.chunked(PAIR).map(::JarPair) }
+    val wide = isWideShelf()
     val bottomBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     LazyColumn(
-        contentPadding = PaddingValues(bottom = LIST_BOTTOM_PADDING + bottomBar),
-        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            top = ShadowOverflow,
+            bottom = LIST_BOTTOM_PADDING + bottomBar,
+        ),
+        modifier = Modifier.fillMaxSize().reachingAbove(ShadowOverflow),
     ) {
-        // 다이어리 책꽂이가 맨 위다. 한 해가 병 하나보다 큰 기록이고, 해마다 한 권이라 줄이 거의 늘지 않는다
-        item(key = "diaries") {
-            DiaryHeading(
-                diaries = state.diaries.size,
-                entries = state.diaries.sumOf { it.entries },
-                modifier = Modifier.padding(top = FIRST_GAP),
-            )
+        if (diaries.isNotEmpty()) {
+            item(key = "diaries") {
+                DiaryHeading(state.diaries.size, state.diaries.sumOf { it.entries }, Modifier.padding(top = FIRST_GAP))
+            }
+            items(diaries, key = { "diaries-${it.diaries.first().year}" }) { row ->
+                DiaryStone(row = row, images = images, onOpen = { onIntent(ArchiveIntent.OpenDiary(it)) })
+            }
         }
-        itemsIndexed(racks, key = { index, _ -> "rack-$index" }) { _, row ->
-            BookRack(row = row, onOpen = { onIntent(ArchiveIntent.OpenDiary(it)) })
-        }
-        item(key = "jars") {
-            JarHeading(state.jarCount, state.noteCount, modifier = Modifier.padding(top = GROUP_GAP))
-        }
-        if (state.jarCount == 0) item(key = "no-jars") { EmptyJarShelf() }
-        itemsIndexed(shelves, key = { _, shelf -> shelf.key }) { index, shelf ->
-            ShelfWithCaptions(
-                shelf = shelf,
-                grain = index,
-                slots = slots,
-                pile = pile,
-                zone = state.zone,
-                dateFormats = dateFormats,
-                onOpen = { habitId -> onIntent(ArchiveIntent.OpenJar(habitId)) },
-            )
+        val openJar = { key: String -> onIntent(ArchiveIntent.OpenJar(key)) }
+        val gap = if (diaries.isEmpty()) FIRST_GAP else GROUP_GAP
+        if (wide) wideJars(state, pairs, images, gap, openJar) else phoneJars(state, images, gap, openJar)
+        if (diaries.isEmpty()) {
+            item(key = "waiting-heading") { DiaryHeading(0, 0, Modifier.padding(top = GROUP_GAP)) }
+            item(key = "waiting") { WaitingDiaryStone(images = images) }
         }
     }
 }
 
-/** 봉인한 병이 아직 없을 때: 빈 선반과, 병이 설 자리에 적은 안내. */
-@Composable
-private fun EmptyJarShelf() {
-    WallShelf(grain = 1) {
-        Text(
-            text = stringResource(R.string.archive_empty_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .weight(1f)
-                .height(jarVisible(JAR_WIDTH))
-                .wrapContentHeight(Alignment.CenterVertically)
-                .padding(horizontal = SIDE_PADDING),
-        )
+/** 폰: 한 줄에 병 하나, 오른쪽 벽과 왼쪽 벽을 번갈아. */
+private fun LazyListScope.phoneJars(state: ArchiveState, images: StoneImages, gap: Dp, onOpen: (String) -> Unit) {
+    if (state.jars.isEmpty()) {
+        item(key = "no-jars") { UnderHeading(state, gap) { EmptyStone(images = images) } }
+        return
+    }
+    items(state.jars.size, key = { state.jars[it].key }) { index ->
+        val jar = state.jars[index]
+        val place = @Composable {
+            JarOnStone(
+                jar = jar,
+                side = if (index % 2 == 0) StoneSide.Right else StoneSide.Left,
+                images = images,
+                period = rememberPeriod(jar, state.zone, withYear = state.spansYears),
+                onOpen = { onOpen(jar.key) },
+            )
+        }
+        if (index == 0) UnderHeading(state, gap) { place() } else place()
     }
 }
 
-/** 선반 한 줄과, 그 아래 벽에 적은 병마다의 이름·기간. */
-@Composable
-private fun ShelfWithCaptions(
-    shelf: ArchiveShelf,
-    grain: Int,
-    slots: Int,
-    pile: SettledPile?,
-    zone: ZoneId,
-    dateFormats: RangeFormats,
+/** 펼친 폴드·태블릿: 한 줄에 둘. */
+private fun LazyListScope.wideJars(
+    state: ArchiveState,
+    pairs: List<JarPair>,
+    images: StoneImages,
+    gap: Dp,
     onOpen: (String) -> Unit,
 ) {
-    val empty = slots - shelf.jars.size
-    Column(modifier = Modifier.padding(bottom = SHELF_GAP)) {
-        WallShelf(grain = grain) {
-            shelf.jars.forEach { jar ->
-                Box(contentAlignment = Alignment.BottomCenter, modifier = Modifier.weight(1f)) {
-                    JarArt(jar = jar, pile = pile)
-                }
-            }
-            repeat(empty) { Spacer(modifier = Modifier.weight(1f)) }
-        }
-        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = CAPTION_SIDE, vertical = CAPTION_TOP)) {
-            shelf.jars.forEach { jar ->
-                JarCaption(
+    if (pairs.isEmpty()) {
+        item(key = "no-jars") { UnderHeading(state, gap) { EmptyStone(images = images) } }
+        return
+    }
+    item(key = "jars") { JarHeading(state.jars.size, state.noteCount, Modifier.padding(top = gap)) }
+    items(pairs, key = { it.jars.first().key }) { pair ->
+        Row(modifier = Modifier.fillMaxWidth()) {
+            pair.jars.forEachIndexed { index, jar ->
+                JarOnStone(
                     jar = jar,
-                    range = rangeText(jar, zone, dateFormats.short),
-                    spokenRange = rangeText(jar, zone, dateFormats.spoken),
-                    onClick = { onOpen(jar.habitId) },
-                    modifier = Modifier.weight(1f),
+                    side = if (index == 0) StoneSide.Left else StoneSide.Right,
+                    images = images,
+                    period = rememberPeriod(jar, state.zone, withYear = state.spansYears),
+                    onOpen = { onOpen(jar.key) },
+                    modifier = Modifier.weight(1f).padding(top = if (index == 0) 0.dp else STAIR),
                 )
             }
-            repeat(empty) { Spacer(modifier = Modifier.weight(1f)) }
+            if (pair.jars.size == 1) Spacer(modifier = Modifier.weight(1f))
         }
     }
 }
 
-/** 봉인한 병 그림. 선반 병과 같은 크기이고 코르크 마개를 닫았다. */
+/** 첫 돌과 묶음 제목은 한 칸이다: 제목은 왼쪽 벽 위에, 병은 오른쪽에서 제목 옆까지 올라온다. */
 @Composable
-private fun JarArt(jar: ArchivedJarUi, pile: SettledPile?) {
-    val width = JAR_WIDTH * JarSceneLayout.jarScale(jar.capacity)
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier.width(width).height(jarVisible(width)),
-    ) {
-        // 100알 병은 미리 쌓아 둔 더미가 준비된 뒤에 그린다. 준비 전에 그리면 구슬이 하나씩 떨어지며 생긴다
-        if (jar.capacity != SETTLED_CAPACITY || pile != null) {
-            JarStill(
-                beadCount = jar.capacity,
-                beadStyle = jar.beadStyle,
-                capacity = jar.capacity,
-                sealed = true,
-                pile = pile.takeIf { jar.capacity == SETTLED_CAPACITY },
+private fun UnderHeading(state: ArchiveState, gap: Dp, content: @Composable () -> Unit) {
+    Box(modifier = Modifier.padding(top = gap)) {
+        Box(modifier = Modifier.padding(top = HEADING_ROOM)) { content() }
+        JarHeading(state.jars.size, state.noteCount)
+    }
+}
+
+/** 봉인한 병이 아직 없을 때: 빈 돌에 구슬 한 알과 안내. */
+@Composable
+private fun EmptyStone(images: StoneImages) {
+    OnStone(
+        side = StoneSide.Right,
+        images = images,
+        standing = {
+            Image(
+                painter = painterResource(R.drawable.archive_bead),
+                contentDescription = null,
                 modifier = Modifier
-                    .wrapContentSize(Alignment.TopCenter, unbounded = true)
-                    .width(width)
-                    .offset(y = -width * JAR_RISE),
+                    .offset(x = ShadowCentre - BEAD_CENTRE, y = ShadowEdge - BEAD_EDGE)
+                    .size(BEAD_WIDTH, BEAD_HEIGHT),
             )
-        }
-    }
-}
-
-@Composable
-private fun JarCaption(
-    jar: ArchivedJarUi,
-    range: String,
-    spokenRange: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val description = stringResource(R.string.archive_jar_description, jar.title, jar.number, spokenRange)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .clickable(onClickLabel = stringResource(R.string.archive_jar_open), role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = description }
-            .padding(horizontal = CAPTION_INNER),
+        },
     ) {
-        Text(
-            text = jar.title,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = range,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            // 글자 크기를 크게 쓰는 기기에서도 날짜가 잘리지 않게 줄 수를 막지 않는다
-        )
+        WallNote(text = stringResource(R.string.archive_empty_hint))
     }
 }
 
-/** "10/2 ~ 1/9", 하루에 다 채웠으면 그날 하나만. */
+/** 머리줄 아래로 지나가는 병과 글이 뚝 잘려 보이지 않게, 벽의 흰색으로 스며들게 덮는다. */
 @Composable
-private fun rangeText(jar: ArchivedJarUi, zone: ZoneId, dateFormat: DateTimeFormatter): String {
-    val first = dateFormat.format(jar.firstAt.atZone(zone))
-    val last = dateFormat.format(jar.lastAt.atZone(zone))
-    return if (first == last) first else stringResource(R.string.archive_range, first, last)
+internal fun BoxScope.UnderHeader() {
+    Box(
+        modifier = Modifier
+            .align(Alignment.TopCenter)
+            .fillMaxWidth()
+            .height(MIST)
+            .background(Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0f)))),
+    )
 }
 
-/** 화면에는 짧은 날짜("12/6"), 화면 읽기에는 풀어 쓴 날짜("12월 6일")를 쓴다 (2026-12-22, 긴 기간이 잘리던 것을 고침). */
-private data class RangeFormats(val short: DateTimeFormatter, val spoken: DateTimeFormatter) {
-    companion object {
-        fun of(locale: Locale): RangeFormats {
-            // 한국어 기본 짧은 형식은 "12. 6." 이라 "12/6" 으로 정한다. 다른 언어는 월·일 순서가 달라 기기 형식을 따른다
-            val short = if (locale.language == Locale.KOREAN.language) KOREAN_SHORT else pattern(locale, SHORT_SKELETON)
-            return RangeFormats(
-                short = DateTimeFormatter.ofPattern(short, locale),
-                spoken = DateTimeFormatter.ofPattern(pattern(locale, SPOKEN_SKELETON), locale),
-            )
-        }
-
-        private fun pattern(locale: Locale, skeleton: String) = DateFormat.getBestDateTimePattern(locale, skeleton)
-    }
+/**
+ * 목록을 화면보다 [extra] 만큼 위까지 늘인다. 돌 그림자는 제 칸 아래로 넘치는데, 칸이 화면 위로 다 나가면 목록이 그 칸을
+ * 걷어 남아 있던 그림자가 뚝 사라진다. 칸이 그림자까지 다 나간 뒤에 걷히게 한다.
+ */
+private fun Modifier.reachingAbove(extra: Dp): Modifier = layout { measurable, constraints ->
+    val above = extra.roundToPx()
+    val tall = constraints.maxHeight + above
+    val placeable = measurable.measure(constraints.copy(minHeight = tall, maxHeight = tall))
+    layout(placeable.width, constraints.maxHeight) { placeable.place(0, -above) }
 }
 
-private const val SETTLED_CAPACITY = 100
-private const val KOREAN_SHORT = "M/d"
-private const val SHORT_SKELETON = "Md"
-private const val SPOKEN_SKELETON = "MMMd"
+private const val PAIR = 2
+private val MIST = 20.dp
 internal val SIDE_PADDING = 24.dp
-private val SHELF_GAP = 8.dp
 
-/** 화면 제목과 첫 묶음 제목 사이. 붙어 있으면 두 제목이 한 덩어리로 보인다. */
+/** 머리줄과 첫 묶음 사이, 묶음과 묶음 사이. */
 private val FIRST_GAP = 16.dp
+private val GROUP_GAP = 64.dp
 
-/** 책꽂이와 그 아래 병 묶음 사이. */
-private val GROUP_GAP = 40.dp
-private val LIST_BOTTOM_PADDING = 32.dp
-private val CAPTION_SIDE = 26.dp
-private val CAPTION_TOP = 6.dp
-private val CAPTION_INNER = 4.dp
+/** 첫 병이 묶음 제목보다 내려오는 만큼. */
+private val HEADING_ROOM = 26.dp
+private val STAIR = 72.dp
+private val LIST_BOTTOM_PADDING = 104.dp
 
-/** 메인 화면 선반 병과 같은 크기 (그림 가로 104dp, 가로:세로 = 220:300). */
-private val JAR_WIDTH = 104.dp
-private const val JAR_ASPECT = 300f / 220f
-private const val JAR_RISE = JAR_ASPECT * (JarSceneLayout.FLOOR_FRACTION - JarSceneLayout.JAR_HEIGHT_FRACTION)
-private val JAR_FOOT = 4.dp
-
-private fun jarVisible(width: Dp): Dp = width * JAR_ASPECT * JarSceneLayout.JAR_HEIGHT_FRACTION + JAR_FOOT
+// 구슬 그림 (100×58dp): 구슬 가운데는 왼쪽에서 30dp, 돌 앞 모서리는 위에서 44dp
+private val BEAD_WIDTH = 100.dp
+private val BEAD_HEIGHT = 58.dp
+private val BEAD_CENTRE = 30.dp
+private val BEAD_EDGE = 44.dp

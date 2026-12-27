@@ -19,4 +19,14 @@
     <string name="jar_form_size_beads">%1$d알</string>
     <string name="jar_form_daily_limit">하루 최대 구슬</string>
     <string name="jar_form_daily_limit_per_person">하루 최대 구슬 · 사람마다</string>
+    <!-- 병에 남긴 메모 (상세 화면·기록 화면·보관함) -->
+    <string name="bead_ordinal">%1$s번째 구슬</string>
+    <string-array name="bead_ordinal_suffixes">
+        <item></item>
+        <item></item>
+        <item></item>
+        <item></item>
+    </string-array>
+    <string name="jar_notes_empty">아직 이 병에 남긴 메모가 없어요</string>
+    <string name="jar_notes_empty_hint">구슬을 담은 직후 “메모 남기기”를 누르면\n그 구슬이 한 줄 글과 함께 여기 꿰여요.</string>
 </resources>

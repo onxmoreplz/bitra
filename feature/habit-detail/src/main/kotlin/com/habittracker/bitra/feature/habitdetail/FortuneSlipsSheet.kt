@@ -1,6 +1,5 @@
 package com.habittracker.bitra.feature.habitdetail
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,24 +17,25 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
+import com.habittracker.bitra.core.designsystem.component.NoThreadNotes
+import com.habittracker.bitra.core.designsystem.component.THREAD_COLUMN
+import com.habittracker.bitra.core.designsystem.component.ThreadNote
+import com.habittracker.bitra.core.designsystem.component.ThreadRow
+import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.jarscene.cachedSettledPile
 import com.habittracker.bitra.core.jarscene.settledPile
 import com.habittracker.bitra.core.model.BeadDrop
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 /**
  * 칸에 넣은 완성 병을 눌렀을 때: 그 병에 남긴 메모를 읽는다 (2026-12-23 개편, 누런 종이 조각을 없앰).
@@ -71,11 +71,11 @@ private fun FortuneSlipsContent(state: HabitDetailState, jarIndex: Int, modifier
     ) {
         JarHeader(state = state, jarIndex = jarIndex, notes = noted.size)
         if (noted.isEmpty()) {
-            ThreadRow(bead = null, first = true, last = true) { NoNotes() }
+            ThreadRow(bead = null, first = true, last = true) { NoThreadNotes() }
         }
         noted.forEachIndexed { row, (inJar, drop) ->
             ThreadRow(bead = state.colorOf(drop, inJar), first = row == 0, last = row == noted.lastIndex) {
-                Note(drop = drop, ordinal = inJar + 1, zone = state.zone)
+                ThreadNote(drop = drop, ordinal = inJar + 1, zone = state.zone)
             }
         }
     }
@@ -143,20 +143,6 @@ private fun periodOf(state: HabitDetailState): String? {
     val last = format.format(drops.last().droppedAt.atZone(state.zone))
     return if (first == last) first else stringResource(R.string.habit_detail_shelf_jar_range, first, last)
 }
-
-/** 기기 언어의 차례로 적는 날짜 형식. */
-@Composable
-internal fun rememberDateFormat(skeleton: String): DateTimeFormatter {
-    val locale = LocalConfiguration.current.locales[0]
-    return remember(locale, skeleton) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
-    }
-}
-
-/** 기기의 12·24시간 설정을 따르는 시각 "7:12 AM" / "07:12". */
-@Composable
-internal fun rememberTimeFormat(): DateTimeFormatter =
-    rememberDateFormat(if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm")
 
 private const val PERIOD_SKELETON = "MMMd"
 

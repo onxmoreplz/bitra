@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BeadSprites
 import com.habittracker.bitra.core.designsystem.component.drawBead
+import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
 import com.habittracker.bitra.core.model.BeadColor
 import java.time.DayOfWeek
 import java.time.LocalTime

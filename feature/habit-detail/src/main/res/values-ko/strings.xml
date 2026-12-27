@@ -19,8 +19,6 @@
     <plurals name="habit_detail_shelf_jar_notes">
         <item quantity="other">구슬 %2$d알 · 메모 %1$d개</item>
     </plurals>
-    <string name="habit_detail_shelf_jar_no_notes">아직 이 병에 남긴 메모가 없어요</string>
-    <string name="habit_detail_shelf_jar_no_notes_hint">구슬을 담은 직후 “메모 남기기”를 누르면\n그 구슬이 한 줄 글과 함께 여기 꿰여요.</string>
     <plurals name="habit_detail_dish_left">
         <item quantity="other">오늘 %1$d알 남음</item>
     </plurals>
@@ -47,13 +45,6 @@
         <item quantity="other">병에 구슬 %2$d알 중 %1$d알</item>
     </plurals>
     <string name="habit_detail_added_snackbar">구슬이 추가되었습니다.</string>
-    <string name="habit_detail_callout">%1$s번째 구슬</string>
-    <string-array name="habit_detail_ordinal_suffixes">
-        <item></item>
-        <item></item>
-        <item></item>
-        <item></item>
-    </string-array>
     <string name="habit_detail_loading">불러오는 중</string>
     <string name="habit_detail_add_note">메모 남기기</string>
     <string name="habit_detail_note_title">메모 남기기</string>

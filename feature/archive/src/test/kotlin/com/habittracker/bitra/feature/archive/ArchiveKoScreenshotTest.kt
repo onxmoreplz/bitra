@@ -5,6 +5,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.habittracker.bitra.core.jarscene.settledPile
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,8 +24,12 @@ class ArchiveKoScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
+    /** 병은 구슬 더미가 준비돼야 그려진다. 미리 쌓아 두어 캡처에 병이 나오게 한다. */
+    @Before
+    fun piles() = runBlocking { CAPACITIES.forEach { settledPile(it, it) } }
+
     @Test
-    fun shelves() = capture("archive") { ArchivePreview() }
+    fun jars() = capture("archive") { ArchivePreview() }
 
     @Test
     fun single() = capture("archive_single") { ArchiveSinglePreview() }
@@ -32,7 +39,7 @@ class ArchiveKoScreenshotTest {
 
     @Test
     @Config(sdk = [34], qualifiers = FOLD_OPEN)
-    fun shelvesFoldOpen() = capture("archive_foldopen") { ArchivePreview() }
+    fun jarsFoldOpen() = capture("archive_foldopen") { ArchivePreview() }
 
     @Test
     fun diaries() = capture("archive_diaries") { ArchiveDiariesPreview() }
@@ -44,6 +51,20 @@ class ArchiveKoScreenshotTest {
     @Test
     fun manyDiaries() = capture("archive_many_diaries") { ArchiveManyDiariesPreview() }
 
+    @Test
+    fun jarPage() = capture("archive_jar") { JarPagePreview() }
+
+    @Test
+    fun jarPageWithoutNotes() = capture("archive_jar_no_notes") { JarPageWithoutNotesPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun jarPageFoldOpen() = capture("archive_jar_foldopen") { JarPagePreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = NARROW)
+    fun jarsNarrow() = capture("archive_narrow") { ArchivePreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent(content)
@@ -54,6 +75,10 @@ class ArchiveKoScreenshotTest {
     private companion object {
         /** 펼친 폴드: 모든 화면이 창을 끝까지 채운다 (2026-12-23). */
         const val FOLD_OPEN = "ko-w673dp-h841dp-xhdpi"
-        const val SETTLE_MILLIS = 700L
+
+        /** 가장 좁은 폰. */
+        const val NARROW = "ko-w320dp-h640dp-xhdpi"
+        const val SETTLE_MILLIS = 1_200L
+        val CAPACITIES = listOf(14, 30, 100)
     }
 }

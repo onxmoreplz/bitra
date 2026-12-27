@@ -21,8 +21,6 @@
         <item quantity="one">%2$d beads · %1$d note</item>
         <item quantity="other">%2$d beads · %1$d notes</item>
     </plurals>
-    <string name="habit_detail_shelf_jar_no_notes">No notes in this jar yet</string>
-    <string name="habit_detail_shelf_jar_no_notes_hint">Tap “Add a note” right after dropping a bead,\nand the line will be threaded here with it.</string>
     <plurals name="habit_detail_dish_left">
         <item quantity="one">%1$d left today</item>
         <item quantity="other">%1$d left today</item>
@@ -52,13 +50,6 @@
         <item quantity="other">%1$d of %2$d beads in the jar</item>
     </plurals>
     <string name="habit_detail_added_snackbar">Bead added</string>
-    <string name="habit_detail_callout">%1$s bead</string>
-    <string-array name="habit_detail_ordinal_suffixes">
-        <item>th</item>
-        <item>st</item>
-        <item>nd</item>
-        <item>rd</item>
-    </string-array>
     <string name="habit_detail_loading">Loading</string>
     <string name="habit_detail_count_total" translatable="false">/ %1$d</string>
     <string name="habit_detail_add_note">Add a note</string>

@@ -5,6 +5,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.habittracker.bitra.core.jarscene.settledPile
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,8 +24,12 @@ class ArchiveScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
+    /** 병은 구슬 더미가 준비돼야 그려진다. 미리 쌓아 두어 캡처에 병이 나오게 한다. */
+    @Before
+    fun piles() = runBlocking { CAPACITIES.forEach { settledPile(it, it) } }
+
     @Test
-    fun shelves() = capture("archive") { ArchivePreview() }
+    fun jars() = capture("archive") { ArchivePreview() }
 
     @Test
     fun single() = capture("archive_single") { ArchiveSinglePreview() }
@@ -33,6 +40,12 @@ class ArchiveScreenshotTest {
     @Test
     fun diaries() = capture("archive_diaries") { ArchiveDiariesPreview() }
 
+    @Test
+    fun jarPage() = capture("archive_jar") { JarPagePreview() }
+
+    @Test
+    fun jarPageWithoutNotes() = capture("archive_jar_no_notes") { JarPageWithoutNotesPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent(content)
@@ -41,6 +54,7 @@ class ArchiveScreenshotTest {
     }
 
     private companion object {
-        const val SETTLE_MILLIS = 700L
+        const val SETTLE_MILLIS = 1_200L
+        val CAPACITIES = listOf(14, 30, 100)
     }
 }

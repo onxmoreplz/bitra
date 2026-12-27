@@ -10,6 +10,7 @@ import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
 import com.habittracker.bitra.core.testing.repository.TestDiaryRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
+import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -36,7 +37,7 @@ class ArchiveViewModelTest {
     @Before
     fun setUp() {
         val clock = Clock.fixed(Instant.parse("2026-12-17T12:00:00Z"), ZoneOffset.UTC)
-        viewModel = ArchiveViewModel(habits, beads, diary, TimeSource(clock))
+        viewModel = ArchiveViewModel(habits, beads, TestSharedJarRepository(), diary, TimeSource(clock))
     }
 
     private fun tinyHabit(sealedAtBeads: Int?): Habit {
@@ -58,17 +59,17 @@ class ArchiveViewModelTest {
     fun withoutHabitsTheCabinetIsLoadedAndEmpty() = runTest {
         val state = viewModel.state.value
         assertFalse(state.isLoading)
-        assertEquals(0, state.jarCount)
+        assertEquals(0, state.jars.size)
     }
 
     @Test
     fun sealingAFullJarPutsItInTheCabinet() = runTest {
         habits.habits.value = listOf(tinyHabit(sealedAtBeads = null))
         repeat(JarSize.TINY.beads) { beads.drop("a") }
-        assertEquals(0, viewModel.state.value.jarCount)
+        assertEquals(0, viewModel.state.value.jars.size)
 
         habits.habits.value = listOf(tinyHabit(sealedAtBeads = JarSize.TINY.beads))
-        assertEquals(1, viewModel.state.value.jarCount)
+        assertEquals(1, viewModel.state.value.jars.size)
     }
 
     @Test
@@ -86,8 +87,20 @@ class ArchiveViewModelTest {
     }
 
     @Test
-    fun openJarNavigatesToItsHabit() = runTest {
-        viewModel.onIntent(ArchiveIntent.OpenJar("a"))
+    fun openHabitNavigatesToIt() = runTest {
+        viewModel.onIntent(ArchiveIntent.OpenHabit("a"))
         assertEquals(ArchiveSideEffect.NavigateToHabit("a"), viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun anOpenJarStaysOpenWhenRecordsChange() = runTest {
+        habits.habits.value = listOf(tinyHabit(sealedAtBeads = JarSize.TINY.beads))
+        repeat(JarSize.TINY.beads) { beads.drop("a") }
+        viewModel.onIntent(ArchiveIntent.OpenJar("a#1"))
+        beads.drop("a")
+        assertEquals("a#1", viewModel.state.value.openJar?.key)
+
+        viewModel.onIntent(ArchiveIntent.CloseJar)
+        assertEquals(null, viewModel.state.value.openJar)
     }
 }
