@@ -13,6 +13,9 @@ mkdir -p "$OUT"
 WATCH=$!
 trap 'kill $WATCH; tail -3 "$OUT/host.txt"; sudo dmesg | tail -8 || true' EXIT
 
+# ONLY=detail,fold 처럼 주면 그 구간만 찍는다. 비우면 모두 찍는다
+part() { [ -z "${ONLY:-}" ] || [[ ",$ONLY," == *",$1,"* ]]; }
+gpu() { adb shell dumpsys gfxinfo "$PKG" | grep -E -A1 "Janky frames:|50th percentile|90th percentile|Total GPU memory usage" > "$OUT/$1.txt" || true; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; echo "shot $1"; }
 start() { adb shell am start -W -n "$PKG/.MainActivity" | grep -E "Status|TotalTime"; sleep "${1:-12}"; }
 bottom() { for _ in 1 2 3 4 5; do adb shell input swipe 540 1700 540 500 250; sleep 1; done; sleep 15; }
@@ -91,11 +94,12 @@ adb shell "rm -f $DATA/databases/$DB-wal $DATA/databases/$DB-shm"
 adb push "/tmp/db/$DB" "$DATA/databases/$DB" > /dev/null
 
 prefs 2000
+if part room; then
 start 45
 shot 01_main_top
 bottom
 shot 02_main_room_tree
-adb shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|Graphics|Native Heap" > "$OUT/meminfo.txt" || true
+gpu gpu_day
 tap "올리브나무, 21단계" && sleep 6 && shot 36_olive_status && adb shell input keyevent 4 && sleep 4 || true
 tap "보관함" && sleep 25 && shot 03_archive || true
 adb shell am force-stop "$PKG"
@@ -108,13 +112,16 @@ tap "이전 일기" && sleep 4 && shot 24_diary_older || true
 tap "수정" && sleep 6 || true
 shot 13_diary_editor_keyboard
 adb shell am force-stop "$PKG"
-
+fi
 prefs 1
+if part room; then
 start 45
 shot 04_main_top_small_tree
 bottom
 shot 05_main_room_cabinet
 adb shell am force-stop "$PKG"
+fi
+if part hourglass; then
 # 모래시계: 1분으로 맞춰 뒤집고, 도는 순간·흐르는 동안·진행 알림·다 흐른 알림을 본다. 끝을 기다리는 동안 화면은 끈다
 start 30
 tap "모래시계 타이머 열기" && sleep 10 && shot 80_hourglass || true
@@ -131,6 +138,8 @@ adb shell input keyevent 224; adb shell input keyevent 82; sleep 3
 adb shell cmd statusbar expand-notifications; sleep 3; shot 87_hourglass_finished_notification
 tap "모래가 다 흘렀어요" && sleep 10 && shot 88_hourglass_done || true
 adb shell am force-stop "$PKG"
+fi
+if part detail; then
 start 30
 tap "책 읽기" && sleep 30 && shot 06_detail || true
 # 한 알 담으면 돌 위의 구슬이 하나 줄고 안내가 내려온다. 되돌려 두어 뒤 장면의 기록은 그대로 둔다
@@ -145,6 +154,8 @@ start 30
 tap "물 마시기" && sleep 30 && shot 34_detail_small_jar || true
 tap "완성한 병" && sleep 8 && shot 35_jar_notes || true
 adb shell am force-stop "$PKG"
+fi
+if part calendar; then
 start 30
 tap "달력 열기" && sleep 12 && shot 09_calendar || true
 tap "일정 추가" && sleep 8 && tap "달력에 아이콘 붙이기" && sleep 5 && tap "생일" && sleep 5 && shot 14_schedule_new || true
@@ -158,6 +169,8 @@ tap "어떤 일정인가요?" && sleep 10 && shot 18_day_sheet_keyboard && adb s
 adb shell input keyevent 4; sleep 5
 shot 16_calendar_seollal || true
 adb shell am force-stop "$PKG"
+fi
+if part diary; then
 # 저녁 일기 알림: 오늘 글을 지운 상태로 만들고 알림 시각이 된 것처럼 깨워, 알림이 오고 누르면 다이어리가 열리는지 본다
 adb shell "sqlite3 $DATA/databases/$DB 'UPDATE diary_entries SET deleted_at = 1 WHERE date_epoch_day = (SELECT MAX(date_epoch_day) FROM diary_entries)'" || true
 start 30
@@ -182,6 +195,8 @@ shot 29_diary_locked_again
 adb shell input keyevent 4; adb shell input keyevent 3; sleep 2
 adb shell locksettings clear --old 1234 || true
 adb shell am force-stop "$PKG"
+fi
+if part fold; then
 # 폴드: 접은 채 상세 화면을 열어 두고 펼친다 (Galaxy Z Fold 안쪽 화면 690×829dp). 펼쳐도 보던 화면이 이어지고 끝까지 차는지 본다
 start 30
 tap "책 읽기" && sleep 25 || true
@@ -197,6 +212,8 @@ tap "설정" && sleep 8 && shot 46_fold_settings && adb shell input keyevent 4 &
 tap "물 마시기" && sleep 25 && shot 47_fold_detail_small_jar || true
 adb shell am force-stop "$PKG"
 adb shell wm size reset; adb shell wm density reset; sleep 5
+fi
+if part popup; then
 # 기기 글꼴을 가장 크게 하고 옆으로 눕혀도 팝업 글자가 커지지 않고 화면이 돌지 않는지 본다
 adb shell settings put system font_scale 2.0
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 5
@@ -221,6 +238,8 @@ shot 62_dark_main
 tap "설정" && sleep 6 && shot 63_dark_settings || true
 adb shell setprop debug.hwui.force_dark false; adb shell cmd uimode night no
 adb shell am force-stop "$PKG"
+fi
+if part year; then
 # 해가 바뀐 모습: 지난해(2025) 글을 넣으면 새해 안내가 뜨고, 보관함에 다이어리가 꽂히고, 꺼내면 그해 다이어리가 열린다
 adb shell "sqlite3 $DATA/databases/$DB \"INSERT OR REPLACE INTO diary_entries (id,date_epoch_day,body,created_at,updated_at) VALUES ('2025-12-30',20452,'한 해의 끝에서 두 번째 날. 오래 걸었다.',1767052800000,1767052800000),('2025-11-02',20394,'가을 산책을 했다.',1762041600000,1762041600000)\"" || true
 start 40
@@ -232,6 +251,8 @@ adb shell am force-stop "$PKG"
 start 30
 shot 74_notice_gone
 adb shell am force-stop "$PKG"
+fi
+if part offline; then
 # 네트워크 없이: 켜지고, 담고, 로그인은 실패를 알려 주는지 본다
 adb shell cmd connectivity airplane-mode enable; sleep 6
 start 30
@@ -243,6 +264,8 @@ start 25
 tap "설정" && sleep 5 && adb shell "input tap 70 200 & input tap 70 200 & wait" && sleep 5 && shot 66_double_back || true
 adb shell am force-stop "$PKG"
 adb shell cmd connectivity airplane-mode disable; sleep 6
+fi
+if part tall; then
 # 카메라 구멍이 커서 상태 바가 높은 기기 (겹침·간격 확인용)
 adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall || true
 # 이미 떠 있는 시스템은 상태 바 높이를 바로 바꾸지 않아, 안드로이드 화면 계층을 다시 띄운다
@@ -255,16 +278,19 @@ start 45
 shot 07_main_tall_status_bar
 tap "책 읽기" && sleep 30 && shot 08_detail_tall_status_bar || true
 adb shell am force-stop "$PKG"
-# 밤의 화면. 밤 그림을 그리다 에뮬레이터가 죽는 일이 잦아 맨 끝에 둔다 (2026-12-28)
+fi
+if part night; then
+# 밤의 화면
 if [ "$((10#$(date -u +%H)))" -lt 7 ]; then local_hour 4; else local_hour 21; fi
 start 40
 shot 90_night_main
-adb shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|Graphics|Native Heap" > "$OUT/meminfo_night.txt" || true
+gpu gpu_night
 tap "책 읽기" && sleep 25 && shot 91_night_detail || true
 tap "구슬 담기" && sleep 10 && shot 92_night_detail_added && tap "되돌리기" && sleep 5 || true
 adb shell am force-stop "$PKG"
 start 30
 tap "보관함" && sleep 25 && shot 93_night_archive || true
+fi
 adb logcat -d -b crash > "$OUT/crash.txt" || true
 ls -la "$OUT"
 

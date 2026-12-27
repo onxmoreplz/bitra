@@ -8,6 +8,13 @@ permissions:
 
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: '찍을 구간 (예: detail,fold). 비우면 모두: room hourglass detail calendar diary fold popup year offline tall night'
+        default: ''
+      gpu:
+        description: '에뮬레이터가 화면을 그리는 방식 (-gpu)'
+        default: swiftshader_indirect
   push:
     branches: ['**']
 
@@ -34,6 +41,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Run on emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ONLY: ${{ inputs.only }}
         with:
           api-level: 36
           target: google_apis
@@ -41,7 +50,7 @@ jobs:
           profile: pixel_7
           ram-size: 4096M
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu ${{ inputs.gpu || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
           script: scripts/ci/emulator-shots.sh emulator-shots
       - uses: actions/upload-artifact@v4
         if: always()
