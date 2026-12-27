@@ -4,7 +4,7 @@
   detail_console.webp       오크 상판, 황동 손잡이 서랍, 열린 칸, 아래 판. 412×500dp. 앱이 가로로 잘라 높이를 맞춘다
   detail_jar_shadow_*.webp  병(14·30·100알)이 벽과 상판에 드리우는 그림자. 412×602dp 벽 + 상판 자리
   detail_dish.webp          오늘 담을 구슬을 놓는 도자 접시 (그림자 포함). 190×50dp
-  detail_tag.webp           시작한 날을 적는, 벽에 끈으로 건 종이 (그림자 포함). 60×74dp, 글자는 앱이 얹는다
+  detail_tag.webp           시작한 날을 적는, 벽에 실로 건 종이 (그림자 포함). 58×86dp, 글자는 앱이 얹는다
   detail_dish_front.webp    그 접시의 앞쪽 테. 구슬 앞에 덧그려 구슬이 접시 안에 앉아 보이게 한다
 
 치수는 폭 412dp 화면 기준이고 앱은 화면 폭에 맞춰 통째로 늘이고 줄인다 (ConsoleArt.kt 의 숫자와 맞춘다).
@@ -272,90 +272,86 @@ def dish(tmp):
 
 # ---------------------------------------------------------------- 시작한 날을 적은 종이
 
-TAG = (36, 36, 17)         # 종이의 폭과 높이, 못에서 종이 윗단까지 늘어진 끈 (dp)
-HOLE = 3.8                 # 종이 윗단에서 끈을 꿴 구멍까지
+TAG = (35, 42, 25)         # 종이의 폭과 높이, 못에서 종이 윗단까지 내려온 실 (dp)
+HOLE = 3.2                 # 종이 윗단에서 실을 꿴 구멍까지
 
 
-def handmade(name):
-    """손으로 뜬 도톰한 종이: 고르지 않은 살결과 드문드문 박힌 섬유. 따뜻한 미색이라 흰 벽과 구분된다."""
+def cotton_paper(name):
+    """두꺼운 면 종이: 멀리서는 민무늬이고 가까이서만 고운 살결이 보인다. 따뜻한 미색이라 흰 벽과 구분된다."""
     m, nt, out = material(name)
     M = lambda op, p, q=0.0: math_node(nt, op, p, q)
     co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
-
-    def noise(scale, detail=3.0, distortion=0.0):
-        return add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": scale, "Detail": detail, "Roughness": 0.6, "Distortion": distortion}).outputs[0]
-    pulp, tooth, cloud = noise(2.4, 5.0, 0.8), noise(13.0), noise(0.5)
-    col = ramp(nt, M("ADD", M("MULTIPLY", pulp, 0.6), M("MULTIPLY", cloud, 0.4)),
-               [(0.34, (0.775, 0.715, 0.615)), (0.52, (0.83, 0.78, 0.69)), (0.70, (0.875, 0.835, 0.76))])
-    fibre = add(nt, "ShaderNodeTexNoise", {"Vector": add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": (2.0, 2.0, 9.0), "Rotation": (0, 0.7, 0)}).outputs[0], "Scale": 1.6, "Detail": 1.0, "Distortion": 1.4}).outputs[0]
-    col = mix(nt, ramp(nt, fibre, [(0.70, (0, 0, 0)), (0.735, (0.38, 0.38, 0.38))]), col, (0.52, 0.40, 0.27))
-    height = M("ADD", M("MULTIPLY", pulp, 0.8), M("MULTIPLY", tooth, 0.2))
+    noise = lambda scale, detail: add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": scale, "Detail": detail, "Roughness": 0.6}).outputs[0]
+    cloud, felt, tooth = noise(0.6, 2.0), noise(5.0, 4.0), noise(18.0, 2.0)
+    col = ramp(nt, M("ADD", M("MULTIPLY", cloud, 0.6), M("MULTIPLY", felt, 0.4)), [(0.35, (0.785, 0.735, 0.650)), (0.65, (0.835, 0.790, 0.712))])
     b = add(nt, "ShaderNodeBsdfPrincipled", {
-        "Base Color": col, "Roughness": 0.93, "Specular IOR Level": 0.12,
-        "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.55, "Distance": 0.09, "Height": height}).outputs[0]})
+        "Base Color": col, "Roughness": 0.95, "Specular IOR Level": 0.1,
+        "Normal": add(nt, "ShaderNodeBump", {"Strength": 0.30, "Distance": 0.05, "Height": M("ADD", M("MULTIPLY", felt, 0.65), M("MULTIPLY", tooth, 0.35))}).outputs[0]})
+    nt.links.new(b.outputs[0], out.inputs[0])
+    return m
+
+
+def bronze(name):
+    """기름 먹인 청동: 짙은 갈색이고 빛은 모서리에만 가늘게 걸린다."""
+    m, nt, out = material(name)
+    b = add(nt, "ShaderNodeBsdfPrincipled", {"Base Color": (0.105, 0.072, 0.046, 1), "Metallic": 0.85, "Roughness": 0.42})
     nt.links.new(b.outputs[0], out.inputs[0])
     return m
 
 
 def drape(x, down):
-    """종이의 앞면이 벽에서 뜬 거리: 끈에 걸린 윗단은 붙고, 살짝 휘어 아래로 갈수록 들리며 오른쪽 아래 귀가 조금 말린다."""
+    """종이의 앞면이 벽에서 뜬 거리: 실에 걸린 윗단은 붙고, 제 무게로 고르게 휘어 아래 끝만 살짝 들린다."""
     w, h, _ = TAG
-    u, v = x / w, down / h
-    corner = max(0.0, v - 0.55 - 0.7 * (0.5 - u))
-    return 0.20 + 0.16 * v + 0.10 * (2 * u) ** 2 * v + 0.9 * corner ** 1.6
-
-
-def deckle(rng, n):
-    """뜯어낸 듯 고르지 않은 가장자리: 느린 굴곡 위에 잔 요철."""
-    waves = [(rng.uniform(1.5, 4), rng.uniform(0, 6.3), 0.24), (rng.uniform(6, 10), rng.uniform(0, 6.3), 0.16), (rng.uniform(15, 24), rng.uniform(0, 6.3), 0.10)]
-    return [sum(a * math.sin(f * 6.283 * i / n + ph) for f, ph, a in waves) + rng.uniform(-0.13, 0.13) for i in range(n + 1)]
+    v = down / h
+    return 0.16 + 0.10 * v + 0.26 * max(v, 0.0) ** 3 + 0.05 * (2 * x / w) ** 2 * v
 
 
 def sheet(mat, rng):
-    """끈을 꿴 종이 한 장. 가장자리로 갈수록 얇아진다."""
+    """실을 꿴 종이 한 장. 세 변은 곧게 재단하고 아래 한 변만 종이를 뜬 그대로 두었다."""
     w, h, cord = TAG
-    nx, nz = 128, 140
-    left, right, top, foot = deckle(rng, nz), deckle(rng, nz), deckle(rng, nx), deckle(rng, nx)
+    nx, nz = 128, 150
+    waves = [(2.3, 0.7, 0.16), (6.1, 2.0, 0.13), (14.0, 4.1, 0.09)]
+    foot = [sum(a * math.sin(f * 6.283 * i / nx + ph) for f, ph, a in waves) + rng.uniform(-0.10, 0.10) for i in range(nx + 1)]
     verts = []
     for j in range(nz + 1):
         for i in range(nx + 1):
-            s, t = i / nx, j / nz
-            x = (-w / 2 + left[j]) * (1 - s) + (w / 2 + right[j]) * s
-            down = top[i] * (1 - t) + (h + foot[i]) * t
-            thin = max(0.0, 1 - min(s, 1 - s) * w / 1.1, 1 - min(t, 1 - t) * h / 1.1)
-            verts.append((x / U, -drape(x, down) + 0.05 * thin * thin, -(cord + down) / U))
+            t = j / nz
+            x, down = w * (i / nx - 0.5), (h + foot[i]) * t
+            thin = max(0.0, 1 - (1 - t) * h / 1.0)      # 뜬 채로 둔 끝은 얇다
+            verts.append((x / U, -drape(x, down) + 0.04 * thin * thin, -(cord + down) / U))
     faces = []
     for j in range(nz):
         for i in range(nx):
-            x, down = -w / 2 + w * (i + 0.5) / nx, h * (j + 0.5) / nz
-            if math.hypot(x, down - HOLE) > 0.8:
+            x, down = w * ((i + 0.5) / nx - 0.5), h * (j + 0.5) / nz
+            if math.hypot(x, down - HOLE) > 0.62:
                 k = j * (nx + 1) + i
                 faces.append((k, k + 1, k + nx + 2, k + nx + 1))
     ob = mesh_object("sheet", verts, faces, mat)
-    ob.modifiers.new("thick", "SOLIDIFY").thickness = 0.05
+    ob.modifiers.new("thick", "SOLIDIFY").thickness = 0.075
     return ob
 
 
 def hanging(rng):
-    """황동 못에 삼끈으로 건 종이. 원점은 벽의 못 자리다."""
-    cord = TAG[2]
-    parts = [sheet(handmade("paper"), rng)]
-    twine = Tubes()
-    hole = -(cord + HOLE) / U
-    front = -drape(0, HOLE)
-    loop = [Vector(p) for p in ((0.02, front + 0.25, hole + 0.02), (-0.03, front - 0.10, hole + 0.12), (-0.16, front - 0.10, hole + 0.72), (-0.22, -0.42, hole + 1.45),
-                                (-0.17, -0.48, -0.10), (0.0, -0.48, 0.17), (0.17, -0.48, -0.10), (0.21, -0.40, hole + 1.4), (0.13, front - 0.14, hole + 0.68), (0.04, front - 0.12, hole + 0.12), (0.03, front + 0.25, hole))]
-    strand(twine, resample(loop, 0.05), 0.058, rng, plies=2, twist=0.36, hair=3)
-    parts.append(mesh_object("twine", twine.v, twine.f, jute("jute", (0.62, 0.48, 0.31), (0.36, 0.25, 0.14))))
-    nail = lathe("nail", rounded([(0.001, -0.3), (0.09, -0.3), (0.09, 0.55), (0.22, 0.58), (0.205, 0.68), (0.001, 0.73)], 0.025, 4), brass("brass"), 64)
-    nail.rotation_euler = (math.pi / 2, 0, 0)
-    return parts + [nail]
+    """청동 핀에 가는 아마실로 건 종이. 원점은 벽의 핀 자리다. 실은 제 무게로 팽팽해 좁고 긴 세모가 된다."""
+    parts = [sheet(cotton_paper("paper"), rng)]
+    hole, front, r = -(TAG[2] + HOLE) / U, -drape(0, HOLE), 0.145
+    over_pin = [Vector((r * math.cos(a), -0.42, r * math.sin(a))) for a in np.linspace(math.radians(172), math.radians(8), 9)]
+    ends = [Vector((s * 0.018, front - 0.055, hole + 0.03)) for s in (-1, 1)]
+    into = [Vector((s * 0.012, front + 0.2, hole - 0.01)) for s in (-1, 1)]
+    path = [into[0], ends[0]] + [ends[0].lerp(over_pin[0], k) for k in np.linspace(0, 1, 14)[1:-1]] + over_pin
+    path += [over_pin[-1].lerp(ends[1], k) for k in np.linspace(0, 1, 14)[1:-1]] + [ends[1], into[1]]
+    thread = Tubes()
+    strand(thread, resample(path, 0.03), 0.030, rng, plies=2, twist=0.20, hair=0)
+    parts.append(mesh_object("thread", thread.v, thread.f, jute("flax", (0.60, 0.52, 0.41), (0.44, 0.36, 0.26))))
+    pin = lathe("pin", rounded([(0.001, -0.3), (0.13, -0.3), (0.13, 0.50), (0.235, 0.50), (0.235, 0.63), (0.001, 0.63)], 0.035, 5), bronze("bronze"), 96)
+    pin.rotation_euler = (math.pi / 2, 0, 0)
+    return parts + [pin]
 
 
 def tag(tmp):
     """벽 왼쪽 위에 걸린 종이. 글자는 앱이 얹는다. 벽에 지는 그림자까지 한 장이다."""
     scale = 2 if QUICK else 5
-    w, h, nail = 60, 74, 11
+    w, h, nail = 58, 86, 9
     layers = []
     for part in ("tag", "shadow", "bare"):
         sc = reset()

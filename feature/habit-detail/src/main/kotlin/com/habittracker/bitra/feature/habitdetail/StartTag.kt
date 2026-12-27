@@ -15,8 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -28,8 +26,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /**
- * 담기 시작한 날을 적어 벽 왼쪽 위에 끈으로 건 손으로 뜬 종이 (2026-12-28 사용자 요청, 상판에 세운 종이 → 천 조각 → 이것).
- * 종이·끈·못·그림자는 그림 한 장이고 글자만 얹는다. 글자도 그림처럼 화면 폭에 맞춰 커지고 작아지며, 못을 축으로 함께 살짝 기운다.
+ * 담기 시작한 날을 적어 벽 왼쪽 위에 건 종이 (2026-12-28 사용자 요청, 상판에 세운 종이 → 천 조각 → 이것).
+ * 청동 핀·아마실·종이·그림자는 그림 한 장이고 글자만 얹는다. 글자도 그림처럼 화면 폭에 맞춰 커지고 작아진다.
  */
 @Composable
 internal fun StartTag(startDate: LocalDate, metrics: ConsoleMetrics, modifier: Modifier = Modifier) {
@@ -37,10 +35,6 @@ internal fun StartTag(startDate: LocalDate, metrics: ConsoleMetrics, modifier: M
     Box(
         modifier = modifier
             .size(metrics.at(StartTagArt.WIDTH), metrics.at(StartTagArt.HEIGHT))
-            .graphicsLayer {
-                rotationZ = TILT
-                transformOrigin = StartTagArt.Nail
-            }
             .clearAndSetSemantics { contentDescription = description },
     ) {
         Image(
@@ -49,14 +43,14 @@ internal fun StartTag(startDate: LocalDate, metrics: ConsoleMetrics, modifier: M
             contentScale = ContentScale.FillBounds,
             modifier = Modifier.fillMaxSize(),
         )
-        TagLine(stringResource(R.string.habit_detail_tag_since), LABEL_SIZE, LABEL_Y, metrics)
-        TagLine(shortDate(startDate), DATE_SIZE, DATE_Y, metrics)
+        TagLine(stringResource(R.string.habit_detail_tag_since), LABEL_SIZE, LABEL_Y, LabelInk, metrics)
+        TagLine(shortDate(startDate), DATE_SIZE, DATE_Y, DateInk, metrics)
     }
 }
 
 /** 종이 가운데에 적은 한 줄. [centerY] 는 그림 맨 위에서 글줄 가운데까지다 (그림 dp). */
 @Composable
-private fun TagLine(text: String, size: Float, centerY: Float, metrics: ConsoleMetrics) {
+private fun TagLine(text: String, size: Float, centerY: Float, color: Color, metrics: ConsoleMetrics) {
     val fontSize = metrics.at(size).toTextDp()
     Box(
         contentAlignment = Alignment.Center,
@@ -68,7 +62,7 @@ private fun TagLine(text: String, size: Float, centerY: Float, metrics: ConsoleM
         Text(
             text = text,
             style = MaterialTheme.typography.titleMedium.copy(fontSize = fontSize, lineHeight = fontSize * LINE),
-            color = TagInk,
+            color = color,
             maxLines = 1,
         )
     }
@@ -95,22 +89,17 @@ private fun spokenDate(date: LocalDate): String {
 
 /** 종이 그림(`detail_tag.webp`)의 치수 (그림 dp). `scripts/main/render_console.py` 의 `tag` 와 같아야 한다. */
 internal object StartTagArt {
-    const val WIDTH = 60f
-    const val HEIGHT = 74f
+    const val WIDTH = 58f
+    const val HEIGHT = 86f
 
-    /** 그림 맨 위에서 못까지. */
-    const val NAIL_Y = 11f
-
-    /** 그림 안의 못 자리. 가로는 한가운데다. */
-    val Nail = TransformOrigin(pivotFractionX = 0.5f, pivotFractionY = NAIL_Y / HEIGHT)
+    /** 그림 맨 위에서 핀까지. 가로는 그림 한가운데다. */
+    const val NAIL_Y = 9f
 }
-
-/** 손으로 건 것처럼 아주 조금 기운다 (도). 끈에 매달린 것이라 못이 축이다. */
-private const val TILT = 1.5f
 
 private const val LABEL_SIZE = 6f
 private const val DATE_SIZE = 7f
 private const val LINE = 1.35f
-private const val LABEL_Y = 41.5f
-private const val DATE_Y = 51f
-private val TagInk = Color(0xFF3C342D)
+private const val LABEL_Y = 45.5f
+private const val DATE_Y = 54.5f
+private val LabelInk = Color(0xFF7A6856)
+private val DateInk = Color(0xFF3C342D)

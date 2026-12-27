@@ -319,8 +319,8 @@ private val TopBarRoom = 64.dp
 private val CountTop = 116.dp
 private val CountGap = 16.dp
 
-/** 시작한 날을 건 못은 숫자의 맨 위보다 이만큼 아래에 있다 (콘솔 그림 dp). */
-private const val NAIL_BELOW_COUNT = 6f
+/** 시작한 날을 건 핀은 숫자의 맨 위보다 이만큼 아래에 있다 (콘솔 그림 dp). */
+private const val NAIL_BELOW_COUNT = 2f
 
 /** 지시선 글줄이 병 바닥줄에서 떨어지는 최소 높이: 접시와 그 위 글줄을 비켜 간다 (콘솔 그림 dp). */
 private const val CALLOUT_CLEARANCE = 104f
