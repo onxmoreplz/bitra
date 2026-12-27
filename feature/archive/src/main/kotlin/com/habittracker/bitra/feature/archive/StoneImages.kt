@@ -27,6 +27,8 @@ import kotlin.math.roundToInt
 internal class StoneImages(
     val stone: ImageBitmap,
     val floorShadow: ImageBitmap,
+    /** 목록 끝의 정물 ([ArchiveStill]). */
+    val still: ImageBitmap,
     private val largeShadow: ImageBitmap,
     private val smallShadow: ImageBitmap,
     private val tinyShadow: ImageBitmap,
@@ -43,10 +45,11 @@ internal class StoneImages(
 internal fun rememberStoneImages(): StoneImages {
     val stone = ImageBitmap.imageResource(R.drawable.archive_stone_right)
     val floor = ImageBitmap.imageResource(R.drawable.archive_floor_shadow)
+    val still = ImageBitmap.imageResource(R.drawable.archive_still)
     val large = ImageBitmap.imageResource(R.drawable.archive_jar_shadow_100)
     val small = ImageBitmap.imageResource(R.drawable.archive_jar_shadow_30)
     val tiny = ImageBitmap.imageResource(R.drawable.archive_jar_shadow_14)
-    return remember(stone, floor, large, small, tiny) { StoneImages(stone, floor, large, small, tiny) }
+    return remember(stone, floor, still, large, small, tiny) { StoneImages(stone, floor, still, large, small, tiny) }
 }
 
 /** 모서리에만 옅은 그늘이 있는 흰 벽. 목록이 움직여도 제자리에 있다. */

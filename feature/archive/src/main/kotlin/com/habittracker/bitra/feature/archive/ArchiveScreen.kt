@@ -1,6 +1,5 @@
 package com.habittracker.bitra.feature.archive
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -31,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -63,7 +60,8 @@ internal fun ArchiveRoute(
 
 /**
  * 보관함 (2026-12-27): 맨 위 돌에는 지난해 다이어리가 늘 꽂혀 있고, 그 아래 흰 바닥에 봉인한 병이 나란히 선다.
- * 병이 많아지면 작게 촘촘히 놓고 습관별로 골라 볼 수 있다. 병을 누르면 [JarPageOverlay] 가 그 병과 메모를 보인다.
+ * 병이 많아지면 작게 촘촘히 놓고 습관별로 골라 볼 수 있다. 목록의 끝은 정물([ArchiveStill])이 맺는다.
+ * 병을 누르면 [JarPageOverlay] 가 그 병과 메모를 보인다.
  */
 @Composable
 internal fun ArchiveScreen(
@@ -109,10 +107,14 @@ private fun Collection(
     val columns = jarColumns(state.jars.size, screenWidth)
     val shown = state.shownJars
     val lines = remember(shown, columns, state.zone) { ArchiveReducer.lines(shown, columns, state.zone) }
-    val jarHeight = ((screenWidth - GridSide * 2) / columns * JAR_TO_CELL).coerceAtMost(TallestJar)
     val bottomBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val emptySlots = columns - (lines.lastOrNull()?.jars?.size ?: columns)
+    val cell = (screenWidth - GridSide * 2) / columns
+    val jarHeight = (cell * JAR_TO_CELL).coerceAtMost(TallestJar)
+    val overlap = stillOverlap(freeWidth = cell * emptySlots, screenWidth = screenWidth)
     LazyColumn(
-        contentPadding = PaddingValues(top = LIST_TOP, bottom = LIST_BOTTOM_PADDING + bottomBar),
+        contentPadding = PaddingValues(top = LIST_TOP, bottom = bottomBar),
+        verticalArrangement = LastAtBottom,
         modifier = Modifier.fillMaxSize(),
     ) {
         item(key = "diaries") {
@@ -138,7 +140,6 @@ private fun Collection(
         if (state.canChooseHabit) {
             item(key = "habits") { HabitChoices(state = state, onChoose = { onIntent(ArchiveIntent.ShowHabit(it)) }) }
         }
-        if (state.jars.isEmpty()) item(key = "no-jars") { WaitingBead() }
         items(lines, key = { it.jars.first().key }) { line ->
             JarRow(
                 line = line,
@@ -148,8 +149,10 @@ private fun Collection(
                 zone = state.zone,
                 numbered = shown.size < state.jars.size,
                 onOpen = { onIntent(ArchiveIntent.OpenJar(it)) },
+                modifier = if (line === lines.last()) Modifier.overlappedBy(overlap) else Modifier,
             )
         }
+        item(key = "still") { ArchiveStill(image = images.still, screenWidth = screenWidth) }
     }
 }
 
@@ -160,16 +163,6 @@ private fun jarDetail(state: ArchiveState): String {
     val count = stringResource(R.string.archive_jar_count, state.jars.size)
     val notes = state.noteCount
     return if (notes == 0) count else count + " · " + pluralStringResource(R.plurals.archive_jar_notes, notes, notes)
-}
-
-/** 봉인한 병이 아직 없을 때 바닥에 놓인 구슬 한 알. */
-@Composable
-private fun WaitingBead() {
-    Image(
-        painter = painterResource(R.drawable.archive_bead),
-        contentDescription = null,
-        modifier = Modifier.padding(start = SIDE_PADDING).size(BEAD_WIDTH, BEAD_HEIGHT),
-    )
 }
 
 /** 머리줄 아래로 지나가는 병과 글이 뚝 잘려 보이지 않게, 벽의 흰색으로 스며들게 덮는다. */
@@ -197,7 +190,3 @@ private val BESIDE_SHADOW = 58.dp
 
 private val LIST_TOP = 8.dp
 private val HEADING_BOTTOM = 8.dp
-private val LIST_BOTTOM_PADDING = 40.dp
-
-private val BEAD_WIDTH = 100.dp
-private val BEAD_HEIGHT = 58.dp

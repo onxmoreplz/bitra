@@ -5,8 +5,8 @@
   archive_floor_shadow.webp    흰 바닥에 세운 병의 그림자. 병 높이에 맞춰 줄여 모든 병이 같이 쓴다
   archive_ledge.webp           병 하나와 그 메모를 보는 화면의, 양 끝이 화면 밖인 돌
   archive_jar_shadow_*.webp    그 돌 위의 병(14·30·100알)이 돌과 벽에 드리우는 그림자. 병은 앱이 그린다
-  archive_bead.webp            빈 돌 위에 놓는 나무 구슬 한 알
 
+맨 아래의 정물은 render_archive_still.py 가 만든다.
 치수는 dp 이고 앱의 StoneImages.kt·JarPage.kt 와 같아야 한다. 원점은 돌의 끝(또는 병 가운데)과 돌 앞 윗모서리다.
 사용: python3 scripts/main/render_archive.py <임시폴더> [이름 ...] [--quick]   (저장소 루트에서)
 """
@@ -14,7 +14,6 @@ import math
 import os
 import sys
 
-import bpy
 import cv2
 import numpy as np
 from mathutils import Vector
@@ -23,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from render_console import cast_only, veil  # noqa: E402
 from render_hourglass_still import plaster, travertine  # noqa: E402
-from render_props import ARCHIVE, camera, eased, save, timber, unseen  # noqa: E402
+from render_props import ARCHIVE, camera, eased, save, unseen  # noqa: E402
 from render_room import (  # noqa: E402
     JAR, JAR_H, box, catcher, lathe, light, mesh_object, plain, reset, shoot, world)
 
@@ -38,7 +37,6 @@ STONE, THICK = (24, 360, 34, 170), 46
 LEDGE = (760, 60, 230)                # 폭, 앞 윗모서리 위, 아래
 LEDGE_U, LEDGE_THICK = 11.0, 58
 SHADOW = (90, 170, 190, 30)           # 병 가운데에서 왼쪽, 오른쪽, 앞 윗모서리 위, 아래
-BEAD = (30, 70, 44, 14)
 FLOOR = (90, 210, 70, 24)             # 병 가운데에서 왼쪽, 오른쪽, 병 밑면 앞 끝에서 위, 아래
 WARM = (0.940, 0.985, 1.01)           # 돌을 조금 따뜻하게 (BGR 배율). 차가운 잿빛이 돌면 흰 벽 앞에서 탁해 보인다
 WALL_SHADE = (0.55, 0.45, 0.36)       # 그늘진 벽이 어두워지는 정도 (BGR): 붉은 쪽을 덜 어둡게 해 따뜻하다
@@ -186,18 +184,6 @@ def floor_shadow(tmp):
     save(ARCHIVE, "archive_floor_shadow.webp", faded(img, right=30, left=10, top=12, bottom=8), 90)
 
 
-def bead(tmp):
-    sc = stage(BEAD, scale=4)
-    r = 1.45
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=96, ring_count=48, location=(0, 4.5, r), rotation=(0.5, 0.3, 0.9))
-    bpy.ops.object.shade_smooth()
-    bpy.context.object.data.materials.append(timber("bead", 62, axis="x", ring=0.6, core=(5, 1), dye=(1.04, 0.96, 0.86), rough=0.36))
-    catcher((-60, 0, -1), (60, DEPTH, 0))
-    wall_catcher()
-    sun()
-    save(ARCHIVE, "archive_bead.webp", shoot(sc, f"{tmp}/bead.png", 160), 92)
-
-
 def quiet(img):
     """앱의 바탕은 흰색이다. 햇살이 든 곳은 순백으로 두고 그늘과 흙손 자국만 아주 옅게 남긴다."""
     v = img.astype(np.float32).mean(2)
@@ -234,7 +220,7 @@ if __name__ == "__main__":
     folder, wanted = sys.argv[1], [a for a in sys.argv[2:] if not a.startswith("-")]
     os.makedirs(folder, exist_ok=True)
     jobs = {"wall": wall, "stone": stone, "ledge": ledge,
-            "shadows": jar_shadows, "bead": bead, "floor": floor_shadow}
+            "shadows": jar_shadows, "floor": floor_shadow}
     for key, job in jobs.items():
         if not wanted or key in wanted:
             job(folder)
