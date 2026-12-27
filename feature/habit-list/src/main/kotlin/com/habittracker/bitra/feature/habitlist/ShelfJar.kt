@@ -229,8 +229,8 @@ private fun Modifier.jarBackdrop(
     )
 }
 
-/** 밤에는 병이 어두운 벽에 묻히지 않게 둘레에 은은한 빛을 둔다 (2026-12-26). */
-private fun DrawScope.drawNightHalo(floor: Float, jarHeight: Float, strength: Float) {
+/** 밤에는 병과 모래시계가 어두운 벽에 묻히지 않게 둘레에 은은한 빛을 둔다 (2026-12-26). */
+internal fun DrawScope.drawNightHalo(floor: Float, jarHeight: Float, strength: Float) {
     if (strength == 0f) return
     val center = Offset(size.width / 2f, floor - jarHeight * HALO_CENTER)
     val radius = jarHeight * HALO_RADIUS

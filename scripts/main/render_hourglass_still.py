@@ -180,7 +180,8 @@ def clear_from(white, black):
     return hg.clear_picture(white, black, np.zeros(white.shape[:2] + (1,), np.float32), hg.R * 1.012 * CM * GLASS[4], GLASS[4])
 
 
-SAND = np.array((107, 128, 151)) / 255    # 모래색 (BGR)
+SAND = np.array((33, 35, 38)) / 255    # 모래색: 검은 모래 (BGR, 2026-12-27 사용자 결정)
+GLINT = np.array((0.88, 0.95, 1.0))   # 빛을 받은 알갱이
 
 
 def looped(rng, shape, blur):
@@ -191,13 +192,13 @@ def looped(rng, shape, blur):
 
 
 def grain():
-    """이어 붙여도 티가 나지 않는 모래. 알갱이마다 밝기가 다르고, 드문드문 맑은 알과 검은 알이 섞였다."""
+    """이어 붙여도 티가 나지 않는 검은 모래. 알갱이마다 밝기가 다르고, 드문드문 빛을 받은 알이 반짝인다."""
     rng = np.random.default_rng(5)
     n = (384, 384)
-    a, b, c, d = looped(rng, n, 2.6), looped(rng, n, 60), looped(rng, n, 3.4), looped(rng, n, 3.4)
-    v = 1 + 0.115 * a + 0.02 * b + 0.34 * np.clip(c - 2.0, 0, 1) - 0.45 * np.clip(d - 1.9, 0, 1)
-    warm = np.clip(looped(rng, n, 3.0), -1.5, 1.5)[..., None] * np.array((-0.030, 0.0, 0.025))
-    save(OUT, "sand_grain.webp", (np.clip(SAND * v[..., None] + warm, 0, 1) * 255).astype(np.uint8), 90)
+    a, b, c, d = looped(rng, n, 2.6), looped(rng, n, 60), looped(rng, n, 2.8), looped(rng, n, 3.4)
+    v = 1 + 0.26 * a + 0.04 * b - 0.40 * np.clip(d - 1.6, 0, 1)
+    glint = 0.42 * np.clip(c - 1.75, 0, 1) + 0.04 * np.clip(c - 0.6, 0, 1)
+    save(OUT, "sand_grain.webp", (np.clip(SAND * v[..., None] + GLINT * glint[..., None], 0, 1) * 255).astype(np.uint8), 90)
 
 
 def stream():
@@ -214,7 +215,7 @@ def stream():
         dy = np.abs(np.arange(h) + 0.5 - cy)
         away = np.hypot(np.minimum(dy, h - dy)[:, None], x - cx)
         alpha = np.maximum(alpha, np.clip(r - away + 0.5, 0, 1) * 0.8)
-    v = 0.86 + 0.13 * looped(rng, (h, w), 2.6)
+    v = 1.05 + 0.26 * looped(rng, (h, w), 2.6)
     save(OUT, "sand_stream.webp", np.dstack([np.clip(SAND * v[..., None], 0, 1), alpha]).__mul__(255).astype(np.uint8), 92)
 
 

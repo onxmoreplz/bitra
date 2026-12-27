@@ -19,7 +19,7 @@ import kotlin.math.abs
 import kotlin.math.sin
 
 /**
- * 모래를 그린다. 알갱이 무늬(타일)를 깔고 그 위에 명암을 얹는다: 빛은 왼쪽 위에서 와 왼쪽 비탈이 밝고 오른쪽이 그늘진다.
+ * 검은 모래를 그린다 (2026-12-27 사용자 결정, 베이지에서 바꿈). 알갱이 무늬(타일)를 깔고 그 위에 명암을 얹는다: 빛은 왼쪽 위에서 와 왼쪽 비탈이 밝고 오른쪽이 그늘진다.
  * 떨어지는 줄기는 [SandStream] 이 그린다.
  */
 internal class SandPainter(private val scene: StillScene, art: StillArt) {
@@ -28,17 +28,17 @@ internal class SandPainter(private val scene: StillScene, art: StillArt) {
 
     /** 비탈의 명암. 꼭대기에서 오른쪽으로 갈수록 그늘이 깊다. */
     private val slope = Brush.linearGradient(
-        0f to Sunlit.copy(alpha = 0.40f),
-        0.42f to Sunlit.copy(alpha = 0.12f),
-        0.54f to Shade.copy(alpha = 0.10f),
-        1f to Shade.copy(alpha = 0.78f),
+        0f to Sunlit.copy(alpha = 0.18f),
+        0.42f to Sunlit.copy(alpha = 0.07f),
+        0.56f to Shade.copy(alpha = 0.10f),
+        1f to Shade.copy(alpha = 0.72f),
         start = Offset(scene.centreX - radius, scene.y(0f) - radius),
         end = Offset(scene.centreX + radius, scene.y(0f)),
     )
 
     /** 위 칸의 명암: 목으로 갈수록, 오른쪽으로 갈수록 어둡다. */
     private val held = Brush.linearGradient(
-        0f to Sunlit.copy(alpha = 0.22f),
+        0f to Sunlit.copy(alpha = 0.14f),
         0.45f to Shade.copy(alpha = 0.10f),
         1f to Shade.copy(alpha = 0.66f),
         start = Offset(scene.centreX - radius, scene.y(GlassShape.HEIGHT * UPPER_LIGHT)),
@@ -47,7 +47,7 @@ internal class SandPainter(private val scene: StillScene, art: StillArt) {
 
     /** 위에서 빛을 받는 윗면: 왼쪽이 밝다. */
     private val surface = Brush.horizontalGradient(
-        listOf(Sunlit.copy(alpha = 0.34f), Sunlit.copy(alpha = 0.10f)),
+        listOf(Sunlit.copy(alpha = 0.26f), Sunlit.copy(alpha = 0.10f)),
         startX = scene.centreX - radius,
         endX = scene.centreX + radius,
     )
@@ -162,7 +162,7 @@ internal class SandPainter(private val scene: StillScene, art: StillArt) {
         fun fraction(value: Float, from: Float, to: Float): Float = ((value - from) / (to - from)).coerceIn(0f, 1f)
 
         private val Sunlit = Color(0xFFFFF0DC)
-        private val Shade = Color(0xFF2B1D14)
+        private val Shade = Color(0xFF0D0A08)
         private const val UPPER_LIGHT = 0.95f
         private const val NECK_SHADE = 0.55f
         private const val DIP_SHIFT = 0.12f
@@ -220,7 +220,7 @@ internal class SandStream(private val scene: StillScene, art: StillArt) {
     }
 
     private companion object {
-        val Grain = Color(0xFF7D6653)
+        val Grain = Color(0xFF2B2724)
 
         /** `render_hourglass_still.py` 의 `stream` 과 같다. */
         const val PIXELS_PER_DP = 3f

@@ -1,5 +1,6 @@
 package com.habittracker.bitra.feature.habitlist
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,7 +55,13 @@ internal fun BookcaseTop(
     val slots = shelfSlotsPerRow()
     Box(modifier = modifier.fillMaxWidth().height(TopSpace + PlankHeight)) {
         WallShelf(modifier = Modifier.align(Alignment.BottomCenter), light = light) {
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) {
+            Box(
+                contentAlignment = Alignment.BottomCenter,
+                // 검은 모래와 유리가 밤의 어두운 벽에 묻히지 않게, 병과 같은 은은한 빛을 뒤에 둔다 (2026-12-27)
+                modifier = Modifier
+                    .weight(1f)
+                    .drawBehind { drawNightHalo(size.height, HourglassGlow.toPx(), light.darkness) },
+            ) {
                 Hourglass(
                     quarters = sandQuarters,
                     contentDescription = stringResource(R.string.habit_list_hourglass),
@@ -79,5 +86,8 @@ internal fun BookcaseTop(
     }
 }
 
-/** 선반 위로 비워 두는 높이. 날짜 아래 안내가 두 줄이 된 만큼 줄여 병 자리는 그대로다 (2026-12-24, 78dp 에서). */
-private val TopSpace = 58.dp
+/** 선반 위로 비워 두는 높이. 키가 큰 모래시계가 인사말에 닿지 않는 만큼이다 (2026-12-27, 58dp 에서). */
+private val TopSpace = 72.dp
+
+/** 모래시계 뒤의 빛이 기준으로 삼는 유리의 높이. */
+private val HourglassGlow = 80.dp

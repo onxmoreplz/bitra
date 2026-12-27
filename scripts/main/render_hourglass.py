@@ -24,7 +24,7 @@ from render_room import (  # noqa: E402
 SCALE = 6.0                       # 1dp = 6px
 W_DP, H_DP, FRONT_DP = 60, 92, 20  # 그림 크기와, 판자 앞 모서리(y=0, z=0)가 그림 아래에서 떨어진 거리
 CROP_BOTTOM = 17                  # 아래 빈 곳을 잘라 60×75dp 로 만든다
-SHELF_FILL = 0.62                 # 선반의 모래시계에 담는 모래 (한 시간어치에 대한 비율)
+SHELF_FILL = 0.85                 # 선반의 모래시계에 담는 모래 (한 시간어치에 대한 비율)
 SAND_LEFT = {"full": 1.0, "three_quarters": 0.75, "half": 0.5, "quarter": 0.25, "empty": 0.0}
 
 # 모양 (cm): 전체 높이, 가장 불룩한 곳의 반지름, 유리 두께. 앱의 GlassShape.kt 와 같아야 한다.
@@ -105,7 +105,7 @@ def sand():
     m, nt, out = material("sand")
     co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
     n = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 14.0, "Detail": 3.0, "Roughness": 0.7}).outputs[0]
-    col = ramp(nt, n, [(0.30, (0.15, 0.10, 0.068)), (0.52, (0.31, 0.215, 0.15)), (0.74, (0.50, 0.385, 0.29))])
+    col = ramp(nt, n, [(0.30, (0.010, 0.009, 0.008)), (0.54, (0.026, 0.023, 0.021)), (0.76, (0.17, 0.155, 0.14))])
     b = add(nt, "ShaderNodeBump", {"Strength": 0.5, "Distance": 0.05, "Height": n}).outputs[0]
     q = add(nt, "ShaderNodeBsdfPrincipled", {"Base Color": col, "Normal": b, "Roughness": 0.85, "Specular IOR Level": 0.25})
     nt.links.new(q.outputs[0], out.inputs[0])
@@ -207,7 +207,7 @@ def clear_picture(white, black, shade, half_width, dp):
     lost[:, beside], back[:, beside] = 0, 0
     # 얇은 유리는 색이 없다: 네 겹을 지나며 고르게 어두워진 만큼은 덜고, 넓게 검은 위아래 끝도 연하게 한다
     broad = cv2.GaussianBlur(lost, (0, 0), 1.5 * dp)[..., None]
-    lost = lost * np.interp(lost, (0.0, 0.25, 0.6, 1.0), (0.0, 0.36, 0.72, 0.90)) * np.interp(broad, (0.35, 0.75), (1.0, 0.45))
+    lost = lost * np.interp(lost, (0.0, 0.12, 0.35, 0.7, 1.0), (0.0, 0.16, 0.66, 0.94, 1.0)) * np.interp(broad, (0.35, 0.75), (1.0, 0.55))
     film = 1 - (1 - shade) * (1 - lost) ** (1 / 2.2)
     shine = np.clip((back - 0.035) * 1.2, 0, 0.6)
     alpha = 1 - (1 - film) * (1 - shine)
@@ -216,13 +216,18 @@ def clear_picture(white, black, shade, half_width, dp):
 
 
 def with_sand(picture, white, black, sand_only):
-    """비치지 않는 모래를 유리 그림에 얹는다. 색은 유리 너머로 찍힌 것(검은 벽 앞)을 쓰고, 굴절로 뒤가 보이는 곳은 뺀다."""
+    """비치지 않는 모래를 유리 그림에 얹는다. 색은 유리 너머로 찍힌 것(검은 벽 앞)을 쓰고, 굴절로 뒤가 보이는 곳은 뺀다.
+
+    유리에 눌린 모래에는 판자의 갈색이 비치므로 색을 덜고 검게 가라앉힌다. 창의 반사는 남긴다.
+    """
     where = cv2.dilate(sand_only[..., 3] / 255, np.ones((3, 3)))
     seen_through = np.clip((white[..., :3] - black[..., :3]).mean(2) / 255 * 1.3 - 0.15, 0, 1)
     m = (where * (1 - seen_through))[..., None]
+    seen = (black[..., :3] / 255).mean(2, keepdims=True)
+    tone = np.interp(seen, (0.0, 0.10, 0.22, 0.34, 0.60, 1.0), (0.045, 0.095, 0.17, 0.21, 0.52, 0.95)) * np.array((0.94, 0.97, 1.0))
     glassy = picture.astype(np.float32) / 255
     alpha = glassy[..., 3:] * (1 - m) + m
-    colour = (glassy[..., :3] * glassy[..., 3:] * (1 - m) + (black[..., :3] / 255) ** 0.8 * m) / np.maximum(alpha, 1e-3)
+    colour = (glassy[..., :3] * glassy[..., 3:] * (1 - m) + tone * m) / np.maximum(alpha, 1e-3)
     return (np.dstack([np.clip(colour, 0, 1), alpha]) * 255 + 0.5).astype(np.uint8)
 
 

@@ -45,9 +45,9 @@ private val HourglassArt = listOf(
     R.drawable.hourglass_full,
 )
 
-/** 둘레의 그림자까지 담은 그림 크기. */
-private val HourglassWidth = 60.dp
-private val HourglassHeight = 75.dp
+/** 둘레의 그림자까지 담은 그림 크기. 유리는 아래 줄의 병과 키가 비슷하다 (2026-12-27, 60×75 에서 키움). */
+private val HourglassWidth = 72.dp
+private val HourglassHeight = 90.dp
 
 /** 유리 바닥이 판자 윗면 가운데에 닿게 내리는 길이. */
-val HourglassSink = 5.dp
+val HourglassSink = 6.dp
