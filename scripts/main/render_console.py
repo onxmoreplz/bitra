@@ -3,7 +3,7 @@
   detail_wall.webp          창 햇살과 올리브 그림자가 드는 흰 회벽. 412×602dp, 아래 끝이 상판 바로 위
   detail_console.webp       오크 상판, 황동 손잡이 서랍, 열린 칸, 아래 판. 412×500dp. 앱이 가로로 잘라 높이를 맞춘다
   detail_jar_shadow_*.webp  병(14·30·100알)이 벽과 상판에 드리우는 그림자. 412×602dp 벽 + 상판 자리
-  detail_dish.webp          오늘 담을 구슬을 놓는 도자 접시 (그림자 포함). 150×50dp
+  detail_dish.webp          오늘 담을 구슬을 놓는 도자 접시 (그림자 포함). 190×50dp
   detail_dish_front.webp    그 접시의 앞쪽 테. 구슬 앞에 덧그려 구슬이 접시 안에 앉아 보이게 한다
 
 치수는 폭 412dp 화면 기준이고 앱은 화면 폭에 맞춰 통째로 늘이고 줄인다 (ConsoleArt.kt 의 숫자와 맞춘다).
@@ -36,6 +36,7 @@ WIDE = "--wide" in sys.argv
 SUFFIX = "_wide" if WIDE else ""
 W, H = 700 if WIDE else 412, 1100   # 그림 크기 (dp)
 FY = 660                   # 상판 앞 모서리의 y (dp). 이 위는 벽, 아래는 콘솔
+OLIVE_UP = 190            # 올리브 가지 그림자를 병과 접시의 그림자가 지는 벽 아래쪽에서 비켜 올린 만큼 (창 그림 px)
 CUT = 600                  # 벽 그림과 콘솔 그림을 나누는 y
 DIST, EYE, DEPTH = 230, 40, 30
 JAR_X, JAR_Y = 236 if WIDE else 150, 12.0   # 병 가운데 (dp, 앞에서 안쪽으로)
@@ -80,7 +81,11 @@ def hidden(ob):
 
 
 def window_mask(path):
-    """창살과 창밖 올리브 가지. 흰 곳으로만 해가 든다."""
+    """창살과 창밖 올리브 가지. 흰 곳으로만 해가 든다.
+
+    맨 아래 창살 밑과 오른쪽 창틀 자리는 비워 둔다 (2026-12-27). 창틀이 상판과 서랍 한가운데에 걸려
+    병은 그늘에, 접시와 손잡이는 햇볕에 놓였고, 물건마다 그림자의 방향과 세기가 달라 보였다.
+    """
     cols = 3 if WIDE else 2
     w, h, edge, bar, rows = 38 + 331 * cols, 1190, 30, 11, 4
     im = np.zeros((h, w), np.float32)
@@ -92,7 +97,14 @@ def window_mask(path):
     a = cv2.imread(OLIVE, cv2.IMREAD_UNCHANGED)[..., 3].astype(np.float32) / 255
     a = a[:int(a.shape[0] * 0.72)]
     a = cv2.resize(a, None, fx=860 / a.shape[0], fy=860 / a.shape[0], interpolation=cv2.INTER_AREA)
-    x, y = w - 400, 60 + h - 900
+    im[h - edge - ch:, edge:] = 1
+    im[:, w - edge:] = 1
+    for j in range(1, rows):    # 창살은 오른쪽 끝까지 이어진다
+        y = h - edge - j * ch - j * bar
+        im[int(y):int(y + bar), w - edge:] = 0
+    x, y = w - 400, 60 + h - 900 - OLIVE_UP
+    a = a[max(-y, 0):]
+    y = max(y, 0)
     part = im[y:y + a.shape[0], x:x + a.shape[1]]
     part *= 1 - a[:part.shape[0], :part.shape[1]] * 0.72
     cv2.imwrite(path, (cv2.GaussianBlur(im, (0, 0), 2.2) * 255).astype(np.uint8))
@@ -186,8 +198,10 @@ def cast_only(with_, without):
 # ---------------------------------------------------------------- 병 그림자
 
 def shadows(tmp):
-    """병은 앱이 그리므로 그림자만 남긴다. 상판과 벽이 그림자를 받는다."""
-    pile = room.pile(40)
+    """병은 앱이 그리므로 그림자만 남긴다. 상판과 벽이 그림자를 받는다.
+
+    구슬은 넣지 않는다 (2026-12-27). 담은 수와 상관없는 구슬 더미의 그늘이 접시 뒤 벽에 얼룩처럼 보였다.
+    """
 
     def surfaces():
         catcher((-60, 0, -1), (60, DEPTH, 0))
@@ -200,21 +214,13 @@ def shadows(tmp):
         sc = stage(tmp, 1)
         k = height / U / JAR_H
         at = (px(JAR_X), JAR_Y, 0)
-        parts = [lathe("glass", [(r * JAR_H, h * JAR_H) for r, h in JAR] + [(0.001, JAR_H)], veil("glass", 0.90), 48),
-                 lathe("foot", [(0.001, 0.05), (6.2, 0.05), (6.5, 0.5), (0.001, 1.1)], veil("foot", 0.72), 48)]
+        parts = [lathe("glass", [(r * JAR_H, h * JAR_H) for r, h in JAR] + [(0.001, JAR_H)], veil("glass", 0.81), 48),
+                 lathe("foot", [(0.001, 0.05), (6.2, 0.05), (6.5, 0.5), (0.001, 1.1)], veil("foot", 0.55), 48)]
         for ob in parts:
             hidden(ob).location, ob.scale = at, (k,) * 3
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=1.33 * k)
-        proto = bpy.context.object
-        ball = proto.data.copy()
-        bpy.data.objects.remove(proto)
-        for p in pile:
-            ob = hidden(bpy.data.objects.new("bead", ball))
-            ob.location = (at[0] + p[0] * k, at[1] + p[1] * k, p[2] * k)
-            bpy.context.collection.objects.link(ob)
         surfaces()
         a = cast_only(shoot(sc, f"{tmp}/shadow_{beads}.png", 200)[:FY], bare)
-        a = np.clip(cv2.GaussianBlur(a, (0, 0), 1.6) - 7, 0, 255)
+        a = np.clip(cv2.GaussianBlur(a, (0, 0), 1.6) - 7, 0, 130)      # 병에 가리는 밑동 자리가 유리 너머로 새까맣게 비치지 않게
         save(DETAIL, f"detail_jar_shadow_{beads}{SUFFIX}.webp", np.dstack([np.full((*a.shape, 3), (22, 30, 38), np.float32), a]).astype(np.uint8), 88)
 
 
@@ -225,7 +231,7 @@ DISH = rounded([(0.001, 0), (2.9, 0), (3.2, 0.35), (5.6, 0.75), (6.9, 1.75), (6.
 
 def dish(tmp):
     scale = 2 if QUICK else 4
-    w, h, front = 150, 50, 46
+    w, h, front = 190, 50, 46      # 접시는 110, 나머지는 오른쪽으로 눕는 그림자의 자리
     layers = []
     for part in ("dish", "shadow", "bare", "front"):
         sc = stage(tmp, scale, w, h, front)

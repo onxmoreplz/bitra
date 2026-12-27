@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -51,7 +52,7 @@ internal fun TodayDish(
             onClick = onDrop,
         ),
     ) {
-        DishImage(R.drawable.detail_dish, Modifier.size(dish.image))
+        DishImage(R.drawable.detail_dish, Modifier.requiredSize(dish.art))
         // 접시 그림보다 높이 쌓이므로 글줄까지의 자리를 다 쓴다 (층을 따로 두어 상자 밖은 잘린다)
         LooseBeads(
             pile = LoosePile(state.dishColors),
@@ -59,7 +60,7 @@ internal fun TodayDish(
             floor = dish.beadFloor,
             modifier = Modifier.size(dish.touch),
         )
-        DishImage(R.drawable.detail_dish_front, Modifier.size(dish.image))
+        DishImage(R.drawable.detail_dish_front, Modifier.requiredSize(dish.art))
         Text(
             text = if (left > 0) {
                 pluralStringResource(R.plurals.habit_detail_dish_left, left, left)
@@ -92,8 +93,11 @@ internal class DishSize(beadDiameter: Dp, limit: Int) {
         else -> MANY_WIDTH
     } / DishWidth
 
-    /** 그림자 여백까지 넣은 그림 크기. */
-    val image = DpSize(DishImageWidth * scale, DishImageHeight * scale)
+    /** 접시가 차지하는 자리. */
+    private val image = DpSize(DishRoomWidth * scale, DishImageHeight * scale)
+
+    /** 그림 크기. 오른쪽으로 눕는 그림자가 끊기지 않게 자리보다 넓고, 넘친 만큼은 자리 밖에 그린다 (2026-12-27). */
+    val art = DpSize(DishImageWidth * scale, DishImageHeight * scale)
 
     /** 접시 가운데가 놓이는 줄에서 그림 아래 끝까지. */
     val belowCenter: Dp = image.height * (1f - DISH_CENTER)
@@ -119,9 +123,10 @@ internal class DishSize(beadDiameter: Dp, limit: Int) {
         const val FLOOR_BEADS = 7
         const val TWO_LAYERS = 1.82f
 
-        /** 그림(150×50dp)에서 접시만의 폭과, 접시 한가운데의 높이. */
+        /** 그림(190×50dp)에서 접시만의 폭과, 접시 한가운데의 높이. */
         val DishWidth = 110.dp
-        val DishImageWidth = 150.dp
+        val DishRoomWidth = 150.dp
+        val DishImageWidth = 190.dp
         val DishImageHeight = 50.dp
         const val DISH_CENTER = 0.628f
     }

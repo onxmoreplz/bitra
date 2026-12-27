@@ -82,12 +82,15 @@ internal fun looseMiddle(count: Int): Offset {
     return Offset(onFloor.map { it.x }.average().toFloat(), onFloor.map { it.z }.average().toFloat())
 }
 
-/** 구슬이 바닥에 닿은 자리의 옅은 그늘. */
+/** 구슬이 바닥에 닿은 자리의 옅은 그늘과, 빛 반대쪽(오른쪽, 조금 뒤)으로 눕는 그림자 (2026-12-27). */
 private fun DrawScope.drawFloorShade(at: Offset, r: Float, alpha: Float) {
     repeat(SHADE_LAYERS) { layer ->
         val w = r * 2f * (1f - layer * SHADE_STEP)
         val h = w * SHADE_FLATTEN
         drawOval(ShadeColor, Offset(at.x - w * HALF, at.y - h * HALF), Size(w, h), alpha = alpha)
+        val long = r * CAST_LENGTH * (1f - layer * SHADE_STEP)
+        val center = Offset(at.x + r * CAST_DX, at.y - r * CAST_DY)
+        drawOval(ShadeColor, center - Offset(long * HALF, h * HALF), Size(long, h), alpha = alpha)
     }
 }
 
@@ -152,4 +155,9 @@ private const val HALF = 0.5f
 private const val SHADE_LAYERS = 3
 private const val SHADE_STEP = 0.26f
 private const val SHADE_FLATTEN = 0.3f
+
+/** 눕는 그림자의 길이와 가운데 자리 (구슬 반지름의 배수). 콘솔 그림의 해와 같은 쪽이다. */
+private const val CAST_LENGTH = 2.9f
+private const val CAST_DX = 0.95f
+private const val CAST_DY = 0.12f
 private val ShadeColor = Color(0x1A4A3A2A)

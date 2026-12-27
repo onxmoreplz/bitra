@@ -263,6 +263,8 @@ private fun sceneStateOf(state: HabitDetailState, clearance: Float): JarSceneSta
         calloutLabel = callout.takeIf { beads > 0 && !state.isSealing },
         calloutClearance = clearance,
         highlightLatest = true,
+        // 창 햇살에 맞춘 그림자를 콘솔 그림에서 따로 깐다 (JarShadow)
+        footShadow = false,
     )
 }
 

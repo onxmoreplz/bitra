@@ -76,10 +76,10 @@ internal const val SPRITE_SCALE = 1.04f
 private const val TINT_LEVELS = 8
 private const val FAR_BRIGHTNESS = 0.86f
 
-/** 구슬 그림자 그림(`bead_shadow.webp`)은 구슬 반지름의 이만큼까지 번진다. 빛이 왼쪽 위라 오른쪽 아래로 민다. */
+/** 구슬 그림자 그림(`bead_shadow.webp`)은 구슬 반지름의 이만큼까지 번진다. 햇살이 왼쪽에서 비스듬히 들어 아래보다 오른쪽으로 더 민다. */
 internal const val SHADOW_REACH = 1.4f
-internal const val SHADOW_DX = 0.14f
-internal const val SHADOW_DY = 0.20f
+internal const val SHADOW_DX = 0.21f
+internal const val SHADOW_DY = 0.13f
 private const val VARIANT_STEP = 7
 private const val HALF = 0.5f
 
@@ -297,6 +297,9 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
 
     /** 지시선이 보이는 정도 (0~1). [JarSceneView] 가 구슬이 멈춘 뒤 서서히 올린다. 빛은 떨어지는 때부터 켠다. */
     var overlayAlpha = 0f
+
+    /** 병 밑의 옅은 그늘을 그릴지 ([JarSceneState.footShadow]). */
+    var footShadow = true
     private val order = IntArray(capacity)
     private val tints = Array(TINT_LEVELS) { level ->
         val b = FAR_BRIGHTNESS + (1f - FAR_BRIGHTNESS) * level / (TINT_LEVELS - 1)
@@ -315,7 +318,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
         val world = simulation.world
         projection.update(scope.size, world)
         with(scope) {
-            drawSillShadow()
+            if (footShadow) drawSillShadow()
             drawGlassBack(world.beadCount)
             highlighted = if (highlightLatest) simulation.latestDropped else -1
             drawBeads(world, simulation.positions, paint, simulation.previousPositions, simulation.renderAlpha)
@@ -497,6 +500,7 @@ internal fun JarSceneView(
     onFirstFrame: () -> Unit = {},
     callout: Callout? = null,
     highlightLatest: Boolean = false,
+    footShadow: Boolean = true,
 ) {
     val art = rememberJarArt()
     val currentCallout by rememberUpdatedState(callout)
@@ -529,6 +533,7 @@ internal fun JarSceneView(
     val layer = Modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
     val drawn = modifier.then(layer).drawBehind {
         painter.overlayAlpha = overlay
+        painter.footShadow = footShadow
         painter.draw(this, simulation, paint, currentCallout, highlightLatest)
     }
     Layout(modifier = drawn) { _, constraints ->

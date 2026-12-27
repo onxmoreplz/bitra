@@ -39,4 +39,6 @@ data class JarSceneState(
     val calloutClearance: Float = 0f,
     /** 이 화면에서 방금 담은 구슬을 은은한 빛으로 도드라지게 한다. 되돌리거나 새로 담으면 그 구슬로 옮겨 간다. */
     val highlightLatest: Boolean = false,
+    /** 병 밑의 옅은 그늘을 장면이 그릴지. 장면 밖에서 빛에 맞춘 병 그림자를 따로 깔면 끈다 (2026-12-27). */
+    val footShadow: Boolean = true,
 )

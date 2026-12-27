@@ -83,8 +83,8 @@ private const val SHADOW_FADE_MILLIS = 200
 private const val SHADOW_CORE = 0.55f
 private const val SHADOW_CORE_ALPHA = 0.75f
 private val FootShadows = listOf(
-    FootShadow(width = 0.62f, height = 0.13f, shift = 0.03f, alpha = 0.5f),
-    FootShadow(width = 1f, height = 0.2f, shift = 0.14f, alpha = 0.3f),
+    FootShadow(width = 0.62f, height = 0.13f, shift = 0.05f, alpha = 0.5f),
+    FootShadow(width = 1.1f, height = 0.17f, shift = 0.28f, alpha = 0.36f),
 )
 
 /**
