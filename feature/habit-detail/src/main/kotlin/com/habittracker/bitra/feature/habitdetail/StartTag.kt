@@ -95,11 +95,11 @@ private fun spokenDate(date: LocalDate): String {
 
 /** 천 그림(`detail_tag.webp`)의 치수 (그림 dp). `scripts/main/render_console.py` 의 `tag` 와 같아야 한다. */
 internal object StartTagArt {
-    const val WIDTH = 72f
-    const val HEIGHT = 96f
+    const val WIDTH = 60f
+    const val HEIGHT = 78f
 
     /** 그림 맨 위에서 못까지. */
-    const val NAIL_Y = 12f
+    const val NAIL_Y = 11f
 
     /** 그림 안의 못 자리. 가로는 한가운데다. */
     val Nail = TransformOrigin(pivotFractionX = 0.5f, pivotFractionY = NAIL_Y / HEIGHT)
@@ -108,9 +108,9 @@ internal object StartTagArt {
 /** 손으로 건 것처럼 아주 조금 기운다 (도). 끈에 매달린 것이라 못이 축이다. */
 private const val TILT = 1.5f
 
-private const val LABEL_SIZE = 6.5f
-private const val DATE_SIZE = 7.5f
+private const val LABEL_SIZE = 6f
+private const val DATE_SIZE = 7f
 private const val LINE = 1.35f
-private const val LABEL_Y = 57.5f
-private const val DATE_Y = 68f
+private const val LABEL_Y = 48.5f
+private const val DATE_Y = 58f
 private val TagInk = Color(0xFF3C342D)

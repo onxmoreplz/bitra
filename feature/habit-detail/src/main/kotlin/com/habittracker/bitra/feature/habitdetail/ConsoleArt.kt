@@ -67,7 +67,7 @@ internal class ConsoleKind(
 
 private val PhoneConsole = ConsoleKind(
     width = 412f,
-    spots = TableSpots(tagX = 50f, jarX = 162f, dishX = 322f),
+    spots = TableSpots(tagX = 46f, jarX = 162f, dishX = 322f),
     countEnd = 22f,
     wall = R.drawable.detail_wall,
     console = R.drawable.detail_console,
@@ -76,7 +76,7 @@ private val PhoneConsole = ConsoleKind(
 /** 펼친 폴드·태블릿 (2026-12-23): 폰 그림을 늘리지 않고 상판·서랍·칸이 옆으로 긴 콘솔을 따로 그렸다. */
 private val WideConsole = ConsoleKind(
     width = 700f,
-    spots = TableSpots(tagX = 100f, jarX = 246f, dishX = 548f),
+    spots = TableSpots(tagX = 96f, jarX = 246f, dishX = 548f),
     countEnd = 62f,
     wall = R.drawable.detail_wall_wide,
     console = R.drawable.detail_console_wide,
