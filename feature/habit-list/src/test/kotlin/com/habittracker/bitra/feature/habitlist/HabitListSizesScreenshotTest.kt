@@ -93,6 +93,7 @@ class HabitListSizesScreenshotTest {
     fun roomNewYear() = capture("habit_list_new_year") { HabitListScreenNewYearPreview() }
 
     @Test
+    @Config(sdk = [34])
     fun shelvedDiary() = capture("shelved_diary") { ShelvedDiaryPreview() }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
