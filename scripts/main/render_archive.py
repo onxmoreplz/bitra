@@ -1,12 +1,13 @@
 """보관함의 흰 벽과 트래버틴 돌을 3D 로 렌더링한다 (Blender Cycles, 2026-12-27). 돌은 모래시계 화면과 같은 재질을 조금 따뜻하게 쓴다.
 
   archive_wall.webp            모서리에만 옅은 그늘이 있는 흰 벽. 화면에 고정된다
-  archive_stone_{right,left}   벽에 박혀 화면 오른쪽·왼쪽 끝으로 이어지는 돌. 벽에 진 그림자까지
-  archive_ledge.webp           병 하나를 크게 보는 화면의, 양 끝이 화면 밖인 돌
-  archive_jar_shadow_*.webp    병(14·30·100알)이 돌과 벽에 드리우는 그림자. 병은 앱이 그린다
+  archive_stone_right.webp     다이어리를 꽂는 돌. 벽에 박혀 화면 오른쪽 끝으로 이어진다. 벽에 진 그림자까지
+  archive_floor_shadow.webp    흰 바닥에 세운 병의 그림자. 병 높이에 맞춰 줄여 모든 병이 같이 쓴다
+  archive_ledge.webp           병 하나와 그 메모를 보는 화면의, 양 끝이 화면 밖인 돌
+  archive_jar_shadow_*.webp    그 돌 위의 병(14·30·100알)이 돌과 벽에 드리우는 그림자. 병은 앱이 그린다
   archive_bead.webp            빈 돌 위에 놓는 나무 구슬 한 알
 
-치수는 dp 이고 앱의 StoneArt.kt 와 같아야 한다. 원점은 돌의 끝(또는 병 가운데)과 돌 앞 윗모서리다.
+치수는 dp 이고 앱의 StoneImages.kt·JarPage.kt 와 같아야 한다. 원점은 돌의 끝(또는 병 가운데)과 돌 앞 윗모서리다.
 사용: python3 scripts/main/render_archive.py <임시폴더> [이름 ...] [--quick]   (저장소 루트에서)
 """
 import math
@@ -33,12 +34,12 @@ JAR_Y = 7.6                           # 병 가운데 (돌 앞에서 안쪽으�
 JARS = {100: 196, 30: 153, 14: 127}   # 병 크기별 보이는 높이 (dp)
 SCALE = 3.0
 # 돌 그림의 틀 (dp): 끝에서 바깥, 끝에서 화면 쪽, 앞 윗모서리 위, 아래
-STONE = {"right": (24, 360, 34, 170), "left": (110, 400, 34, 150)}
-THICK = {"right": 46, "left": 32}
+STONE, THICK = (24, 360, 34, 170), 46
 LEDGE = (760, 60, 230)                # 폭, 앞 윗모서리 위, 아래
 LEDGE_U, LEDGE_THICK = 11.0, 58
 SHADOW = (90, 170, 190, 30)           # 병 가운데에서 왼쪽, 오른쪽, 앞 윗모서리 위, 아래
 BEAD = (30, 70, 44, 14)
+FLOOR = (90, 210, 70, 24)             # 병 가운데에서 왼쪽, 오른쪽, 병 밑면 앞 끝에서 위, 아래
 WARM = (0.940, 0.985, 1.01)           # 돌을 조금 따뜻하게 (BGR 배율). 차가운 잿빛이 돌면 흰 벽 앞에서 탁해 보인다
 WALL_SHADE = (0.55, 0.45, 0.36)       # 그늘진 벽이 어두워지는 정도 (BGR): 붉은 쪽을 덜 어둡게 해 따뜻하다
 INK, SHADE = (24, 56, 80), 0.44         # 벽 그림자의 색(BGR)과 가장 짙은 곳
@@ -131,13 +132,10 @@ def lit_slab(tmp, name, frame, build, u=U, scale=SCALE):
     return softened(layers[1], layers[0])
 
 
-def stone(tmp, side):
-    left, right, above, below = STONE[side]
-    frame = (left, right, above, below) if side == "right" else (right, left, above, below)
+def stone(tmp):
     # 화면 밖으로 넉넉히 길게 두어야 그림자의 다른 쪽 끝이 그림에 들어오지 않는다
-    ends = (0, 90) if side == "right" else (-90, 0)
-    img = lit_slab(tmp, side, frame, lambda: slab(*ends, THICK[side] / U, 1 if side == "right" else 2))
-    save(ARCHIVE, f"archive_stone_{side}.webp", faded(img, bottom=30, right=0 if side == "right" else 40), 90)
+    img = lit_slab(tmp, "right", STONE, lambda: slab(0, 90, THICK / U, 1))
+    save(ARCHIVE, "archive_stone_right.webp", faded(img, bottom=30), 90)
 
 
 def ledge(tmp):
@@ -161,6 +159,31 @@ def jar_shadows(tmp):
         a = np.clip(cv2.GaussianBlur(a, (0, 0), 1.2) - 18, 0, 128) * 1.08
         img = np.dstack([np.full((*a.shape, 3), INK, np.float32), a * 0.9]).astype(np.uint8)
         save(ARCHIVE, f"archive_jar_shadow_{beads}.webp", faded(img, right=20, left=10, bottom=8), 88)
+
+
+def floor_sun():
+    """흰 바닥에 세운 병을 비추는 해. 그림자가 옆 병까지 가지 않게 높이 든다."""
+    a, e = math.radians(48), math.radians(60)
+    d = Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), -math.sin(e)))
+    light("SUN", tuple(-d * 500), (0, 0, 0), 3.1, 0.10, (1, 0.965, 0.92))
+    light("AREA", (-150, -160, 120), (0, 8, 0), 20000, 120)
+    world(0.30)
+
+
+def floor_shadow(tmp):
+    """벽 없이 흰 바닥에만 진 병 그림자. 어느 크기의 병이든 병 높이에 맞춰 줄여 쓴다."""
+    sc = stage(FLOOR, scale=1.5)
+    k = JARS[100] / U / JAR_H
+    for ob in (lathe("glass", [(r * JAR_H, h * JAR_H) for r, h in JAR] + [(0.001, JAR_H)], veil("glass", 0.80), 64),
+               lathe("foot", [(0.001, 0.05), (6.2, 0.05), (6.5, 0.5), (0.001, 1.1)], veil("foot", 0.45), 64)):
+        ob.visible_camera = False
+        ob.location, ob.scale = (0, 6.24, 0), (k,) * 3
+    catcher((-300, -60, -1), (300, 400, 0))
+    floor_sun()
+    a = shoot(sc, f"{tmp}/floor.png", 240)[..., 3].astype(np.float32)
+    a = np.clip(cv2.GaussianBlur(a, (0, 0), 1.6) - 14, 0, 150)
+    img = np.dstack([np.full((*a.shape, 3), INK, np.float32), a]).astype(np.uint8)
+    save(ARCHIVE, "archive_floor_shadow.webp", faded(img, right=30, left=10, top=12, bottom=8), 90)
 
 
 def bead(tmp):
@@ -210,8 +233,8 @@ def wall(tmp):
 if __name__ == "__main__":
     folder, wanted = sys.argv[1], [a for a in sys.argv[2:] if not a.startswith("-")]
     os.makedirs(folder, exist_ok=True)
-    jobs = {"wall": wall, "right": lambda t: stone(t, "right"), "left": lambda t: stone(t, "left"), "ledge": ledge,
-            "shadows": jar_shadows, "bead": bead}
+    jobs = {"wall": wall, "stone": stone, "ledge": ledge,
+            "shadows": jar_shadows, "bead": bead, "floor": floor_shadow}
     for key, job in jobs.items():
         if not wanted or key in wanted:
             job(folder)

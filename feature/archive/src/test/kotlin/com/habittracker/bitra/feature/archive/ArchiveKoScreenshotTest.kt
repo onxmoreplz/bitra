@@ -52,6 +52,16 @@ class ArchiveKoScreenshotTest {
     fun manyDiaries() = capture("archive_many_diaries") { ArchiveManyDiariesPreview() }
 
     @Test
+    fun manyJars() = capture("archive_many_jars") { ArchiveManyJarsPreview() }
+
+    @Test
+    fun oneHabit() = capture("archive_one_habit") { ArchiveOneHabitPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun manyJarsFoldOpen() = capture("archive_many_jars_foldopen") { ArchiveManyJarsPreview() }
+
+    @Test
     fun jarPage() = capture("archive_jar") { JarPagePreview() }
 
     @Test
@@ -68,7 +78,11 @@ class ArchiveKoScreenshotTest {
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent(content)
-        compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
+        // 작은 병 그림은 화면이 뜬 뒤 백그라운드에서 한 장씩 그린다. 다 그려질 때까지 시간을 조금씩 보낸다
+        repeat(WAIT_STEPS) {
+            Thread.sleep(WAIT_STEP_MILLIS)
+            compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
+        }
         compose.onRoot().captureRoboImage("src/test/screenshots/ko/$name.png")
     }
 
@@ -78,7 +92,9 @@ class ArchiveKoScreenshotTest {
 
         /** 가장 좁은 폰. */
         const val NARROW = "ko-w320dp-h640dp-xhdpi"
-        const val SETTLE_MILLIS = 1_200L
+        const val SETTLE_MILLIS = 300L
+        const val WAIT_STEPS = 30
+        const val WAIT_STEP_MILLIS = 150L
         val CAPACITIES = listOf(14, 30, 100)
     }
 }

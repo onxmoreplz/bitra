@@ -25,4 +25,6 @@
     <string name="archive_empty_hint">Fill a jar and seal it, and it will stand here.</string>
     <string name="archive_open_habit">Open habit</string>
     <string name="archive_jar_number">Jar %1$d · %2$d beads</string>
+    <string name="archive_all">All</string>
+    <string name="archive_jar_nth">Jar %1$d</string>
 </resources>

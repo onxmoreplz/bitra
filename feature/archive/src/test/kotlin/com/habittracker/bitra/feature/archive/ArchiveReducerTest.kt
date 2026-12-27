@@ -143,13 +143,55 @@ class ArchiveReducerTest {
         assertEquals(null, ArchiveReducer.reduce(state, ArchiveIntent.OpenJar("b#1")).openKey)
     }
 
+    private fun jarsEndingAt(vararg days: String) = reduce(
+        days.indices.map { habit("h$it", sealedAtBeads = 14) },
+        days.withIndex().associate { (i, day) -> "h$i" to drops("h$i", 14, from = Instant.parse("${day}T00:00:00Z")) },
+    ).jars
+
     @Test
-    fun theYearIsShownOnlyWhenJarsSpanYears() {
-        val same = reduce(listOf(habit("a", sealedAtBeads = 14)), mapOf("a" to drops("a", 14)))
-        assertFalse(same.spansYears)
-        val across = drops("a", 14).mapIndexed { index, drop ->
-            if (index == 13) drop.copy(droppedAt = Instant.parse("2027-01-03T00:00:00Z")) else drop
-        }
-        assertTrue(reduce(listOf(habit("a", sealedAtBeads = 14)), mapOf("a" to across)).spansYears)
+    fun jarsOfOneYearStandInRowsWithoutAYear() {
+        val jars = jarsEndingAt("2026-12-04", "2026-12-03", "2026-12-02", "2026-12-01")
+        val lines = ArchiveReducer.lines(jars, columns = 3, zone = ZoneOffset.UTC)
+        assertEquals(listOf(3, 1), lines.map { it.jars.size })
+        assertEquals(listOf(null, null), lines.map { it.year })
+    }
+
+    @Test
+    fun eachYearStartsItsOwnRow() {
+        val jars = jarsEndingAt("2027-02-01", "2026-12-02", "2026-12-01")
+        val lines = ArchiveReducer.lines(jars, columns = 3, zone = ZoneOffset.UTC)
+        assertEquals(listOf(2027, 2026), lines.map { it.year })
+        assertEquals(listOf(1, 2), lines.map { it.jars.size })
+    }
+
+    @Test
+    fun choosingAHabitShowsOnlyItsJars() {
+        val habits = listOf(habit("a", sealedAtBeads = 28), habit("b", sealedAtBeads = 14))
+        val state = reduce(habits, mapOf("a" to drops("a", 28), "b" to drops("b", 14)))
+        val chosen = ArchiveReducer.reduce(state, ArchiveIntent.ShowHabit("a"))
+        assertEquals(listOf("a", "a"), chosen.shownJars.map { it.habitId })
+        assertEquals(3, ArchiveReducer.reduce(chosen, ArchiveIntent.ShowHabit(null)).shownJars.size)
+    }
+
+    @Test
+    fun aChosenHabitWithoutJarsFallsBackToAll() {
+        val state = reduce(listOf(habit("a", sealedAtBeads = 14)), mapOf("a" to drops("a", 14)))
+        assertEquals(1, state.copy(shownHabitId = "gone").shownJars.size)
+    }
+
+    @Test
+    fun habitsAreOfferedOnlyWhenThereAreManyJars() {
+        val few = reduce(
+            listOf(habit("a", sealedAtBeads = 14), habit("b", sealedAtBeads = 14)),
+            mapOf("a" to drops("a", 14), "b" to drops("b", 14)),
+        )
+        assertFalse(few.canChooseHabit)
+        val many = reduce(
+            listOf(habit("a", sealedAtBeads = 14 * 9), habit("b", sealedAtBeads = 14)),
+            mapOf("a" to drops("a", 14 * 9), "b" to drops("b", 14)),
+        )
+        assertTrue(many.canChooseHabit)
+        val oneHabit = reduce(listOf(habit("a", sealedAtBeads = 14 * 10)), mapOf("a" to drops("a", 14 * 10)))
+        assertFalse(oneHabit.canChooseHabit)
     }
 }

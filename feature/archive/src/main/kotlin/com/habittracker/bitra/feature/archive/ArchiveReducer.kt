@@ -28,12 +28,23 @@ internal object ArchiveReducer {
     fun withDiaries(state: ArchiveState, volumes: List<DiaryVolume>, bookYear: Int): ArchiveState =
         state.copy(diaries = volumes.filter { it.year < bookYear })
 
-    /** 병을 크게 열거나 닫는다. 화면 밖으로 나가는 일은 상태를 바꾸지 않는다. */
+    /** 병을 크게 열거나 닫고, 볼 습관을 고른다. 화면 밖으로 나가는 일은 상태를 바꾸지 않는다. */
     fun reduce(state: ArchiveState, intent: ArchiveIntent): ArchiveState = when (intent) {
         is ArchiveIntent.OpenJar ->
             if (state.jars.any { it.key == intent.key }) state.copy(openKey = intent.key) else state
         ArchiveIntent.CloseJar -> state.copy(openKey = null)
+        is ArchiveIntent.ShowHabit -> state.copy(shownHabitId = intent.habitId)
         is ArchiveIntent.OpenHabit, is ArchiveIntent.OpenDiary -> state
+    }
+
+    /** 병을 [columns] 개씩 줄로 나눈다. 채운 해가 둘 이상이면 해마다 새 줄에서 시작하고 첫 줄에 해를 적는다. */
+    fun lines(jars: List<ArchivedJarUi>, columns: Int, zone: ZoneId): List<JarLine> {
+        val byYear = jars.groupBy { it.lastAt.atZone(zone).year }
+        return byYear.flatMap { (year, ofYear) ->
+            ofYear.chunked(columns).mapIndexed { index, row ->
+                JarLine(year = year.takeIf { index == 0 && byYear.size > 1 }, jars = row)
+            }
+        }
     }
 
     /**

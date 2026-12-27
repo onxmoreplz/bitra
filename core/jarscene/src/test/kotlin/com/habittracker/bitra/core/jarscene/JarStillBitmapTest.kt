@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -17,7 +18,9 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -47,6 +50,16 @@ class JarStillBitmapTest {
         assertEquals(WIDTH_PX / JAR_BITMAP_ASPECT, bitmap.height.toFloat(), 1f)
         // 가운데 아래(구슬이 쌓이는 곳)가 비어 있지 않다
         assertTrue(android.graphics.Color.alpha(bitmap.getPixel(bitmap.width / 2, bitmap.height * 4 / 5)) > 0)
+    }
+
+    @Test
+    fun aSealedJarIsDrawnOnceWithItsCork() = runBlocking {
+        val jar = SealedJar(BeadStyle.WOOD.colorsFor(14), WIDTH_PX)
+        val image = SealedJarImages.load(context, jar)
+        assertSame(image, SealedJarImages.load(context, SealedJar(BeadStyle.WOOD.colorsFor(14), WIDTH_PX)))
+        // 마개는 병 입구 위, 그림 맨 위 가까이에 얹힌다
+        val top = image.asAndroidBitmap().getPixel(image.width / 2, image.height / 25)
+        assertTrue(android.graphics.Color.alpha(top) > 0)
     }
 
     @Test

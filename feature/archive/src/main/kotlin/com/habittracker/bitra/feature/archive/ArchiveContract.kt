@@ -8,7 +8,7 @@ import com.habittracker.bitra.core.model.DiaryVolume
 import java.time.Instant
 import java.time.ZoneId
 
-/** 보관함 화면 (2026-12-17): 완성해 봉인한 병과 지난해 다이어리(2026-12-25)를 흰 벽의 돌 위에 놓아 보여 준다. */
+/** 보관함 화면 (2026-12-17): 지난해 다이어리(2026-12-25)와 완성해 봉인한 병을 모아 보여 준다. */
 data class ArchiveState(
     val isLoading: Boolean = true,
     /** 날짜를 보여 줄 시간대. */
@@ -17,6 +17,8 @@ data class ArchiveState(
     val diaries: List<DiaryVolume> = emptyList(),
     /** 봉인한 병, 가장 최근에 채운 병부터. */
     val jars: List<ArchivedJarUi> = emptyList(),
+    /** 골라 보는 습관. null 이면 모두 보인다. */
+    val shownHabitId: String? = null,
     /** 크게 열어 메모를 읽고 있는 병 ([ArchivedJarUi.key]). */
     val openKey: String? = null,
 ) {
@@ -25,10 +27,24 @@ data class ArchiveState(
 
     val openJar: ArchivedJarUi? get() = openKey?.let { key -> jars.firstOrNull { it.key == key } }
 
-    /** 여러 해에 걸쳐 채웠으면 병마다 해도 적는다. */
-    val spansYears: Boolean
-        get() = jars.flatMap { listOf(it.firstAt, it.lastAt) }.distinctBy { it.atZone(zone).year }.size > 1
+    /** 병이 있는 습관들, 최근에 병을 채운 순. */
+    val habits: List<JarHabit> get() = jars.distinctBy { it.habitId }.map { JarHabit(it.habitId, it.title) }
+
+    /** 병이 많고 습관이 여럿일 때만 습관별로 골라 보게 한다. 몇 개뿐이면 한눈에 다 보인다. */
+    val canChooseHabit: Boolean get() = jars.size > FEW_JARS && habits.size > 1
+
+    /** 고른 습관의 병. 고른 습관이 없거나 병이 사라졌으면 모두. */
+    val shownJars: List<ArchivedJarUi>
+        get() = jars.filter { it.habitId == shownHabitId }.ifEmpty { jars }
+
+    companion object {
+        /** 이만큼까지는 병을 크게 놓고, 넘으면 작게 촘촘히 놓는다. */
+        const val FEW_JARS = 9
+    }
 }
+
+/** 병이 있는 습관 하나 (골라 보기의 이름). */
+data class JarHabit(val id: String, val title: String)
 
 /** 봉인한 병 하나. [number] 는 그 습관에서 몇 번째로 채운 병인지(1부터)다. */
 data class ArchivedJarUi(
@@ -52,7 +68,10 @@ data class ArchivedJarUi(
 data class JarNote(val drop: BeadDrop, val ordinal: Int, val color: BeadColor)
 
 sealed interface ArchiveIntent {
-    /** 돌 위의 병을 눌렀다: 크게 열고 그 병에 남긴 메모를 보인다. */
+    /** 습관 이름을 눌러 그 습관의 병만 본다. null 이면 "모두". */
+    data class ShowHabit(val habitId: String?) : ArchiveIntent
+
+    /** 병을 눌렀다: 크게 열고 그 병에 남긴 메모를 보인다. */
     data class OpenJar(val key: String) : ArchiveIntent
 
     /** 크게 연 병에서 돌아간다. */
@@ -71,10 +90,10 @@ sealed interface ArchiveSideEffect {
     data class NavigateToDiary(val year: Int) : ArchiveSideEffect
 }
 
-/** 넓은 화면에서 양쪽 벽에 나란히 서는 병 둘 (마지막은 하나일 수 있다). */
+/** 한 줄에 나란히 서는 병들. [year] 는 그 해의 첫 줄에만 있다. */
 @Immutable
-internal data class JarPair(val jars: List<ArchivedJarUi>)
+internal data class JarLine(val year: Int?, val jars: List<ArchivedJarUi>)
 
-/** 돌 하나에 꽂히는 다이어리 (List 를 인자로 받으면 Compose 가 안정성을 못 안다). */
+/** 돌에 꽂힌 다이어리, 오래된 해부터 (List 를 인자로 받으면 Compose 가 안정성을 못 안다). */
 @Immutable
 internal data class DiaryRow(val diaries: List<DiaryVolume>)

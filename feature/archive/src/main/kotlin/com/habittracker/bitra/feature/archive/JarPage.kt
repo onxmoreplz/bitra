@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -24,13 +25,16 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -39,6 +43,7 @@ import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
@@ -123,13 +128,11 @@ internal fun JarPage(
                     JarOnLedge(
                         jar = jar,
                         images = images,
-                        centre = side + minOf(screen, READING_WIDTH) * JAR_AT,
+                        side = side,
                         screenWidth = screen,
+                        period = rememberPeriod(jar, zone),
                     )
-                    Column(modifier = Modifier.padding(start = side, end = side + NOTE_END)) {
-                        JarTitle(jar = jar, period = rememberPeriod(jar, zone, withYear = true))
-                        JarNotes(jar = jar, zone = zone)
-                    }
+                    JarNotes(jar = jar, zone = zone, modifier = Modifier.padding(start = side, end = side + NOTE_END))
                     Spacer(modifier = Modifier.height(PAGE_BOTTOM + bottomBar))
                 }
                 UnderHeader()
@@ -138,24 +141,27 @@ internal fun JarPage(
     }
 }
 
-/** 화면을 가로지르는 돌 위의 병. [centre] 는 병 가운데의 x 다. 그림자는 이 칸 아래로 넘쳐 글 뒤에 깔린다. */
+/** 화면을 가로지르는 돌 위의 병과, 그 오른쪽 벽에 적은 이름. 돌 그림자는 이 칸 아래로 넘쳐 실 뒤에 깔린다. */
 @Composable
 private fun JarOnLedge(
     jar: ArchivedJarUi,
     images: StoneImages,
-    centre: Dp,
+    /** 글 기둥이 시작하는 x. */
+    side: Dp,
     screenWidth: Dp,
+    period: String,
 ) {
     val ledge = ImageBitmap.imageResource(R.drawable.archive_ledge)
-    // 돌 그림보다 넓은 화면에서는 돌을 통째로 키운다
-    val grow = (screenWidth / LedgeWidth).coerceAtLeast(1f)
-    val edge = JAR_TOP + LargeJarHeight * CLOSER
+    // 줄인 돌 그림보다 넓은 화면에서는 화면 폭까지 키운다
+    val stone = maxOf(LEDGE_SCALE, screenWidth / LedgeWidth)
+    val edge = JAR_TOP + LargeJarHeight * JAR_SCALE
+    val centre = side + JAR_CENTRE
     Box(
-        modifier = Modifier.fillMaxWidth().height(edge + LedgeThick * grow).drawBehind {
-            val width = LedgeWidth.toPx() * grow
+        modifier = Modifier.fillMaxWidth().height(edge + LedgeThick * stone).drawBehind {
+            val width = (LedgeWidth * stone).toPx()
             drawArt(
                 image = ledge,
-                topLeft = Offset((size.width - width) / 2, (edge - LedgeAbove * grow).toPx()),
+                topLeft = Offset((size.width - width) / 2, (edge - LedgeAbove * stone).toPx()),
                 width = width,
             )
         },
@@ -163,40 +169,46 @@ private fun JarOnLedge(
         StandingJar(
             jar = jar,
             images = images,
-            scale = CLOSER,
-            modifier = Modifier.offset(x = centre - ShadowCentre * CLOSER, y = edge - ShadowEdge * CLOSER),
+            scale = JAR_SCALE,
+            modifier = Modifier.offset(x = centre - ShadowCentre * JAR_SCALE, y = edge - ShadowEdge * JAR_SCALE),
+        )
+        JarTitle(
+            jar = jar,
+            period = period,
+            modifier = Modifier
+                .padding(start = centre + TITLE_GAP, end = SIDE_PADDING)
+                .height(edge - TITLE_LIFT)
+                .wrapContentHeight(Alignment.Bottom),
         )
     }
 }
 
-/** 이름과 몇 번째 병·알 수·기간. 돌에서 늘어진 실이 글 왼쪽을 지나간다. */
+/** 이름과 몇 번째 병·알 수·기간. */
 @Composable
-private fun JarTitle(jar: ArchivedJarUi, period: String) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .drawBehind {
-                val x = THREAD_COLUMN.toPx() / 2
-                drawLine(WallThread, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx())
-            }
-            .padding(start = THREAD_COLUMN, top = TITLE_TOP, bottom = TITLE_BOTTOM)
-            .semantics(mergeDescendants = true) { heading() },
-    ) {
+private fun JarTitle(jar: ArchivedJarUi, period: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.semantics(mergeDescendants = true) { heading() }) {
         Text(
             text = jar.title,
-            style = MaterialTheme.typography.headlineLarge,
+            style = MaterialTheme.typography.headlineMedium,
+            maxLines = TITLE_LINES,
+            overflow = TextOverflow.Ellipsis,
         )
         WallNote(
             text = stringResource(R.string.archive_jar_number, jar.number, jar.capacity),
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = 6.dp),
         )
         WallNote(text = period)
     }
 }
 
+/** 돌에서 늘어진 실에 메모를 남긴 구슬이 담은 순서대로 꿰여 있다. */
 @Composable
-private fun JarNotes(jar: ArchivedJarUi, zone: ZoneId) {
-    Column {
+private fun JarNotes(jar: ArchivedJarUi, zone: ZoneId, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        // 돌 그림자를 지나는 실. 첫 메모는 그림자가 끝난 아래에서 시작한다
+        Canvas(modifier = Modifier.width(THREAD_COLUMN).height(THREAD_TOP)) {
+            drawLine(WallThread, Offset(center.x, 0f), Offset(center.x, size.height), strokeWidth = 1.dp.toPx())
+        }
         if (jar.notes.isEmpty()) {
             ThreadRow(bead = null, first = false, last = true, color = WallThread) { NoThreadNotes() }
         }
@@ -208,26 +220,30 @@ private fun JarNotes(jar: ArchivedJarUi, zone: ZoneId) {
     }
 }
 
-/** 목록보다 이만큼 가까이에서 본다. */
-private const val CLOSER = 1.375f
-private const val STEP_CLOSER_MILLIS = 420
-private const val FROM_AFAR = 0.94f
+/** 병 그림자를 렌더링한 크기([LargeJarHeight])에 대한 배율: 100알 병이 150dp 다. */
+private const val JAR_SCALE = 0.765f
+private const val STEP_CLOSER_MILLIS = 360
+private const val FROM_AFAR = 0.96f
 
 private val READING_WIDTH = 520.dp
 
-/** 병 가운데가 오는 자리: 글 기둥 폭에 대한 비율. */
-private const val JAR_AT = 0.42f
+/** 글 기둥의 시작에서 병 가운데까지. */
+private val JAR_CENTRE = 92.dp
 
 /** 머리줄에서 병 입구까지. 코르크 마개가 이 안으로 올라온다. */
-private val JAR_TOP = 28.dp
+private val JAR_TOP = 26.dp
 
 // 돌 그림 (760×290dp): 앞 윗모서리는 위에서 60dp, 돌 두께 58dp
 private val LedgeWidth = 760.dp
 private val LedgeAbove = 60.dp
 private val LedgeThick = 58.dp
+private const val LEDGE_SCALE = 0.6f
 
-/** 이름은 돌 그림자가 끝난 아래에서 시작한다. */
-private val TITLE_TOP = 88.dp
-private val TITLE_BOTTOM = 52.dp
+/** 병 가운데에서 이름까지, 돌 앞 모서리에서 글 아래 끝까지. 병 그림자를 비켜 적는다. */
+private val TITLE_GAP = 84.dp
+private val TITLE_LIFT = 22.dp
+private const val TITLE_LINES = 3
+
+private val THREAD_TOP = 86.dp
 private val NOTE_END = 28.dp
 private val PAGE_BOTTOM = 120.dp

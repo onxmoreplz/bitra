@@ -97,7 +97,9 @@ class ArchiveViewModelTest {
         habits.habits.value = listOf(tinyHabit(sealedAtBeads = JarSize.TINY.beads))
         repeat(JarSize.TINY.beads) { beads.drop("a") }
         viewModel.onIntent(ArchiveIntent.OpenJar("a#1"))
+        viewModel.onIntent(ArchiveIntent.ShowHabit("a"))
         beads.drop("a")
+        assertEquals("a", viewModel.state.value.shownHabitId)
         assertEquals("a#1", viewModel.state.value.openJar?.key)
 
         viewModel.onIntent(ArchiveIntent.CloseJar)

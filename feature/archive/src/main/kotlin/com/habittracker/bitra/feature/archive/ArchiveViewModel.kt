@@ -55,8 +55,10 @@ class ArchiveViewModel @Inject constructor(
             .combine(diaryRepository.observeVolumes()) { records, volumes ->
                 ArchiveReducer.withDiaries(ArchiveReducer.reduce(records, zone), volumes, diaryRepository.bookYear())
             }
-            // 기록이 바뀌어도 크게 열어 둔 병은 그대로 열려 있다
-            .onEach { loaded -> mutableState.update { loaded.copy(openKey = it.openKey) } }
+            // 기록이 바뀌어도 크게 열어 둔 병과 골라 둔 습관은 그대로다
+            .onEach { loaded ->
+                mutableState.update { loaded.copy(openKey = it.openKey, shownHabitId = it.shownHabitId) }
+            }
             .launchIn(viewModelScope)
     }
 
@@ -73,7 +75,7 @@ class ArchiveViewModel @Inject constructor(
         when (intent) {
             is ArchiveIntent.OpenHabit -> sideEffects.trySend(ArchiveSideEffect.NavigateToHabit(intent.habitId))
             is ArchiveIntent.OpenDiary -> sideEffects.trySend(ArchiveSideEffect.NavigateToDiary(intent.year))
-            is ArchiveIntent.OpenJar, ArchiveIntent.CloseJar -> Unit
+            is ArchiveIntent.OpenJar, ArchiveIntent.CloseJar, is ArchiveIntent.ShowHabit -> Unit
         }
     }
 }

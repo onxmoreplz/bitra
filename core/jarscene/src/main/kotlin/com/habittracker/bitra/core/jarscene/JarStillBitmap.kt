@@ -21,9 +21,17 @@ import kotlin.math.roundToInt
 /** [jarStillBitmap] 이 그리는 병 그림의 가로÷세로. 위젯이 칸에 맞출 때 쓴다. */
 const val JAR_BITMAP_ASPECT = 0.62f
 
-/** 병이 그림을 꽉 채우도록 맞추는 값: 병 그림 높이와 바닥선이 그림 높이에서 차지하는 비율. */
+/** 병이 그림을 꽉 채우도록 맞추는 값: 병 그림 높이가 그림 높이에서 차지하는 비율. */
 private const val FIT_HEIGHT = 0.93f
-private const val FIT_FLOOR = 0.955f
+
+/** 병 밑면이 닿는 높이: 그림 높이 중 위에서부터의 비율. */
+const val JAR_BITMAP_FLOOR = 0.955f
+
+/** 눈에 보이는 병 높이(입구부터 밑면까지) ÷ 그림 높이. */
+const val JAR_BITMAP_VISIBLE = FIT_HEIGHT * (IMG_SILL_Y - IMG_RIM_Y) / IMG_HEIGHT
+
+/** [JarPainter.drawStill] 이 병을 그림에 맞추는 값. */
+internal class StillFit(val heightFraction: Float, val floorFraction: Float, val sealed: Boolean)
 
 private val piles = ConcurrentHashMap<Int, List<Vec3>>()
 
@@ -42,17 +50,34 @@ fun jarStillBitmap(
     capacity: Int,
     widthPx: Int,
 ): Bitmap {
-    val count = beadCount.coerceIn(0, capacity)
-    val full = piles.getOrPut(capacity) { settledWorldFor(capacity, capacity, emptyList()).positions() }
-    val world = settledWorldFor(capacity, count, full.take(count))
-    val heightPx = (widthPx / JAR_BITMAP_ASPECT).roundToInt()
-    val image = ImageBitmap(widthPx, heightPx)
-    val size = Size(widthPx.toFloat(), heightPx.toFloat())
-    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), size) {
-        JarPainter(art(context), capacity).drawStill(this, world, BeadPaint(beadColors), FIT_HEIGHT, FIT_FLOOR)
-    }
+    val image = drawJar(context, beadCount.coerceIn(0, capacity), beadColors, JarFrame(capacity, widthPx))
     return image.asAndroidBitmap()
 }
+
+/** 그림의 크기와, 마개를 닫을지. */
+private class JarFrame(val capacity: Int, val widthPx: Int, val sealed: Boolean = false)
+
+private fun drawJar(context: Context, count: Int, beadColors: List<BeadColor>, frame: JarFrame): ImageBitmap {
+    val capacity = frame.capacity
+    val full = piles.getOrPut(capacity) { settledWorldFor(capacity, capacity, emptyList()).positions() }
+    val world = settledWorldFor(capacity, count, full.take(count))
+    val heightPx = (frame.widthPx / JAR_BITMAP_ASPECT).roundToInt()
+    val image = ImageBitmap(frame.widthPx, heightPx)
+    val size = Size(frame.widthPx.toFloat(), heightPx.toFloat())
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), size) {
+        JarPainter(art(context), capacity).drawStill(
+            scope = this,
+            world = world,
+            paint = BeadPaint(beadColors),
+            fit = StillFit(FIT_HEIGHT, JAR_BITMAP_FLOOR, frame.sealed),
+        )
+    }
+    return image
+}
+
+/** 다 채워 마개를 닫은 병 한 장. [SealedJarImages] 가 기억해 두고 나눠 쓴다. */
+internal fun sealedJarImage(context: Context, jar: SealedJar): ImageBitmap =
+    drawJar(context, jar.capacity, jar.beadColors, JarFrame(jar.capacity, jar.widthPx, sealed = true))
 
 /** [capacity] 병의 가득 찬 더미를 미리 쌓아 둔다 (백그라운드 스레드). 이후 [jarStillBitmap] 이 바로 그려진다. */
 suspend fun preparePile(capacity: Int) {

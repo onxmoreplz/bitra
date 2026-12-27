@@ -22,4 +22,6 @@
     <string name="archive_empty_hint">병을 가득 채워 봉인하면 이곳에 놓여요.</string>
     <string name="archive_open_habit">습관 열기</string>
     <string name="archive_jar_number">%1$d번째 병 · 구슬 %2$d알</string>
+    <string name="archive_all">모두</string>
+    <string name="archive_jar_nth">%1$d번째 병</string>
 </resources>

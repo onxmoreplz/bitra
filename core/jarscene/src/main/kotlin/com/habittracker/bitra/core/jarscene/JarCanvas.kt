@@ -332,16 +332,17 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
     }
 
     /**
-     * 멈춘 병 한 장을 그린다 (위젯 비트맵용, 2026-12-10). 병이 [size] 를 꽉 채우도록 [heightFraction]·[floorFraction] 으로 맞춘다.
-     * 프레임 루프가 없어서 위치 버퍼를 한 번 만들어 쓰고, 뚜껑은 그리지 않는다.
+     * 멈춘 병 한 장을 그린다 (위젯 비트맵용, 2026-12-10). 병이 [size] 를 꽉 채우도록 [fit] 으로 맞춘다.
+     * 프레임 루프가 없어서 위치 버퍼를 한 번 만들어 쓴다. [StillFit.sealed] 면 마개를 닫고, 밑의 그늘은 부르는 쪽이 깐다.
      */
-    fun drawStill(scope: DrawScope, world: BeadWorld, paint: BeadPaint, heightFraction: Float, floorFraction: Float) {
-        projection.update(scope.size, world, heightFraction, floorFraction)
+    fun drawStill(scope: DrawScope, world: BeadWorld, paint: BeadPaint, fit: StillFit) {
+        projection.update(scope.size, world, fit.heightFraction, fit.floorFraction)
         with(scope) {
-            drawSillShadow()
+            if (!fit.sealed) drawSillShadow()
             drawGlassBack(world.beadCount)
             drawBeads(world, FloatArray(world.capacity * BeadWorld.AXES), paint, null, 1f)
             drawGlassFront(world.beadCount)
+            if (fit.sealed) drawLid(progress = 1f)
         }
     }
 
