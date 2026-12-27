@@ -4,7 +4,7 @@
   detail_console.webp       오크 상판, 황동 손잡이 서랍, 열린 칸, 아래 판. 412×500dp. 앱이 가로로 잘라 높이를 맞춘다
   detail_jar_shadow_*.webp  병(14·30·100알)이 벽과 상판에 드리우는 그림자. 412×602dp 벽 + 상판 자리
   detail_dish.webp          오늘 담을 구슬을 놓는 도자 접시 (그림자 포함). 190×50dp
-  detail_tag.webp           시작한 날을 적는, 벽에 끈으로 건 광목 조각 (그림자 포함). 100×128dp, 글자는 앱이 얹는다
+  detail_tag.webp           시작한 날을 적는, 벽에 끈으로 건 광목 조각 (그림자 포함). 72×96dp, 글자는 앱이 얹는다
   detail_dish_front.webp    그 접시의 앞쪽 테. 구슬 앞에 덧그려 구슬이 접시 안에 앉아 보이게 한다
 
 치수는 폭 412dp 화면 기준이고 앱은 화면 폭에 맞춰 통째로 늘이고 줄인다 (ConsoleArt.kt 의 숫자와 맞춘다).
@@ -272,8 +272,8 @@ def dish(tmp):
 
 # ---------------------------------------------------------------- 시작한 날을 적은 천
 
-TAG = (58, 74, 26)         # 천의 폭과 높이, 못에서 천 윗단까지 늘어진 끈 (dp)
-HEM = 13                   # 천 윗단에서 박음질까지
+TAG = (44, 52, 20)         # 천의 폭과 높이, 못에서 천 윗단까지 늘어진 끈 (dp)
+HEM, HOLE = 9.5, 4.2       # 천 윗단에서 박음질까지, 끈을 꿴 구멍까지
 
 
 def cotton(name):
@@ -321,17 +321,17 @@ def cloth(mat, rng, sheet):
     for j in range(nz):
         for i in range(nx):
             x, down = -w / 2 + w * (i + 0.5) / nx, h * (j + 0.5) / nz
-            if math.hypot(x, down - 5.5) > 1.05:      # 끈을 꿴 구멍
+            if math.hypot(x, down - HOLE) > 0.85:      # 끈을 꿴 구멍
                 k = j * (nx + 1) + i
                 faces.append((k, k + 1, k + nx + 2, k + nx + 1))
     parts = [mesh_object(f"cloth{sheet}", verts, faces, mat)]
     parts[0].modifiers.new("thick", "SOLIDIFY").thickness = 0.035
     loose = Tubes()
-    for _ in range(46):
+    for _ in range(34):
         side = rng.choice("lllbbr")
-        a, r = rng.random(), rng.uniform(0.8, 3.4)
+        a, r = rng.random(), rng.uniform(0.6, 2.5)
         x, down, dx, dz = {"l": (-w / 2, h * a, -1, 0), "r": (w / 2, h * a, 1, 0), "b": (w * (a - 0.5), h, 0, 1)}[side]
-        bend = rng.uniform(-1.4, 1.4)
+        bend = rng.uniform(-1.0, 1.0)
         pts = [Vector(spot(x + dx * r * k + (bend * k * k if dz else 0), down + dz * r * k + (bend * k * k if dx else 0) + 0.5 * k * k)) for k in (-0.2, 0.3, 0.7, 1.0)]
         loose.add(pts, [0.018, 0.016, 0.013, 0.008], 4)
     parts.append(mesh_object(f"loose{sheet}", loose.v, loose.f, mat))
@@ -343,27 +343,27 @@ def hanging(rng):
     w, h, cord = TAG
     parts = [ob for sheet in (0, 1) for ob in cloth(cotton(f"cotton{sheet}"), rng, sheet)]
     seam = Tubes()
-    for i in range(24):
-        x = -w / 2 + 2.6 + i * (w - 5.2) / 24
-        pts = [Vector(((x + d) / U, -drape(x + d, HEM) - out, -(cord + HEM) / U)) for d, out in ((0, -0.02), (0.35, 0.035), (1.15, 0.035), (1.5, -0.02))]
-        seam.add(pts, [0.028] * 4, 5)
+    for i in range(20):
+        x = -w / 2 + 2.2 + i * (w - 4.4) / 20
+        pts = [Vector(((x + d) / U, -drape(x + d, HEM) - out, -(cord + HEM) / U)) for d, out in ((0, -0.02), (0.3, 0.03), (1.0, 0.03), (1.3, -0.02))]
+        seam.add(pts, [0.024] * 4, 5)
     parts.append(mesh_object("seam", seam.v, seam.f, plain("thread", (0.90, 0.86, 0.78), 0.8)))
     twine = Tubes()
-    hole = -(cord + 5.5) / U
-    front = -drape(0, 5.5)
-    loop = [Vector(p) for p in ((0.02, front + 0.25, hole + 0.02), (-0.03, front - 0.10, hole + 0.12), (-0.20, front - 0.10, hole + 1.1), (-0.27, -0.42, hole + 2.3),
-                                (-0.17, -0.48, -0.10), (0.0, -0.48, 0.17), (0.17, -0.48, -0.10), (0.25, -0.40, hole + 2.2), (0.16, front - 0.14, hole + 1.0), (0.04, front - 0.12, hole + 0.12), (0.03, front + 0.25, hole))]
-    strand(twine, resample(loop, 0.05), 0.085, rng, plies=2, twist=0.5, hair=3)
+    hole = -(cord + HOLE) / U
+    front = -drape(0, HOLE)
+    loop = [Vector(p) for p in ((0.02, front + 0.25, hole + 0.02), (-0.03, front - 0.10, hole + 0.12), (-0.16, front - 0.10, hole + 0.85), (-0.22, -0.42, hole + 1.7),
+                                (-0.17, -0.48, -0.10), (0.0, -0.48, 0.17), (0.17, -0.48, -0.10), (0.21, -0.40, hole + 1.65), (0.13, front - 0.14, hole + 0.8), (0.04, front - 0.12, hole + 0.12), (0.03, front + 0.25, hole))]
+    strand(twine, resample(loop, 0.05), 0.068, rng, plies=2, twist=0.42, hair=3)
     parts.append(mesh_object("twine", twine.v, twine.f, jute("jute", (0.62, 0.48, 0.31), (0.36, 0.25, 0.14))))
-    nail = lathe("nail", rounded([(0.001, -0.3), (0.11, -0.3), (0.11, 0.55), (0.27, 0.58), (0.25, 0.70), (0.001, 0.76)], 0.03, 4), brass("brass"), 64)
+    nail = lathe("nail", rounded([(0.001, -0.3), (0.09, -0.3), (0.09, 0.55), (0.22, 0.58), (0.205, 0.68), (0.001, 0.73)], 0.025, 4), brass("brass"), 64)
     nail.rotation_euler = (math.pi / 2, 0, 0)
     return parts + [nail]
 
 
 def tag(tmp):
     """벽 왼쪽 위에 걸린 천. 글자는 앱이 얹는다. 벽에 지는 그림자까지 한 장이다."""
-    scale = 2 if QUICK else 4
-    w, h, nail = 100, 128, 14
+    scale = 2 if QUICK else 5
+    w, h, nail = 72, 96, 12
     layers = []
     for part in ("tag", "shadow", "bare"):
         sc = reset()

@@ -33,7 +33,7 @@ import java.time.format.DateTimeFormatter
  */
 @Composable
 internal fun StartTag(startDate: LocalDate, metrics: ConsoleMetrics, modifier: Modifier = Modifier) {
-    val description = stringResource(R.string.habit_detail_since, localDate(startDate, "yMMMMd"))
+    val description = stringResource(R.string.habit_detail_since, spokenDate(startDate))
     Box(
         modifier = modifier
             .size(metrics.at(StartTagArt.WIDTH), metrics.at(StartTagArt.HEIGHT))
@@ -50,9 +50,7 @@ internal fun StartTag(startDate: LocalDate, metrics: ConsoleMetrics, modifier: M
             modifier = Modifier.fillMaxSize(),
         )
         TagLine(stringResource(R.string.habit_detail_tag_since), LABEL_SIZE, LABEL_Y, metrics)
-        TagLine(localDate(startDate, "y"), DATE_SIZE, YEAR_Y, metrics)
-        // 천이 좁아 달 이름은 늘 줄여 적는다 (영어 "Oct 27")
-        TagLine(localDate(startDate, "MMMd"), DATE_SIZE, DAY_Y, metrics)
+        TagLine(shortDate(startDate), DATE_SIZE, DATE_Y, metrics)
     }
 }
 
@@ -76,32 +74,40 @@ private fun TagLine(text: String, size: Float, centerY: Float, metrics: ConsoleM
     }
 }
 
-/** 기기 언어의 차례로 적은 날짜. */
+/** 숫자와 점만 남긴 날짜 (2026-12-28 사용자 요청 "최대한 심플하게"): "26.10.20". 해·달·날의 차례는 기기 언어를 따른다. */
 @Composable
-private fun localDate(date: LocalDate, skeleton: String): String {
+private fun shortDate(date: LocalDate): String {
     val locale = LocalConfiguration.current.locales[0]
-    val format = remember(locale, skeleton) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+    return remember(locale, date) {
+        val order = DateFormat.getBestDateTimePattern(locale, "yMd").filter { it in "yMd" }.toSet()
+        date.format(DateTimeFormatter.ofPattern(order.joinToString(".") { if (it == 'y') "yy" else "$it" }, locale))
     }
-    return format.format(date)
+}
+
+/** 화면을 읽어 주는 기능이 말하는 날짜. 기기 언어의 차례로 다 적는다. */
+@Composable
+private fun spokenDate(date: LocalDate): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(locale, date) {
+        date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "yMMMMd"), locale))
+    }
 }
 
 /** 천 그림(`detail_tag.webp`)의 치수 (그림 dp). `scripts/main/render_console.py` 의 `tag` 와 같아야 한다. */
 internal object StartTagArt {
-    const val WIDTH = 100f
-    const val HEIGHT = 128f
+    const val WIDTH = 72f
+    const val HEIGHT = 96f
 
     /** 그림 맨 위에서 못까지. 가로는 그림 한가운데다. */
-    const val NAIL_Y = 14f
+    const val NAIL_Y = 12f
 }
 
 /** 손으로 건 것처럼 아주 조금 기운다 (도). 끈에 매달린 것이라 못이 축이다. */
 private const val TILT = 1.5f
 
-private const val LABEL_SIZE = 10f
-private const val DATE_SIZE = 9f
+private const val LABEL_SIZE = 6.5f
+private const val DATE_SIZE = 7.5f
 private const val LINE = 1.35f
-private const val LABEL_Y = 65f
-private const val YEAR_Y = 90f
-private const val DAY_Y = 102f
+private const val LABEL_Y = 57.5f
+private const val DATE_Y = 68f
 private val TagInk = Color(0xFF3C342D)
