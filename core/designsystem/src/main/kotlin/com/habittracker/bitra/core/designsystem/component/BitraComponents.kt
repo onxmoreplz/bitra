@@ -4,10 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.ui.text.style.TextOverflow
 import com.habittracker.bitra.core.designsystem.motion.pressFeedback
 import com.habittracker.bitra.core.designsystem.motion.rememberPressFeedback
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,7 +43,7 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 // Material 기본 부품(리플, 그림자, 톤 표면, 테두리 상자 입력칸) 대신 쓰는 작은 부품들.
 // 눌림은 리플 대신 살짝 옅어지는 것으로만 보여준다: 화면이 조용해야 구슬이 돋보인다.
 private const val PLACEHOLDER_ALPHA = 0.6f
-// 원목색 (2026-12-03): 고른 칩·요일 채움, 원목 구슬 가운데 톤. 버튼 바탕으로는 쓰지 않는다 (2026-12-25, CMP-05)
+// 원목색 (2026-12-03): 안내 화면의 고른 추천, 원목 구슬 가운데 톤. 버튼 바탕으로는 쓰지 않는다 (2026-12-25, CMP-05)
 internal val WoodFill = Color(0xFFE2D3BF)
 
 // 원목 채움 위 글자: 검정 대신 같은 나무의 진한 결 색 (5.5:1)
@@ -57,10 +57,8 @@ internal val WoodLine = Color(0xFFD3BEA0)
 private val SYMBOL_SIZE = 26.textDp
 private val FIELD_TEXT_SIZE = 18.textDp
 private val HEADER_HEIGHT = 56.dp
-// 아이콘(20dp)이 44dp 누름 자리 가운데 있으므로, 화면 여백 24dp 에서 20dp 당기면 아이콘이 가장자리에서 16dp 에 온다
-private val HEADER_PULL = 20.dp
-private val HEADER_TITLE = 22.textDp
-private val HEADER_LINE = 28.textDp
+private val HEADER_SIDE = 10.dp
+private val HEADER_TITLE_ROOM = 56.dp
 
 /**
  * 배경 없는 기호 버튼 (뒤로, +). 눈에 보이는 건 기호뿐이고 누를 자리는 44dp 로 둔다.
@@ -96,8 +94,9 @@ fun BitraRoundButton(
 }
 
 /**
- * 화면 맨 위 줄: 뒤로 아이콘과 세리프 제목. 뒤로 아이콘이 화면 왼쪽에서 16dp 에 오도록 왼쪽으로 당긴다.
- * [title] 이 없으면 뒤로 아이콘만 둔다 (온보딩).
+ * 모든 화면의 맨 위 줄 (2026-12-27 통일): 왼쪽에 뒤로, 한가운데에 작은 세리프 제목, 오른쪽에 그 화면의 행동([actions]).
+ * 높이 56dp 에 화면 폭을 다 쓴다. 부르는 쪽은 여백을 주지 않고, 스크롤하는 내용 밖에 두어 늘 보이게 한다.
+ * 제목 대신 다른 것을 두려면 [middle] 을 준다 (기록 화면의 해 넘기기). 둘 다 없으면 뒤로만 있다.
  */
 @Composable
 fun BitraScreenHeader(
@@ -106,27 +105,36 @@ fun BitraScreenHeader(
     modifier: Modifier = Modifier,
     title: String? = null,
     backEnabled: Boolean = true,
+    actions: @Composable RowScope.() -> Unit = {},
+    middle: @Composable () -> Unit = { title?.let { HeaderTitle(it) } },
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = modifier
-            .height(HEADER_HEIGHT)
-            .offset(x = -HEADER_PULL),
-    ) {
+    Box(modifier = modifier.fillMaxWidth().height(HEADER_HEIGHT).padding(horizontal = HEADER_SIDE)) {
         BitraIconButton(
             icon = BitraIcon.Back,
             contentDescription = backDescription,
             onClick = onBack,
             enabled = backEnabled,
+            modifier = Modifier.align(Alignment.CenterStart),
         )
-        title?.let {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = HEADER_TITLE, lineHeight = HEADER_LINE),
-            )
-        }
+        Box(modifier = Modifier.align(Alignment.Center)) { middle() }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            content = actions,
+            modifier = Modifier.align(Alignment.CenterEnd),
+        )
     }
+}
+
+/** 머리줄 한가운데의 제목. 길면 양쪽 버튼과 겹치지 않게 줄임표로 줄인다. */
+@Composable
+private fun HeaderTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier.padding(horizontal = HEADER_TITLE_ROOM),
+    )
 }
 
 /** 상자 없이 이름표와 밑줄만 있는 입력칸. */

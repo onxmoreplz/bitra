@@ -53,8 +53,8 @@ internal fun CodeEntry(state: JoinJarState, onIntent: (JoinJarIntent) -> Unit, m
         )
     }
     Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        Title(stringResource(R.string.join_jar_code_title))
-        Body(stringResource(R.string.join_jar_code_body))
+        // 제목은 머리줄에 있다 (2026-12-27)
+        Body(stringResource(R.string.join_jar_code_body), modifier = Modifier.padding(top = 16.dp))
         BasicTextField(
             value = state.code,
             onValueChange = { onIntent(JoinJarIntent.TypeCode(it)) },

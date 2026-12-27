@@ -1,5 +1,9 @@
 package com.habittracker.bitra.feature.habitlist
 
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.remember
@@ -18,8 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.ButtonCorner
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.WallShelfInset
+import com.habittracker.bitra.core.designsystem.component.buttonWidth
 import com.habittracker.bitra.core.designsystem.component.isWideShelf
 import com.habittracker.bitra.core.designsystem.component.litBy
 
@@ -79,9 +85,25 @@ internal fun HabitListFooter(
         BitraButton(
             text = stringResource(R.string.habit_list_create),
             onClick = { onIntent(HabitListIntent.CreateHabit) },
-            modifier = Modifier.padding(top = BUTTON_TOP).padding(horizontal = WallShelfInset),
+            modifier = Modifier
+                .padding(top = BUTTON_TOP)
+                .padding(horizontal = WallShelfInset)
+                .buttonWidth()
+                .nightEdge(light),
         )
     }
+}
+
+/** 밤에는 짙은 버튼이 어두운 마루에 묻히지 않게 가는 밝은 테를 두른다 (2026-12-27). 버튼의 모양은 그대로다 (CMP-05). */
+private fun Modifier.nightEdge(light: RoomLight): Modifier = drawWithContent {
+    drawContent()
+    if (light.darkness == 0f) return@drawWithContent
+    val line = NightEdgeWidth.toPx()
+    drawRoundRect(
+        color = NightEdge.copy(alpha = NIGHT_EDGE_ALPHA * light.darkness),
+        cornerRadius = CornerRadius(ButtonCorner.toPx()),
+        style = Stroke(line),
+    )
 }
 
 /**
@@ -104,6 +126,9 @@ internal fun rememberFooterMinHeight(listState: LazyListState): Dp {
 
 private val RUG_BELOW_FLOOR = 40.dp
 private val BUTTON_TOP = 20.dp
+private val NightEdge = Color(0xFFF4ECDE)
+private const val NIGHT_EDGE_ALPHA = 0.55f
+private val NightEdgeWidth = 1.dp
 private val CABINET_END = 4.dp
 
 /** 펼친 화면에서 장과 나무를 선반 양 끝 안쪽으로 들이는 거리. */

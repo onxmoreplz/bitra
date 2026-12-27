@@ -120,7 +120,7 @@ internal fun HourglassScreen(
             icon = BitraIcon.Back,
             contentDescription = stringResource(R.string.hourglass_back),
             onClick = onBack,
-            modifier = fading.statusBarsPadding().padding(start = 8.dp, top = 6.dp),
+            modifier = fading.statusBarsPadding().padding(start = 10.dp, top = 6.dp),
         )
         Crossfade(
             targetState = state.phase,

@@ -84,7 +84,7 @@ bottom
 shot 02_main_room_tree
 adb shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|Graphics|Native Heap" > "$OUT/meminfo.txt" || true
 tap "올리브나무, 21단계" && sleep 6 && shot 36_olive_status && adb shell input keyevent 4 && sleep 4 || true
-tap "보관함 보러가기" && sleep 25 && shot 03_archive || true
+tap "보관함" && sleep 25 && shot 03_archive || true
 adb shell am force-stop "$PKG"
 start 30
 tap "다이어리 열기" && sleep 12 && shot 11_diary_list || true
@@ -212,7 +212,7 @@ adb shell am force-stop "$PKG"
 adb shell "sqlite3 $DATA/databases/$DB \"INSERT OR REPLACE INTO diary_entries (id,date_epoch_day,body,created_at,updated_at) VALUES ('2025-12-30',20452,'한 해의 끝에서 두 번째 날. 오래 걸었다.',1767052800000,1767052800000),('2025-11-02',20394,'가을 산책을 했다.',1762041600000,1762041600000)\"" || true
 start 40
 shot 70_new_year_notice
-tap "보관함 보러가기" && sleep 20 && shot 71_archive_diary || true
+tap "보관함" && sleep 20 && shot 71_archive_diary || true
 tap "2025년" && sleep 10 && shot 72_shelved_diary || true
 tap "모아보기" && sleep 6 && shot 73_shelved_feed || true
 adb shell am force-stop "$PKG"

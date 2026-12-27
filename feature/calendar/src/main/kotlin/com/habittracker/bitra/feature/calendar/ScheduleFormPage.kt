@@ -140,7 +140,6 @@ internal fun ScheduleFormPage(
             backDescription = stringResource(R.string.calendar_back),
             onBack = { onIntent(ScheduleFormIntent.Close) },
             title = stringResource(if (form.id == null) R.string.calendar_form_new else R.string.calendar_form_edit),
-            modifier = Modifier.padding(start = SIDE, top = 8.dp, bottom = 8.dp),
         )
         Column(
             modifier = Modifier

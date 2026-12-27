@@ -99,38 +99,43 @@ internal fun SettingsScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-            .verticalScroll(rememberScrollState())
-            // 내용이 내비게이션 바 뒤로 흘러 지나가고, 끝까지 내리면 바 위에 선다
-            .navigationBarsPadding()
-            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
     ) {
         BitraScreenHeader(
             title = stringResource(R.string.settings_title),
             backDescription = stringResource(R.string.settings_back),
             onBack = onBack,
         )
-        if (state.account is Account.SignedIn) {
-            MembershipCard(
-                account = state.account,
-                status = state.subscription,
-                onClick = { onIntent(SettingsIntent.OpenSubscription) },
-                modifier = Modifier.padding(top = 12.dp),
-            )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                // 내용이 내비게이션 바 뒤로 흘러 지나가고, 끝까지 내리면 바 위에 선다
+                .navigationBarsPadding()
+                .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+        ) {
+            if (state.account is Account.SignedIn) {
+                MembershipCard(
+                    account = state.account,
+                    status = state.subscription,
+                    onClick = { onIntent(SettingsIntent.OpenSubscription) },
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
+            SectionLabel(R.string.settings_section_account, top = 28.dp)
+            AccountSection(account = state.account, signingOut = state.signingOut, onIntent = onIntent)
+            if (state.account !is Account.SignedIn) {
+                SectionLabel(R.string.settings_section_subscription)
+                SubscriptionRow(
+                    account = state.account,
+                    status = state.subscription,
+                    onClick = { onIntent(SettingsIntent.OpenSubscription) },
+                )
+            }
+            PreferenceSections(state = state, onIntent = onIntent)
+            AboutFooter(version = version, onIntent = onIntent)
+            if (state.confirmingSignOut) SignOutDialog(onIntent = onIntent)
+            if (state.signOutBlocked) SignOutBlockedDialog(onIntent = onIntent)
         }
-        SectionLabel(R.string.settings_section_account, top = 28.dp)
-        AccountSection(account = state.account, signingOut = state.signingOut, onIntent = onIntent)
-        if (state.account !is Account.SignedIn) {
-            SectionLabel(R.string.settings_section_subscription)
-            SubscriptionRow(
-                account = state.account,
-                status = state.subscription,
-                onClick = { onIntent(SettingsIntent.OpenSubscription) },
-            )
-        }
-        PreferenceSections(state = state, onIntent = onIntent)
-        AboutFooter(version = version, onIntent = onIntent)
-        if (state.confirmingSignOut) SignOutDialog(onIntent = onIntent)
-        if (state.signOutBlocked) SignOutBlockedDialog(onIntent = onIntent)
     }
 }
 

@@ -7,20 +7,16 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -110,7 +106,7 @@ private fun WheelSchedule(
         )
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
             weekInLocaleOrder().forEach { day ->
-                DayCircle(
+                DayChoice(
                     day = day,
                     selected = day in settings.days,
                     onToggle = { onDayToggle(day) },
@@ -121,9 +117,9 @@ private fun WheelSchedule(
     }
 }
 
-/** 요일 하나. 칸이 좁아지면 함께 작아지며 늘 동그랗다. 누르는 높이는 48dp, 여러 개를 고를 수 있어 체크 상자로 읽힌다. */
+/** 요일 하나. 고른 날은 글자가 짙어지고 아래에 점이 찍힌다. 누르는 높이는 48dp, 여러 개를 고를 수 있어 체크 상자로 읽힌다. */
 @Composable
-private fun DayCircle(
+private fun DayChoice(
     day: DayOfWeek,
     selected: Boolean,
     onToggle: () -> Unit,
@@ -131,13 +127,9 @@ private fun DayCircle(
 ) {
     val locale = Locale.getDefault()
     val fullName = day.getDisplayName(TextStyle.FULL, locale)
-    val look = if (selected) {
-        Modifier.background(WoodFill, CircleShape)
-    } else {
-        Modifier.border(1.dp, WoodLine, CircleShape)
-    }
-    Box(
-        contentAlignment = Alignment.Center,
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
         modifier = modifier
             .height(DAY_TOUCH)
             .toggleable(
@@ -150,17 +142,15 @@ private fun DayCircle(
             // 한 글자 대신 요일 이름을 읽는다
             .clearAndSetSemantics { contentDescription = fullName },
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.widthIn(max = DAY_SIZE).fillMaxWidth().aspectRatio(1f).then(look),
-        ) {
-            Text(
-                text = day.getDisplayName(TextStyle.NARROW, locale),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (selected) OnWood else MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-            )
-        }
+        Text(
+            text = day.getDisplayName(TextStyle.NARROW, locale),
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            ),
+            color = pickedInk(selected),
+            maxLines = 1,
+        )
+        PickedDot(selected = selected, modifier = Modifier.padding(top = DotGap))
     }
 }
 
@@ -171,6 +161,5 @@ internal fun weekInLocaleOrder(): List<DayOfWeek> {
 }
 
 private const val DAYS_IN_WEEK = 7L
-private val DAY_SIZE = 40.dp
 private val DAY_TOUCH = 48.dp
 private val WheelDivider = Color(0xFFF0EEEB)

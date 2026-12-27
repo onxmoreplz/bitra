@@ -111,7 +111,7 @@ private fun DiaryListBody(
                 BitraTextButton(
                     text = stringResource(R.string.diary_feed_open),
                     onClick = { onIntent(DiaryListIntent.OpenFeed) },
-                    modifier = Modifier.align(Alignment.TopEnd).padding(end = BackStart, top = BackTop),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(end = OpenEnd, top = OpenTop),
                 )
             }
         }
@@ -230,9 +230,13 @@ private fun PagePreview(text: String, color: Color, modifier: Modifier = Modifie
 
 private val ScreenPadding = 24.dp
 
-/** 뒤로 가기와 모아보기는 달력 위 양 끝에 놓인다. 제목 줄은 따로 두지 않는다. */
-private val BackStart = 4.dp
-private val BackTop = 4.dp
+/** 뒤로 가기와 모아보기는 달력 위 양 끝, 다른 화면의 머리줄과 같은 자리에 놓인다. 제목 줄은 따로 두지 않는다. */
+private val BackStart = 10.dp
+private val BackTop = 6.dp
+
+/** 글자 버튼(높이 48dp, 안쪽 여백 12dp)의 글자 끝이 화면 여백 24dp 에 온다. */
+private val OpenEnd = 12.dp
+private val OpenTop = 4.dp
 private val SceneTop = 40.dp
 private val PageMinHeight = 250.dp
 private val ButtonBottom = 12.dp

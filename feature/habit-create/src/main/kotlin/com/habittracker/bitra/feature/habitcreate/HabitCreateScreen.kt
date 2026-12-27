@@ -1,7 +1,6 @@
 package com.habittracker.bitra.feature.habitcreate
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -37,19 +35,23 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraNotice
 import com.habittracker.bitra.core.designsystem.component.DailyLimitPicker
+import com.habittracker.bitra.core.designsystem.component.DotGap
 import com.habittracker.bitra.core.designsystem.component.JarFormLabel
 import com.habittracker.bitra.core.designsystem.component.JarFormScaffold
 import com.habittracker.bitra.core.designsystem.component.JarNameField
 import com.habittracker.bitra.core.designsystem.component.JarReminderSection
 import com.habittracker.bitra.core.designsystem.component.JarSizePicker
 import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
+import com.habittracker.bitra.core.designsystem.component.PickedDot
 import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
+import com.habittracker.bitra.core.designsystem.component.pickedInk
 import com.habittracker.bitra.core.model.BeadStyle
 import kotlin.math.roundToInt
 
@@ -212,30 +214,21 @@ private fun BeadStyleChip(
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // 칩 상자 대신 구슬 자체를 고른다. 고른 구슬에만 바깥 고리를 두른다
-    val ring = if (selected) BeadRing else Color.Transparent
+    // 칩 상자 대신 구슬 자체를 고른다. 고른 구슬은 이름 아래에 점을 찍는다 (2026-12-27, 고리를 바꿈)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier.selectable(selected = selected, onClick = onSelect, role = Role.RadioButton),
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(BEAD_RING_SIZE)
-                .border(2.dp, ring, CircleShape),
-        ) {
-            BeadSwatch(style = style, modifier = Modifier.size(BEAD_SIZE))
-        }
+        BeadSwatch(style = style, modifier = Modifier.size(BEAD_SIZE))
         Text(
             text = stringResource(style.labelRes()),
-            style = MaterialTheme.typography.labelMedium,
-            color = if (selected) {
-                MaterialTheme.colorScheme.onBackground
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            modifier = Modifier.padding(top = 8.dp),
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            ),
+            color = pickedInk(selected),
+            modifier = Modifier.padding(top = 12.dp),
         )
+        PickedDot(selected = selected, modifier = Modifier.padding(top = DotGap))
     }
 }
 
@@ -271,10 +264,8 @@ private fun BeadSwatch(style: BeadStyle, modifier: Modifier = Modifier) {
     }
 }
 
-private val BEAD_RING_SIZE = 64.dp
 private val BEAD_SIZE = 52.dp
 private const val SHADOW_INSET = 0.14f
 private const val SHADOW_TOP = 0.86f
 private const val SHADOW_HEIGHT = 0.12f
 private val BeadShadow = Color(0x40000000)
-private val BeadRing = Color(0xFFC9A27A)

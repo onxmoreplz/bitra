@@ -102,7 +102,7 @@ sealed interface HabitListIntent {
     /** 머리줄의 달력 아이콘을 눌렀다. */
     data object OpenCalendar : HabitListIntent
 
-    /** 바닥의 "보관함 보러가기"(완성한 병 보관함)를 눌렀다 (2026-12-17). */
+    /** 벽의 "보관함" 글자나 그 아래 장(완성한 병 보관함)를 눌렀다 (2026-12-17). */
     data object OpenArchive : HabitListIntent
 
     /** "Join with a code": 받은 초대 코드로 함께 채우는 병에 참여한다. */

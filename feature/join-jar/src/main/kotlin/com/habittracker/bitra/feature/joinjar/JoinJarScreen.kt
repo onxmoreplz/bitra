@@ -74,17 +74,21 @@ internal fun JoinJarScreen(
         Column(
             modifier = Modifier
                 .safeDrawingPadding()
-                .imePadding()
-                .padding(horizontal = 24.dp),
+                .imePadding(),
         ) {
-            BitraScreenHeader(backDescription = stringResource(R.string.join_jar_back), onBack = onBack)
+            BitraScreenHeader(
+                backDescription = stringResource(R.string.join_jar_back),
+                onBack = onBack,
+                // 초대를 확인한 뒤에는 병 이름이 본문의 제목이라 머리줄을 비운다
+                title = stringResource(R.string.join_jar_code_title).takeIf { state.step == JoinStep.EnterCode },
+            )
             // 단계가 바뀔 때 겹쳐 사라지고 나타난다. "참여하기" → "참여하는 중" 은 같은 카드라 다시 그리지 않는다
             AnimatedContent(
                 targetState = state.step,
                 transitionSpec = { fadeIn(tween(STEP_FADE_IN)) togetherWith fadeOut(tween(STEP_FADE_OUT)) },
                 contentKey = { it.screenKey() },
                 label = "joinStep",
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).padding(horizontal = 24.dp),
             ) { step ->
                 when (step) {
                     JoinStep.EnterCode -> CodeEntry(state = state, onIntent = onIntent)

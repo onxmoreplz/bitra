@@ -3,12 +3,10 @@ package com.habittracker.bitra.feature.diary
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -22,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -43,11 +39,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.habittracker.bitra.core.designsystem.component.BitraIcon
-import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
 import com.habittracker.bitra.core.model.DiaryEntry
@@ -90,7 +85,12 @@ internal fun DiaryFeedScreen(
                     )
                     .imePadding(),
             ) {
-                FeedTopBar(year = state.year, onBack = onBack)
+                BitraScreenHeader(
+                    backDescription = stringResource(R.string.diary_back),
+                    onBack = onBack,
+                    title = state.year?.let { stringResource(R.string.diary_feed_title_year, it) }
+                        ?: stringResource(R.string.diary_feed_title),
+                )
                 SearchField(
                     query = state.query,
                     onSearch = { onIntent(DiaryFeedIntent.Search(it)) },
@@ -110,27 +110,6 @@ internal fun DiaryFeedScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun FeedTopBar(year: Int?, onBack: () -> Unit) {
-    Box(modifier = Modifier.fillMaxWidth().height(TopBarHeight).padding(horizontal = BarPadding)) {
-        BitraIconButton(
-            icon = BitraIcon.Back,
-            contentDescription = stringResource(R.string.diary_back),
-            onClick = onBack,
-            modifier = Modifier.align(Alignment.CenterStart),
-        )
-        Text(
-            text = if (year == null) {
-                stringResource(R.string.diary_feed_title)
-            } else {
-                stringResource(R.string.diary_feed_title_year, year)
-            },
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.align(Alignment.Center),
-        )
     }
 }
 
@@ -247,8 +226,6 @@ private val DayStyle = TextStyle(
     color = PressSoft,
 )
 private val RowLine = Color(0xFFEFECE8)
-private val TopBarHeight = 56.dp
-private val BarPadding = 10.dp
 private val SidePadding = 24.dp
 private val DateGap = 6.dp
 private val RowPadding = 18.dp

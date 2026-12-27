@@ -45,8 +45,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.habittracker.bitra.core.designsystem.component.BitraIcon
-import com.habittracker.bitra.core.designsystem.component.BitraIconButton
+import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.WallBackdrop
 import com.habittracker.bitra.core.designsystem.component.WallShelf
 import com.habittracker.bitra.core.designsystem.component.shelfSlotsPerRow
@@ -102,26 +101,13 @@ internal fun ArchiveScreen(
                     WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                 ),
         ) {
-            ArchiveTopBar(onBack = onBack)
+            BitraScreenHeader(
+                backDescription = stringResource(R.string.archive_back),
+                onBack = onBack,
+                title = stringResource(R.string.archive_title),
+            )
             if (!state.isLoading) ShelfList(state = state, pile = pile, onIntent = onIntent)
         }
-    }
-}
-
-@Composable
-private fun ArchiveTopBar(onBack: () -> Unit) {
-    Box(modifier = Modifier.fillMaxWidth().height(TOP_BAR_HEIGHT).padding(horizontal = TOP_BAR_PADDING)) {
-        BitraIconButton(
-            icon = BitraIcon.Back,
-            contentDescription = stringResource(R.string.archive_back),
-            onClick = onBack,
-            modifier = Modifier.align(Alignment.CenterStart),
-        )
-        Text(
-            text = stringResource(R.string.archive_title),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.align(Alignment.Center),
-        )
     }
 }
 
@@ -314,8 +300,6 @@ private const val SETTLED_CAPACITY = 100
 private const val KOREAN_SHORT = "M/d"
 private const val SHORT_SKELETON = "Md"
 private const val SPOKEN_SKELETON = "MMMd"
-private val TOP_BAR_HEIGHT = 56.dp
-private val TOP_BAR_PADDING = 12.dp
 internal val SIDE_PADDING = 24.dp
 private val SHELF_GAP = 8.dp
 

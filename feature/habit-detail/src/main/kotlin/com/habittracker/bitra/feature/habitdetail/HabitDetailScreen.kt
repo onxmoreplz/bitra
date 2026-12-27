@@ -1,5 +1,7 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import androidx.compose.ui.semantics.contentDescription
@@ -198,7 +200,11 @@ private fun SceneTopBar(
         TopBarDate(
             visible = true,
             today = state.today,
-            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = DATE_TOP_PADDING),
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .height(DATE_ROW_HEIGHT)
+                .wrapContentHeight(),
         )
         // 구슬을 담은 직후 날짜 아래에서 위→아래로 내려오는 스낵바 (2026-12-21)
         BeadAddedSnackbar(
@@ -228,7 +234,7 @@ private fun SceneTopBar(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .statusBarsPadding()
-                    .padding(end = 20.dp, top = 8.dp),
+                    .padding(end = 20.dp, top = 6.dp),
             )
         }
     }
@@ -246,18 +252,19 @@ private fun BackButton(
         // 장면은 상태 바 뒤까지 꽉 채우고, 버튼만 상태 바 아래로 내린다
         modifier = modifier
             .statusBarsPadding()
-            .padding(start = 4.dp, top = 8.dp),
+            .padding(start = 10.dp, top = 6.dp),
     )
 }
 
 
-private val DATE_TOP_PADDING = 20.dp
+/** 다른 화면의 머리줄과 같은 높이. 날짜는 그 가운데에 온다 (2026-12-27). */
+private val DATE_ROW_HEIGHT = 56.dp
 
 /** 스낵바 높이(약 48)와 간격. 도착 안내가 스낵바 아래로 내려가는 거리. */
 private val SNACKBAR_STACK_OFFSET = 56.dp
 
 /** 담기·도착 안내가 상태 바 아래에서 떨어지는 거리 (2026-12-14, 12dp → 28dp: 너무 붙어 보임) */
-/** 날짜 줄(위 20dp + 글줄 약 24dp) 아래로 띄운다. */
+/** 날짜 줄([DATE_ROW_HEIGHT]) 아래로 띄운다. */
 private val TOAST_TOP_PADDING = 60.dp
 
 /** 담기 안내(위 [TOAST_TOP_PADDING]) 바로 아래. */

@@ -7,17 +7,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -27,12 +29,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.BitraButtonInk
-import com.habittracker.bitra.core.designsystem.component.BitraButtonText
-import com.habittracker.bitra.core.designsystem.component.BitraIcon
-import com.habittracker.bitra.core.designsystem.component.BitraIconImage
-import com.habittracker.bitra.core.designsystem.component.toastSurface
 import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.BeadStyle
 
 /**
@@ -65,7 +63,7 @@ internal fun ArchiveCabinet(
             .padding(top = ArchiveTop)
             .clickable(role = Role.Button, onClickLabel = label, onClick = onOpen),
     ) {
-        ArchivePill(label)
+        ArchiveWord(stringResource(R.string.habit_list_archive_name), color = light.look.ink ?: BookInk)
         Box(
             modifier = Modifier
                 .padding(top = LabelGap)
@@ -83,26 +81,19 @@ internal fun ArchiveCabinet(
     }
 }
 
-/** 보관함 위의 알약 (2026-12-18): 글자만 덩그러니 있던 것을 토스트와 같은 크림 바탕 알약에 꺾쇠를 붙여 눌리는 것으로 보이게 한다. */
+/** 보관함 위 벽에 바로 적은 이름 (2026-12-27 사용자 결정, 크림 알약을 바꿈). 가는 밑줄로 눌리는 것임을 알린다. */
 @Composable
-private fun ArchivePill(label: String, modifier: Modifier = Modifier) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .height(LabelHeight)
-            .toastSurface(CircleShape)
-            .padding(start = 18.dp, end = 14.dp),
-    ) {
+private fun ArchiveWord(label: String, color: Color, modifier: Modifier = Modifier) {
+    Box(contentAlignment = Alignment.Center, modifier = modifier.height(LabelHeight)) {
         Text(
             text = label,
-            style = BitraButtonText,
-            color = BitraButtonInk,
-        )
-        BitraIconImage(
-            icon = BitraIcon.Chevron,
-            tint = BookInkSoft,
-            size = 14.dp,
-            modifier = Modifier.padding(start = 4.dp),
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = WordSize),
+            color = color,
+            modifier = Modifier.drawBehind {
+                val y = size.height + UnderlineGap.toPx()
+                val line = color.copy(alpha = UNDERLINE_ALPHA)
+                drawLine(line, Offset(0f, y), Offset(size.width, y), UnderlineWidth.toPx())
+            },
         )
     }
 }
@@ -158,6 +149,10 @@ internal fun archiveJar(style: BeadStyle, slot: JarSlot): Int = when (style) {
 private val ArchiveTop = 36.dp
 private val LabelGap = 14.dp
 private val LabelHeight = 40.dp
+private val WordSize = 16.textDp
+private val UnderlineGap = 2.dp
+private val UnderlineWidth = 1.dp
+private const val UNDERLINE_ALPHA = 0.55f
 internal val CabinetWidth = 232.dp
 
 /** 펼친 폴드·태블릿에서는 벽이 넓어 장도 크게 선다 (2026-12-26). */

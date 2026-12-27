@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -34,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraChip
 import com.habittracker.bitra.core.designsystem.component.BitraTextField
 
-private val HEADER_COMPACT = 44.dp
 
 private val Suggestions = listOf(
     R.string.onboarding_suggestion_walk,
@@ -51,15 +49,13 @@ internal fun FirstHabitPage(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        // 머리 줄을 눌림 자리(44dp)까지 줄여 제목이 더 위에서 시작한다
         BitraScreenHeader(
             backDescription = stringResource(R.string.onboarding_back),
             onBack = { onIntent(OnboardingIntent.GoBack) },
-            modifier = Modifier.height(HEADER_COMPACT),
         )
         // 스크롤 없이 한 화면에 담는다. 키보드가 올라오면 아래 안내 카드 둘을 접어 이름 칸과 추천이 가려지지 않게 한다
         val keyboardUp = WindowInsets.isImeVisible
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).padding(horizontal = PAGE_SIDE)) {
             Text(
                 text = stringResource(R.string.onboarding_first_title),
                 style = MaterialTheme.typography.headlineMedium,

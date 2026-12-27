@@ -217,5 +217,5 @@ private fun BodyField(
     )
 }
 
-private val HeaderHeight = 48.dp
-private val HeaderPadding = 12.dp
+private val HeaderHeight = 56.dp
+private val HeaderPadding = 10.dp

@@ -23,7 +23,7 @@ fun Modifier.bitraCard(): Modifier = this
 val BitraScreenIvory = Color(0xFFFFFFFF)
 
 /**
- * 짙은 호두색 (2026-12-16 새 병 화면 시안): 만들기 버튼·스위치·고른 라디오에 쓴다.
- * 주색(#E2D3BF) 규칙의 예외 — 시안대로.
+ * 짙은 호두색: 주 버튼, 켠 스위치, 커서. 다이어리 가죽 표지와 같은 깊은 갈색이다
+ * (2026-12-27, 붉은 기가 돌던 #9C6E52 를 바꿈: 밝은 오크 마루 위에서도 또렷하고 흰 글자 대비가 9.8:1).
  */
-val BitraWalnut = Color(0xFF9C6E52)
+val BitraWalnut = Color(0xFF5A3D2B)

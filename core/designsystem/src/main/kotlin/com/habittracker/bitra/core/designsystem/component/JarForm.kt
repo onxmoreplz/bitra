@@ -64,20 +64,14 @@ fun JarFormScaffold(
     Surface(modifier = modifier.fillMaxSize(), color = BitraScreenIvory) {
         // 엣지투엣지: 상태 바·내비게이션 바·키보드만큼 안쪽으로 들인다 (safeDrawing에 IME 포함)
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            BitraScreenHeader(
-                backDescription = backDescription,
-                onBack = onBack,
-                title = title,
-                modifier = Modifier.padding(start = 24.dp, top = 8.dp, bottom = 8.dp),
-            )
-            JarFormLine()
+            BitraScreenHeader(backDescription = backDescription, onBack = onBack, title = title)
             Column(
                 verticalArrangement = Arrangement.spacedBy(JarFormGap),
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(scrollState)
                     .padding(horizontal = 24.dp)
-                    .padding(top = 24.dp, bottom = 16.dp),
+                    .padding(top = 16.dp, bottom = 16.dp),
                 content = content,
             )
             JarFormLine()
@@ -156,12 +150,14 @@ fun DailyLimitPicker(
                 if (perPerson) R.string.jar_form_daily_limit_per_person else R.string.jar_form_daily_limit,
             ),
         )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.padding(top = 12.dp).selectableGroup(),
-        ) {
+        Row(modifier = Modifier.padding(top = 4.dp).fillMaxWidth().selectableGroup()) {
             DailyLimits.OPTIONS.forEach { limit ->
-                BitraNumberCircle(value = limit, selected = selected == limit, onClick = { onSelect(limit) })
+                BitraNumberChoice(
+                    value = limit,
+                    selected = selected == limit,
+                    onClick = { onSelect(limit) },
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }

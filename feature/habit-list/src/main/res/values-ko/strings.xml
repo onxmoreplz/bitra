@@ -5,6 +5,7 @@
     <string name="habit_list_create">+ 새 습관 만들기</string>
     <string name="habit_list_archive_empty">아직 비어 있어요</string>
     <string name="habit_list_archive_label">보관함 보러가기</string>
+    <string name="habit_list_archive_name">보관함</string>
     <string name="habit_list_archive_description">완성한 병 %1$d개</string>
     <string name="habit_list_today_named">%1$s님,\n%2$s</string>
     <plurals name="habit_list_today_waiting">

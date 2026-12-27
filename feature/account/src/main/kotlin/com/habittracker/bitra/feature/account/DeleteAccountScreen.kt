@@ -101,10 +101,10 @@ internal fun DeleteAccountScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding()
-            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
+            .padding(bottom = 24.dp),
     ) {
         if (state.deleted) {
-            AccountDeletedContent(onIntent = onIntent)
+            AccountDeletedContent(onIntent = onIntent, modifier = Modifier.padding(horizontal = 24.dp))
         } else {
             ConfirmContent(state = state, onIntent = onIntent)
         }
@@ -127,7 +127,8 @@ private fun ConfirmContent(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp),
         ) {
             Text(
                 text = stringResource(R.string.account_delete_title),
@@ -156,7 +157,7 @@ private fun ConfirmContent(
                     .padding(horizontal = 16.dp, vertical = 14.dp),
             )
         }
-        DeleteActions(state = state, onIntent = onIntent)
+        DeleteActions(state = state, onIntent = onIntent, modifier = Modifier.padding(horizontal = 24.dp))
     }
 }
 

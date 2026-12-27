@@ -36,30 +36,35 @@ internal fun LicensesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-            .verticalScroll(rememberScrollState())
-            // 내용이 내비게이션 바 뒤로 흘러 지나가고, 끝까지 내리면 바 위에 선다
-            .navigationBarsPadding()
-            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
     ) {
         BitraScreenHeader(
             title = stringResource(R.string.settings_licenses),
             backDescription = stringResource(R.string.settings_back),
             onBack = onBack,
         )
-        Text(
-            text = stringResource(R.string.settings_licenses_intro),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
-        )
-        OpenSourceComponents.forEachIndexed { index, component ->
-            if (index > 0) Divider()
-            ActionRow(
-                title = component.name,
-                detail = component.license.title,
-                onClick = { runCatching { uriHandler.openUri(component.license.url) } },
-                trailing = BitraIcon.External,
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                // 내용이 내비게이션 바 뒤로 흘러 지나가고, 끝까지 내리면 바 위에 선다
+                .navigationBarsPadding()
+                .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.settings_licenses_intro),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
             )
+            OpenSourceComponents.forEachIndexed { index, component ->
+                if (index > 0) Divider()
+                ActionRow(
+                    title = component.name,
+                    detail = component.license.title,
+                    onClick = { runCatching { uriHandler.openUri(component.license.url) } },
+                    trailing = BitraIcon.External,
+                )
+            }
         }
     }
 }

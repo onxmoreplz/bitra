@@ -4,6 +4,7 @@
     <string name="habit_list_create">+ Create a new habit</string>
     <string name="habit_list_archive_empty">Nothing in it yet</string>
     <string name="habit_list_archive_label">View the cabinet</string>
+    <string name="habit_list_archive_name">Cabinet</string>
     <string name="habit_list_archive_description">Sealed jars: %1$d</string>
     <!-- %1$s: the user's name, %2$s: one of the three messages below -->
     <string name="habit_list_today_named">Hi, %1$s.\n%2$s</string>

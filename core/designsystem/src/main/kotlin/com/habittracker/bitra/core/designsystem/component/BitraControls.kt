@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
@@ -26,7 +27,10 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 
 // Material 기본 부품(보라색 선택 칩, 라디오, 드롭다운) 대신 쓰는 앱 전용 선택·메뉴 부품들.
 
-/** 하나를 고르는 알약 모양 선택지. 고르면 원목색으로 차고, 아니면 얇은 테두리만 남는다. */
+/**
+ * 이름 칸을 채워 주는 추천 (안내 화면). 고르면 원목색으로 차고, 아니면 얇은 테두리만 남는다.
+ * 여럿 가운데 하나를 고르는 자리에는 쓰지 않는다: 거기에는 [PickedDot] 을 둔다 (2026-12-27).
+ */
 @Composable
 fun BitraChip(
     text: String,
@@ -74,6 +78,11 @@ internal fun BitraControlsPreview() {
             Row(modifier = Modifier.padding(vertical = 12.dp)) {
                 BitraChip(text = "No limit", selected = true, onClick = {})
                 BitraChip(text = "3", selected = false, onClick = {}, modifier = Modifier.padding(start = 8.dp))
+            }
+            Row(modifier = Modifier.fillMaxWidth()) {
+                listOf(1, 3, 5).forEach {
+                    BitraNumberChoice(value = it, selected = it == 3, onClick = {}, modifier = Modifier.weight(1f))
+                }
             }
         }
     }

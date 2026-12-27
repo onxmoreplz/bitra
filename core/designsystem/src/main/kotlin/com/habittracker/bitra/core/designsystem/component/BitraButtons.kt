@@ -49,7 +49,7 @@ import com.habittracker.bitra.core.designsystem.theme.textDp
 /** 모든 버튼 글자. 화면의 글꼴 테마(다이어리의 고운돋움)를 따르지 않고 어디서나 같다. */
 val BitraButtonText: TextStyle = Typography.labelLarge
 
-/** 주 버튼: 화면이나 창에서 가장 중요한 행동 하나 (구슬 담기, 저장, 삭제 확인). 호두색 바탕에 흰 글자. */
+/** 주 버튼: 화면이나 창에서 가장 중요한 행동 하나 (구슬 담기, 저장, 삭제 확인). 짙은 호두색 바탕에 흰 글자. */
 @Composable
 fun BitraButton(
     text: String,
@@ -191,7 +191,9 @@ private fun ButtonFrame(
     }
 }
 
-private val ButtonShape = RoundedCornerShape(14.dp)
+/** 버튼의 둥근 모서리. 버튼 둘레에 무언가를 맞춰 그릴 때 쓴다. */
+val ButtonCorner = 14.dp
+private val ButtonShape = RoundedCornerShape(ButtonCorner)
 private val ButtonHeight = 56.dp
 private val ButtonMaxWidth = 400.dp
 private val ButtonPadding = 8.dp

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BeadSprites
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
+import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.TWO_PANE_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.component.rememberBeadSprites
 import java.time.Year
@@ -139,14 +139,12 @@ private fun HistoryTopBar(
     val first = state.firstBoardYear ?: year
     val last = state.today?.year ?: year
     val turns = first < last
-    Box(modifier = modifier.fillMaxWidth().height(TOP_BAR_HEIGHT).padding(horizontal = 4.dp)) {
-        BitraIconButton(
-            icon = BitraIcon.Back,
-            contentDescription = stringResource(R.string.habit_detail_back_description),
-            onClick = { onIntent(HabitDetailIntent.CloseYearBoard) },
-            modifier = Modifier.align(Alignment.CenterStart),
-        )
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.Center)) {
+    BitraScreenHeader(
+        backDescription = stringResource(R.string.habit_detail_back_description),
+        onBack = { onIntent(HabitDetailIntent.CloseYearBoard) },
+        modifier = modifier,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             if (turns) {
                 BitraIconButton(
                     icon = BitraIcon.Back,
@@ -190,7 +188,6 @@ internal fun HistoryHeading(title: String, hint: String?, modifier: Modifier = M
 }
 
 private const val YEAR_SKELETON = "y"
-private val TOP_BAR_HEIGHT = 56.dp
 private val SECTION_GAP = 52.dp
 private val PAGE_BOTTOM = 56.dp
 private val PANE_GAP = 8.dp
