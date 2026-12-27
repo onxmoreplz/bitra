@@ -107,7 +107,7 @@ private fun JarHeader(state: HabitDetailState, jarIndex: Int, notes: Int, modifi
                 // 병 그림 상자는 칸보다 넓다. 병이 실 바로 위에 오게 가운데를 맞춘다
                 modifier = Modifier
                     .wrapContentWidth(unbounded = true)
-                    .jarFootShadow(JAR_HEIGHT, shown = { if (pile == null) 0f else FOOT_SHADOW }),
+                    .jarFootShadow(JAR_HEIGHT, LineShadows, shown = { if (pile == null) 0f else FOOT_SHADOW }),
             )
         }
         Column(modifier = Modifier.padding(bottom = 18.dp)) {

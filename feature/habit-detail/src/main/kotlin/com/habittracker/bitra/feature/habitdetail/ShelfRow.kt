@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -33,7 +34,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -82,8 +83,17 @@ private const val FOOT_SINK = 0.3f
 private const val SHADOW_FADE_MILLIS = 200
 private const val SHADOW_CORE = 0.55f
 private const val SHADOW_CORE_ALPHA = 0.75f
-private val FootShadows = listOf(
-    FootShadow(width = 0.62f, height = 0.13f, shift = 0.05f, alpha = 0.5f),
+private val ContactShadow = FootShadow(width = 0.62f, height = 0.13f, shift = 0.04f, alpha = 0.5f)
+
+/** 칸 바닥의 그림자: 콘솔 그림에서 칸 바닥에 진 햇살의 경계와 같은 기울기로 오른쪽 뒤로 눕는다 (2026-12-27). */
+private val CubbyShadows = listOf(
+    ContactShadow,
+    FootShadow(width = 1.25f, height = 0.2f, shift = 0.46f, alpha = 0.46f, rise = 0.07f, lean = 13f),
+)
+
+/** 가는 선 위에 선 병의 그림자: 바닥이 보이지 않아 옆으로만 번진다. */
+internal val LineShadows = listOf(
+    ContactShadow,
     FootShadow(width = 1.1f, height = 0.17f, shift = 0.28f, alpha = 0.36f),
 )
 
@@ -216,7 +226,7 @@ private fun ShelvedJars(
                 onShow = { shown = true },
                 // 칸 폭은 병 그림 상자보다 좁다. 상자 양옆의 빈 곳끼리만 겹친다
                 modifier = Modifier
-                    .jarFootShadow(height, shown = { shadow })
+                    .jarFootShadow(height, CubbyShadows, shown = { shadow })
                     .width(metrics.at(SLOT_WIDTH))
                     .clickable(role = Role.Button) { onOpenJar(index) }
                     .semantics { contentDescription = name },
@@ -234,17 +244,24 @@ private fun Modifier.shadedByCubby(): Modifier = this
         drawRect(brush = CubbyShade, blendMode = BlendMode.SrcAtop)
     }
 
-/** 병이 칸 바닥에 드리우는 그림자: 밑동에 붙은 짙은 것과, 빛 반대쪽(오른쪽)으로 번지는 옅은 것. */
-internal fun Modifier.jarFootShadow(jarHeight: Dp, shown: () -> Float): Modifier = drawBehind {
+/** 병이 바닥에 드리우는 그림자: 밑동에 붙은 짙은 것과, 빛 반대쪽(오른쪽)으로 번지는 옅은 것. */
+internal fun Modifier.jarFootShadow(
+    jarHeight: Dp,
+    shadows: List<FootShadow>,
+    shown: () -> Float,
+): Modifier = drawBehind {
     val floor = size.height - JarFoot.toPx()
     val jar = jarHeight.toPx()
-    FootShadows.forEach { cast ->
+    shadows.forEach { cast ->
         val alpha = cast.alpha * shown()
         val width = jar * cast.width
         val height = jar * cast.height
-        val center = Offset(size.width / 2f + jar * cast.shift, floor - height * FOOT_SINK)
-        // 둥근 번짐을 납작하게 눌러 바닥에 눕힌다
-        scale(scaleX = 1f, scaleY = height / width, pivot = center) {
+        val center = Offset(size.width / 2f + jar * cast.shift, floor - height * FOOT_SINK - jar * cast.rise)
+        // 둥근 번짐을 납작하게 눌러 바닥에 눕히고, 해의 반대쪽으로 기울인다
+        withTransform({
+            rotate(degrees = -cast.lean, pivot = center)
+            scale(scaleX = 1f, scaleY = height / width, pivot = center)
+        }) {
             drawCircle(
                 brush = Brush.radialGradient(
                     0f to ShadeInk.copy(alpha = alpha),
@@ -260,8 +277,16 @@ internal fun Modifier.jarFootShadow(jarHeight: Dp, shown: () -> Float): Modifier
     }
 }
 
-/** 병 높이의 배수로 적은 바닥 그림자 하나. */
-private class FootShadow(val width: Float, val height: Float, val shift: Float, val alpha: Float)
+/** 병 높이의 배수로 적은 바닥 그림자 하나. [lean] 은 오른쪽 끝이 뒤(화면 위)로 들리는 각도다. */
+@Immutable
+internal class FootShadow(
+    val width: Float,
+    val height: Float,
+    val shift: Float,
+    val alpha: Float,
+    val rise: Float = 0f,
+    val lean: Float = 0f,
+)
 
 /** 빈 칸: 안쪽 벽과 바닥이 보이는 열린 자리 한가운데에 밝은 글줄만 둔다 (2026-12-24 사용자 요청, 옅은 병 잔상을 뺌). */
 @Composable
