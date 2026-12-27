@@ -20,6 +20,8 @@ import com.habittracker.bitra.core.designsystem.component.BitraRoundButton
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
 import com.habittracker.bitra.core.designsystem.component.BitraSheetRow
 import com.habittracker.bitra.core.designsystem.component.JarFormLine
+import com.habittracker.bitra.core.designsystem.component.RoomInk
+import com.habittracker.bitra.core.designsystem.component.RoomLight
 import kotlinx.coroutines.launch
 
 /**
@@ -31,6 +33,7 @@ import kotlinx.coroutines.launch
 internal fun HabitMenu(
     shared: Boolean,
     canInvite: Boolean,
+    light: RoomLight,
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -38,12 +41,15 @@ internal fun HabitMenu(
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     Box(modifier = modifier) {
-        BitraRoundButton(
-            symbol = stringResource(R.string.habit_detail_menu_symbol),
-            contentDescription = stringResource(R.string.habit_detail_menu_description),
-            onClick = { open = true },
-            contentAlignment = Alignment.CenterEnd,
-        )
+        // 시트는 흰 바탕이라 버튼만 벽의 글자색을 따른다
+        RoomInk(light) {
+            BitraRoundButton(
+                symbol = stringResource(R.string.habit_detail_menu_symbol),
+                contentDescription = stringResource(R.string.habit_detail_menu_description),
+                onClick = { open = true },
+                contentAlignment = Alignment.CenterEnd,
+            )
+        }
         if (open) {
             BitraSheet(onDismissRequest = { open = false }, sheetState = sheet) {
                 HabitMenuContent(

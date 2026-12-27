@@ -5,17 +5,17 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -39,12 +39,16 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
-import com.habittracker.bitra.core.designsystem.theme.textDp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
+import com.habittracker.bitra.core.designsystem.component.NightSystemBars
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.pageLit
+import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.DiaryEntry
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -52,6 +56,7 @@ import java.util.Locale
 
 @Composable
 internal fun DiaryFeedRoute(
+    light: RoomLight,
     onBack: () -> Unit,
     onOpenEntry: (LocalDate) -> Unit,
     viewModel: DiaryFeedViewModel = hiltViewModel(),
@@ -65,7 +70,9 @@ internal fun DiaryFeedRoute(
             }
         }
     }
-    DiaryFeedScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
+    DiaryFeedScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack, light = light)
+    // 종이는 밤에도 밝다
+    NightSystemBars(night = false)
 }
 
 /** 모아보기: "12/23 (수)" 한 줄 아래에 글. 해가 바뀌는 곳에만 작은 제목을 둔다. 누르면 그 글이 읽기 모드로 열린다. */
@@ -75,9 +82,10 @@ internal fun DiaryFeedScreen(
     onIntent: (DiaryFeedIntent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    light: RoomLight = rememberCloseUpLight(null),
 ) {
     DiaryTypography {
-        Surface(color = Color.White, contentColor = PressInk, modifier = modifier.fillMaxSize()) {
+        Surface(color = Color.White, contentColor = PressInk, modifier = modifier.fillMaxSize().pageLit(light)) {
             Column(
                 modifier = Modifier
                     .windowInsetsPadding(

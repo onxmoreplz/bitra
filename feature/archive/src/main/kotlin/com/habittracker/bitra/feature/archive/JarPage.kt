@@ -38,7 +38,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -48,10 +50,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
+import com.habittracker.bitra.core.designsystem.component.Lamp
 import com.habittracker.bitra.core.designsystem.component.NoThreadNotes
+import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.THREAD_COLUMN
 import com.habittracker.bitra.core.designsystem.component.ThreadNote
 import com.habittracker.bitra.core.designsystem.component.ThreadRow
+import com.habittracker.bitra.core.designsystem.component.drawNightHalo
+import com.habittracker.bitra.core.designsystem.component.lampLit
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
 import java.time.ZoneId
 
@@ -60,6 +66,7 @@ import java.time.ZoneId
 internal fun JarPageOverlay(
     state: ArchiveState,
     images: StoneImages,
+    light: RoomLight,
     onIntent: (ArchiveIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -80,6 +87,7 @@ internal fun JarPageOverlay(
             JarPage(
                 jar = jar,
                 images = images,
+                light = light,
                 zone = state.zone,
                 onClose = { onIntent(ArchiveIntent.CloseJar) },
                 onOpenHabit = { onIntent(ArchiveIntent.OpenHabit(jar.habitId)) },
@@ -102,13 +110,14 @@ internal fun JarPageOverlay(
 internal fun JarPage(
     jar: ArchivedJarUi,
     images: StoneImages,
+    light: RoomLight,
     zone: ZoneId,
     onClose: () -> Unit,
     onOpenHabit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        PlasterWall(modifier = Modifier.matchParentSize())
+        PlasterWall(light = light, modifier = Modifier.matchParentSize())
         // 넓은 화면에서는 글이 한 줄로 길어지지 않게 가운데 기둥에 둔다
         val screen = maxWidth
         val side = ((screen - READING_WIDTH) / 2).coerceAtLeast(0.dp)
@@ -123,19 +132,22 @@ internal fun JarPage(
                     BitraTextButton(text = stringResource(R.string.archive_open_habit), onClick = onOpenHabit)
                 },
             )
-            Box(modifier = Modifier.weight(1f)) {
-                Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    JarOnLedge(
-                        jar = jar,
-                        images = images,
-                        side = side,
-                        screenWidth = screen,
-                        period = rememberPeriod(jar, zone),
-                    )
-                    JarNotes(jar = jar, zone = zone, modifier = Modifier.padding(start = side, end = side + NOTE_END))
-                    Spacer(modifier = Modifier.height(PAGE_BOTTOM + bottomBar))
-                }
-                UnderHeader()
+            Column(modifier = Modifier.weight(1f).mistyTop().verticalScroll(rememberScrollState())) {
+                JarOnLedge(
+                    jar = jar,
+                    images = images,
+                    light = light,
+                    side = side,
+                    screenWidth = screen,
+                    period = rememberPeriod(jar, zone),
+                )
+                JarNotes(
+                    jar = jar,
+                    zone = zone,
+                    thread = wallThread(light),
+                    modifier = Modifier.padding(start = side, end = side + NOTE_END),
+                )
+                Spacer(modifier = Modifier.height(PAGE_BOTTOM + bottomBar))
             }
         }
     }
@@ -146,6 +158,7 @@ internal fun JarPage(
 private fun JarOnLedge(
     jar: ArchivedJarUi,
     images: StoneImages,
+    light: RoomLight,
     /** 글 기둥이 시작하는 x. */
     side: Dp,
     screenWidth: Dp,
@@ -156,19 +169,30 @@ private fun JarOnLedge(
     val stone = maxOf(LEDGE_SCALE, screenWidth / LedgeWidth)
     val edge = JAR_TOP + LargeJarHeight * JAR_SCALE
     val centre = side + JAR_CENTRE
-    Box(
-        modifier = Modifier.fillMaxWidth().height(edge + LedgeThick * stone).drawBehind {
-            val width = (LedgeWidth * stone).toPx()
-            drawArt(
-                image = ledge,
-                topLeft = Offset((size.width - width) / 2, (edge - LedgeAbove * stone).toPx()),
-                width = width,
-            )
-        },
-    ) {
+    Box(modifier = Modifier.fillMaxWidth().height(edge + LedgeThick * stone)) {
+        Spacer(
+            modifier = Modifier
+                .matchParentSize()
+                // 밤에는 병 뒤의 벽과 돌에 등 하나의 빛이 닿는다 (2026-12-28)
+                .drawBehind {
+                    translate(left = centre.toPx() - size.width / 2f) {
+                        drawNightHalo(edge.toPx(), (LargeJarHeight * JAR_SCALE).toPx(), light.darkness)
+                    }
+                }
+                .lampLit(light, bleed = LedgeShadow) { Lamp(Offset(centre.toPx(), edge.toPx()), LedgeLamp.toPx()) }
+                .drawBehind {
+                    val width = (LedgeWidth * stone).toPx()
+                    drawArt(
+                        image = ledge,
+                        topLeft = Offset((size.width - width) / 2, (edge - LedgeAbove * stone).toPx()),
+                        width = width,
+                    )
+                },
+        )
         StandingJar(
             jar = jar,
             images = images,
+            light = light,
             scale = JAR_SCALE,
             modifier = Modifier.offset(x = centre - ShadowCentre * JAR_SCALE, y = edge - ShadowEdge * JAR_SCALE),
         )
@@ -203,17 +227,17 @@ private fun JarTitle(jar: ArchivedJarUi, period: String, modifier: Modifier = Mo
 
 /** 돌에서 늘어진 실에 메모를 남긴 구슬이 담은 순서대로 꿰여 있다. */
 @Composable
-private fun JarNotes(jar: ArchivedJarUi, zone: ZoneId, modifier: Modifier = Modifier) {
+private fun JarNotes(jar: ArchivedJarUi, zone: ZoneId, thread: Color, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
         // 돌 그림자를 지나는 실. 첫 메모는 그림자가 끝난 아래에서 시작한다
         Canvas(modifier = Modifier.width(THREAD_COLUMN).height(THREAD_TOP)) {
-            drawLine(WallThread, Offset(center.x, 0f), Offset(center.x, size.height), strokeWidth = 1.dp.toPx())
+            drawLine(thread, Offset(center.x, 0f), Offset(center.x, size.height), strokeWidth = 1.dp.toPx())
         }
         if (jar.notes.isEmpty()) {
-            ThreadRow(bead = null, first = false, last = true, color = WallThread) { NoThreadNotes() }
+            ThreadRow(bead = null, first = false, last = true, color = thread) { NoThreadNotes() }
         }
         jar.notes.forEachIndexed { row, note ->
-            ThreadRow(bead = note.color, first = false, last = row == jar.notes.lastIndex, color = WallThread) {
+            ThreadRow(bead = note.color, first = false, last = row == jar.notes.lastIndex, color = thread) {
                 ThreadNote(drop = note.drop, ordinal = note.ordinal, zone = zone)
             }
         }
@@ -238,6 +262,12 @@ private val LedgeWidth = 760.dp
 private val LedgeAbove = 60.dp
 private val LedgeThick = 58.dp
 private const val LEDGE_SCALE = 0.6f
+
+/** 돌 위의 등이 닿는 거리. */
+private val LedgeLamp = 260.dp
+
+/** 돌 그림자가 돌 아래로 넘치는 길이. */
+private val LedgeShadow = 120.dp
 
 /** 병 가운데에서 이름까지, 돌 앞 모서리에서 글 아래 끝까지. 병 그림자를 비켜 적는다. */
 private val TITLE_GAP = 84.dp

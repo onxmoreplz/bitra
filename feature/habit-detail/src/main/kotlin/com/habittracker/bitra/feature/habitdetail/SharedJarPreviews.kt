@@ -8,11 +8,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.AppLinks
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.JarMember
 import java.time.Instant
 import java.time.LocalDate
@@ -68,6 +70,20 @@ private const val HOURS_8 = 8L * 60 * 60
 @Composable
 internal fun SharedHabitSheetPreview() {
     HabitTrackerTheme { HabitSheet(state = sharedPreviewState(), onIntent = {}) }
+}
+
+/** 밤에 함께 채우는 병: 서랍에 적힌 두 사람의 몫이 읽히는지 본다 (2026-12-28). */
+@Preview
+@Composable
+internal fun SharedHabitDetailNightPreview() {
+    HabitTrackerTheme {
+        HabitDetailScreen(
+            state = sharedPreviewState(),
+            onIntent = {},
+            onBack = {},
+            light = rememberCloseUpLight(DayPart.NIGHT),
+        )
+    }
 }
 
 /** 아직 아무도 참여하지 않은 병: "Waiting for someone" 과 초대 링크. */

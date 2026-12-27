@@ -9,16 +9,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +34,9 @@ import com.habittracker.bitra.core.designsystem.component.BeadSprites
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
+import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.TWO_PANE_WIDTH_DP
+import com.habittracker.bitra.core.designsystem.component.pageLit
 import com.habittracker.bitra.core.designsystem.component.rememberBeadSprites
 import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
 import java.time.Year
@@ -48,6 +50,7 @@ import java.time.Year
 @Composable
 internal fun HistoryOverlay(
     state: HabitDetailState,
+    light: RoomLight,
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -61,7 +64,8 @@ internal fun HistoryOverlay(
             onClick = {},
         ),
     ) {
-        HistoryPage(state = state, onIntent = onIntent)
+        // 기록은 읽는 종이라 어두운 벽이 아니라 등 아래에 둔다 (2026-12-28)
+        HistoryPage(state = state, onIntent = onIntent, modifier = Modifier.pageLit(light))
         HistoryDaySheet(state = state, onIntent = onIntent)
     }
 }

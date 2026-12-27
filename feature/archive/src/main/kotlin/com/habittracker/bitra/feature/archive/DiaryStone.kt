@@ -25,6 +25,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -35,6 +38,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.DiaryCover
+import com.habittracker.bitra.core.designsystem.component.Lamp
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.drawNightHalo
+import com.habittracker.bitra.core.designsystem.component.lampLit
+import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.model.DiaryVolume
 
 /**
@@ -46,13 +54,27 @@ import com.habittracker.bitra.core.model.DiaryVolume
 internal fun DiaryStone(
     row: DiaryRow,
     images: StoneImages,
+    light: RoomLight,
     screenWidth: Dp,
     onOpen: (year: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val length = diaryStoneLength(row.diaries.size, screenWidth)
     val free = screenWidth - length
-    Box(modifier = modifier.fillMaxWidth().height(BookRoom + BelowBooks).stone(images.stone, free, BookRoom)) {
+    Box(modifier = modifier.fillMaxWidth().height(BookRoom + BelowBooks)) {
+        // 밤에는 책 곁에 등 하나가 켜져 책등과 돌의 결이 드러난다 (2026-12-28)
+        Spacer(
+            modifier = Modifier
+                .matchParentSize()
+                .drawBehind {
+                    val books = (free + length / 2).toPx()
+                    translate(left = books - size.width / 2f) {
+                        drawNightHalo(BookRoom.toPx(), BookGlow.toPx(), light.darkness)
+                    }
+                }
+                .lampLit(light) { Lamp(Offset((free + length / 2).toPx(), BookRoom.toPx()), StoneLamp.toPx()) }
+                .stone(images.stone, free, BookRoom),
+        )
         GroupHeading(
             title = stringResource(R.string.archive_books),
             detail = diaryDetail(row),
@@ -67,6 +89,7 @@ internal fun DiaryStone(
                 .offset(x = free)
                 .width(length)
                 .height(BookRoom - BookLift)
+                .litBy(light, near = true)
                 .horizontalScroll(rememberScrollState())
                 .padding(start = FirstBook),
         ) {
@@ -167,6 +190,10 @@ internal val BelowBooks = 96.dp
 /** 돌 끝에서 첫 권까지. */
 private val FirstBook = 16.dp
 private val WaitingGap = 20.dp
+
+/** 책 뒤 벽에 번지는 빛의 크기와, 돌에서 등이 닿는 거리. */
+private val BookGlow = 150.dp
+private val StoneLamp = 240.dp
 
 private val CaptionLift = 5.dp
 private val CaptionGap = 16.dp

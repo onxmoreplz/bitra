@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -43,14 +44,23 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
+import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.ink
 import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
+import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
+import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.HourglassRun
-import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 @Composable
-internal fun HourglassRoute(onBack: () -> Unit, viewModel: HourglassViewModel = hiltViewModel()) {
+internal fun HourglassRoute(
+    onBack: () -> Unit,
+    dayPart: DayPart?,
+    viewModel: HourglassViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var asking by rememberSaveable { mutableStateOf(false) }
@@ -70,7 +80,13 @@ internal fun HourglassRoute(onBack: () -> Unit, viewModel: HourglassViewModel = 
         if (state.phase == HourglassPhase.Running) HourglassService.start(context)
     }
     DisposableEffect(context) { onDispose { HourglassNotifier.clearFinished(context) } }
-    HourglassScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
+    HourglassScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        onBack = onBack,
+        light = rememberCloseUpLight(dayPart),
+    )
+    NightSystemBars(night = dayPart == DayPart.NIGHT)
     NotificationPermissionGate(
         asking = asking,
         onResult = { granted ->
@@ -92,6 +108,7 @@ internal fun HourglassScreen(
     onIntent: (HourglassIntent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    light: RoomLight = rememberCloseUpLight(null),
     loadedAtOnce: Boolean = false,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -102,18 +119,19 @@ internal fun HourglassScreen(
         val art by rememberStillArt(wide = scene.wide, blocking = loadedAtOnce)
         val motion = rememberStageMotion(state)
         val running = state.phase == HourglassPhase.Running
-        HourglassStage(scene = scene, art = art, motion = motion, running = running)
+        HourglassStage(scene = scene, art = art, motion = motion, light = light, running = running)
         if (!running) {
             // 유리 위에서 밀기 시작해도 모래가 담기도록 유리를 미는 자리 안에 둔다
             PouringArea(state = state, onIntent = onIntent) {
                 TurningGlass(scene = scene, onTurn = { onIntent(HourglassIntent.TurnOver) })
             }
         }
-        SandLabels(state = state, scene = scene, motion = motion)
+        SandLabels(state = state, scene = scene, motion = motion, light = light)
         BitraIconButton(
             icon = BitraIcon.Back,
             contentDescription = stringResource(R.string.hourglass_back),
             onClick = onBack,
+            tint = light.ink(MaterialTheme.colorScheme.onBackground),
             modifier = Modifier.statusBarsPadding().padding(start = 10.dp, top = 6.dp),
         )
         Crossfade(
@@ -132,6 +150,7 @@ internal fun HourglassScreen(
             EngravedButton(
                 text = stringResource(phase.engraving),
                 scene = scene,
+                light = light,
                 onClick = {
                     onIntent(if (phase == HourglassPhase.Running) HourglassIntent.Stop else HourglassIntent.TurnOver)
                 },

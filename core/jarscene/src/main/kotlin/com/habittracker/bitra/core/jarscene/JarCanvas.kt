@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextMeasurer
@@ -256,7 +257,8 @@ private fun DrawScope.drawCallout(
     val room = size.width - CalloutEdge.toPx() - gap - layout.size.width
     val endX = minOf(maxOf(wallX, dotX + projection.beadRadius) + CalloutLine.toPx(), room)
     if (endX < dotX + projection.beadRadius + gap) return
-    val ink = CalloutColor.copy(alpha = alpha)
+    // 밤의 벽에서는 부르는 쪽이 밝은 글자색을 준다 (2026-12-28)
+    val ink = callout.style.color.takeOrElse { CalloutColor }.copy(alpha = alpha)
     val lift = callout.clearance * (IMG_SILL_Y - IMG_RIM_Y)
     val textY = minOf(dotY, projection.imageY(IMG_SILL_Y - lift))
     val dash = PathEffect.dashPathEffect(floatArrayOf(CalloutDash.toPx(), CalloutDashGap.toPx()))

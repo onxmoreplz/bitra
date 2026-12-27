@@ -5,6 +5,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.feature.diary.DiaryEditorRoute
 import com.habittracker.bitra.feature.diary.DiaryFeedRoute
 import com.habittracker.bitra.feature.diary.DiaryListRoute
@@ -34,14 +35,16 @@ fun NavController.navigateToDiaryFeed(year: Int?) =
     navigate(if (year == null) "diary-feed" else "diary-feed?$YEAR_ARG=$year")
 
 fun NavGraphBuilder.diaryScreens(
+    dayPart: () -> DayPart?,
     onBack: (from: String) -> Unit,
     onOpenEntry: (from: String, date: LocalDate) -> Unit,
     onOpenFeed: (from: String, year: Int?) -> Unit,
 ) {
     composable(route = DIARY_ROUTE) {
         val back = { onBack(DIARY_ROUTE) }
-        DiaryLockGate(onBack = back) {
+        DiaryLockGate(onBack = back, dayPart = dayPart()) { light ->
             DiaryListRoute(
+                light = light,
                 onBack = back,
                 onOpenEntry = { onOpenEntry(DIARY_ROUTE, it) },
                 onOpenFeed = { onOpenFeed(DIARY_ROUTE, it) },
@@ -53,8 +56,9 @@ fun NavGraphBuilder.diaryScreens(
         arguments = listOf(navArgument(YEAR_ARG) { type = NavType.IntType }),
     ) {
         val back = { onBack(DIARY_BOOK_ROUTE) }
-        DiaryLockGate(onBack = back) {
+        DiaryLockGate(onBack = back, dayPart = dayPart()) { light ->
             DiaryListRoute(
+                light = light,
                 onBack = back,
                 onOpenEntry = { onOpenEntry(DIARY_BOOK_ROUTE, it) },
                 onOpenFeed = { onOpenFeed(DIARY_BOOK_ROUTE, it) },
@@ -71,8 +75,8 @@ fun NavGraphBuilder.diaryScreens(
         ),
     ) {
         val back = { onBack(DIARY_FEED_ROUTE) }
-        DiaryLockGate(onBack = back) {
-            DiaryFeedRoute(onBack = back, onOpenEntry = { onOpenEntry(DIARY_FEED_ROUTE, it) })
+        DiaryLockGate(onBack = back, dayPart = dayPart()) { light ->
+            DiaryFeedRoute(light = light, onBack = back, onOpenEntry = { onOpenEntry(DIARY_FEED_ROUTE, it) })
         }
     }
     composable(
@@ -80,6 +84,6 @@ fun NavGraphBuilder.diaryScreens(
         arguments = listOf(navArgument(DATE_ARG) { type = NavType.StringType }),
     ) {
         val back = { onBack(DIARY_ENTRY_ROUTE) }
-        DiaryLockGate(onBack = back) { DiaryEditorRoute(onBack = back) }
+        DiaryLockGate(onBack = back, dayPart = dayPart()) { light -> DiaryEditorRoute(light = light, onBack = back) }
     }
 }

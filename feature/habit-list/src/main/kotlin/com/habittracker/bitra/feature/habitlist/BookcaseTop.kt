@@ -1,9 +1,5 @@
 package com.habittracker.bitra.feature.habitlist
 
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -11,11 +7,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.DiaryBook
 import com.habittracker.bitra.core.designsystem.component.DiaryBookSink
@@ -24,6 +24,7 @@ import com.habittracker.bitra.core.designsystem.component.HourglassSink
 import com.habittracker.bitra.core.designsystem.component.PlankHeight
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.WallShelf
+import com.habittracker.bitra.core.designsystem.component.drawNightHalo
 import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.designsystem.component.shelfSlotsPerRow
 
@@ -72,13 +73,19 @@ internal fun BookcaseTop(
                 )
             }
             Spacer(modifier = Modifier.weight(slots - 2f))
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) {
+            Box(
+                contentAlignment = Alignment.BottomCenter,
+                // 다이어리도 눌러 여는 물건이라 밤에는 모래시계와 같은 빛을 뒤에 둔다 (2026-12-28 사용자 요청)
+                modifier = Modifier
+                    .weight(1f)
+                    .drawBehind { drawNightHalo(size.height, DiaryGlow.toPx(), light.darkness) },
+            ) {
                 DiaryBook(
                     year = year,
                     contentDescription = stringResource(R.string.habit_list_diary),
                     modifier = Modifier
                         .offset(y = DiaryBookSink)
-                        .litBy(light)
+                        .litBy(light, near = true)
                         .clickable(role = Role.Button, onClick = onOpenDiary),
                 )
             }
@@ -91,3 +98,6 @@ private val TopSpace = 72.dp
 
 /** 모래시계 뒤의 빛이 기준으로 삼는 유리의 높이. */
 private val HourglassGlow = 80.dp
+
+/** 다이어리 뒤의 빛. 책은 낮고 넓어 옆으로 넉넉히 번지게 한다. */
+private val DiaryGlow = 76.dp

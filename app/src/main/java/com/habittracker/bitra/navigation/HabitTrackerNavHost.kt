@@ -3,6 +3,7 @@ package com.habittracker.bitra.navigation
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -12,38 +13,43 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.navigation.compose.DialogNavigator
-import androidx.navigation.compose.currentBackStackEntryAsState
-import com.habittracker.bitra.core.designsystem.component.LargeScreenFrame
-import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
-import com.habittracker.bitra.core.designsystem.component.WIDE_SHELF_WIDTH_DP
-import com.habittracker.bitra.feature.paywall.navigation.PAYWALL_ROUTE
-import com.habittracker.bitra.feature.account.navigation.DELETE_ACCOUNT_ROUTE
-import com.habittracker.bitra.feature.account.navigation.SIGN_IN_ROUTE
-import com.habittracker.bitra.feature.calendar.navigation.CALENDAR_ROUTE
-import com.habittracker.bitra.feature.settings.navigation.LICENSES_ROUTE
-import com.habittracker.bitra.feature.settings.navigation.SETTINGS_ROUTE
-import com.habittracker.bitra.feature.archive.navigation.ARCHIVE_ROUTE
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Modifier
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.DialogNavigator
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.habittracker.bitra.core.designsystem.component.LargeScreenFrame
+import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
+import com.habittracker.bitra.core.designsystem.component.WIDE_SHELF_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
+import com.habittracker.bitra.core.model.DayPart
+import com.habittracker.bitra.feature.account.navigation.DELETE_ACCOUNT_ROUTE
+import com.habittracker.bitra.feature.account.navigation.SIGN_IN_ROUTE
 import com.habittracker.bitra.feature.account.navigation.deleteAccountScreen
 import com.habittracker.bitra.feature.account.navigation.navigateToDeleteAccount
 import com.habittracker.bitra.feature.account.navigation.navigateToSignIn
 import com.habittracker.bitra.feature.account.navigation.signInSheet
+import com.habittracker.bitra.feature.archive.navigation.ARCHIVE_ROUTE
 import com.habittracker.bitra.feature.archive.navigation.archiveScreen
 import com.habittracker.bitra.feature.archive.navigation.navigateToArchive
+import com.habittracker.bitra.feature.calendar.navigation.CALENDAR_ROUTE
 import com.habittracker.bitra.feature.calendar.navigation.calendarScreen
 import com.habittracker.bitra.feature.calendar.navigation.navigateToCalendar
+import com.habittracker.bitra.feature.diary.navigation.DIARY_BOOK_ROUTE
+import com.habittracker.bitra.feature.diary.navigation.DIARY_ENTRY_ROUTE
+import com.habittracker.bitra.feature.diary.navigation.DIARY_ROUTE
+import com.habittracker.bitra.feature.diary.navigation.diaryScreens
+import com.habittracker.bitra.feature.diary.navigation.navigateToDiary
+import com.habittracker.bitra.feature.diary.navigation.navigateToDiaryBook
+import com.habittracker.bitra.feature.diary.navigation.navigateToDiaryEntry
+import com.habittracker.bitra.feature.diary.navigation.navigateToDiaryFeed
 import com.habittracker.bitra.feature.habitcreate.navigation.HABIT_CREATE_ROUTE
 import com.habittracker.bitra.feature.habitcreate.navigation.habitCreateScreen
 import com.habittracker.bitra.feature.habitcreate.navigation.navigateToHabitCreate
@@ -62,16 +68,11 @@ import com.habittracker.bitra.feature.joinjar.navigation.joinJarScreen
 import com.habittracker.bitra.feature.joinjar.navigation.navigateToJoinJar
 import com.habittracker.bitra.feature.onboarding.navigation.ONBOARDING_ROUTE
 import com.habittracker.bitra.feature.onboarding.navigation.onboardingScreen
+import com.habittracker.bitra.feature.paywall.navigation.PAYWALL_ROUTE
 import com.habittracker.bitra.feature.paywall.navigation.navigateToPaywall
 import com.habittracker.bitra.feature.paywall.navigation.paywallSheet
-import com.habittracker.bitra.feature.diary.navigation.DIARY_BOOK_ROUTE
-import com.habittracker.bitra.feature.diary.navigation.DIARY_ENTRY_ROUTE
-import com.habittracker.bitra.feature.diary.navigation.DIARY_ROUTE
-import com.habittracker.bitra.feature.diary.navigation.diaryScreens
-import com.habittracker.bitra.feature.diary.navigation.navigateToDiary
-import com.habittracker.bitra.feature.diary.navigation.navigateToDiaryBook
-import com.habittracker.bitra.feature.diary.navigation.navigateToDiaryEntry
-import com.habittracker.bitra.feature.diary.navigation.navigateToDiaryFeed
+import com.habittracker.bitra.feature.settings.navigation.LICENSES_ROUTE
+import com.habittracker.bitra.feature.settings.navigation.SETTINGS_ROUTE
 import com.habittracker.bitra.feature.settings.navigation.licensesScreen
 import com.habittracker.bitra.feature.settings.navigation.navigateToLicenses
 import com.habittracker.bitra.feature.settings.navigation.navigateToSettings
@@ -104,9 +105,11 @@ fun HabitTrackerNavHost(
     showOnboarding: Boolean,
     pendingDestination: PendingDestination?,
     onPendingConsume: () -> Unit,
+    dayPart: DayPart?,
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
+    val dayPartNow = rememberDayPartReader(dayPart)
     OpenPendingDestination(navController, pendingDestination, onPendingConsume)
     val start = if (showOnboarding) ONBOARDING_ROUTE else HABIT_LIST_ROUTE
     // 펼친 폴드·태블릿에서는 창을 끝까지 채우고, 옆으로 눕힌 폰에서는 화면을 가운데에 둔다
@@ -131,13 +134,13 @@ fun HabitTrackerNavHost(
                 onOpenPaywall = { navController.from(SETTINGS_ROUTE) { navigateToPaywall() } },
             )
             licensesScreen(onBack = { navController.leave(LICENSES_ROUTE) })
-            archiveDestination(navController)
-            hourglassScreen(onBack = { navController.leave(HOURGLASS_ROUTE) })
+            archiveDestination(navController, dayPartNow)
+            hourglassScreen(dayPart = dayPartNow, onBack = { navController.leave(HOURGLASS_ROUTE) })
             calendarScreen(
                 onBack = { navController.leave(CALENDAR_ROUTE) },
                 onRequireUpgrade = { navController.from(CALENDAR_ROUTE) { navigateToPaywall() } },
             )
-            diaryDestination(navController)
+            diaryDestination(navController, dayPartNow)
             signInSheet(onClose = { navController.leave(SIGN_IN_ROUTE) })
             paywallSheet(
                 onClose = { navController.leave(PAYWALL_ROUTE) },
@@ -162,7 +165,7 @@ fun HabitTrackerNavHost(
                 onRequireSignIn = { navController.from(HABIT_CREATE_ROUTE) { navigateToSignIn() } },
                 onRequireUpgrade = { navController.from(HABIT_CREATE_ROUTE) { navigateToPaywall() } },
             )
-            habitDetailDestination(navController)
+            habitDetailDestination(navController, dayPartNow)
         }
     }
 }
@@ -245,8 +248,9 @@ private fun NavGraphBuilder.habitListDestination(navController: NavController) {
     )
 }
 
-private fun NavGraphBuilder.diaryDestination(navController: NavController) {
+private fun NavGraphBuilder.diaryDestination(navController: NavController, dayPart: () -> DayPart?) {
     diaryScreens(
+        dayPart = dayPart,
         onBack = { route -> navController.leave(route) },
         onOpenEntry = { route, date -> navController.from(route) { navigateToDiaryEntry(date) } },
         onOpenFeed = { route, year -> navController.from(route) { navigateToDiaryFeed(year) } },
@@ -254,8 +258,9 @@ private fun NavGraphBuilder.diaryDestination(navController: NavController) {
 }
 
 /** 보관함: 크게 연 병에서 "습관 열기"를 누르면 그 습관 상세로, 지난해 다이어리를 누르면 그해 다이어리로 간다 (뒤로 가면 보관함). */
-private fun NavGraphBuilder.archiveDestination(navController: NavController) {
+private fun NavGraphBuilder.archiveDestination(navController: NavController, dayPart: () -> DayPart?) {
     archiveScreen(
+        dayPart = dayPart,
         onBack = { navController.leave(ARCHIVE_ROUTE) },
         onOpenHabit = { habitId -> navController.from(ARCHIVE_ROUTE) { navigateToHabitDetail(habitId) } },
         onOpenDiary = { year -> navController.from(ARCHIVE_ROUTE) { navigateToDiaryBook(year) } },
@@ -263,8 +268,9 @@ private fun NavGraphBuilder.archiveDestination(navController: NavController) {
 }
 
 /** 습관 상세. 함께 채우던 병을 떠나면 그 화면을 걷고 새 개인 병을 연다 (뒤로 가면 목록). */
-private fun NavGraphBuilder.habitDetailDestination(navController: NavController) {
+private fun NavGraphBuilder.habitDetailDestination(navController: NavController, dayPart: () -> DayPart?) {
     habitDetailScreen(
+        dayPart = dayPart,
         onBack = { navController.leave(HABIT_DETAIL_ROUTE) },
         onOpenHabit = { habitId ->
             navController.navigateToHabitDetail(habitId) { popUpTo(HABIT_DETAIL_ROUTE) { inclusive = true } }
@@ -282,4 +288,11 @@ private fun NavGraphBuilder.joinJarDestination(navController: NavController) {
         onRequireSignIn = { navController.from(JOIN_JAR_ROUTE) { navigateToSignIn() } },
         onClose = { navController.leave(JOIN_JAR_ROUTE) },
     )
+}
+
+/** 시간대가 바뀔 때 화면 이동 그래프를 다시 만들지 않게, 값 대신 읽는 길을 넘긴다. */
+@Composable
+private fun rememberDayPartReader(dayPart: DayPart?): () -> DayPart? {
+    val current = rememberUpdatedState(dayPart)
+    return remember { { current.value } }
 }

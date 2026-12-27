@@ -71,7 +71,7 @@ fun ThreadRow(
 fun ThreadNote(drop: BeadDrop, ordinal: Int, zone: ZoneId, modifier: Modifier = Modifier) {
     val date = rememberDateFormat(NOTE_DATE_SKELETON).format(drop.droppedAt.atZone(zone))
     Column(modifier = modifier) {
-        Text(text = drop.note.orEmpty(), style = NoteStyle)
+        Text(text = drop.note.orEmpty(), style = NoteStyle, color = MaterialTheme.colorScheme.onBackground)
         Text(
             text = date + SEPARATOR + beadOrdinalText(ordinal),
             style = MaterialTheme.typography.bodySmall,
@@ -87,7 +87,7 @@ fun NoThreadNotes(
     title: String = stringResource(R.string.jar_notes_empty),
 ) {
     Column(modifier = modifier) {
-        Text(text = title, style = NoteStyle)
+        Text(text = title, style = NoteStyle, color = MaterialTheme.colorScheme.onBackground)
         Text(
             text = stringResource(R.string.jar_notes_empty_hint),
             style = MaterialTheme.typography.bodySmall.copy(lineHeight = HintLine),

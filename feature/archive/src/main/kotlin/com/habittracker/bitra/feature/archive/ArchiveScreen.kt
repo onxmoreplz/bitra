@@ -1,8 +1,6 @@
 package com.habittracker.bitra.feature.archive
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,8 +8,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -24,11 +20,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -36,12 +36,18 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
+import com.habittracker.bitra.core.designsystem.component.NightSystemBars
+import com.habittracker.bitra.core.designsystem.component.RoomInk
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
+import com.habittracker.bitra.core.model.DayPart
 
 @Composable
 internal fun ArchiveRoute(
     onBack: () -> Unit,
     onOpenHabit: (String) -> Unit,
     onOpenDiary: (year: Int) -> Unit,
+    dayPart: DayPart?,
     viewModel: ArchiveViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -55,7 +61,13 @@ internal fun ArchiveRoute(
             }
         }
     }
-    ArchiveScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
+    ArchiveScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        onBack = onBack,
+        light = rememberCloseUpLight(dayPart),
+    )
+    NightSystemBars(night = dayPart == DayPart.NIGHT)
 }
 
 /**
@@ -69,9 +81,24 @@ internal fun ArchiveScreen(
     onIntent: (ArchiveIntent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    light: RoomLight = rememberCloseUpLight(null),
+) {
+    // 화면 전체가 벽이라 글과 아이콘이 모두 벽의 글자색을 따른다
+    RoomInk(light) {
+        ArchiveRoom(state = state, light = light, onIntent = onIntent, onBack = onBack, modifier = modifier)
+    }
+}
+
+@Composable
+private fun ArchiveRoom(
+    state: ArchiveState,
+    light: RoomLight,
+    onIntent: (ArchiveIntent) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
-        PlasterWall(modifier = Modifier.matchParentSize())
+        PlasterWall(light = light, modifier = Modifier.matchParentSize())
         val images = rememberStoneImages()
         Column(
             modifier = Modifier.fillMaxSize().windowInsetsPadding(
@@ -83,15 +110,14 @@ internal fun ArchiveScreen(
                 onBack = onBack,
                 title = stringResource(R.string.archive_title),
             )
-            BoxWithConstraints(modifier = Modifier.weight(1f).clipToBounds()) {
+            BoxWithConstraints(modifier = Modifier.weight(1f).clipToBounds().mistyTop()) {
                 val width = maxWidth
                 if (!state.isLoading) {
-                    Collection(state = state, images = images, screenWidth = width, onIntent = onIntent)
+                    Collection(state = state, images = images, light = light, screenWidth = width, onIntent = onIntent)
                 }
-                UnderHeader()
             }
         }
-        JarPageOverlay(state = state, images = images, onIntent = onIntent)
+        JarPageOverlay(state = state, images = images, light = light, onIntent = onIntent)
     }
 }
 
@@ -99,6 +125,7 @@ internal fun ArchiveScreen(
 private fun Collection(
     state: ArchiveState,
     images: StoneImages,
+    light: RoomLight,
     screenWidth: Dp,
     onIntent: (ArchiveIntent) -> Unit,
 ) {
@@ -124,6 +151,7 @@ private fun Collection(
                 DiaryStone(
                     row = diaries,
                     images = images,
+                    light = light,
                     screenWidth = screenWidth,
                     onOpen = { onIntent(ArchiveIntent.OpenDiary(it)) },
                 )
@@ -146,13 +174,14 @@ private fun Collection(
                 columns = columns,
                 jarHeight = jarHeight,
                 images = images,
+                light = light,
                 zone = state.zone,
                 numbered = shown.size < state.jars.size,
                 onOpen = { onIntent(ArchiveIntent.OpenJar(it)) },
                 modifier = if (line === lines.last()) Modifier.overlappedBy(overlap) else Modifier,
             )
         }
-        item(key = "still") { ArchiveStill(image = images.still, screenWidth = screenWidth) }
+        item(key = "still") { ArchiveStill(image = images.still, light = light, screenWidth = screenWidth) }
     }
 }
 
@@ -165,17 +194,17 @@ private fun jarDetail(state: ArchiveState): String {
     return if (notes == 0) count else count + " · " + pluralStringResource(R.plurals.archive_jar_notes, notes, notes)
 }
 
-/** 머리줄 아래로 지나가는 병과 글이 뚝 잘려 보이지 않게, 벽의 흰색으로 스며들게 덮는다. */
-@Composable
-internal fun BoxScope.UnderHeader() {
-    Box(
-        modifier = Modifier
-            .align(Alignment.TopCenter)
-            .fillMaxWidth()
-            .height(MIST)
-            .background(Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0f)))),
-    )
-}
+/** 머리줄 아래로 지나가는 병과 글이 뚝 잘려 보이지 않게 위 끝을 벽으로 스며들게 한다. 벽의 밝기가 시간대마다 달라 색으로 덮지 않고 지운다. */
+internal fun Modifier.mistyTop(): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        drawRect(
+            brush = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), endY = MIST.toPx()),
+            size = Size(size.width, MIST.toPx()),
+            blendMode = BlendMode.DstIn,
+        )
+    }
 
 private val MIST = 20.dp
 internal val SIDE_PADDING = 24.dp

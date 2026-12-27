@@ -19,7 +19,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.jarscene.JarSceneLayout
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.litBy
+import com.habittracker.bitra.core.designsystem.component.restAtNight
 import kotlin.math.roundToInt
 
 /** 보관함의 렌더링 그림 (`scripts/main/render_archive.py`). 한 번만 읽어 나눠 쓴다. */
@@ -54,13 +56,13 @@ internal fun rememberStoneImages(): StoneImages {
 
 /** 모서리에만 옅은 그늘이 있는 흰 벽. 목록이 움직여도 제자리에 있다. */
 @Composable
-internal fun PlasterWall(modifier: Modifier = Modifier) {
+internal fun PlasterWall(light: RoomLight, modifier: Modifier = Modifier) {
     Image(
         painter = painterResource(R.drawable.archive_wall),
         contentDescription = null,
         alignment = Alignment.TopCenter,
         contentScale = ContentScale.Crop,
-        modifier = modifier,
+        modifier = modifier.restAtNight(light).litBy(light),
     )
 }
 
@@ -128,5 +130,8 @@ private val StoneWidth = 384.dp * STONE_SCALE
 /** 돌 그림이 화면 끝까지 닿는 가장 긴 길이. */
 internal val LongestStone = 265.dp
 
-/** 돌에서 늘어진 실. 돌 그림자 속에서도 보이게 메모 시트의 실보다 짙다. */
-internal val WallThread = Color(0xFFB5A593)
+/** 돌에서 늘어진 실. 돌 그림자 속에서도 보이게 메모 시트의 실보다 짙고, 밤에는 어두운 벽 위에서 밝다. */
+internal fun wallThread(light: RoomLight): Color = if (light.look.ink == null) DayThread else NightThread
+
+private val DayThread = Color(0xFFB5A593)
+private val NightThread = Color(0xFFA79C8E)

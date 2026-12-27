@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -25,7 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -38,7 +37,13 @@ import androidx.lifecycle.withResumed
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
+import com.habittracker.bitra.core.designsystem.component.NightSystemBars
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.buttonWidth
+import com.habittracker.bitra.core.designsystem.component.nightEdge
+import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.designsystem.component.rememberDeviceUnlock
+import com.habittracker.bitra.core.model.DayPart
 
 /**
  * 다이어리의 모든 화면을 감싸는 문. 잠금을 켰으면 풀기 전에는 [content] 를 그리지 않고, 앱을 벗어나면 다시 잠근다.
@@ -47,22 +52,28 @@ import com.habittracker.bitra.core.designsystem.component.rememberDeviceUnlock
 @Composable
 internal fun DiaryLockGate(
     onBack: () -> Unit,
+    dayPart: DayPart?,
     viewModel: DiaryLockViewModel = hiltViewModel(),
-    content: @Composable () -> Unit,
+    content: @Composable (light: RoomLight) -> Unit,
 ) {
+    val light = rememberCloseUpLight(dayPart)
     // 화면이 멈춘 동안에도 값을 받아야, 앱으로 돌아온 첫 순간에 글이 비치지 않는다 (collectAsStateWithLifecycle 은 멈춘다)
     val state by viewModel.state.collectAsState()
     if (state.isEnabled) GuardWindow(onHide = { viewModel.onIntent(DiaryLockIntent.HideApp) })
     when {
-        !state.isReady -> Surface(color = Color.White, modifier = Modifier.fillMaxSize()) {}
-        state.isLocked -> AskToUnlock(onUnlock = { viewModel.onIntent(DiaryLockIntent.Unlock) }, onBack = onBack)
-        else -> content()
+        !state.isReady -> NightDesk(light = light) {}
+        state.isLocked -> AskToUnlock(
+            light = light,
+            onUnlock = { viewModel.onIntent(DiaryLockIntent.Unlock) },
+            onBack = onBack,
+        )
+        else -> content(light)
     }
 }
 
 /** 처음 보이면 바로 확인 창을 띄운다. 그만뒀으면 버튼으로 다시 띄운다. */
 @Composable
-private fun AskToUnlock(onUnlock: () -> Unit, onBack: () -> Unit) {
+private fun AskToUnlock(light: RoomLight, onUnlock: () -> Unit, onBack: () -> Unit) {
     var asked by rememberSaveable { mutableStateOf(false) }
     val ask by rememberUpdatedState(
         rememberDeviceUnlock(
@@ -82,14 +93,20 @@ private fun AskToUnlock(onUnlock: () -> Unit, onBack: () -> Unit) {
             }
         }
     }
-    DiaryLockedScreen(onUnlock = { ask() }, onBack = onBack)
+    DiaryLockedScreen(onUnlock = { ask() }, onBack = onBack, light = light)
+    NightSystemBars(night = light.look.ink != null)
 }
 
 @Composable
-internal fun DiaryLockedScreen(onUnlock: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DiaryLockedScreen(
+    onUnlock: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    light: RoomLight = rememberCloseUpLight(null),
+) {
     DiaryTypography {
-        Surface(color = Color.White, contentColor = PressInk, modifier = modifier.fillMaxSize()) {
-            Box(modifier = Modifier.safeDrawingPadding()) {
+        NightDesk(light = light, modifier = modifier, lamp = LockedLamp) {
+            Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
                 BitraIconButton(
                     icon = BitraIcon.Back,
                     contentDescription = stringResource(R.string.diary_back),
@@ -107,7 +124,7 @@ internal fun DiaryLockedScreen(onUnlock: () -> Unit, onBack: () -> Unit, modifie
                     BitraButton(
                         text = stringResource(R.string.diary_unlock),
                         onClick = onUnlock,
-                        modifier = Modifier.padding(top = 24.dp),
+                        modifier = Modifier.padding(top = 24.dp).buttonWidth().nightEdge(light),
                     )
                 }
             }
@@ -137,6 +154,9 @@ private fun GuardWindow(onHide: () -> Unit) {
         }
     }
 }
+
+/** 잠긴 화면의 등은 위쪽에 둔다. 가운데의 글이 밝은 빛 속에 놓이면 읽히지 않는다. */
+private val LockedLamp = Offset(0.7f, 0.1f)
 
 /** 화면을 넘기는 동안에는 새 화면이 먼저 생기고 옛 화면이 나중에 사라진다. 다 사라졌을 때만 가리기를 푼다. */
 private object GuardedScreens {

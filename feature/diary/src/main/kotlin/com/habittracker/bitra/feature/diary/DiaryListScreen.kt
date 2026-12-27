@@ -1,5 +1,6 @@
 package com.habittracker.bitra.feature.diary
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -37,11 +39,22 @@ import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.DiaryCover
+import com.habittracker.bitra.core.designsystem.component.Lamp
+import com.habittracker.bitra.core.designsystem.component.NightSystemBars
+import com.habittracker.bitra.core.designsystem.component.RoomInk
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.buttonWidth
 import com.habittracker.bitra.core.designsystem.component.isUnfolded
+import com.habittracker.bitra.core.designsystem.component.lampLit
+import com.habittracker.bitra.core.designsystem.component.nightEdge
+import com.habittracker.bitra.core.designsystem.component.paperLit
+import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
+import com.habittracker.bitra.core.designsystem.component.restAtNight
 import java.time.LocalDate
 
 @Composable
 internal fun DiaryListRoute(
+    light: RoomLight,
     onBack: () -> Unit,
     onOpenEntry: (LocalDate) -> Unit,
     onOpenFeed: (year: Int?) -> Unit,
@@ -60,7 +73,8 @@ internal fun DiaryListRoute(
     }
     // 켜 둔 채 자정을 넘겼다 돌아오면 새 오늘로 바꾼다
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(DiaryListIntent.Return) }
-    DiaryListScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
+    DiaryListScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack, light = light)
+    NightSystemBars(night = light.look.ink != null)
 }
 
 /**
@@ -73,47 +87,66 @@ internal fun DiaryListScreen(
     onIntent: (DiaryListIntent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    light: RoomLight = rememberCloseUpLight(null),
 ) {
-    DiaryTypography { DiaryListBody(state, onIntent, onBack, modifier) }
+    DiaryTypography {
+        DiaryGoalDialog(state = state, onIntent = onIntent)
+        NightDesk(light = light, modifier = modifier) { DiaryDesk(state, light, onIntent, onBack) }
+    }
+}
+
+/** 달력과 노트가 놓인 흰 자리. 밤에는 방처럼 어두워지고 물건 곁에 등 하나가 켜진다 (2026-12-28). */
+@Composable
+internal fun NightDesk(
+    light: RoomLight,
+    modifier: Modifier = Modifier,
+    lamp: Offset = DeskLamp,
+    content: @Composable () -> Unit,
+) {
+    Box(modifier = modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .restAtNight(light)
+                .lampLit(light) { Lamp(Offset(size.width * lamp.x, size.height * lamp.y), size.maxDimension / 2f) }
+                .background(Color.White),
+        )
+        Surface(color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground) {
+            RoomInk(light = light, content = content)
+        }
+    }
 }
 
 @Composable
-private fun DiaryListBody(
+private fun DiaryDesk(
     state: DiaryListState,
+    light: RoomLight,
     onIntent: (DiaryListIntent) -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    Surface(
-        color = Color.White,
-        contentColor = MaterialTheme.colorScheme.onBackground,
-        modifier = modifier.fillMaxSize(),
-    ) {
-        val today = state.today
-        val selected = state.selected
-        DiaryGoalDialog(state = state, onIntent = onIntent)
-        Box(modifier = Modifier.safeDrawingPadding()) {
-            if (state.month != null && today != null && selected != null) {
-                if (isUnfolded()) {
-                    DiarySpread(state = state, today = today, selected = selected, onIntent = onIntent)
-                } else {
-                    DeskAndPage(state = state, today = today, selected = selected, onIntent = onIntent)
-                }
+    val today = state.today
+    val selected = state.selected
+    Box(modifier = Modifier.safeDrawingPadding()) {
+        if (state.month != null && today != null && selected != null) {
+            if (isUnfolded()) {
+                DiarySpread(state = state, today = today, selected = selected, light = light, onIntent = onIntent)
+            } else {
+                DeskAndPage(state = state, today = today, selected = selected, light = light, onIntent = onIntent)
             }
-            BitraIconButton(
-                icon = BitraIcon.Back,
-                contentDescription = stringResource(R.string.diary_back),
-                onClick = onBack,
-                modifier = Modifier.padding(start = BackStart, top = BackTop),
+        }
+        BitraIconButton(
+            icon = BitraIcon.Back,
+            contentDescription = stringResource(R.string.diary_back),
+            onClick = onBack,
+            modifier = Modifier.padding(start = BackStart, top = BackTop),
+        )
+        if (state.entries.isNotEmpty()) {
+            // 지난 글을 한 줄로 이어 보는 화면으로 간다
+            BitraTextButton(
+                text = stringResource(R.string.diary_feed_open),
+                onClick = { onIntent(DiaryListIntent.OpenFeed) },
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = OpenEnd, top = OpenTop),
             )
-            if (state.entries.isNotEmpty()) {
-                // 지난 글을 한 줄로 이어 보는 화면으로 간다
-                BitraTextButton(
-                    text = stringResource(R.string.diary_feed_open),
-                    onClick = { onIntent(DiaryListIntent.OpenFeed) },
-                    modifier = Modifier.align(Alignment.TopEnd).padding(end = OpenEnd, top = OpenTop),
-                )
-            }
         }
     }
 }
@@ -124,6 +157,7 @@ private fun DeskAndPage(
     state: DiaryListState,
     today: LocalDate,
     selected: LocalDate,
+    light: RoomLight,
     onIntent: (DiaryListIntent) -> Unit,
 ) {
     BoxWithConstraints {
@@ -138,12 +172,16 @@ private fun DeskAndPage(
                 state = state,
                 onIntent = onIntent,
                 fit = fit,
-                modifier = Modifier.padding(top = SceneTop),
+                // 등은 달력과 노트 사이에 있다. 종이의 글자까지 함께 빛을 받는다
+                modifier = Modifier.padding(top = SceneTop).paperLit(light) {
+                    Lamp(center = Offset(size.width / 2f, size.height), radius = PaperLamp.toPx())
+                },
             )
             DayPage(
                 state = state,
                 today = today,
                 selected = selected,
+                light = light,
                 onIntent = onIntent,
                 modifier = Modifier.weight(1f),
             )
@@ -163,6 +201,7 @@ private fun DayPage(
     state: DiaryListState,
     today: LocalDate,
     selected: LocalDate,
+    light: RoomLight,
     onIntent: (DiaryListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -175,12 +214,12 @@ private fun DayPage(
                 indication = null,
                 enabled = canOpen,
                 onClick = { onIntent(DiaryListIntent.OpenSelected) },
-            ),
+            ).paperLit(light) { Lamp(center = Offset(size.width / 2f, 0f), radius = PaperLamp.toPx()) },
         ) {
             PageDate(date = selected)
             SelectedPreview(state = state, modifier = Modifier.weight(1f))
         }
-        if (canOpen) OpenButton(state = state, onIntent = onIntent)
+        if (canOpen) OpenButton(state = state, light = light, onIntent = onIntent)
     }
 }
 
@@ -201,6 +240,7 @@ internal fun SelectedPreview(state: DiaryListState, modifier: Modifier = Modifie
 @Composable
 internal fun OpenButton(
     state: DiaryListState,
+    light: RoomLight,
     onIntent: (DiaryListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -209,7 +249,11 @@ internal fun OpenButton(
             if (state.selectedEntry == null) R.string.diary_button_write else R.string.diary_button_read,
         ),
         onClick = { onIntent(DiaryListIntent.OpenSelected) },
-        modifier = modifier.padding(horizontal = ScreenPadding).padding(bottom = ButtonBottom),
+        modifier = modifier
+            .padding(horizontal = ScreenPadding)
+            .padding(bottom = ButtonBottom)
+            .buttonWidth()
+            .nightEdge(light),
     )
 }
 
@@ -242,3 +286,7 @@ private val PageMinHeight = 250.dp
 private val ButtonBottom = 12.dp
 private val ButtonArea = 68.dp
 private const val MIN_FIT = 0.84f
+
+/** 벽에 비친 등의 높이 (화면에 대한 비율)와, 종이에 등이 닿는 거리. */
+private val DeskLamp = Offset(0.5f, 0.36f)
+private val PaperLamp = 640.dp

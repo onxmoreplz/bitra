@@ -46,10 +46,15 @@ import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
+import com.habittracker.bitra.core.designsystem.component.NightSystemBars
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.pageLit
+import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.model.DiaryEntry
 
 @Composable
 internal fun DiaryEditorRoute(
+    light: RoomLight,
     onBack: () -> Unit,
     viewModel: DiaryEditorViewModel = hiltViewModel(),
 ) {
@@ -68,7 +73,9 @@ internal fun DiaryEditorRoute(
     // 앱이 멈추거나 화면이 닫힐 때 기다리던 글을 바로 저장한다
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { currentOnIntent(DiaryEditorIntent.Flush) }
     DisposableEffect(viewModel) { onDispose { currentOnIntent(DiaryEditorIntent.Flush) } }
-    DiaryEditorScreen(state = state, onIntent = viewModel::onIntent)
+    DiaryEditorScreen(state = state, onIntent = viewModel::onIntent, light = light)
+    // 종이는 밤에도 밝다
+    NightSystemBars(night = false)
 }
 
 /**
@@ -80,11 +87,12 @@ internal fun DiaryEditorScreen(
     state: DiaryEditorState,
     onIntent: (DiaryEditorIntent) -> Unit,
     modifier: Modifier = Modifier,
+    light: RoomLight = rememberCloseUpLight(null),
 ) {
     DiaryTypography {
         // 다른 글로 넘기면 맨 위부터 읽는다
         val scroll = key(state.date) { rememberScrollState() }
-        Surface(color = Color.White, contentColor = PressInk, modifier = modifier.fillMaxSize()) {
+        Surface(color = Color.White, contentColor = PressInk, modifier = modifier.fillMaxSize().pageLit(light)) {
             FullPage(
                 scrolled = { scroll.value },
                 header = { PageHeader(state = state, onIntent = onIntent) },

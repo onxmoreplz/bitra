@@ -4,13 +4,18 @@ import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.model.JarSize
 import kotlin.math.roundToInt
@@ -33,6 +38,11 @@ internal object ConsoleArt {
     const val CUBBY_HEIGHT = 137f
     const val CUBBY_FLOOR = 103f
     const val CUBBY_SIDE = 24f
+
+    /** 칸의 열린 자리: 옆 끝에서 안쪽 판까지, 그림 맨 위에서 윗판 아래와 바닥판 위까지. */
+    const val CUBBY_LEFT = 26.8f
+    const val CUBBY_OPENS = 216.5f
+    const val CUBBY_CLOSES = 331f
 
     /** 서랍에서 세로로 늘일 줄과, 아래 판이 시작하는 줄·늘일 줄. */
     const val DRAWER_STRETCH = 193f
@@ -124,8 +134,8 @@ internal fun ConsoleKind.jarShadow(size: JarSize): Int {
 internal fun Modifier.consoleWall(image: ImageBitmap, kind: ConsoleKind): Modifier = drawBehind {
     val unit = size.width / kind.width
     val top = size.height - (ConsoleArt.WALL_HEIGHT - ConsoleArt.WALL_OVERLAP) * unit
-    if (top > 0f) drawRows(image, kind, 0f..ConsoleArt.STRETCH_ROWS, 0f, top + 1f)
-    drawRows(image, kind, 0f..ConsoleArt.WALL_HEIGHT, top, top + ConsoleArt.WALL_HEIGHT * unit)
+    if (top > 0f) drawRows(image, kind, 0f..ConsoleArt.STRETCH_ROWS, 0f..top + 1f)
+    drawRows(image, kind, 0f..ConsoleArt.WALL_HEIGHT, top..top + ConsoleArt.WALL_HEIGHT * unit)
 }
 
 /** 상판부터 열린 칸까지. 서랍 아래쪽 한 줄만 늘여 높이를 맞춘다. */
@@ -134,45 +144,70 @@ internal fun Modifier.consoleFront(image: ImageBitmap, kind: ConsoleKind): Modif
     val stretchEnd = ConsoleArt.DRAWER_STRETCH + ConsoleArt.STRETCH_ROWS
     val upper = ConsoleArt.DRAWER_STRETCH * unit
     val lower = size.height - (ConsoleArt.PLINTH_TOP - stretchEnd) * unit
-    drawRows(image, kind, 0f..ConsoleArt.DRAWER_STRETCH, 0f, upper)
-    drawRows(image, kind, ConsoleArt.DRAWER_STRETCH..stretchEnd, upper, lower)
-    drawRows(image, kind, stretchEnd..ConsoleArt.PLINTH_TOP, lower, size.height)
+    drawRows(image, kind, 0f..ConsoleArt.DRAWER_STRETCH, 0f..upper)
+    drawRows(image, kind, ConsoleArt.DRAWER_STRETCH..stretchEnd, upper..lower)
+    drawRows(image, kind, stretchEnd..ConsoleArt.PLINTH_TOP, lower..size.height)
+}
+
+/**
+ * 밤에는 완성한 병이 든 칸에 작은 불이 켜져 있다 (2026-12-28, 메인 화면 보관함의 불빛과 같다).
+ * 어두워진 [consoleFront] 위에 칸의 안쪽만 밝게 다시 그린다.
+ */
+internal fun Modifier.cubbyLight(light: RoomLight, image: ImageBitmap, kind: ConsoleKind): Modifier = drawBehind {
+    val glow = light.darkness
+    if (glow == 0f) return@drawBehind
+    val unit = size.width / kind.width
+    val top = size.height - ConsoleArt.PLINTH_TOP * unit
+    clipRect(
+        left = ConsoleArt.CUBBY_LEFT * unit,
+        right = size.width - ConsoleArt.CUBBY_LEFT * unit,
+        top = top + ConsoleArt.CUBBY_OPENS * unit,
+        bottom = top + ConsoleArt.CUBBY_CLOSES * unit,
+    ) {
+        val rows = ConsoleArt.DRAWER_STRETCH + ConsoleArt.STRETCH_ROWS..ConsoleArt.PLINTH_TOP
+        drawRows(image, kind, rows, top + rows.start * unit..size.height, glow)
+    }
 }
 
 /** 칸 아래의 판. 화면 끝(시스템 바 뒤)까지 늘인다. */
 internal fun Modifier.consolePlinth(image: ImageBitmap, kind: ConsoleKind): Modifier = drawBehind {
     val unit = size.width / kind.width
     val upper = (ConsoleArt.PLINTH_STRETCH - ConsoleArt.PLINTH_TOP) * unit
-    drawRows(image, kind, ConsoleArt.PLINTH_TOP..ConsoleArt.PLINTH_STRETCH, 0f, upper)
+    drawRows(image, kind, ConsoleArt.PLINTH_TOP..ConsoleArt.PLINTH_STRETCH, 0f..upper)
     val stretchEnd = ConsoleArt.PLINTH_STRETCH + ConsoleArt.STRETCH_ROWS
-    drawRows(image, kind, ConsoleArt.PLINTH_STRETCH..stretchEnd, upper, size.height)
+    drawRows(image, kind, ConsoleArt.PLINTH_STRETCH..stretchEnd, upper..size.height)
 }
 
 /** 병 그림자. 이 상자의 아래 끝이 병 바닥줄이다. */
 internal fun Modifier.jarShadow(image: ImageBitmap, kind: ConsoleKind): Modifier = drawBehind {
     val unit = size.width / kind.width
     val bottom = size.height + ConsoleArt.SHADOW_BELOW * unit
-    drawRows(image, kind, 0f..ConsoleArt.SHADOW_HEIGHT, bottom - ConsoleArt.SHADOW_HEIGHT * unit, bottom)
+    drawRows(image, kind, 0f..ConsoleArt.SHADOW_HEIGHT, bottom - ConsoleArt.SHADOW_HEIGHT * unit..bottom)
 }
 
-/** 그림의 [rows] 줄(그림 dp)을 화면 폭 가득, [top]~[bottom] 높이에 그린다. */
+/** 그림의 [rows] 줄(그림 dp)을 화면 폭 가득, [onto] 높이(px)에 그린다. [lamp] 가 있으면 그만큼 칸의 불빛을 받은 그림을 덧그린다. */
 private fun DrawScope.drawRows(
     image: ImageBitmap,
     kind: ConsoleKind,
     rows: ClosedFloatingPointRange<Float>,
-    top: Float,
-    bottom: Float,
+    onto: ClosedFloatingPointRange<Float>,
+    lamp: Float? = null,
 ) {
     val perDp = image.width / kind.width
     val first = (rows.start * perDp).roundToInt()
     val last = (rows.endInclusive * perDp).roundToInt().coerceAtMost(image.height)
-    val y = top.roundToInt()
+    val y = onto.start.roundToInt()
     drawImage(
         image = image,
         srcOffset = IntOffset(0, first),
         srcSize = IntSize(image.width, last - first),
         dstOffset = IntOffset(0, y),
-        dstSize = IntSize(size.width.roundToInt(), bottom.roundToInt() - y),
+        dstSize = IntSize(size.width.roundToInt(), onto.endInclusive.roundToInt() - y),
+        alpha = lamp ?: 1f,
+        colorFilter = CubbyLamp.takeIf { lamp != null },
         filterQuality = FilterQuality.Medium,
     )
 }
+
+/** 칸 안을 비추는 따뜻한 불빛 (곱하는 색). */
+private val CubbyLamp = ColorFilter.tint(Color(0xFFF7E6CE), BlendMode.Modulate)

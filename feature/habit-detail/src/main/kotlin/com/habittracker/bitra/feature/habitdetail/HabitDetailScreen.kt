@@ -1,51 +1,52 @@
 package com.habittracker.bitra.feature.habitdetail
 
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.wrapContentHeight
-import com.habittracker.bitra.core.designsystem.component.BitraIconButton
-import com.habittracker.bitra.core.designsystem.component.BitraIcon
-import androidx.compose.ui.semantics.contentDescription
-import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
-import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
-import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
-import androidx.compose.foundation.background
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Box
-import com.habittracker.bitra.core.model.BeadColor
-import com.habittracker.bitra.core.model.BeadStyle
-import com.habittracker.bitra.core.model.DailyLimits
-import com.habittracker.bitra.core.model.JarSize
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
-import android.text.format.DateFormat
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.zIndex
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
+import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
+import com.habittracker.bitra.core.designsystem.component.BitraIcon
+import com.habittracker.bitra.core.designsystem.component.BitraIconButton
+import com.habittracker.bitra.core.designsystem.component.NightSystemBars
+import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
+import com.habittracker.bitra.core.designsystem.component.RoomInk
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.ink
+import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
+import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
+import com.habittracker.bitra.core.model.BeadColor
+import com.habittracker.bitra.core.model.DayPart
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 
 @Composable
 internal fun HabitDetailRoute(
@@ -53,6 +54,7 @@ internal fun HabitDetailRoute(
     /** 떠나며 생긴 개인 병을 이 화면 대신 연다. */
     onOpenHabit: (String) -> Unit,
     onRequireUpgrade: () -> Unit,
+    dayPart: DayPart?,
     modifier: Modifier = Modifier,
     viewModel: HabitDetailViewModel = hiltViewModel(),
 ) {
@@ -88,7 +90,14 @@ internal fun HabitDetailRoute(
         if (needsPermission) askingNotifications = true else viewModel.onIntent(intent)
     }
     Box(modifier = modifier) {
-        HabitDetailScreen(state = state, onIntent = onIntent, onBack = onBack)
+        HabitDetailScreen(
+            state = state,
+            onIntent = onIntent,
+            onBack = onBack,
+            light = rememberCloseUpLight(dayPart),
+        )
+        // 기록과 병 수정은 밝은 종이라 위에 겹치면 어두운 아이콘으로 되돌린다
+        NightSystemBars(night = dayPart == DayPart.NIGHT && state.boardYear == null && state.edit == null)
         NotificationPermissionGate(
             asking = askingNotifications,
             onResult = { granted ->
@@ -129,11 +138,12 @@ internal fun HabitDetailScreen(
     onIntent: (HabitDetailIntent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    light: RoomLight = rememberCloseUpLight(null),
 ) {
-    Box(modifier = modifier.fillMaxSize().background(Color.White)) {
+    Box(modifier = modifier.fillMaxSize().drawBehind { drawRect(light.shade(Color.White)) }) {
         // 햇살 드는 벽 앞의 오크 콘솔 한 채: 상판의 병·접시, 서랍의 이름, 열린 칸의 완성 병
-        DetailStage(state = state, onIntent = onIntent)
-        SceneTopBar(state = state, onIntent = onIntent, onBack = onBack)
+        RoomInk(light) { DetailStage(state = state, light = light, onIntent = onIntent) }
+        SceneTopBar(state = state, light = light, onIntent = onIntent, onBack = onBack)
         if (state.isMissing) {
             // 위젯·알림에서 지워진 병으로 들어온 경우 (2026-12-10): 막다른 화면 대신 안내하고 이전(메인)으로 보낸다
             BitraAlertDialog(
@@ -153,14 +163,14 @@ internal fun HabitDetailScreen(
         if (state.confirmingDelete) {
             DeleteHabitDialog(title = state.title, onIntent = onIntent)
         }
-        HistoryOverlay(state = state, onIntent = onIntent, modifier = Modifier.zIndex(2f))
+        HistoryOverlay(state = state, light = light, onIntent = onIntent, modifier = Modifier.zIndex(2f))
         EditHabitOverlay(state = state, onIntent = onIntent, modifier = Modifier.zIndex(2f))
     }
 }
 
 /** 오늘 날짜 (영어 "December 9 Wednesday", 한국어 "12월 9일 수요일"). */
 @Composable
-private fun TopBarDate(visible: Boolean, today: LocalDate?, modifier: Modifier = Modifier) {
+private fun TopBarDate(visible: Boolean, today: LocalDate?, ink: Color, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val format = remember(locale) {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DATE_SKELETON), locale)
@@ -169,7 +179,7 @@ private fun TopBarDate(visible: Boolean, today: LocalDate?, modifier: Modifier =
         Text(
             text = today.format(format),
             style = MaterialTheme.typography.titleMedium,
-            color = DateInk,
+            color = ink,
             modifier = modifier,
         )
     }
@@ -181,12 +191,13 @@ private const val DATE_SKELETON = "MMMMdEEEE"
 @Composable
 private fun SceneTopBar(
     state: HabitDetailState,
+    light: RoomLight,
     onIntent: (HabitDetailIntent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxWidth()) {
-        BackButton(onBack = onBack)
+        RoomInk(light) { BackButton(onBack = onBack) }
         ResurfacedNoteSlip(
             note = state.resurfaced,
             color = state.resurfacedColor,
@@ -200,6 +211,7 @@ private fun SceneTopBar(
         TopBarDate(
             visible = true,
             today = state.today,
+            ink = light.ink(DateInk),
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
@@ -230,6 +242,7 @@ private fun SceneTopBar(
             HabitMenu(
                 shared = state.shared != null,
                 canInvite = state.shared?.hasOpenSeat == true,
+                light = light,
                 onIntent = onIntent,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -271,38 +284,3 @@ private val TOAST_TOP_PADDING = 60.dp
 private val RESURFACED_TOP_PADDING = 112.dp
 private val DateInk = Color(0xFF2D2926)
 private const val UNDO_VISIBLE_MILLIS = 4_000L
-
-@Preview
-@Composable
-internal fun HabitDetailScreenPreview() = DetailCase(PreviewDetail)
-
-/** 30알 병에 하루 10알: 병이 낮아지고 접시가 넓어진다. 아래 칸은 아직 비어 있다. */
-@Preview
-@Composable
-internal fun HabitDetailSmallJarPreview() = DetailCase(
-    PreviewDetail.copy(jarSize = JarSize.SMALL, totalBeads = 17, todayBeads = 1, dailyLimit = DailyLimits.FALLBACK),
-)
-
-/** 14알 병이 가득 찼고 오늘 몫도 다 담았다: 접시가 비고 버튼은 "뚜껑 닫기" 가 된다. */
-@Preview
-@Composable
-internal fun HabitDetailTinyJarFullPreview() = DetailCase(
-    PreviewDetail.copy(jarSize = JarSize.TINY, beadStyle = BeadStyle.WOOD, totalBeads = 42, todayBeads = 3),
-)
-
-@Composable
-private fun DetailCase(state: HabitDetailState) {
-    HabitTrackerTheme { HabitDetailScreen(state = state, onIntent = {}, onBack = {}) }
-}
-
-private val PreviewDetail = HabitDetailState(
-    isLoading = false,
-    title = "Morning stretch",
-    subtitle = "Ten minutes to wake up",
-    startDate = LocalDate.of(2026, 10, 20),
-    today = LocalDate.of(2026, 12, 1),
-    totalBeads = 534,
-    todayBeads = 1,
-    dailyLimit = 3,
-    showUndo = false,
-)

@@ -2,7 +2,6 @@ package com.habittracker.bitra.feature.archive
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -28,6 +27,10 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -39,10 +42,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.DotGap
 import com.habittracker.bitra.core.designsystem.component.PickedDot
+import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.WIDE_SHELF_BREAKPOINT_DP
+import com.habittracker.bitra.core.designsystem.component.drawNightHalo
 import com.habittracker.bitra.core.designsystem.component.pickedInk
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
 import com.habittracker.bitra.core.designsystem.motion.pressFeedback
@@ -121,6 +128,7 @@ internal fun JarRow(
     columns: Int,
     jarHeight: Dp,
     images: StoneImages,
+    light: RoomLight,
     zone: ZoneId,
     /** 한 습관만 보는 중이면 이름 대신 몇 번째 병인지 적는다. */
     numbered: Boolean,
@@ -139,6 +147,7 @@ internal fun JarRow(
                         period = rememberShortPeriod(jar, zone),
                         jarHeight = jarHeight,
                         images = images,
+                        light = light,
                         onClick = { onOpen(jar.key) },
                         modifier = Modifier.weight(1f),
                     )
@@ -165,6 +174,7 @@ private fun JarCell(
     period: String,
     jarHeight: Dp,
     images: StoneImages,
+    light: RoomLight,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -185,7 +195,7 @@ private fun JarCell(
             .semantics(mergeDescendants = true) { contentDescription = description }
             .pressFeedback(feedback),
     ) {
-        JarPicture(jar = jar, tallest = jarHeight, images = images)
+        JarPicture(jar = jar, tallest = jarHeight, images = images, light = light)
         Text(
             text = name,
             style = MaterialTheme.typography.titleMedium.copy(fontSize = NameText, lineHeight = NameLine),
@@ -208,7 +218,7 @@ private fun JarCell(
  * ([SealedJarImages]). [tallest] 는 100알 병의 높이고 작은 병은 그만큼 낮게, 같은 바닥에 선다.
  */
 @Composable
-private fun JarPicture(jar: ArchivedJarUi, tallest: Dp, images: StoneImages) {
+private fun JarPicture(jar: ArchivedJarUi, tallest: Dp, images: StoneImages, light: RoomLight) {
     val jarHeight = tallest * JarSceneLayout.jarScale(jar.capacity)
     val height = jarHeight / JAR_BITMAP_VISIBLE
     val width = height * JAR_BITMAP_ASPECT
@@ -231,19 +241,36 @@ private fun JarPicture(jar: ArchivedJarUi, tallest: Dp, images: StoneImages) {
         modifier = Modifier
             .fillMaxWidth()
             .height(tallest + CorkRoom)
+            .drawBehind { drawNightHalo(size.height, jarHeight.toPx() * JAR_GLOW, light.darkness * shown) }
             .floorShadow(images.floorShadow, jarHeight) { shown },
     ) {
         picture?.let {
-            Image(
-                bitmap = it,
-                contentDescription = null,
-                alpha = shown,
-                // 병 밑면이 칸의 아래 끝에 닿게 그림 아래의 빈 곳만큼 내린다
-                modifier = Modifier.offset(y = height * (1f - JAR_BITMAP_FLOOR)).size(width, height),
+            // 병 밑면이 칸의 아래 끝에 닿게 그림 아래의 빈 곳만큼 내린다
+            Spacer(
+                modifier = Modifier.offset(y = height * (1f - JAR_BITMAP_FLOOR)).size(width, height).drawBehind {
+                    drawFitted(it, alpha = shown, filter = light.filter(near = true))
+                },
             )
         }
     }
 }
+
+/** 칸이 병보다 낮으면 병을 눌러 넓히지 않고 비율 그대로 줄여 가운데에 그린다. */
+private fun DrawScope.drawFitted(image: ImageBitmap, alpha: Float, filter: ColorFilter?) {
+    val scale = minOf(size.width / image.width, size.height / image.height)
+    val width = (image.width * scale).roundToInt()
+    val height = (image.height * scale).roundToInt()
+    drawImage(
+        image = image,
+        dstOffset = IntOffset(((size.width - width) / 2f).roundToInt(), ((size.height - height) / 2f).roundToInt()),
+        dstSize = IntSize(width, height),
+        alpha = alpha,
+        colorFilter = filter,
+    )
+}
+
+/** 병 뒤의 빛이 번지는 크기 (병 높이에 대한 비율). */
+private const val JAR_GLOW = 0.95f
 
 private const val PHONE_FEW = 3
 private const val PHONE_MANY = 4

@@ -29,7 +29,7 @@ internal val PreviewEntries = listOf(
     entry(PreviewToday.minusDays(20), "11월의 마지막 주말, 집 정리를 했다."),
 )
 
-private fun listState(entries: List<DiaryEntry>, selected: LocalDate = PreviewToday) = DiaryListState(
+internal fun listState(entries: List<DiaryEntry>, selected: LocalDate = PreviewToday) = DiaryListState(
     isLoading = false,
     today = PreviewToday,
     bookYear = PreviewToday.year,

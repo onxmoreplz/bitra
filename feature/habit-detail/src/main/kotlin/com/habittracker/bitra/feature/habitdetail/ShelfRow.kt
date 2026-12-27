@@ -1,17 +1,18 @@
 package com.habittracker.bitra.feature.habitdetail
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,8 +23,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -41,10 +40,14 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarStill
 import com.habittracker.bitra.core.jarscene.SettledPile
@@ -52,7 +55,6 @@ import com.habittracker.bitra.core.jarscene.cachedSettledPile
 import com.habittracker.bitra.core.jarscene.settledPile
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.JarSize
-import androidx.compose.ui.unit.Dp
 
 /** 병 그림 상자(가로 220 : 세로 300)의 비율. */
 private const val STILL_ASPECT = 300f / 220f
@@ -109,6 +111,7 @@ internal fun ShelfRow(
     jarSize: JarSize,
     beadStyle: BeadStyle,
     metrics: ConsoleMetrics,
+    light: RoomLight,
     modifier: Modifier = Modifier,
     onNextSlotPlace: (Offset) -> Unit = {},
     onOpenJar: (Int) -> Unit = {},
@@ -147,6 +150,7 @@ internal fun ShelfRow(
                 jarSize = jarSize,
                 beadStyle = beadStyle,
                 metrics = metrics,
+                light = light,
                 onOpenJar = onOpenJar,
                 // 칸 폭을 다 써야 마지막 병의 그림자가 병 상자 끝에서 잘리지 않는다
                 modifier = Modifier.align(Alignment.BottomStart).offset(y = JarFoot).fillMaxWidth(),
@@ -204,6 +208,7 @@ private fun ShelvedJars(
     jarSize: JarSize,
     beadStyle: BeadStyle,
     metrics: ConsoleMetrics,
+    light: RoomLight,
     onOpenJar: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -237,6 +242,7 @@ private fun ShelvedJars(
                 // 칸 폭은 병 그림 상자보다 좁다. 상자 양옆의 빈 곳끼리만 겹친다
                 modifier = Modifier
                     .jarFootShadow(height, CubbyShadows, shown = { shadow })
+                    .litBy(light, near = true)
                     .width(slot)
                     .clickable(role = Role.Button) { onOpenJar(index) }
                     .semantics { contentDescription = name },

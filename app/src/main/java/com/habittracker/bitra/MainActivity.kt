@@ -1,7 +1,7 @@
 package com.habittracker.bitra
 
-import android.content.Intent
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -10,23 +10,24 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -40,8 +41,11 @@ import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.habittracker.bitra.core.data.notice.AppNotices
 import com.habittracker.bitra.core.data.repository.AppEntryRepository
-import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.data.repository.OnboardingRepository
+import com.habittracker.bitra.core.data.repository.SettingsRepository
+import com.habittracker.bitra.core.data.time.TimeSource
+import com.habittracker.bitra.core.data.time.dayPart
+import com.habittracker.bitra.core.data.time.dayParts
 import com.habittracker.bitra.core.designsystem.component.BitraNoticeHost
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.designsystem.theme.fixFontScale
@@ -50,8 +54,8 @@ import com.habittracker.bitra.navigation.PendingDestination
 import com.habittracker.bitra.navigation.pendingDestination
 import com.habittracker.bitra.notice.text
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -66,6 +70,9 @@ class MainActivity : ComponentActivity() {
     lateinit var timeSource: TimeSource
 
     @Inject
+    lateinit var settingsRepository: SettingsRepository
+
+    @Inject
     lateinit var installReferrerInvites: InstallReferrerInvites
 
     @Inject
@@ -73,6 +80,9 @@ class MainActivity : ComponentActivity() {
 
     /** 앱이 보일 때만 받는다. 가려진 동안 온 알림은 다시 보일 때 뜬다. */
     private val visibleNotices by lazy { appNotices.posted.flowWithLifecycle(lifecycle) }
+
+    /** 메인과 상세 화면들이 함께 따르는 시간대의 빛. 시간대 배경을 껐으면 null 이다. */
+    private val dayParts by lazy { timeSource.dayParts(settingsRepository.daylight) }
 
     /** 위젯의 병이나 초대 링크처럼 앱 밖에서 열라고 한 화면. 화면이 그곳으로 이동하면 비운다. */
     private var pending by mutableStateOf<PendingDestination?>(null)
@@ -121,14 +131,17 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        val firstDayPart = timeSource.dayPart(settingsRepository.daylight.value)
         setContent {
             HabitTrackerTheme {
+                val dayPart by dayParts.collectAsState(firstDayPart)
                 Box(Modifier.fillMaxSize()) {
                     // 넓은 화면(태블릿·폴드 펼침·가로)에서 화면을 가운데에 두는 틀은 NavHost 안에 있다
                     HabitTrackerNavHost(
                         showOnboarding = showOnboarding,
                         pendingDestination = pending,
                         onPendingConsume = { pending = null },
+                        dayPart = dayPart,
                         // 가로 화면의 컷아웃(노치)·옆 시스템 바 자리를 모든 화면에서 비운다. 이미 비운 화면은 소비돼 두 번 들어가지 않는다 (2026-12-21)
                         modifier = Modifier.windowInsetsPadding(
                             WindowInsets.displayCutout.union(WindowInsets.navigationBars)

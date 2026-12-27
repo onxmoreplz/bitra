@@ -1,46 +1,55 @@
 package com.habittracker.bitra.feature.habitdetail
 
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.foundation.layout.Row
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.res.imageResource
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import com.habittracker.bitra.core.designsystem.component.BitraButtonText
-import com.habittracker.bitra.core.designsystem.component.BitraRollingNumber
-import com.habittracker.bitra.core.designsystem.component.BitraButton
-import com.habittracker.bitra.core.designsystem.component.BitraButtonInk
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.theme.toTextDp
+import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraButtonInk
+import com.habittracker.bitra.core.designsystem.component.BitraButtonText
+import com.habittracker.bitra.core.designsystem.component.BitraRollingNumber
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.buttonWidth
+import com.habittracker.bitra.core.designsystem.component.ink
+import com.habittracker.bitra.core.designsystem.component.inkSoft
+import com.habittracker.bitra.core.designsystem.component.lampLit
+import com.habittracker.bitra.core.designsystem.component.litBy
+import com.habittracker.bitra.core.designsystem.component.nightEdge
+import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
+import com.habittracker.bitra.core.designsystem.component.restAtNight
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.designsystem.theme.toTextDp
 import java.time.LocalDate
 
 /**
@@ -52,19 +61,25 @@ internal fun HabitSheet(
     state: HabitDetailState,
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
+    light: RoomLight = rememberCloseUpLight(null),
     onShelfSlotPlace: (Offset) -> Unit = {},
 ) {
     BoxWithConstraints(modifier = modifier) {
         val metrics = ConsoleMetrics(maxWidth)
         val console = ImageBitmap.imageResource(metrics.kind.console)
-        Column(
+        // 그림만 빛을 받게 글과 따로 둔다
+        Box(
             modifier = Modifier
-                .consoleFront(console, metrics.kind)
-                .padding(top = metrics.at(ConsoleArt.DRAWER_TOP)),
-        ) {
+                .matchParentSize()
+                .restAtNight(light)
+                .lampLit(light) { jarLamp(metrics, state.jarSize, tableTop = 0f) }
+                .consoleFront(console, metrics.kind),
+        )
+        Box(modifier = Modifier.matchParentSize().cubbyLight(light, console, metrics.kind))
+        Column(modifier = Modifier.padding(top = metrics.at(ConsoleArt.DRAWER_TOP))) {
             val ready = !state.isLoading && !state.isMissing
             Box(modifier = Modifier.fillMaxWidth().heightIn(min = metrics.at(ConsoleArt.DRAWER_HEIGHT))) {
-                if (ready) Drawer(state = state, metrics = metrics, onIntent = onIntent)
+                if (ready) Drawer(state = state, metrics = metrics, light = light, onIntent = onIntent)
             }
             Box(modifier = Modifier.fillMaxWidth().height(metrics.at(ConsoleArt.CUBBY_HEIGHT))) {
                 if (ready) {
@@ -73,6 +88,7 @@ internal fun HabitSheet(
                         jarSize = state.jarSize,
                         beadStyle = state.beadStyle,
                         metrics = metrics,
+                        light = light,
                         onNextSlotPlace = onShelfSlotPlace,
                         onOpenJar = { onIntent(HabitDetailShelfIntent.OpenShelfJar(it)) },
                     )
@@ -87,6 +103,7 @@ internal fun HabitSheet(
 private fun Drawer(
     state: HabitDetailState,
     metrics: ConsoleMetrics,
+    light: RoomLight,
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -109,7 +126,7 @@ private fun Drawer(
                         else -> stringResource(R.string.habit_detail_pace, state.dailyLimit, state.streakDays)
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = PaceInk,
+                    color = light.inkSoft(PaceInk),
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
@@ -127,7 +144,7 @@ private fun Drawer(
             Text(
                 text = stringResource(R.string.habit_detail_open_board),
                 style = BitraButtonText,
-                color = BitraButtonInk,
+                color = light.ink(BitraButtonInk),
                 maxLines = 1,
             )
         }
@@ -136,7 +153,12 @@ private fun Drawer(
 
 /** 벽에 적힌 "86 / 100". 글자 크기는 달라도 밑선은 한 줄이다 (2026-12-23). 구슬을 담을 때마다 위로 밀려 오르고 새 숫자가 올라온다 (되돌리면 반대로). */
 @Composable
-internal fun BeadCount(state: HabitDetailState, metrics: ConsoleMetrics, modifier: Modifier = Modifier) {
+internal fun BeadCount(
+    state: HabitDetailState,
+    metrics: ConsoleMetrics,
+    light: RoomLight,
+    modifier: Modifier = Modifier,
+) {
     val countDescription = pluralStringResource(
         R.plurals.habit_detail_count_description,
         state.beadsInJar,
@@ -165,12 +187,12 @@ internal fun BeadCount(state: HabitDetailState, metrics: ConsoleMetrics, modifie
         BitraRollingNumber(
             value = state.beadsInJar,
             style = countStyle,
-            color = CountInk,
+            color = light.ink(CountInk),
         )
         Text(
             text = stringResource(R.string.habit_detail_count_total, state.jarSize.beads),
             style = totalStyle,
-            color = TotalInk,
+            color = light.inkSoft(TotalInk),
             modifier = Modifier.padding(start = metrics.at(TOTAL_GAP), top = with(density) { drop.toDp() }),
         )
     }
@@ -180,6 +202,7 @@ internal fun BeadCount(state: HabitDetailState, metrics: ConsoleMetrics, modifie
 @Composable
 internal fun ConsolePlinth(
     state: HabitDetailState,
+    light: RoomLight,
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -192,10 +215,11 @@ internal fun ConsolePlinth(
     val lift = if (LocalConfiguration.current.screenHeightDp >= LIFT_MIN_HEIGHT_DP) StageLift else 0.dp
     BoxWithConstraints(modifier = modifier) {
         val kind = ConsoleMetrics(maxWidth).kind
+        val console = ImageBitmap.imageResource(kind.console)
+        Box(modifier = Modifier.matchParentSize().litBy(light).consolePlinth(console, kind))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .consolePlinth(ImageBitmap.imageResource(kind.console), kind)
                 .navigationBarsPadding()
                 .padding(start = PlinthSide, end = PlinthSide, top = 18.dp, bottom = 16.dp + lift),
         ) {
@@ -204,7 +228,7 @@ internal fun ConsolePlinth(
                 Text(
                     text = stringResource(R.string.habit_detail_locked),
                     style = MaterialTheme.typography.bodySmall,
-                    color = PaceInk,
+                    color = light.inkSoft(PaceInk),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
                 )
@@ -215,7 +239,7 @@ internal fun ConsolePlinth(
                     onIntent(if (state.isJarFullPending) HabitDetailIntent.SealJar else HabitDetailIntent.DropBead)
                 },
                 enabled = state.isMainActionEnabled,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().buttonWidth().nightEdge(light),
             )
         }
     }

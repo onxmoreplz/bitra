@@ -1,16 +1,20 @@
 package com.habittracker.bitra.feature.habitlist
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -22,32 +26,27 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
-import com.habittracker.bitra.core.designsystem.component.PlankFace
-import com.habittracker.bitra.core.designsystem.component.RoomLight
-import com.habittracker.bitra.core.designsystem.component.litBy
-import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
-import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
+import com.habittracker.bitra.core.designsystem.component.PlankFace
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.drawNightHalo
+import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarStill
 import com.habittracker.bitra.core.jarscene.cachedSettledPile
 import com.habittracker.bitra.core.jarscene.settledPile
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.runtime.produceState
+import kotlin.math.roundToInt
 
 /**
  * 선반 위의 병 하나. 위에서부터 이름 → 담은 수, 그 아래에 병.
@@ -229,23 +228,6 @@ private fun Modifier.jarBackdrop(
     )
 }
 
-/** 밤에는 병과 모래시계가 어두운 벽에 묻히지 않게 둘레에 은은한 빛을 둔다 (2026-12-26). */
-internal fun DrawScope.drawNightHalo(floor: Float, jarHeight: Float, strength: Float) {
-    if (strength == 0f) return
-    val center = Offset(size.width / 2f, floor - jarHeight * HALO_CENTER)
-    val radius = jarHeight * HALO_RADIUS
-    drawCircle(
-        brush = Brush.radialGradient(
-            colorStops = HaloFade.map { (at, share) -> at to HaloLight.copy(alpha = HALO_ALPHA * share * strength) }
-                .toTypedArray(),
-            center = center,
-            radius = radius,
-        ),
-        radius = radius,
-        center = center,
-    )
-}
-
 /**
  * 병이 코스터 위에 서 있는 느낌: 병 밑의 작은 접촉 그림자, 오늘 담은 병은 병목의 끈과 이름표.
  * 안 담은 병은 조금 어둡게 눌러 둔다.
@@ -271,13 +253,6 @@ private fun Modifier.jarOnShelf(
         drawJarTag(art.tag, tagAlpha())
     }
 
-private val HaloLight = Color(0xFFFFF4E6)
-
-/** 가운데서 멀어질수록 옅어지는 정도 (거리, 짙기). 끝이 동그랗게 보이지 않게 천천히 사라진다. */
-private val HaloFade = listOf(0f to 1f, 0.25f to 0.80f, 0.5f to 0.40f, 0.75f to 0.11f, 1f to 0f)
-private const val HALO_ALPHA = 0.28f
-private const val HALO_CENTER = 0.42f
-private const val HALO_RADIUS = 1.0f
 private const val SETTLED_CAPACITY = 100
 private const val TAG_FADE_MILLIS = 300
 private val SHELF_LOADING_SIZE = 30.dp

@@ -27,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.center
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
@@ -39,9 +41,14 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
-import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
+import com.habittracker.bitra.core.designsystem.component.Lamp
+import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.beadOrdinalText
+import com.habittracker.bitra.core.designsystem.component.lampLit
+import com.habittracker.bitra.core.designsystem.component.litBy
+import com.habittracker.bitra.core.designsystem.component.restAtNight
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.jarscene.JarScene
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarSceneState
@@ -56,6 +63,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun DetailStage(
     state: HabitDetailState,
+    light: RoomLight,
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -72,14 +80,29 @@ internal fun DetailStage(
                 minWall = statusBarHeight() + TopBarRoom + metrics.jarHeight(state.jarSize) - tableFloor,
                 tableFloor = tableFloor,
                 modifier = Modifier.verticalScroll(rememberScrollState()),
-                wall = { Box(modifier = Modifier.consoleWall(wall, metrics.kind)) },
-                console = { HabitSheet(state = state, onIntent = onIntent, onShelfSlotPlace = { shelfSlot = it }) },
+                wall = {
+                    Box(
+                        modifier = Modifier
+                            .restAtNight(light)
+                            .lampLit(light) { jarLamp(metrics, state.jarSize, tableTop = size.height) }
+                            .consoleWall(wall, metrics.kind),
+                    )
+                },
+                console = {
+                    HabitSheet(state = state, light = light, onIntent = onIntent, onShelfSlotPlace = { shelfSlot = it })
+                },
                 onTable = {
-                    TableTop(state = state, metrics = metrics, shelfSlot = { shelfSlot }, onIntent = onIntent)
+                    TableTop(
+                        state = state,
+                        metrics = metrics,
+                        light = light,
+                        shelfSlot = { shelfSlot },
+                        onIntent = onIntent,
+                    )
                 },
             )
         }
-        ConsolePlinth(state = state, onIntent = onIntent)
+        ConsolePlinth(state = state, light = light, onIntent = onIntent)
     }
 }
 
@@ -116,6 +139,7 @@ private fun StageLayout(
 private fun TableTop(
     state: HabitDetailState,
     metrics: ConsoleMetrics,
+    light: RoomLight,
     shelfSlot: () -> Offset?,
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
@@ -134,6 +158,7 @@ private fun TableTop(
                 TodayDish(
                     state = state,
                     beadDiameter = beadDiameter,
+                    light = light,
                     onDrop = { onIntent(HabitDetailIntent.DropBead) },
                     modifier = Modifier.standOnFloor(
                         centerX = min(
@@ -145,10 +170,11 @@ private fun TableTop(
                     ),
                 )
             }
-            OnWall(state = state, metrics = metrics, floor = maxHeight)
+            OnWall(state = state, metrics = metrics, light = light, floor = maxHeight)
         }
         JarOnTable(
             state = state,
+            light = light,
             sceneReady = sceneReady,
             onReady = { sceneReady = true },
             jarHeight = jarHeight,
@@ -171,7 +197,13 @@ private fun TableTop(
 
 /** 벽 왼쪽 위에 건 시작한 날과 오른쪽 위에 적힌 담은 수. [floor] 는 병 바닥줄의 높이다. */
 @Composable
-private fun OnWall(state: HabitDetailState, metrics: ConsoleMetrics, floor: Dp, modifier: Modifier = Modifier) {
+private fun OnWall(
+    state: HabitDetailState,
+    metrics: ConsoleMetrics,
+    light: RoomLight,
+    floor: Dp,
+    modifier: Modifier = Modifier,
+) {
     // 담기 안내(스낵바)가 내려와도 가리지 않는 높이에 둔다. 벽이 낮은 화면에서는 접시·지시선 위까지만 올린다
     val clearance = metrics.at(CALLOUT_CLEARANCE) + metrics.at(COUNT_SIZE) + CountGap
     val countTop = min(statusBarHeight() + CountTop, floor - clearance)
@@ -184,12 +216,13 @@ private fun OnWall(state: HabitDetailState, metrics: ConsoleMetrics, floor: Dp, 
                 modifier = Modifier.offset(
                     x = metrics.at(metrics.kind.spots.tagX - StartTagArt.WIDTH / 2),
                     y = countTop + metrics.at(NAIL_BELOW_COUNT - StartTagArt.NAIL_Y),
-                ),
+                ).lampLit(light) { Lamp(center = size.center, radius = size.maxDimension * TAG_LAMP_REACH) },
             )
         }
         BeadCount(
             state = state,
             metrics = metrics,
+            light = light,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = countTop, end = metrics.at(metrics.kind.countEnd)),
@@ -216,6 +249,7 @@ private fun JarShadow(jarSize: JarSize, kind: ConsoleKind, visible: Boolean, mod
 @Composable
 private fun JarOnTable(
     state: HabitDetailState,
+    light: RoomLight,
     sceneReady: Boolean,
     onReady: () -> Unit,
     jarHeight: Dp,
@@ -242,10 +276,14 @@ private fun JarOnTable(
             ) {
                 JarScene(
                     state = sceneStateOf(state, clearance),
-                    calloutStyle = MaterialTheme.typography.bodySmall.copy(fontSize = CalloutTextSize),
+                    calloutStyle = MaterialTheme.typography.bodySmall.copy(
+                        fontSize = CalloutTextSize,
+                        // 장면과 함께 빛을 받아 크림색으로 가라앉는다
+                        color = if (light.look.ink == null) Color.Unspecified else Color.White,
+                    ),
                     onPileSettle = { onIntent(HabitDetailIntent.PileSettled(it)) },
                     onFirstFrame = onReady,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().litBy(light, near = true),
                 )
             }
         }
@@ -332,3 +370,6 @@ private val LoadingJarWidth = 72.dp
 private const val LOADING_TOP = 0.365f
 private const val SCENE_FADE_MILLIS = 300
 private const val SHADOW_FADE_MILLIS = 300
+
+/** 벽에 건 천은 글자가 읽히게 온통 등 아래에 둔다. */
+private const val TAG_LAMP_REACH = 3f

@@ -6,13 +6,13 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -27,6 +27,10 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import com.habittracker.bitra.core.designsystem.component.Lamp
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.lampLit
+import com.habittracker.bitra.core.designsystem.component.restAtNight
 import kotlin.math.PI
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -40,15 +44,17 @@ internal fun HourglassStage(
     scene: StillScene,
     art: StillArt?,
     motion: StageMotion,
+    light: RoomLight,
     running: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxSize().background(WallColor)) {
+    Box(modifier = modifier.fillMaxSize().drawBehind { drawRect(light.shade(WallColor)) }) {
         if (art == null) return@Box
         val painter = remember(scene, art) { SandPainter(scene, art) }
         val high = remember(art) { art.high.mirrored() }
         val low = remember(art) { art.low.mirrored() }
-        Canvas(modifier = Modifier.fillMaxSize().graphicsLayer()) {
+        // 밤에는 유리 뒤에 등 하나가 켜져 검은 모래와 유리의 윤곽이 드러난다 (2026-12-28)
+        Canvas(modifier = Modifier.fillMaxSize().restAtNight(light).lampLit(light) { scene.lamp() }) {
             drawStill(high, scene, alpha = 1f)
             drawStill(low, scene, alpha = motion.sun.value)
         }
@@ -68,6 +74,11 @@ internal fun HourglassStage(
         Canvas(modifier = Modifier.fillMaxSize().graphicsLayer()) { drawGlass(scene, art, motion) }
     }
 }
+
+private fun StillScene.lamp() = Lamp(
+    center = Offset(centreX, y(GlassShape.HEIGHT * LAMP_HEIGHT)),
+    radius = GlassShape.HEIGHT * LAMP_REACH * cm,
+)
 
 /** 떨어지는 줄기만 매 프레임 다시 그린다. 화면이 보이지 않으면 멈춘다. */
 @Composable
@@ -151,3 +162,7 @@ private const val CHANGES_FROM = 60f
 private const val CHANGES_TO = 120f
 private const val SHINES_UNTIL = 25f
 private const val SHINES_FROM = 150f
+
+/** 유리 뒤의 등: 높이와 빛이 닿는 거리 (유리 높이에 대한 비율). */
+private const val LAMP_HEIGHT = 0.42f
+private const val LAMP_REACH = 0.72f

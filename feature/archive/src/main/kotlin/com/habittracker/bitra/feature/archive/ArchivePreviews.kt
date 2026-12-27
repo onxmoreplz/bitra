@@ -2,12 +2,16 @@ package com.habittracker.bitra.feature.archive
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.DiaryVolume
 
 @Composable
-private fun Archive(state: ArchiveState) {
-    HabitTrackerTheme { ArchiveScreen(state = state, onIntent = {}, onBack = {}) }
+private fun Archive(state: ArchiveState, dayPart: DayPart? = null) {
+    HabitTrackerTheme {
+        ArchiveScreen(state = state, onIntent = {}, onBack = {}, light = rememberCloseUpLight(dayPart))
+    }
 }
 
 /** 첫해: 병 넷, 지난해 다이어리는 아직 없다. */
@@ -45,3 +49,13 @@ internal fun ArchiveManyJarsPreview() = Archive(manyJars(MANY))
 @Preview
 @Composable
 internal fun ArchiveOneHabitPreview() = Archive(manyJars(MANY).copy(shownHabitId = "b"))
+
+/** 밤: 책과 병, 화병 곁에 등이 켜진다 (2026-12-28). */
+@Preview
+@Composable
+internal fun ArchiveNightPreview() = Archive(FourJars.copy(diaries = SampleDiaries), DayPart.NIGHT)
+
+/** 밤에 습관을 골라 볼 때: 고르는 글자와 병 이름이 모두 읽히는지 본다. */
+@Preview
+@Composable
+internal fun ArchiveNightManyJarsPreview() = Archive(manyJars(MANY), DayPart.NIGHT)

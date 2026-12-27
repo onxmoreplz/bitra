@@ -40,6 +40,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.ink
+import com.habittracker.bitra.core.designsystem.component.inkSoft
 import com.habittracker.bitra.core.designsystem.theme.Fraunces
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
 import com.habittracker.bitra.core.designsystem.theme.toTextDp
@@ -54,7 +57,13 @@ import kotlin.math.roundToInt
  * 정하는 동안과 다 흐른 뒤에는 아래 더미의 꼭대기에, 흐르는 동안에는 위 칸의 윗면에 걸린다.
  */
 @Composable
-internal fun SandLabels(state: HourglassState, scene: StillScene, motion: StageMotion, modifier: Modifier = Modifier) {
+internal fun SandLabels(
+    state: HourglassState,
+    scene: StillScene,
+    motion: StageMotion,
+    light: RoomLight,
+    modifier: Modifier = Modifier,
+) {
     Crossfade(
         targetState = state.phase,
         animationSpec = tween(LABEL_FADE_MILLIS),
@@ -62,7 +71,7 @@ internal fun SandLabels(state: HourglassState, scene: StillScene, motion: StageM
         modifier = modifier.fillMaxSize(),
     ) { phase ->
         if (phase == HourglassPhase.Running) {
-            TimeLeft(left = state.left, scene = scene, motion = motion)
+            TimeLeft(left = state.left, scene = scene, motion = motion, ink = light.ink(Ink))
         } else {
             val note = state.hours?.takeIf { phase == HourglassPhase.Done }?.let { hoursText(it) }
             Minutes(
@@ -70,13 +79,22 @@ internal fun SandLabels(state: HourglassState, scene: StillScene, motion: StageM
                 note = note ?: stringResource(R.string.hourglass_hint),
                 scene = scene,
                 motion = motion,
+                light = light,
             )
         }
     }
 }
 
 @Composable
-private fun Minutes(minutes: Int, note: String, scene: StillScene, motion: StageMotion, modifier: Modifier = Modifier) {
+private fun Minutes(
+    minutes: Int,
+    note: String,
+    scene: StillScene,
+    motion: StageMotion,
+    light: RoomLight,
+    modifier: Modifier = Modifier,
+) {
+    val ink = light.ink(Ink)
     val unit = scene.unit
     val peak = { scene.y(SandShape.peak(motion.lower.value)) }
     // 모래가 적으면 숫자가 나무 구슬과 겹치므로 선은 여기까지만 내려오고, 남은 만큼 꺾여 모래에 닿는다
@@ -84,17 +102,17 @@ private fun Minutes(minutes: Int, note: String, scene: StillScene, motion: Stage
     Box(
         modifier = modifier.fillMaxSize().drawBehind {
             val end = scene.centreX - LINE_SHORT * unit
-            drawLine(Ink, Offset(scene.margin, line()), Offset(end, line()), HAIRLINE * unit, alpha = LINE_ALPHA)
+            drawLine(ink, Offset(scene.margin, line()), Offset(end, line()), HAIRLINE * unit, alpha = LINE_ALPHA)
             val drop = peak() - LINE_GAP * unit
             if (drop - line() > unit) {
-                drawLine(Ink, Offset(end, line()), Offset(end, drop), HAIRLINE * unit, alpha = LINE_ALPHA)
+                drawLine(ink, Offset(end, line()), Offset(end, drop), HAIRLINE * unit, alpha = LINE_ALPHA)
             }
         },
     ) {
         Text(
             text = note,
             style = MaterialTheme.typography.bodySmall.copy(fontSize = scene.dp(NOTE_TEXT).toTextDp()),
-            color = SoftInk,
+            color = light.inkSoft(SoftInk),
             maxLines = 1,
             modifier = Modifier.hung(scene.margin) { line() - NOTE_ABOVE * unit * scene.textScale },
         )
@@ -106,7 +124,7 @@ private fun Minutes(minutes: Int, note: String, scene: StillScene, motion: Stage
             Text(
                 text = minutes.toString(),
                 style = numberStyle(scene, SETTING_TEXT),
-                color = Ink,
+                color = ink,
                 modifier = Modifier.alignByBaseline(),
             )
             Text(
@@ -116,7 +134,7 @@ private fun Minutes(minutes: Int, note: String, scene: StillScene, motion: Stage
                     fontWeight = FontWeight.SemiBold,
                     fontSize = scene.dp(UNIT_TEXT).toTextDp(),
                 ),
-                color = Ink,
+                color = ink,
                 modifier = Modifier.alignByBaseline().padding(start = scene.dp(UNIT_GAP)),
             )
         }
@@ -124,7 +142,13 @@ private fun Minutes(minutes: Int, note: String, scene: StillScene, motion: Stage
 }
 
 @Composable
-private fun TimeLeft(left: Duration, scene: StillScene, motion: StageMotion, modifier: Modifier = Modifier) {
+private fun TimeLeft(
+    left: Duration,
+    scene: StillScene,
+    motion: StageMotion,
+    ink: Color,
+    modifier: Modifier = Modifier,
+) {
     val unit = scene.unit
     val level = { SandShape.upperLevel(motion.upper.value) }
     val line = { scene.y(GlassShape.MIDDLE + level()) }
@@ -137,7 +161,7 @@ private fun TimeLeft(left: Duration, scene: StillScene, motion: StageMotion, mod
             alpha = SandPainter.fraction(motion.flip.value, LABEL_AFTER_FLIP, 1f)
         }.drawBehind {
             val end = scene.centreX - GlassShape.outside(level()) * scene.cm
-            drawLine(Ink, Offset(scene.margin, line()), Offset(end, line()), HAIRLINE * unit, alpha = LINE_ALPHA)
+            drawLine(ink, Offset(scene.margin, line()), Offset(end, line()), HAIRLINE * unit, alpha = LINE_ALPHA)
         },
     ) {
         Row(
@@ -150,7 +174,7 @@ private fun TimeLeft(left: Duration, scene: StillScene, motion: StageMotion, mod
             "%d:%02d".format(Locale.ROOT, seconds / MINUTE, seconds % MINUTE).forEach { letter ->
                 val cell = scene.dp(RUNNING_TEXT * if (letter.isDigit()) DIGIT_CELL else COLON_CELL)
                 Box(modifier = Modifier.alignByBaseline().width(cell), contentAlignment = Alignment.TopCenter) {
-                    Text(text = letter.toString(), style = style, color = Ink, softWrap = false, maxLines = 1)
+                    Text(text = letter.toString(), style = style, color = ink, softWrap = false, maxLines = 1)
                 }
             }
         }
@@ -159,7 +183,13 @@ private fun TimeLeft(left: Duration, scene: StillScene, motion: StageMotion, mod
 
 /** 돌에 얕게 새긴 글자 버튼: 위쪽 모서리는 그늘지고 아래쪽 모서리는 빛을 받는다. */
 @Composable
-internal fun EngravedButton(text: String, scene: StillScene, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun EngravedButton(
+    text: String,
+    scene: StillScene,
+    light: RoomLight,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val style = TextStyle(
@@ -177,9 +207,11 @@ internal fun EngravedButton(text: String, scene: StillScene, onClick: () -> Unit
             .padding(horizontal = 20.dp)
             .alpha(if (pressed) PRESSED_ALPHA else 1f),
     ) {
-        Text(text, Modifier.offset(y = edge).clearAndSetSemantics {}, color = EngravedLight, style = style)
+        // 밤에는 어두운 돌에 글자색을 채워 읽히게 하고, 아래 모서리에 닿던 햇빛은 지운다
+        val lit = if (light.look.ink == null) EngravedLight else Color.Transparent
+        Text(text, Modifier.offset(y = edge).clearAndSetSemantics {}, color = lit, style = style)
         Text(text, Modifier.offset(y = -edge / 2).clearAndSetSemantics {}, color = EngravedShade, style = style)
-        Text(text = text, style = style, color = EngravedInk)
+        Text(text = text, style = style, color = light.ink(EngravedInk))
     }
 }
 

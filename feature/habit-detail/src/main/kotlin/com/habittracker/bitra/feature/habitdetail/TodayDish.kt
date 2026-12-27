@@ -25,6 +25,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.inkSoft
+import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.jarscene.LooseBeads
 import com.habittracker.bitra.core.jarscene.LoosePile
 
@@ -36,6 +39,7 @@ import com.habittracker.bitra.core.jarscene.LoosePile
 internal fun TodayDish(
     state: HabitDetailState,
     beadDiameter: Dp,
+    light: RoomLight,
     onDrop: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -52,15 +56,15 @@ internal fun TodayDish(
             onClick = onDrop,
         ),
     ) {
-        DishImage(R.drawable.detail_dish, Modifier.requiredSize(dish.art))
+        DishImage(R.drawable.detail_dish, Modifier.requiredSize(dish.art).litBy(light, near = true))
         // 접시 그림보다 높이 쌓이므로 글줄까지의 자리를 다 쓴다 (층을 따로 두어 상자 밖은 잘린다)
         LooseBeads(
             pile = LoosePile(state.dishColors),
             beadDiameter = beadDiameter,
             floor = dish.beadFloor,
-            modifier = Modifier.size(dish.touch),
+            modifier = Modifier.size(dish.touch).litBy(light, near = true),
         )
-        DishImage(R.drawable.detail_dish_front, Modifier.requiredSize(dish.art))
+        DishImage(R.drawable.detail_dish_front, Modifier.requiredSize(dish.art).litBy(light, near = true))
         Text(
             text = if (left > 0) {
                 pluralStringResource(R.plurals.habit_detail_dish_left, left, left)
@@ -68,7 +72,7 @@ internal fun TodayDish(
                 stringResource(R.string.habit_detail_dish_empty)
             },
             style = MaterialTheme.typography.bodySmall,
-            color = DishInk,
+            color = light.inkSoft(DishInk),
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = dish.labelBottom).width(DishLabelWidth),
         )

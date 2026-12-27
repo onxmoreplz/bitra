@@ -33,6 +33,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.designsystem.component.DiaryCover
+import com.habittracker.bitra.core.designsystem.component.Lamp
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.paperLit
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.DiaryEntry
@@ -48,13 +51,14 @@ internal fun DiarySpread(
     state: DiaryListState,
     today: LocalDate,
     selected: LocalDate,
+    light: RoomLight,
     onIntent: (DiaryListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxSize()) {
         OpenBook(
             cover = DiaryCover.of(state.bookYear ?: today.year),
-            modifier = Modifier.weight(1f).padding(top = SpreadTop),
+            modifier = Modifier.weight(1f).padding(top = SpreadTop).paperLit(light) { Lamp(center, size.maxDimension) },
             left = { MonthPage(state = state, onIntent = onIntent) },
             right = {
                 Column(
@@ -70,7 +74,7 @@ internal fun DiarySpread(
                 }
             },
         )
-        if (state.canOpenSelected) OpenButton(state = state, onIntent = onIntent)
+        if (state.canOpenSelected) OpenButton(state = state, light = light, onIntent = onIntent)
     }
 }
 

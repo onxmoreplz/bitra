@@ -1,14 +1,10 @@
 package com.habittracker.bitra.core.designsystem.component
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -23,16 +19,15 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
 import com.habittracker.bitra.core.designsystem.R
 import com.habittracker.bitra.core.model.DayPart
 
 /**
- * 메인 화면의 방에 드는 빛 (2026-12-26, 사용자 요청: 채도를 빼고 밝기와 빛의 모양으로만 구분한다).
+ * 방에 드는 빛 (2026-12-26, 사용자 요청: 채도를 빼고 밝기와 빛의 모양으로만 구분한다).
  * 벽은 [RoomLook] 의 색으로 칠하고, 선반·병·가구·마루는 [litBy] 로 같은 빛을 받는다. 글자와 버튼은 빛을 받지 않는다.
  * 시간대가 바뀌면 값이 서서히 넘어가며, 그 값은 그리기 단계에서만 읽는다 (CMP-03).
+ * [closeUp] 은 물건 하나를 가까이 보는 상세 화면의 빛이다 ([rememberCloseUpLight]): 메인보다 밝고 [lampLit] 의 등이 켜진다.
  */
 @Stable
 class RoomLight internal constructor(
@@ -40,17 +35,43 @@ class RoomLight internal constructor(
     private val tint: State<Color>,
     private val grey: State<Float>,
     private val dark: State<Float>,
+    private val closeUp: Boolean = false,
 ) {
     /** 밤의 짙기 0~1. 병 둘레와 보관함의 불빛이 이만큼 드러난다. */
     val darkness: Float get() = dark.value
 
     /** 이 빛을 받은 물건의 색. 밝은 낮이면 null 이라 아무것도 덧그리지 않는다. [near] 는 밤에도 또렷해야 하는 병과 모래시계다. */
-    fun filter(near: Boolean = false): ColorFilter? {
-        val color = if (near) lerp(tint.value, Color.White, NEAR_LIFT * darkness) else tint.value
-        if (color == Color.White && grey.value == 0f) return null
+    fun filter(near: Boolean = false): ColorFilter? = when {
+        near && closeUp -> filterOf(lerp(tint.value, CloseUpNear, darkness), grey.value * (1f - darkness))
+        near -> filterOf(lerp(tint.value, Color.White, NEAR_LIFT * darkness), grey.value)
+        else -> filterOf(tint.value, grey.value)
+    }
+
+    /** 이 빛을 받은 단색. 그림 없이 칠하는 바탕과 선에 쓴다. */
+    fun shade(color: Color): Color = color * tint.value
+
+    /** 등 바로 아래의 물건에 거는 빛. */
+    internal fun lampFilter(): ColorFilter? = filterOf(lampColor(), grey.value)
+
+    /** 등에서 멀어진 곳은 등 아래보다 이만큼 어둡다 (곱하는 색). */
+    internal fun lampFalloff(): Color {
+        val lamp = lampColor()
+        return Color(tint.value.red / lamp.red, tint.value.green / lamp.green, tint.value.blue / lamp.blue)
+    }
+
+    /** 등 아래에서 읽는 종이의 밝은 가운데와 어두운 가장자리 (곱하는 색). 종이는 밤에도 읽을 만큼 밝다. */
+    internal fun paper(): Pair<Color, Color> {
+        val dim = lerp(Color.White, tint.value, PAPER_DIM * (1f - darkness))
+        return lerp(dim, PaperCentre, darkness) to lerp(dim, PaperEdge, darkness)
+    }
+
+    private fun lampColor(): Color = lerp(tint.value, CloseUpLamp, darkness)
+
+    private fun filterOf(color: Color, grey: Float): ColorFilter? {
+        if (color == Color.White && grey == 0f) return null
         return ColorFilter.colorMatrix(
             ColorMatrix().apply {
-                setToSaturation(1f - grey.value)
+                setToSaturation(1f - grey)
                 listOf(color.red, color.green, color.blue).forEachIndexed { row, scale ->
                     repeat(RGB) { column -> this[row, column] *= scale }
                 }
@@ -107,7 +128,25 @@ class RoomLook private constructor(
             pattern = R.drawable.wall_light_night,
             tint = Color(0xFF727172),
             grey = 0.36f,
-            wallInk = WallInk(strong = Color(0xFFF4ECDE), soft = Color(0xFFCFC8BC)),
+            wallInk = NightWallInk,
+        )
+
+        /** 상세 화면의 땅거미와 밤 (2026-12-28 사용자 요청 "너무 어둡지 않게"). 낮에는 빛을 입히지 않는다. */
+        val CloseUpDusk = RoomLook(
+            wall = Color.White,
+            lit = Color.White,
+            pattern = null,
+            tint = Color(0xFFDDD9D5),
+            grey = 0.14f,
+            wallInk = WallInk(soft = Color(0xFF55504A)),
+        )
+        val CloseUpNight = RoomLook(
+            wall = Color.White,
+            lit = Color.White,
+            pattern = null,
+            tint = Color(0xFF6E6B69),
+            grey = 0.28f,
+            wallInk = NightWallInk,
         )
 
         fun of(part: DayPart?): RoomLook = when (part) {
@@ -118,6 +157,12 @@ class RoomLook private constructor(
             DayPart.DUSK -> Dusk
             DayPart.NIGHT -> Night
         }
+
+        fun closeUp(part: DayPart?): RoomLook = when (part) {
+            DayPart.DUSK -> CloseUpDusk
+            DayPart.NIGHT -> CloseUpNight
+            else -> Noon
+        }
     }
 }
 
@@ -125,14 +170,25 @@ class RoomLook private constructor(
 @Immutable
 private class WallInk(val strong: Color? = null, val soft: Color? = null)
 
+private val NightWallInk = WallInk(strong = Color(0xFFF4ECDE), soft = Color(0xFFCFC8BC))
+
 /** [part] 의 빛. 시간대 배경을 껐으면 null 을 넘긴다. */
 @Composable
-fun rememberRoomLight(part: DayPart?): RoomLight {
-    val look = RoomLook.of(part)
+fun rememberRoomLight(part: DayPart?): RoomLight = rememberLight(RoomLook.of(part), part, closeUp = false)
+
+/**
+ * 상세 화면(습관 상세·보관함·다이어리·모래시계)의 빛 (2026-12-28). 메인과 같은 [part] 를 받아 땅거미와 밤에만 어두워진다.
+ * 메인보다 한 단계 밝고, 보는 물건 곁에 등 하나를 켠다.
+ */
+@Composable
+fun rememberCloseUpLight(part: DayPart?): RoomLight = rememberLight(RoomLook.closeUp(part), part, closeUp = true)
+
+@Composable
+private fun rememberLight(look: RoomLook, part: DayPart?, closeUp: Boolean): RoomLight {
     val tint = animateColorAsState(look.tint, tween(LIGHT_TURN_MILLIS), label = "roomTint")
     val grey = animateFloatAsState(look.grey, tween(LIGHT_TURN_MILLIS), label = "roomGrey")
     val dark = animateFloatAsState(if (part == DayPart.NIGHT) 1f else 0f, tween(LIGHT_TURN_MILLIS), label = "roomDark")
-    return remember(look, tint, grey, dark) { RoomLight(look, tint, grey, dark) }
+    return remember(look, tint, grey, dark) { RoomLight(look, tint, grey, dark, closeUp) }
 }
 
 /** 그림에 방의 빛을 입힌다. 그림자가 상자 밖으로 넘치는 물건이 많아 [LAYER_BLEED] 만큼 넓게 받는다. */
@@ -153,30 +209,21 @@ fun ContentDrawScope.drawLit(filter: ColorFilter?) {
     }
 }
 
-/** 밤에는 벽이 어두워 상태 바와 내비게이션 바의 아이콘을 밝게 바꾼다. 화면을 떠나면 어두운 아이콘으로 되돌린다. */
-@Composable
-fun NightSystemBars(night: Boolean) {
-    val view = LocalView.current
-    DisposableEffect(view, night) {
-        val window = view.context.activity()?.window
-        val bars = window?.let { WindowCompat.getInsetsController(it, view) }
-        fun show(darkIcons: Boolean) {
-            bars?.isAppearanceLightStatusBars = darkIcons
-            bars?.isAppearanceLightNavigationBars = darkIcons
-        }
-        if (night) show(darkIcons = false)
-        onDispose { if (night) show(darkIcons = true) }
-    }
-}
-
-private tailrec fun Context.activity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.activity()
-    else -> null
-}
-
 /** 시간대가 넘어가는 시간. */
 internal const val LIGHT_TURN_MILLIS = 1_600
 private const val NEAR_LIFT = 0.36f
 private const val RGB = 3
-private val LAYER_BLEED = 40.dp
+
+/** 그림자가 상자 밖으로 넘치는 물건을 위해 빛을 이만큼 넓게 입힌다. */
+internal val LAYER_BLEED = 40.dp
+
+/** 상세 화면의 밤: 바로 앞의 병, 등이 비춘 자리, 등 아래 종이의 가운데와 가장자리. */
+private val CloseUpNear = Color(0xFFE6DFD6)
+private val CloseUpLamp = Color(0xFFB0AAA1)
+private val PaperCentre = Color(0xFFEDE9E3)
+private val PaperEdge = Color(0xFFC2BFBB)
+
+/** 밤이 아닐 때 종이는 방의 빛을 이만큼만 받는다. */
+private const val PAPER_DIM = 0.35f
+
+private operator fun Color.times(light: Color) = Color(red * light.red, green * light.green, blue * light.blue, alpha)

@@ -8,8 +8,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.designsystem.component.BitraSheetHandle
+import com.habittracker.bitra.core.designsystem.component.pageLit
+import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.DayPart
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
@@ -71,6 +74,19 @@ private fun previewHistory(start: LocalDate, limit: Int = 3): HabitDetailState {
 @Composable
 internal fun HistoryPagePreview() {
     HabitTrackerTheme { HistoryPage(state = previewHistory(LocalDate.of(2026, 3, 9)), onIntent = {}) }
+}
+
+/** 밤에 보는 기록: 등 아래에 놓인 종이 (2026-12-28). */
+@Preview
+@Composable
+internal fun HistoryNightPreview() {
+    HabitTrackerTheme {
+        HistoryPage(
+            state = previewHistory(LocalDate.of(2026, 3, 9)),
+            onIntent = {},
+            modifier = Modifier.pageLit(rememberCloseUpLight(DayPart.NIGHT)),
+        )
+    }
 }
 
 /** 이달에 막 시작한 사람: 달 하나가 크게 놓인다. */

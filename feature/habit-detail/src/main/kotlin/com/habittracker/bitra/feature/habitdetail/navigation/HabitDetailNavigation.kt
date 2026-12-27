@@ -6,6 +6,7 @@ import androidx.navigation.NavOptionsBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.feature.habitdetail.HabitDetailRoute
 
 internal const val HABIT_ID_ARG = "habitId"
@@ -21,6 +22,7 @@ fun NavController.navigateToHabitDetail(
 ) = navigate("habit/$habitId?$OPEN_INVITE_ARG=$openInvite", builder)
 
 fun NavGraphBuilder.habitDetailScreen(
+    dayPart: () -> DayPart?,
     onBack: () -> Unit,
     onOpenHabit: (String) -> Unit,
     onRequireUpgrade: () -> Unit,
@@ -35,6 +37,11 @@ fun NavGraphBuilder.habitDetailScreen(
             },
         ),
     ) {
-        HabitDetailRoute(onBack = onBack, onOpenHabit = onOpenHabit, onRequireUpgrade = onRequireUpgrade)
+        HabitDetailRoute(
+            onBack = onBack,
+            onOpenHabit = onOpenHabit,
+            onRequireUpgrade = onRequireUpgrade,
+            dayPart = dayPart(),
+        )
     }
 }

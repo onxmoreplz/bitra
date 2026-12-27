@@ -2,7 +2,9 @@ package com.habittracker.bitra.feature.hourglass
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.HourglassRun
 import java.time.Duration
 import java.time.Instant
@@ -13,8 +15,14 @@ private val PreviewLeft = Duration.ofSeconds(984)
 private val PreviewHours = HourglassHours(LocalTime.of(9, 53), LocalTime.of(10, 18))
 
 @Composable
-private fun PreviewScreen(state: HourglassState) = HabitTrackerTheme {
-    HourglassScreen(state = state, onIntent = {}, onBack = {}, loadedAtOnce = true)
+private fun PreviewScreen(state: HourglassState, dayPart: DayPart? = null) = HabitTrackerTheme {
+    HourglassScreen(
+        state = state,
+        onIntent = {},
+        onBack = {},
+        light = rememberCloseUpLight(dayPart),
+        loadedAtOnce = true,
+    )
 }
 
 @Preview
@@ -47,4 +55,16 @@ internal fun HourglassDonePreview() = PreviewScreen(
         turnedAt = PreviewStart,
         hours = PreviewHours,
     ),
+)
+
+/** 밤: 유리 뒤에 등 하나 (2026-12-28). */
+@Preview
+@Composable
+internal fun HourglassNightPreview() = PreviewScreen(HourglassState(), DayPart.NIGHT)
+
+@Preview
+@Composable
+internal fun HourglassNightRunningPreview() = PreviewScreen(
+    HourglassState(phase = HourglassPhase.Running, turnedAt = PreviewStart, left = PreviewLeft),
+    DayPart.NIGHT,
 )

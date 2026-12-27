@@ -7,11 +7,13 @@ import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.data.repository.HabitRepository
 import com.habittracker.bitra.core.data.repository.SharedJarRepository
 import com.habittracker.bitra.core.data.time.TimeSource
+import com.habittracker.bitra.core.data.time.dayPart
+import com.habittracker.bitra.core.data.time.dayParts
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.HabitCreation
-import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.nameWithoutId
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -30,7 +32,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class HabitListViewModel @Inject constructor(
@@ -61,15 +62,15 @@ class HabitListViewModel @Inject constructor(
                 activeHours = hours,
                 oliveGrewTo = stage.takeIf { seen != null && stage > seen },
                 // 첫 화면부터 맞는 빛이라야 흰 벽이 번쩍이지 않는다
-                dayPart = dayPart(services.settings.daylight.value),
+                dayPart = timeSource.dayPart(services.settings.daylight.value),
             )
         }
         observeCards()
         observeDiaries()
         observeHourglass()
         // 시간대가 바뀌는 시각에는 DayTurn 이 시계를 다시 읽게 한다
-        timeSource.recheck(services.settings.daylight)
-            .onEach { on -> mutableState.update { it.copy(dayPart = dayPart(on)) } }
+        timeSource.dayParts(services.settings.daylight)
+            .onEach { part -> mutableState.update { it.copy(dayPart = part) } }
             .launchIn(viewModelScope)
         accountRepository.account
             .map { account -> (account as? Account.SignedIn)?.displayName?.let(::nameWithoutId) }
@@ -84,10 +85,6 @@ class HabitListViewModel @Inject constructor(
             .onEach { count -> mutableState.update { it.copy(droppedGuestHabits = count) } }
             .launchIn(viewModelScope)
     }
-
-    /** 지금의 시간대. 시간대 배경을 껐으면 null. */
-    private fun dayPart(on: Boolean): DayPart? =
-        if (on) DayPart.at(timeSource.now().atZone(timeSource.zone()).toLocalTime()) else null
 
     /** "오늘"은 여기서 한 번 계산해 둔다. 날이 바뀌거나 서버 시각이 도착하면 새로 센다 ([TimeSource.corrections]). */
     @OptIn(ExperimentalCoroutinesApi::class)
