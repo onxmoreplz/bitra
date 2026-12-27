@@ -30,6 +30,8 @@ DIST, EYE = 330, 62                # 카메라 거리와 높이 (cm)
 # (모래시계 왼쪽, 오른쪽, 돌 모서리 위, 아래, 1dp 의 픽셀)
 FRAMES = {"phone": (290, 190, 720, 330, 2.25), "wide": (560, 360, 720, 330, 1.6)}
 GLASS = (125, 125, 500, 20, 2.5)
+# 새긴 글자의 자리: 모래시계 가운데에서 왼쪽으로, 돌 모서리에서 아래로, 반 너비 (dp)
+ENGRAVED = {"phone": (58, 129, 100), "wide": (125, 123, 130)}
 SUNS = {"high": (38, 36), "low": (29, 22)}
 FULL_MINUTES = 60
 SAMPLES = {"glass": 140, "still": 56}
@@ -134,7 +136,21 @@ def still(tmp, name, size, sun):
     world(0.22)
     sun_through_leaves(*SUNS[sun])
     light("AREA", (-150, -160, 120), (0, 8, 10), 24000, 120)
-    save(OUT, f"{name}.webp", shoot(sc, f"{tmp}/{name}.png", SAMPLES["still"])[..., :3], 90)
+    save(OUT, f"{name}.webp", smoothed(shoot(sc, f"{tmp}/{name}.png", SAMPLES["still"])[..., :3], size), 90)
+
+
+def smoothed(picture, size):
+    """글자를 새기는 자리의 돌 구멍을 메운다: 구멍이 글자 획처럼 읽혔다. 자리는 앱의 StillScene 과 같다."""
+    left, _, above, _, px = FRAMES[size]
+    aside, down, half = ENGRAVED[size]
+    x, y, w, h = ((left - aside) * px, (above + down) * px, half * px, 24 * px)
+    grey = cv2.cvtColor(picture, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    # 돌의 층은 가로로 흐르므로 가로로만 흐린 것과 견주어 구멍만 고른다
+    holes = (np.abs(cv2.GaussianBlur(grey, (0, 0), 26 * px / 2, sigmaY=0.6) - grey) > 6).astype(np.uint8)
+    holes = cv2.dilate(holes, np.ones((7, 11), np.uint8))
+    kept = np.zeros_like(holes)
+    kept[round(y - h):round(y + h), round(x - w):round(x + w)] = 1
+    return cv2.inpaint(picture, holes * kept, 4, cv2.INPAINT_TELEA)
 
 
 def fill_lower(minutes):

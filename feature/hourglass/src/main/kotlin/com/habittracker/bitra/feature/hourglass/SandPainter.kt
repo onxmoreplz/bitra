@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
@@ -189,19 +190,19 @@ internal class SandStream(private val scene: StillScene, art: StillArt) {
         val bottom = top + (scene.y(peak) - top) * head
         val slice = (bottom - top) / SLICES
         repeat(SLICES) { i ->
-            val from = top + slice * i
-            translate(scene.centreX - width * zoom / 2, from) {
-                drawContext.transform.scale(zoom, zoom, Offset.Zero)
-                // 그림 자체를 clock 만큼 내린다: 조각마다 같은 그림의 이어지는 자리를 보인다
-                val shift = (clock * tile - slice * i / zoom).mod(tile)
-                translate(top = shift) {
-                    drawRect(
-                        brush = brush,
-                        topLeft = Offset(0f, -shift),
-                        size = Size(width, slice / zoom + SEAM),
-                        alpha = 1f - THINS * i / SLICES,
-                    )
-                }
+            // 그림 자체를 clock 만큼 내린다: 조각마다 같은 그림의 이어지는 자리를 보인다
+            val shift = (clock * tile - slice * i / zoom).mod(tile)
+            withTransform({
+                translate(scene.centreX - width * zoom / 2, top + slice * i)
+                scale(zoom, zoom, Offset.Zero)
+                translate(top = shift)
+            }) {
+                drawRect(
+                    brush = brush,
+                    topLeft = Offset(0f, -shift),
+                    size = Size(width, slice / zoom + SEAM),
+                    alpha = 1f - THINS * i / SLICES,
+                )
             }
         }
         if (head >= 1f) drawHops(bottom, clock)
