@@ -15,7 +15,7 @@ jobs:
   shots:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[emulator shots]')
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
       - name: Firebase config (placeholder)
@@ -49,7 +49,9 @@ jobs:
           name: emulator-shots
           path: emulator-shots
           retention-days: 7
+      # 중간에 죽어도 그때까지 찍은 화면은 볼 수 있게 한다
       - name: Publish shots to a scratch branch
+        if: always() && hashFiles('emulator-shots/*.png') != ''
         run: |
           cp -r emulator-shots /tmp/emulator-shots
           git config user.name "github-actions[bot]"

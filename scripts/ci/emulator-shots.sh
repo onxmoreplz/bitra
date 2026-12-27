@@ -8,6 +8,11 @@ OUT=${1:-emulator-shots}
 DATA=/data/data/$PKG
 mkdir -p "$OUT"
 
+# 에뮬레이터가 통째로 죽을 때가 있어, 그때 러너의 메모리가 모자랐는지 볼 수 있게 5초마다 적어 둔다
+(while sleep 5; do echo "$(date +%T) $(free -m | awk '/Mem/ {print "used " $3 " of " $2}') emulator $(ps -eo rss,comm | awk '/qemu-system/ {print int($1 / 1024)}')"; done > "$OUT/host.txt") &
+WATCH=$!
+trap 'kill $WATCH; tail -3 "$OUT/host.txt"; sudo dmesg | tail -8 || true' EXIT
+
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; echo "shot $1"; }
 start() { adb shell am start -W -n "$PKG/.MainActivity" | grep -E "Status|TotalTime"; sleep "${1:-12}"; }
 bottom() { for _ in 1 2 3 4 5; do adb shell input swipe 540 1700 540 500 250; sleep 1; done; sleep 15; }
@@ -43,6 +48,13 @@ XML
   adb push /tmp/bitra_app.xml "$DATA/shared_prefs/bitra_app.xml" > /dev/null
   own
 }
+# 화면의 빛은 시간대를 따르므로, 언제 돌려도 같은 시각으로 보이게 기기의 시간대를 옮긴다. 날짜는 UTC 와 같게 둔다
+local_hour() {
+  local off=$(($1 - 10#$(date -u +%H))) zone=Etc/GMT
+  [ $off -gt 0 ] && zone="Etc/GMT-$off"
+  [ $off -lt 0 ] && zone="Etc/GMT+$((-off))"
+  adb shell cmd alarm set-timezone "$zone"; echo "timezone $(adb shell getprop persist.sys.timezone | tr -d '\r') $(adb shell date +%R | tr -d '\r')"
+}
 own() {
   local user
   user=$(adb shell stat -c %U "$DATA" | tr -d '\r')
@@ -64,6 +76,7 @@ adb install -r "$APK"
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
 adb shell cmd locale set-app-locales "$PKG" --locales ko-KR || true
 adb logcat -c
+local_hour 12
 start 15
 shot 00_first_run
 
@@ -241,6 +254,17 @@ adb shell dumpsys window | grep -m2 "type=statusBars frame" || true
 start 45
 shot 07_main_tall_status_bar
 tap "책 읽기" && sleep 30 && shot 08_detail_tall_status_bar || true
+adb shell am force-stop "$PKG"
+# 밤의 화면. 밤 그림을 그리다 에뮬레이터가 죽는 일이 잦아 맨 끝에 둔다 (2026-12-28)
+if [ "$((10#$(date -u +%H)))" -lt 7 ]; then local_hour 4; else local_hour 21; fi
+start 40
+shot 90_night_main
+adb shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|Graphics|Native Heap" > "$OUT/meminfo_night.txt" || true
+tap "책 읽기" && sleep 25 && shot 91_night_detail || true
+tap "구슬 담기" && sleep 10 && shot 92_night_detail_added && tap "되돌리기" && sleep 5 || true
+adb shell am force-stop "$PKG"
+start 30
+tap "보관함" && sleep 25 && shot 93_night_archive || true
 adb logcat -d -b crash > "$OUT/crash.txt" || true
 ls -la "$OUT"
 
