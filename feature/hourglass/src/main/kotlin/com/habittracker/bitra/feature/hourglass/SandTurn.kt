@@ -15,7 +15,7 @@ internal data class SandPoint(val x: Float, val z: Float)
  */
 internal object SandTurn {
     private const val SIDES = 48
-    private const val WALL_STEPS = 8
+    private const val WALL_STEPS = 24
     private const val CUTS = 18
 
     /** 아래 칸의 안쪽 옆모습. */
@@ -26,7 +26,7 @@ internal object SandTurn {
     /** 아래에 쌓여 있을 때의 옆모습. 왼쪽 아래에서 시작해 바닥, 오른쪽 벽, 꼭대기, 왼쪽 벽을 돈다. */
     fun resting(share: Float): List<SandPoint> {
         val level = SandShape.lowerLevel(share)
-        val walled = max(SandShape.FLOOR, level)
+        val walled = SandShape.rim(level)
         val wall = (0..WALL_STEPS).map { SandShape.FLOOR + (walled - SandShape.FLOOR) * it / WALL_STEPS }
             .map { SandPoint(SandShape.heapRadius(level, it), it) }
         val rim = wall.last().x

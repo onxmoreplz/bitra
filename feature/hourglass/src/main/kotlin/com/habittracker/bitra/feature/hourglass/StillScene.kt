@@ -49,25 +49,25 @@ internal class StillScene(size: Size, density: Float) {
         const val WIDE_RATIO = 0.62f
         const val PHONE_HEIGHT = 915f
         const val PHONE_MIN_WIDTH = 372f
-        const val PHONE_STONE = 181f
+        const val PHONE_STONE = 275f
         const val PHONE_SHIFT = 58f
         const val PHONE_MARGIN = 24f
         const val WIDE_HEIGHT = 841f
         const val WIDE_SCALE = 0.96f
-        const val WIDE_STONE = 199f
+        const val WIDE_STONE = 262f
         const val WIDE_SHIFT = 125f
         const val WIDE_MARGIN = 42f
         const val WIDE_TEXT = 1.3f
         const val MAX_SCALE = 1.3f
-        const val ENGRAVED_AT = 0.56f
+        const val ENGRAVED_AT = 0.47f
     }
 }
 
 /** 렌더링한 배경 한 장의 틀 (dp). [px] 는 1dp 의 픽셀이다. */
 internal data class StillFrame(val left: Float, val above: Float, val px: Float)
 
-internal val PhoneFrame = StillFrame(left = 290f, above = 800f, px = 2.25f)
-internal val WideFrame = StillFrame(left = 560f, above = 800f, px = 1.6f)
+internal val PhoneFrame = StillFrame(left = 290f, above = 720f, px = 2.25f)
+internal val WideFrame = StillFrame(left = 560f, above = 720f, px = 1.6f)
 
 /** 유리 그림의 틀 (dp): 가운데에서 좌우 [GLASS_HALF], 돌 모서리에서 위로 [GLASS_ABOVE]. */
 internal const val GLASS_HALF = 125f

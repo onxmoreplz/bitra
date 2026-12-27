@@ -12,18 +12,18 @@ class StillSceneTest {
     fun heightsMatchTheRenderedPicture() {
         val scene = StillScene(Size(412f, 915f), density = 1f)
         assertFalse(scene.wide)
-        assertEquals(734f, scene.ledge, 0.1f)
+        assertEquals(640f, scene.ledge, 0.1f)
         assertEquals(264f, scene.centreX, 0.1f)
-        assertEquals(498.8f, scene.neck.y, 0.5f)
-        assertEquals(288.9f, scene.y(GlassShape.HEIGHT), 0.5f)
+        assertEquals(404.8f, scene.neck.y, 0.5f)
+        assertEquals(194.9f, scene.y(GlassShape.HEIGHT), 0.5f)
     }
 
-    /** 담은 모래의 꼭대기: 25분이면 유리 바닥 위 모래가 4.3cm 쌓인다. */
+    /** 담은 모래의 꼭대기: 25분이면 돌에서 4.5cm 까지 쌓인다. */
     @Test
     fun theHeapStandsOnTheGlassFloor() {
         val scene = StillScene(Size(412f, 915f), density = 1f)
-        assertEquals(4.3f, SandShape.peak(25f / 60f), 0.05f)
-        assertEquals(636.5f, scene.y(SandShape.peak(25f / 60f)), 1f)
+        assertEquals(4.5f, SandShape.peak(25f / 60f), 0.05f)
+        assertEquals(538.8f, scene.y(SandShape.peak(25f / 60f)), 1f)
     }
 
     @Test
@@ -34,7 +34,7 @@ class StillSceneTest {
     fun theGlassFitsNarrowScreens() {
         listOf(Size(320f, 640f), Size(360f, 800f), Size(412f, 460f), Size(1280f, 800f)).forEach { size ->
             val scene = StillScene(size, density = 1f)
-            assertTrue("$size", scene.centreX + GlassShape.outside(GlassShape.REACH / 2) * scene.cm < size.width)
+            assertTrue("$size", scene.centreX + GlassShape.RADIUS * scene.cm < size.width)
             assertTrue("$size", scene.y(GlassShape.HEIGHT) > 0f)
         }
     }

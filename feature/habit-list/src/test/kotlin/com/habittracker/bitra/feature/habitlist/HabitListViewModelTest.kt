@@ -82,14 +82,21 @@ class HabitListViewModelTest {
         assertEquals(HabitListSideEffect.NavigateToHourglass, viewModel.sideEffect.first())
     }
 
-    /** 흐르기 시작하면 선반의 모래시계가 가득 차고, 멈추면 다시 시간대를 따른다. */
+    /** 평소에는 모래가 모두 아래에 있고, 흐르기 시작하면 위가 가득 찬다. */
     @Test
     fun theShelfHourglassFollowsTheRunningTimer() = runTest {
-        assertNull(viewModel.state.value.runningSand)
+        assertEquals(0, viewModel.state.value.sandQuarters)
         hourglass.turnOver(minutes = 25)
-        assertEquals(DayPart.MORNING, viewModel.state.value.runningSand)
+        assertEquals(4, viewModel.state.value.sandQuarters)
         hourglass.clear()
-        assertNull(viewModel.state.value.runningSand)
+        assertEquals(0, viewModel.state.value.sandQuarters)
+    }
+
+    @Test
+    fun theLastSandStaysOnTheShelfUntilTheEnd() {
+        assertEquals(3, HabitListReducer.sandQuarters(0.6f))
+        assertEquals(1, HabitListReducer.sandQuarters(0.01f))
+        assertEquals(0, HabitListReducer.sandQuarters(0f))
     }
 
     @Test

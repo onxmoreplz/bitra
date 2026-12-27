@@ -4,6 +4,8 @@
     <string name="hourglass_minutes">분</string>
     <string name="hourglass_hint">위로 밀면 모래가 늘어요</string>
     <string name="hourglass_turn">뒤집기</string>
+    <string name="hourglass_breathe_in">들이쉬고</string>
+    <string name="hourglass_breathe_out">내쉬고</string>
     <string name="hourglass_stop">멈추기</string>
     <string name="hourglass_again">한 번 더</string>
     <string name="hourglass_hours">%1$s – %2$s</string>

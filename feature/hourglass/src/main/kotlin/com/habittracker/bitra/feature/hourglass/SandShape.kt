@@ -19,14 +19,11 @@ internal object SandShape {
     /** 아래 모래의 바닥 (유리 두께 위에서 잰 높이). */
     const val FLOOR = 0.36f
 
-    /** 한 칸의 56% 를 채우면 가득이다. 그 위로는 뒤집을 때 모래가 움직일 자리다. */
-    private const val FILL = 0.56f
+    /** 한 칸의 62% 를 채우면 가득이다. 그 위로는 뒤집을 때 모래가 움직일 자리다. */
+    private const val FILL = 0.62f
     private const val SLICES = 240
     private const val STEPS = 120
     private const val ROUNDS = 24
-
-    /** 아래 칸의 벽이 곧은 데까지의 높이를 어림한 값: 모래는 이보다 높이 쌓이지 않는다. */
-    private const val LOWER_WALL = 5.2f
 
     /** 쌓인 모래의 꼭대기를 둥글리는 정도. */
     private const val PEAK_ROUND = 0.35f
@@ -43,7 +40,10 @@ internal object SandShape {
     /** 위 칸에 [share] 가 남았을 때 모래 가장자리의 높이 (목에서). */
     fun upperLevel(share: Float): Float = between(upper, share)
 
-    /** 아래 칸에 [share] 가 쌓였을 때 모래가 벽에 닿는 높이 ([GlassShape.WALL] 위에서). 벽에 닿지 않을 만큼 적으면 [FLOOR] 보다 낮다. */
+    /**
+     * 아래 칸에 [share] 가 쌓였을 때 비탈의 높이 ([GlassShape.WALL] 위에서).
+     * 비탈을 가장 불룩한 반지름까지 이었을 때의 높이라, 모래가 적으면 바닥보다 낮을 수 있다.
+     */
     fun lowerLevel(share: Float): Float = between(lower, share)
 
     /** 가운데에서 [r] 떨어진 곳의 더미 높이 ([GlassShape.WALL] 위에서). 꼭대기는 뾰족하지 않고 살짝 둥글다. */
@@ -55,9 +55,21 @@ internal object SandShape {
 
     /** 높이가 [level] 인 더미에서 [z] 높이의 반지름. 둘 다 [GlassShape.WALL] 위에서 잰다. */
     fun heapRadius(level: Float, z: Float): Float {
-        val wall = GlassShape.reach(GlassShape.REACH - z)
-        if (z <= level) return wall
-        return min(wall, max(0f, (level - z) / HEAP + GlassShape.RADIUS - GlassShape.WALL))
+        val slope = (level - z) / HEAP + GlassShape.RADIUS - GlassShape.WALL
+        return min(GlassShape.reach(GlassShape.REACH - z), max(0f, slope))
+    }
+
+    /** 더미가 유리벽에서 떨어져 비탈이 시작되는 높이. 벽에 닿지 않을 만큼 적으면 [FLOOR] 다. */
+    fun rim(level: Float): Float {
+        val slope = { z: Float -> (level - z) / HEAP + GlassShape.RADIUS - GlassShape.WALL }
+        var low = FLOOR
+        var high = max(FLOOR, level + HEAP * GlassShape.RADIUS)
+        if (slope(low) <= GlassShape.reach(GlassShape.REACH - low)) return FLOOR
+        repeat(ROUNDS) {
+            val middle = (low + high) / 2f
+            if (slope(middle) > GlassShape.reach(GlassShape.REACH - middle)) low = middle else high = middle
+        }
+        return low
     }
 
     private fun disc(radius: Float): Double = PI * radius * radius * SLICE
@@ -79,7 +91,7 @@ internal object SandShape {
 
     private fun solveLower(volume: Float): Float {
         var low = -HEAP * GlassShape.RADIUS
-        var high = GlassShape.MIDDLE - LOWER_WALL
+        var high = GlassShape.MIDDLE
         repeat(ROUNDS) {
             val middle = (low + high) / 2f
             val filled = (0..SLICES).sumOf { i ->

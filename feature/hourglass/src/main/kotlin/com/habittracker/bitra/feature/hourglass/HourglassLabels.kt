@@ -157,6 +157,30 @@ private fun TimeLeft(left: Duration, scene: StillScene, motion: StageMotion, mod
     }
 }
 
+/** 처음 세 번의 숨에 곁들이는 말. 벽의 빛과 함께 떠올랐다 가라앉는다. */
+@Composable
+internal fun BreathWords(breath: Breath, scene: StillScene, modifier: Modifier = Modifier) {
+    val word = breath.word ?: return
+    val spoken = if (word == BreathWord.In) R.string.hourglass_breathe_in else R.string.hourglass_breathe_out
+    Text(
+        text = stringResource(spoken),
+        style = TextStyle(
+            fontFamily = MaruBuri,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = scene.dp(BREATH_TEXT).toTextDp(),
+            letterSpacing = scene.dp(ENGRAVED_SPACING).toTextDp(),
+        ),
+        color = SoftInk,
+        maxLines = 1,
+        modifier = modifier
+            .hung(scene.margin) { scene.y(BREATH_HEIGHT) }
+            .graphicsLayer {
+                val light = breath.light.value
+                alpha = (light * (1f - light) * BREATH_FADE).coerceAtMost(1f)
+            },
+    )
+}
+
 /** 돌에 얕게 새긴 글자 버튼: 위쪽 모서리는 그늘지고 아래쪽 모서리는 빛을 받는다. */
 @Composable
 internal fun EngravedButton(text: String, scene: StillScene, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -253,3 +277,8 @@ private const val ENGRAVED_TEXT = 19f
 private const val ENGRAVED_SPACING = 1.2f
 private const val ENGRAVED_EDGE = 0.7f
 private const val PRESSED_ALPHA = 0.55f
+private const val BREATH_TEXT = 17f
+
+/** 숨의 말이 놓이는 높이 (돌 위 cm). 숫자 줄과 나무 구슬 사이다. */
+private const val BREATH_HEIGHT = 7.4f
+private const val BREATH_FADE = 6f

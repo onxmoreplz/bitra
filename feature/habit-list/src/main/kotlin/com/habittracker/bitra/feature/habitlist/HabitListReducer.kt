@@ -1,7 +1,6 @@
 package com.habittracker.bitra.feature.habitlist
 
 import com.habittracker.bitra.core.model.BeadDrop
-import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
@@ -9,7 +8,7 @@ import com.habittracker.bitra.core.model.JarProgress
 import com.habittracker.bitra.core.model.SharedJar
 import com.habittracker.bitra.core.model.nameWithoutId
 import java.time.LocalDate
-import kotlin.math.roundToInt
+import kotlin.math.ceil
 
 /** 저장소에서 온 데이터를 화면 상태로 바꾼다. ViewModel 없이 테스트한다 (MVI-03). */
 internal object HabitListReducer {
@@ -91,7 +90,8 @@ internal object HabitListReducer {
         )
     }
 
-    /** 흐르는 모래시계에 [left] 만큼 남았을 때 가장 가까운 그림. 아침이 가득이고 밤이 빈 것이다. */
-    fun sandLevel(left: Float): DayPart =
-        DayPart.entries[((1f - left.coerceIn(0f, 1f)) * DayPart.entries.lastIndex).roundToInt()]
+    /** 흐르는 모래시계에 [left] 만큼 남았을 때의 그림 (4분의 몇). 조금이라도 남았으면 1 이다. */
+    fun sandQuarters(left: Float): Int = ceil(left.coerceIn(0f, 1f) * QUARTERS).toInt()
+
+    private const val QUARTERS = 4
 }

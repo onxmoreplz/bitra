@@ -204,7 +204,7 @@ private fun Bookcase(
         item(key = "top") {
             BookcaseTop(
                 year = state.bookYear,
-                sand = state.runningSand ?: state.dayPart,
+                sandQuarters = state.sandQuarters,
                 light = light,
                 onOpenDiary = { onIntent(HabitListIntent.OpenDiary) },
                 onOpenHourglass = { onIntent(HabitListIntent.OpenHourglass) },

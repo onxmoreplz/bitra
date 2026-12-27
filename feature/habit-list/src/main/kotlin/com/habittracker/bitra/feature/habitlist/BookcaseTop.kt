@@ -25,7 +25,6 @@ import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.WallShelf
 import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.designsystem.component.shelfSlotsPerRow
-import com.habittracker.bitra.core.model.DayPart
 
 /** 습관이 하나도 없을 때 선반 위에 두는 한 줄. */
 @Composable
@@ -46,7 +45,7 @@ internal fun EmptyShelfHint(light: RoomLight, modifier: Modifier = Modifier) {
 @Composable
 internal fun BookcaseTop(
     year: Int,
-    sand: DayPart?,
+    sandQuarters: Int,
     light: RoomLight,
     onOpenDiary: () -> Unit,
     onOpenHourglass: () -> Unit,
@@ -57,7 +56,7 @@ internal fun BookcaseTop(
         WallShelf(modifier = Modifier.align(Alignment.BottomCenter), light = light) {
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) {
                 Hourglass(
-                    part = sand,
+                    quarters = sandQuarters,
                     contentDescription = stringResource(R.string.habit_list_hourglass),
                     modifier = Modifier
                         .offset(y = HourglassSink)
