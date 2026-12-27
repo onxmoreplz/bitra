@@ -237,5 +237,4 @@ private const val DIVIDER_ALPHA = 0.4f
 private const val FADE_END = 0.22f
 private val CaptionSide = 24.dp
 private val WallTone = Color(0xFFF1F0EE)
-private val SoftInk = Color(0xFF6A6058)
 private val CountInk = Color(0xFF2B2926)

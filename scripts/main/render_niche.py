@@ -265,14 +265,14 @@ def stage(tmp, name, lights, samples, *tone):
 
 def day(tmp):
     wall, niche = stage(tmp, "", morning, 96, 1.05)
-    save(DETAIL, f"detail_wall{SUFFIX}.webp", wall, 88)
-    save(DETAIL, f"detail_niche{SUFFIX}.webp", niche, 90)
+    save(DETAIL, f"detail_wall{SUFFIX}.webp", wall, 96)
+    save(DETAIL, f"detail_niche{SUFFIX}.webp", niche, 95)
 
 
 def night(tmp):
     wall, niche = stage(tmp, "_night", evening, 48, 1.0, (0.955, 0.985, 1.01))
-    save(DETAIL, f"detail_wall_night{SUFFIX}.webp", wall, 88)
-    save(DETAIL, f"detail_niche_night{SUFFIX}.webp", niche, 90)
+    save(DETAIL, f"detail_wall_night{SUFFIX}.webp", wall, 96)
+    save(DETAIL, f"detail_niche_night{SUFFIX}.webp", niche, 95)
 
 
 # ---------------------------------------------------------------- 병 그림자
