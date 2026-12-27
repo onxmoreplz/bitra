@@ -206,6 +206,7 @@ private fun SceneTopBar(
             color = state.jarBeadColors.lastOrNull() ?: BeadColor.WOOD,
             onAddNote = { onIntent(HabitDetailNoteIntent.AddNoteToLastBead) },
             onUndo = { onIntent(HabitDetailIntent.UndoLastBead) },
+            onDismiss = { onIntent(HabitDetailIntent.DismissUndo) },
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
@@ -293,7 +294,7 @@ private val PreviewDetail = HabitDetailState(
     subtitle = "Ten minutes to wake up",
     startDate = LocalDate.of(2026, 10, 20),
     today = LocalDate.of(2026, 12, 1),
-    totalBeads = 334,
+    totalBeads = 534,
     todayBeads = 1,
     dailyLimit = 3,
     showUndo = false,

@@ -63,14 +63,14 @@ private const val WIDTH_PER_HEIGHT = 1f / (STILL_ASPECT * JarSceneLayout.VISIBLE
 /** 병 바닥선이 [SealedJarSlot] 아래 끝에서 떨어진 높이. */
 internal val JarFoot = 4.dp
 
-/** 병 하나가 차지하는 폭 (콘솔 그림 dp). */
-private const val SLOT_WIDTH = 72f
+/** 병 하나가 차지하는 폭 (콘솔 그림 dp). 폰의 칸에 다섯 병이 꼭 맞게 선다 (2026-12-27 사용자 요청). */
+private const val SLOT_WIDTH = 68f
 
-/** 첫 병을 칸의 왼쪽 벽에서 띄우는 거리. */
-private const val FIRST_SLOT = 12f
+/** 다 들어가지 않을 만큼 병이 많을 때의 폭. 다음 병이 끝에 조금 보여, 옆으로 넘길 수 있음을 알린다. */
+private const val PEEK_SLOT_WIDTH = 62f
 
-/** 마지막 병의 그림자가 잘리지 않게 오른쪽에 남기는 거리. */
-private const val LAST_GAP = 24f
+/** 첫 병과 마지막 병을 칸의 벽에서 띄우는 거리. */
+private const val SLOT_MARGIN = 12f
 
 /** 칸의 열린 자리 한가운데에 글줄이 오게 하는 위 여백. */
 private const val HINT_TOP = 28f
@@ -83,17 +83,19 @@ private const val FOOT_SINK = 0.3f
 private const val SHADOW_FADE_MILLIS = 200
 private const val SHADOW_CORE = 0.55f
 private const val SHADOW_CORE_ALPHA = 0.75f
-private val ContactShadow = FootShadow(width = 0.62f, height = 0.13f, shift = 0.04f, alpha = 0.5f)
 
-/** 칸 바닥의 그림자: 콘솔 그림에서 칸 바닥에 진 햇살의 경계와 같은 기울기로 오른쪽 뒤로 눕는다 (2026-12-27). */
+/**
+ * 칸 바닥의 그림자: 옅고 짧게만 둔다 (2026-12-27 사용자 요청). 길면 옆 병에 닿고 칸 끝에서 잘려 보인다.
+ * 기울기는 콘솔 그림에서 칸 바닥에 진 햇살의 경계와 같다.
+ */
 private val CubbyShadows = listOf(
-    ContactShadow,
-    FootShadow(width = 1.25f, height = 0.2f, shift = 0.46f, alpha = 0.46f, rise = 0.07f, lean = 13f),
+    FootShadow(width = 0.6f, height = 0.12f, shift = 0.03f, alpha = 0.32f),
+    FootShadow(width = 0.62f, height = 0.13f, shift = 0.15f, alpha = 0.2f, rise = 0.02f, lean = 13f),
 )
 
 /** 가는 선 위에 선 병의 그림자: 바닥이 보이지 않아 옆으로만 번진다. */
 internal val LineShadows = listOf(
-    ContactShadow,
+    FootShadow(width = 0.62f, height = 0.13f, shift = 0.04f, alpha = 0.5f),
     FootShadow(width = 1.1f, height = 0.17f, shift = 0.28f, alpha = 0.36f),
 )
 
@@ -117,7 +119,7 @@ internal fun ShelfRow(
     } else {
         pluralStringResource(R.plurals.habit_detail_shelf_label, jars, jars)
     }
-    val slot = metrics.at(SLOT_WIDTH)
+    val slot = metrics.at(slotWidth(jars, metrics.kind))
     Box(
         modifier = modifier
             .padding(horizontal = metrics.at(ConsoleArt.CUBBY_SIDE))
@@ -128,7 +130,7 @@ internal fun ShelfRow(
             .onGloballyPositioned { floor ->
                 with(density) {
                     val step = slot.toPx()
-                    val left = metrics.at(FIRST_SLOT).toPx() + jars * step
+                    val left = metrics.at(SLOT_MARGIN).toPx() + jars * step
                     val center = left.coerceAtMost(floor.size.width - step) + step / 2
                     onNextSlotPlace(floor.positionInRoot() + Offset(center, floor.size.height.toFloat()))
                 }
@@ -146,10 +148,17 @@ internal fun ShelfRow(
                 beadStyle = beadStyle,
                 metrics = metrics,
                 onOpenJar = onOpenJar,
-                modifier = Modifier.align(Alignment.BottomStart).offset(y = JarFoot),
+                // 칸 폭을 다 써야 마지막 병의 그림자가 병 상자 끝에서 잘리지 않는다
+                modifier = Modifier.align(Alignment.BottomStart).offset(y = JarFoot).fillMaxWidth(),
             )
         }
     }
+}
+
+/** 병 하나가 차지하는 폭. 칸에 다 들어가지 않으면 조금 좁혀 다음 병이 엿보이게 한다. */
+private fun slotWidth(jars: Int, kind: ConsoleKind): Float {
+    val room = kind.width - 2f * (ConsoleArt.CUBBY_SIDE + SLOT_MARGIN)
+    return if (jars * SLOT_WIDTH <= room) SLOT_WIDTH else PEEK_SLOT_WIDTH
 }
 
 /**
@@ -204,9 +213,10 @@ private fun ShelvedJars(
         value = settledPile(capacity, capacity)
     }
     val height = metrics.shelvedJarHeight(jarSize)
+    val slot = metrics.at(slotWidth(jars, metrics.kind))
     LazyRow(
         modifier = modifier,
-        contentPadding = PaddingValues(start = metrics.at(FIRST_SLOT), end = metrics.at(LAST_GAP)),
+        contentPadding = PaddingValues(horizontal = metrics.at(SLOT_MARGIN)),
     ) {
         items(jars) { index ->
             // 그림자는 병이 다 나타난 뒤에 따라 나온다 (병 없는 그림자만 먼저 보이지 않게)
@@ -227,7 +237,7 @@ private fun ShelvedJars(
                 // 칸 폭은 병 그림 상자보다 좁다. 상자 양옆의 빈 곳끼리만 겹친다
                 modifier = Modifier
                     .jarFootShadow(height, CubbyShadows, shown = { shadow })
-                    .width(metrics.at(SLOT_WIDTH))
+                    .width(slot)
                     .clickable(role = Role.Button) { onOpenJar(index) }
                     .semantics { contentDescription = name },
             )

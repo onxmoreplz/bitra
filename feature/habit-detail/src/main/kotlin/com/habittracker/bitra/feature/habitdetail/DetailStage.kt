@@ -141,17 +141,7 @@ private fun TableTop(
                     ),
                 )
             }
-            // 담기 안내(스낵바)가 내려와도 가리지 않는 높이에 둔다. 벽이 낮은 화면에서는 접시·지시선 위까지만 올린다
-            val clearance = metrics.at(CALLOUT_CLEARANCE) + metrics.at(COUNT_SIZE) + CountGap
-            val countTop = min(statusBarHeight() + CountTop, maxHeight - clearance)
-                .coerceAtLeast(statusBarHeight() + TopBarRoom)
-            BeadCount(
-                state = state,
-                metrics = metrics,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = countTop, end = metrics.at(metrics.kind.countEnd)),
-            )
+            WallWords(state = state, metrics = metrics, floor = maxHeight)
         }
         JarOnTable(
             state = state,
@@ -172,6 +162,34 @@ private fun TableTop(
             ),
             clearance = metrics.at(CALLOUT_CLEARANCE) / jarHeight,
         )
+    }
+}
+
+/** 벽에 적힌 글: 오른쪽 위에 담은 수, 왼쪽 위에 담기 시작한 날. [floor] 는 병 바닥줄의 높이다. */
+@Composable
+private fun WallWords(state: HabitDetailState, metrics: ConsoleMetrics, floor: Dp, modifier: Modifier = Modifier) {
+    val side = metrics.at(metrics.kind.countEnd)
+    // 담기 안내(스낵바)가 내려와도 가리지 않는 높이에 둔다. 벽이 낮은 화면에서는 접시·지시선 위까지만 올린다
+    val clearance = metrics.at(CALLOUT_CLEARANCE) + metrics.at(COUNT_SIZE) + CountGap
+    val countTop = min(statusBarHeight() + CountTop, floor - clearance)
+        .coerceAtLeast(statusBarHeight() + TopBarRoom)
+    Box(modifier = modifier.fillMaxSize()) {
+        BeadCount(
+            state = state,
+            metrics = metrics,
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = countTop, end = side),
+        )
+        state.startDate?.let { start ->
+            // 숫자의 윗선에 맞춘다. 벽이 낮으면 병 입구와 겹치지 않게 그 위로 올린다
+            val aboveJar = floor - metrics.jarHeight(state.jarSize) - SinceRoom
+            val sinceTop = min(countTop + metrics.at(DIGIT_TOP), aboveJar)
+                .coerceAtLeast(statusBarHeight() + SinceMinTop)
+            SinceLine(
+                startDate = start,
+                today = state.today,
+                modifier = Modifier.padding(top = sinceTop, start = side),
+            )
+        }
     }
 }
 
@@ -296,6 +314,13 @@ private val TopBarRoom = 64.dp
 /** 숫자는 담기 안내(상태 바 아래 60dp, 높이 약 48dp)보다 아래에 둔다. */
 private val CountTop = 116.dp
 private val CountGap = 16.dp
+
+/** 큰 숫자의 글 상자 위 끝에서 숫자 윗선까지 (콘솔 그림 dp). 시작한 날 글줄의 윗선을 여기에 맞춘다. */
+private const val DIGIT_TOP = 8f
+
+/** 시작한 날 글줄이 병 입구 위로 띄우는 자리와, 뒤로 가기 아래 가장 높은 자리. */
+private val SinceRoom = 20.dp
+private val SinceMinTop = 44.dp
 
 /** 지시선 글줄이 병 바닥줄에서 떨어지는 최소 높이: 접시와 그 위 글줄을 비켜 간다 (콘솔 그림 dp). */
 private const val CALLOUT_CLEARANCE = 104f
