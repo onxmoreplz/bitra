@@ -29,6 +29,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,7 +44,7 @@ import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.ScheduleKind
 import kotlinx.coroutines.launch
 
-/** 달력에 붙일 아이콘을 고르는 창 (2026-12-24, 일정 창에서 따로 뺐다). 고르면 바로 내려가고, 일정 창의 접시에 놓인다. */
+/** 달력에 붙일 아이콘을 고르는 창 (2026-12-24, 일정 화면에서 따로 뺐다). 고르면 바로 내려가고, 일정 화면의 아이콘 자리에 놓인다. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun IconSheet(
@@ -130,7 +131,7 @@ private fun IconGrid(group: IconGroup, selected: ScheduleKind, onChoose: (Schedu
     }
 }
 
-/** 조각과 이름. 고른 것은 백유 접시 위에 놓인다. */
+/** 조각과 이름. 고른 것은 일정 화면의 아이콘 자리와 같은 옅은 바탕 위에 놓인다. */
 @Composable
 private fun IconPiece(
     kind: ScheduleKind,
@@ -154,7 +155,9 @@ private fun IconPiece(
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(DISH).drawBehind { drawCircle(DishFill, alpha = lift) },
+            modifier = Modifier.size(DISH).drawBehind {
+                drawRoundRect(DishFill, cornerRadius = CornerRadius(TILE_CORNER.toPx()), alpha = lift)
+            },
         ) {
             Image(
                 painter = painterResource(piece.image),

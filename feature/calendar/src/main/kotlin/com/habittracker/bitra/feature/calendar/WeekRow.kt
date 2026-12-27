@@ -1,6 +1,5 @@
 package com.habittracker.bitra.feature.calendar
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -10,14 +9,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
@@ -25,12 +31,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.CalendarPieceArt
+import com.habittracker.bitra.core.designsystem.component.CalendarPieceImage
 import com.habittracker.bitra.core.designsystem.component.WEEK_DAYS
 import com.habittracker.bitra.core.designsystem.theme.Pretendard
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import java.time.LocalDate
 
-/** 한 주. 여러 날 일정과 연휴의 막대를 뒤에 깔고, 그 위에 날짜 칸을 놓는다. */
+/** 한 주. 맨 위에 가는 선, 여러 날 일정과 연휴의 막대를 뒤에 깔고, 그 위에 날짜 칸을 놓는다. */
 @Composable
 internal fun WeekRow(
     week: MonthWeek,
@@ -43,7 +50,8 @@ internal fun WeekRow(
 ) {
     val layout = remember(week, marks) { marks.layoutOf(week) }
     Box(modifier = modifier.fillMaxWidth().height(WEEK_HEIGHT)) {
-        layout.bars.forEach { bar -> PlanBar(bar = bar, week = week, isPast = bar.plan.end < today) }
+        SheetLine()
+        layout.bars.forEach { bar -> PlanBar(bar = bar, week = week, art = art, isPast = bar.plan.end < today) }
         Row {
             week.days.forEachIndexed { column, day ->
                 val content = layout.days[column]
@@ -63,44 +71,59 @@ internal fun WeekRow(
     }
 }
 
-/** 여러 날을 잇는 막대. 앞뒤 주로 이어지는 쪽은 모서리를 둥글리지 않고 칸 끝까지 낸다. 읽어 주는 글은 날짜 칸이 맡는다. */
+/**
+ * 여러 날을 잇는 막대. 앞뒤 주로 이어지는 쪽은 모서리를 둥글리지 않고, 줄의 끝이면 화면 끝까지 낸다.
+ * 읽어 주는 글은 날짜 칸이 맡는다.
+ */
 @Composable
-private fun PlanBar(bar: WeekBar, week: MonthWeek, isPast: Boolean) {
+private fun PlanBar(bar: WeekBar, week: MonthWeek, art: CalendarPieceArt, isPast: Boolean) {
     val opensStart = week.days[bar.first] != bar.plan.start
     val opensEnd = week.days[bar.last] != bar.plan.end
-    val left = if (opensStart) 0.dp else BAR_CORNER
-    val right = if (opensEnd) 0.dp else BAR_CORNER
+    // 투명도 층은 칸 밖으로 낸 막대를 잘라 버리므로 색을 옅게 한다
+    val alpha = if (isPast) PAST_ALPHA else 1f
     Row(
         modifier = Modifier
-            .offset(y = FIRST_BAR_TOP + LANE_STEP * bar.lane)
+            .offset(y = FIRST_LANE_TOP + LANE_STEP * bar.lane)
             .height(BAR_HEIGHT)
-            .alpha(if (isPast) PAST_ALPHA else 1f)
             .clearAndSetSemantics {},
     ) {
         Gap(bar.first)
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        Box(
             modifier = Modifier
                 .weight((bar.last - bar.first + 1).toFloat())
                 .fillMaxHeight()
-                .padding(start = if (opensStart) 0.dp else BAR_INSET, end = if (opensEnd) 0.dp else BAR_INSET)
-                .background(
-                    color = if (bar.plan.isHoliday) HolidayFill else PlanFill,
-                    shape = RoundedCornerShape(topStart = left, bottomStart = left, topEnd = right, bottomEnd = right),
-                ),
-        ) {
-            bar.nameAt?.let { at ->
-                Gap(at.first - bar.first)
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.weight((at.last - at.first + 1).toFloat()).padding(horizontal = 2.dp),
-                ) {
-                    PlanName(name = bar.plan.name, color = if (bar.plan.isHoliday) HolidayInk else PlanInk)
+                .drawBehind {
+                    val beyondStart = if (opensStart && bar.first == 0) GRID_SIDE.toPx() else 0f
+                    val beyondEnd = if (opensEnd && bar.last == WEEK_DAYS - 1) GRID_SIDE.toPx() else 0f
+                    drawBar(
+                        color = (if (bar.plan.isHoliday) HolidayFill else PlanFill).copy(alpha = alpha),
+                        left = -beyondStart,
+                        right = size.width + if (opensEnd) beyondEnd else -BAR_GAP.toPx(),
+                        opensStart = opensStart,
+                        opensEnd = opensEnd,
+                    )
                 }
-                Gap(bar.last - at.last)
-            }
+                // 앞 주에서 이어진 막대는 그 칸의 숫자와 같은 줄에서 시작한다
+                .padding(start = if (opensStart) 0.dp else NAME_INSET, end = BAR_GAP),
+        ) {
+            PlanLabel(
+                line = bar.plan.line,
+                art = art,
+                color = if (bar.plan.isHoliday) HolidayInk else PlanInk,
+                alpha = alpha,
+            )
         }
         Gap(WEEK_DAYS - 1 - bar.last)
+    }
+}
+
+/** 끝나는 쪽만 모서리를 둥글린다: 이어지는 쪽은 둥근 모서리가 잘려 나가도록 더 길게 그린다. */
+private fun DrawScope.drawBar(color: Color, left: Float, right: Float, opensStart: Boolean, opensEnd: Boolean) {
+    val corner = BAR_CORNER.toPx()
+    val from = if (opensStart) left - corner else left
+    val to = if (opensEnd) right + corner else right
+    clipRect(left = left, right = right) {
+        drawRoundRect(color, Offset(from, 0f), Size(to - from, size.height), CornerRadius(corner))
     }
 }
 
@@ -110,28 +133,42 @@ private fun RowScope.Gap(cells: Int) {
     if (cells > 0) Spacer(modifier = Modifier.weight(cells.toFloat()))
 }
 
-/** 칸과 막대에 적는 작은 이름. 길면 줄임표로 끊는다. */
+/** 아이콘과 이름 한 줄 (2026-12-27). 칸이 좁아 줄임표를 두지 않고 칸 끝에서 끊는다: 한두 글자가 더 보인다. */
 @Composable
-internal fun PlanName(name: DayName, color: Color, modifier: Modifier = Modifier) {
-    Text(
-        text = when (name) {
-            is DayName.OfHoliday -> stringResource(HolidayLabels.getValue(name.name))
-            is DayName.Title -> name.text
-        },
-        style = NameStyle,
-        color = color,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier,
-    )
+internal fun PlanLabel(
+    line: PlanLine,
+    art: CalendarPieceArt,
+    color: Color,
+    modifier: Modifier = Modifier,
+    alpha: Float = 1f,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.fillMaxWidth().height(BAR_HEIGHT)) {
+        line.piece?.let {
+            // 그림 둘레의 빈 곳만큼 줄 밖으로 넘겨 그려, 작은 줄에서도 알아볼 크기를 지킨다
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.width(PIECE_SLOT)) {
+                CalendarPieceImage(art, it, Modifier.requiredSize(PIECE_SIZE).alpha(alpha))
+            }
+        }
+        Text(
+            text = when (val name = line.name) {
+                is DayName.OfHoliday -> stringResource(HolidayLabels.getValue(name.name))
+                is DayName.Title -> name.text
+            },
+            style = PlanStyle,
+            color = color.copy(alpha = alpha),
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Clip,
+        )
+    }
 }
 
-/** 한 주의 높이: 숫자, 아이콘이나 막대, 이름. */
-internal val WEEK_HEIGHT = 66.dp
+/** 한 주의 높이: 숫자와 그 아래 두 줄. */
+internal val WEEK_HEIGHT = 70.dp
 
-/** 첫 막대의 위와, 둘째 막대까지의 거리. */
-internal val FIRST_BAR_TOP = 32.dp
-internal val LANE_STEP = 18.dp
+/** 첫 줄의 위와, 둘째 줄까지의 거리. */
+internal val FIRST_LANE_TOP = 33.dp
+internal val LANE_STEP = 17.dp
 internal val BAR_HEIGHT = 16.dp
 
 /** 지나간 날과 끝난 일정의 옅기. */
@@ -140,13 +177,16 @@ internal const val PAST_ALPHA = 0.6f
 /** 쉬는 날의 붉은 글자. */
 internal val HolidayInk = Color(0xFFB04A3A)
 
-private val BAR_INSET = 2.dp
+private val BAR_GAP = 4.dp
+private val NAME_INSET = 4.dp
+private val PIECE_SLOT = 17.dp
+private val PIECE_SIZE = 18.dp
 private val BAR_CORNER = 5.dp
 internal val PlanFill = Color(0xFFEFE6DA)
 internal val PlanInk = Color(0xFF5E4736)
 private val HolidayFill = Color(0xFFF8E4DF)
 
-private val NameStyle = TextStyle(
+internal val PlanStyle = TextStyle(
     fontFamily = Pretendard,
     fontWeight = FontWeight.Medium,
     fontSize = 10.textDp,

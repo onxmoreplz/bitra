@@ -4,11 +4,11 @@ import com.habittracker.bitra.core.designsystem.component.CalendarPiece
 import com.habittracker.bitra.core.designsystem.component.holidayPiece
 import com.habittracker.bitra.core.model.Holiday
 import com.habittracker.bitra.core.model.HolidayName
+import com.habittracker.bitra.core.model.HolidayType
 import com.habittracker.bitra.core.model.Schedule
-import com.habittracker.bitra.core.model.ScheduleKind
 import java.time.LocalDate
 
-/** 한 주에 놓을 것 (2026-12-25): 여러 날을 잇는 막대와, 칸마다 놓는 아이콘·이름. 달 밖의 칸은 null. */
+/** 한 주에 놓을 것 (2026-12-25): 여러 날을 잇는 막대와, 칸마다 놓는 하루짜리. 달 밖의 칸은 null. */
 internal class WeekLayout(val bars: List<WeekBar>, val days: List<DayContent?>)
 
 /** 적을 글. 공휴일 이름은 언어팩에 있어 화면이 글로 바꾼다. */
@@ -18,57 +18,38 @@ internal sealed interface DayName {
     data class Title(val text: String) : DayName
 }
 
+/** 한 줄에 나란히 적는 아이콘과 이름. */
+internal data class PlanLine(val name: DayName, val piece: CalendarPiece? = null)
+
 /** 여러 날에 걸친 것. [scheduleId] 가 null 이면 연휴다. */
 internal data class LongPlan(
     val start: LocalDate,
     val end: LocalDate,
-    val name: DayName,
+    val line: PlanLine,
     val scheduleId: String? = null,
-    val icon: ScheduleKind? = null,
 ) {
     val isHoliday: Boolean get() = scheduleId == null
 }
 
-/** 이 주에 놓는 막대 하나: [lane] 번째 줄의 [first]~[last] 칸. 이름은 아이콘과 겹치지 않는 [nameAt] 칸에 적는다. */
-internal data class WeekBar(
-    val plan: LongPlan,
-    val lane: Int,
-    val first: Int,
-    val last: Int,
-    val nameAt: IntRange? = first..last,
-)
+/** 이 주에 놓는 막대 하나: [lane] 번째 줄의 [first]~[last] 칸. */
+internal data class WeekBar(val plan: LongPlan, val lane: Int, val first: Int, val last: Int)
 
-/** 한 칸에 놓는 것. 이름은 하나만 적고 나머지 일정은 [rest] 만큼 점을 찍는다. */
-internal data class DayContent(
-    val holidayPiece: CalendarPiece? = null,
-    val myPiece: CalendarPiece? = null,
-    /** 내 아이콘이 놓이는 줄. 둘째 줄에 놓인 여행의 아이콘은 그 막대 위에 둔다. */
-    val myLane: Int = 0,
-    val name: DayName? = null,
-    /** 이름을 아이콘이나 막대 아래 줄에 적나. 숫자 바로 아래가 비었으면 그 자리에 적는다. */
-    val nameIsLow: Boolean = false,
-    val rest: Int = 0,
-) {
-    fun hasPieceOn(lane: Int): Boolean = (myPiece != null && myLane == lane) || (holidayPiece != null && lane == 0)
-}
+/** 한 칸에 놓는 하루짜리들. [lines] 는 줄 번호마다 하나이고, 다 놓지 못한 것은 [rest] 로 센다. */
+internal data class DayContent(val lines: Map<Int, PlanLine> = emptyMap(), val rest: Int = 0)
 
-/** 막대는 두 줄까지. 둘째 줄은 이름 자리를 쓴다. */
-private const val LANES = 2
+/** 숫자 아래에 놓는 줄 수. 막대와 하루짜리가 같이 쓴다. */
+internal const val LANES = 2
 
 /**
  * [week] 에 놓을 것을 정한다. 연휴 → 여러 날 일정 순으로 위 줄부터 채워, 이어지는 막대가 날마다 줄을 옮기지 않는다.
- * 칸의 이름은 아이콘 붙은 내 일정 → 공휴일 → 나머지 내 일정 순으로 하나다.
+ * 남은 줄에는 공휴일 → 아이콘 붙은 내 일정 → 나머지 내 일정 순으로 하루짜리를 놓는다.
  */
 internal fun MonthMarks.layoutOf(week: MonthWeek): WeekLayout {
     val placed = placeLanes(holidaysOver(week) + schedulesOver(week))
     val days = week.days.mapIndexed { column, day ->
-        val over = placed.filter { column in it.first..it.last }
-        day?.let { contentOf(it, over) }
+        day?.let { contentOf(it, placed.filter { bar -> column in bar.first..bar.last }) }
     }
-    val bars = placed.filter { it.lane < LANES }.map { bar ->
-        bar.copy(nameAt = widestGap(bar.first..bar.last) { days[it]?.hasPieceOn(bar.lane) == true })
-    }
-    return WeekLayout(bars, days)
+    return WeekLayout(placed.filter { it.lane < LANES }, days)
 }
 
 private fun placeLanes(candidates: List<WeekBar>): List<WeekBar> {
@@ -80,18 +61,13 @@ private fun placeLanes(candidates: List<WeekBar>): List<WeekBar> {
     return placed
 }
 
-/** [columns] 가운데 [blocked] 가 아닌 칸이 가장 길게 이어진 곳. 없으면 null. */
-private fun widestGap(columns: IntRange, blocked: (Int) -> Boolean): IntRange? {
-    val gaps = mutableListOf<IntRange>()
-    columns.filterNot(blocked).forEach { column ->
-        val open = gaps.lastOrNull()?.takeIf { it.last == column - 1 }
-        if (open != null) gaps[gaps.lastIndex] = open.first..column else gaps += column..column
-    }
-    return gaps.maxByOrNull { it.last - it.first }
+/** 연휴의 아이콘은 그 사이에 든 명절의 것이다 (설날 연휴의 복주머니). */
+private fun MonthMarks.holidaysOver(week: MonthWeek): List<WeekBar> = spans.mapNotNull { span ->
+    val piece = generateSequence(span.start) { it.plusDays(1) }
+        .takeWhile { it <= span.end }
+        .firstNotNullOfOrNull { this[it].holidayPiece }
+    week.barOver(LongPlan(span.start, span.end, PlanLine(DayName.OfHoliday(span.name), piece)))
 }
-
-private fun MonthMarks.holidaysOver(week: MonthWeek): List<WeekBar> =
-    spans.mapNotNull { week.barOver(LongPlan(it.start, it.end, DayName.OfHoliday(it.name))) }
 
 private fun MonthMarks.schedulesOver(week: MonthWeek): List<WeekBar> = week.days.filterNotNull()
     .flatMap { day -> this[day].schedules.filter { it.moreDays > 0 }.mapNotNull { it.planCovering(day) } }
@@ -102,7 +78,7 @@ private fun MonthMarks.schedulesOver(week: MonthWeek): List<WeekBar> = week.days
 
 private fun Schedule.planCovering(day: LocalDate): LongPlan? =
     startCovering(day)?.let { start ->
-        LongPlan(start, start.plusDays(moreDays), DayName.Title(title), id, kind.takeIf { it.hasIcon })
+        LongPlan(start, start.plusDays(moreDays), line, id)
     }
 
 /** 이 주에 걸치는 자리. 걸치지 않으면 null. */
@@ -113,29 +89,16 @@ private fun MonthWeek.barOver(plan: LongPlan): WeekBar? {
 
 private fun MonthMarks.contentOf(day: LocalDate, over: List<WeekBar>): DayContent {
     val marks = this[day]
-    val short = marks.schedules.filter { it.moreDays == 0L }
-    val pinned = short.firstOrNull { it.kind.hasIcon }
-    val holiday = marks.holidays.firstOrNull { !(it.type.isDayOff && isInSpan(day)) }
-    val name = if (over.any { it.lane == 1 }) null else nameOf(pinned, holiday, short.firstOrNull())
-    val shown = pinned ?: short.firstOrNull().takeIf { name is DayName.Title }
-    // 하루짜리에 아이콘이 없으면 이날 떠나는 여행의 것을 그 막대 위에 놓는다
-    val trip = over.takeIf { pinned == null }.orEmpty()
-        .firstOrNull { it.lane < LANES && it.plan.start == day && it.plan.icon != null }
-    val icon = pinned?.kind ?: trip?.plan?.icon
-    return DayContent(
-        holidayPiece = marks.holidayPiece,
-        myPiece = icon?.let { CalendarPiece.of(it) },
-        myLane = trip?.lane ?: 0,
-        name = name,
-        nameIsLow = icon != null || marks.holidayPiece != null || over.any { it.lane == 0 },
-        rest = short.size - (if (shown == null) 0 else 1) + over.count { it.lane >= LANES },
-    )
+    val holidays = marks.holidays.filterNot { it.type.isDayOff && isInSpan(day) }.map { it.line }
+    val short = holidays + marks.schedules.filter { it.moreDays == 0L }.map { it.line }
+    val free = (0 until LANES) - over.map { it.lane }.toSet()
+    val lines = free.zip(short).toMap()
+    return DayContent(lines = lines, rest = short.size - lines.size + over.count { it.lane >= LANES })
 }
 
 private fun MonthMarks.isInSpan(day: LocalDate): Boolean = spans.any { day >= it.start && day <= it.end }
 
-private fun nameOf(pinned: Schedule?, holiday: Holiday?, plain: Schedule?): DayName? = when {
-    pinned != null -> DayName.Title(pinned.title)
-    holiday != null -> DayName.OfHoliday(holiday.name)
-    else -> plain?.let { DayName.Title(it.title) }
-}
+private val Schedule.line: PlanLine get() = PlanLine(DayName.Title(title), CalendarPiece.of(kind))
+
+private val Holiday.line: PlanLine
+    get() = PlanLine(DayName.OfHoliday(name), CalendarPiece.of(name).takeIf { type != HolidayType.SUBSTITUTE })

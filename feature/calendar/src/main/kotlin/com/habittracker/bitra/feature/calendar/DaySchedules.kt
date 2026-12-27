@@ -1,15 +1,7 @@
 package com.habittracker.bitra.feature.calendar
 
-import androidx.compose.foundation.layout.offset
-import com.habittracker.bitra.core.designsystem.component.BitraIconButton
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.ui.res.painterResource
-import com.habittracker.bitra.core.designsystem.component.CalendarPiece
-import com.habittracker.bitra.core.model.DayMarks
-import com.habittracker.bitra.core.model.Holiday
-import com.habittracker.bitra.core.model.HolidayType
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,10 +10,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,19 +25,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
-import com.habittracker.bitra.core.designsystem.component.BitraIconImage
+import com.habittracker.bitra.core.designsystem.component.BitraIconButton
+import com.habittracker.bitra.core.designsystem.component.CalendarPiece
+import com.habittracker.bitra.core.designsystem.theme.textDp
+import com.habittracker.bitra.core.model.DayMarks
+import com.habittracker.bitra.core.model.Holiday
+import com.habittracker.bitra.core.model.HolidayType
 import com.habittracker.bitra.core.model.Schedule
 import java.time.LocalDate
-import com.habittracker.bitra.core.designsystem.R as DesignR
+import java.time.format.TextStyle as DateNameStyle
 
 /**
- * 고른 날짜, 그날의 공휴일·기념일, 내 일정. 날짜 옆 + 나 안내 글줄을 누르면 이날 일정을 적는다.
+ * 고른 날의 큰 숫자와 요일, 그날의 공휴일·기념일, 내 일정. 날짜 옆 + 나 안내 글줄을 누르면 이날 일정을 적는다.
  * 화면 전체가 스크롤되는 낮은 화면에서는 목록이 따로 스크롤하지 않는다([scrolls]).
  */
 @Composable
@@ -54,33 +56,12 @@ internal fun DaySchedules(
     modifier: Modifier = Modifier,
     scrolls: Boolean = true,
 ) {
-    val locale = LocalConfiguration.current.locales[0]
-    Column(modifier = modifier.fillMaxWidth().padding(horizontal = SIDE)) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 6.dp),
-        ) {
-            Text(
-                text = remember(day, locale) { dayFormatter(locale, DAY_PATTERN).format(day) },
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.textDp),
-                modifier = Modifier.weight(1f),
-            )
-            BitraIconButton(
-                icon = BitraIcon.Plus,
-                contentDescription = stringResource(R.string.calendar_add),
-                onClick = { onIntent(CalendarIntent.AddSchedule) },
-                modifier = Modifier.offset(x = 14.dp),
-            )
-        }
-        SheetLine()
+    Column(modifier = modifier.fillMaxWidth().padding(horizontal = GRID_SIDE)) {
+        DayHeader(day = day, onAdd = { onIntent(CalendarIntent.AddSchedule) })
         val list = if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier
         Column(modifier = list.navigationBarsPadding().padding(bottom = 12.dp)) {
-            marks.holidays.forEach { holiday ->
-                HolidayRow(holiday)
-                SheetLine()
-            }
-            marks.schedules.forEachIndexed { index, schedule ->
-                if (index > 0) SheetLine()
+            marks.holidays.forEach { HolidayRow(it) }
+            marks.schedules.forEach { schedule ->
                 ScheduleRow(
                     schedule = schedule,
                     day = day,
@@ -89,6 +70,41 @@ internal fun DaySchedules(
             }
             if (marks.schedules.isEmpty()) EmptyRow(onAdd = { onIntent(CalendarIntent.AddSchedule) })
         }
+    }
+}
+
+@Composable
+private fun DayHeader(day: LocalDate, onAdd: () -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    val spoken = remember(day, locale) { dayFormatter(locale, DAY_PATTERN).format(day) }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+    ) {
+        Row(
+            modifier = Modifier.weight(1f).clearAndSetSemantics {
+                contentDescription = spoken
+                heading()
+            },
+        ) {
+            Text(
+                text = day.dayOfMonth.toString(),
+                style = MaterialTheme.typography.displaySmall,
+                modifier = Modifier.alignByBaseline(),
+            )
+            Text(
+                text = day.dayOfWeek.getDisplayName(DateNameStyle.FULL_STANDALONE, locale),
+                style = MaterialTheme.typography.bodyMedium,
+                color = LabelInk,
+                modifier = Modifier.alignByBaseline().padding(start = 10.dp),
+            )
+        }
+        BitraIconButton(
+            icon = BitraIcon.Plus,
+            contentDescription = stringResource(R.string.calendar_add),
+            onClick = onAdd,
+            modifier = Modifier.offset(x = 12.dp),
+        )
     }
 }
 
@@ -107,78 +123,91 @@ private fun EmptyRow(onAdd: () -> Unit) {
 private fun HolidayRow(holiday: Holiday) {
     val kind = if (holiday.type.isDayOff) R.string.calendar_holiday else R.string.calendar_observance
     DayRow(
-        lead = {
-            val piece = CalendarPiece.of(holiday.name).takeIf { holiday.type != HolidayType.SUBSTITUTE }
-            // 조각이 없는 공휴일은 달력의 연휴 막대와 같은 색의 짧은 막대
-            if (piece == null) Box(Modifier.size(16.dp, 4.dp).background(ClayInk, CircleShape)) else Piece(piece.image)
-        },
-        title = holidayLabel(holiday),
-        detail = stringResource(kind),
+        lines = DayLines(lead = stringResource(kind), title = holidayLabel(holiday)),
+        piece = CalendarPiece.of(holiday.name).takeIf { holiday.type != HolidayType.SUBSTITUTE },
+        leadInk = if (holiday.type.isDayOff) HolidayInk else LabelInk,
     )
 }
 
-/** 내 일정 한 줄. 누르면 고치는 창이 열린다. */
+/** 내 일정 한 줄. 누르면 고치는 화면이 열린다. */
 @Composable
 private fun ScheduleRow(schedule: Schedule, day: LocalDate, onClick: () -> Unit) {
-    DayRow(
-        lead = {
-            val piece = CalendarPiece.of(schedule.kind)
-            if (piece == null) Piece(DesignR.drawable.day_bud, BUD_SIZE) else Piece(piece.image)
-        },
-        title = schedule.title,
-        detail = scheduleDetail(schedule, day),
-        onClick = onClick,
-    )
+    DayRow(lines = scheduleLines(schedule, day), piece = CalendarPiece.of(schedule.kind), onClick = onClick)
 }
 
-/** 앞에는 달력에 놓인 것과 같은 표시([lead]), 그다음 이름과 작은 글. [onClick] 이 있으면 끝에 꺾쇠가 붙는다. */
+/**
+ * 왼쪽에 언제인지, 그다음 이름, 끝에 아이콘. 상자와 구분선 없이 여백으로만 나눈다.
+ * 첫 줄(시각·이름)과 둘째 줄(끝나는 시각·작은 글)을 줄마다 글자의 밑선으로 맞춰, 줄 수가 다른 일정이 이어져도 나란하다 (2026-12-27).
+ */
 @Composable
 private fun DayRow(
-    lead: @Composable () -> Unit,
-    title: String,
-    detail: String,
+    lines: DayLines,
+    piece: CalendarPiece?,
+    modifier: Modifier = Modifier,
+    leadInk: Color = LabelInk,
     onClick: (() -> Unit)? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick))
-            .heightIn(min = 60.dp)
-            .padding(vertical = 8.dp),
+            .heightIn(min = 48.dp)
+            .padding(vertical = 10.dp),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(PIECE_SIZE)) { lead() }
-        Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.textDp))
-            Text(
-                text = detail,
-                style = MaterialTheme.typography.bodySmall,
-                color = LabelInk,
-                modifier = Modifier.padding(top = 1.dp),
+        Column(modifier = Modifier.weight(1f)) {
+            DayRowLine(
+                lead = lines.lead,
+                leadInk = leadInk,
+                body = lines.title,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.textDp),
             )
+            if (lines.until != null || lines.detail != null) {
+                DayRowLine(
+                    lead = lines.until.orEmpty(),
+                    leadInk = FaintInk,
+                    body = lines.detail.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall.copy(color = LabelInk),
+                )
+            }
         }
-        if (onClick != null) {
-            BitraIconImage(
-                icon = BitraIcon.Chevron,
-                tint = FaintInk,
-                modifier = Modifier.padding(start = 12.dp),
-            )
+        if (piece != null) {
+            // 그림이 커도 줄 사이 간격이 달라지지 않게 자리는 글 한 줄 높이만 차지한다
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.padding(start = 12.dp).size(PIECE_SIZE, 24.dp),
+            ) {
+                Image(
+                    painter = painterResource(piece.image),
+                    contentDescription = null,
+                    modifier = Modifier.requiredSize(PIECE_SIZE),
+                )
+            }
         }
     }
 }
 
+/** 시각 칸과 이름 칸의 한 줄. 글자 크기가 달라도 밑선이 같다. */
 @Composable
-private fun Piece(@DrawableRes image: Int, side: Dp = PIECE_SIZE) {
-    Image(painter = painterResource(image), contentDescription = null, modifier = Modifier.size(side))
+private fun DayRowLine(lead: String, leadInk: Color, body: String, style: TextStyle) {
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = lead,
+            style = MaterialTheme.typography.bodySmall,
+            color = leadInk,
+            modifier = Modifier.width(LEAD_WIDTH).padding(end = 8.dp).alignByBaseline(),
+        )
+        Text(text = body, style = style, modifier = Modifier.weight(1f).alignByBaseline())
+    }
 }
 
+/** 주와 주, 달력과 그날의 일정을 나누는 가는 선. */
 @Composable
 internal fun SheetLine() {
     Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(LineFill))
 }
 
-private val PIECE_SIZE = 38.dp
-private val BUD_SIZE = 20.dp
+private val PIECE_SIZE = 36.dp
+private val LEAD_WIDTH = 84.dp
 private const val DAY_PATTERN = "EEEEMMMd"
-private val SIDE = 24.dp
-private val LineFill = Color(0xFFECE8E3)
+internal val LineFill = Color(0xFFECE8E3)

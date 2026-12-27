@@ -35,16 +35,16 @@ class CalendarKoScreenshotTest {
     fun calendarHolidays() = capture("calendar_holidays") { CalendarHolidaysPreview() }
 
     @Test
-    fun formBirthday() = capture("schedule_sheet_birthday") { ScheduleSheetBirthdayPreview() }
+    fun formBirthday() = capture("schedule_form_birthday") { ScheduleFormBirthdayPreview() }
 
     @Test
-    fun formTrip() = capture("schedule_sheet_trip") { ScheduleSheetTripPreview() }
+    fun formTrip() = capture("schedule_form_trip") { ScheduleFormTripPreview() }
 
     @Test
-    fun formEdit() = capture("schedule_sheet_edit") { ScheduleSheetEditPreview() }
+    fun formEdit() = capture("schedule_form_edit") { ScheduleFormEditPreview() }
 
     @Test
-    fun formNew() = capture("schedule_sheet_new") { ScheduleSheetNewPreview() }
+    fun formNew() = capture("schedule_form_new") { ScheduleFormNewPreview() }
 
     @Test
     fun icons() = capture("icon_sheet") { IconSheetPreview() }

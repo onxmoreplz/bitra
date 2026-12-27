@@ -9,12 +9,12 @@
     <string name="calendar_day_empty">no events</string>
     <string name="calendar_empty">Nothing planned. Tap to add an event.</string>
     <string name="calendar_all_day">All day</string>
+    <string name="calendar_form_new">New event</string>
+    <string name="calendar_form_edit">Edit event</string>
+    <string name="calendar_form_yearly">Every year</string>
+    <string name="calendar_day_more" translatable="false">+%1$d</string>
     <string name="calendar_form_hint">What’s happening?</string>
-    <string name="calendar_form_time">Time</string>
     <string name="calendar_form_icon_locked">With a subscription</string>
-    <string name="calendar_form_time_set">Set a time</string>
-    <string name="calendar_form_repeat">Repeat</string>
-    <string name="calendar_form_once">Once</string>
     <string name="calendar_form_save">Save</string>
     <string name="calendar_form_delete">Delete</string>
     <string name="calendar_substitute">%1$s (observed)</string>

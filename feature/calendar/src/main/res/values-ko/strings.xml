@@ -9,12 +9,11 @@
     <string name="calendar_day_empty">일정 없음</string>
     <string name="calendar_empty">일정이 없어요. 눌러서 추가해 보세요.</string>
     <string name="calendar_all_day">하루 종일</string>
+    <string name="calendar_form_new">새 일정</string>
+    <string name="calendar_form_edit">일정 수정</string>
+    <string name="calendar_form_yearly">매년 반복</string>
     <string name="calendar_form_hint">어떤 일정인가요?</string>
-    <string name="calendar_form_time">시간</string>
     <string name="calendar_form_icon_locked">구독하면 붙일 수 있어요</string>
-    <string name="calendar_form_time_set">시각 정하기</string>
-    <string name="calendar_form_repeat">반복</string>
-    <string name="calendar_form_once">한 번</string>
     <string name="calendar_form_save">저장</string>
     <string name="calendar_form_delete">삭제</string>
     <string name="calendar_substitute">%1$s 대체공휴일</string>

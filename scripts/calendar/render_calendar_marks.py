@@ -1,6 +1,6 @@
 """달력에 쓰는 작은 그림 둘을 3D 로 만들어 렌더링한다 (Blender Cycles).
 
-  day_bud.webp          아이콘 없는 일정의 흙 구슬 (달력 아래 목록)
+  day_bud.webp          흙 구슬 (공휴일 시트에서 고른 줄의 끝)
   day_pin.webp          빈 황동 못 (공휴일 시트의 "표시 안 함")
 
 무광 백유(glaze)와 황동(brass)은 scripts/main/render_console.py 도 쓴다. 벽에 걸던 도자기 판은 2026-12-25 에 없앴다.

@@ -41,7 +41,7 @@ internal class Choices(val items: List<Choice>) {
 }
 
 /**
- * 하루 종일·반복·알림 한 줄: 왼쪽에 이름, 오른쪽에 고를 말들. 스위치나 칩 대신 고른 말만 짙어지고 그 아래에 흙 구슬이 찍힌다.
+ * 알림 한 줄: 왼쪽에 이름, 오른쪽에 고를 말들. 스위치나 칩 대신 고른 말만 짙어지고 그 아래에 흙 구슬이 찍힌다.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -135,8 +135,9 @@ private val WORD_GAP = 20.dp
 private val DotDrop = 14.dp
 private val ChoiceSize = 15.textDp
 
-/** 아이콘 자리의 옅은 바탕. */
+/** 아이콘 자리의 옅은 바탕과 둥근 모서리. */
 internal val DishFill = Color(0xFFF1EBE0)
+internal val TILE_CORNER = 14.dp
 
 /** 붉은 흙: 달력의 고리·구슬·막대와 같은 색. */
 internal val ClayInk = Color(0xFFA9553A)

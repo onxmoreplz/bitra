@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
+import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.designsystem.component.monthWeeks
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import java.time.DayOfWeek
@@ -43,7 +44,7 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
- * 날짜를 고르는 작은 달력 (2026-12-24). 시작과 끝은 붉은 흙 동그라미, 그 사이는 백유색 띠로 잇는다.
+ * 날짜를 고르는 작은 달력 (2026-12-24). 시작과 끝은 달력의 고른 날과 같은 호두색 동그라미, 그 사이는 막대와 같은 베이지 띠로 잇는다.
  * [showing] 이 바뀌면 그 달을 펴고, 화살표로 다른 달을 넘겨 본다.
  */
 @Composable
@@ -149,7 +150,7 @@ private fun PickerDay(
             style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.textDp),
             color = when {
                 picked -> Color.White
-                isToday -> ClayInk
+                isToday -> BitraWalnut
                 else -> MaterialTheme.colorScheme.onBackground
             },
             modifier = Modifier.clearAndSetSemantics {},
@@ -164,9 +165,9 @@ private fun DrawScope.drawRange(day: LocalDate, range: PickedRange) {
     if (range.start != range.end) {
         val from = if (day == range.start) center.x else 0f
         val to = if (day == range.end) center.x else size.width
-        drawRect(DishFill, Offset(from, center.y - radius), Size(to - from, radius * 2))
+        drawRect(PlanFill, Offset(from, center.y - radius), Size(to - from, radius * 2))
     }
-    if (day == range.start || day == range.end) drawCircle(ClayInk, radius)
+    if (day == range.start || day == range.end) drawCircle(BitraWalnut, radius)
 }
 
 private const val MONTH_PATTERN = "yMMMM"

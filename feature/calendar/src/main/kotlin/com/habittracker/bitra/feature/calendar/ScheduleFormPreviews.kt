@@ -7,13 +7,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
-import com.habittracker.bitra.core.data.repository.HolidayCalendar
 import com.habittracker.bitra.core.designsystem.component.BitraSheetHandle
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
-import com.habittracker.bitra.core.model.Holiday
-import com.habittracker.bitra.core.model.HolidayName
 import com.habittracker.bitra.core.model.HolidayRegion
-import com.habittracker.bitra.core.model.HolidayType
 import com.habittracker.bitra.core.model.ScheduleKind
 import com.habittracker.bitra.core.model.ScheduleReminder
 import java.time.LocalDate
@@ -25,9 +21,9 @@ private val DinnerTime = LocalTime.of(19, 0)
 private val Christmas = LocalDate.of(2026, 12, 25)
 
 /** 매년 오는 생일. */
-@Preview(widthDp = 390)
+@Preview(widthDp = 390, heightDp = 805)
 @Composable
-internal fun ScheduleSheetBirthdayPreview() = SheetFrame(
+internal fun ScheduleFormBirthdayPreview() = FormFrame(
     ScheduleForm(
         id = null,
         date = Christmas,
@@ -39,9 +35,9 @@ internal fun ScheduleSheetBirthdayPreview() = SheetFrame(
 )
 
 /** 나흘짜리 여행의 종료일을 고르는 중. */
-@Preview(widthDp = 390)
+@Preview(widthDp = 390, heightDp = 805)
 @Composable
-internal fun ScheduleSheetTripPreview() = SheetFrame(
+internal fun ScheduleFormTripPreview() = FormFrame(
     ScheduleForm(
         id = null,
         date = LocalDate.of(2026, 12, 12),
@@ -70,9 +66,9 @@ internal fun IconSheetLockedPreview() =
 internal fun HolidayMenuPreview() = SheetPaper { HolidayMenuContent(region = HolidayRegion.KR, onChoose = {}) }
 
 /** 시각까지 정한 일정을 고치는 중. */
-@Preview(widthDp = 390)
+@Preview(widthDp = 390, heightDp = 805)
 @Composable
-internal fun ScheduleSheetEditPreview() = SheetFrame(
+internal fun ScheduleFormEditPreview() = FormFrame(
     ScheduleForm(
         id = "s2",
         date = FormDay,
@@ -84,9 +80,9 @@ internal fun ScheduleSheetEditPreview() = SheetFrame(
 )
 
 /** 처음 열었을 때. */
-@Preview(widthDp = 390)
+@Preview(widthDp = 390, heightDp = 805)
 @Composable
-internal fun ScheduleSheetNewPreview() = SheetFrame(ScheduleForm(id = null, date = LocalDate.of(2026, 12, 9)))
+internal fun ScheduleFormNewPreview() = FormFrame(ScheduleForm(id = null, date = LocalDate.of(2026, 12, 9)))
 
 @Composable
 private fun SheetPaper(content: @Composable () -> Unit) {
@@ -99,20 +95,6 @@ private fun SheetPaper(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun SheetFrame(form: ScheduleForm, open: WhenPart? = null) = SheetPaper {
-    ScheduleSheetContent(
-        state = CalendarState(
-            today = Today,
-            holidays = HolidayCalendar(
-                HolidayRegion.KR,
-                listOf(Holiday(Christmas, HolidayName.CHRISTMAS, HolidayType.DAY_OFF)),
-            ),
-            iconsUnlocked = true,
-            form = form,
-        ),
-        form = form,
-        onIntent = {},
-        onOpenIcons = {},
-        initiallyOpen = open,
-    )
+private fun FormFrame(form: ScheduleForm, open: WhenPart? = null) = HabitTrackerTheme {
+    ScheduleFormPage(form = form, today = Today, onIntent = {}, onOpenIcons = {}, initiallyOpen = open)
 }

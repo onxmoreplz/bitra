@@ -4,6 +4,7 @@ import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.habittracker.bitra.core.model.Schedule
 import com.habittracker.bitra.core.model.ScheduleReminder
@@ -13,32 +14,30 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-/** 이름 아래 작은 글: 언제(여러 날이면 시작과 끝 날짜), 매년 반복, 알림. */
+/** 하루짜리는 앞에 시각("하루 종일", "오후 7:00")을, 여러 날이면 며칠인지를 적고 날짜는 이름 아래에 둔다. */
 @Composable
-internal fun scheduleDetail(schedule: Schedule, day: LocalDate): String = listOfNotNull(
-    if (schedule.moreDays > 0) {
-        spanText(schedule, schedule.startCovering(day) ?: schedule.date)
-    } else {
-        hoursText(schedule)
-    },
-    if (schedule.yearly) stringResource(R.string.calendar_detail_yearly) else null,
-    when (schedule.reminder) {
-        ScheduleReminder.NONE -> null
-        ScheduleReminder.SAME_DAY -> stringResource(R.string.calendar_detail_same_day)
-        ScheduleReminder.DAY_BEFORE -> stringResource(R.string.calendar_detail_day_before)
-    },
-).joinToString(DETAIL_SEPARATOR)
-
-/** "하루 종일", "오후 7:00", "오후 7:00 – 오후 9:00". */
-@Composable
-private fun hoursText(schedule: Schedule): String {
+internal fun scheduleLines(schedule: Schedule, day: LocalDate): DayLines {
+    val isLong = schedule.moreDays > 0
+    val days = schedule.moreDays.toInt() + 1
+    val detail = listOfNotNull(
+        if (isLong) spanText(schedule, schedule.startCovering(day) ?: schedule.date) else null,
+        if (schedule.yearly) stringResource(R.string.calendar_detail_yearly) else null,
+        when (schedule.reminder) {
+            ScheduleReminder.NONE -> null
+            ScheduleReminder.SAME_DAY -> stringResource(R.string.calendar_detail_same_day)
+            ScheduleReminder.DAY_BEFORE -> stringResource(R.string.calendar_detail_day_before)
+        },
+    ).joinToString(DETAIL_SEPARATOR)
     val start = schedule.time?.let { rememberTimeText(it) }
-    val end = schedule.endTime?.let { rememberTimeText(it) }
-    return when {
-        start == null -> stringResource(R.string.calendar_all_day)
-        end == null -> start
-        else -> stringResource(R.string.calendar_range, start, end)
-    }
+    return DayLines(
+        lead = when {
+            isLong -> pluralStringResource(R.plurals.calendar_form_days, days, days)
+            else -> start ?: stringResource(R.string.calendar_all_day)
+        },
+        title = schedule.title,
+        until = schedule.endTime?.takeIf { !isLong }?.let { rememberTimeText(it) },
+        detail = detail.ifEmpty { null },
+    )
 }
 
 /** "12월 12일 – 12월 15일". 시각이 있으면 날짜 뒤에 붙인다. */
