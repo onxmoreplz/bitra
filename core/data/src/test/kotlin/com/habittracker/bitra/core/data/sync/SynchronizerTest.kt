@@ -15,7 +15,11 @@ import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.Schedule
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -187,6 +191,50 @@ class SynchronizerTest {
     }
 
     @Test
+    fun habitsAreUploadedEvenWhenTheServerRefusesDiaries() = runBlocking {
+        remote.refusesDiaries = true
+        local.habits["h"] = habit("h", "Read")
+        outbox.record(SyncKind.HABIT, "h", T1)
+
+        assertTrue(runCatching { synchronizer.sync(UID) }.isFailure)
+
+        assertTrue("h" in remote.habitValues)
+        assertTrue(outbox.isEmpty())
+        assertTrue("병을 다 맞췄으면 새 병을 만들 때 기다리지 않는다", synchronizer.hasSynced(UID))
+    }
+
+    @Test
+    fun aPendingChangeOlderThanTheServerCopyLeavesTheOutbox() = runBlocking {
+        remote.putFromAnotherDevice(habit("h", "New name", updatedAt = T2))
+        local.habits["h"] = habit("h", "Old name", updatedAt = T1)
+        outbox.record(SyncKind.HABIT, "h", T1)
+
+        synchronizer.sync(UID)
+
+        assertEquals("New name", local.habits.getValue("h").title)
+        assertTrue("더 새로운 서버 값을 받았으니 올릴 것이 남지 않는다", outbox.isEmpty())
+    }
+
+    @Test
+    fun pausingDoesNotWaitForAnUploadThatNeverEnds() = runBlocking {
+        local.habits["h"] = habit("h", "Read")
+        outbox.record(SyncKind.HABIT, "h", T1)
+        val uploading = CompletableDeferred<Unit>()
+        remote.duringPush = {
+            uploading.complete(Unit)
+            awaitCancellation()
+        }
+        val stuck = async { runCatching { synchronizer.sync(UID) } }
+        uploading.await()
+
+        val signedOut = withTimeoutOrNull(WAIT_MILLIS) { synchronizer.whilePaused { true } }
+
+        assertEquals(true, signedOut)
+        assertTrue(stuck.await().exceptionOrNull() is SyncInterruptedException)
+        assertEquals(setOf("h"), outbox.pending(SyncKind.HABIT).keys)
+    }
+
+    @Test
     fun failedUploadKeepsEverythingForTheNextTry() = runBlocking {
         local.habits["guest"] = habit("guest", "Read")
         remote.failPush = true
@@ -247,6 +295,7 @@ class SynchronizerTest {
         Schedule(id, LocalDate.of(2026, 12, 24), null, title, createdAt = T1, updatedAt = updatedAt)
 
     private companion object {
+        const val WAIT_MILLIS = 5_000L
         const val UID = "uid"
         val T1: Instant = Instant.parse("2026-12-01T09:00:00Z")
         val T2: Instant = Instant.parse("2026-12-01T10:00:00Z")

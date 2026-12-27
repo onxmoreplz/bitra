@@ -34,18 +34,11 @@ class TestAccountRepository(initial: Account = Account.Guest) : AccountRepositor
     /** 설정하면 [signOut] 이 이 값이 끝날 때까지 기다린다 (로그아웃이 오래 걸리는 동안의 화면을 시험하려고). */
     var signOutGate: CompletableDeferred<Unit>? = null
 
-    /** 마지막 [signOut] 이 force 였는지. */
-    var lastSignOutForced = false
-        private set
-
-    override suspend fun signOut(force: Boolean): SignOutResult {
+    /** 로그아웃은 언제나 된다. [nextSignOut] 은 못 올린 기록을 치워 두었는지만 정한다. */
+    override suspend fun signOut(): SignOutResult {
         signOutCount++
-        lastSignOutForced = force
         signOutGate?.await()
-        if (force || nextSignOut == SignOutResult.SIGNED_OUT) {
-            account.value = Account.Guest
-            return SignOutResult.SIGNED_OUT
-        }
+        account.value = Account.Guest
         return nextSignOut
     }
 

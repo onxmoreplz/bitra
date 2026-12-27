@@ -12,12 +12,17 @@ internal class DeviceSyncState @Inject constructor(
     private val cursors: SyncCursors,
     private val reminders: ReminderRepository,
     private val diaryGoals: DiaryGoalRepository,
+    private val vault: UnsentVault,
 ) {
-    /**
-     * 로그아웃을 막아야 할 만큼 중요한 변경이 남았는가. 월 목표는 한 줄 글이라 못 올려도 로그아웃을 막지 않는다
-     * (목표 규칙을 서버에 아직 게시하지 않았을 때 로그아웃이 영영 막히던 문제, 2026-12-21).
-     */
-    fun hasUnsentRecords(): Boolean = SyncKind.entries.any { it != SyncKind.GOAL && outbox.pending(it).isNotEmpty() }
+    /** 종류마다 아직 서버에 못 올린 기록의 수 (없는 종류는 뺀다). 로그아웃 때 로그로 남겨 어느 종류가 막혔는지 본다. */
+    fun unsent(): Map<SyncKind, Int> =
+        SyncKind.entries.associateWith { outbox.pending(it).size }.filterValues { it > 0 }
+
+    /** 못 올린 기록을 이 계정의 것으로 치워 둔다. 치워 둔 것이 있으면 true ([UnsentVault]). */
+    suspend fun keepUnsent(uid: String): Boolean = vault.keep(uid)
+
+    /** 계정을 지울 때: 전에 로그아웃하며 치워 둔 기록도 지운다. */
+    suspend fun discardKept(uid: String) = vault.discard(uid)
 
     /** 다음 동기화를 이 계정의 첫 동기화처럼(양쪽 전체를 합치게) 만든다. 서버 기록이 사라졌을 수 있을 때 쓴다. */
     fun resyncEverythingNextTime() = cursors.clear()

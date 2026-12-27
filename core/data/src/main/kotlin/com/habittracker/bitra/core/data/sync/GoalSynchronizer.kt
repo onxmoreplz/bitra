@@ -35,6 +35,6 @@ class GoalSynchronizer @Inject constructor(
         if (pending.isEmpty()) return
         val goals = local.allGoals().filter { it.syncId in pending }
         remote.pushGoals(uid, goals)
-        outbox.markUploaded(SyncKind.GOAL, pending + goals.associate { it.syncId to it.updatedAt })
+        outbox.settle(SyncKind.GOAL, pending, goals.associate { it.syncId to it.updatedAt })
     }
 }

@@ -5,6 +5,8 @@ plugins {
 
 android {
     namespace = "com.habittracker.bitra.core.data"
+    // UnsentVaultTest 가 Robolectric 위에서 치워 둔 기록을 실제 SQLite 에 쓰고 읽는다
+    testOptions.unitTests.isIncludeAndroidResources = true
 }
 
 dependencies {
@@ -28,5 +30,7 @@ dependencies {
     implementation(libs.androidx.credentials.play.services)
     implementation(libs.googleid)
 
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
     testImplementation(libs.kotlinx.coroutines.test)
 }

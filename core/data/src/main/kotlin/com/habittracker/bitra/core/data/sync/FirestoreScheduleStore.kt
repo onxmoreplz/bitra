@@ -38,7 +38,7 @@ internal class FirestoreScheduleStore @Inject constructor(
         schedules.chunked(BATCH_LIMIT).forEach { chunk ->
             val batch = firestore.batch()
             chunk.forEach { batch.set(refs.document(it.id), it.toDocument()) }
-            batch.commit().await()
+            batch.send()
         }
     }
 

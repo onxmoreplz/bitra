@@ -33,6 +33,6 @@ class ScheduleSynchronizer @Inject constructor(
         if (pending.isEmpty()) return
         val schedules = local.schedules(pending.keys)
         remote.pushSchedules(uid, schedules)
-        outbox.markUploaded(SyncKind.SCHEDULE, pending + schedules.associate { it.id to it.updatedAt })
+        outbox.settle(SyncKind.SCHEDULE, pending, schedules.associate { it.id to it.updatedAt })
     }
 }

@@ -15,10 +15,12 @@ import com.habittracker.bitra.core.data.sync.Synchronizer
 import com.habittracker.bitra.core.data.sync.attempt
 import com.habittracker.bitra.core.domain.Account
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -60,22 +62,27 @@ internal class FirebaseAccountRepository @Inject constructor(
             },
         )
 
-    override suspend fun signOut(force: Boolean): SignOutResult = synchronizer.whilePaused { syncNow ->
-        val uid = auth.currentUser?.uid
-        // 지우기 전에 남은 기록을 올린다. 동기화가 중간에 실패해도(함께 채우는 병·목표 등) 그것만으로 막지 않고,
-        // 실제로 올리지 못한 기록이 남았는지로 판단한다. 못 올린 기록이 있으면 지우지 않는다 (지우면 어디에도 남지 않는다)
-        if (uid != null && !force) {
-            val synced = attempt { withTimeoutOrNull(SIGN_OUT_SYNC_MILLIS) { syncNow(uid) } }
-            if (synced.isFailure) Log.w(TAG, "sync before sign-out failed", synced.exceptionOrNull())
-        }
-        // force: 사용자가 못 올린 기록이 사라지는 것을 알고 직접 고른 경우
-        if (force || !device.hasUnsentRecords()) {
+    /** 설정 화면을 떠나도 끝까지 한다: 도중에 멈추면 로그아웃이 안 되거나, 로그아웃했는데 기기에 기록이 남는다. */
+    override suspend fun signOut(): SignOutResult = withContext(NonCancellable) {
+        synchronizer.whilePaused { syncNow ->
+            val uid = auth.currentUser?.uid
+            val kept = uid != null && setUnsentAside(uid, syncNow)
             auth.signOut()
             forgetThisDevice()
-            SignOutResult.SIGNED_OUT
-        } else {
-            SignOutResult.NOT_BACKED_UP
+            if (kept) SignOutResult.SIGNED_OUT_KEEPING else SignOutResult.SIGNED_OUT
         }
+    }
+
+    /** 남은 기록을 잠깐 올려 보고, 그래도 남으면 이 계정의 것으로 치워 둔다. 치워 두었으면 true. */
+    private suspend fun setUnsentAside(uid: String, syncNow: suspend (String) -> Unit): Boolean {
+        if (device.unsent().isEmpty()) return false
+        attempt { withTimeoutOrNull(SIGN_OUT_SYNC_MILLIS) { syncNow(uid) } }
+            .onFailure { Log.w(TAG, "sync before sign-out failed", it) }
+        val unsent = device.unsent()
+        if (unsent.isNotEmpty()) Log.w(TAG, "signing out with unsent records: $unsent")
+        return attempt { device.keepUnsent(uid) }
+            .onFailure { Log.e(TAG, "unsent records could not be kept", it) }
+            .getOrDefault(false)
     }
 
     override suspend fun deleteAccount(credential: GoogleCredential): DeleteAccountResult {
@@ -98,6 +105,7 @@ internal class FirebaseAccountRepository @Inject constructor(
             user.delete().await()
         }
         if (deleted.isSuccess) {
+            attempt { device.discardKept(user.uid) }
             forgetThisDevice()
             DeleteAccountResult.DELETED
         } else {
@@ -111,14 +119,21 @@ internal class FirebaseAccountRepository @Inject constructor(
     private suspend fun forgetThisDevice() {
         device.eraseAll()
         // 다음에 로그인 창을 열 때 방금 쓴 계정으로 자동 로그인하지 않게 한다
-        attempt { CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest()) }
+        attempt {
+            withTimeoutOrNull(CLEAR_CREDENTIAL_MILLIS) {
+                CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest())
+            }
+        }
     }
 
     private companion object {
         const val TAG = "FirebaseAccount"
 
-        /** 로그아웃 전에 남은 기록을 올리며 기다리는 최대 시간. 넘기면 로그아웃하지 않는다. */
-        const val SIGN_OUT_SYNC_MILLIS = 15_000L
+        /** 로그아웃 전에 남은 기록을 올리며 기다리는 최대 시간. 넘기면 남은 것을 치워 두고 로그아웃한다. */
+        const val SIGN_OUT_SYNC_MILLIS = 5_000L
+
+        /** 계정 선택 창이 응답하지 않아도 로그아웃은 끝난다. */
+        const val CLEAR_CREDENTIAL_MILLIS = 3_000L
     }
 }
 

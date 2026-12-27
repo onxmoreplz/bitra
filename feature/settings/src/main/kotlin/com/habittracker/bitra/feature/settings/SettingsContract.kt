@@ -22,10 +22,8 @@ data class SettingsState(
     val subscription: SubscriptionStatus = SubscriptionStatus.NotSubscribed,
     /** 로그아웃 확인 대화상자를 띄웠는지. */
     val confirmingSignOut: Boolean = false,
-    /** 로그아웃 중인지. 남은 기록을 올리느라 길게는 십수 초가 걸릴 수 있어 그동안 줄을 잠그고 진행을 보인다. */
+    /** 로그아웃 중인지. 남은 기록을 올려 보느라 길게는 몇 초가 걸릴 수 있어 그동안 줄을 잠그고 진행을 보인다. */
     val signingOut: Boolean = false,
-    /** 올리지 못한 기록 때문에 로그아웃이 멈췄는지. 다시 시도하거나, 기록이 사라지는 것을 알고 그대로 로그아웃할 수 있다. */
-    val signOutBlocked: Boolean = false,
 )
 
 sealed interface SettingsIntent {
@@ -55,12 +53,6 @@ sealed interface SettingsIntent {
 
     data object CancelSignOut : SettingsIntent
 
-    /** 올리지 못한 기록이 사라지는 것을 알고도 로그아웃한다. */
-    data object ForceSignOut : SettingsIntent
-
-    /** 멈춘 로그아웃 안내를 닫는다 (계정은 그대로). */
-    data object DismissSignOutBlocked : SettingsIntent
-
     data object DeleteAccount : SettingsIntent
 
     /** 구독 줄을 눌렀다: 구독 중이면 Play 의 관리 화면, 아니면 결제 시트, 비로그인이면 로그인. */
@@ -82,6 +74,9 @@ sealed interface SettingsSideEffect {
     data object ConfirmOwner : SettingsSideEffect
 
     data object OpenDeleteAccount : SettingsSideEffect
+
+    /** 로그아웃했고, 아직 백업되지 않은 기록은 이 휴대폰에 보관했다고 알린다. */
+    data object TellRecordsKept : SettingsSideEffect
 
     data object OpenPaywall : SettingsSideEffect
 

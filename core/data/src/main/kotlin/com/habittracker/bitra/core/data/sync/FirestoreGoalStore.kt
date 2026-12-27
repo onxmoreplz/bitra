@@ -35,7 +35,7 @@ internal class FirestoreGoalStore @Inject constructor(
         val refs = collection(uid)
         val batch = firestore.batch()
         goals.forEach { batch.set(refs.document(it.syncId), it.toDocument()) }
-        batch.commit().await()
+        batch.send()
     }
 
     private fun collection(uid: String) =

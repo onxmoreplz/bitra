@@ -105,7 +105,10 @@ class FakeRemoteSyncStore : RemoteSyncStore {
         private set
 
     /** 올리는 도중에 할 일 (예: 그 사이 이 기기에서 기록이 바뀜). */
-    var duringPush: () -> Unit = {}
+    var duringPush: suspend () -> Unit = {}
+
+    /** 다이어리만 거절한다 (서버 규칙을 아직 게시하지 않은 것처럼). */
+    var refusesDiaries = false
 
     val habitValues: Map<String, Habit> get() = habits.mapValues { it.value.first }
     val beadValues: Map<String, BeadDrop> get() = beads.mapValues { it.value.first }
@@ -124,7 +127,10 @@ class FakeRemoteSyncStore : RemoteSyncStore {
         diaries[entry.syncId] = entry to tick()
     }
 
-    override suspend fun pullDiaries(uid: String, after: Instant?): Pulled<DiaryEntry> = pull(diaries, after)
+    override suspend fun pullDiaries(uid: String, after: Instant?): Pulled<DiaryEntry> {
+        check(!refusesDiaries) { "permission denied" }
+        return pull(diaries, after)
+    }
 
     override suspend fun pushDiaries(uid: String, entries: List<DiaryEntry>) {
         check(!failPush) { "offline" }

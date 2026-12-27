@@ -12,7 +12,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -50,14 +50,15 @@ class SyncManager @Inject constructor(
                 .distinctUntilChanged()
                 .flatMapLatest { uid ->
                     if (uid == null) {
-                        emptyFlow()
+                        // 로그아웃하면 다시 시도하며 돌던 것도 그만두게 한다. 아무것도 보내지 않으면 옛 계정으로 계속 돈다
+                        flowOf(null)
                     } else {
                         merge(outbox.changes.onStart { emit(Unit) }, sharedJarWatcher.changes(uid))
                             .debounce(CHANGE_DEBOUNCE_MILLIS)
                             .map { uid }
                     }
                 }
-                .collectLatest { uid -> syncWithRetry(uid) }
+                .collectLatest { uid -> if (uid != null) syncWithRetry(uid) }
         }
     }
 

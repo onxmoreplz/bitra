@@ -53,6 +53,16 @@ interface SyncOutbox {
 }
 
 /**
+ * 올린 것을 목록에서 뺀다. [pending] 은 올리기 전에 본 목록, [sent] 는 실제로 올린 기록의 시각이다.
+ * 둘 중 하나와 시각이 같으면 뺀다: 올리는 사이 다시 바뀐 기록만 남는다.
+ * [sent] 만 보면, 받기가 더 새로운 서버 값으로 바꾼 기록은 남긴 시각과 달라져 목록에서 영영 빠지지 않았다 (2026-12-27).
+ */
+internal fun SyncOutbox.settle(kind: SyncKind, pending: Map<String, Instant>, sent: Map<String, Instant>) {
+    markUploaded(kind, pending)
+    markUploaded(kind, sent)
+}
+
+/**
  * 계정마다 "서버에서 어디까지 받았는지". 서버가 찍은 시각(syncedAt)이라 기기 시계와 무관하다.
  * 값이 없으면 그 계정은 이 기기에서 처음 동기화하는 것이고, 양쪽 기록 전체를 합친다.
  */

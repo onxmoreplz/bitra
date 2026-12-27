@@ -78,8 +78,7 @@ class SettingsViewModel @Inject constructor(
             -> savePreference(intent)
             SettingsIntent.ToggleDiaryLock -> effects.trySend(SettingsSideEffect.ConfirmOwner)
             SettingsIntent.SignIn -> effects.trySend(SettingsSideEffect.OpenSignIn)
-            SettingsIntent.ConfirmSignOut -> if (!signingOut) signOut(force = false)
-            SettingsIntent.ForceSignOut -> if (!signingOut) signOut(force = true)
+            SettingsIntent.ConfirmSignOut -> if (!signingOut) signOut()
             SettingsIntent.DeleteAccount -> if (!signingOut) effects.trySend(SettingsSideEffect.OpenDeleteAccount)
             SettingsIntent.OpenSubscription -> effects.trySend(subscriptionEffect())
             SettingsIntent.OpenPrivacyPolicy,
@@ -89,7 +88,6 @@ class SettingsViewModel @Inject constructor(
             -> effects.trySend(aboutEffect(intent))
             SettingsIntent.SignOut,
             SettingsIntent.CancelSignOut,
-            SettingsIntent.DismissSignOutBlocked,
             -> Unit
         }
     }
@@ -125,13 +123,13 @@ class SettingsViewModel @Inject constructor(
         else -> SettingsSideEffect.OpenPaywall
     }
 
-    private fun signOut(force: Boolean) {
+    private fun signOut() {
         viewModelScope.launch {
-            var blocked = false
             try {
-                blocked = accountRepository.signOut(force) == SignOutResult.NOT_BACKED_UP
+                val result = accountRepository.signOut()
+                if (result == SignOutResult.SIGNED_OUT_KEEPING) effects.send(SettingsSideEffect.TellRecordsKept)
             } finally {
-                mutableState.update { SettingsReducer.signOutFinished(it, blocked) }
+                mutableState.update(SettingsReducer::signOutFinished)
             }
         }
     }

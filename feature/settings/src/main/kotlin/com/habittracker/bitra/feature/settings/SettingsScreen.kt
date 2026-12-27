@@ -72,6 +72,8 @@ internal fun SettingsRoute(
                 SettingsSideEffect.OpenSignIn -> currentOnOpenSignIn()
                 SettingsSideEffect.ConfirmOwner -> confirmOwner()
                 SettingsSideEffect.OpenDeleteAccount -> currentOnOpenDeleteAccount()
+                SettingsSideEffect.TellRecordsKept ->
+                    Toast.makeText(context, R.string.settings_signed_out_keeping, Toast.LENGTH_LONG).show()
                 SettingsSideEffect.OpenLicenses -> currentOnOpenLicenses()
                 SettingsSideEffect.OpenPaywall -> currentOnOpenPaywall()
                 is SettingsSideEffect.OpenLink -> runCatching { uriHandler.openUri(effect.url) }
@@ -134,7 +136,6 @@ internal fun SettingsScreen(
             PreferenceSections(state = state, onIntent = onIntent)
             AboutFooter(version = version, onIntent = onIntent)
             if (state.confirmingSignOut) SignOutDialog(onIntent = onIntent)
-            if (state.signOutBlocked) SignOutBlockedDialog(onIntent = onIntent)
         }
     }
 }

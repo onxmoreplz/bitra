@@ -30,7 +30,9 @@ internal class SharedJarLeaving @Inject constructor(
     private val idGenerator: IdGenerator,
 ) {
     suspend fun leave(jarId: String, uid: String): LeaveResult = synchronizer.whilePaused { syncNow ->
-        val uploaded = attempt { withTimeoutOrNull(SYNC_BEFORE_LEAVE_MILLIS) { syncNow(uid) } }.getOrNull() != null
+        attempt { withTimeoutOrNull(SYNC_BEFORE_LEAVE_MILLIS) { syncNow(uid) } }
+        // 병을 다 맞췄는지만 본다: 일정·월 목표처럼 병과 무관한 종류가 거절되어도 떠날 수 있어야 한다 (2026-12-27)
+        val uploaded = synchronizer.hasSynced(uid)
         val jar = device.habit(jarId)
         val me = device.members(jarId).firstOrNull { it.uid == uid }
         val allSent = uploaded && !hasUnsentBeads(jarId)
@@ -73,7 +75,7 @@ internal class SharedJarLeaving @Inject constructor(
     private companion object {
         const val TAG = "SharedJarLeaving"
 
-        /** 떠나기 전에 남은 구슬을 올리며 기다리는 최대 시간. 로그아웃과 같다. */
+        /** 떠나기 전에 남은 구슬을 올리며 기다리는 최대 시간. */
         const val SYNC_BEFORE_LEAVE_MILLIS = 15_000L
     }
 }

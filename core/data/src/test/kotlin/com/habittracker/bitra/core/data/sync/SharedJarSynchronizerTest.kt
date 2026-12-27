@@ -95,6 +95,20 @@ class SharedJarSynchronizerTest {
     }
 
     @Test
+    fun beadsOfAJarILeftDoNotStayInTheOutbox() = runBlocking {
+        // 다른 기기에서 이미 떠난 병에, 이 기기에서 못 올린 구슬이 남아 있다
+        remote.jars[JAR] = RemoteJar(jarHabit(), listOf(me.copy(leftAt = T0), mina))
+        local.habits[JAR] = jarHabit()
+        local.beads["mine"] = BeadDrop("mine", JAR, T0, ownerUid = ME)
+        outbox.record(SyncKind.SHARED_BEAD, "mine", T0)
+
+        synchronizer.sync(ME)
+
+        assertTrue("서버가 받지 않을 구슬이라 보내지 않는다", remote.beadValues.isEmpty())
+        assertTrue(outbox.isEmpty())
+    }
+
+    @Test
     fun aFailedUploadIsKeptForNextTime() = runBlocking {
         remote.jars[JAR] = RemoteJar(jarHabit(), listOf(me, mina))
         local.habits[JAR] = jarHabit()

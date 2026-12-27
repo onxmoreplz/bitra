@@ -18,11 +18,11 @@ interface AccountRepository {
     suspend fun signIn(credential: GoogleCredential): SignInResult
 
     /**
-     * 로그아웃. 기록은 서버 백업에 남고, 이 기기에서는 지운다 (다음 사람이 보지 않게).
-     * 아직 올리지 못한 기록이 있으면(오프라인 등) 지우면 사라지므로 로그아웃하지 않고 [SignOutResult.NOT_BACKED_UP] 을 돌려준다.
-     * [force] 는 사용자가 "올리지 못한 기록이 사라진다"는 것을 알고 고른 경우다: 동기화 없이 바로 로그아웃한다.
+     * 로그아웃. 언제든 된다 (2026-12-27 사용자 결정). 기록은 서버 백업에 남고, 이 기기에서는 지운다 (다음 사람이 보지 않게).
+     * 아직 올리지 못한 기록이 있으면(오프라인, 서버 거절 등) 이 계정의 것으로 치워 두고 [SignOutResult.SIGNED_OUT_KEEPING] 을 돌려준다.
+     * 같은 계정으로 다시 로그인하면 돌아와 올라간다.
      */
-    suspend fun signOut(force: Boolean = false): SignOutResult
+    suspend fun signOut(): SignOutResult
 
     /**
      * 계정과 서버 백업, 이 기기의 기록을 모두 지운다. 되돌릴 수 없다.
@@ -49,8 +49,8 @@ enum class SignInResult { SIGNED_IN, FAILED }
 enum class SignOutResult {
     SIGNED_OUT,
 
-    /** 아직 서버에 올리지 못한 기록이 있어 로그아웃하지 않았다. */
-    NOT_BACKED_UP,
+    /** 로그아웃했다. 아직 서버에 올리지 못한 기록은 이 기기에 치워 두었다. */
+    SIGNED_OUT_KEEPING,
 }
 
 enum class DeleteAccountResult {

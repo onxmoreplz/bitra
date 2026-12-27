@@ -28,7 +28,7 @@ class TestAccountRepository(initial: Account = Account.Guest) : AccountRepositor
         return SignInResult.SIGNED_IN
     }
 
-    override suspend fun signOut(force: Boolean): SignOutResult {
+    override suspend fun signOut(): SignOutResult {
         account.value = Account.Guest
         return SignOutResult.SIGNED_OUT
     }

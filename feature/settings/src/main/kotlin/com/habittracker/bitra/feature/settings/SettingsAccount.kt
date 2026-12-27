@@ -186,23 +186,5 @@ internal fun SignOutDialog(onIntent: (SettingsIntent) -> Unit, modifier: Modifie
     )
 }
 
-/**
- * 올리지 못한 기록이 있어 로그아웃이 멈췄다 (토스트만 뜨고 영영 못 나가던 문제, 2026-12-21).
- * 다시 시도하거나, 그 기록이 사라지는 것을 알고 그대로 로그아웃할 수 있다.
- */
-@Composable
-internal fun SignOutBlockedDialog(onIntent: (SettingsIntent) -> Unit, modifier: Modifier = Modifier) {
-    BitraConfirmDialog(
-        title = stringResource(R.string.settings_sign_out_blocked_title),
-        message = stringResource(R.string.settings_sign_out_blocked_message),
-        confirmText = stringResource(R.string.settings_sign_out_force),
-        dismissText = stringResource(R.string.settings_sign_out_retry),
-        onConfirm = { onIntent(SettingsIntent.ForceSignOut) },
-        onDismiss = { onIntent(SettingsIntent.ConfirmSignOut) },
-        modifier = modifier,
-        onDismissRequest = { onIntent(SettingsIntent.DismissSignOutBlocked) },
-    )
-}
-
 private val Destructive = Color(0xFF9A4A3C)
 private const val DISABLED_ALPHA = 0.38f

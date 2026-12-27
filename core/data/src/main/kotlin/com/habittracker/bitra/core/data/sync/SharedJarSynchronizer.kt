@@ -108,11 +108,13 @@ class SharedJarSynchronizer @Inject constructor(
         val pendingHabits = outbox.pending(SyncKind.SHARED_HABIT)
         val pendingBeads = outbox.pending(SyncKind.SHARED_BEAD)
         if (pendingHabits.isEmpty() && pendingBeads.isEmpty()) return
-        val habits = local.habits(pendingHabits.keys).filter { it.isShared }
-        val beads = local.beads(pendingBeads.keys)
-        remote.push(habits, beads)
-        outbox.markUploaded(SyncKind.SHARED_HABIT, pendingHabits + habits.associate { it.id to it.updatedAt })
-        outbox.markUploaded(SyncKind.SHARED_BEAD, pendingBeads + beads.associate { it.id to it.updatedAt })
+        // 이미 떠난 병은 서버가 받지 않는다. 보내면 거절되어 목록에 영영 남으므로 빼고 정리한다 (2026-12-27)
+        val mine = local.sharedHabits().filter { it.isActive }.mapTo(HashSet()) { it.id }
+        val habits = local.habits(pendingHabits.keys).filter { it.id in mine }
+        val beads = local.beads(pendingBeads.keys).filter { it.habitId in mine }
+        if (habits.isNotEmpty() || beads.isNotEmpty()) remote.push(habits, beads)
+        outbox.settle(SyncKind.SHARED_HABIT, pendingHabits, habits.associate { it.id to it.updatedAt })
+        outbox.settle(SyncKind.SHARED_BEAD, pendingBeads, beads.associate { it.id to it.updatedAt })
     }
 
     private fun cursorKey(uid: String, jarId: String) = "$uid/jars/$jarId"

@@ -20,9 +20,7 @@ object SettingsReducer {
             state.copy(diaryReminder = state.diaryReminder.copy(time = intent.time))
         SettingsIntent.SignOut -> if (state.signingOut) state else state.copy(confirmingSignOut = true)
         SettingsIntent.ConfirmSignOut ->
-            state.copy(confirmingSignOut = false, signOutBlocked = false, signingOut = true)
-        SettingsIntent.ForceSignOut -> state.copy(signOutBlocked = false, signingOut = true)
-        SettingsIntent.DismissSignOutBlocked -> state.copy(signOutBlocked = false)
+            state.copy(confirmingSignOut = false, signingOut = true)
         SettingsIntent.CancelSignOut -> state.copy(confirmingSignOut = false)
         SettingsIntent.ToggleDiaryLock,
         SettingsIntent.SignIn,
@@ -62,6 +60,5 @@ object SettingsReducer {
         state.copy(subscription = status)
 
     /** 로그아웃이 끝났다 (성공이든 막혔든). 막혔으면 계정은 그대로이고 줄이 다시 열린다. */
-    fun signOutFinished(state: SettingsState, blocked: Boolean = false): SettingsState =
-        state.copy(signingOut = false, signOutBlocked = blocked)
+    fun signOutFinished(state: SettingsState): SettingsState = state.copy(signingOut = false)
 }

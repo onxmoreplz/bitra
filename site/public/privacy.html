@@ -50,7 +50,7 @@
   <h2>2. 보유 및 이용 기간</h2>
   <ul>
     <li>로그인 정보와 서버에 백업된 기록은 계정을 삭제할 때까지 보관하고, 계정 삭제 즉시 지웁니다.</li>
-    <li>로그아웃하면 휴대폰의 기록은 지워지지만 서버 백업은 다시 로그인할 수 있도록 계정 삭제 전까지 남습니다.</li>
+    <li>로그아웃하면 휴대폰의 기록은 지워지지만 서버 백업은 다시 로그인할 수 있도록 계정 삭제 전까지 남습니다. 인터넷 연결 등의 이유로 아직 백업되지 않은 기록이 있으면, 그 기록은 앱만 읽을 수 있는 휴대폰 저장 공간에 따로 보관했다가 같은 계정으로 다시 로그인하면 되돌려 백업한 뒤 지웁니다. 이 기록은 다른 계정에는 보이지 않으며, 앱을 지우거나 앱에서 그 계정을 삭제하면 함께 지워집니다.</li>
     <li>함께 채우는 병에서 나가면 내가 담은 구슬과 메모, 이름은 상대가 계속 채우는 병에 남습니다. 나에게는 내 구슬만 담긴 개인 병이 새로 생깁니다. 마지막 사람이 나가면 그 병과 구슬은 서버에서 모두 지웁니다.</li>
     <li>계정을 삭제하면 함께 채우는 병에 담은 구슬은 예외로 상대 병에 남습니다. 이때 남는 것은 구슬과 담은 시각뿐이고, 구슬과 내 계정의 연결, 내 메모, 내 이름은 지우며 이름 자리에는 "삭제된 계정"으로 표시합니다. 상대가 쌓아 온 병의 기록이 갑자기 줄지 않게 하기 위해서입니다.</li>
     <li>초대 기록(초대 코드, 병 이름, 초대한 사람의 이름)은 48시간 뒤 만료되어 더는 쓸 수 없지만 서버에는 남아 있습니다. 지우기를 원하면 아래 연락처로 요청해 주세요.</li>
@@ -149,7 +149,7 @@
   <p>We use Google Firebase (including Google Analytics for Firebase and Firebase Crashlytics) and Google Play (Google LLC). Habit records are stored, and subscriptions are checked, in Google's Seoul region; sign-in data may be processed in the United States and other countries where Google operates. Data is encrypted in transit (HTTPS), and server rules let only you access your records. A shared jar can be read only by its members, and no one can change or delete another member's beads or notes.</p>
 
   <h2>How long we keep it</h2>
-  <p>Until you delete your account. Signing out removes records from your phone but keeps your backup so you can sign in again. Deleting your account erases the backup, your sign-in account and the records on your phone immediately. Support emails are kept for one year after we resolve them. The subscription result kept on your phone is deleted when you uninstall the app. Individual usage-statistics events are set to be deleted automatically after 14 months; totals that cannot identify anyone may remain.</p>
+  <p>Until you delete your account. Signing out removes records from your phone but keeps your backup so you can sign in again. If some records have not been backed up yet, they are set aside in storage only the app can read, restored and backed up when you sign in with the same account, and then removed. Other accounts cannot see them, and they are erased if you uninstall the app or delete that account in the app. Deleting your account erases the backup, your sign-in account and the records on your phone immediately. Support emails are kept for one year after we resolve them. The subscription result kept on your phone is deleted when you uninstall the app. Individual usage-statistics events are set to be deleted automatically after 14 months; totals that cannot identify anyone may remain.</p>
   <ul>
     <li><strong>Leaving a shared jar:</strong> your beads, notes and name stay in the jar the other person keeps filling, and you get a new personal jar with just your beads. When the last member leaves, the jar and its beads are deleted from our servers.</li>
     <li><strong>Deleting your account:</strong> as an exception, the beads you added to a shared jar stay in the other person's jar, with only the time each was added. We remove the link to your account, your notes and your name, which is shown as "Deleted account".</li>

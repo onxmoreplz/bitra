@@ -3,6 +3,7 @@ package com.habittracker.bitra.core.data.sync
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Transaction
+import com.google.firebase.firestore.WriteBatch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
@@ -21,6 +22,15 @@ internal suspend fun <T : Any> answeredInTime(millis: Long = SERVER_ANSWER_MILLI
  */
 internal suspend fun FirebaseFirestore.writeNow(write: (Transaction) -> Transaction) = answeredInTime {
     runTransaction { write(it) }.await()
+    Unit
+}
+
+/**
+ * 묶음 쓰기를 올린다. 오프라인이면 [commit][WriteBatch.commit] 이 연결될 때까지 끝나지 않으므로 기다리는 시간에 끝을 둔다.
+ * 동기화가 잠금을 쥔 채 멈추면 뒤의 동기화와 로그아웃까지 기다리게 된다 (2026-12-27).
+ */
+internal suspend fun WriteBatch.send() = answeredInTime {
+    commit().await()
     Unit
 }
 

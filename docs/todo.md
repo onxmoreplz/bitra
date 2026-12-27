@@ -8,7 +8,7 @@
 
 ## A. 콘솔·계정 작업 (코드로 못 한다, 사람이 직접)
 
-- [ ] `firebase/firestore.rules` 를 Firebase 콘솔에 게시한다 (2026-12-07에 `jars`·`invites` 규칙이 바뀜). 안 하면 함께 채우는 병이 전부 거부된다
+- [ ] `firebase/firestore.rules` 를 Firebase 콘솔에 게시한다 (2026-12-07 `jars`·`invites`, 2026-12-15 `goals`, 2026-12-22·24 `schedules` 규칙이 더해짐). 안 하면 함께 채우는 병과 달력 일정·월 목표 백업이 거부된다
 - [ ] 규칙 플레이그라운드에서 남의 uid 경로 읽기가 거부되는지 확인한다
 - [ ] Play Console 앱 서명 키 SHA-1 + 업로드 키 SHA-1 을 Firebase 프로젝트 설정에 더한다 (없으면 스토어에서 받은 앱만 Google 로그인 실패)
 - [ ] Firestore 위치가 `asia-northeast3` 인지 확인한다 (바꿀 수 없다)
@@ -16,6 +16,7 @@
 - [ ] 법적 고지 페이지와 `assetlinks.json` 을 `firebase deploy --only hosting` 으로 올리고, 폰 브라우저에서 열리는지 확인
 - [ ] `adb shell pm get-app-links com.habittracker.bitra` 에서 `bitra-e7025.web.app: verified` 확인
 - [ ] Firestore TTL 정책을 `invites.expiresAt` 에 켠다 (만료된 초대 문서가 계속 쌓인다)
+- [ ] 못 올린 기록이 있는 채(비행기 모드) 로그아웃이 되고, 같은 계정으로 다시 로그인하면 그 기록이 돌아와 올라가는지 확인 (2026-12-27)
 - [ ] 두 기기로 로그인해 기록 합침, 로그아웃·계정 삭제 뒤 콘솔에 기록이 안 남는지 확인
 - [ ] Firestore 사용량 알림(예산 알림) 설정: 무료 한도(하루 읽기 5만·쓰기 2만)를 넘으면 쓰기가 실패한다. 구슬 한 알당 서버 쓰기 1~2건으로 추정 (실측 아님)
 

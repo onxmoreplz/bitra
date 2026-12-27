@@ -88,7 +88,7 @@ internal class FirestoreSyncStore @Inject constructor(
         items.chunked(BATCH_LIMIT).forEach { chunk ->
             val batch = firestore.batch()
             chunk.forEach { write(batch, it) }
-            batch.commit().await()
+            batch.send()
         }
     }
 
