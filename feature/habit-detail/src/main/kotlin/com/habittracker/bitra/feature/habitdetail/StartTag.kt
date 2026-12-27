@@ -30,7 +30,7 @@ import java.time.format.DateTimeFormatter
  * 청동 핀·아마실·종이·그림자는 그림 한 장이고 글자만 얹는다. 글자도 그림처럼 화면 폭에 맞춰 커지고 작아진다.
  */
 @Composable
-internal fun StartTag(startDate: LocalDate, metrics: ConsoleMetrics, modifier: Modifier = Modifier) {
+internal fun StartTag(startDate: LocalDate, metrics: NicheMetrics, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.habit_detail_since, spokenDate(startDate))
     Box(
         modifier = modifier
@@ -50,7 +50,7 @@ internal fun StartTag(startDate: LocalDate, metrics: ConsoleMetrics, modifier: M
 
 /** 종이 가운데에 적은 한 줄. [centerY] 는 그림 맨 위에서 글줄 가운데까지다 (그림 dp). */
 @Composable
-private fun TagLine(text: String, size: Float, centerY: Float, color: Color, metrics: ConsoleMetrics) {
+private fun TagLine(text: String, size: Float, centerY: Float, color: Color, metrics: NicheMetrics) {
     val fontSize = metrics.at(size).toTextDp()
     Box(
         contentAlignment = Alignment.Center,
@@ -87,7 +87,7 @@ private fun spokenDate(date: LocalDate): String {
     }
 }
 
-/** 종이 그림(`detail_tag.webp`)의 치수 (그림 dp). `scripts/main/render_console.py` 의 `tag` 와 같아야 한다. */
+/** 종이 그림(`detail_tag.webp`)의 치수 (그림 dp). `scripts/main/render_niche.py` 의 `tag` 와 같아야 한다. */
 internal object StartTagArt {
     const val WIDTH = 58f
     const val HEIGHT = 80f

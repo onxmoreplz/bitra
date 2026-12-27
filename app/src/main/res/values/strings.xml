@@ -7,6 +7,7 @@
     <string name="notice_signed_out_keeping">You’re signed out. Records that weren’t backed up yet are kept on this phone and come back when you sign in again.</string>
     <!-- %1$s: the jar’s name -->
     <string name="notice_jar_deleted">“%1$s” was deleted.</string>
+    <string name="notice_jar_sealed">Your finished jar is in the cabinet now.</string>
     <string name="notice_left_jar">You left the jar.</string>
     <string name="notice_left_jar_own">You left the jar. Your beads are in a new jar of your own.</string>
 </resources>

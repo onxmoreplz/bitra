@@ -21,6 +21,9 @@ sealed interface AppNotice {
 
     data class JarDeleted(val title: String) : AppNotice
 
+    /** 다 채운 병의 뚜껑을 닫아 보관함에 넣었다. 상세 화면에서는 병이 들려 나가고 새 병이 선다 (2026-12-28). */
+    data object JarSealed : AppNotice
+
     /** 함께 채우던 병에서 나왔다. [ownJar] 면 내 구슬만 담은 병이 새로 생겼다. */
     data class LeftJar(val ownJar: Boolean) : AppNotice
 }

@@ -52,29 +52,38 @@ class HabitDetailScreenshotTest {
     fun beadAddedSnackbar() = capture("bead_added_snackbar") { BeadAddedSnackbarPreview() }
 
     @Test
-    fun habitSheet() = capture("habit_sheet") { HabitSheetPreview() }
+    fun jarCaption() = capture("jar_caption") { JarCaptionPreview() }
 
     @Test
-    fun habitSheetOneDigit() = capture("habit_sheet_one_digit") { HabitSheetOneDigitPreview() }
+    fun jarCaptionOneDigit() = capture("jar_caption_one_digit") { JarCaptionOneDigitPreview() }
 
     @Test
-    fun habitSheetTwoDigits() = capture("habit_sheet_two_digits") { HabitSheetTwoDigitsPreview() }
+    fun jarCaptionTwoDigits() = capture("jar_caption_two_digits") { JarCaptionTwoDigitsPreview() }
 
     @Test
-    fun habitSheetThreeDigitsLongTitle() =
-        capture("habit_sheet_three_digits_long_title") { HabitSheetThreeDigitsLongTitlePreview() }
+    fun jarCaptionThreeDigitsLongTitle() =
+        capture("jar_caption_three_digits_long_title") { JarCaptionThreeDigitsLongTitlePreview() }
 
     @Test
-    fun habitSheetLocked() = capture("habit_sheet_locked") { HabitSheetLockedPreview() }
+    fun habitDetailLocked() = capture("habit_detail_locked") { HabitDetailLockedPreview() }
 
     @Test
-    fun habitSheetEmptyShelf() = capture("habit_sheet_empty_shelf") { HabitSheetEmptyShelfPreview() }
+    fun habitDetailDone() = capture("habit_detail_done") { HabitDetailDonePreview() }
 
     @Test
-    fun sharedHabitSheet() = capture("shared_habit_sheet") { SharedHabitSheetPreview() }
+    fun habitDetailLongTitle() = capture("habit_detail_long_title") { HabitDetailLongTitlePreview() }
 
     @Test
-    fun sharedHabitSheetWaiting() = capture("shared_habit_sheet_waiting") { SharedHabitSheetWaitingPreview() }
+    fun habitDetailFirstDay() = capture("habit_detail_first_day") { HabitDetailFirstDayPreview() }
+
+    @Test
+    fun jarCaptionFirstJar() = capture("jar_caption_first_jar") { JarCaptionFirstJarPreview() }
+
+    @Test
+    fun sharedHabitDetail() = capture("habit_detail_shared") { SharedHabitDetailPreview() }
+
+    @Test
+    fun sharedHabitDetailWaiting() = capture("habit_detail_shared_waiting") { SharedHabitDetailWaitingPreview() }
 
     @Test
     fun sharedHistoryPage() = capture("shared_year_board_page") { SharedHistoryPagePreview() }

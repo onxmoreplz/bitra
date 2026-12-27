@@ -38,7 +38,7 @@ data class HabitDetailState(
     val todayBeads: Int = 0,
     /** 마지막으로 병을 봉인한 시점의 구슬 수 ([com.habittracker.bitra.core.model.Habit.sealedAtBeads]). */
     val acknowledgedFullAt: Int? = null,
-    /** 방금 담은 구슬을 되돌리거나 메모할 수 있다. 지시선 글줄 아래에 보이고 다시 담거나 화면을 떠날 때까지 남는다. */
+    /** 방금 담은 구슬을 되돌리거나 메모할 수 있다. 날짜 아래 안내에 보이고 다시 담거나 화면을 떠날 때까지 남는다. */
     val showUndo: Boolean = false,
     /** 구슬을 담을 때 되살려 보여주는 옛 메모 한 장. 잠시 보이다 사라진다. null이면 없다. */
     val resurfaced: ResurfacedNote? = null,
@@ -51,7 +51,7 @@ data class HabitDetailState(
     val zone: ZoneId = ZoneId.systemDefault(),
     /** 구슬 소리·진동 (기기 설정). */
     val feedback: FeedbackSettings = FeedbackSettings(),
-    /** 뚜껑을 얹고 병을 선반으로 옮기는 연출 중. 연출이 끝나면 새 병이 시작된다. */
+    /** 뚜껑을 닫은 병이 벽감에서 들려 나가는 연출 중. 연출이 끝나면 새 병이 시작된다. */
     val isSealing: Boolean = false,
     /** 삭제 확인 얼럿이 떠 있다. */
     val confirmingDelete: Boolean = false,
@@ -66,11 +66,14 @@ data class HabitDetailState(
     val invite: InviteSheet? = null,
     val arrival: PartnerArrival? = null,
     val leave: LeaveDialog? = null,
-    /** 선반에서 연 완성 병의 순서(0부터). null이면 닫혀 있다. */
+    /** 메모를 읽으려고 연 완성 병의 순서(0부터). null이면 닫혀 있다. */
     val openShelfJar: Int? = null,
     /** 구독이 끝나 한도를 넘는 습관이다. 기록은 그대로 보고 고칠 수 있지만 구슬은 담지 못한다 (2026-12-23). */
     val isLocked: Boolean = false,
 ) {
+    /** 기록을 다 불러왔고 병이 있다. */
+    val isReady: Boolean get() = !isLoading && !isMissing
+
     val progress: JarProgress get() = JarProgress(totalBeads, jarSize.beads)
 
     /** 병이 막 찼고 아직 봉인하지 않았다. 이때는 담기 대신 "Seal the jar" 를 보여준다. */
@@ -105,23 +108,23 @@ data class HabitDetailState(
             DropBlock.DAILY_LIMIT
 
     /**
-     * 오늘 더 담을 구슬의 색: 병 옆 접시에 놓인다. 다음에 담을 구슬이 맨 뒤라, 담으면 맨 뒤 한 알만 빠지고 나머지는 그대로다.
+     * 오늘 더 담을 구슬의 색: 병 옆 돌에 놓인다. 다음에 담을 구슬이 맨 뒤라, 담으면 맨 뒤 한 알만 빠지고 나머지는 그대로다.
      * 함께 채우는 병이면 내 색이다 (하루 한도는 사람마다).
      */
-    val dishColors: List<BeadColor>
+    val seatColors: List<BeadColor>
         get() {
             val left = (dailyLimit - todayBeads).coerceIn(0, DailyLimits.FALLBACK)
             val mine = shared?.let { it.member(it.myUid)?.color }
             return List(left) { mine ?: beadStyle.colorAt(beadsInJar + left - 1 - it) }
         }
 
-    /** 이름 아래에 보이는 연속 일수. */
+    /** 숫자 아래에 보이는 연속 일수. */
     val streakDays: Int get() = currentStreak(beadsByDay.keys, today)
 
-    /** 선반에 놓인 병 수: 다 찼지만 아직 봉인하지 않은 병은 빼고 센다. */
+    /** 완성해 보관함에 넣은 병 수: 다 찼지만 아직 봉인하지 않은 병은 빼고 센다. */
     val shelfJars: Int get() = progress.completedJars - if (isJarFullPending) 1 else 0
 
-    /** 선반에서 연 병에 담겼던 구슬 (담은 순서). 병이 다 찬 것만 연다. */
+    /** 연 완성 병에 담겼던 구슬 (담은 순서). 병이 다 찬 것만 연다. */
     val openShelfJarDrops: List<BeadDrop>
         get() = openShelfJar?.let { drops.chunked(jarSize.beads).getOrNull(it) }
             ?.takeIf { it.size == jarSize.beads }
@@ -140,7 +143,7 @@ data class HabitDetailState(
         drops.any { it.droppedAt.atZone(zone).toLocalDate().isAfter(day) }
 
     val canDropBead: Boolean
-        get() = !isLoading && !isMissing && !isLocked && BeadDropRule.blockReason(
+        get() = isReady && !isLocked && BeadDropRule.blockReason(
             totalBeads = totalBeads,
             todayBeads = todayBeads,
             capacity = jarSize.beads,
@@ -236,7 +239,7 @@ sealed interface HabitDetailIntent {
     /** 다 찬 병에서 "Seal the jar" 를 눌렀다. */
     data object SealJar : HabitDetailIntent
 
-    /** 봉인 연출(뚜껑 → 선반으로)이 끝났다. 새 병이 시작된다. */
+    /** 봉인 연출(뚜껑 → 병이 들려 나감)이 끝났다. 새 병이 시작된다. */
     data object SealingFinished : HabitDetailIntent
 
     data object DismissUndo : HabitDetailIntent
@@ -301,7 +304,7 @@ sealed interface HabitDetailIntent {
     data object AppResumed : HabitDetailIntent
 }
 
-/** 선반의 완성 병을 열고 닫기. 병에 남긴 메모를 포춘쿠키 속 종이 조각처럼 꺼내 본다 (2026-12-09). */
+/** 완성한 병을 열고 닫기 ("완성한 병 5"). 병에 남긴 메모를 포춘쿠키 속 종이 조각처럼 꺼내 본다 (2026-12-09). */
 sealed interface HabitDetailShelfIntent : HabitDetailIntent {
     data class OpenShelfJar(val index: Int) : HabitDetailShelfIntent
 

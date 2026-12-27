@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,6 +26,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.BitraIcon
+import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
 import com.habittracker.bitra.core.designsystem.component.NoThreadNotes
 import com.habittracker.bitra.core.designsystem.component.THREAD_COLUMN
@@ -39,7 +42,8 @@ import com.habittracker.bitra.core.model.BeadDrop
 import java.time.ZoneId
 
 /**
- * 칸에 넣은 완성 병을 눌렀을 때: 그 병에 남긴 메모를 읽는다 (2026-12-23 개편, 누런 종이 조각을 없앰).
+ * 이름 아래 "완성한 병 5" 를 눌렀을 때: 완성한 병에 남긴 메모를 읽는다 (2026-12-23 개편, 누런 종이 조각을 없앰).
+ * 가장 최근 병부터 열리고, 병이 여럿이면 화살표로 앞뒤의 병으로 넘긴다 (2026-12-28).
  * 병이 가는 선 위에 서고, 그 아래로 늘어진 실 한 가닥에 메모를 남긴 구슬이 담은 순서대로 꿰여 있다. 글은 모두 한 세로줄에 맞춘다.
  * 메모가 없는 구슬은 꿰지 않는다. 읽기만 하고 고치지는 않는다 (고치기는 기록 화면).
  */
@@ -55,12 +59,21 @@ internal fun FortuneSlipsSheet(
         onDismissRequest = { onIntent(HabitDetailShelfIntent.CloseShelfJar) },
         modifier = modifier,
     ) {
-        FortuneSlipsContent(state = state, jarIndex = jarIndex)
+        FortuneSlipsContent(
+            state = state,
+            jarIndex = jarIndex,
+            onTurn = { onIntent(HabitDetailShelfIntent.OpenShelfJar(it)) },
+        )
     }
 }
 
 @Composable
-private fun FortuneSlipsContent(state: HabitDetailState, jarIndex: Int, modifier: Modifier = Modifier) {
+private fun FortuneSlipsContent(
+    state: HabitDetailState,
+    jarIndex: Int,
+    onTurn: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     // 병 안에서 몇 번째 구슬인지는 담은 순서다. 메모 없는 구슬도 순서에는 센다
     val noted = state.openShelfJarDrops.withIndex().filter { !it.value.note.isNullOrBlank() }
     Column(
@@ -70,7 +83,7 @@ private fun FortuneSlipsContent(state: HabitDetailState, jarIndex: Int, modifier
             .verticalScroll(rememberScrollState())
             .padding(start = SIDE, end = SIDE, top = 4.dp, bottom = 40.dp),
     ) {
-        JarHeader(state = state, jarIndex = jarIndex, notes = noted.size)
+        JarHeader(state = state, jarIndex = jarIndex, notes = noted.size, onTurn = onTurn)
         if (noted.isEmpty()) {
             ThreadRow(bead = null, first = true, last = true) { NoThreadNotes() }
         }
@@ -84,7 +97,13 @@ private fun FortuneSlipsContent(state: HabitDetailState, jarIndex: Int, modifier
 
 /** 선 위에 선 봉인한 병과, 그 오른쪽 아래에 맞춘 몇 번째 병·채운 기간·알 수. */
 @Composable
-private fun JarHeader(state: HabitDetailState, jarIndex: Int, notes: Int, modifier: Modifier = Modifier) {
+private fun JarHeader(
+    state: HabitDetailState,
+    jarIndex: Int,
+    notes: Int,
+    onTurn: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val capacity = state.jarSize.beads
     val pile by produceState(initialValue = cachedSettledPile(capacity, capacity), capacity) {
         value = settledPile(capacity, capacity)
@@ -112,12 +131,16 @@ private fun JarHeader(state: HabitDetailState, jarIndex: Int, notes: Int, modifi
                     .jarFootShadow(JAR_HEIGHT, LineShadows, shown = { if (pile == null) 0f else FOOT_SHADOW }),
             )
         }
-        Column(modifier = Modifier.padding(bottom = 18.dp)) {
-            Text(
-                text = stringResource(R.string.habit_detail_shelf_jar_title, jarIndex + 1),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        Column(modifier = Modifier.weight(1f).padding(bottom = 18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.habit_detail_shelf_jar_title, jarIndex + 1),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                if (state.shelfJars > 1) JarTurns(jarIndex = jarIndex, last = state.shelfJars - 1, onTurn = onTurn)
+            }
             periodOf(state)?.let {
                 Text(
                     text = it,
@@ -132,6 +155,26 @@ private fun JarHeader(state: HabitDetailState, jarIndex: Int, notes: Int, modifi
                 modifier = Modifier.padding(top = 6.dp),
             )
         }
+    }
+}
+
+/** 앞뒤의 완성한 병으로 넘기는 화살표. */
+@Composable
+private fun JarTurns(jarIndex: Int, last: Int, onTurn: (Int) -> Unit, modifier: Modifier = Modifier) {
+    // 화살표 끝이 선의 오른쪽 끝과 나란하도록 당긴다
+    Row(modifier = modifier.offset(x = 12.dp)) {
+        BitraIconButton(
+            icon = BitraIcon.Back,
+            contentDescription = stringResource(R.string.habit_detail_jar_previous),
+            onClick = { onTurn(jarIndex - 1) },
+            enabled = jarIndex > 0,
+        )
+        BitraIconButton(
+            icon = BitraIcon.Forward,
+            contentDescription = stringResource(R.string.habit_detail_jar_next),
+            onClick = { onTurn(jarIndex + 1) },
+            enabled = jarIndex < last,
+        )
     }
 }
 
@@ -164,11 +207,14 @@ internal fun FortuneSlipsPreview() {
             state = HabitDetailState(
                 isLoading = false,
                 drops = previewJarDrops(),
-                totalBeads = PREVIEW_BEADS,
+                // 완성한 병이 둘이라 화살표가 보인다
+                totalBeads = PREVIEW_BEADS * 2,
+                acknowledgedFullAt = PREVIEW_BEADS * 2,
                 openShelfJar = 0,
                 zone = java.time.ZoneId.of("Asia/Seoul"),
             ),
             jarIndex = 0,
+            onTurn = {},
         )
     }
 }
@@ -186,6 +232,7 @@ internal fun FortuneSlipsEmptyPreview() {
                 zone = java.time.ZoneId.of("Asia/Seoul"),
             ),
             jarIndex = 0,
+            onTurn = {},
         )
     }
 }

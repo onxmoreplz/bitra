@@ -9,23 +9,17 @@
     </plurals>
     <string name="habit_detail_resurfaced_open">Open that day</string>
     <string name="habit_detail_jar_full">Full and ready to seal</string>
-    <plurals name="habit_detail_shelf_label">
-        <item quantity="one">Shelf · %1$d jar</item>
-        <item quantity="other">Shelf · %1$d jars</item>
-    </plurals>
-    <string name="habit_detail_shelf_empty_hint">Collect %1$d beads and your jar will be kept here.</string>
-    <string name="habit_detail_shelf_empty_label">Shelf</string>
     <string name="habit_detail_shelf_jar_title">Jar %1$d</string>
     <string name="habit_detail_shelf_jar_range">%1$s – %2$s</string>
     <plurals name="habit_detail_shelf_jar_notes">
         <item quantity="one">%2$d beads · %1$d note</item>
         <item quantity="other">%2$d beads · %1$d notes</item>
     </plurals>
-    <plurals name="habit_detail_dish_left">
+    <plurals name="habit_detail_left_today">
         <item quantity="one">%1$d left today</item>
         <item quantity="other">%1$d left today</item>
     </plurals>
-    <string name="habit_detail_dish_empty">All done for today</string>
+    <string name="habit_detail_done_today">All done for today</string>
     <string name="habit_detail_drop">Add a bead</string>
     <string name="habit_detail_seal">Seal the jar</string>
     <string name="habit_detail_open_board">History</string>
@@ -89,12 +83,18 @@
     <string name="habit_detail_leave_confirm">Leave</string>
     <string name="habit_detail_leave_leaving">Leaving…</string>
     <string name="habit_detail_leave_failed">Couldn’t leave. Check your connection and try again.</string>
-    <string name="habit_detail_shared_today">today: you %1$d · %2$s %3$d</string>
+    <string name="habit_detail_shared_today">%1$d today</string>
     <string name="habit_detail_missing_body">It may have been deleted, or it isn’t on this device yet.</string>
     <string name="habit_detail_missing_back">Go back</string>
-    <string name="habit_detail_pace">%1$d a day · %2$d-day streak</string>
     <string name="habit_detail_locked">Your subscription has ended, so you can\'t add new beads here. Your records stay as they are.</string>
     <string name="habit_detail_upgrade">Subscribe to keep adding</string>
+    <string name="habit_detail_finished_jars">Finished jars %1$d</string>
+    <string name="habit_detail_jar_previous">Previous jar</string>
+    <string name="habit_detail_jar_next">Next jar</string>
+    <plurals name="habit_detail_streak">
+        <item quantity="one">%1$d-day streak</item>
+        <item quantity="other">%1$d-day streak</item>
+    </plurals>
     <string name="habit_detail_pace_only">%1$d a day</string>
     <string name="habit_detail_history_empty">No beads this year yet</string>
     <plurals name="habit_detail_history_first_day">

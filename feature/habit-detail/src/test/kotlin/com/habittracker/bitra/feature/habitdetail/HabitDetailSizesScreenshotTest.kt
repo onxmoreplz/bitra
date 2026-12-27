@@ -27,19 +27,31 @@ class HabitDetailSizesScreenshotTest {
 
     @Test
     @Config(sdk = [34], qualifiers = SMALL)
-    fun habitSheetSmall() = capture("habit_sheet_small") { HabitSheetPreview() }
+    fun jarCaptionSmall() = capture("jar_caption_small") { JarCaptionPreview() }
 
     @Test
     @Config(sdk = [34], qualifiers = FOLD_OPEN)
-    fun habitSheetFoldOpen() = capture("habit_sheet_foldopen") { HabitSheetPreview() }
+    fun jarCaptionFoldOpen() = capture("jar_caption_foldopen") { JarCaptionPreview() }
 
     @Test
     @Config(sdk = [34], qualifiers = TABLET)
-    fun habitSheetTablet() = capture("habit_sheet_tablet") { HabitSheetPreview() }
+    fun jarCaptionTablet() = capture("jar_caption_tablet") { JarCaptionPreview() }
 
     @Test
     @Config(sdk = [34], qualifiers = LANDSCAPE)
-    fun habitSheetLandscape() = capture("habit_sheet_landscape") { HabitSheetPreview() }
+    fun jarCaptionLandscape() = capture("jar_caption_landscape") { JarCaptionPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = MID)
+    fun habitDetailMid() = capture("habit_detail_mid") { HabitDetailScreenPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = SMALL)
+    fun sharedHabitDetailSmall() = capture("habit_detail_shared_small") { SharedHabitDetailPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ko-$SMALL")
+    fun habitDetailLongTitleSmall() = capture("habit_detail_long_title_small") { HabitDetailLongTitlePreview() }
 
     @Test
     @Config(sdk = [34], qualifiers = SMALL)
@@ -128,6 +140,9 @@ class HabitDetailSizesScreenshotTest {
         const val JAR_SCREEN = "habit_detail"
         const val JAR_WAITS = 14
         const val SMALL = "w320dp-h568dp-xhdpi"
+
+        /** 흔한 작은 폰 (360×740dp). 벽감과 위 여백이 함께 줄어드는 가운데 크기다. */
+        const val MID = "w360dp-h740dp-xhdpi"
 
         /** 좁은 폭에서 아래쪽까지 한 장에 담으려고 높이만 늘린 것. */
         const val SMALL_TALL = "w320dp-h1000dp-xhdpi"

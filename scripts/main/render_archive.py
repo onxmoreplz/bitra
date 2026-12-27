@@ -20,7 +20,7 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from render_console import cast_only, veil  # noqa: E402
+from render_niche import veil  # noqa: E402
 from render_hourglass_still import plaster, travertine  # noqa: E402
 from render_props import ARCHIVE, camera, eased, save, unseen  # noqa: E402
 from render_room import (  # noqa: E402

@@ -120,6 +120,8 @@ class HabitDetailViewModelTest {
         assertEquals(0, viewModel.state.value.beadsInJar)
         // 봉인은 저장되어 화면을 다시 열어도 새 병이 이어진다
         assertEquals(100, habits.habits.value.single().sealedAtBeads)
+        // 병이 화면에서 사라지므로 보관함에 넣었다고 알린다
+        assertEquals(AppNotice.JarSealed, notices.posted.first())
     }
 
     @Test

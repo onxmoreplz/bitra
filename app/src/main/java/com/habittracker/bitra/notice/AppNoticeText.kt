@@ -13,5 +13,6 @@ internal fun AppNotice.text(): String = when (this) {
     AppNotice.SignedOut -> stringResource(R.string.notice_signed_out)
     AppNotice.SignedOutKeeping -> stringResource(R.string.notice_signed_out_keeping)
     is AppNotice.JarDeleted -> stringResource(R.string.notice_jar_deleted, title)
+    AppNotice.JarSealed -> stringResource(R.string.notice_jar_sealed)
     is AppNotice.LeftJar -> stringResource(if (ownJar) R.string.notice_left_jar_own else R.string.notice_left_jar)
 }

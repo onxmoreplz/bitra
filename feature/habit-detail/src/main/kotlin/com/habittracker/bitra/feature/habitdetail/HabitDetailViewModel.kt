@@ -55,7 +55,7 @@ class HabitDetailViewModel @Inject constructor(
     /** 화면이 다시 보일 때마다 올라간다. 기록이 그대로여도 "오늘" 기준으로 상태를 다시 계산하게 한다. */
     private val resumeCount = MutableStateFlow(0)
 
-    /** 담은 구슬이 저장되어 상태에 돌아오기 전이다. 버튼과 접시를 함께 누르면 하루 한도를 한 알 넘기던 것을 막는다 (2026-12-24). */
+    /** 담은 구슬이 저장되어 상태에 돌아오기 전이다. 버튼과 돌 위의 구슬을 함께 누르면 하루 한도를 한 알 넘기던 것을 막는다 (2026-12-24). */
     private var dropPending = false
 
     init {
@@ -177,7 +177,11 @@ class HabitDetailViewModel @Inject constructor(
             }
             // 봉인을 저장해야 다시 열어도, 위젯·다른 기기에서도 새 병이 이어진다
             HabitDetailIntent.SealingFinished -> if (before.isSealing) {
-                viewModelScope.launch { habitRepository.sealJar(habitId, before.totalBeads) }
+                viewModelScope.launch {
+                    habitRepository.sealJar(habitId, before.totalBeads)
+                    // 병이 화면에서 사라지므로 어디로 갔는지 알린다
+                    services.notices.post(AppNotice.JarSealed)
+                }
             }
             HabitDetailNoteIntent.SaveBeadNote -> before.noteEditor?.let { form ->
                 viewModelScope.launch { beadRepository.saveNote(form.beadId, form.text) }
