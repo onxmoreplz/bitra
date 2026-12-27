@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.view.View
+import android.view.Window
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -24,6 +25,9 @@ fun NightSystemBars(night: Boolean) {
     }
 }
 
+/** 시작 화면이 끝나면 시스템이 아이콘을 테마의 어두운 색으로 되돌린다. 그 뒤에 불러 지금 화면의 색으로 다시 맞춘다. */
+fun Window.restoreBarIcons() = BarIcons.show(this)
+
 /** 지금 보이는 화면들이 원하는 아이콘. 메인 스레드에서만 쓴다. */
 private object BarIcons {
     private var last = 0
@@ -42,9 +46,12 @@ private object BarIcons {
     }
 
     private fun show(view: View) {
-        val window = view.context.activity()?.window ?: return
+        view.context.activity()?.window?.let(::show)
+    }
+
+    fun show(window: Window) {
         val night = asked.isNotEmpty() && asked.getValue(asked.lastKey())
-        WindowCompat.getInsetsController(window, view).apply {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !night
             isAppearanceLightNavigationBars = !night
         }

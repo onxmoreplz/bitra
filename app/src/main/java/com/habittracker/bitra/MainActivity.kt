@@ -49,6 +49,7 @@ import com.habittracker.bitra.core.data.time.dayPart
 import com.habittracker.bitra.core.data.time.dayParts
 import com.habittracker.bitra.core.designsystem.component.BitraNoticeHost
 import com.habittracker.bitra.core.designsystem.component.NightSystemBars
+import com.habittracker.bitra.core.designsystem.component.restoreBarIcons
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.designsystem.theme.fixFontScale
 import com.habittracker.bitra.core.model.DayPart
@@ -107,6 +108,7 @@ class MainActivity : ComponentActivity() {
         }
         splashScreen.setOnExitAnimationListener { provider ->
             provider.remove()
+            window.restoreBarIcons()
             fadeComposeSplash = true
         }
         // 상태 바: 투명 + 어두운 아이콘. 흰 바탕은 각 화면(과 창 배경 흰색)이 바 뒤까지 칠해서 보인다.

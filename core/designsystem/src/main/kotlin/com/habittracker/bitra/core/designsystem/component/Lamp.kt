@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
@@ -48,20 +49,27 @@ fun Modifier.pageLit(light: RoomLight): Modifier = drawWithContent {
     drawRect(lampBrush(centre, edge, Lamp(center, size.maxDimension * PAGE_REACH)), blendMode = BlendMode.Modulate)
 }
 
-/** 밤에는 병·모래시계·다이어리처럼 눌러 여는 물건이 어두운 벽에 묻히지 않게 뒤에 은은한 빛을 둔다 (2026-12-26). */
-fun DrawScope.drawNightHalo(floor: Float, height: Float, strength: Float) {
+/**
+ * 밤에는 병·모래시계·다이어리처럼 눌러 여는 물건이 어두운 벽에 묻히지 않게 뒤에 은은한 빛을 둔다 (2026-12-26).
+ * [room] 은 바닥에서 위로 빛이 번질 수 있는 높이다. 목록의 위 끝처럼 그 너머가 잘리는 곳에서는, 빛이 일직선으로
+ * 끊겨 보이지 않게 납작하게 줄인다 (2026-12-28).
+ */
+fun DrawScope.drawNightHalo(floor: Float, height: Float, strength: Float, room: Float = Float.MAX_VALUE) {
     if (strength == 0f) return
-    val center = Offset(size.width / 2f, floor - height * HALO_CENTER)
-    drawCircle(
-        brush = Brush.radialGradient(
-            colorStops = HaloFade.map { (at, share) -> at to HaloLight.copy(alpha = HALO_ALPHA * share * strength) }
-                .toTypedArray(),
-            center = center,
+    val rise = height * HALO_CENTER
+    val center = Offset(size.width / 2f, floor - rise)
+    scale(scaleX = 1f, scaleY = ((room - rise) / height).coerceIn(0f, 1f), pivot = center) {
+        drawCircle(
+            brush = Brush.radialGradient(
+                colorStops = HaloFade.map { (at, share) -> at to HaloLight.copy(alpha = HALO_ALPHA * share * strength) }
+                    .toTypedArray(),
+                center = center,
+                radius = height,
+            ),
             radius = height,
-        ),
-        radius = height,
-        center = center,
-    )
+            center = center,
+        )
+    }
 }
 
 /**

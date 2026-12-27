@@ -61,7 +61,7 @@ internal fun BookcaseTop(
                 // 검은 모래와 유리가 밤의 어두운 벽에 묻히지 않게, 병과 같은 은은한 빛을 뒤에 둔다 (2026-12-27)
                 modifier = Modifier
                     .weight(1f)
-                    .drawBehind { drawNightHalo(size.height, HourglassGlow.toPx(), light.darkness) },
+                    .drawBehind { drawNightHalo(size.height, HourglassGlow.toPx(), light.darkness, GlowRoom.toPx()) },
             ) {
                 Hourglass(
                     quarters = sandQuarters,
@@ -78,7 +78,7 @@ internal fun BookcaseTop(
                 // 다이어리도 눌러 여는 물건이라 밤에는 모래시계와 같은 빛을 뒤에 둔다 (2026-12-28 사용자 요청)
                 modifier = Modifier
                     .weight(1f)
-                    .drawBehind { drawNightHalo(size.height, DiaryGlow.toPx(), light.darkness) },
+                    .drawBehind { drawNightHalo(size.height, DiaryGlow.toPx(), light.darkness, GlowRoom.toPx()) },
             ) {
                 DiaryBook(
                     year = year,
@@ -95,6 +95,9 @@ internal fun BookcaseTop(
 
 /** 선반 위로 비워 두는 높이. 키가 큰 모래시계가 인사말에 닿지 않는 만큼이다 (2026-12-27, 58dp 에서). */
 private val TopSpace = 72.dp
+
+/** 선반에서 목록의 위 끝까지. 빛이 여기서 잘리지 않고 스러지게 한다 (2026-12-28). */
+private val GlowRoom = 82.dp
 
 /** 모래시계 뒤의 빛이 기준으로 삼는 유리의 높이. */
 private val HourglassGlow = 80.dp

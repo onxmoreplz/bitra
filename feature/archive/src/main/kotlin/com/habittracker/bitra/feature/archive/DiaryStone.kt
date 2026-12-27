@@ -69,7 +69,7 @@ internal fun DiaryStone(
                 .drawBehind {
                     val books = (free + length / 2).toPx()
                     translate(left = books - size.width / 2f) {
-                        drawNightHalo(BookRoom.toPx(), BookGlow.toPx(), light.darkness)
+                        drawNightHalo(BookRoom.toPx(), BookGlow.toPx(), light.darkness, BookRoom.toPx())
                     }
                 }
                 .lampLit(light) { Lamp(Offset((free + length / 2).toPx(), BookRoom.toPx()), StoneLamp.toPx()) }

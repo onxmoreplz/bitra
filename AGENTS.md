@@ -333,7 +333,8 @@ android studio render-compose-preview ...   # UI 변경 시 프리뷰를 렌더�
   - 메인 화면에 새 물건을 놓으면 `litBy` 를 붙인다. 빠뜨리면 밤에 그것만 하얗게 뜬다. 캡처는 `ko/habit_list_{morning,noon,evening,dusk,night}`, `sizes/habit_list_night_foldopen`.
   - 시간대는 서버 시각과 기기 시간대로 정하고, 켜 둔 채 넘어가면 `DayTurn` 이 알려 1.6초 동안 서서히 바뀐다.
   - **설정 › 화면 › 밤낮 테마**로 끈다(기본 켬, 이 기기에만 저장). 끄면 메인은 늘 같은 아침 햇살이고 나머지 화면은 늘 낮이다. 2026-12-28 에 "메인 화면 › 시간대 배경"이던 이름을 바꿨다(사용자 요청 "밤낮 테마 적용 여부 on/off 토글"): 앱 전체에 걸리게 되어 뜻이 달라졌다. 스위치를 둘로 나누지 않는다.
-  - 눌러 여는 물건 뒤에는 밤에 은은한 빛을 둔다(`drawNightHalo`): 병, 모래시계, 다이어리(2026-12-28 사용자 요청 "클릭 가능하다고 인지시키기 위해").
+  - 눌러 여는 물건 뒤에는 밤에 은은한 빛을 둔다(`drawNightHalo`): 병, 모래시계, 다이어리(2026-12-28 사용자 요청 "클릭 가능하다고 인지시키기 위해"). 목록의 위 끝처럼 잘리는 곳에서는 `room` 을 주어 빛이 그 안에서 스러지게 한다.
+  - 시작 화면(스플래시)이 끝나면 시스템이 상태 바 아이콘을 테마의 어두운 색으로 되돌리므로, 그 뒤에 `restoreBarIcons()` 로 다시 맞춘다. 안 하면 밤에 켰을 때 시각이 벽에 묻힌다(2026-12-28 에뮬레이터에서 발견).
 - **상세 화면도 밤에는 어두워진다 (2026-12-28 사용자 요청 "너무 어둡게 말고, 감성과 디테일이 느껴질 정도만", 낮처럼 두던 것을 바꿈)**: 습관 상세·보관함·다이어리·모래시계가 메인과 같은 `DayPart` 를 받는다. 땅거미에는 조금 가라앉고 밤에만 어두워지며, 메인보다 한 단계 밝다. 시간대는 앱이 한 번 정해 각 화면의 Route 에 넘긴다(`TimeSource.dayParts`, `HabitTrackerNavHost`).
   - **벽과 가구는 어둡게, 보는 물건 곁에는 등 하나**: `rememberCloseUpLight` + `Modifier.lampLit(light) { Lamp(…) }`. 등은 화병·책 곁(보관함), 유리 뒤(모래시계), 달력과 노트 사이(다이어리)에 있다. 병·구슬은 `litBy(light, near = true)`. **습관 상세만 다르다**: 벽감 위에 숨은 등이 켜진 그림을 따로 찍어 겹친다(2026-12-28, `detail_*_night.webp`).
   - **읽고 쓰는 쪽은 벽이 아니라 등 아래의 종이다**: 일기 한 쪽·모아보기·기록은 `pageLit`, 탁상 달력과 노트는 `paperLit`. 글자까지 함께 빛을 받으므로 글자색을 바꾸지 않고, 상태 바 아이콘도 어두운 그대로다.
@@ -409,7 +410,8 @@ android studio render-compose-preview ...   # UI 변경 시 프리뷰를 렌더�
 - **쓰지 않는 것을 지웠다 (2026-12-22, 사용자 승인)**: Filament 3D 렌더러(라이브러리·재질·IBL·배경 사진·OpenGL ES 3.0 기기 제한), 옛 작은 병 그림(`JarThumbnail`, `jarThumbnailBitmap`), `OakWood`, 쓰지 않는 공용 컴포넌트(`BitraTextLink`, `BitraRadioRow`, `BitraTextSwap`)와 문구·색, 라이선스 화면의 Filament·Lottie 줄. 지운 코드만 검사하던 테스트도 함께 지웠다.
 - **에뮬레이터 화면 확인 (2026-12-22)**: 커밋 메시지에 `[emulator shots]` 를 넣어 푸시하면 CI 가 Android 16 에뮬레이터에 debug 앱을 설치하고 시험 기록을 넣어 메인·보관함·상세를 찍는다 (`.github/workflows/emulator-shots.yml`, `scripts/ci/emulator-shots.sh`). 결과는 Artifacts 와 임시 브랜치 `emulator-shots-output`. 캡처 테스트(Robolectric)에는 시스템 바가 없어 못 보는 문제를 여기서 본다. 첫 실행에서 두 가지를 찾았다: 스플래시가 끝나며 상태 바 아이콘이 흰색으로 바뀌던 것(테마의 `windowLightStatusBar` 로 고침), 상태 바가 높으면 상세 화면의 병과 날짜가 붙던 것(`sceneTop` 만큼 장면을 내림).
   - **늘 낮 12시로 맞춰 찍는다 (2026-12-28)**: 메인이 시간대를 따르므로 언제 돌려도 같은 빛으로 보이게 기기의 시간대를 옮긴다. 밤 화면은 맨 끝에 따로 찍는다(`90_night_*`).
-  - **필요한 구간만 찍을 수 있다**: `gh workflow run "Emulator shots" --ref develop -f only=detail,fold`. 전부 찍으면 40분이 걸리고, 12월 27일부터 에뮬레이터가 도중에 통째로 죽는 일이 잦다(러너의 메모리는 남아 있었다, `host.txt`). 죽어도 그때까지의 화면은 `emulator-shots-output` 에 올라간다.
+  - **필요한 구간만 찍을 수 있다**: `gh workflow run "Emulator shots" --ref develop -f only=detail,fold`. 전부 찍으면 40분이 걸린다. 도중에 죽어도 그때까지의 화면은 `emulator-shots-output` 에 올라간다.
+  - **그리는 방식은 `lavapipe` 다**: `swiftshader_indirect` 로는 12월 27일부터 에뮬레이터가 도중에 통째로 죽었다(러너의 메모리는 남아 있었다). 같은 화면을 `lavapipe`·`swangle_indirect` 는 끝까지 찍었고 `lavapipe` 가 더 빠르다.
 - **버튼은 세 가지뿐이다 (2026-12-25 사용자 요청 "디자인 시스템으로 다 맞춰", CMP-05, 2026-12-17 "버튼 색은 둘뿐"을 바꿈)**: `BitraButtons.kt` 에만 있고 색·글꼴·높이를 화면에서 바꿀 수 없다.
   - **주 버튼** `BitraButton`: 짙은 호두색 `BitraWalnut`(#5A3D2B, 2026-12-27 — 붉은 기가 돌던 #9C6E52 를 다이어리 가죽 표지와 같은 깊은 갈색으로 바꿈) 바탕·흰 글자. 구슬 담기·저장·삭제 확인·로그인·결제·안내 화면까지 모두 같다. 처리 중이면 `loading`. 원목색(#E2D3BF)으로 채운 버튼과 `BitraDestructiveButton` 은 없앴다.
   - **보조 버튼** `BitraSecondaryButton`: 외곽선만. **글자 버튼** `BitraTextButton`: 모아보기·수정·초대하기·구독 관리처럼 가벼운 행동. 밑줄은 쓰지 않는다.
