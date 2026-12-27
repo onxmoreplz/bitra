@@ -1,6 +1,5 @@
 package com.habittracker.bitra.core.designsystem.component
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -21,7 +20,7 @@ import com.habittracker.bitra.core.designsystem.R
 @Composable
 fun Hourglass(quarters: Int, contentDescription: String?, modifier: Modifier = Modifier) {
     Crossfade(
-        targetState = hourglassArt(quarters),
+        targetState = HourglassArt[quarters.coerceIn(HourglassArt.indices)],
         animationSpec = tween(LIGHT_TURN_MILLIS),
         label = "hourglass",
         modifier = modifier,
@@ -37,14 +36,14 @@ fun Hourglass(quarters: Int, contentDescription: String?, modifier: Modifier = M
     }
 }
 
-@DrawableRes
-private fun hourglassArt(quarters: Int): Int = when (quarters) {
-    0 -> R.drawable.hourglass_empty
-    1 -> R.drawable.hourglass_quarter
-    2 -> R.drawable.hourglass_half
-    3 -> R.drawable.hourglass_three_quarters
-    else -> R.drawable.hourglass_full
-}
+/** 위 칸에 모래가 없는 것부터 가득 찬 것까지, 4분의 1씩. */
+private val HourglassArt = listOf(
+    R.drawable.hourglass_empty,
+    R.drawable.hourglass_quarter,
+    R.drawable.hourglass_half,
+    R.drawable.hourglass_three_quarters,
+    R.drawable.hourglass_full,
+)
 
 /** 둘레의 그림자까지 담은 그림 크기. */
 private val HourglassWidth = 60.dp

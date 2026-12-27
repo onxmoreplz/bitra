@@ -179,7 +179,7 @@ def grain():
     rng = np.random.default_rng(5)
     n = (384, 384)
     a, b, c, d = looped(rng, n, 2.6), looped(rng, n, 60), looped(rng, n, 3.4), looped(rng, n, 3.4)
-    v = 1 + 0.15 * a + 0.025 * b + 0.42 * np.clip(c - 2.0, 0, 1) - 0.55 * np.clip(d - 1.9, 0, 1)
+    v = 1 + 0.115 * a + 0.02 * b + 0.34 * np.clip(c - 2.0, 0, 1) - 0.45 * np.clip(d - 1.9, 0, 1)
     warm = np.clip(looped(rng, n, 3.0), -1.5, 1.5)[..., None] * np.array((-0.030, 0.0, 0.025))
     save(OUT, "sand_grain.webp", (np.clip(SAND * v[..., None] + warm, 0, 1) * 255).astype(np.uint8), 90)
 

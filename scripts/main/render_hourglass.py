@@ -24,8 +24,7 @@ from render_room import (  # noqa: E402
 SCALE = 6.0                       # 1dp = 6px
 W_DP, H_DP, FRONT_DP = 60, 92, 20  # 그림 크기와, 판자 앞 모서리(y=0, z=0)가 그림 아래에서 떨어진 거리
 CROP_BOTTOM = 17                  # 아래 빈 곳을 잘라 60×75dp 로 만든다
-SHELF_INK = 0.10                        # 유리 옆선의 밝기
-FILL = 0.62                 # 선반의 모래시계에 담는 모래 (한 시간어치에 대한 비율)
+SHELF_FILL = 0.62                 # 선반의 모래시계에 담는 모래 (한 시간어치에 대한 비율)
 SAND_LEFT = {"full": 1.0, "three_quarters": 0.75, "half": 0.5, "quarter": 0.25, "empty": 0.0}
 
 # 모양 (cm): 전체 높이, 가장 불룩한 곳의 반지름, 유리 두께. 앱의 GlassShape.kt 와 같아야 한다.
@@ -180,6 +179,12 @@ def layer(tmp, name, kind, left):
         catcher((-300, -1.6, -3.2), (300, 17, 0))
         catcher((-300, 17, -80), (300, 18, 120))
         world(0.62)
+    elif kind == "sand":
+        for o in list(bpy.context.scene.objects):
+            o.hide_render = o.type == "MESH" and o.name.split(".")[0] in ("out", "in")
+        sc.render.film_transparent = True
+        world(0.62)
+        return shoot(sc, f"{tmp}/{name}_{kind}.png", 32).astype(np.float32)
     else:
         unseen(box("shelf", (-120, -1.6, -3), (120, 17, -0.02), plain("shelf", (0.62, 0.44, 0.27), 0.6), 0))
         box("wall", (-8.6, 16.9, -60), (8.6, 17.0, 60), glow(1.0 if kind == "white" else 0.0), 0)
@@ -204,16 +209,27 @@ def clear_picture(white, black, shade, half_width, dp):
     broad = cv2.GaussianBlur(lost, (0, 0), 1.5 * dp)[..., None]
     lost = lost * np.interp(lost, (0.0, 0.25, 0.6, 1.0), (0.0, 0.36, 0.72, 0.90)) * np.interp(broad, (0.35, 0.75), (1.0, 0.45))
     film = 1 - (1 - shade) * (1 - lost) ** (1 / 2.2)
-    shine = np.clip((back - 0.035) * 1.5, 0, 0.75)
+    shine = np.clip((back - 0.035) * 1.2, 0, 0.6)
     alpha = 1 - (1 - film) * (1 - shine)
     colour = (film * INK * (1 - shine) + shine) / np.maximum(alpha, 1e-3)
     return (np.dstack([np.clip(colour, 0, 1).repeat(3, 2), alpha]) * 255 + 0.5).astype(np.uint8)
 
 
+def with_sand(picture, white, black, sand_only):
+    """비치지 않는 모래를 유리 그림에 얹는다. 색은 유리 너머로 찍힌 것(검은 벽 앞)을 쓰고, 굴절로 뒤가 보이는 곳은 뺀다."""
+    where = cv2.dilate(sand_only[..., 3] / 255, np.ones((3, 3)))
+    seen_through = np.clip((white[..., :3] - black[..., :3]).mean(2) / 255 * 1.3 - 0.15, 0, 1)
+    m = (where * (1 - seen_through))[..., None]
+    glassy = picture.astype(np.float32) / 255
+    alpha = glassy[..., 3:] * (1 - m) + m
+    colour = (glassy[..., :3] * glassy[..., 3:] * (1 - m) + (black[..., :3] / 255) ** 0.8 * m) / np.maximum(alpha, 1e-3)
+    return (np.dstack([np.clip(colour, 0, 1), alpha]) * 255 + 0.5).astype(np.uint8)
+
+
 def hourglass(tmp, part, left):
-    white, black, shadow = (layer(tmp, part, k, left) for k in ("white", "black", "shadow"))
+    white, black, shadow, sand_only = (layer(tmp, part, k, left) for k in ("white", "black", "shadow", "sand"))
     shade = shade_only(shadow.astype(np.uint8), 0.62, 0.10, (60, 50))[..., 3:].astype(np.float32) / 255
-    img = clear_picture(white, black, shade, R * 1.007 * SCALE * CM, SCALE)
+    img = with_sand(clear_picture(white, black, shade, R * 1.007 * SCALE * CM, SCALE), white, black, sand_only)
     save(CORE, f"hourglass_{part}.webp", img[:-round(CROP_BOTTOM * SCALE)], 94)
 
 

@@ -145,7 +145,7 @@ private fun DrawScope.drawGlass(scene: StillScene, glass: ImageBitmap, alpha: Fl
 /** 숨을 들이쉴 때 유리 뒤의 벽에 번지는 빛. */
 private fun StillScene.glow(): Brush = Brush.radialGradient(
     0f to Color.White.copy(alpha = 0.55f),
-    0.45f to Color.White.copy(alpha = 0.22f),
+    GLOW_MIDDLE to Color.White.copy(alpha = 0.22f),
     1f to Color.Transparent,
     center = Offset(centreX - GLOW_ASIDE * unit, neck.y),
     radius = GLOW_REACH * unit,
@@ -156,6 +156,7 @@ private val WallColor = Color(0xFFD5D1CA)
 private const val STREAM_MILLIS = 1_500
 private const val GLOW_ASIDE = 24f
 private const val GLOW_REACH = 400f
+private const val GLOW_MIDDLE = 0.45f
 private const val LIFT = 1.7f
 private const val CHANGES_FROM = 120f
 private const val CHANGES_TO = 172f

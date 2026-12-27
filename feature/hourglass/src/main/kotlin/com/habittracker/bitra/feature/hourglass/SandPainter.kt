@@ -27,19 +27,19 @@ internal class SandPainter(private val scene: StillScene, art: StillArt) {
 
     /** 비탈의 명암. 꼭대기에서 오른쪽으로 갈수록 그늘이 깊다. */
     private val slope = Brush.linearGradient(
-        0f to Sunlit.copy(alpha = 0.26f),
-        0.40f to Sunlit.copy(alpha = 0.05f),
-        0.56f to Shade.copy(alpha = 0.10f),
-        1f to Shade.copy(alpha = 0.62f),
+        0f to Sunlit.copy(alpha = 0.40f),
+        0.42f to Sunlit.copy(alpha = 0.12f),
+        0.54f to Shade.copy(alpha = 0.10f),
+        1f to Shade.copy(alpha = 0.78f),
         start = Offset(scene.centreX - radius, scene.y(0f) - radius),
         end = Offset(scene.centreX + radius, scene.y(0f)),
     )
 
     /** 위 칸의 명암: 목으로 갈수록, 오른쪽으로 갈수록 어둡다. */
     private val held = Brush.linearGradient(
-        0f to Sunlit.copy(alpha = 0.14f),
-        0.45f to Shade.copy(alpha = 0.12f),
-        1f to Shade.copy(alpha = 0.60f),
+        0f to Sunlit.copy(alpha = 0.22f),
+        0.45f to Shade.copy(alpha = 0.10f),
+        1f to Shade.copy(alpha = 0.66f),
         start = Offset(scene.centreX - radius, scene.y(GlassShape.HEIGHT * UPPER_LIGHT)),
         end = Offset(scene.centreX + radius * NECK_SHADE, scene.neck.y),
     )
