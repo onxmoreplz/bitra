@@ -90,7 +90,7 @@ private fun spokenDate(date: LocalDate): String {
 /** 종이 그림(`detail_tag.webp`)의 치수 (그림 dp). `scripts/main/render_console.py` 의 `tag` 와 같아야 한다. */
 internal object StartTagArt {
     const val WIDTH = 58f
-    const val HEIGHT = 86f
+    const val HEIGHT = 80f
 
     /** 그림 맨 위에서 핀까지. 가로는 그림 한가운데다. */
     const val NAIL_Y = 9f
