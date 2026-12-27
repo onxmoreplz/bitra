@@ -155,7 +155,7 @@ private object Bulb {
             if (front >= 1f) return@buildList
         }
         val last = flat * opens[SIDES]
-        (1..FLOORS).forEach { add(ring(SIDES, last + (1f - last) * it / FLOORS, flat)) }
+        for (step in 1..FLOORS) add(ring(SIDES, last + (1f - last) * step / FLOORS, flat))
     }
 
     /** [i] 높이의 원에서 옆(0)과 앞(1) 사이의 자리. */
