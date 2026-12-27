@@ -80,6 +80,25 @@ adb push "/tmp/db/$DB" "$DATA/databases/$DB" > /dev/null
 prefs 2000
 start 45
 shot 01_main_top
+adb shell am force-stop "$PKG"
+# 모래시계: 1분으로 맞춰 뒤집고, 도는 순간·흐르는 동안·진행 알림·다 흐른 알림을 본다. 끝을 기다리는 동안 화면은 끈다
+start 30
+tap "모래시계 타이머 열기" && sleep 10 && shot 80_hourglass || true
+adb shell input swipe 400 1200 400 700 500; sleep 3; shot 81_hourglass_more
+adb shell input swipe 400 600 400 2000 700; sleep 3; shot 82_hourglass_one_minute
+tap "뒤집기" && sleep 6 && shot 83_hourglass_running || true
+tap "계속" && sleep 4 && tap "허용" && sleep 3 || true
+adb shell cmd statusbar expand-notifications; sleep 3; shot 84_hourglass_notification; adb shell cmd statusbar collapse; sleep 2
+shot 85_hourglass_running_later
+adb shell input tap 300 1900; sleep 2; shot 85b_hourglass_touched
+adb shell input keyevent 4; sleep 5; shot 86_main_hourglass_running
+adb shell input keyevent 3; adb shell input keyevent 26; sleep 65
+adb shell dumpsys notification --noredact | grep -E "android.title=.*(모래|흐)" | head -3 || true
+adb shell input keyevent 224; adb shell input keyevent 82; sleep 3
+adb shell cmd statusbar expand-notifications; sleep 3; shot 87_hourglass_finished_notification
+tap "모래가 다 흘렀어요" && sleep 10 && shot 88_hourglass_done || true
+adb logcat -d -b crash > "$OUT/crash.txt" 2>/dev/null || true
+exit 0
 bottom
 shot 02_main_room_tree
 adb shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|Graphics|Native Heap" > "$OUT/meminfo.txt" || true
