@@ -39,7 +39,7 @@ internal fun StartTag(startDate: LocalDate, metrics: ConsoleMetrics, modifier: M
             .size(metrics.at(StartTagArt.WIDTH), metrics.at(StartTagArt.HEIGHT))
             .graphicsLayer {
                 rotationZ = TILT
-                transformOrigin = TransformOrigin(StartTagArt.NAIL_X / StartTagArt.WIDTH, StartTagArt.NAIL_Y / StartTagArt.HEIGHT)
+                transformOrigin = StartTagArt.Nail
             }
             .clearAndSetSemantics { contentDescription = description },
     ) {
@@ -98,9 +98,11 @@ internal object StartTagArt {
     const val WIDTH = 72f
     const val HEIGHT = 96f
 
-    /** 그림 안의 못 자리. 가로는 한가운데다. */
-    const val NAIL_X = 36f
+    /** 그림 맨 위에서 못까지. */
     const val NAIL_Y = 12f
+
+    /** 그림 안의 못 자리. 가로는 한가운데다. */
+    val Nail = TransformOrigin(pivotFractionX = 0.5f, pivotFractionY = NAIL_Y / HEIGHT)
 }
 
 /** 손으로 건 것처럼 아주 조금 기운다 (도). 끈에 매달린 것이라 못이 축이다. */
