@@ -31,7 +31,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -94,7 +93,12 @@ internal fun CalendarScreen(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize().background(Color.White).windowInsetsPadding(TopAndSides)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .windowInsetsPadding(TopAndSides),
+        ) {
             CalendarTopBar(
                 region = state.holidays.region,
                 awayFromToday = state.selected != state.today,
@@ -188,7 +192,7 @@ private fun CalendarTopBar(
         Text(
             text = stringResource(R.string.calendar_title),
             style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.textDp),
-            color = LabelInk,
+            color = LabelInk.now,
             modifier = Modifier.weight(1f).padding(start = 4.dp),
         )
         // 오늘을 보고 있으면 돌아갈 곳이 없으므로 감춘다

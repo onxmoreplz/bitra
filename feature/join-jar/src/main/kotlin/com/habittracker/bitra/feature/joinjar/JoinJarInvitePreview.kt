@@ -98,7 +98,7 @@ private fun ColorCard(preview: InvitePreview, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier
             .fillMaxWidth()
-            .background(CardTint, RoundedCornerShape(16.dp))
+            .background(CardTint.now, RoundedCornerShape(16.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         BeadDot(color = preview.joinerColor, size = 28.dp)

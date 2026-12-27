@@ -30,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -38,15 +37,16 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.BitraTextButton
-import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
-import com.habittracker.bitra.core.designsystem.component.ToastFill
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
+import com.habittracker.bitra.core.designsystem.component.toastSurface
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.BeadColor
 import kotlin.math.roundToInt
 
@@ -54,7 +54,7 @@ import kotlin.math.roundToInt
  * 구슬을 담은 직후 날짜 아래에서 위→아래로 내려오는 스낵바 "N번째 구슬이 추가되었습니다 | 메모 남기기 | 되돌리기" (2026-12-21 시안).
  * 자동으로 닫히지 않는다: 닫히면 메모도 되돌리기도 못 하기 때문이다. 다시 담거나 되돌리거나 메모 창을 열거나 화면을 떠나면 사라진다.
  * 위로 밀면 그 자리에서 치운다 (2026-12-27 사용자 요청).
- * 토스트와 같은 크림 바탕(`ToastFill`)에 투명도를 살짝 주고(92%), 좌우 여백은 아래 버튼과 같다(2026-12-21).
+ * 토스트와 같은 크림 바탕(`toastSurface`)에 투명도를 살짝 주고(92%), 좌우 여백은 아래 버튼과 같다(2026-12-21).
  * 시트 안에 두면 선반을 밀어 시트가 스크롤되므로(2026-12-03) 시트 위에 띄운다.
  */
 @Composable
@@ -91,8 +91,7 @@ private fun SnackbarRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = SnackbarSideMargin)
-            .shadow(SnackbarShadow, RoundedCornerShape(SnackbarCorner))
-            .background(ToastFill.copy(alpha = SNACKBAR_FILL_ALPHA), RoundedCornerShape(SnackbarCorner))
+            .toastSurface(RoundedCornerShape(SnackbarCorner), alpha = SNACKBAR_FILL_ALPHA)
             .padding(start = 16.dp, end = 2.dp, top = 1.dp, bottom = 1.dp)
             .semantics {
                 liveRegion = LiveRegionMode.Polite
@@ -121,7 +120,7 @@ private fun SnackbarRow(
             modifier = Modifier
                 .width(1.dp)
                 .height(16.dp)
-                .background(SnackbarDivider),
+                .background(SnackbarDivider.now),
         )
         BitraTextButton(
             text = stringResource(R.string.habit_detail_undo),
@@ -171,9 +170,8 @@ private val DismissFlick = 300.dp
 private val SnackbarSideMargin = 24.dp
 private val SnackbarTextSize = 13.textDp
 private val SnackbarCorner = 16.dp
-private val SnackbarShadow = 4.dp
 private const val SNACKBAR_FILL_ALPHA = 0.92f
-private val SnackbarDivider = Color(0xFFD9CDBA)
+private val SnackbarDivider = DayNight(Color(0xFFD9CDBA), Color(0xFF8B8176))
 private val BeadDotSize = 10.dp
 
 @Preview(widthDp = 360, heightDp = 120)

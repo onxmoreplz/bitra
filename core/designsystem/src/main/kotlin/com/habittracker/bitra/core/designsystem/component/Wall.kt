@@ -72,7 +72,7 @@ fun WallBackdrop(modifier: Modifier = Modifier, bright: Boolean = false) {
 
 /**
  * 메인 화면의 벽 (2026-12-26): 그늘진 벽색 위에 빛이 드는 모양을 빛 색으로 얹는다. 시간대가 바뀌면 서서히 넘어간다.
- * 시간대 배경을 껐으면 [WallBackdrop] 의 밝은 벽과 같다.
+ * 밤낮 테마를 껐으면 [WallBackdrop] 의 밝은 벽과 같다.
  */
 @Composable
 fun RoomWall(light: RoomLight, modifier: Modifier = Modifier) {

@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -20,13 +21,18 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.Lamp
 import com.habittracker.bitra.core.designsystem.component.OliveStages
 import com.habittracker.bitra.core.designsystem.component.WallBackdrop
 import com.habittracker.bitra.core.designsystem.component.drawOliveStage
 import com.habittracker.bitra.core.designsystem.component.drawOliveStageContactShadow
 import com.habittracker.bitra.core.designsystem.component.drawOliveWallShadow
+import com.habittracker.bitra.core.designsystem.component.lampLit
+import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.designsystem.component.rememberOliveStage
 import com.habittracker.bitra.core.designsystem.component.rememberOliveWallShadow
+import com.habittracker.bitra.core.designsystem.theme.isNight
+import com.habittracker.bitra.core.model.DayPart
 
 /**
  * 올리브나무 팝업의 윗부분 (2026-12-26): 메인 화면의 방 한구석을 가까이 당겨 본 모습이다. 같은 벽 햇살·걸레받이·마루에 나무가 선다.
@@ -46,18 +52,26 @@ internal fun OliveScene(
     val board = ImageBitmap.imageResource(R.drawable.baseboard)
     val now = rememberOliveTree(stage)
     val before = rememberOliveTree((stage - 1).coerceAtLeast(0))
+    // 밤에는 나무 곁에 등 하나가 켜진 방이다 (2026-12-28)
+    val light = rememberCloseUpLight(if (MaterialTheme.colorScheme.isNight) DayPart.NIGHT else null)
     Box(modifier = modifier.fillMaxWidth().height(height).clipToBounds()) {
-        WallBackdrop(modifier = Modifier.matchParentSize(), bright = true)
-        Canvas(modifier = Modifier.matchParentSize()) {
-            val floorTop = size.height - FloorShown.toPx()
-            val base = Offset(size.width * treeAt, floorTop + PotAhead.toPx())
-            val grown = growth().coerceIn(0f, 1f)
-            drawGlow(base, now, grown)
-            drawRoom(floor, board, floorTop)
-            // 자라는 동안 두 나무는 늘 같은 키로 겹쳐 있고, 앞의 것이 옅어지며 새 잎이 드러난다
-            val tall = before.height + (now.height - before.height) * grown
-            if (grown < 1f) drawTree(before, base, floorTop, tall, alpha = 1f - grown)
-            if (grown > 0f) drawTree(now, base, floorTop, tall, alpha = grown)
+        Box(
+            modifier = Modifier.matchParentSize().lampLit(light) {
+                Lamp(center = Offset(size.width * treeAt, size.height * LAMP_HEIGHT), radius = size.height)
+            },
+        ) {
+            WallBackdrop(modifier = Modifier.matchParentSize(), bright = true)
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val floorTop = size.height - FloorShown.toPx()
+                val base = Offset(size.width * treeAt, floorTop + PotAhead.toPx())
+                val grown = growth().coerceIn(0f, 1f)
+                drawGlow(base, now, grown)
+                drawRoom(floor, board, floorTop)
+                // 자라는 동안 두 나무는 늘 같은 키로 겹쳐 있고, 앞의 것이 옅어지며 새 잎이 드러난다
+                val tall = before.height + (now.height - before.height) * grown
+                if (grown < 1f) drawTree(before, base, floorTop, tall, alpha = 1f - grown)
+                if (grown > 0f) drawTree(now, base, floorTop, tall, alpha = grown)
+            }
         }
         content()
     }
@@ -112,6 +126,7 @@ private val FloorShown = 44.dp
 
 /** 벽 모서리에서 화분 바닥까지. */
 private val PotAhead = 22.dp
+private const val LAMP_HEIGHT = 0.42f
 private val Glow = Color(0xFFFFD58A)
 private const val GLOW_PEAK = 2.4f
 private const val GLOW_RISE = 0.6f

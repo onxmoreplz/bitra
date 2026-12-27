@@ -74,7 +74,7 @@ internal fun DiarySpread(
                 }
             },
         )
-        if (state.canOpenSelected) OpenButton(state = state, light = light, onIntent = onIntent)
+        if (state.canOpenSelected) OpenButton(state = state, onIntent = onIntent)
     }
 }
 

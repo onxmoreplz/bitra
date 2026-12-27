@@ -40,7 +40,6 @@ import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.buttonWidth
-import com.habittracker.bitra.core.designsystem.component.nightEdge
 import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.designsystem.component.rememberDeviceUnlock
 import com.habittracker.bitra.core.model.DayPart
@@ -124,7 +123,7 @@ internal fun DiaryLockedScreen(
                     BitraButton(
                         text = stringResource(R.string.diary_unlock),
                         onClick = onUnlock,
-                        modifier = Modifier.padding(top = 24.dp).buttonWidth().nightEdge(light),
+                        modifier = Modifier.padding(top = 24.dp).buttonWidth(),
                     )
                 }
             }

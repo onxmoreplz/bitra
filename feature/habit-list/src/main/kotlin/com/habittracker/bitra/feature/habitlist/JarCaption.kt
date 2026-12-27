@@ -4,34 +4,36 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
+import com.habittracker.bitra.core.designsystem.theme.textDp
 
 internal val BookInk = Color(0xFF3A2E24)
 internal val BookInkSoft = Color(0xFF7A6652)
@@ -141,23 +143,25 @@ internal fun SharedCountPill(shared: SharedCardUi, modifier: Modifier = Modifier
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .shadow(2.dp, CircleShape)
-            .background(PillFill, CircleShape)
+            .background(PillFill.now, CircleShape)
             .padding(horizontal = 10.dp, vertical = 4.dp),
     ) {
         shared.counts.forEachIndexed { index, member ->
-            if (index > 0) Text(text = SEPARATOR, style = style, color = BookInkSoft)
+            if (index > 0) Text(text = SEPARATOR, style = style, color = PillInkSoft.now)
             BeadDot(member.color, size = 8.dp)
             Text(
                 text = member.count.toString(),
                 style = style,
-                color = BookInk,
+                color = PillInk.now,
                 modifier = Modifier.padding(start = 4.dp),
             )
         }
     }
 }
 
-internal val PillFill = Color(0xF2FFFFFF)
+private val PillFill = DayNight(Color(0xF2FFFFFF), Color(0xF26A6058))
+private val PillInk = DayNight(BookInk, NightTones.Ink)
+private val PillInkSoft = DayNight(BookInkSoft, NightTones.Soft)
 private val AVATAR_SIZE = 18.dp
 private val AVATAR_OVERLAP = 5.dp
 private val AVATAR_TEXT = 9.textDp

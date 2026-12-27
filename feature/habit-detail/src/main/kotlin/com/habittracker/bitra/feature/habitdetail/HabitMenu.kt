@@ -22,6 +22,8 @@ import com.habittracker.bitra.core.designsystem.component.BitraSheetRow
 import com.habittracker.bitra.core.designsystem.component.JarFormLine
 import com.habittracker.bitra.core.designsystem.component.RoomInk
 import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 import kotlinx.coroutines.launch
 
 /**
@@ -41,7 +43,6 @@ internal fun HabitMenu(
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     Box(modifier = modifier) {
-        // 시트는 흰 바탕이라 버튼만 벽의 글자색을 따른다
         RoomInk(light) {
             BitraRoundButton(
                 symbol = stringResource(R.string.habit_detail_menu_symbol),
@@ -98,17 +99,17 @@ internal fun HabitMenuContent(
                 picture = R.drawable.menu_arrow,
                 title = stringResource(R.string.habit_detail_menu_leave),
                 onClick = { onChoose(HabitDetailSharedIntent.AskLeave) },
-                ink = DangerInk,
+                ink = DangerInk.now,
             )
         } else {
             BitraSheetRow(
                 picture = R.drawable.menu_basket,
                 title = stringResource(R.string.habit_detail_menu_delete),
                 onClick = { onChoose(HabitDetailIntent.AskDeleteHabit) },
-                ink = DangerInk,
+                ink = DangerInk.now,
             )
         }
     }
 }
 
-private val DangerInk = Color(0xFFA4513F)
+private val DangerInk = DayNight(Color(0xFFA4513F), NightTones.Red)

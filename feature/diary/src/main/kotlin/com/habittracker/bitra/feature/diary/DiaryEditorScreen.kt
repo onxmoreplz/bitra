@@ -50,6 +50,7 @@ import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.pageLit
 import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
+import com.habittracker.bitra.core.designsystem.theme.DaylightTheme
 import com.habittracker.bitra.core.model.DiaryEntry
 
 @Composable
@@ -92,14 +93,17 @@ internal fun DiaryEditorScreen(
     DiaryTypography {
         // 다른 글로 넘기면 맨 위부터 읽는다
         val scroll = key(state.date) { rememberScrollState() }
-        Surface(color = Color.White, contentColor = PressInk, modifier = modifier.fillMaxSize().pageLit(light)) {
-            FullPage(
-                scrolled = { scroll.value },
-                header = { PageHeader(state = state, onIntent = onIntent) },
-            ) {
-                PageDate(date = state.date)
-                if (!state.isLoading) {
-                    PageBody(state = state, scroll = scroll, onIntent = onIntent, modifier = Modifier.weight(1f))
+        // 밤에도 등 아래의 종이라 적힌 글자색 그대로다. 묻는 창은 종이 밖이라 어둡다
+        DaylightTheme {
+            Surface(color = Color.White, contentColor = PressInk, modifier = modifier.fillMaxSize().pageLit(light)) {
+                FullPage(
+                    scrolled = { scroll.value },
+                    header = { PageHeader(state = state, onIntent = onIntent) },
+                ) {
+                    PageDate(date = state.date)
+                    if (!state.isLoading) {
+                        PageBody(state = state, scroll = scroll, onIntent = onIntent, modifier = Modifier.weight(1f))
+                    }
                 }
             }
         }

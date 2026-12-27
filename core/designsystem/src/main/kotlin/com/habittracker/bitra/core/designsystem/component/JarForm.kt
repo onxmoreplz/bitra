@@ -31,6 +31,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.R
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.model.DailyLimits
 import com.habittracker.bitra.core.model.ReminderSettings
 import java.time.DayOfWeek
@@ -61,7 +63,7 @@ fun JarFormScaffold(
     scrollState: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = BitraScreenIvory) {
+    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         // 엣지투엣지: 상태 바·내비게이션 바·키보드만큼 안쪽으로 들인다 (safeDrawing에 IME 포함)
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             BitraScreenHeader(backDescription = backDescription, onBack = onBack, title = title)
@@ -103,7 +105,7 @@ fun JarFormLabel(text: String, modifier: Modifier = Modifier) {
 /** 입력 화면의 가는 선. */
 @Composable
 fun JarFormLine(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxWidth().height(1.dp).background(LineColor))
+    Box(modifier = modifier.fillMaxWidth().height(1.dp).background(LineColor.now))
 }
 
 /** 습관 이름. [missing] 이면 칸 아래에 이름을 적어 달라고 알린다. */
@@ -129,7 +131,7 @@ fun JarNameField(
             Text(
                 text = stringResource(R.string.jar_form_name_required),
                 style = MaterialTheme.typography.labelMedium,
-                color = MissingInk,
+                color = MissingInk.now,
                 modifier = Modifier.padding(top = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
@@ -184,5 +186,5 @@ fun JarReminderSection(
     }
 }
 
-private val LineColor = Color(0xFFEDEBE8)
-private val MissingInk = Color(0xFFB5483B)
+private val LineColor = DayNight(Color(0xFFEDEBE8), NightTones.Line)
+private val MissingInk = DayNight(Color(0xFFB5483B), NightTones.Red)

@@ -41,7 +41,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.theme.textDp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
@@ -49,7 +48,10 @@ import com.habittracker.bitra.core.designsystem.component.BitraEmptyJar
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.component.buttonWidth
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.designsystem.theme.NightTones
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.AppLinks
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -236,7 +238,7 @@ private fun Bullet(@StringRes text: Int, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .padding(top = 9.dp)
                 .size(6.dp)
-                .background(Destructive, CircleShape),
+                .background(Destructive.now, CircleShape),
         )
         Text(text = stringResource(text), style = MaterialTheme.typography.bodyLarge)
     }
@@ -283,7 +285,7 @@ private fun AccountDeletedContent(
     }
 }
 
-private val Destructive = Color(0xFF9A4A3C)
+private val Destructive = DayNight(Color(0xFF9A4A3C), NightTones.Red)
 private val FooterLine = 18.textDp
 
 @Preview

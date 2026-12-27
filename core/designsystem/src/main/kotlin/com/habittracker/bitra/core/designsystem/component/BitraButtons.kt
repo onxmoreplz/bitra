@@ -33,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -42,8 +41,11 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
 import com.habittracker.bitra.core.designsystem.motion.pressFeedback
 import com.habittracker.bitra.core.designsystem.motion.rememberPressFeedback
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.designsystem.theme.Typography
+import com.habittracker.bitra.core.designsystem.theme.isNight
 import com.habittracker.bitra.core.designsystem.theme.textDp
 
 // 앱의 버튼은 이 파일의 세 가지뿐이다 (CMP-05, 2026-12-25). 색·글꼴·모서리·높이를 부르는 쪽이 정할 수 없어 화면마다 달라지지 않는다.
@@ -109,7 +111,7 @@ fun BitraSecondaryButton(
         filled = false,
         modifier = modifier,
     ) {
-        Text(text = text, style = BitraButtonText, color = BitraButtonInk, textAlign = TextAlign.Center)
+        Text(text = text, style = BitraButtonText, color = PlainInk.now, textAlign = TextAlign.Center)
     }
 }
 
@@ -137,8 +139,7 @@ fun BitraTextButton(
         Text(
             text = text,
             style = if (compact) BitraButtonText.copy(fontSize = CompactText) else BitraButtonText,
-            // 어두운 벽 위([RoomInk])에서는 벽의 다른 글자처럼 밝아진다
-            color = MaterialTheme.colorScheme.onBackground.takeIf { it.luminance() > HALF_LIGHT } ?: BitraButtonInk,
+            color = PlainInk.now,
             maxLines = 1,
         )
     }
@@ -173,13 +174,17 @@ private fun ButtonFrame(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val feedback = rememberPressFeedback(interaction.collectIsPressedAsState(), enabled = enabled)
+    // 밤에는 짙은 버튼이 어두운 바탕에 묻히지 않게 채운 버튼에도 가는 밝은 테를 두른다 (2026-12-27)
+    val night = MaterialTheme.colorScheme.isNight
+    val outline = PlainInk.now.copy(alpha = OUTLINE_ALPHA)
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .buttonWidth()
             .height(ButtonHeight)
             .pressFeedback(feedback)
-            .then(if (filled) FilledSurface else OutlinedSurface)
+            .then(if (filled) Modifier.background(BitraWalnut, ButtonShape) else Modifier)
+            .then(if (filled && !night) Modifier else Modifier.border(OutlineWidth, outline, ButtonShape))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -205,9 +210,9 @@ private val SpinnerSize = 18.dp
 private val SpinnerStroke = 2.dp
 private val OutlineWidth = 1.dp
 private const val OUTLINE_ALPHA = 0.55f
-private val FilledSurface = Modifier.background(BitraWalnut, ButtonShape)
-private val OutlinedSurface =
-    Modifier.border(OutlineWidth, BitraButtonInk.copy(alpha = OUTLINE_ALPHA), ButtonShape)
+
+/** 바탕을 채우지 않은 버튼의 글자와 테. */
+private val PlainInk = DayNight(BitraButtonInk, NightTones.Ink)
 private val TextButtonHeight = 48.dp
 private val TextButtonPadding = 12.dp
 private val CompactPadding = 8.dp
@@ -236,6 +241,3 @@ internal fun BitraButtonsPreview() {
         }
     }
 }
-
-/** 이보다 밝은 글자색이면 어두운 바탕 위다. */
-private const val HALF_LIGHT = 0.5f

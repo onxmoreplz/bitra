@@ -15,9 +15,12 @@ internal val Sage = Color(0xFF46563A)
 internal val Wood = Color(0xFFE2D3BF)
 internal val WoodGrain = Color(0xFF4A3828)
 
-internal val NightPaper = Color(0xFF1B1A18)
-internal val NightPaperRaised = Color(0xFF242320)
-internal val NightPaperSunken = Color(0xFF2E2C29)
-internal val NightInk = Color(0xFFF2EFEA)
-internal val NightInkQuiet = Color(0xFFA39C92)
-internal val NightHairline = Color(0xFF3A3834)
+// 밤 (2026-12-28): 메인의 밤 벽과 같은 밝기의 따뜻한 회색. 검게 하지 않는다 (사용자 요청 "너무 어둡게 말고").
+// 흐린 글자까지 바탕 대비 4.5:1 을 넘는 가장 밝은 바탕이다. 창과 시트는 한 단계 밝다
+internal val NightPaper = Color(0xFF4B4845)
+internal val NightPaperRaised = Color(0xFF56524E)
+internal val NightPaperSunken = Color(0xFF403D3A)
+internal val NightInk = Color(0xFFF4ECDE)
+internal val NightInkQuiet = Color(0xFFCFC8BC)
+internal val NightHairline = Color(0xFF6B6661)
+internal val NightRed = Color(0xFFF6B0A2)

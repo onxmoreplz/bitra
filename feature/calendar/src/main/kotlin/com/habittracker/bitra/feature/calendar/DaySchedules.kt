@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.CalendarPiece
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.DayMarks
 import com.habittracker.bitra.core.model.Holiday
@@ -95,7 +97,7 @@ private fun DayHeader(day: LocalDate, onAdd: () -> Unit) {
             Text(
                 text = day.dayOfWeek.getDisplayName(DateNameStyle.FULL_STANDALONE, locale),
                 style = MaterialTheme.typography.bodyMedium,
-                color = LabelInk,
+                color = LabelInk.now,
                 modifier = Modifier.alignByBaseline().padding(start = 10.dp),
             )
         }
@@ -113,7 +115,7 @@ private fun EmptyRow(onAdd: () -> Unit) {
     Text(
         text = stringResource(R.string.calendar_empty),
         style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.textDp),
-        color = FaintInk,
+        color = FaintInk.now,
         modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onAdd).padding(vertical = 18.dp),
     )
 }
@@ -125,7 +127,7 @@ private fun HolidayRow(holiday: Holiday) {
     DayRow(
         lines = DayLines(lead = stringResource(kind), title = holidayLabel(holiday)),
         piece = CalendarPiece.of(holiday.name).takeIf { holiday.type != HolidayType.SUBSTITUTE },
-        leadInk = if (holiday.type.isDayOff) HolidayInk else LabelInk,
+        leadInk = (if (holiday.type.isDayOff) HolidayInk else LabelInk).now,
     )
 }
 
@@ -144,7 +146,7 @@ private fun DayRow(
     lines: DayLines,
     piece: CalendarPiece?,
     modifier: Modifier = Modifier,
-    leadInk: Color = LabelInk,
+    leadInk: Color = LabelInk.now,
     onClick: (() -> Unit)? = null,
 ) {
     Row(
@@ -165,9 +167,9 @@ private fun DayRow(
             if (lines.until != null || lines.detail != null) {
                 DayRowLine(
                     lead = lines.until.orEmpty(),
-                    leadInk = FaintInk,
+                    leadInk = FaintInk.now,
                     body = lines.detail.orEmpty(),
-                    style = MaterialTheme.typography.bodySmall.copy(color = LabelInk),
+                    style = MaterialTheme.typography.bodySmall.copy(color = LabelInk.now),
                 )
             }
         }
@@ -204,10 +206,10 @@ private fun DayRowLine(lead: String, leadInk: Color, body: String, style: TextSt
 /** 주와 주, 달력과 그날의 일정을 나누는 가는 선. */
 @Composable
 internal fun SheetLine() {
-    Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(LineFill))
+    Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(LineFill.now))
 }
 
 private val PIECE_SIZE = 36.dp
 private val LEAD_WIDTH = 84.dp
 private const val DAY_PATTERN = "EEEEMMMd"
-internal val LineFill = Color(0xFFECE8E3)
+internal val LineFill = DayNight(Color(0xFFECE8E3), NightTones.Line)

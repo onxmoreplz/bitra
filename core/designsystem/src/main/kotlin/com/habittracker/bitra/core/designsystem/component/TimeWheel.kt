@@ -33,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import java.text.DateFormatSymbols
 import java.time.LocalTime
@@ -76,7 +78,7 @@ fun TimeWheel(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(ROW_HEIGHT)
-                .background(WheelBand, RoundedCornerShape(BAND_CORNER)),
+                .background(WheelBand.now, RoundedCornerShape(BAND_CORNER)),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (!is24Hour && periodFirst) {
@@ -174,7 +176,7 @@ private fun WheelRow(label: String?, isCenter: Boolean) {
                     fontSize = if (isCenter) CENTER_TEXT else SIDE_TEXT,
                     fontWeight = if (isCenter) FontWeight.Medium else FontWeight.Normal,
                 ),
-                color = if (isCenter) MaterialTheme.colorScheme.onBackground else SideInk,
+                color = if (isCenter) MaterialTheme.colorScheme.onBackground else SideInk.now,
             )
         }
     }
@@ -208,7 +210,7 @@ private fun Separator(text: String) {
 @Composable
 private fun PeriodDivider() {
     Box(contentAlignment = Alignment.Center, modifier = Modifier.width(SEPARATOR_WIDTH)) {
-        Box(modifier = Modifier.width(1.dp).height(DIVIDER_HEIGHT).background(DividerInk))
+        Box(modifier = Modifier.width(1.dp).height(DIVIDER_HEIGHT).background(DividerInk.now))
     }
 }
 
@@ -229,6 +231,6 @@ private val DIVIDER_HEIGHT = 20.dp
 private val BAND_CORNER = 10.dp
 private val CENTER_TEXT = 20.textDp
 private val SIDE_TEXT = 17.textDp
-private val WheelBand = Color(0xFFF8F6F1)
-private val SideInk = Color(0xFFBDB8B3)
-private val DividerInk = Color(0xFFDDD8D2)
+private val WheelBand = DayNight(Color(0xFFF8F6F1), NightTones.Dish)
+private val SideInk = DayNight(Color(0xFFBDB8B3), Color(0xFF9B938A))
+private val DividerInk = DayNight(Color(0xFFDDD8D2), Color(0xFF8B847C))

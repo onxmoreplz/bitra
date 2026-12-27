@@ -24,9 +24,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.alignTextButtonEnd
-import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.bitraCard
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.SubscriptionStatus
 import java.time.Instant
@@ -38,7 +39,7 @@ private val AvatarFill = Color(0xFFE9E2D6)
 private val AvatarText = Color(0xFF6B5A48)
 private val BadgeFill = Color(0xFFDDB99B)
 private val BadgeText = Color(0xFF2D2926)
-private val RuleColor = Color(0xFFE6DCCB)
+private val RuleColor = DayNight(Color(0xFFE6DCCB), Color(0xFF7C756D))
 
 /** 문구 묶음: 상태마다 배지·설명·날짜 줄·눌렀을 때 글자·감사 줄이 달라진다. */
 private class MembershipTexts(
@@ -166,7 +167,7 @@ private fun Rule() {
             .padding(vertical = 14.dp)
             .fillMaxWidth()
             .height(1.dp)
-            .background(RuleColor),
+            .background(RuleColor.now),
     )
 }
 

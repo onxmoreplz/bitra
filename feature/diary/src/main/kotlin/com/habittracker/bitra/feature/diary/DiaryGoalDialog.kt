@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
@@ -33,9 +34,15 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
-import com.habittracker.bitra.core.designsystem.component.buttonWidth
-import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
+import com.habittracker.bitra.core.designsystem.component.Lamp
+import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
+import com.habittracker.bitra.core.designsystem.component.buttonWidth
+import com.habittracker.bitra.core.designsystem.component.paperLit
+import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
+import com.habittracker.bitra.core.designsystem.theme.DaylightTheme
+import com.habittracker.bitra.core.designsystem.theme.isNight
+import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.DiaryGoals
 import java.time.format.TextStyle
 import java.util.Locale
@@ -52,13 +59,29 @@ internal fun GoalPaperDialog(
     onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        GoalPaper(edit = edit, onTextChange = onTextChange, onSave = onSave, onDismiss = onDismiss)
+    }
+}
+
+/** 창의 내용. 밤에는 등 아래에 놓인 종이라 글자까지 함께 가라앉고 글자색은 바뀌지 않는다 (2026-12-28). */
+@Composable
+internal fun GoalPaper(
+    edit: GoalEdit,
+    onTextChange: (String) -> Unit,
+    onSave: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val locale = Locale.getDefault()
     val monthName = remember(edit.month, locale) { edit.month.month.getDisplayName(TextStyle.FULL, locale) }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    val light = rememberCloseUpLight(if (MaterialTheme.colorScheme.isNight) DayPart.NIGHT else null)
+    DaylightTheme {
         Box(
-            modifier = Modifier
+            modifier = modifier
                 .widthIn(max = MAX_CONTENT_WIDTH_DP.dp)
                 .fillMaxWidth()
+                .paperLit(light) { Lamp(center = Offset(size.width / 2f, 0f), radius = size.width) }
                 .padding(horizontal = DialogSide),
         ) {
             Surface(

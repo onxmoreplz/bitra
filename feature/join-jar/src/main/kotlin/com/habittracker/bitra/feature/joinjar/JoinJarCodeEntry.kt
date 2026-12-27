@@ -116,7 +116,7 @@ private fun CodeBoxes(code: String, modifier: Modifier = Modifier) {
                         .heightIn(min = 58.dp)
                         .border(
                             width = if (current) 1.5.dp else 1.dp,
-                            color = if (current) MaterialTheme.colorScheme.onBackground else BoxLine,
+                            color = if (current) MaterialTheme.colorScheme.onBackground else BoxLine.now,
                             shape = RoundedCornerShape(12.dp),
                         ),
                 ) {

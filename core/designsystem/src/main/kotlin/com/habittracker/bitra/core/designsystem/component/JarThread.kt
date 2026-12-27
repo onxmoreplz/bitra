@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.R
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.BeadColor
@@ -40,7 +41,7 @@ fun ThreadRow(
     last: Boolean,
     modifier: Modifier = Modifier,
     column: Dp = THREAD_COLUMN,
-    color: Color = ThreadColor,
+    color: Color = ThreadColor.now,
     content: @Composable RowScope.() -> Unit,
 ) {
     val top = if (first) FIRST_GAP else 0.dp
@@ -115,8 +116,8 @@ private val KNOT = 2.dp
 /** 첫 줄의 실은 병이 선 선에서 시작한다: 이 줄 위 끝에서 그만큼 위. */
 private val LineRise = 4.dp
 private val THREAD_WIDTH = 1.dp
-/** 흰 바탕 위의 실. */
-private val ThreadColor = Color(0xFFD5CBBF)
+/** 시트 바탕 위의 실. */
+private val ThreadColor = DayNight(Color(0xFFD5CBBF), Color(0xFFA79C8E))
 private val HintLine = 19.textDp
 
 /** 메모 첫 줄의 높이. 구슬이 이 줄의 한가운데에 온다. */

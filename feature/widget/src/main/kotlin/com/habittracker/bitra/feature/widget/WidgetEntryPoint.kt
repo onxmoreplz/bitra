@@ -4,8 +4,11 @@ import android.content.Context
 import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.data.repository.HabitLocks
 import com.habittracker.bitra.core.data.repository.HabitRepository
+import com.habittracker.bitra.core.data.repository.SettingsRepository
 import com.habittracker.bitra.core.data.repository.SharedJarRepository
 import com.habittracker.bitra.core.data.time.TimeSource
+import com.habittracker.bitra.core.data.time.dayPart
+import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.JarMember
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -32,7 +35,13 @@ internal interface WidgetEntryPoint {
     fun habitLocks(): HabitLocks
 
     fun timeSource(): TimeSource
+
+    fun settingsRepository(): SettingsRepository
 }
+
+/** 앱의 화면들처럼 밤에는 어둡게 (2026-12-28). */
+internal fun WidgetEntryPoint.isNight(): Boolean =
+    timeSource().dayPart(settingsRepository().daylight.value) == DayPart.NIGHT
 
 internal fun Context.widgetEntryPoint(): WidgetEntryPoint =
     EntryPointAccessors.fromApplication(applicationContext, WidgetEntryPoint::class.java)

@@ -46,7 +46,6 @@ import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.buttonWidth
 import com.habittracker.bitra.core.designsystem.component.isUnfolded
 import com.habittracker.bitra.core.designsystem.component.lampLit
-import com.habittracker.bitra.core.designsystem.component.nightEdge
 import com.habittracker.bitra.core.designsystem.component.paperLit
 import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.designsystem.component.restAtNight
@@ -219,7 +218,7 @@ private fun DayPage(
             PageDate(date = selected)
             SelectedPreview(state = state, modifier = Modifier.weight(1f))
         }
-        if (canOpen) OpenButton(state = state, light = light, onIntent = onIntent)
+        if (canOpen) OpenButton(state = state, onIntent = onIntent)
     }
 }
 
@@ -240,7 +239,6 @@ internal fun SelectedPreview(state: DiaryListState, modifier: Modifier = Modifie
 @Composable
 internal fun OpenButton(
     state: DiaryListState,
-    light: RoomLight,
     onIntent: (DiaryListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -252,8 +250,7 @@ internal fun OpenButton(
         modifier = modifier
             .padding(horizontal = ScreenPadding)
             .padding(bottom = ButtonBottom)
-            .buttonWidth()
-            .nightEdge(light),
+            .buttonWidth(),
     )
 }
 

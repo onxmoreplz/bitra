@@ -31,6 +31,7 @@ import com.habittracker.bitra.core.designsystem.component.THREAD_COLUMN
 import com.habittracker.bitra.core.designsystem.component.ThreadNote
 import com.habittracker.bitra.core.designsystem.component.ThreadRow
 import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.jarscene.cachedSettledPile
 import com.habittracker.bitra.core.jarscene.settledPile
@@ -65,7 +66,7 @@ private fun FortuneSlipsContent(state: HabitDetailState, jarIndex: Int, modifier
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
             .padding(start = SIDE, end = SIDE, top = 4.dp, bottom = 40.dp),
     ) {
@@ -88,6 +89,7 @@ private fun JarHeader(state: HabitDetailState, jarIndex: Int, notes: Int, modifi
     val pile by produceState(initialValue = cachedSettledPile(capacity, capacity), capacity) {
         value = settledPile(capacity, capacity)
     }
+    val line = LineColor.now
     Row(
         verticalAlignment = Alignment.Bottom,
         modifier = modifier
@@ -95,7 +97,7 @@ private fun JarHeader(state: HabitDetailState, jarIndex: Int, notes: Int, modifi
             // 병 바닥이 닿는 선. 병보다 먼저 그려 병 뒤에 놓인다
             .drawBehind {
                 val y = size.height - JarFoot.toPx()
-                drawLine(LineColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+                drawLine(line, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
             },
     ) {
         Box(modifier = Modifier.width(THREAD_COLUMN)) {
@@ -150,7 +152,7 @@ private val SIDE = 24.dp
 
 private val JAR_HEIGHT = 108.dp
 private const val FOOT_SHADOW = 0.4f
-private val LineColor = Color(0xFFE7E5E2)
+private val LineColor = DayNight(Color(0xFFE7E5E2), Color(0xFF7C756D))
 private val PeriodSize = 22.textDp
 private val PeriodLine = 30.textDp
 

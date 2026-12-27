@@ -115,7 +115,7 @@ private fun MonthHeader(month: YearMonth, locale: Locale, onIntent: (CalendarInt
             Text(
                 text = month.year.toString(),
                 style = MaterialTheme.typography.bodyMedium,
-                color = LabelInk,
+                color = LabelInk.now,
                 modifier = Modifier.alignByBaseline().padding(start = 10.dp),
             )
         }
@@ -123,13 +123,13 @@ private fun MonthHeader(month: YearMonth, locale: Locale, onIntent: (CalendarInt
             icon = BitraIcon.Back,
             contentDescription = stringResource(R.string.calendar_previous_month),
             onClick = { onIntent(CalendarIntent.ShowPreviousMonth) },
-            tint = LabelInk,
+            tint = LabelInk.now,
         )
         BitraIconButton(
             icon = BitraIcon.Forward,
             contentDescription = stringResource(R.string.calendar_next_month),
             onClick = { onIntent(CalendarIntent.ShowNextMonth) },
-            tint = LabelInk,
+            tint = LabelInk.now,
         )
     }
 }
@@ -142,7 +142,7 @@ private fun WeekdayRow(firstDay: DayOfWeek, locale: Locale) {
             Text(
                 text = firstDay.plus(column.toLong()).getDisplayName(DateNameStyle.NARROW_STANDALONE, locale),
                 style = MaterialTheme.typography.bodySmall,
-                color = LabelInk,
+                color = LabelInk.now,
                 modifier = Modifier.weight(1f),
             )
         }

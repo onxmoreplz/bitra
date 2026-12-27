@@ -1,11 +1,11 @@
 package com.habittracker.bitra.feature.joinjar
 
-import androidx.compose.foundation.background
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,6 +34,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.InvitePreview
@@ -175,9 +176,9 @@ internal fun Body(text: String, modifier: Modifier = Modifier) {
 }
 
 internal const val JAR_CAPACITY = 100
-internal val BoxLine = Color(0xFFD6D3CF)
-internal val CardTint = Color(0xFFF8F4EF)
-internal val CardLine = Color(0xFFEBE7E2)
+internal val BoxLine = DayNight(Color(0xFFD6D3CF), Color(0xFF857E76))
+internal val CardTint = DayNight(Color(0xFFF8F4EF), Color(0xFF5C5752))
+internal val CardLine = DayNight(Color(0xFFEBE7E2), Color(0xFF78726B))
 
 private val samplePreview = InvitePreview(
     code = "4KQ7PZ",

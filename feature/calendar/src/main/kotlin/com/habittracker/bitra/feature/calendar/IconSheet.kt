@@ -101,7 +101,7 @@ internal fun IconSheetContent(
                 !unlocked -> Text(
                     text = stringResource(R.string.calendar_form_icon_locked),
                     style = MaterialTheme.typography.bodySmall,
-                    color = ClayInk,
+                    color = ClayInk.now,
                 )
             }
         }
@@ -109,7 +109,7 @@ internal fun IconSheetContent(
             Text(
                 text = stringResource(group.title),
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.textDp),
-                color = LabelInk,
+                color = LabelInk.now,
                 modifier = Modifier.padding(start = 4.dp, top = 14.dp, bottom = 4.dp),
             )
             IconGrid(group = group, selected = selected, onChoose = onChoose)
@@ -141,6 +141,7 @@ private fun IconPiece(
 ) {
     val piece = CalendarPiece.of(kind) ?: return
     val lift by animateFloatAsState(if (selected) 1f else 0f, label = "iconLift")
+    val dish = DishFill.now
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
@@ -156,7 +157,7 @@ private fun IconPiece(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.size(DISH).drawBehind {
-                drawRoundRect(DishFill, cornerRadius = CornerRadius(TILE_CORNER.toPx()), alpha = lift)
+                drawRoundRect(dish, cornerRadius = CornerRadius(TILE_CORNER.toPx()), alpha = lift)
             },
         ) {
             Image(
@@ -172,7 +173,7 @@ private fun IconPiece(
         Text(
             text = stringResource(kind.label),
             style = MaterialTheme.typography.bodySmall,
-            color = if (selected) ClayInk else LabelInk,
+            color = (if (selected) ClayInk else LabelInk).now,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 2.dp),
         )

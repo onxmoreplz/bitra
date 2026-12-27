@@ -23,7 +23,7 @@ data class HabitListState(
     val oliveGrewTo: Int? = null,
     /** 올리브나무를 눌러 성장 현황 창을 열어 두었다. */
     val oliveStatusOpen: Boolean = false,
-    /** 방에 드는 빛의 시간대. 설정에서 시간대 배경을 껐으면 null (2026-12-26). */
+    /** 방에 드는 빛의 시간대. 설정에서 밤낮 테마를 껐으면 null (2026-12-26). */
     val dayPart: DayPart? = null,
     /** 선반의 모래시계 위 칸에 남은 모래 (4분의 몇). 타이머가 흐르지 않으면 0, 모두 아래에 내려와 있다 (2026-12-27). */
     val sandQuarters: Int = 0,

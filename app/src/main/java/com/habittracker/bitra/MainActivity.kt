@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -47,8 +48,10 @@ import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.data.time.dayPart
 import com.habittracker.bitra.core.data.time.dayParts
 import com.habittracker.bitra.core.designsystem.component.BitraNoticeHost
+import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.designsystem.theme.fixFontScale
+import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.navigation.HabitTrackerNavHost
 import com.habittracker.bitra.navigation.PendingDestination
 import com.habittracker.bitra.navigation.pendingDestination
@@ -81,7 +84,7 @@ class MainActivity : ComponentActivity() {
     /** 앱이 보일 때만 받는다. 가려진 동안 온 알림은 다시 보일 때 뜬다. */
     private val visibleNotices by lazy { appNotices.posted.flowWithLifecycle(lifecycle) }
 
-    /** 메인과 상세 화면들이 함께 따르는 시간대의 빛. 시간대 배경을 껐으면 null 이다. */
+    /** 메인과 상세 화면들이 함께 따르는 시간대의 빛. 밤낮 테마를 껐으면 null 이다. */
     private val dayParts by lazy { timeSource.dayParts(settingsRepository.daylight) }
 
     /** 위젯의 병이나 초대 링크처럼 앱 밖에서 열라고 한 화면. 화면이 그곳으로 이동하면 비운다. */
@@ -133,9 +136,12 @@ class MainActivity : ComponentActivity() {
         }
         val firstDayPart = timeSource.dayPart(settingsRepository.daylight.value)
         setContent {
-            HabitTrackerTheme {
-                val dayPart by dayParts.collectAsState(firstDayPart)
-                Box(Modifier.fillMaxSize()) {
+            val dayPart by dayParts.collectAsState(firstDayPart)
+            HabitTrackerTheme(night = dayPart == DayPart.NIGHT) {
+                // 화면이 따로 정하지 않으면 시스템 바 아이콘도 테마를 따른다
+                NightSystemBars(night = dayPart == DayPart.NIGHT)
+                // 화면이 넘어가며 옅어지는 동안과 가로 화면의 양옆에 흰 창 바탕이 비치지 않게 한다
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     // 넓은 화면(태블릿·폴드 펼침·가로)에서 화면을 가운데에 두는 틀은 NavHost 안에 있다
                     HabitTrackerNavHost(
                         showOnboarding = showOnboarding,

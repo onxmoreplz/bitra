@@ -2,10 +2,10 @@ package com.habittracker.bitra.feature.calendar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.designsystem.component.BitraSheetHandle
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
@@ -87,7 +87,7 @@ internal fun ScheduleFormNewPreview() = FormFrame(ScheduleForm(id = null, date =
 @Composable
 private fun SheetPaper(content: @Composable () -> Unit) {
     HabitTrackerTheme {
-        Column(modifier = Modifier.background(Color.White)) {
+        Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
             BitraSheetHandle(modifier = Modifier.align(Alignment.CenterHorizontally))
             content()
         }

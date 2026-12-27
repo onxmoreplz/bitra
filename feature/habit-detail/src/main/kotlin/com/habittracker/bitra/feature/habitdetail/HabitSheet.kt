@@ -45,7 +45,6 @@ import com.habittracker.bitra.core.designsystem.component.ink
 import com.habittracker.bitra.core.designsystem.component.inkSoft
 import com.habittracker.bitra.core.designsystem.component.lampLit
 import com.habittracker.bitra.core.designsystem.component.litBy
-import com.habittracker.bitra.core.designsystem.component.nightEdge
 import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.designsystem.component.restAtNight
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
@@ -239,7 +238,7 @@ internal fun ConsolePlinth(
                     onIntent(if (state.isJarFullPending) HabitDetailIntent.SealJar else HabitDetailIntent.DropBead)
                 },
                 enabled = state.isMainActionEnabled,
-                modifier = Modifier.fillMaxWidth().buttonWidth().nightEdge(light),
+                modifier = Modifier.fillMaxWidth().buttonWidth(),
             )
         }
     }

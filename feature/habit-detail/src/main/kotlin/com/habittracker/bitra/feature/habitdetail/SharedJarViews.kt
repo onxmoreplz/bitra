@@ -32,10 +32,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.alignTextButtonStart
 import com.habittracker.bitra.core.designsystem.component.toastSurface
-import com.habittracker.bitra.core.designsystem.component.BeadDot
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.nameWithoutId
@@ -111,7 +112,7 @@ private fun ShareBar(state: HabitDetailState, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .height(8.dp)
             .clip(RoundedCornerShape(4.dp))
-            .background(BarTrack),
+            .background(BarTrack.now),
     ) {
         members.forEach { member ->
             val share = (counts[member.uid] ?: 0).toFloat() / capacity
@@ -193,6 +194,6 @@ internal fun Context.shareInvite(effect: HabitDetailSideEffect.ShareInvite) {
     startActivity(Intent.createChooser(send, getString(R.string.habit_detail_invite_share_title)))
 }
 
-private val BarTrack = Color(0xFFF3EFEA)
+private val BarTrack = DayNight(Color(0xFFF3EFEA), Color(0xFF807A73))
 private val BarWood = Color(0xFFE3C9AD)
 private val BarWhite = Color(0xFFDCD9D4)

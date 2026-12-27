@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.BeadColor
 
@@ -47,16 +48,19 @@ internal fun BeadCheck(
             )
             .heightIn(min = 52.dp),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(RING).border(1.dp, RingInk, CircleShape)) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(RING).border(1.dp, RingInk.now, CircleShape),
+        ) {
             BeadDot(color = BeadColor.WOOD, size = RING, modifier = Modifier.alpha(filled))
         }
         Text(
             text = text,
             style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.textDp),
-            color = if (checked) MaterialTheme.colorScheme.onBackground else LabelInk,
+            color = if (checked) MaterialTheme.colorScheme.onBackground else LabelInk.now,
         )
     }
 }
 
 private val RING = 22.dp
-private val RingInk = Color(0xFFBFB1A1)
+private val RingInk = DayNight(Color(0xFFBFB1A1), Color(0xFF9B9186))

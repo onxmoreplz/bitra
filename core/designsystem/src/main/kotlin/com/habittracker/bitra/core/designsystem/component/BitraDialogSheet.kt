@@ -29,6 +29,7 @@ fun BitraDialogSheet(
     content: @Composable () -> Unit,
 ) {
     BitraDialogSystemBars()
+    BitraWindowBarIcons()
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -43,7 +44,7 @@ fun BitraDialogSheet(
             enter = fadeIn(animationSpec = BitraMotion.sheet()),
             exit = fadeOut(animationSpec = BitraMotion.sheet()),
         ) {
-            Box(modifier = Modifier.fillMaxSize().background(SheetScrim))
+            Box(modifier = Modifier.fillMaxSize().background(SheetScrim.now))
         }
         AnimatedVisibility(
             visible = visible,

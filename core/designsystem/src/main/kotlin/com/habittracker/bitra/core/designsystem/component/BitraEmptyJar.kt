@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.physics.JarShape
 
 /**
@@ -24,6 +25,10 @@ import com.habittracker.bitra.core.physics.JarShape
 @Composable
 fun BitraEmptyJar(modifier: Modifier = Modifier, fill: Color = Color.Transparent) {
     val outline = remember { jarOutline() }
+    val line = GlassLine.now
+    val back = GlassBack.now
+    val front = GlassFront.now
+    val faint = GlassFaint.now
     Canvas(modifier = modifier.size(width = 136.dp, height = 194.dp)) {
         val unit = size.width / VIEW_W
         // 바닥 그림자
@@ -40,7 +45,7 @@ fun BitraEmptyJar(modifier: Modifier = Modifier, fill: Color = Color.Transparent
         val rim = Rect(CENTER_X - MOUTH, TOP_Y - RIM_RY, CENTER_X + MOUTH, TOP_Y + RIM_RY)
         val scaled = Rect(rim.left * unit, rim.top * unit, rim.right * unit, rim.bottom * unit)
         // 입구 뒤쪽 테 (옅게)
-        drawArc(GlassBack, HALF_TURN, HALF_TURN, false, scaled.topLeft, scaled.size, style = Stroke(LINE * unit))
+        drawArc(back, HALF_TURN, HALF_TURN, false, scaled.topLeft, scaled.size, style = Stroke(LINE * unit))
         val path = Path().apply {
             outline.forEachIndexed { i, point ->
                 if (i == 0) moveTo(point.x * unit, point.y * unit) else lineTo(point.x * unit, point.y * unit)
@@ -48,15 +53,15 @@ fun BitraEmptyJar(modifier: Modifier = Modifier, fill: Color = Color.Transparent
         }
         // 속을 채우면 간유리처럼 보인다 (새 병 자리)
         if (fill != Color.Transparent) drawPath(path, fill)
-        drawPath(path, GlassLine, style = Stroke(LINE * unit, join = StrokeJoin.Round))
+        drawPath(path, line, style = Stroke(LINE * unit, join = StrokeJoin.Round))
         // 안쪽 바닥 곡선
         val base = Path().apply {
             moveTo(BASE_LEFT * unit, BASE_Y * unit)
             quadraticTo(CENTER_X * unit, BASE_CTRL_Y * unit, BASE_RIGHT * unit, BASE_Y * unit)
         }
-        drawPath(base, GlassFaint, style = Stroke(BASE_LINE * unit))
+        drawPath(base, faint, style = Stroke(BASE_LINE * unit))
         // 입구 앞쪽 테 (진하게)
-        drawArc(GlassFront, 0f, HALF_TURN, false, scaled.topLeft, scaled.size, style = Stroke(LINE * unit))
+        drawArc(front, 0f, HALF_TURN, false, scaled.topLeft, scaled.size, style = Stroke(LINE * unit))
     }
 }
 
@@ -94,10 +99,10 @@ private const val STEPS = 60
 private const val HALF_TURN = 180f
 private const val SHAPE_HEIGHT = 0.1059f
 private const val SHAPE_MAX_RADIUS = 0.0292f
-private val GlassLine = Color(0x6B2B2926)
-private val GlassBack = Color(0x4D2B2926)
-private val GlassFront = Color(0x802B2926)
-private val GlassFaint = Color(0x2E2B2926)
+private val GlassLine = DayNight(Color(0x6B2B2926), Color(0x99F4ECDE))
+private val GlassBack = DayNight(Color(0x4D2B2926), Color(0x66F4ECDE))
+private val GlassFront = DayNight(Color(0x802B2926), Color(0xB3F4ECDE))
+private val GlassFaint = DayNight(Color(0x2E2B2926), Color(0x40F4ECDE))
 private val FloorShadow = Color(0x292B2926)
 
 @Preview

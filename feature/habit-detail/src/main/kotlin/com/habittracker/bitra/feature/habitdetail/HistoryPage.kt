@@ -39,6 +39,7 @@ import com.habittracker.bitra.core.designsystem.component.TWO_PANE_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.component.pageLit
 import com.habittracker.bitra.core.designsystem.component.rememberBeadSprites
 import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
+import com.habittracker.bitra.core.designsystem.theme.DaylightTheme
 import java.time.Year
 
 /**
@@ -81,23 +82,28 @@ internal fun HistoryPage(
         state.historyYear()
     } ?: return
     val sprites = rememberBeadSprites()
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color.White)
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
-    ) {
-        HistoryTopBar(state = state, year = history.year, onIntent = onIntent)
-        BoxWithConstraints(modifier = Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-            if (maxWidth >= TWO_PANE_WIDTH_DP.dp) {
-                HistoryBesideMonths(state, history, sprites, onIntent)
-            } else {
-                Column(modifier = Modifier.padding(bottom = PAGE_BOTTOM)) {
-                    HistoryHero(state = state, history = history, sprites = sprites)
-                    if (history.beads > 0) {
-                        HistoryMonths(state, history, sprites, onIntent, Modifier.padding(top = SECTION_GAP))
-                        HistoryWeek(history, sprites, Modifier.padding(top = SECTION_GAP))
-                        HistoryNotes(state, history, onIntent, Modifier.padding(top = SECTION_GAP))
+    // 밤에도 종이에 적힌 글자색 그대로다. 어두워지는 것은 [pageLit] 이 맡는다
+    DaylightTheme {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .background(Color.White)
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                ),
+        ) {
+            HistoryTopBar(state = state, year = history.year, onIntent = onIntent)
+            BoxWithConstraints(modifier = Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+                if (maxWidth >= TWO_PANE_WIDTH_DP.dp) {
+                    HistoryBesideMonths(state, history, sprites, onIntent)
+                } else {
+                    Column(modifier = Modifier.padding(bottom = PAGE_BOTTOM)) {
+                        HistoryHero(state = state, history = history, sprites = sprites)
+                        if (history.beads > 0) {
+                            HistoryMonths(state, history, sprites, onIntent, Modifier.padding(top = SECTION_GAP))
+                            HistoryWeek(history, sprites, Modifier.padding(top = SECTION_GAP))
+                            HistoryNotes(state, history, onIntent, Modifier.padding(top = SECTION_GAP))
+                        }
                     }
                 }
             }
@@ -156,7 +162,7 @@ private fun HistoryTopBar(
                     contentDescription = stringResource(R.string.habit_detail_board_previous),
                     onClick = { onIntent(HabitDetailIntent.ShowPreviousYear) },
                     enabled = year > first,
-                    tint = QuietInk,
+                    tint = QuietInk.now,
                 )
             }
             Text(
@@ -169,7 +175,7 @@ private fun HistoryTopBar(
                     contentDescription = stringResource(R.string.habit_detail_board_next),
                     onClick = { onIntent(HabitDetailIntent.ShowNextYear) },
                     enabled = year < last,
-                    tint = QuietInk,
+                    tint = QuietInk.now,
                 )
             }
         }
@@ -185,7 +191,7 @@ internal fun HistoryHeading(title: String, hint: String?, modifier: Modifier = M
             Text(
                 text = it,
                 style = MaterialTheme.typography.bodyMedium,
-                color = QuietInk,
+                color = QuietInk.now,
                 modifier = Modifier.padding(top = 4.dp),
             )
         }

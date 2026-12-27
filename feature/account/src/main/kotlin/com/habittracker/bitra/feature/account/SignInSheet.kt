@@ -1,28 +1,6 @@
 package com.habittracker.bitra.feature.account
 
-import com.habittracker.bitra.core.designsystem.component.BitraDialogSheet
-import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
-import com.habittracker.bitra.core.designsystem.theme.textDp
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.foundation.shape.CircleShape
 import androidx.annotation.StringRes
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import com.habittracker.bitra.core.designsystem.motion.BitraMotion
-import kotlinx.coroutines.delay
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -32,17 +10,23 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -52,15 +36,32 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraDialogSheet
+import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
+import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
+import com.habittracker.bitra.core.designsystem.motion.BitraMotion
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun SignInRoute(
@@ -128,7 +129,7 @@ private fun SheetContent(
             // 태블릿·폴드 펼침에서는 시트도 폰 폭으로 가운데에 둔다 (2026-12-21)
             .widthIn(max = MAX_CONTENT_WIDTH_DP.dp)
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             // 시트 안을 눌러도 닫히지 않게 바깥 클릭을 막는다
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
             // 시트 흰 바탕이 내비게이션 바 뒤까지 이어진다
@@ -181,7 +182,7 @@ private fun SheetHeader(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .size(width = 36.dp, height = 4.dp)
-                .background(Handle, RoundedCornerShape(2.dp)),
+                .background(Handle.now, RoundedCornerShape(2.dp)),
         )
         Text(
             text = stringResource(R.string.account_sign_in_title),
@@ -277,7 +278,7 @@ private fun CheckBadge(modifier: Modifier = Modifier) {
     }
 }
 
-private val Handle = Color(0xFFDCDAD6)
+private val Handle = DayNight(Color(0xFFDCDAD6), Color(0xFF8B847C))
 private val LegalLine = 18.textDp
 private val BadgeLetter = 13.textDp
 private val BenefitSize = 15.textDp
@@ -293,7 +294,7 @@ private val CheckEnd = Offset(14f, 7.4f)
 @Composable
 internal fun SignInSheetPreview() {
     HabitTrackerTheme {
-        Box(modifier = Modifier.background(Color.White)) {
+        Box(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
             SignInSheet(state = SignInState(), onIntent = {})
         }
     }

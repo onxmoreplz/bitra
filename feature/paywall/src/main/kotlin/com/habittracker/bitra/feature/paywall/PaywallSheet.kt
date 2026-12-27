@@ -105,7 +105,7 @@ internal fun SheetContent(
             // 태블릿·폴드 펼침에서는 시트도 폰 폭으로 가운데에 둔다 (2026-12-21)
             .widthIn(max = MAX_CONTENT_WIDTH_DP.dp)
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             // 시트 안을 눌러도 닫히지 않게 바깥 클릭을 막는다
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
             .navigationBarsPadding()
@@ -116,7 +116,7 @@ internal fun SheetContent(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .size(width = 36.dp, height = 4.dp)
-                .background(Handle, RoundedCornerShape(2.dp)),
+                .background(Handle.now, RoundedCornerShape(2.dp)),
         )
         if (state.isSubscribed) SubscribedBody(onIntent) else OfferBody(state, onIntent)
     }

@@ -26,6 +26,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.textDp
 
 @Composable
@@ -91,7 +92,7 @@ internal fun LegalText(onIntent: (PaywallIntent) -> Unit, modifier: Modifier = M
     )
 }
 
-internal val Handle = Color(0xFFDCDAD6)
+internal val Handle = DayNight(Color(0xFFDCDAD6), Color(0xFF8B847C))
 internal val LegalLine = 18.textDp
 internal val BenefitSize = 15.textDp
 internal val BenefitLine = 22.textDp

@@ -40,7 +40,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
-import com.habittracker.bitra.core.designsystem.component.BitraWalnut
+import com.habittracker.bitra.core.designsystem.component.BitraAccent
 import com.habittracker.bitra.core.designsystem.component.NoteStyle
 import com.habittracker.bitra.core.designsystem.component.beadOrdinalText
 import com.habittracker.bitra.core.designsystem.component.drawBead
@@ -160,7 +160,7 @@ private fun BeadHeading(bead: NotedBead, modifier: Modifier = Modifier) {
         Text(
             text = date + DATE_TIME_SEPARATOR + time,
             style = MaterialTheme.typography.bodyMedium,
-            color = QuietInk,
+            color = QuietInk.now,
             modifier = Modifier.padding(top = 2.dp),
         )
     }
@@ -178,8 +178,8 @@ private fun NoteField(
         value = text,
         // 한 줄 메모라 붙여 넣은 줄바꿈은 띄어쓰기로 편다
         onValueChange = { onType(it.replace('\n', ' ')) },
-        textStyle = WritingStyle,
-        cursorBrush = SolidColor(BitraWalnut),
+        textStyle = WritingStyle.copy(color = MaterialTheme.colorScheme.onBackground),
+        cursorBrush = SolidColor(BitraAccent.now),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,
             imeAction = ImeAction.Done,
@@ -192,7 +192,7 @@ private fun NoteField(
                     Text(
                         text = stringResource(R.string.habit_detail_note_placeholder),
                         style = WritingStyle,
-                        color = FaintInk,
+                        color = FaintInk.now,
                     )
                 }
                 inner()
@@ -208,6 +208,7 @@ private fun NoteField(
 @Composable
 private fun NoteThread(length: Int, color: BeadColor, modifier: Modifier = Modifier) {
     val sprites = rememberBeadSprites()
+    val thread = HistoryThread.now
     val written = length.toFloat() / BeadDrop.NOTE_MAX_LENGTH
     val slid by animateFloatAsState(
         targetValue = written,
@@ -221,15 +222,15 @@ private fun NoteThread(length: Int, color: BeadColor, modifier: Modifier = Modif
             val y = size.height / 2f
             val bead = NOTE_BEAD.toPx()
             val knot = KNOT_RADIUS.toPx()
-            drawLine(HistoryThread, Offset(0f, y), Offset(size.width - knot, y), strokeWidth = 1.dp.toPx())
-            drawCircle(HistoryThread, radius = knot, center = Offset(size.width - knot, y))
+            drawLine(thread, Offset(0f, y), Offset(size.width - knot, y), strokeWidth = 1.dp.toPx())
+            drawCircle(thread, radius = knot, center = Offset(size.width - knot, y))
             val x = bead / 2f + (size.width - bead) * slid.coerceIn(0f, 1f)
             drawBead(sprites, color, Offset(x, y), bead)
         }
         Text(
             text = count,
             style = MaterialTheme.typography.labelSmall,
-            color = QuietInk,
+            color = QuietInk.now,
             modifier = Modifier.align(Alignment.TopEnd).padding(top = THREAD_HEIGHT).graphicsLayer { alpha = left },
         )
     }

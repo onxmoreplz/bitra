@@ -33,7 +33,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
-import com.habittracker.bitra.core.designsystem.component.BitraWalnut
+import com.habittracker.bitra.core.designsystem.component.BitraAccent
+import com.habittracker.bitra.core.designsystem.component.BitraOnAccent
 import com.habittracker.bitra.core.designsystem.component.monthWeeks
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import java.time.DayOfWeek
@@ -88,7 +89,7 @@ private fun PickerHeader(month: YearMonth, locale: Locale, onMove: (Long) -> Uni
             icon = BitraIcon.Back,
             contentDescription = stringResource(R.string.calendar_previous_month),
             onClick = { onMove(-1) },
-            tint = LabelInk,
+            tint = LabelInk.now,
         )
         Text(
             text = remember(month, locale) { dayFormatter(locale, MONTH_PATTERN).format(month) },
@@ -100,7 +101,7 @@ private fun PickerHeader(month: YearMonth, locale: Locale, onMove: (Long) -> Uni
             icon = BitraIcon.Forward,
             contentDescription = stringResource(R.string.calendar_next_month),
             onClick = { onMove(1) },
-            tint = LabelInk,
+            tint = LabelInk.now,
         )
     }
 }
@@ -112,7 +113,7 @@ private fun WeekdayLetters(firstDay: DayOfWeek, locale: Locale) {
             Text(
                 text = firstDay.plus(i.toLong()).getDisplayName(TextStyle.NARROW_STANDALONE, locale),
                 style = MaterialTheme.typography.bodySmall,
-                color = FaintInk,
+                color = FaintInk.now,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f),
             )
@@ -131,6 +132,8 @@ private fun PickerDay(
     val locale = LocalConfiguration.current.locales[0]
     val description = remember(day, locale) { dayFormatter(locale, READ_PATTERN).format(day) }
     val picked = day == range.start || day == range.end
+    val band = PlanFill.now
+    val mark = BitraAccent.now
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -143,14 +146,14 @@ private fun PickerDay(
                 onClick = { onPick(day) },
             )
             .semantics { contentDescription = description }
-            .drawBehind { drawRange(day, range) },
+            .drawBehind { drawRange(day, range, band, mark) },
     ) {
         Text(
             text = day.dayOfMonth.toString(),
             style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.textDp),
             color = when {
-                picked -> Color.White
-                isToday -> BitraWalnut
+                picked -> BitraOnAccent.now
+                isToday -> BitraAccent.now
                 else -> MaterialTheme.colorScheme.onBackground
             },
             modifier = Modifier.clearAndSetSemantics {},
@@ -159,15 +162,15 @@ private fun PickerDay(
 }
 
 /** 고른 기간의 띠와 양 끝 동그라미. */
-private fun DrawScope.drawRange(day: LocalDate, range: PickedRange) {
+private fun DrawScope.drawRange(day: LocalDate, range: PickedRange, band: Color, mark: Color) {
     if (day < range.start || day > range.end) return
     val radius = DOT_SIZE.toPx() / 2
     if (range.start != range.end) {
         val from = if (day == range.start) center.x else 0f
         val to = if (day == range.end) center.x else size.width
-        drawRect(PlanFill, Offset(from, center.y - radius), Size(to - from, radius * 2))
+        drawRect(band, Offset(from, center.y - radius), Size(to - from, radius * 2))
     }
-    if (day == range.start || day == range.end) drawCircle(BitraWalnut, radius)
+    if (day == range.start || day == range.end) drawCircle(mark, radius)
 }
 
 private const val MONTH_PATTERN = "yMMMM"

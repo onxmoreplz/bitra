@@ -166,7 +166,7 @@ private fun OfferRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = modifier
             .fillMaxWidth()
-            .border(if (selected) 2.dp else 1.dp, if (selected) accent else Handle, shape)
+            .border(if (selected) 2.dp else 1.dp, if (selected) accent else Handle.now, shape)
             .clickable(role = Role.RadioButton, onClick = onSelect)
             .semantics { this.selected = selected }
             .padding(horizontal = 16.dp, vertical = 14.dp),

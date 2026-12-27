@@ -46,6 +46,7 @@ import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.pageLit
 import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
+import com.habittracker.bitra.core.designsystem.theme.DaylightTheme
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
 import com.habittracker.bitra.core.designsystem.theme.textDp
@@ -84,37 +85,40 @@ internal fun DiaryFeedScreen(
     modifier: Modifier = Modifier,
     light: RoomLight = rememberCloseUpLight(null),
 ) {
-    DiaryTypography {
-        Surface(color = Color.White, contentColor = PressInk, modifier = modifier.fillMaxSize().pageLit(light)) {
-            Column(
-                modifier = Modifier
-                    .windowInsetsPadding(
-                        WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+    // 밤에도 등 아래의 종이라 적힌 글자색 그대로다
+    DaylightTheme {
+        DiaryTypography {
+            Surface(color = Color.White, contentColor = PressInk, modifier = modifier.fillMaxSize().pageLit(light)) {
+                Column(
+                    modifier = Modifier
+                        .windowInsetsPadding(
+                            WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                        )
+                        .imePadding(),
+                ) {
+                    BitraScreenHeader(
+                        backDescription = stringResource(R.string.diary_back),
+                        onBack = onBack,
+                        title = state.year?.let { stringResource(R.string.diary_feed_title_year, it) }
+                            ?: stringResource(R.string.diary_feed_title),
                     )
-                    .imePadding(),
-            ) {
-                BitraScreenHeader(
-                    backDescription = stringResource(R.string.diary_back),
-                    onBack = onBack,
-                    title = state.year?.let { stringResource(R.string.diary_feed_title_year, it) }
-                        ?: stringResource(R.string.diary_feed_title),
-                )
-                SearchField(
-                    query = state.query,
-                    onSearch = { onIntent(DiaryFeedIntent.Search(it)) },
-                    modifier = Modifier.padding(horizontal = SidePadding),
-                )
-                if (!state.isLoading && state.entries.isEmpty()) {
-                    Text(
-                        text = stringResource(
-                            if (state.isSearching) R.string.diary_search_none else R.string.diary_empty_today,
-                        ),
-                        style = PageText,
-                        color = PressSoft,
-                        modifier = Modifier.padding(horizontal = SidePadding, vertical = RowPadding),
+                    SearchField(
+                        query = state.query,
+                        onSearch = { onIntent(DiaryFeedIntent.Search(it)) },
+                        modifier = Modifier.padding(horizontal = SidePadding),
                     )
-                } else {
-                    Feed(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
+                    if (!state.isLoading && state.entries.isEmpty()) {
+                        Text(
+                            text = stringResource(
+                                if (state.isSearching) R.string.diary_search_none else R.string.diary_empty_today,
+                            ),
+                            style = PageText,
+                            color = PressSoft,
+                            modifier = Modifier.padding(horizontal = SidePadding, vertical = RowPadding),
+                        )
+                    } else {
+                        Feed(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
+                    }
                 }
             }
         }

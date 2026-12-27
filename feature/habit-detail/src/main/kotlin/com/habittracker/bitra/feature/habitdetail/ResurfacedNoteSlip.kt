@@ -100,7 +100,7 @@ private fun NoteCard(date: String, note: String, color: BeadColor, modifier: Mod
         modifier = modifier
             .fillMaxWidth()
             .shadow(CARD_ELEVATION, CardShape, ambientColor = CardShadow, spotColor = CardShadow)
-            .background(Color.White, CardShape)
+            .background(MaterialTheme.colorScheme.surface, CardShape)
             .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         BeadDot(color = color, size = 22.dp, modifier = Modifier.padding(top = 2.dp))

@@ -2,10 +2,10 @@ package com.habittracker.bitra.feature.habitdetail
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.designsystem.component.BitraSheetHandle
 import com.habittracker.bitra.core.designsystem.component.pageLit
@@ -80,7 +80,7 @@ internal fun HistoryPagePreview() {
 @Preview
 @Composable
 internal fun HistoryNightPreview() {
-    HabitTrackerTheme {
+    HabitTrackerTheme(night = true) {
         HistoryPage(
             state = previewHistory(LocalDate.of(2026, 3, 9)),
             onIntent = {},
@@ -110,7 +110,7 @@ internal fun HistoryEmptyPreview() {
 internal fun HistoryDayPreview() {
     val state = previewHistory(LocalDate.of(2026, 12, 9)).copy(selectedBoardDay = Today)
     HabitTrackerTheme {
-        Column(modifier = Modifier.background(Color.White)) {
+        Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
             BitraSheetHandle(modifier = Modifier.align(Alignment.CenterHorizontally))
             HistoryDayContent(state = state, onIntent = {})
         }

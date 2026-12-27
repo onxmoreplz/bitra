@@ -18,7 +18,7 @@ internal fun JarPageWithoutNotesPreview() = JarPreview(FourJars.copy(openKey = S
 
 @Composable
 private fun JarPreview(state: ArchiveState, dayPart: DayPart? = null) {
-    HabitTrackerTheme {
+    HabitTrackerTheme(night = dayPart == DayPart.NIGHT) {
         ArchiveScreen(state = state, onIntent = {}, onBack = {}, light = rememberCloseUpLight(dayPart))
     }
 }

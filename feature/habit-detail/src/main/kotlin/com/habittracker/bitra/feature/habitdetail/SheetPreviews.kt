@@ -3,10 +3,10 @@ package com.habittracker.bitra.feature.habitdetail
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.designsystem.component.BitraSheetHandle
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
@@ -24,7 +24,7 @@ private val PreviewBead = NotedBead(
 @Composable
 private fun SheetFrame(content: @Composable ColumnScope.() -> Unit) {
     HabitTrackerTheme {
-        Column(modifier = Modifier.background(Color.White)) {
+        Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
             BitraSheetHandle(modifier = Modifier.align(Alignment.CenterHorizontally))
             content()
         }

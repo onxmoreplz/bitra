@@ -30,3 +30,9 @@
 - Why: `BitraButton` 이 바탕색을 파라미터로 받자, 같은 "저장"이 화면마다 원목색·호두색으로 갈리고 다이어리에서는 글꼴까지 달랐다. 고를 수 있으면 언젠가 달라진다. 고를 수 없게 하는 편이 확인하는 것보다 싸다.
 - Verified by: 색 파라미터가 없어 컴파일되지 않음(구조적 강제), detekt `ForbiddenImport`(Material 버튼·`AlertDialog`·`Switch`), `DesignSystemScreenshotTest.buttons`·`confirm`, `ButtonStyleTest`(글꼴 테마를 바꿔도 버튼 글꼴이 그대로인지, 넓은 화면에서 폭이 멈추는지)
 - Origin: 2026-12-25 사용자 지적 "모든 화면에 버튼 색상, 버튼 텍스트가 통일이 안 되어 있어서 조잡해"
+
+### CMP-06 색은 낮과 밤을 함께 정한다
+- Rule: 화면·시트·창에서 색을 정할 때는 `MaterialTheme.colorScheme` 의 색이나 `DayNight(낮, 밤)` 의 `.now` 를 쓴다. 바탕에 `Color.White` 를 직접 칠하지 않는다. 방의 벽과 물건은 `RoomLight` 가, 등 아래의 종이는 `DaylightTheme` + `pageLit`/`paperLit` 이 맡는다. 색이 늘 같아야 하는 그림(구슬, 배지)은 예외다.
+- Why: 앱 전체가 밤에 어두워진다. 색 하나를 낮으로만 정하면 밤에 그 자리만 하얗게 남거나 글자가 사라진다.
+- Verified by: `*NightScreenshotTest`·`*NightPopupsScreenshotTest` 의 기준 이미지 (TEST-05). 새 화면이나 시트를 만들면 밤 캡처도 더한다
+- Origin: 2026-12-28 밤 테마를 앱 전체로 넓힘 (사용자 요청)

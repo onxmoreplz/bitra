@@ -1,34 +1,28 @@
 package com.habittracker.bitra.feature.widget
 
 import android.appwidget.AppWidgetManager
-import android.content.Intent
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.text.style.TextOverflow
-import com.habittracker.bitra.core.jarscene.JAR_BITMAP_ASPECT
-import com.habittracker.bitra.core.jarscene.jarStillBitmap
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,19 +30,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.lifecycle.lifecycleScope
 import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
+import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.bitraCard
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.designsystem.theme.fixFontScale
+import com.habittracker.bitra.core.jarscene.JAR_BITMAP_ASPECT
+import com.habittracker.bitra.core.jarscene.jarStillBitmap
 import com.habittracker.bitra.core.model.Habit
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * 위젯을 놓을 때 보여줄 병을 고른다. 습관이 하나뿐이면(비로그인은 늘 하나) 묻지 않고 바로 정한다.
@@ -73,7 +75,7 @@ class WidgetConfigActivity : ComponentActivity() {
             finish()
             return
         }
-        // 앱 화면은 라이트 고정이라, 시스템이 다크 모드여도 시스템 바 아이콘을 어둡게 둔다
+        // 화면은 기기의 다크 모드가 아니라 앱의 시간대를 따른다. 밤의 아이콘은 [NightSystemBars] 가 바꾼다
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
@@ -92,26 +94,32 @@ class WidgetConfigActivity : ComponentActivity() {
      * 보여줄 병이 하나도 없다 (2026-12-10). 빈 선택 화면 대신 안내하고, [돌아가기] 를 누르면 앱 메인으로 보낸다.
      * 위젯은 놓지 않는다 (RESULT_CANCELED 그대로). 바깥을 누르거나 뒤로 가면 그냥 닫는다.
      */
-    private fun showNoJarAlert() = setContent {
-        HabitTrackerTheme {
-            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                BitraAlertDialog(
-                    title = stringResource(R.string.widget_empty_title),
-                    message = stringResource(R.string.widget_pick_empty),
-                    confirmText = stringResource(R.string.widget_back),
-                    onConfirm = {
-                        startActivity(openAppIntent(this@WidgetConfigActivity, habitId = null))
-                        finish()
-                    },
-                    onDismiss = { finish() },
-                )
-            }
+    private fun showNoJarAlert() = showPage {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            BitraAlertDialog(
+                title = stringResource(R.string.widget_empty_title),
+                message = stringResource(R.string.widget_pick_empty),
+                confirmText = stringResource(R.string.widget_back),
+                onConfirm = {
+                    startActivity(openAppIntent(this@WidgetConfigActivity, habitId = null))
+                    finish()
+                },
+                onDismiss = { finish() },
+            )
         }
     }
 
-    private fun showPicker(jars: PickableJars) = setContent {
-        HabitTrackerTheme {
-            HabitPicker(jars = jars, onPick = { id -> lifecycleScope.launch { choose(id) } })
+    private fun showPicker(jars: PickableJars) = showPage {
+        HabitPicker(jars = jars, onPick = { id -> lifecycleScope.launch { choose(id) } })
+    }
+
+    private fun showPage(content: @Composable () -> Unit) {
+        val night = widgetEntryPoint().isNight()
+        setContent {
+            HabitTrackerTheme(night = night) {
+                NightSystemBars(night = night)
+                content()
+            }
         }
     }
 

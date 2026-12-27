@@ -31,7 +31,7 @@ internal fun ProblemCard(kind: JoinProblem, onIntent: (JoinJarIntent) -> Unit, m
         modifier = modifier
             .fillMaxWidth()
             .padding(top = 8.dp)
-            .border(1.dp, CardLine, RoundedCornerShape(16.dp))
+            .border(1.dp, CardLine.now, RoundedCornerShape(16.dp))
             .padding(20.dp)
             // 화면이 바뀌어 카드가 나타나면 무슨 일인지 바로 읽어 준다
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
@@ -40,7 +40,7 @@ internal fun ProblemCard(kind: JoinProblem, onIntent: (JoinJarIntent) -> Unit, m
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(44.dp)
-                .background(CardTint, CircleShape)
+                .background(CardTint.now, CircleShape)
                 // "?" "✓" 같은 기호는 장식이다. 제목이 같은 뜻을 말하므로 읽지 않는다
                 .clearAndSetSemantics {},
         ) {

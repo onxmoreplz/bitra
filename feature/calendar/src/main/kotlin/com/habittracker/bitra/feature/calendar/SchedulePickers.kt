@@ -3,10 +3,10 @@ package com.habittracker.bitra.feature.calendar
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -27,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.ScheduleKind
 import com.habittracker.bitra.core.model.ScheduleReminder
@@ -76,9 +78,11 @@ private fun ChoiceWord(choice: Choice) {
         Text(
             text = choice.text,
             style = MaterialTheme.typography.titleMedium.copy(fontSize = ChoiceSize),
-            color = if (choice.selected) MaterialTheme.colorScheme.onBackground else FaintInk,
+            color = if (choice.selected) MaterialTheme.colorScheme.onBackground else FaintInk.now,
         )
-        if (choice.selected) Box(modifier = Modifier.offset(y = DotDrop).size(4.dp).background(ClayInk, CircleShape))
+        if (choice.selected) {
+            Box(modifier = Modifier.offset(y = DotDrop).size(4.dp).background(ClayInk.now, CircleShape))
+        }
     }
 }
 
@@ -87,7 +91,7 @@ private fun LineLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMedium.copy(fontSize = ChoiceSize),
-        color = LabelInk,
+        color = LabelInk.now,
         modifier = modifier,
     )
 }
@@ -136,10 +140,10 @@ private val DotDrop = 14.dp
 private val ChoiceSize = 15.textDp
 
 /** 아이콘 자리의 옅은 바탕과 둥근 모서리. */
-internal val DishFill = Color(0xFFF1EBE0)
+internal val DishFill = DayNight(Color(0xFFF1EBE0), NightTones.Dish)
 internal val TILE_CORNER = 14.dp
 
 /** 붉은 흙: 달력의 고리·구슬·막대와 같은 색. */
-internal val ClayInk = Color(0xFFA9553A)
-internal val LabelInk = Color(0xFF6A6058)
-internal val FaintInk = Color(0xFF9A9087)
+internal val ClayInk = DayNight(Color(0xFFA9553A), NightTones.Clay)
+internal val LabelInk = DayNight(Color(0xFF6A6058), NightTones.Soft)
+internal val FaintInk = DayNight(Color(0xFF9A9087), NightTones.Faint)

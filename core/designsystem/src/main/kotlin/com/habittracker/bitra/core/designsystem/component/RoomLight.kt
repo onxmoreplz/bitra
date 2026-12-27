@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.R
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.model.DayPart
 
 /**
@@ -97,7 +98,7 @@ class RoomLook private constructor(
     val inkSoft: Color? get() = wallInk.soft
 
     internal companion object {
-        /** 시간대 배경을 껐을 때: 늘 같은 아침 햇살 (2026-12-16 시안). */
+        /** 밤낮 테마를 껐을 때: 늘 같은 아침 햇살 (2026-12-16 시안). */
         val Steady = RoomLook(wall = Color.White, lit = Color.White, pattern = R.drawable.wall_sunlight)
         val Morning = RoomLook(
             wall = Color(0xFFEAEAE9),
@@ -170,9 +171,9 @@ class RoomLook private constructor(
 @Immutable
 private class WallInk(val strong: Color? = null, val soft: Color? = null)
 
-private val NightWallInk = WallInk(strong = Color(0xFFF4ECDE), soft = Color(0xFFCFC8BC))
+private val NightWallInk = WallInk(strong = NightTones.Ink, soft = NightTones.Soft)
 
-/** [part] 의 빛. 시간대 배경을 껐으면 null 을 넘긴다. */
+/** [part] 의 빛. 밤낮 테마를 껐으면 null 을 넘긴다. */
 @Composable
 fun rememberRoomLight(part: DayPart?): RoomLight = rememberLight(RoomLook.of(part), part, closeUp = false)
 

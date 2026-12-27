@@ -96,8 +96,8 @@ internal fun HabitDetailRoute(
             onBack = onBack,
             light = rememberCloseUpLight(dayPart),
         )
-        // 기록과 병 수정은 밝은 종이라 위에 겹치면 어두운 아이콘으로 되돌린다
-        NightSystemBars(night = dayPart == DayPart.NIGHT && state.boardYear == null && state.edit == null)
+        // 기록은 등 아래의 밝은 종이라 위에 겹치면 어두운 아이콘으로 되돌린다
+        NightSystemBars(night = dayPart == DayPart.NIGHT && state.boardYear == null)
         NotificationPermissionGate(
             asking = askingNotifications,
             onResult = { granted ->

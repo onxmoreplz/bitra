@@ -47,7 +47,7 @@ internal fun HabitDetailDuskPreview() = DetailCase(PreviewDetail, DayPart.DUSK)
 
 @Composable
 private fun DetailCase(state: HabitDetailState, dayPart: DayPart? = null) {
-    HabitTrackerTheme {
+    HabitTrackerTheme(night = dayPart == DayPart.NIGHT) {
         HabitDetailScreen(state = state, onIntent = {}, onBack = {}, light = rememberCloseUpLight(dayPart))
     }
 }

@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.designsystem.theme.textDp
 
 /**
@@ -32,8 +34,9 @@ fun PickedDot(selected: Boolean, modifier: Modifier = Modifier) {
         animationSpec = tween(BitraMotion.STATE_MILLIS),
         label = "pickedDot",
     )
+    val color = ClayDot.now
     Canvas(modifier = modifier.size(DotSize)) {
-        drawCircle(ClayDot, radius = size.minDimension / 2 * shown)
+        drawCircle(color, radius = size.minDimension / 2 * shown)
     }
 }
 
@@ -69,7 +72,7 @@ internal fun BitraNumberChoice(
 /** 글자와 점 사이. */
 val DotGap = 6.dp
 private val DotSize = 5.dp
-private val ClayDot = Color(0xFFA9553A)
+private val ClayDot = DayNight(Color(0xFFA9553A), NightTones.Clay)
 private val ChoiceShape = RoundedCornerShape(12.dp)
 private val NumberSize = 20.textDp
 private val NumberLine = 26.textDp

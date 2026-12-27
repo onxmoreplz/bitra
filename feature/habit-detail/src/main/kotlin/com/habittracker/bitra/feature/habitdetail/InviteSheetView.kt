@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 
 /**
  * 초대 시트 (시안 26). 링크를 공유하는 것이 기본이고, 코드는 직접 넣을 때를 위해 크게 보여준다.
@@ -93,7 +94,7 @@ private fun InviteReady(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(width = 40.dp, height = 52.dp)
-                        .background(CodeTile, RoundedCornerShape(10.dp)),
+                        .background(CodeTile.now, RoundedCornerShape(10.dp)),
                 ) { Text(text = char.toString(), style = MaterialTheme.typography.headlineSmall) }
             }
         }
@@ -150,4 +151,4 @@ private fun InviteProblem(
 }
 
 private val INVITE_BODY_HEIGHT = 180.dp
-private val CodeTile = Color(0xFFF6F1EA)
+private val CodeTile = DayNight(Color(0xFFF6F1EA), Color(0xFF67615A))

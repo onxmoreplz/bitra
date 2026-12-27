@@ -9,7 +9,7 @@ import com.habittracker.bitra.core.model.DiaryVolume
 
 @Composable
 private fun Archive(state: ArchiveState, dayPart: DayPart? = null) {
-    HabitTrackerTheme {
+    HabitTrackerTheme(night = dayPart == DayPart.NIGHT) {
         ArchiveScreen(state = state, onIntent = {}, onBack = {}, light = rememberCloseUpLight(dayPart))
     }
 }

@@ -25,4 +25,12 @@ class WidgetPickerKoScreenshotTest {
         compose.setContent { HabitPickerPreview() }
         compose.onRoot().captureRoboImage("src/test/screenshots/ko/widget_habit_picker.png")
     }
+
+    /** 기기를 다크 모드로 두면 미리 보기가 밤 테마로 그려진다. */
+    @Test
+    @Config(qualifiers = "+night")
+    fun habitPickerNight() {
+        compose.setContent { HabitPickerPreview() }
+        compose.onRoot().captureRoboImage("src/test/screenshots/ko/widget_habit_picker_night.png")
+    }
 }

@@ -5,12 +5,16 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.LocalOverscrollConfiguration
 import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.Modifier
@@ -43,32 +47,39 @@ private val LightColors = lightColorScheme(
     outlineVariant = Hairline,
 )
 
-private val DarkColors = darkColorScheme(
-    primary = NightInk,
-    onPrimary = NightPaper,
+private val NightColors = darkColorScheme(
+    primary = Wood,
+    onPrimary = WoodGrain,
     secondary = Sage,
     onSecondary = NightInk,
     background = NightPaper,
     onBackground = NightInk,
-    surface = NightPaper,
+    surface = NightPaperRaised,
     onSurface = NightInk,
     surfaceVariant = NightPaperSunken,
     onSurfaceVariant = NightInkQuiet,
     surfaceContainer = NightPaperRaised,
+    surfaceContainerLowest = NightPaperRaised,
+    surfaceContainerLow = NightPaperRaised,
+    surfaceContainerHigh = NightPaperRaised,
+    surfaceContainerHighest = NightPaperRaised,
+    surfaceBright = NightPaperRaised,
+    surfaceTint = NightPaperRaised,
     outline = NightHairline,
     outlineVariant = NightHairline,
+    error = NightRed,
 )
 
 /**
  * 앱 테마. 시안의 톤을 유지하려고 Material You 동적 색상은 쓰지 않는다.
  *
- * 다크 디자인이 정해지기 전까지 기본은 라이트로 고정한다. 3D 장면(흰 바닥)은 다크를 모르기 때문에,
- * 시스템을 따르면 시트만 검게 바뀌어 화면이 둘로 갈라져 보인다 (2026-12-01 실기기 확인).
+ * [night] 이면 모든 화면·시트·창이 어두워진다 (2026-12-28 사용자 요청). 기기의 다크 모드가 아니라 메인과 같은 시간대를 따르므로
+ * 앱은 늘 값을 준다. 기본값은 미리 보기와 캡처 테스트에서만 쓰인다: 기기를 다크 모드로 두면 밤 화면을 그린다.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun HabitTrackerTheme(
-    darkTheme: Boolean = false,
+    night: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
     // 글씨 크기는 시스템 '글꼴 크기' 설정을 따르지 않는다 (2026-12-07 요청). 글자 크기는 dp 로 적고([textDp]) 글꼴 배율을 1 로 고정한다.
@@ -77,7 +88,7 @@ fun HabitTrackerTheme(
     val density = LocalDensity.current
     val fixedDensity = remember(density.density) { Density(density = density.density, fontScale = FIXED_FONT_SCALE) }
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = if (night) NightColors else LightColors,
         typography = Typography,
     ) {
         // 누를 때 물결(ripple)을 쓰지 않는다 (2026-12-03). 눌림은 각 컴포넌트가 살짝 옅어지는 것으로만 보여준다.
@@ -88,11 +99,31 @@ fun HabitTrackerTheme(
             LocalRippleConfiguration provides null,
             // 끝까지 스크롤한 뒤 늘어나거나 번지는 효과(overscroll)를 모든 화면에서 끈다 (2026-12-19)
             LocalOverscrollConfiguration provides null,
+            // 색을 정하지 않은 글자도 밤에는 밝다
+            LocalContentColor provides if (night) NightInk else LocalContentColor.current,
         ) {
             // 글꼴을 따로 정하지 않은 글자도 기기 기본 글꼴이 아니라 앱 글꼴(Pretendard)로 그린다 (2026-12-17).
             // 줄바꿈은 [BitraLineBreak]: 스타일을 따로 준 글은 [Typography] 가 맡는다
             ProvideTextStyle(TextStyle(fontFamily = Pretendard, lineBreak = BitraLineBreak), content = content)
         }
+    }
+}
+
+/**
+ * 밤에도 낮의 색으로 두는 자리: 등 아래에서 읽고 쓰는 종이(일기·모아보기·기록·목표), 흰 벽에서 시작하는 첫 안내.
+ * 여기서 띄우는 창과 시트도 밝아지므로 창은 이 밖에 둔다.
+ */
+@Composable
+fun DaylightTheme(content: @Composable () -> Unit) {
+    val textStyle = LocalTextStyle.current
+    MaterialTheme(colorScheme = LightColors) {
+        // MaterialTheme 이 되돌려 놓는 앱의 글꼴과 눌림 표시를 그대로 잇는다
+        CompositionLocalProvider(
+            LocalTextStyle provides textStyle,
+            LocalIndication provides NoIndication,
+            LocalContentColor provides Color.Black,
+            content = content,
+        )
     }
 }
 

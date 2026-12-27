@@ -15,7 +15,10 @@ private val PreviewLeft = Duration.ofSeconds(984)
 private val PreviewHours = HourglassHours(LocalTime.of(9, 53), LocalTime.of(10, 18))
 
 @Composable
-private fun PreviewScreen(state: HourglassState, dayPart: DayPart? = null) = HabitTrackerTheme {
+private fun PreviewScreen(
+    state: HourglassState,
+    dayPart: DayPart? = null,
+) = HabitTrackerTheme(night = dayPart == DayPart.NIGHT) {
     HourglassScreen(
         state = state,
         onIntent = {},

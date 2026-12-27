@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import java.time.LocalTime
 
-/** 기기 설정 (소리·진동·시간대 배경·다이어리 잠금과 알림). 기기에만 남기며 동기화하지 않는다. */
+/** 기기 설정 (소리·진동·밤낮 테마·다이어리 잠금과 알림). 기기에만 남기며 동기화하지 않는다. */
 interface SettingsRepository {
     val feedback: Flow<FeedbackSettings>
 

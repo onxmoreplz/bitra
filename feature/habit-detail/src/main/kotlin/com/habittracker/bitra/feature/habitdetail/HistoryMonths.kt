@@ -146,7 +146,7 @@ private fun MonthName(month: YearMonth, beads: Int, modifier: Modifier = Modifie
             Text(
                 text = beads.toString(),
                 style = MaterialTheme.typography.labelSmall,
-                color = FaintInk,
+                color = FaintInk.now,
                 modifier = Modifier.alignByBaseline(),
             )
         }

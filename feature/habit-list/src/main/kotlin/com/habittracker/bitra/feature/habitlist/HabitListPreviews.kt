@@ -12,7 +12,7 @@ import java.time.LocalDate
 @Preview
 @Composable
 internal fun HabitListScreenPreview(dayPart: DayPart? = null) {
-    HabitTrackerTheme {
+    HabitTrackerTheme(night = dayPart == DayPart.NIGHT) {
         HabitListScreen(
             state = HabitListState(
                 isLoading = false,

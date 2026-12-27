@@ -1,16 +1,14 @@
 package com.habittracker.bitra.core.designsystem.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.ui.text.style.TextOverflow
-import com.habittracker.bitra.core.designsystem.motion.pressFeedback
-import com.habittracker.bitra.core.designsystem.motion.rememberPressFeedback
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,10 +33,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.theme.textDp
+import com.habittracker.bitra.core.designsystem.motion.pressFeedback
+import com.habittracker.bitra.core.designsystem.motion.rememberPressFeedback
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.designsystem.theme.NightTones
+import com.habittracker.bitra.core.designsystem.theme.textDp
 
 // Material 기본 부품(리플, 그림자, 톤 표면, 테두리 상자 입력칸) 대신 쓰는 작은 부품들.
 // 눌림은 리플 대신 살짝 옅어지는 것으로만 보여준다: 화면이 조용해야 구슬이 돋보인다.
@@ -199,11 +202,15 @@ fun BitraTextField(
 }
 
 /** 모든 토스트가 같이 쓰는 바탕: 따뜻한 크림색 판 + 옅은 그림자 (2026-12-17, 흰색은 흰 벽에 겹쳐 따뜻한 색으로 바꿈). */
-fun Modifier.toastSurface(shape: Shape): Modifier =
-    this.shadow(TOAST_SHADOW, shape).background(ToastFill, shape)
+@Composable
+fun Modifier.toastSurface(shape: Shape, alpha: Float = 1f): Modifier = this
+    .shadow(TOAST_SHADOW, shape)
+    .background(ToastFill.now.copy(alpha = alpha), shape)
+    .border(1.dp, ToastEdge.now, shape)
 
-/** 토스트 바탕. 흰 벽·유리병과 겹쳐 보이지 않게 크림색으로 둔다. */
-val ToastFill = Color(0xFFF2E8D7)
+/** 토스트 바탕. 흰 벽·유리병과 겹쳐 보이지 않게 크림색으로 둔다. 밤에는 어두워진 벽보다 더 짙은 갈색에 가는 테를 두른다. */
+private val ToastFill = DayNight(Color(0xFFF2E8D7), Color(0xFF35302C))
+private val ToastEdge = DayNight(Color.Transparent, NightTones.Line)
 
 private val TOAST_SHADOW = 4.dp
 

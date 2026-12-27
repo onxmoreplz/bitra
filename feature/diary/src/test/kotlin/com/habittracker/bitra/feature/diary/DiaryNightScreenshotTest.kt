@@ -34,6 +34,9 @@ class DiaryNightScreenshotTest {
     fun locked() = capture("diary_locked_night") { DiaryLockedNightPreview() }
 
     @Test
+    fun popups() = capture("diary_popups_night") { DiaryPopupsNightPreview() }
+
+    @Test
     @Config(sdk = [34], qualifiers = FOLD_OPEN)
     fun listFoldOpen() = capture("diary_list_night_foldopen") { DiaryListNightPreview() }
 

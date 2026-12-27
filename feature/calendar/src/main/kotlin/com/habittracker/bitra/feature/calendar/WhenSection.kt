@@ -34,7 +34,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.BitraWalnut
+import com.habittracker.bitra.core.designsystem.component.BitraAccent
 import com.habittracker.bitra.core.designsystem.component.TimeWheel
 import java.time.LocalDate
 import java.time.LocalTime
@@ -113,26 +113,27 @@ private class EndOfForm(
 @Composable
 private fun WhenEnd(end: EndOfForm, open: WhenPart?, onToggle: (WhenPart) -> Unit, modifier: Modifier = Modifier) {
     val active = open == end.datePart || open == end.timePart
+    val line = (if (active) BitraAccent else LineFill).now
     val days = end.moreDays.toInt() + 1
     val length = if (end.moreDays > 0) pluralStringResource(R.plurals.calendar_form_days, days, days) else null
     Column(
         modifier = modifier.drawBehind {
             val stroke = if (active) 2.dp.toPx() else 1.dp.toPx()
             val y = size.height - stroke / 2
-            drawLine(if (active) BitraWalnut else LineFill, Offset(0f, y), Offset(size.width, y), stroke)
+            drawLine(line, Offset(0f, y), Offset(size.width, y), stroke)
         },
     ) {
         Text(
             text = listOfNotNull(stringResource(end.label), length).joinToString(DETAIL_SEPARATOR),
             style = MaterialTheme.typography.bodySmall,
-            color = LabelInk,
+            color = LabelInk.now,
         )
         BigDate(date = end.date, label = stringResource(end.label), onClick = { onToggle(end.datePart) })
         end.time?.let { time ->
             Text(
                 text = rememberTimeText(time),
                 style = MaterialTheme.typography.titleMedium,
-                color = if (open == end.timePart) BitraWalnut else MaterialTheme.colorScheme.onBackground,
+                color = if (open == end.timePart) BitraAccent.now else MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.fillMaxWidth().quietClickable { onToggle(end.timePart) }.padding(vertical = 10.dp),
             )
         }
@@ -164,7 +165,7 @@ private fun BigDate(date: LocalDate, label: String, onClick: () -> Unit) {
             Text(
                 text = date.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, locale),
                 style = MaterialTheme.typography.bodySmall,
-                color = LabelInk,
+                color = LabelInk.now,
                 maxLines = 1,
             )
         }

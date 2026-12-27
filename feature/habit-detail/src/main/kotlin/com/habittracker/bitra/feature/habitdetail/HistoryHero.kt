@@ -40,7 +40,9 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BeadSprites
 import com.habittracker.bitra.core.designsystem.component.drawBead
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.BeadColor
 import java.text.NumberFormat
@@ -59,7 +61,7 @@ internal fun HistoryHero(
             Text(
                 text = state.title,
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = NameSize),
-                color = QuietInk,
+                color = QuietInk.now,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -143,6 +145,7 @@ private fun RecentThread(history: HistoryYear, sprites: BeadSprites, modifier: M
     val slide = remember { Animatable(0f) }
     LaunchedEffect(Unit) { slide.animateTo(1f, tween(SLIDE_MILLIS, easing = LinearEasing)) }
     val days = history.recentDays
+    val thread = HistoryThread.now
     // 아래 큰 구슬들과 같은 이야기라 읽어 주지 않는다: 연속 일수는 바로 아래 글로 읽힌다
     Column(modifier = modifier.fillMaxWidth().clearAndSetSemantics {}) {
         Canvas(modifier = Modifier.fillMaxWidth().height(THREAD_HEIGHT)) {
@@ -151,8 +154,8 @@ private fun RecentThread(history: HistoryYear, sprites: BeadSprites, modifier: M
             val y = size.height / 2f
             val end = side + column * (days.size - HALF) + THREAD_TAIL.toPx()
             // 펼친 폴드에서는 이 자리가 화면 끝보다 안쪽이라, 더 왼쪽에서부터 긋는다
-            drawLine(HistoryThread, Offset(-side, y), Offset(end, y), strokeWidth = 1.dp.toPx())
-            drawCircle(HistoryThread, radius = 2.dp.toPx(), center = Offset(end, y))
+            drawLine(thread, Offset(-side, y), Offset(end, y), strokeWidth = 1.dp.toPx())
+            drawCircle(thread, radius = 2.dp.toPx(), center = Offset(end, y))
             days.forEachIndexed { index, day ->
                 val shown = history.days[day] ?: return@forEachIndexed
                 val home = side + column * (index + HALF)
@@ -179,7 +182,7 @@ private fun DayLetters(history: HistoryYear, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal,
                 ),
-                color = if (isToday) MaterialTheme.colorScheme.onBackground else FaintInk,
+                color = if (isToday) MaterialTheme.colorScheme.onBackground else FaintInk.now,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 modifier = Modifier.weight(1f),
@@ -229,7 +232,7 @@ private fun Fact(value: String, label: String, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.headlineMedium,
             maxLines = 1,
         )
-        Text(text = label, style = MaterialTheme.typography.bodySmall, color = QuietInk)
+        Text(text = label, style = MaterialTheme.typography.bodySmall, color = QuietInk.now)
     }
 }
 
@@ -260,8 +263,8 @@ private const val SLIDE_STAGGER = 0.03f
 private const val SLIDE_SHARE = 0.6f
 
 internal val HeadingSize = 22.textDp
-internal val HistoryThread = Color(0xFFD5CBBF)
+internal val HistoryThread = DayNight(Color(0xFFD5CBBF), Color(0xFFA79C8E))
 internal val HistoryLine = Color(0xFFECE8E3)
 internal val SoftInk = Color(0xFF6A6058)
-internal val QuietInk = Color(0xFF857A6F)
-internal val FaintInk = Color(0xFFA0958A)
+internal val QuietInk = DayNight(Color(0xFF857A6F), NightTones.Quiet)
+internal val FaintInk = DayNight(Color(0xFFA0958A), NightTones.Faint)

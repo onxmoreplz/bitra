@@ -4,17 +4,19 @@ import android.graphics.Color
 import android.os.Build
 import android.view.ViewGroup
 import android.view.WindowManager
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
+import com.habittracker.bitra.core.designsystem.theme.isNight
 
 /** 화면 전체를 덮는 대화상자(로그인·결제 시트)의 창 설정. 안에는 [BitraDialogSheet] 를 놓는다. */
 val FullScreenDialogProperties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
 
-/** 대화상자 창을 시스템 바 뒤까지 넓히고 바를 투명하게, 아이콘을 어둡게 한다. */
+/** 대화상자 창을 시스템 바 뒤까지 넓히고 바를 투명하게 한다. 아이콘은 [BitraWindowBarIcons] 가 정한다. */
 @Composable
 internal fun BitraDialogSystemBars() {
     val view = LocalView.current
@@ -30,10 +32,20 @@ internal fun BitraDialogSystemBars() {
         window.statusBarColor = Color.TRANSPARENT
         @Suppress("DEPRECATION") // reason: 위와 같음
         window.navigationBarColor = Color.TRANSPARENT
-        WindowCompat.getInsetsController(window, view).apply {
-            isAppearanceLightStatusBars = true
-            isAppearanceLightNavigationBars = true
-        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
+    }
+}
+
+/** 따로 뜨는 창(시트, 전체 화면 대화상자) 위의 시스템 바 아이콘: 낮에는 어둡게, 밤에는 밝게. 창의 내용 안에서 부른다. */
+@Composable
+internal fun BitraWindowBarIcons() {
+    val night = MaterialTheme.colorScheme.isNight
+    val view = LocalView.current
+    val window = (view.parent as? DialogWindowProvider)?.window ?: return
+    SideEffect {
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = !night
+            isAppearanceLightNavigationBars = !night
+        }
     }
 }

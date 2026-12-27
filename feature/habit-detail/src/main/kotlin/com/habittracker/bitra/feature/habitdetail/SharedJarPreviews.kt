@@ -76,7 +76,7 @@ internal fun SharedHabitSheetPreview() {
 @Preview
 @Composable
 internal fun SharedHabitDetailNightPreview() {
-    HabitTrackerTheme {
+    HabitTrackerTheme(night = true) {
         HabitDetailScreen(
             state = sharedPreviewState(),
             onIntent = {},

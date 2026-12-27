@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.OliveStages
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 
 /** 올리브나무 둘레에 더하는 눌림 여유 (나무 그림 밖 가장자리까지 누르기 쉽게). */
 internal val OliveTapMargin = 12.dp
@@ -99,7 +101,7 @@ private fun StageTitle(stage: Int, modifier: Modifier = Modifier) {
         Text(
             text = stringResource(oliveStageName(stage)),
             style = MaterialTheme.typography.headlineMedium,
-            color = OliveInk,
+            color = OliveInk.now,
         )
         Text(
             text = stringResource(R.string.habit_list_olive_stage, stage + 1, OliveStages.COUNT),
@@ -121,7 +123,7 @@ private fun NextStage(remaining: Int?, modifier: Modifier = Modifier) {
                 pluralStringResource(R.plurals.habit_list_olive_next, remaining, remaining)
             },
             style = MaterialTheme.typography.titleMedium,
-            color = OliveInk,
+            color = OliveInk.now,
             textAlign = TextAlign.Center,
         )
         Text(
@@ -156,7 +158,7 @@ internal val OliveNamedStages: List<Int> = STAGE_NAMES.map { it.first }
 internal val OliveCardWidth = 400.dp
 internal val CardSide = 24.dp
 private val StatusSceneHeight = 286.dp
-private val OliveInk = Color(0xFF302923)
+private val OliveInk = DayNight(Color(0xFF302923), NightTones.Ink)
 
 /** 이름이 왼쪽 벽에 놓이도록 나무는 오른쪽으로 비켜선다. */
 private const val TREE_AT = 0.66f

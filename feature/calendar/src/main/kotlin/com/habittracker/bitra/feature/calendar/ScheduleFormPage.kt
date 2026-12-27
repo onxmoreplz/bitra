@@ -40,7 +40,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -55,7 +54,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
-import com.habittracker.bitra.core.designsystem.component.BitraWalnut
+import com.habittracker.bitra.core.designsystem.component.BitraAccent
 import com.habittracker.bitra.core.designsystem.component.CalendarPiece
 import com.habittracker.bitra.core.designsystem.component.buttonWidth
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
@@ -134,7 +133,10 @@ internal fun ScheduleFormPage(
     initiallyOpen: WhenPart? = null,
 ) {
     Column(
-        modifier = modifier.fillMaxSize().background(Color.White).windowInsetsPadding(WindowInsets.safeDrawing),
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         BitraScreenHeader(
             backDescription = stringResource(R.string.calendar_back),
@@ -189,7 +191,7 @@ private fun IconTile(kind: ScheduleKind, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(TILE_WIDTH, TILE_HEIGHT)
-            .background(DishFill, RoundedCornerShape(TILE_CORNER))
+            .background(DishFill.now, RoundedCornerShape(TILE_CORNER))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -201,11 +203,11 @@ private fun IconTile(kind: ScheduleKind, onClick: () -> Unit) {
         val piece = CalendarPiece.of(kind)
         if (piece == null) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                BitraIconImage(icon = BitraIcon.Plus, tint = LabelInk, size = 18.dp)
+                BitraIconImage(icon = BitraIcon.Plus, tint = LabelInk.now, size = 18.dp)
                 Text(
                     text = stringResource(R.string.calendar_form_icon),
                     style = MaterialTheme.typography.bodySmall,
-                    color = LabelInk,
+                    color = LabelInk.now,
                     modifier = Modifier.padding(top = 6.dp),
                 )
             }
@@ -232,7 +234,7 @@ private fun TitleField(form: ScheduleForm, onIntent: (CalendarIntent) -> Unit, m
         onValueChange = { onIntent(ScheduleFormIntent.TypeTitle(it)) },
         singleLine = true,
         textStyle = style,
-        cursorBrush = SolidColor(BitraWalnut),
+        cursorBrush = SolidColor(BitraAccent.now),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,
             imeAction = ImeAction.Done,
@@ -240,7 +242,7 @@ private fun TitleField(form: ScheduleForm, onIntent: (CalendarIntent) -> Unit, m
         modifier = modifier,
         decorationBox = { inner ->
             Box(modifier = Modifier.padding(top = 10.dp, bottom = 12.dp)) {
-                if (form.title.isEmpty()) Text(text = hint, style = style, color = FaintInk)
+                if (form.title.isEmpty()) Text(text = hint, style = style, color = FaintInk.now)
                 inner()
             }
         },

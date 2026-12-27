@@ -30,9 +30,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraConfirmDialog
-import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconImage
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.domain.Account
 
 /** 비로그인이면 "Google로 로그인" 카드, 로그인했으면 계정 줄과 로그아웃·계정 삭제. */
@@ -59,7 +61,7 @@ internal fun AccountSection(
                 ActionRow(
                     title = stringResource(R.string.settings_delete_account),
                     onClick = { onIntent(SettingsIntent.DeleteAccount) },
-                    color = Destructive,
+                    color = Destructive.now,
                     trailing = BitraIcon.Chevron,
                     enabled = !signingOut,
                 )
@@ -186,5 +188,5 @@ internal fun SignOutDialog(onIntent: (SettingsIntent) -> Unit, modifier: Modifie
     )
 }
 
-private val Destructive = Color(0xFF9A4A3C)
+private val Destructive = DayNight(Color(0xFF9A4A3C), NightTones.Red)
 private const val DISABLED_ALPHA = 0.38f

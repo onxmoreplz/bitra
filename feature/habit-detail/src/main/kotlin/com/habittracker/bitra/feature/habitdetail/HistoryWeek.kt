@@ -75,7 +75,7 @@ internal fun HistoryWeek(history: HistoryYear, sprites: BeadSprites, modifier: M
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = if (busiest) FontWeight.SemiBold else FontWeight.Normal,
                     ),
-                    color = if (busiest) MaterialTheme.colorScheme.onBackground else FaintInk,
+                    color = if (busiest) MaterialTheme.colorScheme.onBackground else FaintInk.now,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
                 )
@@ -103,6 +103,7 @@ private class AbacusWeek(val beads: List<List<BeadColor>>) {
 
 @Composable
 private fun Abacus(week: AbacusWeek, sprites: BeadSprites, modifier: Modifier = Modifier) {
+    val thread = HistoryThread.now
     Canvas(modifier = modifier.fillMaxWidth().height(ROD_HEIGHT)) {
         val side = RODS_SIDE.toPx()
         val column = (size.width - side * 2) / DayOfWeek.entries.size
@@ -112,7 +113,7 @@ private fun Abacus(week: AbacusWeek, sprites: BeadSprites, modifier: Modifier = 
         // 막대들이 꽂힌 바닥
         val inset = HISTORY_SIDE.toPx()
         val line = 1.dp.toPx()
-        drawRect(HistoryThread, Offset(inset, size.height - line), Size(size.width - inset * 2, line))
+        drawRect(thread, Offset(inset, size.height - line), Size(size.width - inset * 2, line))
     }
 }
 

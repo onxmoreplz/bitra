@@ -32,6 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.R
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.model.ReminderSettings
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -92,7 +94,7 @@ private fun WheelSchedule(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-        Box(modifier = Modifier.padding(top = 8.dp).fillMaxWidth().height(1.dp).background(WheelDivider))
+        Box(modifier = Modifier.padding(top = 8.dp).fillMaxWidth().height(1.dp).background(WheelDivider.now))
         Text(
             text = stringResource(R.string.reminder_time_heading),
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
@@ -162,4 +164,4 @@ internal fun weekInLocaleOrder(): List<DayOfWeek> {
 
 private const val DAYS_IN_WEEK = 7L
 private val DAY_TOUCH = 48.dp
-private val WheelDivider = Color(0xFFF0EEEB)
+private val WheelDivider = DayNight(Color(0xFFF0EEEB), NightTones.Line)

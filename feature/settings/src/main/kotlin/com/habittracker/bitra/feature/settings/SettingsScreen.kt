@@ -11,17 +11,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -42,11 +42,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.theme.textDp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraSwitch
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.domain.Account
 
 @Composable
@@ -145,7 +147,7 @@ private fun PreferenceSections(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        SectionLabel(R.string.settings_section_home)
+        SectionLabel(R.string.settings_section_display)
         SwitchRow(
             title = R.string.settings_daylight,
             detail = R.string.settings_daylight_detail,
@@ -224,7 +226,7 @@ internal fun Divider(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .height(1.dp)
-            .background(RowLine),
+            .background(RowLine.now),
     )
 }
 
@@ -249,7 +251,7 @@ private fun Context.versionLabel(): String {
     return getString(R.string.settings_version_value, info.versionName.orEmpty(), code)
 }
 
-internal val RowLine = Color(0xFFEBE7E2)
+internal val RowLine = DayNight(Color(0xFFEBE7E2), NightTones.Line)
 private val SectionWeight = FontWeight.Medium
 private val SectionSpacing = 0.6.textDp
 internal val DetailSize = 13.textDp

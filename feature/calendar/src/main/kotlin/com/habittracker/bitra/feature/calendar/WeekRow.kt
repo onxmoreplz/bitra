@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.CalendarPieceArt
 import com.habittracker.bitra.core.designsystem.component.CalendarPieceImage
 import com.habittracker.bitra.core.designsystem.component.WEEK_DAYS
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.designsystem.theme.Pretendard
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import java.time.LocalDate
@@ -81,6 +83,7 @@ private fun PlanBar(bar: WeekBar, week: MonthWeek, art: CalendarPieceArt, isPast
     val opensEnd = week.days[bar.last] != bar.plan.end
     // 투명도 층은 칸 밖으로 낸 막대를 잘라 버리므로 색을 옅게 한다
     val alpha = if (isPast) PAST_ALPHA else 1f
+    val fill = (if (bar.plan.isHoliday) HolidayFill else PlanFill).now.copy(alpha = alpha)
     Row(
         modifier = Modifier
             .offset(y = FIRST_LANE_TOP + LANE_STEP * bar.lane)
@@ -96,7 +99,7 @@ private fun PlanBar(bar: WeekBar, week: MonthWeek, art: CalendarPieceArt, isPast
                     val beyondStart = if (opensStart && bar.first == 0) GRID_SIDE.toPx() else 0f
                     val beyondEnd = if (opensEnd && bar.last == WEEK_DAYS - 1) GRID_SIDE.toPx() else 0f
                     drawBar(
-                        color = (if (bar.plan.isHoliday) HolidayFill else PlanFill).copy(alpha = alpha),
+                        color = fill,
                         left = -beyondStart,
                         right = size.width + if (opensEnd) beyondEnd else -BAR_GAP.toPx(),
                         opensStart = opensStart,
@@ -109,7 +112,7 @@ private fun PlanBar(bar: WeekBar, week: MonthWeek, art: CalendarPieceArt, isPast
             PlanLabel(
                 line = bar.plan.line,
                 art = art,
-                color = if (bar.plan.isHoliday) HolidayInk else PlanInk,
+                color = (if (bar.plan.isHoliday) HolidayInk else PlanInk).now,
                 alpha = alpha,
             )
         }
@@ -175,16 +178,16 @@ internal val BAR_HEIGHT = 16.dp
 internal const val PAST_ALPHA = 0.6f
 
 /** 쉬는 날의 붉은 글자. */
-internal val HolidayInk = Color(0xFFB04A3A)
+internal val HolidayInk = DayNight(Color(0xFFB04A3A), NightTones.Red)
 
 private val BAR_GAP = 4.dp
 private val NAME_INSET = 4.dp
 private val PIECE_SLOT = 17.dp
 private val PIECE_SIZE = 18.dp
 private val BAR_CORNER = 5.dp
-internal val PlanFill = Color(0xFFEFE6DA)
-internal val PlanInk = Color(0xFF5E4736)
-private val HolidayFill = Color(0xFFF8E4DF)
+internal val PlanFill = DayNight(Color(0xFFEFE6DA), Color(0xFF6B5D4F))
+internal val PlanInk = DayNight(Color(0xFF5E4736), Color(0xFFF0E3D1))
+private val HolidayFill = DayNight(Color(0xFFF8E4DF), Color(0xFF6E4E47))
 
 internal val PlanStyle = TextStyle(
     fontFamily = Pretendard,

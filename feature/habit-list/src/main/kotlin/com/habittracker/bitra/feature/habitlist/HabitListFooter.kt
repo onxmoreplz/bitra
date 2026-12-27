@@ -23,7 +23,6 @@ import com.habittracker.bitra.core.designsystem.component.WallShelfInset
 import com.habittracker.bitra.core.designsystem.component.buttonWidth
 import com.habittracker.bitra.core.designsystem.component.isWideShelf
 import com.habittracker.bitra.core.designsystem.component.litBy
-import com.habittracker.bitra.core.designsystem.component.nightEdge
 
 /**
  * 선반 아래 끝맺음: 바닥의 보관함과 올리브나무, 그 아래 "새 습관 추가하기" 버튼. 보관함은 비어 있어도 늘 있다 (2026-12-26 사용자 요청).
@@ -84,8 +83,7 @@ internal fun HabitListFooter(
             modifier = Modifier
                 .padding(top = BUTTON_TOP)
                 .padding(horizontal = WallShelfInset)
-                .buttonWidth()
-                .nightEdge(light),
+                .buttonWidth(),
         )
     }
 }
