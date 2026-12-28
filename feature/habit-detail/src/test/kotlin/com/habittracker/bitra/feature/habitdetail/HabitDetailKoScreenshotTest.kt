@@ -111,6 +111,9 @@ class HabitDetailKoScreenshotTest {
     fun beadNoteEmpty() = capture("bead_note_empty") { BeadNoteEmptyPreview() }
 
     @Test
+    fun beadNoteFirst() = capture("bead_note_first") { BeadNoteFirstPreview() }
+
+    @Test
     fun beadNoteLong() = capture("bead_note_long") { BeadNoteLongPreview() }
 
     @Test

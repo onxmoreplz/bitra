@@ -44,6 +44,7 @@
     <string name="habit_detail_note_title">메모 남기기</string>
     <string name="habit_detail_note_edit_title">메모 고치기</string>
     <string name="habit_detail_note_placeholder">오늘은 어땠나요?</string>
+    <string name="habit_detail_note_previous">지난 메모 · %1$s</string>
     <string name="habit_detail_note_save">저장</string>
     <string name="habit_detail_menu_invite">초대하기</string>
     <string name="habit_detail_shared_you">나</string>

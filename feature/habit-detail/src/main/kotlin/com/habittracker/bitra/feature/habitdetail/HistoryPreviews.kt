@@ -8,7 +8,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.designsystem.component.BitraSheetHandle
-import com.habittracker.bitra.core.designsystem.component.pageLit
 import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadDrop
@@ -76,16 +75,19 @@ internal fun HistoryPagePreview() {
     HabitTrackerTheme { HistoryPage(state = previewHistory(LocalDate.of(2026, 3, 9)), onIntent = {}) }
 }
 
-/** 밤에 보는 기록: 등 아래에 놓인 종이 (2026-12-28). */
-@Preview
+/** 밤과 땅거미에 보는 기록: 상세 화면의 벽이 이어진다 (2026-12-28). */
+@Preview(widthDp = 411, heightDp = 2400)
 @Composable
-internal fun HistoryNightPreview() {
-    HabitTrackerTheme(night = true) {
-        HistoryPage(
-            state = previewHistory(LocalDate.of(2026, 3, 9)),
-            onIntent = {},
-            modifier = Modifier.pageLit(rememberCloseUpLight(DayPart.NIGHT)),
-        )
+internal fun HistoryNightPreview() = HistoryAt(DayPart.NIGHT, previewHistory(LocalDate.of(2026, 3, 9)))
+
+@Preview(widthDp = 411, heightDp = 2400)
+@Composable
+internal fun HistoryDuskPreview() = HistoryAt(DayPart.DUSK, previewHistory(LocalDate.of(2026, 3, 9)))
+
+@Composable
+private fun HistoryAt(dayPart: DayPart, state: HabitDetailState) {
+    HabitTrackerTheme(night = dayPart == DayPart.NIGHT) {
+        HistoryPage(state = state, onIntent = {}, light = rememberCloseUpLight(dayPart))
     }
 }
 

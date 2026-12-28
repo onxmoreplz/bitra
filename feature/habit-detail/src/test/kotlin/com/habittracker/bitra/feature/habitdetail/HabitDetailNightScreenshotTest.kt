@@ -34,7 +34,12 @@ class HabitDetailNightScreenshotTest {
     fun dusk() = capture("habit_detail_dusk") { HabitDetailDuskPreview() }
 
     @Test
+    @Config(sdk = [34], qualifiers = LONG_PAGE)
     fun history() = capture("year_board_page_night") { HistoryNightPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = LONG_PAGE)
+    fun historyAtDusk() = capture("year_board_page_dusk") { HistoryDuskPreview() }
 
     @Test
     @Config(sdk = [34], qualifiers = FOLD_OPEN)
@@ -49,6 +54,9 @@ class HabitDetailNightScreenshotTest {
 
     private companion object {
         const val FOLD_OPEN = "ko-w673dp-h841dp-xhdpi"
+
+        /** 스크롤해야 보이는 요일 주판과 메모까지 한 장에 담는 긴 화면. */
+        const val LONG_PAGE = "ko-w411dp-h2400dp-xhdpi"
         const val SETTLE_MILLIS = 700L
     }
 }

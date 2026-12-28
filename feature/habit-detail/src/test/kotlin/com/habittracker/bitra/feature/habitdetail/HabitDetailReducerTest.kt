@@ -57,6 +57,15 @@ class HabitDetailReducerTest {
         assertFalse(state.canDropBead)
     }
 
+    /** 스스로 지운 병은 화면이 닫히기 전 잠깐 "사라진 병" 창이 번쩍이지 않는다. */
+    @Test
+    fun theJarIJustDeletedIsNotCalledMissing() {
+        val deleting = HabitDetailReducer.reduce(loaded, HabitDetailIntent.ConfirmDeleteHabit)
+        assertFalse(HabitDetailReducer.reduce(deleting, null, emptyList(), today, seoul).isMissing)
+        val leaving = loaded.copy(leave = LeaveDialog.Leaving)
+        assertFalse(HabitDetailReducer.reduce(leaving, null, emptyList(), today, seoul).isMissing)
+    }
+
     @Test
     fun dropBeadShowsUndo() {
         assertTrue(HabitDetailReducer.reduce(loaded, HabitDetailIntent.DropBead).showUndo)
@@ -414,6 +423,17 @@ class HabitDetailReducerTest {
         val opened = HabitDetailReducer.reduce(state, HabitDetailNoteIntent.EditBeadNote("b2"))
         assertEquals(3, opened.notedBead?.ordinal)
         assertEquals(opened.drops[2].droppedAt, opened.notedBead?.at?.toInstant())
+        assertEquals(null, opened.notedBead?.previous)
+    }
+
+    /** 새로 쓸 때 바로 앞에 남긴 내 메모를 함께 보인다. */
+    @Test
+    fun theNoteSheetRemembersTheNoteBeforeThisOne() {
+        val at = Instant.parse("2026-11-20T01:00:00Z")
+        val noted = drops(4, at).mapIndexed { i, d -> if (i < 2) d.copy(note = "note $i") else d }
+        val state = HabitDetailReducer.reduce(HabitDetailState(), habit, noted, today, seoul)
+        val opened = HabitDetailReducer.reduce(state, HabitDetailNoteIntent.EditBeadNote("b3"))
+        assertEquals("note 1", opened.notedBead?.previous?.note)
     }
 
     @Test

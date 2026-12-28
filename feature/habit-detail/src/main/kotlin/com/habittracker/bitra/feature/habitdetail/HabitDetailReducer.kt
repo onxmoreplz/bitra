@@ -62,9 +62,8 @@ internal object HabitDetailReducer {
     private fun reduceDialog(state: HabitDetailState, intent: HabitDetailDialogIntent): HabitDetailState =
         when (intent) {
             HabitDetailIntent.AskDeleteHabit -> state.copy(confirmingDelete = true)
-            HabitDetailIntent.ConfirmDeleteHabit,
-            HabitDetailIntent.CancelDeleteHabit,
-            -> state.copy(confirmingDelete = false)
+            HabitDetailIntent.ConfirmDeleteHabit, HabitDetailIntent.CancelDeleteHabit ->
+                state.copy(confirmingDelete = false, isDeleting = intent == HabitDetailIntent.ConfirmDeleteHabit)
             HabitDetailIntent.StartEditHabit ->
                 state.copy(
                     edit = HabitEditForm(state.title, state.jarSize, state.dailyLimit, state.jarSize, state.reminder),
@@ -112,7 +111,11 @@ internal object HabitDetailReducer {
         today: LocalDate,
         zone: ZoneId,
     ): HabitDetailState {
-        if (habit == null) return state.copy(isLoading = false, isMissing = true)
+        if (habit == null) {
+            // 내가 방금 지우거나 떠난 병이면 화면이 곧 닫힌다. 다른 데서 사라진 병일 때만 안내한다
+            val leaving = state.isDeleting || state.leave == LeaveDialog.Leaving
+            return state.copy(isLoading = false, isMissing = !leaving)
+        }
         // 병 안의 순서는 도착 순서 (함께 채우는 병에서 늦게 온 상대 구슬이 무더기 중간에 끼지 않게)
         val active = drops.filter { it.isActive }.sortedWith(BeadDrop.JAR_ORDER)
         return state.copy(

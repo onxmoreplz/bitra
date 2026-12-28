@@ -20,6 +20,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -61,7 +62,7 @@ internal fun HistoryHero(
             Text(
                 text = state.title,
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = NameSize),
-                color = QuietInk.now,
+                color = HistoryInk.quiet,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -69,7 +70,7 @@ internal fun HistoryHero(
             Text(
                 text = totalText(history),
                 style = MaterialTheme.typography.bodyLarge,
-                color = SoftInk,
+                color = HistoryInk.quiet,
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
@@ -91,6 +92,7 @@ private fun BeadTotal(beads: Int, color: BeadColor, sprites: BeadSprites, modifi
         Text(
             text = remember(beads, locale) { NumberFormat.getIntegerInstance(locale).format(beads) },
             style = TotalStyle,
+            color = MaterialTheme.colorScheme.onBackground,
             maxLines = 1,
             // 큰 숫자는 글자 왼쪽에 빈 곳이 있어 아래 글줄보다 들어가 보인다
             modifier = Modifier.offset(x = TotalShift).alignByBaseline(),
@@ -182,7 +184,7 @@ private fun DayLetters(history: HistoryYear, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal,
                 ),
-                color = if (isToday) MaterialTheme.colorScheme.onBackground else FaintInk.now,
+                color = if (isToday) MaterialTheme.colorScheme.onBackground else HistoryInk.faint,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 modifier = Modifier.weight(1f),
@@ -197,7 +199,7 @@ private fun HistoryFacts(history: HistoryYear, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val number = remember(locale) { NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 } }
     Column(modifier = modifier.padding(horizontal = HISTORY_SIDE)) {
-        HorizontalDivider(color = HistoryLine, thickness = 1.dp)
+        HorizontalDivider(color = HistoryLine.now, thickness = 1.dp)
         Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             if (history.isThisYear) {
                 val streak = history.currentStreak
@@ -206,21 +208,21 @@ private fun HistoryFacts(history: HistoryYear, modifier: Modifier = Modifier) {
                     label = pluralStringResource(R.plurals.habit_detail_history_streak, streak),
                     modifier = Modifier.weight(1f),
                 )
-                VerticalDivider(color = HistoryLine, thickness = 1.dp, modifier = Modifier.fillMaxHeight())
+                VerticalDivider(color = HistoryLine.now, thickness = 1.dp, modifier = Modifier.fillMaxHeight())
             }
             Fact(
                 value = number.format(history.longestRun),
                 label = stringResource(R.string.habit_detail_history_longest),
                 modifier = Modifier.weight(1f).padding(start = if (history.isThisYear) FACT_GAP else 0.dp),
             )
-            VerticalDivider(color = HistoryLine, thickness = 1.dp, modifier = Modifier.fillMaxHeight())
+            VerticalDivider(color = HistoryLine.now, thickness = 1.dp, modifier = Modifier.fillMaxHeight())
             Fact(
                 value = number.format(history.daysPerWeek),
                 label = stringResource(R.string.habit_detail_history_per_week),
                 modifier = Modifier.weight(1f).padding(start = FACT_GAP),
             )
         }
-        HorizontalDivider(color = HistoryLine, thickness = 1.dp)
+        HorizontalDivider(color = HistoryLine.now, thickness = 1.dp)
     }
 }
 
@@ -232,7 +234,7 @@ private fun Fact(value: String, label: String, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.headlineMedium,
             maxLines = 1,
         )
-        Text(text = label, style = MaterialTheme.typography.bodySmall, color = QuietInk.now)
+        Text(text = label, style = MaterialTheme.typography.bodySmall, color = HistoryInk.quiet)
     }
 }
 
@@ -246,7 +248,6 @@ private val TotalStyle = TextStyle(
     fontSize = 88.textDp,
     lineHeight = 100.textDp,
     letterSpacing = (-3).textDp,
-    color = Color(0xFF2D2926),
 )
 private val TotalShift = (-4).dp
 private val NameSize = 16.textDp
@@ -263,8 +264,23 @@ private const val SLIDE_STAGGER = 0.03f
 private const val SLIDE_SHARE = 0.6f
 
 internal val HeadingSize = 22.textDp
-internal val HistoryThread = DayNight(Color(0xFFD5CBBF), Color(0xFFA79C8E))
-internal val HistoryLine = Color(0xFFECE8E3)
+// 낮 색은 비치는 갈색이다: 땅거미에 가라앉은 바탕 위에서도 바탕보다 밝게 뜨지 않고 흰 바탕에서와 같은 만큼 짙다
+internal val HistoryThread = DayNight(Color(0x80AB977F), Color(0xFFA79C8E))
+internal val HistoryLine = DayNight(Color(0x40B3A38F), NightTones.Line)
 internal val SoftInk = Color(0xFF6A6058)
 internal val QuietInk = DayNight(Color(0xFF857A6F), NightTones.Quiet)
 internal val FaintInk = DayNight(Color(0xFFA0958A), NightTones.Faint)
+
+/** 기록 화면의 흐린 글자. 땅거미에는 [com.habittracker.bitra.core.designsystem.component.RoomInk] 가 가라앉은 바탕만큼 짙게 한다. */
+internal object HistoryInk {
+    val quiet: Color
+        @Composable @ReadOnlyComposable
+        get() = MaterialTheme.colorScheme.onSurfaceVariant
+
+    /** 요일·달마다의 수처럼 한 단계 더 물러난 글자. */
+    val faint: Color
+        @Composable @ReadOnlyComposable
+        get() = quiet.copy(alpha = FAINT)
+
+    private const val FAINT = 0.78f
+}

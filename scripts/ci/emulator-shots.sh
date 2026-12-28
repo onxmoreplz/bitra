@@ -292,6 +292,13 @@ adb shell am force-stop "$PKG"
 start 30
 tap "보관함" && sleep 25 && shot 93_night_archive || true
 fi
+if part delete; then
+# 병을 삭제하면 메인으로 돌아가며 끝났다고 알리는지. 확인을 누른 뒤 잇달아 찍는다
+start 30
+tap "책 읽기" && sleep 25 && tap "더보기" && sleep 4 && tap "병 삭제" && sleep 4 && shot 95_delete_ask || true
+tap "삭제" && shot 96_deleted_1 && sleep 1 && shot 96_deleted_2 && sleep 5 && shot 96_deleted_3 || true
+adb shell am force-stop "$PKG"
+fi
 adb logcat -d -b crash > "$OUT/crash.txt" || true
 ls -la "$OUT"
 

@@ -28,6 +28,7 @@ import com.habittracker.bitra.core.designsystem.component.BeadSprites
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.drawBead
 import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.model.BeadColor
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -75,7 +76,7 @@ internal fun HistoryWeek(history: HistoryYear, sprites: BeadSprites, modifier: M
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = if (busiest) FontWeight.SemiBold else FontWeight.Normal,
                     ),
-                    color = if (busiest) MaterialTheme.colorScheme.onBackground else FaintInk.now,
+                    color = if (busiest) MaterialTheme.colorScheme.onBackground else HistoryInk.faint,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
                 )
@@ -104,11 +105,12 @@ private class AbacusWeek(val beads: List<List<BeadColor>>) {
 @Composable
 private fun Abacus(week: AbacusWeek, sprites: BeadSprites, modifier: Modifier = Modifier) {
     val thread = HistoryThread.now
+    val rod = RodColors(RodLight.now, RodShade.now)
     Canvas(modifier = modifier.fillMaxWidth().height(ROD_HEIGHT)) {
         val side = RODS_SIDE.toPx()
         val column = (size.width - side * 2) / DayOfWeek.entries.size
         repeat(DayOfWeek.entries.size) { index ->
-            drawRod(week.rod(index), sprites, side + column * (index + HALF))
+            drawRod(week.rod(index), sprites, rod, side + column * (index + HALF))
         }
         // 막대들이 꽂힌 바닥
         val inset = HISTORY_SIDE.toPx()
@@ -117,10 +119,13 @@ private fun Abacus(week: AbacusWeek, sprites: BeadSprites, modifier: Modifier = 
     }
 }
 
-private fun DrawScope.drawRod(beads: List<BeadColor>, sprites: BeadSprites, x: Float) {
+/** 둥근 막대의 밝은 쪽과 그늘진 쪽. */
+private class RodColors(val light: Color, val shade: Color)
+
+private fun DrawScope.drawRod(beads: List<BeadColor>, sprites: BeadSprites, colors: RodColors, x: Float) {
     val width = ROD_WIDTH.toPx()
-    drawRect(RodLight, Offset(x - width / 2, 0f), Size(width / 2, size.height))
-    drawRect(RodShade, Offset(x, 0f), Size(width / 2, size.height))
+    drawRect(colors.light, Offset(x - width / 2, 0f), Size(width / 2, size.height))
+    drawRect(colors.shade, Offset(x, 0f), Size(width / 2, size.height))
     val bead = ROD_BEAD.toPx()
     // 위 구슬의 그림자가 아래 구슬을 덮지 않게 위에서부터 그린다
     beads.indices.reversed().forEach { index ->
@@ -139,5 +144,5 @@ private val ROD_WIDTH = 2.dp
 
 /** 첫 막대가 글줄의 왼쪽 끝 가까이에 오도록 칸을 조금 넓게 잡는다. */
 private val RODS_SIDE = 12.dp
-private val RodLight = Color(0xFFDDD3C7)
-private val RodShade = Color(0xFFBFB1A1)
+private val RodLight = DayNight(Color(0xFFDDD3C7), Color(0xFFA79C8E))
+private val RodShade = DayNight(Color(0xFFBFB1A1), Color(0xFF857A6E))

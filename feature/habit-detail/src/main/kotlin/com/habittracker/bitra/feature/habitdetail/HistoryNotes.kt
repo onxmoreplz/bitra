@@ -187,13 +187,13 @@ private fun NotedBeadRow(
                 mine -> Text(
                     text = stringResource(R.string.habit_detail_add_note),
                     style = NoteStyle,
-                    color = FaintInk.now,
+                    color = HistoryInk.faint,
                 )
             }
             Text(
                 text = detail,
                 style = MaterialTheme.typography.bodySmall,
-                color = QuietInk.now,
+                color = HistoryInk.quiet,
                 // 메모가 없는 상대 구슬은 시각만 있다. 구슬 가운데 높이에 맞춘다
                 modifier = Modifier.padding(top = if (note != null || mine) 3.dp else 5.dp),
             )

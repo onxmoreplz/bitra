@@ -55,6 +55,8 @@ data class HabitDetailState(
     val isSealing: Boolean = false,
     /** 삭제 확인 얼럿이 떠 있다. */
     val confirmingDelete: Boolean = false,
+    /** 삭제하기로 했고 곧 화면을 떠난다. 그 사이 병이 없어져도 "사라진 병" 창을 띄우지 않는다. */
+    val isDeleting: Boolean = false,
     /** 수정 창이 열려 있으면 편집 중인 값. null이면 닫혀 있다. */
     val edit: HabitEditForm? = null,
     /** 이 습관의 알림 설정 (이 기기). 수정 창을 열 때 쓴다. */

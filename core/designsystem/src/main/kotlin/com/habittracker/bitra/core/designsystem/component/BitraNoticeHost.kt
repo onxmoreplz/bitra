@@ -27,8 +27,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 
 /**
- * 어느 화면에 있든 아래에서 올라왔다 사라지는 알림 자리 (2026-12-27). [notices] 를 온 차례대로 하나씩 보인다.
- * 시스템 토스트 대신 앱의 토스트 바탕([BitraNotice])을 쓴다. 누르는 것이 없어 아래의 버튼을 막지 않는다.
+ * 어느 화면에 있든 위에서 내려왔다 사라지는 알림 자리 (2026-12-27). [notices] 를 온 차례대로 하나씩 보인다.
+ * 시스템 토스트 대신 앱의 토스트 바탕([BitraNotice])을 쓴다.
+ * 아래에 두면 메인의 "새 습관 만들기" 버튼 위에 겹쳐 버튼 글자처럼 보여서 머리줄 아래 빈 벽으로 옮겼다 (2026-12-28).
  */
 @Composable
 fun <T : Any> BitraNoticeHost(
@@ -51,9 +52,9 @@ fun <T : Any> BitraNoticeHost(
     }
     AnimatedVisibility(
         visible = visible,
-        enter = slideInVertically(BitraMotion.sheet()) { it } + fadeIn(BitraMotion.sheet()),
-        exit = slideOutVertically(BitraMotion.sheet()) { it } + fadeOut(BitraMotion.sheet()),
-        modifier = modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = AboveButtons),
+        enter = slideInVertically(BitraMotion.sheet()) { -it } + fadeIn(BitraMotion.sheet()),
+        exit = slideOutVertically(BitraMotion.sheet()) { -it } + fadeOut(BitraMotion.sheet()),
+        modifier = modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(top = BelowHeader),
     ) {
         notice?.let {
             BitraNotice(
@@ -67,6 +68,6 @@ fun <T : Any> BitraNoticeHost(
 /** 두 줄을 읽기에 넉넉한 시간. */
 private const val SHOWN_MILLIS = 3_500L
 
-/** 화면 아래의 주 버튼(높이 56dp, 여백 16dp)을 가리지 않게 그 위에 뜬다. */
-private val AboveButtons = 88.dp
+/** 머리줄(날짜·제목)을 가리지 않게 그 아래에 뜬다. */
+private val BelowHeader = 92.dp
 private val NoticeMaxWidth = 480.dp

@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: '찍을 구간 (예: detail,fold). 비우면 모두: room hourglass detail calendar diary fold popup year offline tall night'
+        description: '찍을 구간 (예: detail,fold). 비우면 모두: room hourglass detail calendar diary fold popup year offline tall night delete'
         default: ''
       gpu:
         description: '에뮬레이터가 화면을 그리는 방식 (-gpu)'

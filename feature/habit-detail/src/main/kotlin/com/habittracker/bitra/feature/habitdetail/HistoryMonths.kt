@@ -29,9 +29,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BeadSprites
-import com.habittracker.bitra.core.designsystem.component.BitraWalnut
+import com.habittracker.bitra.core.designsystem.component.BitraAccent
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.drawBead
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -116,6 +118,7 @@ private fun MonthOfBeads(
         },
     ) {
         MonthName(month = month, beads = beads)
+        val marks = DayMarkColors(BitraAccent.now, MissedDot.now, OutsideDot.now)
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
@@ -127,7 +130,7 @@ private fun MonthOfBeads(
                 },
         ) {
             val cell = size.width / DAYS_IN_WEEK
-            grid.days.forEach { drawMonthDay(it, history, sprites, grid.center(it, cell), cell) }
+            grid.days.forEach { drawMonthDay(history.mark(it), sprites, marks, grid.center(it, cell), cell) }
         }
     }
 }
@@ -146,7 +149,7 @@ private fun MonthName(month: YearMonth, beads: Int, modifier: Modifier = Modifie
             Text(
                 text = beads.toString(),
                 style = MaterialTheme.typography.labelSmall,
-                color = FaintInk.now,
+                color = HistoryInk.faint,
                 modifier = Modifier.alignByBaseline(),
             )
         }
@@ -171,22 +174,27 @@ private class MonthGrid(month: YearMonth, firstDayOfWeek: DayOfWeek) {
             ?.takeIf { (center(it, cell) - tap).getDistance() <= cell * TAP_REACH }
 }
 
+/** 달력의 하루. [counted] 는 시작한 날부터 오늘까지에 든 날이다. */
+private class DayMark(val beads: HistoryDay?, val isToday: Boolean, val counted: Boolean)
+
+private class DayMarkColors(val today: Color, val missed: Color, val outside: Color)
+
+private fun HistoryYear.mark(day: LocalDate) = DayMark(days[day], isToday = day == today, counted = day in from..to)
+
 private fun DrawScope.drawMonthDay(
-    day: LocalDate,
-    history: HistoryYear,
+    day: DayMark,
     sprites: BeadSprites,
+    colors: DayMarkColors,
     center: Offset,
     cell: Float,
 ) {
-    if (day == history.today) {
-        drawCircle(BitraWalnut, radius = cell * HALF, center = center, style = Stroke(width = 1.dp.toPx()))
+    if (day.isToday) {
+        drawCircle(colors.today, radius = cell * HALF, center = center, style = Stroke(width = 1.dp.toPx()))
     }
-    val shown = history.days[day]
-    if (shown != null) {
-        drawHistoryDay(sprites, shown, center, cell * MONTH_BEAD_SHARE)
+    if (day.beads != null) {
+        drawHistoryDay(sprites, day.beads, center, cell * MONTH_BEAD_SHARE)
     } else {
-        val counted = day in history.from..history.to
-        drawCircle(if (counted) MissedDot else OutsideDot, radius = cell * DOT_SHARE, center = center)
+        drawCircle(if (day.counted) colors.missed else colors.outside, radius = cell * DOT_SHARE, center = center)
     }
 }
 
@@ -221,5 +229,5 @@ private const val PAIR_APART = 0.17f
 private val MONTHS_SIDE = HISTORY_SIDE - 3.dp
 private val MONTH_GAP = 20.dp
 private val MonthNameSize = 15.textDp
-private val MissedDot = Color(0xFFCFC5BA)
-private val OutsideDot = Color(0xFFECE8E3)
+private val MissedDot = DayNight(Color(0x809F8B75), Color(0xFFA79C8E))
+private val OutsideDot = DayNight(Color(0x40B3A38F), NightTones.Line)

@@ -156,7 +156,7 @@ class MainActivity : ComponentActivity() {
                                 .only(WindowInsetsSides.Horizontal),
                         ),
                     )
-                    BitraNoticeHost(visibleNotices, Modifier.align(Alignment.BottomCenter)) { it.text() }
+                    BitraNoticeHost(visibleNotices, Modifier.align(Alignment.TopCenter)) { it.text() }
                     if (showComposeSplash) {
                         ComposeSplashCover(
                             shouldFade = fadeComposeSplash,

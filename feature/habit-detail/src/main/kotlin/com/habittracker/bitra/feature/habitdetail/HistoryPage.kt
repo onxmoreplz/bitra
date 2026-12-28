@@ -26,7 +26,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BeadSprites
@@ -36,10 +38,10 @@ import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.TWO_PANE_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.component.Text
-import com.habittracker.bitra.core.designsystem.component.pageLit
+import com.habittracker.bitra.core.designsystem.component.RoomInk
+import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.designsystem.component.rememberBeadSprites
 import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
-import com.habittracker.bitra.core.designsystem.theme.DaylightTheme
 import java.time.Year
 
 /**
@@ -65,8 +67,7 @@ internal fun HistoryOverlay(
             onClick = {},
         ),
     ) {
-        // 기록은 읽는 종이라 어두운 벽이 아니라 등 아래에 둔다 (2026-12-28)
-        HistoryPage(state = state, onIntent = onIntent, modifier = Modifier.pageLit(light))
+        HistoryPage(state = state, onIntent = onIntent, light = light)
         HistoryDaySheet(state = state, onIntent = onIntent)
     }
 }
@@ -76,18 +77,20 @@ internal fun HistoryPage(
     state: HabitDetailState,
     onIntent: (HabitDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
+    light: RoomLight = rememberCloseUpLight(null),
 ) {
     // 구슬 수백 알을 세므로 기록이 바뀔 때만 다시 계산한다
     val history = remember(state.drops, state.boardYear, state.today, state.startDate, state.shared, state.dailyLimit) {
         state.historyYear()
     } ?: return
     val sprites = rememberBeadSprites()
-    // 밤에도 종이에 적힌 글자색 그대로다. 어두워지는 것은 [pageLit] 이 맡는다
-    DaylightTheme {
+    // 상세 화면의 벽이 이어진 바탕이다 (2026-12-28): 땅거미에는 벽과 함께 가라앉고, 밤에는 다른 화면들과 같은 어두운 바탕이 된다
+    val night = MaterialTheme.colorScheme.background
+    RoomInk(light) {
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .background(Color.White)
+                .drawBehind { drawRect(lerp(light.shade(Color.White), night, light.darkness)) }
                 .windowInsetsPadding(
                     WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                 ),
@@ -162,7 +165,7 @@ private fun HistoryTopBar(
                     contentDescription = stringResource(R.string.habit_detail_board_previous),
                     onClick = { onIntent(HabitDetailIntent.ShowPreviousYear) },
                     enabled = year > first,
-                    tint = QuietInk.now,
+                    tint = HistoryInk.quiet,
                 )
             }
             Text(
@@ -175,7 +178,7 @@ private fun HistoryTopBar(
                     contentDescription = stringResource(R.string.habit_detail_board_next),
                     onClick = { onIntent(HabitDetailIntent.ShowNextYear) },
                     enabled = year < last,
-                    tint = QuietInk.now,
+                    tint = HistoryInk.quiet,
                 )
             }
         }
@@ -191,7 +194,7 @@ internal fun HistoryHeading(title: String, hint: String?, modifier: Modifier = M
             Text(
                 text = it,
                 style = MaterialTheme.typography.bodyMedium,
-                color = QuietInk.now,
+                color = HistoryInk.quiet,
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
