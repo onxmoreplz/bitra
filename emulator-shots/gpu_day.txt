@@ -1,0 +1,8 @@
+Janky frames: 290 (99.66%)
+Janky frames (legacy): 290 (99.66%)
+50th percentile: 400ms
+90th percentile: 500ms
+95th percentile: 550ms
+--
+Total GPU memory usage:
+  63268968 bytes, 60.34 MB (48.70 MB is purgeable)
