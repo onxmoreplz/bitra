@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraButtonInk
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.designsystem.component.Lamp
@@ -97,7 +98,7 @@ internal fun GoalPaper(
                     Text(
                         text = stringResource(R.string.diary_goal_month, monthName),
                         style = MaterialTheme.typography.titleLarge,
-                        color = WalnutInk,
+                        color = BitraButtonInk,
                         modifier = Modifier.padding(end = TitleEnd),
                     )
                     Text(

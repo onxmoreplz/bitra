@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
@@ -19,8 +18,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -31,7 +28,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -44,9 +40,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
-import com.habittracker.bitra.core.designsystem.component.pageLit
 import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
-import com.habittracker.bitra.core.designsystem.theme.DaylightTheme
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
 import com.habittracker.bitra.core.designsystem.theme.textDp
@@ -85,41 +79,36 @@ internal fun DiaryFeedScreen(
     modifier: Modifier = Modifier,
     light: RoomLight = rememberCloseUpLight(null),
 ) {
-    // 밤에도 등 아래의 종이라 적힌 글자색 그대로다
-    DaylightTheme {
-        DiaryTypography {
-            Surface(color = Color.White, contentColor = PressInk, modifier = modifier.fillMaxSize().pageLit(light)) {
-                Column(
-                    modifier = Modifier
-                        .windowInsetsPadding(
-                            WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-                        )
-                        .imePadding(),
-                ) {
-                    BitraScreenHeader(
-                        backDescription = stringResource(R.string.diary_back),
-                        onBack = onBack,
-                        title = state.year?.let { stringResource(R.string.diary_feed_title_year, it) }
-                            ?: stringResource(R.string.diary_feed_title),
-                    )
-                    SearchField(
-                        query = state.query,
-                        onSearch = { onIntent(DiaryFeedIntent.Search(it)) },
-                        modifier = Modifier.padding(horizontal = SidePadding),
-                    )
-                    if (!state.isLoading && state.entries.isEmpty()) {
-                        Text(
-                            text = stringResource(
-                                if (state.isSearching) R.string.diary_search_none else R.string.diary_empty_today,
-                            ),
-                            style = PageText,
-                            color = PressSoft,
-                            modifier = Modifier.padding(horizontal = SidePadding, vertical = RowPadding),
-                        )
-                    } else {
-                        Feed(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
-                    }
-                }
+    PaperScreen(light = light, modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                )
+                .imePadding(),
+        ) {
+            BitraScreenHeader(
+                backDescription = stringResource(R.string.diary_back),
+                onBack = onBack,
+                title = state.year?.let { stringResource(R.string.diary_feed_title_year, it) }
+                    ?: stringResource(R.string.diary_feed_title),
+            )
+            SearchField(
+                query = state.query,
+                onSearch = { onIntent(DiaryFeedIntent.Search(it)) },
+                modifier = Modifier.pageSides(),
+            )
+            if (!state.isLoading && state.entries.isEmpty()) {
+                Text(
+                    text = stringResource(
+                        if (state.isSearching) R.string.diary_search_none else R.string.diary_empty_today,
+                    ),
+                    style = PageSmallText,
+                    color = PressSoft,
+                    modifier = Modifier.pageSides().padding(vertical = RowPadding),
+                )
+            } else {
+                Feed(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -159,7 +148,7 @@ private fun Feed(state: DiaryFeedState, onIntent: (DiaryFeedIntent) -> Unit, mod
                 MemoryCard(
                     memory = state.memory,
                     onClick = { onIntent(DiaryFeedIntent.OpenEntry(state.memory.entry.date)) },
-                    modifier = Modifier.padding(start = SidePadding, end = SidePadding, top = MemoryTop),
+                    modifier = Modifier.padding(top = MemoryTop),
                 )
             }
         }
@@ -186,17 +175,13 @@ private fun YearLabel(date: LocalDate) {
     Text(
         text = text,
         style = YearStyle,
-        modifier = Modifier.padding(start = SidePadding, top = YearTop, bottom = YearBottom),
+        modifier = Modifier.pageSides().padding(top = YearTop, bottom = YearBottom),
     )
 }
 
 @Composable
 private fun FeedDivider() {
-    HorizontalDivider(
-        thickness = 1.dp,
-        color = RowLine,
-        modifier = Modifier.padding(horizontal = SidePadding),
-    )
+    PaperLine(modifier = Modifier.pageSides())
 }
 
 @Composable
@@ -207,7 +192,8 @@ private fun FeedRow(entry: DiaryEntry, query: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = SidePadding, vertical = RowPadding),
+            .pageSides()
+            .padding(vertical = RowPadding),
     ) {
         Text(
             text = shortDate(entry.date),
@@ -216,7 +202,7 @@ private fun FeedRow(entry: DiaryEntry, query: String, onClick: () -> Unit) {
         )
         Text(
             text = remember(entry.body, query) { foundText(entry.body, query) },
-            style = PageText,
+            style = PageSmallText,
             color = PressInk,
             maxLines = BODY_LINES,
             overflow = TextOverflow.Ellipsis,
@@ -237,8 +223,6 @@ private val DayStyle = TextStyle(
     lineHeight = 16.textDp,
     color = PressSoft,
 )
-private val RowLine = Color(0xFFEFECE8)
-private val SidePadding = 24.dp
 private val DateGap = 6.dp
 private val RowPadding = 18.dp
 private val YearTop = 22.dp

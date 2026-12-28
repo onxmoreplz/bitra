@@ -5,6 +5,7 @@ import com.habittracker.bitra.core.model.DiaryVolume
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 
 /** 다이어리 저장소: 하루 한 편, 쓸 수 있는 날은 시작일부터 오늘까지다 (2026-12-21). */
 interface DiaryRepository {
@@ -28,6 +29,9 @@ interface DiaryRepository {
 
     /** 지금 시각. 자정을 막 넘긴 밤인지 볼 때 쓴다. */
     fun time(): LocalTime
+
+    /** 쓴 시각을 보일 때의 시간대 (기기 설정). */
+    fun zone(): ZoneId
 
     /** 지금 쓰는 다이어리의 해 ([DiaryEntry.bookYear]). */
     fun bookYear(): Int = DiaryEntry.bookYear(today(), time())

@@ -23,7 +23,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -60,7 +59,7 @@ internal fun DiaryLockGate(
     val state by viewModel.state.collectAsState()
     if (state.isEnabled) GuardWindow(onHide = { viewModel.onIntent(DiaryLockIntent.HideApp) })
     when {
-        !state.isReady -> NightDesk(light = light) {}
+        !state.isReady -> PaperScreen(light = light) {}
         state.isLocked -> AskToUnlock(
             light = light,
             onUnlock = { viewModel.onIntent(DiaryLockIntent.Unlock) },
@@ -93,9 +92,11 @@ private fun AskToUnlock(light: RoomLight, onUnlock: () -> Unit, onBack: () -> Un
         }
     }
     DiaryLockedScreen(onUnlock = { ask() }, onBack = onBack, light = light)
-    NightSystemBars(night = light.look.ink != null)
+    // 종이는 밤에도 밝다
+    NightSystemBars(night = false)
 }
 
+/** 잠긴 다이어리도 같은 종이다. 풀면 그 자리에서 글이 드러난다. */
 @Composable
 internal fun DiaryLockedScreen(
     onUnlock: () -> Unit,
@@ -103,29 +104,27 @@ internal fun DiaryLockedScreen(
     modifier: Modifier = Modifier,
     light: RoomLight = rememberCloseUpLight(null),
 ) {
-    DiaryTypography {
-        NightDesk(light = light, modifier = modifier, lamp = LockedLamp) {
-            Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-                BitraIconButton(
-                    icon = BitraIcon.Back,
-                    contentDescription = stringResource(R.string.diary_back),
-                    onClick = onBack,
-                    modifier = Modifier.padding(4.dp),
+    PaperScreen(light = light, modifier = modifier) {
+        Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            BitraIconButton(
+                icon = BitraIcon.Back,
+                contentDescription = stringResource(R.string.diary_back),
+                onClick = onBack,
+                modifier = Modifier.padding(start = 10.dp, top = 6.dp),
+            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.diary_locked_title),
+                    style = MaterialTheme.typography.titleMedium,
                 )
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.diary_locked_title),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    BitraButton(
-                        text = stringResource(R.string.diary_unlock),
-                        onClick = onUnlock,
-                        modifier = Modifier.padding(top = 24.dp).buttonWidth(),
-                    )
-                }
+                BitraButton(
+                    text = stringResource(R.string.diary_unlock),
+                    onClick = onUnlock,
+                    modifier = Modifier.padding(top = 24.dp).buttonWidth(),
+                )
             }
         }
     }
@@ -153,9 +152,6 @@ private fun GuardWindow(onHide: () -> Unit) {
         }
     }
 }
-
-/** 잠긴 화면의 등은 위쪽에 둔다. 가운데의 글이 밝은 빛 속에 놓이면 읽히지 않는다. */
-private val LockedLamp = Offset(0.7f, 0.1f)
 
 /** 화면을 넘기는 동안에는 새 화면이 먼저 생기고 옛 화면이 나중에 사라진다. 다 사라졌을 때만 가리기를 푼다. */
 private object GuardedScreens {

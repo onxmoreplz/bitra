@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import javax.inject.Inject
 
 internal class OfflineFirstDiaryRepository @Inject constructor(
@@ -40,6 +41,8 @@ internal class OfflineFirstDiaryRepository @Inject constructor(
     override fun today(): LocalDate = timeSource.today()
 
     override fun time(): LocalTime = timeSource.now().atZone(timeSource.zone()).toLocalTime()
+
+    override fun zone(): ZoneId = timeSource.zone()
 
     override suspend fun save(date: LocalDate, text: String): Boolean {
         val next = nextVersion(date, text) ?: return false

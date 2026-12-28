@@ -1,11 +1,9 @@
 package com.habittracker.bitra.feature.diary
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -16,6 +14,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
@@ -29,7 +29,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.designsystem.component.Text
 
-/** 지난 글에서 낱말을 찾는 한 줄. 적은 글은 여기서 들고 있어 한글을 조합하는 동안 끊기지 않는다. */
+/** 지난 글에서 낱말을 찾는 한 줄. 상자 없이 가는 선 위에 쓴다. 적은 글은 여기서 들고 있어 한글을 조합하는 동안 끊기지 않는다. */
 @Composable
 internal fun SearchField(query: String, onSearch: (String) -> Unit, modifier: Modifier = Modifier) {
     var text by rememberSaveable { mutableStateOf(query) }
@@ -43,21 +43,23 @@ internal fun SearchField(query: String, onSearch: (String) -> Unit, modifier: Mo
         modifier = modifier
             .fillMaxWidth()
             .height(FieldHeight)
-            .background(FieldFill, RoundedCornerShape(FieldCorner))
-            .padding(start = FieldPadding),
+            .drawBehind {
+                val y = size.height - FieldLine.toPx() / 2
+                drawLine(PressSoft, Offset(0f, y), Offset(size.width, y), FieldLine.toPx())
+            },
     ) {
         BasicTextField(
             value = text,
             onValueChange = ::search,
             singleLine = true,
-            textStyle = PageText.copy(color = PressInk),
+            textStyle = PageSmallText.copy(color = PressInk),
             cursorBrush = SolidColor(BitraWalnut),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
             modifier = Modifier.weight(1f),
             decorationBox = { inner ->
                 if (text.isEmpty()) {
-                    Text(text = stringResource(R.string.diary_search_hint), style = PageText, color = PressSoft)
+                    Text(text = stringResource(R.string.diary_search_hint), style = PageSmallText, color = PressSoft)
                 }
                 inner()
             },
@@ -100,10 +102,8 @@ private fun leadIn(body: String, first: Int): String =
     body.substring(first - LEAD_IN, first).dropWhile { !it.isLetterOrDigit() }
 
 private val FieldHeight = 44.dp
-private val FieldCorner = 12.dp
+private val FieldLine = 0.8.dp
 private val ClearSide = 4.dp
-private val FieldPadding = 14.dp
-private val FieldFill = Color(0xFFF6F4F1)
 
 /** 찾은 말의 글자색: 본문 먹색과 바로 구분되는 짙은 벽돌색. */
 private val FoundInk = Color(0xFFA63A12)

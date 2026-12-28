@@ -4,6 +4,8 @@ import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.DiaryGoals
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 /** 다이어리 목록: 월 달력과 고른 날의 글 (2026-12-13 시안 개편). */
 data class DiaryListState(
@@ -23,6 +25,8 @@ data class DiaryListState(
     val goals: DiaryGoals = DiaryGoals(),
     /** 목표를 고치는 중이면 그 창의 상태. */
     val goalEdit: GoalEdit? = null,
+    /** 쓴 시각을 보일 때의 시간대. */
+    val zone: ZoneId? = null,
 ) {
     /** 달력이 보여 주는 달의 목표. */
     val monthGoal: String get() = month?.let(goals::monthGoal).orEmpty()
@@ -30,6 +34,10 @@ data class DiaryListState(
     fun entryOn(date: LocalDate): DiaryEntry? = entries.firstOrNull { it.date == date }
 
     val selectedEntry: DiaryEntry? get() = selected?.let(::entryOn)
+
+    /** 고른 날의 글을 처음 쓴 시각. 다른 날에 뒤늦게 쓴 글은 그날의 시각이 아니므로 적지 않는다. */
+    val writtenAt: ZonedDateTime?
+        get() = zone?.let { selectedEntry?.createdAt?.atZone(it) }?.takeIf { it.toLocalDate() == selected }
 
     /** 고른 날을 열 수 있는지. 쓸 수 없는 날은 글이 있을 때만 읽기로 열린다. */
     val canOpenSelected: Boolean

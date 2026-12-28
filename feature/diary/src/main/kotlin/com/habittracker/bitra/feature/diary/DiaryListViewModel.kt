@@ -42,6 +42,7 @@ class DiaryListViewModel @Inject constructor(
             .onEach { entries ->
                 mutableState.update {
                     DiaryListReducer.withEntries(it, repository.today(), repository.time(), entries)
+                        .copy(zone = repository.zone())
                 }
             }
             .launchIn(viewModelScope)

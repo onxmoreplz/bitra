@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZoneOffset
 
 /** 메모리에 담는 다이어리 저장소. [today] 가 "오늘"이고 시작일부터 그날까지 쓸 수 있다 (실제 저장소와 같은 규칙). */
 class TestDiaryRepository(var today: LocalDate = LocalDate.parse("2026-12-12")) : DiaryRepository {
@@ -37,6 +39,8 @@ class TestDiaryRepository(var today: LocalDate = LocalDate.parse("2026-12-12")) 
     override fun today(): LocalDate = today
 
     override fun time(): LocalTime = time
+
+    override fun zone(): ZoneId = ZoneOffset.UTC
 
     override suspend fun save(date: LocalDate, text: String): Boolean {
         if (!DiaryEntry.canEdit(date, today)) return false

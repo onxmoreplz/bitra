@@ -108,6 +108,19 @@ class DiaryNightAndPagesTest {
     }
 
     @Test
+    fun theTimeIsShownOnlyWhenTheEntryWasWrittenOnItsOwnDay() {
+        repository.entries.value = listOf(
+            entry(yesterday, "그날 쓴 글"),
+            entry(yesterday.minusDays(1), "하루 늦게 쓴 글"),
+        )
+        val viewModel = list()
+        viewModel.onIntent(DiaryListIntent.SelectDate(yesterday))
+        assertEquals(LocalTime.of(9, 0), viewModel.state.value.writtenAt?.toLocalTime())
+        viewModel.onIntent(DiaryListIntent.SelectDate(yesterday.minusDays(1)))
+        assertNull(viewModel.state.value.writtenAt)
+    }
+
+    @Test
     fun turningPagesSkipsDaysWithoutAnEntry() {
         repository.entries.value = listOf(entry(today, "오늘"), entry(today.minusDays(5), "닷새 전"))
         val viewModel = editor(today)

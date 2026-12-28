@@ -29,6 +29,9 @@ class DiaryKoScreenshotTest {
     fun listEmpty() = capture("diary_list_empty") { DiaryListEmptyPreview() }
 
     @Test
+    fun listLong() = capture("diary_list_long") { DiaryListLongPreview() }
+
+    @Test
     fun listPast() = capture("diary_list_past") { DiaryListPastPreview() }
 
     @Test

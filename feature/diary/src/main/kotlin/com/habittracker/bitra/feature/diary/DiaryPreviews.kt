@@ -11,6 +11,7 @@ import com.habittracker.bitra.core.model.DiaryGoals
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.ZoneId
 
 internal val PreviewToday: LocalDate = LocalDate.parse("2026-12-12")
 private val Created: Instant = Instant.parse("2026-12-12T09:00:00Z")
@@ -36,6 +37,7 @@ internal fun listState(entries: List<DiaryEntry>, selected: LocalDate = PreviewT
     entries = entries,
     month = YearMonth.from(selected),
     selected = selected,
+    zone = ZoneId.of("Asia/Seoul"),
     goals = DiaryGoals(
         monthly = mapOf(YearMonth.from(PreviewToday) to "한 달 동안 하루도 빠짐없이 일기 쓰기"),
     ),
@@ -84,6 +86,16 @@ internal fun DiaryListShelvedPreview() {
         )
     }
 }
+
+/** 화면에 다 들어가지 않는 긴 글. */
+@Preview
+@Composable
+internal fun DiaryListLongPreview() {
+    val long = listOf(entry(PreviewToday, List(LONG_BODY) { SAMPLE_PAST }.joinToString("\n\n")))
+    HabitTrackerTheme { DiaryListScreen(state = listState(long), onIntent = {}, onBack = {}) }
+}
+
+private const val LONG_BODY = 6
 
 /** 좁은 폰(360dp)에서 여섯 주가 되는 달. */
 @Preview

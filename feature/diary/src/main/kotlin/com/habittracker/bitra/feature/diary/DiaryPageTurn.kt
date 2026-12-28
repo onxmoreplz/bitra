@@ -9,9 +9,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.BitraIcon
+import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import java.time.LocalDate
 
-/** 읽기 모드에서 앞뒤에 쓴 글로 넘기는 세모 두 개 (글이 없는 날은 건너뛴다). 이어진 글이 없으면 두지 않는다. */
+/** 날짜 오른쪽의 꺾쇠 두 개: 읽기 모드에서 앞뒤에 쓴 글로 넘긴다 (글이 없는 날은 건너뛴다). 이어진 글이 없으면 두지 않는다. */
 @Composable
 internal fun PageTurns(
     state: DiaryEditorState,
@@ -20,15 +22,15 @@ internal fun PageTurns(
 ) {
     if (state.older == null && state.newer == null) return
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
-        PaperStep(
-            forward = false,
-            description = stringResource(R.string.diary_older_entry),
+        BitraIconButton(
+            icon = BitraIcon.Back,
+            contentDescription = stringResource(R.string.diary_older_entry),
             enabled = state.older != null,
             onClick = { onIntent(DiaryEditorIntent.TurnToOlder) },
         )
-        PaperStep(
-            forward = true,
-            description = stringResource(R.string.diary_newer_entry),
+        BitraIconButton(
+            icon = BitraIcon.Forward,
+            contentDescription = stringResource(R.string.diary_newer_entry),
             enabled = state.newer != null,
             onClick = { onIntent(DiaryEditorIntent.TurnToNewer) },
         )
