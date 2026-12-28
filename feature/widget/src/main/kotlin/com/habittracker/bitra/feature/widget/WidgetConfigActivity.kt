@@ -43,9 +43,13 @@ import com.habittracker.bitra.core.designsystem.component.BitraAlertDialog
 import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.bitraCard
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.designsystem.theme.textDp
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import com.habittracker.bitra.core.designsystem.theme.fixFontScale
 import com.habittracker.bitra.core.jarscene.JAR_BITMAP_ASPECT
-import com.habittracker.bitra.core.jarscene.jarStillBitmap
+import com.habittracker.bitra.core.jarscene.jarCardBitmap
 import com.habittracker.bitra.core.model.Habit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -164,7 +168,7 @@ internal fun pickableJar(context: Context, state: WidgetUiState.Jar) = PickableJ
     title = state.title,
     beadsInJar = state.beadsInJar,
     capacity = state.capacity,
-    image = jarStillBitmap(context, state.beadsInJar, beadColors(state), state.capacity, PICKER_BITMAP_PX)
+    image = jarCardBitmap(context, beadColors(state), state.capacity, PICKER_BITMAP_PX)
         .asImageBitmap(),
 )
 
@@ -221,11 +225,15 @@ private fun JarCard(jar: PickableJar, onClick: () -> Unit, modifier: Modifier = 
             modifier = Modifier.padding(top = 12.dp),
         )
         Text(
-            text = "${jar.beadsInJar} / ${jar.capacity}",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text = buildAnnotatedString {
+                append(jar.beadsInJar.toString())
+                withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)) {
+                    append(" / ${jar.capacity}")
+                }
+            },
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.textDp),
         )
     }
 }
 
-private const val PICKER_BITMAP_PX = 360
+private const val PICKER_BITMAP_PX = 580

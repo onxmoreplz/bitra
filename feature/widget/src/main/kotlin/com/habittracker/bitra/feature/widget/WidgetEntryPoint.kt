@@ -8,6 +8,7 @@ import com.habittracker.bitra.core.data.repository.SettingsRepository
 import com.habittracker.bitra.core.data.repository.SharedJarRepository
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.data.time.dayPart
+import com.habittracker.bitra.core.data.time.dayParts
 import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.JarMember
 import dagger.hilt.EntryPoint
@@ -42,6 +43,10 @@ internal interface WidgetEntryPoint {
 /** 앱의 화면들처럼 밤에는 어둡게 (2026-12-28). */
 internal fun WidgetEntryPoint.isNight(): Boolean =
     timeSource().dayPart(settingsRepository().daylight.value) == DayPart.NIGHT
+
+/** 밤이 되거나 설정에서 밤낮 테마를 켜고 끌 때마다 다시 흘린다. */
+internal fun WidgetEntryPoint.nights(): Flow<Boolean> =
+    timeSource().dayParts(settingsRepository().daylight).map { it == DayPart.NIGHT }
 
 internal fun Context.widgetEntryPoint(): WidgetEntryPoint =
     EntryPointAccessors.fromApplication(applicationContext, WidgetEntryPoint::class.java)

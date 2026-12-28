@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import com.habittracker.bitra.core.data.time.TimeSource
+import com.habittracker.bitra.core.data.time.elapsedAt
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
 import javax.inject.Inject

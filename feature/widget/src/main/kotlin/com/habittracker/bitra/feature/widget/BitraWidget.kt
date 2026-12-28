@@ -35,6 +35,7 @@ class BitraWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val entryPoint = context.widgetEntryPoint()
+        scheduleWidgetTurn(context)
         val saved = getAppWidgetState<Preferences>(context, id)
         // 첫 화면이 "불러오는 중" 으로 비지 않게 지금 값을 먼저 읽어 둔다
         val initial = entryPoint.observeWidget(saved[HABIT_ID], saved[LAST_DROP_ID]).first()
@@ -46,8 +47,13 @@ class BitraWidget : GlanceAppWidget() {
             val lastDropId = prefs[LAST_DROP_ID]
             val flow = remember(habitId, lastDropId) { entryPoint.observeWidget(habitId, lastDropId) }
             val state by flow.collectAsState(initial = initial)
+            val night by remember { entryPoint.nights() }.collectAsState(initial = entryPoint.isNight())
             // 고른 병이 지워졌으면(빈 위젯) 없는 병이 아니라 메인으로 연다
-            WidgetContent(state = state, openApp = openAppIntent(context, (state as? WidgetUiState.Jar)?.habitId))
+            WidgetContent(
+                state = state,
+                openApp = openAppIntent(context, (state as? WidgetUiState.Jar)?.habitId),
+                look = WidgetLook.of(night),
+            )
         }
     }
 
@@ -65,6 +71,12 @@ class BitraWidget : GlanceAppWidget() {
 
 class BitraWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = BitraWidget()
+
+    /** 마지막 위젯을 치웠다. */
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        cancelWidgetTurn(context)
+    }
 }
 
 /** 앱을 열고, 습관이 있으면 그 병 화면으로 간다. 이미 열려 있으면 새로 만들지 않고 그 화면으로 보낸다. */

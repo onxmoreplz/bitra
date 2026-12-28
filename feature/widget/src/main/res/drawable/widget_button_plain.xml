@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 되돌리기·완료·앱 열기: 앱의 외곽선 버튼 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="#00FFFFFF" />
+    <stroke
+        android:width="1dp"
+        android:color="#8C4A3828" />
+</shape>

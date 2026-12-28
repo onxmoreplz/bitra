@@ -22,7 +22,10 @@ import androidx.glance.layout.width
 import kotlin.math.ceil
 import com.habittracker.bitra.core.designsystem.R as DesignR
 
-internal fun titleStyle() = LabelStyle(DesignR.font.maruburi_semibold, TITLE_DP, Ink)
+internal fun titleStyle(color: Color) = LabelStyle(DesignR.font.maruburi_semibold, TITLE_DP, color)
+
+/** 담은 수. 앱의 병 글줄과 같은 세리프 숫자다. */
+internal fun countStyle(color: Color) = LabelStyle(DesignR.font.maruburi_semibold, SMALL_DP, color)
 
 internal fun smallStyle(color: Color) = LabelStyle(DesignR.font.pretendard_regular, SMALL_DP, color)
 
@@ -86,5 +89,5 @@ private fun labelBitmap(
     return bitmap
 }
 
-private const val TITLE_DP = 15f
+private const val TITLE_DP = 14f
 private const val SMALL_DP = 12f

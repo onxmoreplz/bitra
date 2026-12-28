@@ -6,14 +6,14 @@
     <string name="widget_added">Bead added</string>
     <string name="widget_undo">Undo</string>
     <string name="widget_done_today">Done for today</string>
-    <string name="widget_jar_full">Jar full · Open to seal</string>
+    <string name="widget_jar_full">Jar is full</string>
     <string name="widget_jar_description">Jar with %1$d of %2$d beads</string>
     <string name="widget_empty_title">No jar yet</string>
-    <string name="widget_empty_body">Tap to start your first jar in Bitra</string>
+    <string name="widget_empty_body">Tap to start your first jar</string>
     <string name="widget_empty_jar_description">Empty jar</string>
     <string name="widget_pick_title">Choose a jar</string>
     <string name="widget_pick_body">This widget will show it on your home screen.</string>
     <string name="widget_pick_empty">You don’t have a jar yet. Start one in Bitra, then add the widget again.</string>
     <string name="widget_back">Go back</string>
-    <string name="widget_locked">Subscribe to add</string>
+    <string name="widget_locked">Plan needed</string>
 </resources>

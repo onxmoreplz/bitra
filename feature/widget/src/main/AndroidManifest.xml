@@ -15,6 +15,11 @@
                 android:resource="@xml/bitra_widget_info" />
         </receiver>
 
+        <!-- 밤·아침·자정에 위젯을 다시 그린다 (WidgetTurn.kt) -->
+        <receiver
+            android:name=".WidgetTurnReceiver"
+            android:exported="false" />
+
         <!-- 위젯을 놓을 때 어떤 병을 보여줄지 고른다. 습관이 하나뿐이면 바로 닫힌다 -->
         <activity
             android:name=".WidgetConfigActivity"

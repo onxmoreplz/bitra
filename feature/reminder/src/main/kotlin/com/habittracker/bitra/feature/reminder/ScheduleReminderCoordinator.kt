@@ -7,6 +7,7 @@ import android.content.Intent
 import android.util.Log
 import com.habittracker.bitra.core.data.repository.ScheduleRepository
 import com.habittracker.bitra.core.data.time.TimeSource
+import com.habittracker.bitra.core.data.time.elapsedAt
 import com.habittracker.bitra.core.model.Schedule
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope

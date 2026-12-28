@@ -6,6 +6,7 @@ import androidx.glance.appwidget.updateAll
 import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.data.repository.HabitLocks
 import com.habittracker.bitra.core.data.repository.HabitRepository
+import com.habittracker.bitra.core.data.repository.SettingsRepository
 import com.habittracker.bitra.core.data.time.TimeSource
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -20,7 +21,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * 앱에서(또는 동기화로) 습관·구슬이 바뀌거나 구독이 끝나면 홈 화면 위젯을 다시 그린다.
+ * 앱에서(또는 동기화로) 습관·구슬이 바뀌거나 구독이 끝나거나 밤낮 테마를 켜고 끄면 홈 화면 위젯을 다시 그린다.
  * 위젯 스스로는 화면을 그리는 동안(최대 수십 초)만 기록을 지켜보고, 그 뒤의 변경은 이 신호로 받는다.
  * 앱 프로세스가 살아 있는 동안만 동작한다. 그 밖의 경우는 위젯의 1시간 주기 갱신이 맞춘다.
  */
@@ -31,6 +32,7 @@ class WidgetRefresher @Inject constructor(
     private val beadRepository: BeadRepository,
     private val habitLocks: HabitLocks,
     private val timeSource: TimeSource,
+    private val settingsRepository: SettingsRepository,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -42,7 +44,8 @@ class WidgetRefresher @Inject constructor(
                 beadRepository.observeActiveCounts(),
                 habitLocks.lockedIds,
                 timeSource.corrections,
-            ) { habits, counts, locked, corrections -> listOf(habits, counts, locked, corrections) }
+                settingsRepository.daylight,
+            ) { habits, counts, locked, corrections, daylight -> listOf(habits, counts, locked, corrections, daylight) }
                 // 앱을 켤 때의 첫 값은 위젯이 이미 그린 내용과 같다
                 .drop(1)
                 .debounce(REFRESH_DEBOUNCE_MILLIS)

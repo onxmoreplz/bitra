@@ -29,6 +29,7 @@ from render_room import (  # noqa: E402
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 CORE = "core/designsystem/src/main/res/drawable-nodpi"
 LIST = "feature/habit-list/src/main/res/drawable-nodpi"
+JAR = "core/jarscene/src/main/res/drawable-nodpi"
 COVER = "core/designsystem/src/main/res/drawable-nodpi"
 ARCHIVE = "feature/archive/src/main/res/drawable-nodpi"
 YEARS = []
@@ -592,7 +593,7 @@ def tag(tmp):
         world(0.86)
         light("AREA", (-120, -170, 170), (0, 0, -10), 98000, 46)
         layers.append(shoot(sc, f"{tmp}/tag_{int(cast)}.png", 160 if not cast else 64))
-    save(LIST, "jar_tag.webp", over(layers[0], shade_only(layers[1], 0.38, 0.16, (24, 16))), 93)
+    save(JAR, "jar_tag.webp", over(layers[0], shade_only(layers[1], 0.38, 0.16, (24, 16))), 93)
 
 
 # ---------------------------------------------------------------- 코르크 병
