@@ -1,6 +1,8 @@
 package com.habittracker.bitra.core.data.di
 
 import com.google.firebase.auth.FirebaseAuth
+import com.habittracker.bitra.core.data.sync.AccountDevice
+import com.habittracker.bitra.core.data.sync.PhoneAccountDevice
 import com.habittracker.bitra.core.data.sync.RoomUnsentVault
 import com.habittracker.bitra.core.data.sync.UnsentVault
 import dagger.Binds
@@ -20,6 +22,9 @@ fun interface SignedInUid {
 internal abstract class UnsentModule {
     @Binds
     abstract fun bindUnsentVault(impl: RoomUnsentVault): UnsentVault
+
+    @Binds
+    abstract fun bindAccountDevice(impl: PhoneAccountDevice): AccountDevice
 
     companion object {
         @Provides

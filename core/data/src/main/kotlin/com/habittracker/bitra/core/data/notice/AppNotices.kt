@@ -19,6 +19,9 @@ sealed interface AppNotice {
     /** 로그아웃했고, 아직 백업되지 않은 기록은 이 휴대폰에 보관했다. */
     data object SignedOutKeeping : AppNotice
 
+    /** 사용자가 로그아웃하지 않았는데 로그인이 풀려(계정 삭제·중지 등) 이 휴대폰의 기록을 비웠다 (2026-12-28). */
+    data object SessionEnded : AppNotice
+
     data class JarDeleted(val title: String) : AppNotice
 
     /** 다 채운 병의 뚜껑을 닫아 보관함에 넣었다. 상세 화면에서는 병이 들려 나가고 새 병이 선다 (2026-12-28). */

@@ -59,7 +59,8 @@ keytool -genkeypair -v -keystore bitra-release.jks -alias bitra -keyalg RSA -key
 - [ ] Firestore 위치가 **서울(`asia-northeast3`)** 인지 확인 (만든 뒤 바꿀 수 없다).
 - [ ] **TTL 정책**: Firestore → TTL → 컬렉션 그룹 `invites`, 필드 `expiresAt` (만료된 초대 문서가 쌓이지 않게).
 - [ ] **Authentication → Sign-in method 에서 Google 을 사용 설정**한다 (안 켜면 로그인이 전부 실패하고 `default_web_client_id` 도 안 생긴다).
-- [ ] **예산 알림**: Google Cloud 결제 → 예산 및 알림. 무료 한도(하루 읽기 5만·쓰기 2만)를 넘으면 쓰기가 실패한다.
+- [ ] **요금제를 Blaze 로 바꾼다 (구독을 팔기 전에 필수)**: 구독 확인 함수 `verifySubscription` 과 위의 TTL 정책은 무료 요금제(Spark)에서 쓸 수 없다. 함수가 없으면 결제한 사람도 구독 혜택을 받지 못한다. Blaze 도 무료 한도(하루 읽기 5만·쓰기 2만, 함수 월 200만 번)는 같고 넘은 만큼만 낸다.
+- [ ] **예산 알림**: Google Cloud 결제 → 예산 및 알림. 알림일 뿐 요금을 막아 주지는 않는다. (Spark 로 두면 한도를 넘은 날은 동기화가 다음 초기화까지 멈춘다. 기기의 기록은 그대로다.)
 - [ ] **SHA-1 등록**: 프로젝트 설정 → 내 앱 → Android 앱 → 디지털 지문에
   1. 업로드 키 SHA-1 (1 단계에서 뽑은 것)
   2. **앱 서명 키 SHA-1** — Play Console → 앱 무결성 → 앱 서명 에서 확인 (앱을 한 번 올린 뒤에 보인다)
@@ -104,4 +105,5 @@ firebase deploy --only hosting
 - [ ] 두 기기(또는 삭제 후 재설치)로 로그인해 기록이 합쳐지고, 로그아웃·계정 삭제 뒤 콘솔에 기록이 남지 않는지.
 - [ ] 이번 변경: 구슬이 유리 바닥을 뚫어 보이는지(`BEAD_LIFT` 34), 안내 2장 선반 날아가기, 메인 책장 병(실제 병 그림)과 오늘 담은 병 뚜껑.
 - [ ] 밤 화면(20시~06시): 모든 화면과 시트·창의 밝기와 글자, 시트가 떠 있을 때와 화면을 넘길 때 상태 바 아이콘 색, 구슬이 떨어질 때와 보관함 스크롤이 끊기지 않는지.
+- [ ] 로그인이 풀렸을 때: 폰에서 로그인한 채 Firebase 콘솔 › Authentication 에서 테스트 계정을 삭제하고 1시간쯤 뒤 앱을 열면, 기록이 비워지고 안내가 뜨는지. 이어서 다른 계정으로 로그인해 이전 기록이 섞이지 않는지.
 - [ ] 16KB 페이지 정렬은 CI 가 매번 확인한다 (`scripts/check-16kb-alignment.py`).

@@ -1,24 +1,25 @@
 package com.habittracker.bitra.core.data.repository
 
-import android.content.Context
 import android.util.Log
-import androidx.credentials.ClearCredentialStateRequest
-import androidx.credentials.CredentialManager
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import com.habittracker.bitra.core.data.sync.AccountSession
 import com.habittracker.bitra.core.data.sync.DeviceSyncState
 import com.habittracker.bitra.core.data.sync.RemoteSyncStore
 import com.habittracker.bitra.core.data.sync.Synchronizer
 import com.habittracker.bitra.core.data.sync.attempt
 import com.habittracker.bitra.core.domain.Account
-import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -34,25 +35,35 @@ import javax.inject.Singleton
  */
 @Singleton
 internal class FirebaseAccountRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
     private val auth: FirebaseAuth,
     private val remote: RemoteSyncStore,
     private val synchronizer: Synchronizer,
     private val device: DeviceSyncState,
     private val sharedJars: SharedJarLeaving,
+    private val session: AccountSession,
 ) : AccountRepository {
     private val state = MutableStateFlow(auth.currentUser.asAccount())
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override val account: StateFlow<Account> = state.asStateFlow()
 
     init {
-        // 로그인·로그아웃·계정 삭제와, 서버가 세션을 끊은 경우(계정 사용 중지 등)가 모두 여기로 온다
-        auth.addAuthStateListener { state.value = it.currentUser.asAccount() }
+        // 앱을 켤 때와 로그인·로그아웃·계정 삭제, 서버가 세션을 끊은 경우(다른 기기에서 계정 삭제 등)가 모두 여기로 온다
+        auth.addAuthStateListener {
+            val user = it.currentUser
+            state.value = user.asAccount()
+            if (user != null) session.opened(user.uid) else scope.launch { attempt { session.endIfLost() } }
+        }
     }
 
     override suspend fun signIn(credential: GoogleCredential): SignInResult =
-        attempt { auth.signInWithCredential(credential.toFirebase()).await() }.fold(
+        attempt {
+            // 로그인이 풀린 계정의 기록이 아직 남아 있으면 먼저 비운다. 새 계정에 섞여 올라가면 안 된다
+            session.endIfLost()
+            auth.signInWithCredential(credential.toFirebase()).await()
+        }.fold(
             onSuccess = { result ->
+                result.user?.let { session.opened(it.uid) }
                 state.value = result.user.asAccount()
                 SignInResult.SIGNED_IN
             },
@@ -68,7 +79,7 @@ internal class FirebaseAccountRepository @Inject constructor(
             val uid = auth.currentUser?.uid
             val kept = uid != null && setUnsentAside(uid, syncNow)
             auth.signOut()
-            forgetThisDevice()
+            session.forgetDevice()
             if (kept) SignOutResult.SIGNED_OUT_KEEPING else SignOutResult.SIGNED_OUT
         }
     }
@@ -106,7 +117,7 @@ internal class FirebaseAccountRepository @Inject constructor(
         }
         if (deleted.isSuccess) {
             attempt { device.discardKept(user.uid) }
-            forgetThisDevice()
+            session.forgetDevice()
             DeleteAccountResult.DELETED
         } else {
             Log.w(TAG, "account deletion failed", deleted.exceptionOrNull())
@@ -116,24 +127,11 @@ internal class FirebaseAccountRepository @Inject constructor(
         }
     }
 
-    private suspend fun forgetThisDevice() {
-        device.eraseAll()
-        // 다음에 로그인 창을 열 때 방금 쓴 계정으로 자동 로그인하지 않게 한다
-        attempt {
-            withTimeoutOrNull(CLEAR_CREDENTIAL_MILLIS) {
-                CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest())
-            }
-        }
-    }
-
     private companion object {
         const val TAG = "FirebaseAccount"
 
         /** 로그아웃 전에 남은 기록을 올리며 기다리는 최대 시간. 넘기면 남은 것을 치워 두고 로그아웃한다. */
         const val SIGN_OUT_SYNC_MILLIS = 5_000L
-
-        /** 계정 선택 창이 응답하지 않아도 로그아웃은 끝난다. */
-        const val CLEAR_CREDENTIAL_MILLIS = 3_000L
     }
 }
 
