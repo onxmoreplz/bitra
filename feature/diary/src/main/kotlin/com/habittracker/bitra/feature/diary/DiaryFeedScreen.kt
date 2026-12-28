@@ -200,13 +200,24 @@ private fun FeedRow(entry: DiaryEntry, query: String, onClick: () -> Unit) {
             style = DayStyle,
             modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
         )
-        Text(
-            text = remember(entry.body, query) { foundText(entry.body, query) },
-            style = PageSmallText,
-            color = PressInk,
-            maxLines = BODY_LINES,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (query.isBlank()) {
+            // 글자색을 섞지 않은 글은 어절 안에서 줄이 끊기지 않는다 (CMP-07)
+            Text(
+                text = entry.body,
+                style = PageSmallText,
+                color = PressInk,
+                maxLines = BODY_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+        } else {
+            Text(
+                text = remember(entry.body, query) { foundText(entry.body, query) },
+                style = PageSmallText,
+                color = PressInk,
+                maxLines = BODY_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
