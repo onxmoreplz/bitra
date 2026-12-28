@@ -171,19 +171,7 @@ private fun DeleteActions(
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = modifier.fillMaxWidth()) {
-        state.error?.let { error ->
-            Text(
-                text = stringResource(
-                    when (error) {
-                        DeleteAccountError.WRONG_ACCOUNT -> R.string.account_delete_error_wrong_account
-                        DeleteAccountError.FAILED -> R.string.account_delete_error_failed
-                    },
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
-        }
+        state.problem()?.let { AccountProblem(text = it) }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.buttonWidth()) {
             BitraSecondaryButton(
                 text = stringResource(R.string.account_delete_cancel),
@@ -197,6 +185,7 @@ private fun DeleteActions(
                 ),
                 onClick = { onIntent(DeleteAccountIntent.ConfirmDelete) },
                 loading = state.isDeleting,
+                enabled = !state.offline,
                 modifier = Modifier.weight(1f),
             )
         }

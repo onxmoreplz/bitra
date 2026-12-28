@@ -6,6 +6,8 @@ import com.habittracker.bitra.core.data.repository.GoogleCredential
 data class SignInState(
     val isSigningIn: Boolean = false,
     val failed: Boolean = false,
+    /** 네트워크가 없어 로그인할 수 없다. 연결되면 바로 풀린다. */
+    val offline: Boolean = false,
 )
 
 sealed interface SignInIntent {

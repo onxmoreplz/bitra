@@ -142,9 +142,9 @@ class UnsentVaultTest {
         assertNull("돌아온 뒤에는 치워 둔 것이 남지 않는다", vault.bringBack(ADA))
     }
 
-    /** 무료 한도(1개)가 찬 계정이라도, 로그아웃 전에 이 계정으로 만든 습관은 비회원 습관처럼 지우지 않는다. */
+    /** 무료 한도(1개)가 찬 계정이라도, 치워 둔 습관과 비회원으로 만든 습관이 모두 남는다. */
     @Test
-    fun aKeptHabitIsNotDroppedByTheFreeLimit() = runBlocking {
+    fun keptAndGuestHabitsAllSurviveTheFreeLimit() = runBlocking {
         remote.putFromAnotherDevice(habit("on-server"))
         store.habits["kept"] = habit("kept")
         outbox.record(SyncKind.HABIT, "kept", T1)
@@ -155,8 +155,8 @@ class UnsentVaultTest {
 
         synchronizer.sync(ADA)
 
-        assertEquals(setOf("on-server", "kept"), remote.habitValues.keys)
-        assertEquals(setOf("on-server", "kept"), store.habits.keys)
+        assertEquals(setOf("on-server", "kept", "guest"), remote.habitValues.keys)
+        assertEquals(setOf("on-server", "kept", "guest"), store.habits.keys)
     }
 
     private fun writeOneOfEach() {
@@ -187,7 +187,7 @@ class UnsentVaultTest {
     private object OneHabitGate : GuestHabitGate {
         override suspend fun ownedLimit(uid: String): Int = 1
 
-        override fun dropped(count: Int) = Unit
+        override fun overLimit(count: Int) = Unit
     }
 
     private fun habit(id: String, createdAt: Instant = T1) = Habit(

@@ -32,12 +32,12 @@ interface HabitRepository {
     suspend fun sealJar(id: String, totalBeads: Int)
 
     /**
-     * 로그인하며 계정에 옮기지 못하고 이 기기에서 지운 비회원 습관 수 (무료 한도, 2026-12-16). 0 이면 알릴 것이 없다.
-     * 목록 화면이 한 번 안내하고 [acknowledgeDroppedGuestHabits] 를 부른다.
+     * 로그인하며 계정에 옮겼지만 무료 한도를 넘어 기록만 볼 수 있는 비회원 습관 수 (2026-12-28). 0 이면 알릴 것이 없다.
+     * 목록 화면이 한 번 안내하고 [acknowledgeGuestsOverLimit] 를 부른다.
      */
-    val droppedGuestHabits: Flow<Int> get() = flowOf(0)
+    val guestsOverLimit: Flow<Int> get() = flowOf(0)
 
-    fun acknowledgeDroppedGuestHabits() = Unit
+    fun acknowledgeGuestsOverLimit() = Unit
 
     /** 습관을 지운다. 기록은 `deletedAt` 만 찍는 소프트 삭제라 다른 기기와 병합해도 되살아나지 않는다 (ARCH-05). */
     suspend fun deleteHabit(id: String)

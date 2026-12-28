@@ -20,6 +20,7 @@
     <string name="paywall_notice_pending">Your payment is still pending. Bitra Plus turns on once it goes through.</string>
     <string name="paywall_notice_failed">Couldn’t complete the purchase. Try again in a moment.</string>
     <string name="paywall_notice_nothing_to_restore">No subscription found for this Google account.</string>
+    <string name="paywall_notice_unconfirmed">Couldn’t check your purchases. Check your connection and try again.</string>
     <string name="paywall_subscribed_title">You have Bitra Plus</string>
     <string name="paywall_subscribed_body">Thanks for supporting Bitra. You can change or cancel your plan in Google Play.</string>
     <string name="paywall_manage">Manage subscription</string>

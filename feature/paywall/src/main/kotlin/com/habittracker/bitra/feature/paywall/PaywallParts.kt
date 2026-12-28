@@ -35,6 +35,7 @@ internal fun Notice(notice: PaywallNotice, modifier: Modifier = Modifier) {
         PaywallNotice.PENDING -> R.string.paywall_notice_pending
         PaywallNotice.FAILED -> R.string.paywall_notice_failed
         PaywallNotice.NOTHING_TO_RESTORE -> R.string.paywall_notice_nothing_to_restore
+        PaywallNotice.UNCONFIRMED -> R.string.paywall_notice_unconfirmed
     }
     Text(
         text = stringResource(text),

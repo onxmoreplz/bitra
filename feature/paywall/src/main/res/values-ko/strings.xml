@@ -20,6 +20,7 @@
     <string name="paywall_notice_pending">결제가 아직 끝나지 않았어요. 결제가 완료되면 Bitra Plus가 켜져요.</string>
     <string name="paywall_notice_failed">구매를 마치지 못했어요. 잠시 뒤에 다시 시도해 주세요.</string>
     <string name="paywall_notice_nothing_to_restore">이 Google 계정에서 구독을 찾지 못했어요.</string>
+    <string name="paywall_notice_unconfirmed">구매 내역을 확인하지 못했어요. 연결을 확인하고 다시 시도해 주세요.</string>
     <string name="paywall_subscribed_title">Bitra Plus를 쓰고 있어요</string>
     <string name="paywall_subscribed_body">Bitra를 응원해 주셔서 고마워요. 요금제 변경과 해지는 Google Play에서 할 수 있어요.</string>
     <string name="paywall_manage">구독 관리</string>

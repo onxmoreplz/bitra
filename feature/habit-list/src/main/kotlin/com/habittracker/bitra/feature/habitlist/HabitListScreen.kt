@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -104,17 +103,13 @@ internal fun HabitListRoute(
 
     HabitListScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
     NightSystemBars(night = state.dayPart == DayPart.NIGHT)
-    if (state.droppedGuestHabits > 0) {
-        // 로그인한 계정이 이미 무료 한도만큼 습관이 있어, 비회원으로 만든 습관을 옮기지 못했다 (2026-12-16)
+    if (state.guestsOverLimit > 0) {
+        // 비회원으로 만든 습관을 모두 계정에 옮겼지만 무료 한도를 넘어 일부는 기록만 볼 수 있다 (2026-12-28)
         BitraAlertDialog(
-            title = stringResource(R.string.habit_list_guest_dropped_title),
-            message = pluralStringResource(
-                R.plurals.habit_list_guest_dropped_message,
-                state.droppedGuestHabits,
-                state.droppedGuestHabits,
-            ),
-            confirmText = stringResource(R.string.habit_list_guest_dropped_ok),
-            onConfirm = { viewModel.onIntent(HabitListIntent.DismissDroppedGuestHabits) },
+            title = stringResource(R.string.habit_list_guest_over_title),
+            message = stringResource(R.string.habit_list_guest_over_message),
+            confirmText = stringResource(R.string.habit_list_guest_over_ok),
+            onConfirm = { viewModel.onIntent(HabitListIntent.DismissGuestOverLimit) },
         )
     }
 }

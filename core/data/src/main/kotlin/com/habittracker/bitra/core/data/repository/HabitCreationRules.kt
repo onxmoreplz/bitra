@@ -21,14 +21,14 @@ internal class HabitCreationRules @Inject constructor(
     private val entitlementRepository: EntitlementRepository,
     private val limitPolicy: HabitLimitPolicy,
     private val accountSync: AccountSync = AccountSync.NONE,
-    /** 로그인하며 한도를 넘어 계정에 옮기지 못한 비회원 습관 수 (목록 화면 안내). */
+    /** 로그인하며 옮겼지만 한도를 넘은 비회원 습관 수 (목록 화면 안내). */
     val guestNotice: GuestHabitNotice = GuestHabitNotice(),
 ) {
     suspend fun check(): HabitCreation {
         val account = accountRepository.account.value
         // 로그인 직후(앱 데이터를 지우고 다시 로그인한 경우 등) 서버의 습관을 아직 받지 않았으면 이 기기 수가 0 이라
         // 한도를 넘겨 만들 수 있었다. 세기 전에 한 번 받아 둔다. 못 받으면(오프라인) 그대로 세고,
-        // 그렇게 만든 습관은 첫 동기화가 한도를 넘는 만큼 옮기지 않는다 (GuestHabitTrim, 2026-12-16)
+        // 그렇게 만든 습관은 첫 동기화 뒤 한도를 넘는 만큼 잠긴다 (HabitLocks, 2026-12-28)
         if (account is Account.SignedIn) accountSync.awaitFirstSync(account.uid)
         return limitPolicy.checkCreate(
             ownedCount = habitDao.countOwned(uidOf(account)),
@@ -69,7 +69,7 @@ internal class SynchronizerAccountSync @Inject constructor(
     override suspend fun awaitFirstSync(uid: String) {
         val sync = synchronizer.get()
         if (sync.hasSynced(uid)) return
-        // 오래 기다리게 하지 않는다. 못 받으면 첫 동기화의 한도 확인이 뒤에서 막는다
+        // 오래 기다리게 하지 않는다. 못 받으면 첫 동기화 뒤의 잠금이 막는다
         attempt { withTimeoutOrNull(FIRST_SYNC_WAIT_MILLIS) { sync.sync(uid) } }
     }
 

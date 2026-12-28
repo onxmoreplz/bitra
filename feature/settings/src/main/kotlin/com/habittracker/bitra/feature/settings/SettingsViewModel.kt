@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.habittracker.bitra.core.data.network.NetworkStatus
 import com.habittracker.bitra.core.data.notice.AppNotice
 import com.habittracker.bitra.core.data.notice.AppNotices
 import com.habittracker.bitra.core.data.analytics.AnalyticsTracker
@@ -34,6 +35,7 @@ class SettingsViewModel @Inject constructor(
     private val subscriptionStore: SubscriptionStore,
     private val analytics: AnalyticsTracker,
     private val notices: AppNotices,
+    network: NetworkStatus,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(SettingsState())
@@ -63,6 +65,9 @@ class SettingsViewModel @Inject constructor(
             .launchIn(viewModelScope)
         subscriptionStore.status
             .onEach { status -> mutableState.update { SettingsReducer.withSubscription(it, status) } }
+            .launchIn(viewModelScope)
+        network.offline
+            .onEach { offline -> mutableState.update { it.copy(offline = offline) } }
             .launchIn(viewModelScope)
         // 설정을 열 때마다 서버에 다시 확인한다 (다른 기기에서 해지·갱신했을 수 있다)
         viewModelScope.launch { subscriptionStore.refresh() }

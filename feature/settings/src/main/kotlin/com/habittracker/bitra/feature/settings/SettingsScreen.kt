@@ -119,6 +119,7 @@ internal fun SettingsScreen(
                 MembershipCard(
                     account = state.account,
                     status = state.subscription,
+                    offline = state.offline,
                     onClick = { onIntent(SettingsIntent.OpenSubscription) },
                     modifier = Modifier.padding(top = 12.dp),
                 )
@@ -135,7 +136,7 @@ internal fun SettingsScreen(
             }
             PreferenceSections(state = state, onIntent = onIntent)
             AboutFooter(version = version, onIntent = onIntent)
-            if (state.confirmingSignOut) SignOutDialog(onIntent = onIntent)
+            if (state.confirmingSignOut) SignOutDialog(offline = state.offline, onIntent = onIntent)
         }
     }
 }

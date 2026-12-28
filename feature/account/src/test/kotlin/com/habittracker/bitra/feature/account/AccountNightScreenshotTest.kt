@@ -29,6 +29,9 @@ class AccountNightScreenshotTest {
     fun signInSheet() = capture("sign_in_sheet") { SignInSheetPreview() }
 
     @Test
+    fun signInSheetOffline() = capture("sign_in_sheet_offline") { SignInSheetOfflinePreview() }
+
+    @Test
     fun deleteAccount() = capture("delete_account") { DeleteAccountScreenPreview() }
 
     @Test

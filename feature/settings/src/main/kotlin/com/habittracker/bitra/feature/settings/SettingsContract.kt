@@ -24,6 +24,8 @@ data class SettingsState(
     val confirmingSignOut: Boolean = false,
     /** 로그아웃 중인지. 남은 기록을 올려 보느라 길게는 몇 초가 걸릴 수 있어 그동안 줄을 잠그고 진행을 보인다. */
     val signingOut: Boolean = false,
+    /** 네트워크가 없다. 계정 카드와 로그아웃 확인 창이 무엇이 달라지는지 알린다. */
+    val offline: Boolean = false,
 )
 
 sealed interface SettingsIntent {

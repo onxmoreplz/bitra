@@ -46,8 +46,15 @@ internal object PaywallReducer {
         PurchaseEvent.FAILED -> state.copy(isWorking = false, notice = PaywallNotice.FAILED)
     }
 
-    fun restored(state: PaywallState, subscribed: Boolean): PaywallState =
-        state.copy(isWorking = false, notice = if (subscribed) null else PaywallNotice.NOTHING_TO_RESTORE)
+    /** [confirmed]: 구독이 없다는 것을 Play·서버에서 확인했는가. */
+    fun restored(state: PaywallState, subscribed: Boolean, confirmed: Boolean): PaywallState = state.copy(
+        isWorking = false,
+        notice = when {
+            subscribed -> null
+            confirmed -> PaywallNotice.NOTHING_TO_RESTORE
+            else -> PaywallNotice.UNCONFIRMED
+        },
+    )
 
     fun subscriptionChanged(state: PaywallState, subscribed: Boolean): PaywallState =
         state.copy(isSubscribed = subscribed)

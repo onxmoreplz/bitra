@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.account
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.habittracker.bitra.core.data.network.NetworkStatus
 import com.habittracker.bitra.core.data.notice.AppNotice
 import com.habittracker.bitra.core.data.notice.AppNotices
 import com.habittracker.bitra.core.data.repository.AccountRepository
@@ -14,6 +15,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -25,6 +28,7 @@ class SignInViewModel @Inject constructor(
     /** 화면(Route)이 계정 선택 창을 띄울 때 쓴다. ViewModel은 Activity를 들지 않는다. */
     val googleAccountPicker: GoogleCredentialRequester,
     private val notices: AppNotices,
+    network: NetworkStatus,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(SignInState())
@@ -33,8 +37,14 @@ class SignInViewModel @Inject constructor(
     private val effects = Channel<SignInSideEffect>(Channel.BUFFERED)
     val sideEffect: Flow<SignInSideEffect> = effects.receiveAsFlow()
 
+    init {
+        network.offline
+            .onEach { offline -> mutableState.update { it.copy(offline = offline, failed = it.failed && !offline) } }
+            .launchIn(viewModelScope)
+    }
+
     fun onIntent(intent: SignInIntent) {
-        if (intent == SignInIntent.ContinueWithGoogle && state.value.isSigningIn) return
+        if (intent == SignInIntent.ContinueWithGoogle && (state.value.isSigningIn || state.value.offline)) return
         mutableState.update { SignInReducer.reduce(it, intent) }
         when (intent) {
             SignInIntent.ContinueWithGoogle -> effects.trySend(SignInSideEffect.OpenGoogleAccountPicker)

@@ -20,6 +20,8 @@
     <string name="settings_delete_account">Delete account</string>
     <string name="settings_sign_out_title">Sign out?</string>
     <string name="settings_sign_out_message">Your jars stay in your backup and come back when you sign in again. Until then, they’ll be removed from this phone.</string>
+    <string name="settings_sign_out_offline_message">You’re offline right now. If you sign out, you won’t see your jars until you’re connected and sign in again.\n\nRecords that aren’t backed up yet stay on this phone until then. If you uninstall the app first, they’re gone.</string>
+    <string name="settings_offline">You’re offline. New records are kept on this phone and backed up once you’re connected.</string>
     <string name="settings_sign_out_confirm">Sign out</string>
     <string name="settings_sign_out_cancel">Cancel</string>
     <string name="settings_signing_out">Signing out…</string>

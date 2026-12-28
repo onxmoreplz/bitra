@@ -174,12 +174,14 @@ internal fun ActionRow(
     }
 }
 
-/** 로그아웃하면 이 기기의 기록을 지운다. 백업에 남아 있다는 것을 먼저 알려준다. */
+/** 로그아웃하면 이 기기의 기록을 지운다. 백업에 남아 있다는 것과, 오프라인이면 당장 되돌릴 수 없다는 것을 먼저 알려준다. */
 @Composable
-internal fun SignOutDialog(onIntent: (SettingsIntent) -> Unit, modifier: Modifier = Modifier) {
+internal fun SignOutDialog(offline: Boolean, onIntent: (SettingsIntent) -> Unit, modifier: Modifier = Modifier) {
     BitraConfirmDialog(
         title = stringResource(R.string.settings_sign_out_title),
-        message = stringResource(R.string.settings_sign_out_message),
+        message = stringResource(
+            if (offline) R.string.settings_sign_out_offline_message else R.string.settings_sign_out_message,
+        ),
         confirmText = stringResource(R.string.settings_sign_out_confirm),
         dismissText = stringResource(R.string.settings_sign_out_cancel),
         onConfirm = { onIntent(SettingsIntent.ConfirmSignOut) },

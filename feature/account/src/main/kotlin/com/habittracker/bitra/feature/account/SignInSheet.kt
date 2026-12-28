@@ -38,8 +38,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -150,19 +148,15 @@ private fun SheetContent(
             onClick = { onIntent(SignInIntent.ContinueWithGoogle) },
             leading = if (state.isSigningIn) null else ({ GoogleBadge() }),
             loading = state.isSigningIn,
+            enabled = !state.offline,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 32.dp),
         )
-        if (state.failed) {
-            Text(
-                text = stringResource(R.string.account_sign_in_failed),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-                // 실패하면 바로 읽어 준다 (화면만 보지 않는 사람도 알 수 있게)
-                modifier = Modifier
-                    .padding(top = 12.dp)
-                    .semantics { liveRegion = LiveRegionMode.Polite },
+        if (state.offline || state.failed) {
+            AccountProblem(
+                text = if (state.offline) R.string.account_sign_in_offline else R.string.account_sign_in_failed,
+                modifier = Modifier.padding(top = 12.dp),
             )
         }
         BitraSecondaryButton(
@@ -296,6 +290,16 @@ internal fun SignInSheetPreview() {
     HabitTrackerTheme {
         Box(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
             SignInSheet(state = SignInState(), onIntent = {})
+        }
+    }
+}
+
+@Preview(heightDp = 844)
+@Composable
+internal fun SignInSheetOfflinePreview() {
+    HabitTrackerTheme {
+        Box(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
+            SignInSheet(state = SignInState(offline = true), onIntent = {})
         }
     }
 }

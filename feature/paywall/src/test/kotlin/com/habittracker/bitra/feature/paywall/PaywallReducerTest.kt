@@ -83,10 +83,10 @@ class PaywallReducerTest {
 
     @Test
     fun restoreWithoutASubscriptionExplainsIt() {
-        val state = PaywallReducer.restored(PaywallState(isWorking = true), subscribed = false)
+        val state = PaywallReducer.restored(PaywallState(isWorking = true), subscribed = false, confirmed = true)
         assertFalse(state.isWorking)
         assertEquals(PaywallNotice.NOTHING_TO_RESTORE, state.notice)
-        assertEquals(null, PaywallReducer.restored(PaywallState(), subscribed = true).notice)
+        assertEquals(null, PaywallReducer.restored(PaywallState(), subscribed = true, confirmed = true).notice)
     }
 
     @Test

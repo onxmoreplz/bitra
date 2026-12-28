@@ -79,7 +79,7 @@
     <string name="habit_detail_shared_today">오늘 %1$d</string>
     <string name="habit_detail_missing_body">지워졌거나 아직 이 기기에 없는 병이에요.</string>
     <string name="habit_detail_missing_back">돌아가기</string>
-    <string name="habit_detail_locked">구독이 끝나 새 구슬은 담을 수 없어요. 기록은 계속 볼 수 있어요.</string>
+    <string name="habit_detail_locked">무료로는 먼저 만든 병 1개에만 담을 수 있어요.\n이 병의 기록은 계속 볼 수 있어요.</string>
     <string name="habit_detail_upgrade">구독하고 계속 담기</string>
     <string name="habit_detail_finished_jars">완성한 병 %1$d</string>
     <string name="habit_detail_jar_previous">이전 병</string>

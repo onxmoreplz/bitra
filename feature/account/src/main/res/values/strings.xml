@@ -3,13 +3,14 @@
     <string name="account_back">Back</string>
 
     <string name="account_sign_in_title">Keep your beads safe</string>
-    <string name="account_sign_in_body">The jar you have now comes with you. To keep more jars, add Bitra Plus once you’re in.</string>
+    <string name="account_sign_in_body">The jar you have now comes with you. On the free plan, you can add beads to the jar you made first. Bitra Plus opens the rest.</string>
     <string name="account_sign_in_benefit_together">Fill one jar together with someone</string>
     <string name="account_sign_in_benefit_backup">Your beads are backed up</string>
     <string name="account_sign_in_benefit_new_phone">Pick up where you left off on a new phone</string>
     <string name="account_sign_in_google">Continue with Google</string>
     <string name="account_sign_in_progress">Signing in…</string>
     <string name="account_sign_in_failed">Couldn’t sign in. Check your connection and try again.</string>
+    <string name="account_sign_in_offline">You’re offline. You can sign in as soon as you’re connected.</string>
     <string name="account_sign_in_not_now">Not now</string>
     <string name="account_sign_in_legal">By continuing, you agree to the %1$s and %2$s.</string>
     <string name="account_sign_in_terms">Terms</string>
@@ -29,6 +30,7 @@
     <string name="account_delete_cancel">Cancel</string>
     <string name="account_delete_error_wrong_account">That’s a different Google account. Choose the one you signed in with.</string>
     <string name="account_delete_error_failed">Couldn’t delete your account. Check your connection and try again.</string>
+    <string name="account_delete_offline">You’re offline. Deleting your backup needs a connection.</string>
 
     <string name="account_deleted_title">Your account is deleted</string>
     <string name="account_deleted_body">Everything has been removed from this phone and from your backup.</string>

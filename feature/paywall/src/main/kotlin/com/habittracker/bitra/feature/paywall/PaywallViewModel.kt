@@ -4,6 +4,7 @@ import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.analytics.AnalyticsTracker
+import com.habittracker.bitra.core.data.network.NetworkStatus
 import com.habittracker.bitra.core.data.repository.AccountRepository
 import com.habittracker.bitra.core.data.repository.SubscriptionStore
 import com.habittracker.bitra.core.domain.Account
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -25,6 +27,7 @@ class PaywallViewModel @Inject constructor(
     private val store: SubscriptionStore,
     private val accountRepository: AccountRepository,
     private val analytics: AnalyticsTracker,
+    private val network: NetworkStatus,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(PaywallState(isSubscribed = store.isSubscribed.value))
@@ -90,7 +93,9 @@ class PaywallViewModel @Inject constructor(
         mutableState.update { PaywallReducer.reduce(it, PaywallIntent.RestorePurchase) }
         viewModelScope.launch {
             val subscribed = store.refresh()
-            mutableState.update { PaywallReducer.restored(it, subscribed) }
+            // isEnded 는 전에 확인한 값이 남아 있을 수 있어, 지금 오프라인이면 확인했다고 보지 않는다
+            val confirmed = store.isEnded.value && !network.offline.first()
+            mutableState.update { PaywallReducer.restored(it, subscribed, confirmed) }
         }
     }
 

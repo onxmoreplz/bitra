@@ -25,6 +25,9 @@ enum class PaywallNotice {
 
     /** 구매 복원을 눌렀지만 이 Google 계정에 구독이 없다. */
     NOTHING_TO_RESTORE,
+
+    /** 구매 복원을 눌렀지만 Play 나 서버에 닿지 못해 구독이 있는지 모른다. 없다고 말하면 돈을 낸 사람이 놀란다. */
+    UNCONFIRMED,
 }
 
 sealed interface PaywallIntent {

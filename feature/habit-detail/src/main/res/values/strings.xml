@@ -86,7 +86,7 @@
     <string name="habit_detail_shared_today">%1$d today</string>
     <string name="habit_detail_missing_body">It may have been deleted, or it isn’t on this device yet.</string>
     <string name="habit_detail_missing_back">Go back</string>
-    <string name="habit_detail_locked">Your subscription has ended, so you can\'t add new beads here. Your records stay as they are.</string>
+    <string name="habit_detail_locked">On the free plan, you can add beads to the jar you made first. Your records here stay as they are.</string>
     <string name="habit_detail_upgrade">Subscribe to keep adding</string>
     <string name="habit_detail_finished_jars">Finished jars %1$d</string>
     <string name="habit_detail_jar_previous">Previous jar</string>

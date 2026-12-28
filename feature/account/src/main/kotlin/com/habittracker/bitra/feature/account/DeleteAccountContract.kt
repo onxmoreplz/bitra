@@ -8,6 +8,8 @@ data class DeleteAccountState(
     val isDeleting: Boolean = false,
     val deleted: Boolean = false,
     val error: DeleteAccountError? = null,
+    /** 네트워크가 없어 서버의 백업을 지울 수 없다. */
+    val offline: Boolean = false,
 )
 
 enum class DeleteAccountError {

@@ -7,6 +7,7 @@ import com.habittracker.bitra.core.model.AppLinks
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestGoogleCredentialRequester
+import com.habittracker.bitra.core.testing.repository.TestNetworkStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -22,13 +23,14 @@ class DeleteAccountViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val account = TestAccountRepository(Account.SignedIn("uid", "Ada", "ada@example.com"))
+    private val network = TestNetworkStatus()
     private lateinit var viewModel: DeleteAccountViewModel
 
     private val credential = GoogleCredential("token", "Ada", "ada@example.com")
 
     @Before
     fun setUp() {
-        viewModel = DeleteAccountViewModel(account, TestGoogleCredentialRequester())
+        viewModel = DeleteAccountViewModel(account, TestGoogleCredentialRequester(), network)
     }
 
     /** 버튼을 누르고 본인 확인 창에서 계정을 고르기까지. */
@@ -95,6 +97,19 @@ class DeleteAccountViewModelTest {
         confirmWithGoogle()
         assertTrue(viewModel.state.value.deleted)
         assertEquals(null, viewModel.state.value.error)
+    }
+
+    @Test
+    fun deletingWaitsForAConnection() {
+        network.offline.value = true
+        viewModel.onIntent(DeleteAccountIntent.ConfirmDelete)
+        assertFalse(viewModel.state.value.isDeleting)
+        assertEquals(R.string.account_delete_offline, viewModel.state.value.problem())
+
+        network.offline.value = false
+        viewModel.onIntent(DeleteAccountIntent.ConfirmDelete)
+        assertTrue(viewModel.state.value.isDeleting)
+        assertEquals(null, viewModel.state.value.problem())
     }
 
     @Test

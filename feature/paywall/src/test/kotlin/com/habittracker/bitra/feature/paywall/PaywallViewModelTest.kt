@@ -10,6 +10,7 @@ import com.habittracker.bitra.core.model.AppLinks
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestAnalyticsTracker
+import com.habittracker.bitra.core.testing.repository.TestNetworkStatus
 import com.habittracker.bitra.core.testing.repository.TestSubscriptionStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -29,11 +30,12 @@ class PaywallViewModelTest {
     private val store = TestSubscriptionStore(offers = OffersResult.Loaded(listOf(offer)))
     private val account = TestAccountRepository(Account.SignedIn("uid"))
     private val analytics = TestAnalyticsTracker()
+    private val network = TestNetworkStatus()
     private lateinit var viewModel: PaywallViewModel
 
     @Before
     fun setUp() {
-        viewModel = PaywallViewModel(store, account, analytics)
+        viewModel = PaywallViewModel(store, account, analytics, network)
     }
 
     @Test
@@ -78,8 +80,20 @@ class PaywallViewModelTest {
         assertEquals(null, viewModel.state.value.notice)
     }
 
+    /** 확인하지 못했는데 "구독이 없다"고 말하지 않는다. */
+    @Test
+    fun restoreThatCannotBeCheckedDoesNotSayThereIsNoSubscription() {
+        viewModel.onIntent(PaywallIntent.RestorePurchase)
+        assertEquals(PaywallNotice.UNCONFIRMED, viewModel.state.value.notice)
+        store.isEnded.value = true
+        network.offline.value = true
+        viewModel.onIntent(PaywallIntent.RestorePurchase)
+        assertEquals(PaywallNotice.UNCONFIRMED, viewModel.state.value.notice)
+    }
+
     @Test
     fun restoreWithoutASubscriptionShowsTheNotice() {
+        store.isEnded.value = true
         viewModel.onIntent(PaywallIntent.RestorePurchase)
         assertEquals(PaywallNotice.NOTHING_TO_RESTORE, viewModel.state.value.notice)
     }

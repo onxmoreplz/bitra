@@ -58,6 +58,7 @@ private class MembershipTexts(
 internal fun MembershipCard(
     account: Account.SignedIn,
     status: SubscriptionStatus,
+    offline: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -75,6 +76,13 @@ internal fun MembershipCard(
             style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.textDp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (offline) {
+            Text(
+                text = stringResource(R.string.settings_offline),
+                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.textDp),
+                modifier = Modifier.padding(top = 10.dp),
+            )
+        }
         if (texts.dateLine != null || texts.action != null) {
             MembershipDateRow(dateLine = texts.dateLine, action = texts.action, onClick = onClick)
         }

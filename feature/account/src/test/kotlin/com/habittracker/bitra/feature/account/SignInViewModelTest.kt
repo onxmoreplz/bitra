@@ -9,6 +9,7 @@ import com.habittracker.bitra.core.model.AppLinks
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestGoogleCredentialRequester
+import com.habittracker.bitra.core.testing.repository.TestNetworkStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -26,11 +27,12 @@ class SignInViewModelTest {
     private val account = TestAccountRepository()
     private val credential = GoogleCredential("token", "Ada", "ada@example.com")
     private val notices = AppNotices()
+    private val network = TestNetworkStatus()
     private lateinit var viewModel: SignInViewModel
 
     @Before
     fun setUp() {
-        viewModel = SignInViewModel(account, TestGoogleCredentialRequester(), notices)
+        viewModel = SignInViewModel(account, TestGoogleCredentialRequester(), notices, network)
     }
 
     @Test
@@ -75,6 +77,20 @@ class SignInViewModelTest {
         viewModel.onIntent(SignInIntent.ContinueWithGoogle)
         viewModel.onIntent(SignInIntent.FailGoogleAccountPicker)
         assertTrue(viewModel.state.value.failed)
+    }
+
+    @Test
+    fun offlineSaysWhyAndSigningInWorksOnceConnected() {
+        viewModel.onIntent(SignInIntent.FailGoogleAccountPicker)
+        network.offline.value = true
+        assertTrue(viewModel.state.value.offline)
+        assertFalse(viewModel.state.value.failed)
+        viewModel.onIntent(SignInIntent.ContinueWithGoogle)
+        assertFalse(viewModel.state.value.isSigningIn)
+
+        network.offline.value = false
+        viewModel.onIntent(SignInIntent.ContinueWithGoogle)
+        assertTrue(viewModel.state.value.isSigningIn)
     }
 
     @Test

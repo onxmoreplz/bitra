@@ -17,8 +17,8 @@ data class HabitListState(
     val lockedIds: Set<String> = emptySet(),
     /** 앱을 연 횟수. 올리브나무가 [OliveGrowth] 로 아주 조금씩 자라는 데만 쓴다. */
     val activeHours: Int = 0,
-    /** 로그인하며 계정 한도를 넘어 옮기지 못한 비회원 습관 수. 0 보다 크면 안내 창을 한 번 띄운다 (2026-12-16). */
-    val droppedGuestHabits: Int = 0,
+    /** 로그인하며 옮겨 왔지만 무료 한도를 넘은 비회원 습관 수. 0 보다 크면 안내 창을 한 번 띄운다 (2026-12-28). */
+    val guestsOverLimit: Int = 0,
     /** 이번에 앱을 열었더니 올리브나무가 이 단계로 자랐다. 알림을 보일 때만 값이 있다 (2026-12-17). */
     val oliveGrewTo: Int? = null,
     /** 올리브나무를 눌러 성장 현황 창을 열어 두었다. */
@@ -46,7 +46,7 @@ data class HabitListState(
     val sealedJarCount: Int get() = habits.sumOf { it.sealedJars }
 
     /** 다른 축하 창이 떠 있지 않을 때만 보일 새해 안내. 창이 겹쳐 뜨지 않게 한다. */
-    val shelvedNotice: DiaryVolume? get() = justShelved.takeIf { oliveGrewTo == null && droppedGuestHabits == 0 }
+    val shelvedNotice: DiaryVolume? get() = justShelved.takeIf { oliveGrewTo == null && guestsOverLimit == 0 }
 
     /** 보관함 유리 안에 보이는 병의 구슬 모양. 완성한 병이 있는 습관 순서대로 최대 [ARCHIVE_VISIBLE_JARS] 개. */
     val archiveJarStyles: List<BeadStyle>
@@ -122,8 +122,8 @@ sealed interface HabitListIntent {
     /** 새해 안내에서 "보관함 보기". */
     data object OpenShelvedDiary : HabitListIntent
 
-    /** 옮기지 못한 비회원 습관 안내를 읽고 닫았다. */
-    data object DismissDroppedGuestHabits : HabitListIntent
+    /** 한도를 넘은 비회원 습관 안내를 읽고 닫았다. */
+    data object DismissGuestOverLimit : HabitListIntent
 }
 
 sealed interface HabitListSideEffect {

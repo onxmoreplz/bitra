@@ -11,6 +11,7 @@ import com.habittracker.bitra.core.model.AppLinks
 import com.habittracker.bitra.core.data.repository.SignOutResult
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestAnalyticsTracker
+import com.habittracker.bitra.core.testing.repository.TestNetworkStatus
 import com.habittracker.bitra.core.testing.repository.TestSubscriptionStore
 import com.habittracker.bitra.core.testing.repository.TestSettingsRepository
 import kotlinx.coroutines.CompletableDeferred
@@ -36,10 +37,22 @@ class SettingsViewModelTest {
     private val subscriptions = TestSubscriptionStore()
     private val analytics = TestAnalyticsTracker()
     private val notices = AppNotices()
+    private val network = TestNetworkStatus()
 
     @Before
     fun setUp() {
-        viewModel = SettingsViewModel(settings, account, subscriptions, analytics, notices)
+        viewModel = SettingsViewModel(settings, account, subscriptions, analytics, notices, network)
+    }
+
+    /** 오프라인이어도 로그아웃은 막지 않고, 확인 창에서 무엇이 달라지는지만 알린다. */
+    @Test
+    fun offlineIsShownButSigningOutStillWorks() {
+        network.offline.value = true
+        assertTrue(viewModel.state.value.offline)
+        viewModel.onIntent(SettingsIntent.SignOut)
+        viewModel.onIntent(SettingsIntent.ConfirmSignOut)
+        assertEquals(1, account.signOutCount)
+        assertEquals(Account.Guest, viewModel.state.value.account)
     }
 
     @Test

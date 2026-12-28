@@ -229,13 +229,13 @@ class HabitListViewModelTest {
     }
 
     @Test
-    fun droppedGuestHabitsAreShownOnceAndDismissed() = runTest {
-        habits.droppedGuests.value = 1
-        assertEquals(1, viewModel.state.value.droppedGuestHabits)
+    fun guestsOverLimitAreShownOnceAndDismissed() = runTest {
+        habits.guestsOverLimitCount.value = 1
+        assertEquals(1, viewModel.state.value.guestsOverLimit)
 
-        viewModel.onIntent(HabitListIntent.DismissDroppedGuestHabits)
+        viewModel.onIntent(HabitListIntent.DismissGuestOverLimit)
 
-        assertEquals(0, viewModel.state.value.droppedGuestHabits)
+        assertEquals(0, viewModel.state.value.guestsOverLimit)
     }
 
     @Test

@@ -20,12 +20,12 @@ class TestHabitRepository(
     val deletedIds = mutableListOf<String>()
 
     /** 로그인하며 옮기지 못한 비회원 습관 수. 테스트가 직접 넣는다. */
-    val droppedGuests = MutableStateFlow(0)
+    val guestsOverLimitCount = MutableStateFlow(0)
 
-    override val droppedGuestHabits: Flow<Int> = droppedGuests
+    override val guestsOverLimit: Flow<Int> = guestsOverLimitCount
 
-    override fun acknowledgeDroppedGuestHabits() {
-        droppedGuests.value = 0
+    override fun acknowledgeGuestsOverLimit() {
+        guestsOverLimitCount.value = 0
     }
 
     override fun observeHabits(): Flow<List<Habit>> = habits

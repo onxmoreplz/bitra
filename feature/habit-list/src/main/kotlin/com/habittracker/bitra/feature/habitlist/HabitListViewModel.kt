@@ -81,8 +81,8 @@ class HabitListViewModel @Inject constructor(
         services.locks.lockedIds
             .onEach { locked -> mutableState.update { it.copy(lockedIds = locked) } }
             .launchIn(viewModelScope)
-        habitRepository.droppedGuestHabits
-            .onEach { count -> mutableState.update { it.copy(droppedGuestHabits = count) } }
+        habitRepository.guestsOverLimit
+            .onEach { count -> mutableState.update { it.copy(guestsOverLimit = count) } }
             .launchIn(viewModelScope)
     }
 
@@ -179,7 +179,7 @@ class HabitListViewModel @Inject constructor(
             HabitListIntent.DismissShelvedDiary,
             HabitListIntent.OpenShelvedDiary,
             -> closeShelvedNotice(openArchive = intent == HabitListIntent.OpenShelvedDiary)
-            HabitListIntent.DismissDroppedGuestHabits -> habitRepository.acknowledgeDroppedGuestHabits()
+            HabitListIntent.DismissGuestOverLimit -> habitRepository.acknowledgeGuestsOverLimit()
             HabitListIntent.CreateHabit -> viewModelScope.launch { sideEffects.send(createEffect()) }
         }
     }

@@ -33,6 +33,12 @@ class SettingsKoScreenshotTest {
     fun settingsSignedIn() = capture("settings_signed_in") { SettingsSignedInPreview() }
 
     @Test
+    fun settingsOffline() = capture("settings_offline") { SettingsOfflinePreview() }
+
+    @Test
+    fun signOutOffline() = capture("sign_out_offline") { SignOutOfflinePreview() }
+
+    @Test
     fun settingsMember() = capture("settings_member") { SettingsMemberPreview() }
 
     @Test
