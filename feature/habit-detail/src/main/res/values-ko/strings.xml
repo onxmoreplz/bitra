@@ -4,10 +4,6 @@
     <string name="habit_detail_back_description">뒤로</string>
     <string name="habit_detail_missing">이 병을 찾을 수 없어요.</string>
     <string name="habit_detail_undo">되돌리기</string>
-    <plurals name="habit_detail_resurfaced_ago">
-        <item quantity="other">%1$d일 전에 남긴 메모</item>
-    </plurals>
-    <string name="habit_detail_resurfaced_open">그날 기록 보기</string>
     <string name="habit_detail_jar_full">가득 찼어요. 뚜껑을 닫아 보관해요.</string>
     <string name="habit_detail_shelf_jar_title">%1$d번째 병</string>
     <string name="habit_detail_shelf_jar_range">%1$s – %2$s</string>
@@ -44,7 +40,6 @@
     <string name="habit_detail_note_title">메모 남기기</string>
     <string name="habit_detail_note_edit_title">메모 고치기</string>
     <string name="habit_detail_note_placeholder">오늘은 어땠나요?</string>
-    <string name="habit_detail_note_previous">지난 메모 · %1$s</string>
     <string name="habit_detail_note_save">저장</string>
     <string name="habit_detail_menu_invite">초대하기</string>
     <string name="habit_detail_shared_you">나</string>

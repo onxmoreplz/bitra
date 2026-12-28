@@ -2,8 +2,6 @@ package com.habittracker.bitra.feature.habitdetail
 
 import com.habittracker.bitra.core.domain.BeadDropRule
 import com.habittracker.bitra.core.domain.DropBlock
-import com.habittracker.bitra.core.domain.NoteResurfacing
-import com.habittracker.bitra.core.domain.ResurfacedNote
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
@@ -40,8 +38,6 @@ data class HabitDetailState(
     val acknowledgedFullAt: Int? = null,
     /** 방금 담은 구슬을 되돌리거나 메모할 수 있다. 날짜 아래 안내에 보이고 다시 담거나 화면을 떠날 때까지 남는다. */
     val showUndo: Boolean = false,
-    /** 구슬을 담을 때 되살려 보여주는 옛 메모 한 장. 잠시 보이다 사라진다. null이면 없다. */
-    val resurfaced: ResurfacedNote? = null,
     /** 날짜별 담은 구슬 수. */
     val beadsByDay: Map<LocalDate, Int> = emptyMap(),
     /** 기록 화면에 보여주는 해. null이면 화면이 닫혀 있다. */
@@ -131,18 +127,6 @@ data class HabitDetailState(
         get() = openShelfJar?.let { drops.chunked(jarSize.beads).getOrNull(it) }
             ?.takeIf { it.size == jarSize.beads }
             .orEmpty()
-
-    /**
-     * 지금 구슬을 담으면 되살릴 옛 메모. 그날 첫 구슬일 때만, 지금 채우는 병의 메모에서 고른다 ([NoteResurfacing]).
-     * 뚜껑을 닫은 병의 메모는 그 병을 열어서 본다: 새 병을 시작하자마자 지난 병의 메모가 뜨면 어디서 온 것인지 알 수 없다 (2026-12-24).
-     */
-    val resurfaceOnDrop: ResurfacedNote?
-        get() = today?.takeIf { day -> todayBeads == 0 && !hasBeadsAfter(day) }
-            ?.let { NoteResurfacing.pick(habitId, jarDrops, it, zone, shared?.myUid) }
-
-    /** 기기 날짜를 앞으로 돌렸다 되돌린 병. 새 구슬도 뒷날로 적혀 오늘 담은 수가 늘 0 이라, 첫 구슬인지 알 수 없다. */
-    private fun hasBeadsAfter(day: LocalDate): Boolean =
-        drops.any { it.droppedAt.atZone(zone).toLocalDate().isAfter(day) }
 
     val canDropBead: Boolean
         get() = isReady && !isLocked && BeadDropRule.blockReason(
@@ -330,14 +314,6 @@ sealed interface HabitDetailNoteIntent : HabitDetailIntent {
 
 /** 기록 화면의 열고 닫기·해 넘기기·날짜 고르기. Reducer에서 따로 처리한다. */
 sealed interface HabitDetailBoardIntent : HabitDetailIntent
-
-/** 구슬을 담을 때 되살린 옛 메모 조각 (2026-12-15): 시간이 지나 사라졌다 / 눌렀다. */
-sealed interface HabitDetailResurfaceIntent : HabitDetailIntent {
-    data object DismissResurfaced : HabitDetailResurfaceIntent
-
-    /** 그 메모를 남긴 날의 기록을 기록 화면에서 연다. */
-    data object OpenResurfacedDay : HabitDetailResurfaceIntent
-}
 
 /** 삭제 확인·수정 창처럼 대화상자 상태만 바꾸는 Intent. Reducer에서 따로 처리한다. */
 sealed interface HabitDetailDialogIntent : HabitDetailIntent

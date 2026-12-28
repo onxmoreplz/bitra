@@ -3,7 +3,6 @@ package com.habittracker.bitra.feature.habitdetail
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -21,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -28,10 +28,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
@@ -45,7 +43,6 @@ import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 import kotlinx.coroutines.launch
-import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /**
@@ -84,8 +81,8 @@ internal fun BeadNoteSheet(
     }
 }
 
-/** 메모를 남기는 구슬. [ordinal] 은 병 안에서 몇 번째인지(1부터), [at] 은 담은 시각, [previous] 는 그 전에 메모를 남긴 내 구슬이다. */
-internal data class NotedBead(val ordinal: Int, val at: ZonedDateTime, val previous: BeadDrop? = null)
+/** 메모를 남기는 구슬. [ordinal] 은 병 안에서 몇 번째인지(1부터), [at] 은 담은 시각이다. */
+internal data class NotedBead(val ordinal: Int, val at: ZonedDateTime)
 
 /** 구슬 [drop] 의 색: 함께 채우는 병이면 담은 사람의 색, 개인 병이면 병 안의 차례([inJar], 0부터)로 정한다. */
 internal fun HabitDetailState.colorOf(drop: BeadDrop, inJar: Int): BeadColor =
@@ -98,11 +95,7 @@ internal val HabitDetailState.notedBead: NotedBead?
         if (index < 0) return null
         val inJar = index % jarSize.beads
         val drop = drops[index]
-        return NotedBead(
-            ordinal = inJar + 1,
-            at = drop.droppedAt.atZone(zone),
-            previous = drops.take(index).lastOrNull { it.note != null && shared?.isMine(it) != false },
-        )
+        return NotedBead(ordinal = inJar + 1, at = drop.droppedAt.atZone(zone))
     }
 
 @Composable
@@ -132,12 +125,7 @@ internal fun BeadNoteContent(
             modifier = Modifier.padding(top = 26.dp).focusRequester(focusRequester),
         )
         HorizontalDivider(color = HistoryLine.now, thickness = 1.dp, modifier = Modifier.padding(top = 10.dp))
-        NoteFooter(
-            length = form.text.length,
-            previous = bead.previous.takeIf { !form.isEditing },
-            zone = bead.at.zone,
-            modifier = Modifier.padding(top = 12.dp),
-        )
+        NoteCount(length = form.text.length, modifier = Modifier.align(Alignment.End).padding(top = 12.dp))
         BitraButton(
             // 있던 메모를 비우면 저장이 곧 지우기다. 안내 글 대신 버튼이 그렇게 말한다
             text = stringResource(if (removes) R.string.habit_detail_note_remove else R.string.habit_detail_note_save),
@@ -202,43 +190,16 @@ private fun NoteField(
     )
 }
 
-/**
- * 쓰는 줄 아래: 왼쪽에 바로 앞에 남긴 메모, 오른쪽에 글자 수 (2026-12-28, 구슬이 미끄러지던 실을 바꿈).
- * 앞 메모는 이어서 쓸 실마리다. 새로 쓸 때만 보이고, 남긴 메모가 없으면 비워 둔다. 숫자는 얼마 남지 않았을 때만 나온다.
- */
+/** 쓰는 줄 아래 오른쪽의 글자 수. 얼마 남지 않았을 때만 나온다. 자리는 늘 있어 숫자가 나와도 버튼이 밀리지 않는다. */
 @Composable
-private fun NoteFooter(length: Int, previous: BeadDrop?, zone: ZoneId, modifier: Modifier = Modifier) {
+private fun NoteCount(length: Int, modifier: Modifier = Modifier) {
     val left by animateFloatAsState(if (length >= COUNT_FROM) 1f else 0f, label = "noteCount")
-    Row(modifier = modifier.fillMaxWidth().heightIn(min = FOOTER_MIN_HEIGHT)) {
-        Box(modifier = Modifier.weight(1f)) {
-            previous?.let { PreviousNote(note = it.note.orEmpty(), at = it.droppedAt.atZone(zone)) }
-        }
-        Text(
-            text = "$length / ${BeadDrop.NOTE_MAX_LENGTH}",
-            style = MaterialTheme.typography.labelSmall,
-            color = QuietInk.now,
-            modifier = Modifier.padding(start = 16.dp).graphicsLayer { alpha = left },
-        )
-    }
-}
-
-@Composable
-private fun PreviousNote(note: String, at: ZonedDateTime, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.semantics(mergeDescendants = true) {}) {
-        Text(
-            text = stringResource(R.string.habit_detail_note_previous, rememberDateFormat(DATE_SKELETON).format(at)),
-            style = MaterialTheme.typography.labelSmall,
-            color = QuietInk.now,
-        )
-        Text(
-            text = note,
-            style = NoteStyle,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 2.dp),
-        )
-    }
+    Text(
+        text = "$length / ${BeadDrop.NOTE_MAX_LENGTH}",
+        style = MaterialTheme.typography.labelSmall,
+        color = QuietInk.now,
+        modifier = modifier.graphicsLayer { alpha = left },
+    )
 }
 
 private const val DATE_SKELETON = "MMMMd"
@@ -246,9 +207,6 @@ private const val DATE_TIME_SEPARATOR = " · "
 
 /** 남은 글자가 열 자쯤일 때부터 숫자를 보인다. */
 private const val COUNT_FROM = BeadDrop.NOTE_MAX_LENGTH - 12
-
-/** 앞 메모가 없어도 글자 수 한 줄의 자리는 비워 둔다: 숫자가 나와도 버튼이 밀리지 않는다. */
-private val FOOTER_MIN_HEIGHT = 16.dp
 
 /** 두 줄 높이. 짧은 글과 긴 글에서 시트 높이가 달라지지 않는다. */
 private val NOTE_MIN_HEIGHT = 64.dp

@@ -17,15 +17,14 @@ internal object HabitDetailReducer {
         is HabitDetailShelfIntent -> reduceShelf(state, intent)
         is HabitDetailSharedIntent -> SharedJarReducer.reduce(state, intent)
         is HabitDetailDialogIntent -> reduceDialog(state, intent)
-        is HabitDetailResurfaceIntent -> ResurfacedReducer.reduce(state, intent)
         else -> reduceJar(state, intent)
     }
 
     /** 담기·되돌리기·봉인: 병 자체에 대한 Intent. */
     private fun reduceJar(state: HabitDetailState, intent: HabitDetailIntent): HabitDetailState = when (intent) {
         HabitDetailIntent.DropBead ->
-            if (state.canDropBead) state.copy(showUndo = true, resurfaced = state.resurfaceOnDrop) else state
-        HabitDetailIntent.UndoLastBead -> state.copy(showUndo = false, resurfaced = null)
+            if (state.canDropBead) state.copy(showUndo = true) else state
+        HabitDetailIntent.UndoLastBead -> state.copy(showUndo = false)
         HabitDetailIntent.SealJar ->
             if (state.isJarFullPending && !state.isSealing) state.copy(isSealing = true) else state
         HabitDetailIntent.SealingFinished ->

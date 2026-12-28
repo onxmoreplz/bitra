@@ -49,9 +49,6 @@ class HabitDetailNightPopupsScreenshotTest {
     @Test
     fun beadAddedSnackbar() = capture("bead_added_snackbar") { BeadAddedSnackbarPreview() }
 
-    @Test
-    fun resurfacedNoteSlip() = capture("resurfaced_note_slip") { ResurfacedNoteSlipPreview() }
-
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme(content = content) }

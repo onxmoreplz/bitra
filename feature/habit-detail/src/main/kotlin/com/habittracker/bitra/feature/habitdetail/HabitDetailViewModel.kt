@@ -189,8 +189,6 @@ class HabitDetailViewModel @Inject constructor(
             HabitDetailIntent.SealJar,
             HabitDetailIntent.AppResumed,
             HabitDetailIntent.DismissUndo,
-            HabitDetailResurfaceIntent.DismissResurfaced,
-            HabitDetailResurfaceIntent.OpenResurfacedDay,
             HabitDetailNoteIntent.AddNoteToLastBead,
             is HabitDetailNoteIntent.EditBeadNote,
             is HabitDetailNoteIntent.TypeBeadNote,

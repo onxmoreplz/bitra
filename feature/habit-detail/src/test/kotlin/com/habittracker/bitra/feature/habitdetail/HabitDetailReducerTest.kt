@@ -1,6 +1,5 @@
 package com.habittracker.bitra.feature.habitdetail
 
-import com.habittracker.bitra.core.domain.ResurfacedNote
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.BeadColor
@@ -75,93 +74,6 @@ class HabitDetailReducerTest {
     fun undoLastBeadHidesUndo() {
         val state = HabitDetailReducer.reduce(loaded.copy(showUndo = true), HabitDetailIntent.UndoLastBead)
         assertFalse(state.showUndo)
-    }
-
-    private val oldNoted = BeadDrop(
-        "old",
-        "h",
-        Instant.parse("2026-09-01T12:00:00Z"),
-        note = "Rainy, but I still went.",
-    )
-
-    /** 되살리는 날이 정해진 비율로 오므로, 그런 날이 나올 때까지 날짜를 하루씩 민다. */
-    private fun stateOnResurfacingDay(todayBeads: Int = 0): HabitDetailState =
-        (0L until 60L).map {
-            loaded.copy(
-                habitId = "h",
-                drops = listOf(oldNoted),
-                today = today.plusDays(it),
-                zone = seoul,
-                todayBeads = todayBeads,
-            )
-        }.first { it.resurfaceOnDrop != null }
-
-    @Test
-    fun firstDropOfTheDayCanResurfaceAnOldNote() {
-        val state = stateOnResurfacingDay()
-        val after = HabitDetailReducer.reduce(state, HabitDetailIntent.DropBead)
-        assertEquals("old", after.resurfaced?.beadId)
-        assertEquals("Rainy, but I still went.", after.resurfaced?.note)
-    }
-
-    @Test
-    fun laterDropsOfTheSameDayNeverResurface() {
-        val first = stateOnResurfacingDay()
-        val later = first.copy(todayBeads = 1, totalBeads = first.totalBeads + 1)
-        assertEquals(null, HabitDetailReducer.reduce(later, HabitDetailIntent.DropBead).resurfaced)
-    }
-
-    /** 병을 열 때마다 새로 불러와 바로 담아 본다. 되살리는 날은 며칠에 하루라 60일 동안 뜬 메모를 모은다. */
-    private fun notesSeenOnReentry(habit: Habit, drops: List<BeadDrop>, firstDay: LocalDate): Set<String> =
-        (0L until 60L).mapNotNull { offset ->
-            val opened = HabitDetailReducer.reduce(HabitDetailState(), habit, drops, firstDay.plusDays(offset), seoul)
-            assertTrue(opened.canDropBead)
-            HabitDetailReducer.reduce(opened, HabitDetailIntent.DropBead).resurfaced?.note
-        }.toSet()
-
-    /** 100알을 채우고 뚜껑을 닫은 뒤 다시 들어와 담으면, 닫은 병의 메모가 새 병 위에 떴다 (2026-12-24). */
-    @Test
-    fun aSealedJarsNotesStayInThatJar() {
-        val full = drops(99, Instant.parse("2026-09-02T12:00:00Z")) + oldNoted
-        val seen = notesSeenOnReentry(habit.copy(sealedAtBeads = 100), full, today)
-        assertEquals(emptySet<String>(), seen)
-    }
-
-    @Test
-    fun theCurrentJarsNotesStillResurfaceAfterSealing() {
-        val full = drops(99, Instant.parse("2026-09-02T12:00:00Z")) + oldNoted
-        val next = BeadDrop("next", "h", Instant.parse("2026-10-01T12:00:00Z"), note = "Second jar")
-        val seen = notesSeenOnReentry(habit.copy(sealedAtBeads = 100), full + next, today)
-        assertEquals(setOf("Second jar"), seen)
-    }
-
-    /** 기기 날짜를 앞으로 돌려 담았다가 되돌리면, 새 구슬이 모두 뒷날로 적혀 담을 때마다 "그날 첫 구슬"이 되었다. */
-    @Test
-    fun beadsDatedAfterTodayDoNotMakeEveryDropTheFirstOfTheDay() {
-        val ahead = BeadDrop("ahead", "h", Instant.parse("2027-06-01T12:00:00Z"))
-        val seen = notesSeenOnReentry(habit, listOf(oldNoted, ahead), today)
-        assertEquals(emptySet<String>(), seen)
-    }
-
-    @Test
-    fun dismissingOrUndoingRemovesTheResurfacedNote() {
-        val shown = loaded.copy(resurfaced = ResurfacedNote("old", LocalDate.of(2026, 9, 1), "note", 30L))
-        assertEquals(null, HabitDetailReducer.reduce(shown, HabitDetailResurfaceIntent.DismissResurfaced).resurfaced)
-        assertEquals(null, HabitDetailReducer.reduce(shown, HabitDetailIntent.UndoLastBead).resurfaced)
-    }
-
-    @Test
-    fun openingTheResurfacedNoteOpensThatDayOnTheYearBoard() {
-        val day = LocalDate.of(2026, 9, 1)
-        val shown = loaded.copy(
-            drops = listOf(oldNoted),
-            beadsByDay = mapOf(day to 1),
-            resurfaced = ResurfacedNote("old", day, "note", 91L),
-        )
-        val after = HabitDetailReducer.reduce(shown, HabitDetailResurfaceIntent.OpenResurfacedDay)
-        assertEquals(2026, after.boardYear)
-        assertEquals(day, after.selectedBoardDay)
-        assertEquals(null, after.resurfaced)
     }
 
     @Test
@@ -423,17 +335,6 @@ class HabitDetailReducerTest {
         val opened = HabitDetailReducer.reduce(state, HabitDetailNoteIntent.EditBeadNote("b2"))
         assertEquals(3, opened.notedBead?.ordinal)
         assertEquals(opened.drops[2].droppedAt, opened.notedBead?.at?.toInstant())
-        assertEquals(null, opened.notedBead?.previous)
-    }
-
-    /** 새로 쓸 때 바로 앞에 남긴 내 메모를 함께 보인다. */
-    @Test
-    fun theNoteSheetRemembersTheNoteBeforeThisOne() {
-        val at = Instant.parse("2026-11-20T01:00:00Z")
-        val noted = drops(4, at).mapIndexed { i, d -> if (i < 2) d.copy(note = "note $i") else d }
-        val state = HabitDetailReducer.reduce(HabitDetailState(), habit, noted, today, seoul)
-        val opened = HabitDetailReducer.reduce(state, HabitDetailNoteIntent.EditBeadNote("b3"))
-        assertEquals("note 1", opened.notedBead?.previous?.note)
     }
 
     @Test

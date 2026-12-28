@@ -3,11 +3,6 @@
     <string name="habit_detail_back_description">Back</string>
     <string name="habit_detail_missing">This jar couldn’t be found.</string>
     <string name="habit_detail_undo">Undo</string>
-    <plurals name="habit_detail_resurfaced_ago">
-        <item quantity="one">Your note, %1$d day ago</item>
-        <item quantity="other">Your note, %1$d days ago</item>
-    </plurals>
-    <string name="habit_detail_resurfaced_open">Open that day</string>
     <string name="habit_detail_jar_full">Full and ready to seal</string>
     <string name="habit_detail_shelf_jar_title">Jar %1$d</string>
     <string name="habit_detail_shelf_jar_range">%1$s – %2$s</string>
@@ -49,7 +44,6 @@
     <string name="habit_detail_note_title">Add a note</string>
     <string name="habit_detail_note_edit_title">Edit note</string>
     <string name="habit_detail_note_placeholder">What happened today?</string>
-    <string name="habit_detail_note_previous">Last note · %1$s</string>
     <string name="habit_detail_note_save">Save</string>
     <string name="habit_detail_menu_invite">Invite someone</string>
     <string name="habit_detail_shared_you">You</string>

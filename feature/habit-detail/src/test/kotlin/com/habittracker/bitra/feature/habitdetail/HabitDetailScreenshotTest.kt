@@ -105,9 +105,6 @@ class HabitDetailScreenshotTest {
     fun fortuneSlipsEmpty() = capture("fortune_slips_empty") { FortuneSlipsEmptyPreview() }
 
     @Test
-    fun resurfacedNoteSlip() = capture("resurfaced_note_slip") { ResurfacedNoteSlipPreview() }
-
-    @Test
     fun editHabit() = capture("edit_habit") { EditHabitPagePreview() }
 
     @Test

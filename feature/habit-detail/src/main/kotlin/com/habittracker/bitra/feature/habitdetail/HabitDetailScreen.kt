@@ -63,15 +63,7 @@ internal fun HabitDetailRoute(
     // 자정을 넘기고 돌아왔을 때 "오늘" 이 어제로 남지 않게 한다
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onIntent(HabitDetailIntent.AppResumed) }
 
-    // 되살린 옛 메모 조각도 잠시 보였다가 사라진다
-    LaunchedEffect(state.resurfaced) {
-        if (state.resurfaced != null) {
-            delay(UNDO_VISIBLE_MILLIS)
-            viewModel.onIntent(HabitDetailResurfaceIntent.DismissResurfaced)
-        }
-    }
-
-    // 상대 구슬 도착 안내도 잠시 보였다가 사라진다. 그 사이 더 오면 수가 늘고 시간이 다시 흐른다
+    // 상대 구슬 도착 안내는 잠시 보였다가 사라진다. 그 사이 더 오면 수가 늘고 시간이 다시 흐른다
     LaunchedEffect(state.arrival) {
         if (state.arrival != null) {
             delay(UNDO_VISIBLE_MILLIS)
@@ -197,15 +189,6 @@ private fun SceneTopBar(
 ) {
     Box(modifier = modifier.fillMaxWidth()) {
         RoomInk(light) { BackButton(onBack = onBack) }
-        ResurfacedNoteSlip(
-            note = state.resurfaced,
-            color = state.resurfacedColor,
-            onOpen = { onIntent(HabitDetailResurfaceIntent.OpenResurfacedDay) },
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(top = RESURFACED_TOP_PADDING),
-        )
         // 가운데에는 오늘 날짜만 차분하게 둔다. 담기·도착 안내는 날짜 아래에 뜨므로 날짜는 늘 보인다 (2026-12-14)
         TopBarDate(
             visible = true,
@@ -277,7 +260,5 @@ private val SNACKBAR_STACK_OFFSET = 56.dp
 /** 담기·도착 안내가 상태 바에서 떨어지는 거리: 날짜 줄([DATE_ROW_HEIGHT]) 바로 아래, 벽감 위 여백에 뜬다. */
 private val TOAST_TOP_PADDING = 60.dp
 
-/** 담기 안내(위 [TOAST_TOP_PADDING]) 바로 아래. */
-private val RESURFACED_TOP_PADDING = 112.dp
 private val DateInk = Color(0xFF2D2926)
 private const val UNDO_VISIBLE_MILLIS = 4_000L

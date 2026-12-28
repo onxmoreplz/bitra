@@ -96,9 +96,6 @@ class HabitDetailKoScreenshotTest {
     fun fortuneSlipsEmpty() = capture("fortune_slips_empty") { FortuneSlipsEmptyPreview() }
 
     @Test
-    fun resurfacedNoteSlip() = capture("resurfaced_note_slip") { ResurfacedNoteSlipPreview() }
-
-    @Test
     fun editHabit() = capture("edit_habit") { EditHabitPagePreview() }
 
     @Test
@@ -109,9 +106,6 @@ class HabitDetailKoScreenshotTest {
 
     @Test
     fun beadNoteEmpty() = capture("bead_note_empty") { BeadNoteEmptyPreview() }
-
-    @Test
-    fun beadNoteFirst() = capture("bead_note_first") { BeadNoteFirstPreview() }
 
     @Test
     fun beadNoteLong() = capture("bead_note_long") { BeadNoteLongPreview() }
