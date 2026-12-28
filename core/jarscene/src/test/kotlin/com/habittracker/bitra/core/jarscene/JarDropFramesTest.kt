@@ -41,10 +41,14 @@ class JarDropFramesTest {
         assumeTrue(System.getenv("JAR_DROP_FRAMES") != null)
         val out = File("build/jar-drop-frames").apply { deleteRecursively(); mkdirs() }
         lateinit var simulation: JarSimulation
+        var frame = 0
+        val hits = File(out, "hits.csv")
         compose.setContent {
-            simulation = rememberJarSimulation(initialBeadCount = START_BEADS, capacity = CAPACITY, onImpact = {})
+            simulation = rememberJarSimulation(initialBeadCount = START_BEADS, capacity = CAPACITY, onImpact = {
+                hits.appendText("$frame,${it.speed},${it.surface},0,0\n")
+            })
             val paint = remember {
-                BeadPaint(List(CAPACITY) { if (it % 3 == 0) BeadColor.WOOD else BeadColor.WHITE })
+                BeadPaint(List(CAPACITY) { if (it % 2 == 0) BeadColor.WOOD else BeadColor.WHITE })
             }
             Box(Modifier.width(SCENE_WIDTH).height(SCENE_HEIGHT)) {
                 JarSceneView(simulation, paint, Modifier.fillMaxSize())
@@ -53,7 +57,6 @@ class JarDropFramesTest {
         // 미리 쌓는 동안은 시계가 저절로 흘러야 하고, 쌓은 뒤부터 한 프레임씩 직접 넘긴다
         compose.waitUntil(WAIT_MILLIS) { simulation.frame > 0L }
         compose.mainClock.autoAdvance = false
-        var frame = 0
         // 구슬이 움직이는 동안은 화면이 "한가하지" 않아 captureToImage 가 기다리다 시간 초과가 난다.
         // 그래서 창의 뷰를 직접 비트맵에 그린다.
         val root = compose.activity.window.decorView
@@ -86,7 +89,7 @@ class JarDropFramesTest {
 
     private companion object {
         const val CAPACITY = 100
-        const val START_BEADS = 30
+        const val START_BEADS = 2
         const val SINGLE_DROPS = 4
         const val BURST = 6
         const val LEAD_FRAMES = 20
