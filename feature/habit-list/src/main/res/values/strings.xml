@@ -40,7 +40,7 @@
     <string name="habit_list_join_with_code">Join with a code</string>
     <string name="habit_list_shared_with">with %1$s</string>
     <string name="habit_list_guest_over_title">All your jars came with you</string>
-    <string name="habit_list_guest_over_message">On the free plan, you can add beads to the jar you made first. The others keep their records, and you can fill them again with Bitra Plus.</string>
+    <string name="habit_list_guest_over_message">On the free plan, you can add beads to the jar you made first. The others keep their records, and you can fill them again with Bitra\u00A0Plus.</string>
     <string name="habit_list_guest_over_ok">OK</string>
     <string name="habit_list_olive_grew">Your olive tree grew</string>
     <string name="habit_list_olive_grew_complete">Your olive tree is fully grown</string>

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +34,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraAccent
 import com.habittracker.bitra.core.designsystem.component.BitraOnAccent
+import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.monthWeeks
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import java.time.DayOfWeek

@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -54,6 +53,7 @@ import com.habittracker.bitra.core.designsystem.component.Lamp
 import com.habittracker.bitra.core.designsystem.component.NoThreadNotes
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.THREAD_COLUMN
+import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.ThreadNote
 import com.habittracker.bitra.core.designsystem.component.ThreadRow
 import com.habittracker.bitra.core.designsystem.component.drawNightHalo

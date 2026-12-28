@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.BeadStyle
 

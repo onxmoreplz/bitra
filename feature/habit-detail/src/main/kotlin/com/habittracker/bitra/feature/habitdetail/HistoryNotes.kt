@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +29,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraSheet
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.NoThreadNotes
 import com.habittracker.bitra.core.designsystem.component.NoteStyle
+import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.ThreadRow
 import com.habittracker.bitra.core.designsystem.component.alignTextButtonStart
 import com.habittracker.bitra.core.designsystem.component.rememberDateFormat

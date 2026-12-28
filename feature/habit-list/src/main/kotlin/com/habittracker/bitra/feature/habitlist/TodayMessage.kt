@@ -2,13 +2,13 @@ package com.habittracker.bitra.feature.habitlist
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.Text
 
 /**
  * 날짜 아래 안내: 첫 줄에 이름을 부르고, 다음 줄에 오늘의 습관이 어디까지 왔는지 알려 준다 (2026-12-24).

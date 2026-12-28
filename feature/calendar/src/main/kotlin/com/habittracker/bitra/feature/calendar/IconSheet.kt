@@ -19,7 +19,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.CalendarPiece
+import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.alignTextButtonEnd
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.ScheduleKind

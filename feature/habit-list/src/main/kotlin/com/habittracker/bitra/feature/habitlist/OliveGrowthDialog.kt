@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -32,6 +31,7 @@ import androidx.compose.ui.window.Dialog
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.OliveStages
+import com.habittracker.bitra.core.designsystem.component.Text
 
 /**
  * 앱을 열었더니 올리브나무가 자랐을 때 띄우는 팝업 (2026-12-21, 2026-12-26 다시 만듦).

@@ -36,3 +36,9 @@
 - Why: 앱 전체가 밤에 어두워진다. 색 하나를 낮으로만 정하면 밤에 그 자리만 하얗게 남거나 글자가 사라진다.
 - Verified by: `*NightScreenshotTest`·`*NightPopupsScreenshotTest` 의 기준 이미지 (TEST-05). 새 화면이나 시트를 만들면 밤 캡처도 더한다
 - Origin: 2026-12-28 밤 테마를 앱 전체로 넓힘 (사용자 요청)
+
+### CMP-07 글은 designsystem 의 `Text` 로 쓰고, 안내 글은 문장마다 줄을 바꾼다
+- Rule: Material 의 `Text` 대신 `core.designsystem.component.Text` 를 쓴다. 어절 안에서 줄이 끊기지 않고, 여러 줄이면 줄 길이가 고르다. 두 문장이 넘는 한국어 안내 글(시트·창·알림·설명)은 `values-ko` 에서 문장 끝에 `\n` 을 둔다. 한 줄에 들어가는 짧은 글(24자 이하), 읽어 주기만 하는 글(`*_description`), 상단바 알림, 약관 동의 글은 예외다. "Bitra Plus" 는 띄어쓰기를 `\u00A0` 으로 적어 갈라지지 않게 한다.
+- Why: 기기의 어절 줄바꿈은 Android 15 부터 한국어에 듣는다. 그 아래에서는 "로그인 / 할", "연 / 결되면" 처럼 낱말 가운데가 끊겨 읽기 어렵고 조잡해 보인다.
+- Verified by: detekt `ForbiddenImport`(Material `Text`), `KeepWordsTest`, 한국어 화면 캡처(`ko/`, Android 14 로 그린다)
+- Origin: 2026-12-28 사용자 요청 "문장 줄바꿈 고려 좀 해줘. 이런 디테일 하나하나 중요해"

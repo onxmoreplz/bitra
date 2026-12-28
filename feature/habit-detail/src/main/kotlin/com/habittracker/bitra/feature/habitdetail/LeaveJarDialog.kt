@@ -28,7 +28,7 @@ internal fun LeaveJarDialog(
     } else {
         stringResource(R.string.habit_detail_leave_alone)
     }
-    val copy = if (myBeads > 0) " " + stringResource(R.string.habit_detail_leave_own_jar) else ""
+    val copy = if (myBeads > 0) "\n" + stringResource(R.string.habit_detail_leave_own_jar) else ""
     BitraConfirmDialog(
         title = stringResource(R.string.habit_detail_leave_title, state.title),
         message = stays + copy,

@@ -38,6 +38,8 @@ style:
         reason: '묻는 창은 BitraConfirmDialog, 알리는 창은 BitraAlertDialog 를 쓴다 (CMP-05).'
       - value: 'androidx.compose.material3.Switch'
         reason: '스위치는 BitraSwitch 를 쓴다 (CMP-05).'
+      - value: 'androidx.compose.material3.Text'
+        reason: '글은 designsystem 의 Text 를 쓴다. 어절 안에서 줄이 끊기지 않는다 (CMP-07).'
     excludes: ['**/theme/TextDp.kt']
   MagicNumber:
     # 색상 hex, dp 값 등 프로퍼티 선언의 리터럴은 허용

@@ -3,7 +3,7 @@
     <string name="account_back">Back</string>
 
     <string name="account_sign_in_title">Keep your beads safe</string>
-    <string name="account_sign_in_body">The jar you have now comes with you. On the free plan, you can add beads to the jar you made first. Bitra Plus opens the rest.</string>
+    <string name="account_sign_in_body">The jar you have now comes with you. On the free plan, you can add beads to the jar you made first. Bitra\u00A0Plus opens the rest.</string>
     <string name="account_sign_in_benefit_together">Fill one jar together with someone</string>
     <string name="account_sign_in_benefit_backup">Your beads are backed up</string>
     <string name="account_sign_in_benefit_new_phone">Pick up where you left off on a new phone</string>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="paywall_title">Keep every habit in a jar</string>
-    <string name="paywall_body">Bitra Plus lifts the limits on how many jars you can have.</string>
+    <string name="paywall_body">Bitra\u00A0Plus lifts the limits on how many jars you can have.</string>
     <string name="paywall_benefit_jars">As many jars as you like</string>
     <string name="paywall_benefit_shared">Join more than one shared jar</string>
     <string name="paywall_benefit_calendar">Pin icons to your calendar days</string>
     <string name="paywall_plan_monthly">Monthly</string>
     <string name="paywall_plan_yearly">Yearly</string>
-    <string name="paywall_plan_other">Bitra Plus</string>
+    <string name="paywall_plan_other">Bitra\u00A0Plus</string>
     <string name="paywall_price_per_month">%1$s / month</string>
     <string name="paywall_price_per_year">%1$s / year</string>
     <string name="paywall_subscribe">Subscribe</string>
@@ -17,11 +17,11 @@
     <string name="paywall_unavailable_title">Plans aren’t showing yet</string>
     <string name="paywall_unavailable">Plans and prices come from Google Play, so they appear once Play can be reached and the plan is open for this app. Your jars keep working in the meantime. Try again in a moment, or come back later.</string>
     <string name="paywall_free_plan">Free accounts keep one jar of their own and can join one shared jar.</string>
-    <string name="paywall_notice_pending">Your payment is still pending. Bitra Plus turns on once it goes through.</string>
+    <string name="paywall_notice_pending">Your payment is still pending. Bitra\u00A0Plus turns on once it goes through.</string>
     <string name="paywall_notice_failed">Couldn’t complete the purchase. Try again in a moment.</string>
     <string name="paywall_notice_nothing_to_restore">No subscription found for this Google account.</string>
     <string name="paywall_notice_unconfirmed">Couldn’t check your purchases. Check your connection and try again.</string>
-    <string name="paywall_subscribed_title">You have Bitra Plus</string>
+    <string name="paywall_subscribed_title">You have Bitra\u00A0Plus</string>
     <string name="paywall_subscribed_body">Thanks for supporting Bitra. You can change or cancel your plan in Google Play.</string>
     <string name="paywall_manage">Manage subscription</string>
     <string name="paywall_legal">Subscriptions renew automatically until you cancel in Google Play. By subscribing, you agree to the %1$s and %2$s.</string>

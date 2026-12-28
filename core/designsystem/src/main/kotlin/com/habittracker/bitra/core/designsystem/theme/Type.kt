@@ -140,7 +140,7 @@ private val BaseTypography = Typography(
 /**
  * 모든 글 스타일의 줄바꿈: 줄 길이를 고르게 나누고, 낱말(한국어는 어절) 안에서 끊지 않는다 (2026-12-24).
  * `Text(style = …)` 는 테마가 깔아 둔 기본 글 스타일을 물려받지 않아, 스타일마다 적어 두어야 듣는다.
- * 어절을 지키는 것은 Android 13 이상에서 기기가 지원할 때만이다.
+ * 한국어 어절은 Android 15 부터 듣는다. 그 아래 기기까지 지키는 일은 [com.habittracker.bitra.core.designsystem.component.Text] 가 맡는다.
  */
 internal val BitraLineBreak = LineBreak(
     strategy = LineBreak.Strategy.HighQuality,
