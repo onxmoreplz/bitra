@@ -149,7 +149,7 @@ private fun PageBody(
         // 짧은 글이어도 종이 어디를 눌러도 쓸 수 있게 입력칸이 남은 높이를 채운다
         val rest = (maxHeight - DateHeight).coerceAtLeast(0.dp)
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Box(modifier = Modifier.fillMaxWidth().height(DateHeight).padding(start = PageStart, end = TurnsEnd)) {
+            Box(modifier = Modifier.fillMaxWidth().height(DateHeight).padding(start = PageSide, end = TurnsEnd)) {
                 BigDate(date = state.date, modifier = Modifier.padding(top = DateTop))
                 if (!state.isEditing) {
                     PageTurns(state = state, onIntent = onIntent, modifier = Modifier.align(Alignment.CenterEnd))

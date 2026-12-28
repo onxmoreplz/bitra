@@ -136,7 +136,7 @@ private fun MonthAndDay(
                 state = state,
                 onIntent = onIntent,
                 dayHeight = dayHeight,
-                modifier = Modifier.padding(start = PageStart - GridInset, end = PageEnd - GridEndInset),
+                modifier = Modifier.padding(horizontal = PageSide - GridInset),
             )
             PaperLine(modifier = Modifier.padding(top = LineTop).pageSides())
             DayTitle(date = selected, state = state)
@@ -214,8 +214,6 @@ internal fun OpenButton(
 private val DayTitleStyle = TextStyle(fontFamily = MaruBuri, fontSize = 17.textDp, lineHeight = 24.textDp)
 private val TimeStyle = TextStyle(fontFamily = GowunDodum, fontSize = 12.textDp, lineHeight = 16.textDp)
 
-/** 마지막 칸의 숫자 끝이 종이 여백에 오게 달력을 오른쪽으로 조금 넓힌다. */
-private val GridEndInset = 8.dp
 private val LineTop = 14.dp
 private val DayTitleHeight = 66.dp
 private val TextMinHeight = 124.dp

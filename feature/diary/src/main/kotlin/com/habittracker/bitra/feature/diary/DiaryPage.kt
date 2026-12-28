@@ -16,10 +16,12 @@ import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.isUnfolded
 import com.habittracker.bitra.core.designsystem.component.pageLit
 import com.habittracker.bitra.core.designsystem.theme.DaylightTheme
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
@@ -27,8 +29,9 @@ import com.habittracker.bitra.core.designsystem.theme.textDp
 import kotlin.math.roundToInt
 
 /**
- * 다이어리의 모든 화면이 놓이는 종이 (2026-12-28 사용자 선택 "책 한 쪽"): 화면 전체가 펼친 책의 한 쪽이고, 왼쪽 끝에 책이 접히는
- * 골이 조금 보인다. [spread] 면 골이 가운데에 와 두 쪽이 된다. 줄을 긋지 않고 소품을 두지 않는다. 볕의 그늘만 아래쪽에 옅게 진다.
+ * 다이어리의 모든 화면이 놓이는 종이 (2026-12-28 사용자 선택 "책 한 쪽"). 폰에서는 평평한 한 장이다: 왼쪽 끝의 골 그늘은
+ * 뺐다 (2026-12-29 사용자 요청). 책이 접히는 골은 펼친 폴드·태블릿에서만 보인다: 왼쪽 끝에, [spread] 면 가운데에.
+ * 줄을 긋지 않고 소품을 두지 않는다. 볕의 그늘도 펼친 화면에만 진다.
  * 종이는 화면에 붙어 있어 글이 스크롤되거나 키보드가 올라와도 움직이지 않는다. 밤에도 등 아래의 종이라 적힌 글자색 그대로다.
  */
 @Composable
@@ -38,22 +41,34 @@ internal fun PaperScreen(
     spread: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val paper = ImageBitmap.imageResource(if (spread) R.drawable.diary_page_spread else R.drawable.diary_page)
+    val curl = if (isUnfolded() && !spread) PageCurl else 0.dp
+    val paper = ImageBitmap.imageResource(
+        when {
+            spread -> R.drawable.diary_page_spread
+            curl > 0.dp -> R.drawable.diary_page_fold
+            else -> R.drawable.diary_page
+        },
+    )
     DaylightTheme {
         DiaryTypography {
             Surface(color = PaperFill, contentColor = PressInk, modifier = modifier.fillMaxSize().pageLit(light)) {
-                Box(modifier = Modifier.fillMaxSize().drawBehind { drawPaper(paper, spread) }) { content() }
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .drawBehind { drawPaper(paper, curl) }
+                        .padding(start = if (curl > 0.dp) GutterRoom else 0.dp),
+                ) { content() }
             }
         }
     }
 }
 
-/** 골과 그 옆의 휘어진 곳은 폭을 지키고, 고른 면만 화면에 맞춰 늘인다. 두 쪽 그림은 통째로 맞춘다. */
-private fun DrawScope.drawPaper(paper: ImageBitmap, spread: Boolean) {
+/** 왼쪽 끝의 골과 그 옆의 휘어진 곳([curlWidth])은 폭을 지키고, 나머지 고른 면만 화면에 맞춰 늘인다. */
+private fun DrawScope.drawPaper(paper: ImageBitmap, curlWidth: Dp) {
     val width = size.width.roundToInt()
     val height = size.height.roundToInt()
-    val curlSource = if (spread) 0 else (paper.width * (PageCurl / PaperWidth)).roundToInt()
-    val curl = if (spread) 0 else PageCurl.roundToPx()
+    val curlSource = (paper.width * (curlWidth / PaperWidth)).roundToInt()
+    val curl = curlWidth.roundToPx()
     fun slice(from: Int, count: Int, x: Int, shown: Int) = drawImage(
         image = paper,
         srcOffset = IntOffset(from, 0),
@@ -72,11 +87,10 @@ internal fun PaperLine(modifier: Modifier = Modifier) {
     HorizontalDivider(thickness = LineWidth, color = LineInk, modifier = modifier)
 }
 
-/** 한 쪽의 글이 놓이는 폭. 왼쪽은 골을 비켜 조금 더 넓게 둔다. */
-internal fun Modifier.pageSides(): Modifier = padding(start = PageStart, end = PageEnd)
+/** 한 쪽의 글이 놓이는 폭. */
+internal fun Modifier.pageSides(): Modifier = padding(horizontal = PageSide)
 
-internal val PageStart = 42.dp
-internal val PageEnd = 28.dp
+internal val PageSide = 28.dp
 
 /** 종이에 쓴 글: 고운돋움. */
 internal val PageText = TextStyle(
@@ -99,6 +113,9 @@ private val PaperFill = Color(0xFFF1EEE9)
 private val LineInk = Color(0xFFC9BFB1)
 private val LineWidth = 0.8.dp
 
-/** 폰 그림의 폭과, 그 왼쪽에서 늘이지 않는 폭. `scripts/diary/render_diary_page.py` 의 치수와 같다. */
+/** 왼쪽 끝에 골이 보일 때 글이 비켜서는 폭. */
+private val GutterRoom = 14.dp
+
+/** 골이 있는 한 쪽 그림의 폭과, 그 왼쪽에서 늘이지 않는 폭. `scripts/diary/render_diary_page.py` 의 치수와 같다. */
 private val PaperWidth = 412.dp
 private val PageCurl = 72.dp
