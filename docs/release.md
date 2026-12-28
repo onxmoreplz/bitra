@@ -191,7 +191,7 @@ OpenGL ES 3.0 미만 기기에는 스토어가 앱을 보여주지 않는다 (`u
 
 ### 6단계. 첫 업로드 → 앱 서명 키 등록 → 다시 빌드 [사람]
 
-1. [ ] GitHub 저장소 → Actions → 가장 최근 성공한 `Android CI` 실행 → Artifacts 의 `habittracker-release-…` 를 내려 받는다 → `app-release.aab` (같은 폴더의 `mapping.txt` 는 크래시 분석용으로 보관).
+1. [ ] GitHub 저장소 → Actions → `Android CI` → **Run workflow** (develop) 로 출시 빌드를 돌린다 (푸시 때는 만들지 않고, 하루 한 번과 직접 실행할 때만 만든다) → 그 실행의 Artifacts 의 `habittracker-release-…` 를 내려 받는다 → `app-release.aab` (같은 폴더의 `mapping.txt` 는 크래시 분석용으로 보관).
    - **이 aab 는 3-4 의 Secrets 를 등록한 *뒤*에 돈 CI 실행이어야 한다.** 이전 실행의 aab 는 가짜 Firebase 설정이다.
    - `versionCode` 는 CI 실행 번호라 매번 오른다 (Play 는 같은 versionCode 를 다시 받지 않는다). `versionName` 은 `app/build.gradle.kts` 의 `"1.0"`.
 2. [ ] Play Console → 테스트 → **비공개 테스트** → 트랙 만들기 → 테스터(1단계의 그룹) 등록 → 새 버전 만들기 → aab 업로드 → 출시 노트 → 검토 → 출시.
