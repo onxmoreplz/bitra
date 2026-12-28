@@ -46,12 +46,12 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           ffmpeg -loglevel error -framerate 60 -i core/jarscene/build/jar-drop-frames/f%04d.jpg \
             -vf "crop=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -pix_fmt yuv420p -crf 20 /tmp/jar-drop.mp4
-          cp core/jarscene/build/jar-drop-frames/f0000.jpg /tmp/first.jpg
+          cp core/jarscene/build/jar-drop-frames/hits.csv /tmp/hits.csv
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan video-artifacts
           git rm -rf -q . || true
-          cp /tmp/jar-drop.mp4 jar-drop.mp4
-          git add jar-drop.mp4
+          cp /tmp/jar-drop.mp4 /tmp/hits.csv .
+          git add jar-drop.mp4 hits.csv
           git commit -q -m "jar drop video"
           git push -f origin video-artifacts

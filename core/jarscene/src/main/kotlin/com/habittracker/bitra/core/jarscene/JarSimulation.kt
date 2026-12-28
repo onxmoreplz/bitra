@@ -14,7 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.physics.BeadWorld
-import com.habittracker.bitra.core.physics.ImpactEvent
 import com.habittracker.bitra.core.physics.PhysicsConfig
 import com.habittracker.bitra.core.physics.Vec3
 import java.util.concurrent.ConcurrentHashMap
@@ -32,12 +31,14 @@ private const val MAX_FRAME_GAP_SECONDS = 0.1f
 /**
  * 물리 시간을 실제 시간보다 느리게 흘린다 (2026-12-09, 차분한 느낌). 1보다 작을수록 구슬이 천천히 떨어진다.
  * 물리 엔진(고정 타임스텝)은 건드리지 않고 한 프레임에 몇 스텝을 돌릴지만 줄인다 (PHY-02).
- * 충돌 속력도 이 비율만큼 작아져 소리·진동이 조금 약해진다.
  */
 private const val TIME_SCALE = 0.6f
 private const val STATS_EVERY_FRAMES = 30
 private const val STEPS_BETWEEN_QUEUED_DROPS = 6
 private const val SPAWN_HEIGHT_ABOVE_RIM = 0.03f
+
+/** 눈앞에서 떨어뜨리는 구슬이 입구 위에서 나타나는 높이 (병 높이에 대한 비율). 작은 병에서도 장면 위로 넘치지 않는다. */
+internal const val WATCHED_SPAWN_RISE = 0.28f
 private const val SPAWN_SPREAD = 0.4f
 private const val DROP_SPEED = -0.2f
 private const val RANDOM_SEED = 7
@@ -58,7 +59,7 @@ private const val LID_CLOSE_MILLIS = 520f
 internal class JarSimulation(
     initialBeadCount: Int,
     private val initialPositions: List<Vec3?> = emptyList(),
-    private val config: PhysicsConfig = PhysicsConfig(),
+    private val config: PhysicsConfig = PhysicsConfig.Watched,
     private val capacity: Int = BeadWorld.TUMBLER_CAPACITY,
 ) {
 
@@ -141,10 +142,10 @@ internal class JarSimulation(
     }
 
     /**
-     * 화면이 떠 있는 동안 실행되는 루프. [onImpact] 는 프레임당 가장 센 충돌 하나로,
+     * 화면이 떠 있는 동안 실행되는 루프. [onImpact] 는 방금 떨어뜨린 구슬이 부딪힐 때마다,
      * [onSettle] 은 무더기가 멈출 때마다 모든 구슬 위치(담은 순서)로 호출된다.
      */
-    suspend fun run(onImpact: (ImpactEvent) -> Unit, onSettle: (List<Vec3>) -> Unit) {
+    suspend fun run(onImpact: (BeadHit) -> Unit, onSettle: (List<Vec3>) -> Unit) {
         prefill()
         if (world.beadCount > 0) onSettle(world.positions())
         while (true) {
@@ -166,11 +167,13 @@ internal class JarSimulation(
         val count = target
         if (count == 0) return
         // 같은 더미를 이미 한 번 계산했으면 물리를 다시 돌리지 않고 바로 놓는다 (2026-12-18)
-        val filled = SettledWorlds.restore(config, capacity, count, initialPositions)
+        // 더미는 기본 물리로 쌓고, 화면에서 떨어뜨리는 구슬만 [PhysicsConfig.Watched] 로 튕긴다 (2026-12-28)
+        val pile = PhysicsConfig()
+        val resting = SettledWorlds.positions(pile, capacity, count, initialPositions)
             ?: withContext(Dispatchers.Default) {
-                SettledWorlds.compute(config, capacity, count, initialPositions, random)
+                SettledWorlds.compute(pile, capacity, count, initialPositions, random).positions()
             }
-        world = filled
+        world = asleepWorld(config, capacity, resting)
         refreshCounters()
         frame++
     }
@@ -188,9 +191,9 @@ internal class JarSimulation(
         frame++
     }
 
-    private val feedback = ImpactFeedbackGate()
+    private val feedback = ImpactFeedbackGate(world.capacity)
 
-    private suspend fun runUntilAsleep(onImpact: (ImpactEvent) -> Unit) {
+    private suspend fun runUntilAsleep(onImpact: (BeadHit) -> Unit) {
         var lastFrameNanos = -1L
         var accumulatedSeconds = 0f
         world.copyPositionsInto(previousPositions)
@@ -213,8 +216,7 @@ internal class JarSimulation(
                 }
                 statsNanos += System.nanoTime() - started
                 statsFrames++
-                val strongest = world.drainImpacts().maxByOrNull { it.speed }
-                if (strongest != null && feedback.allows()) onImpact(strongest)
+                feedback.pick(world.drainImpacts())?.let { onImpact(hitOf(it)) }
                 if (statsFrames == STATS_EVERY_FRAMES) {
                     averageStepMillis = statsNanos / NANOS_PER_MILLI / statsFrames
                     statsNanos = 0L
@@ -236,13 +238,20 @@ internal class JarSimulation(
             stepsUntilNextDrop--
             return
         }
-        world.addBead(spawnPoint(world), Vec3(0f, DROP_SPEED, 0f))
+        val spawn = spawnPointIn(world, random, rise = world.jar.height * WATCHED_SPAWN_RISE)
+        world.addBead(spawn, Vec3(0f, DROP_SPEED, 0f))
         latestDropped = world.beadCount - 1
-        feedback.onDrop()
+        feedback.onDrop(latestDropped)
         stepsUntilNextDrop = STEPS_BETWEEN_QUEUED_DROPS
     }
 
-    private fun spawnPoint(into: BeadWorld): Vec3 = spawnPointIn(into, random)
+    private fun hitOf(impact: FallingImpact) = BeadHit(
+        speed = impact.speed,
+        surface = impact.surface,
+        isFirst = impact.isFirst,
+        side = (world.positionOf(impact.bead).x / world.jar.widestRadius()).coerceIn(-1f, 1f),
+        fill = world.beadCount.toFloat() / world.capacity,
+    )
 
     private fun refreshCounters() {
         beadCount = world.beadCount
@@ -279,11 +288,11 @@ private fun settledWorld(
 internal fun settledWorldFor(capacity: Int, count: Int, saved: List<Vec3?>): BeadWorld =
     settledWorld(PhysicsConfig(), capacity, count, saved, Random(RANDOM_SEED))
 
-private fun spawnPointIn(into: BeadWorld, random: Random): Vec3 {
+private fun spawnPointIn(into: BeadWorld, random: Random, rise: Float = SPAWN_HEIGHT_ABOVE_RIM): Vec3 {
     val jar = into.jar
     val angle = random.nextFloat() * 2f * Math.PI.toFloat()
     val radius = random.nextFloat() * jar.innerRadiusAt(jar.height) * SPAWN_SPREAD
-    return Vec3(radius * cos(angle), jar.height + SPAWN_HEIGHT_ABOVE_RIM, radius * sin(angle))
+    return Vec3(radius * cos(angle), jar.height + rise, radius * sin(angle))
 }
 
 /**
@@ -306,6 +315,13 @@ fun cachedSettledPile(beadCount: Int, capacity: Int = BeadWorld.TUMBLER_CAPACITY
     SettledWorlds.positions(PhysicsConfig(), capacity, beadCount, emptyList())
         ?.let { found -> SettledPile(found.map { BeadPosition(it.x, it.y, it.z) }) }
 
+/** 이미 멈춘 더미를 다시 계산하지 않고 잠든 병으로 놓는다. */
+private fun asleepWorld(config: PhysicsConfig, capacity: Int, resting: List<Vec3>): BeadWorld =
+    BeadWorld.tumbler(config, capacity).also { world ->
+        resting.forEach { world.addBead(it) }
+        world.restAtCurrentPositions()
+    }
+
 /**
  * 쌓여 멈춘 더미의 위치를 (병 크기, 구슬 수, 저장된 위치)별로 기억한다. 계산은 고정 시드라 같은 입력이면 늘 같은 결과이고,
  * 병마다 물리를 멈출 때까지 돌리던 일(목록을 스크롤할 때마다 새 병이 나타나며 CPU 를 쓰던 것)을 한 번으로 줄인다.
@@ -318,15 +334,6 @@ private object SettledWorlds {
 
     fun positions(config: PhysicsConfig, capacity: Int, count: Int, saved: List<Vec3?>): List<Vec3>? =
         cache[Key(config, capacity, count, saved)]
-
-    /** 기억해 둔 더미를 이미 잠든 병으로 되살린다. 없으면 null. */
-    fun restore(config: PhysicsConfig, capacity: Int, count: Int, saved: List<Vec3?>): BeadWorld? =
-        positions(config, capacity, count, saved)?.let { found ->
-            BeadWorld.tumbler(config, capacity).also { world ->
-                found.forEach { world.addBead(it) }
-                world.restAtCurrentPositions()
-            }
-        }
 
     fun compute(config: PhysicsConfig, capacity: Int, count: Int, saved: List<Vec3?>, random: Random): BeadWorld {
         val world = settledWorld(config, capacity, count, saved, random)
@@ -343,7 +350,7 @@ private object SettledWorlds {
 internal fun rememberJarSimulation(
     initialBeadCount: Int,
     capacity: Int,
-    onImpact: (ImpactEvent) -> Unit,
+    onImpact: (BeadHit) -> Unit,
     // 처음 한 번만 읽으므로 목록 대신 만드는 함수를 받는다 (Compose 안정성 규칙)
     initialPositions: () -> List<Vec3?> = { emptyList() },
     onSettle: (List<Vec3>) -> Unit = {},

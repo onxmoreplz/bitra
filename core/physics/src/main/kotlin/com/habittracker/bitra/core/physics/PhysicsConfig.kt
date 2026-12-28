@@ -8,6 +8,9 @@ package com.habittracker.bitra.core.physics
  * @property solverIterations 서브스텝마다 충돌 해소를 반복하는 횟수. 클수록 구슬 무더기가 덜 파고든다.
  * @property damping 서브스텝마다 속도에서 빼는 비율 (공기 저항 + 수치 안정화).
  * @property restitution 충돌 시 법선 방향 속도가 튕겨 나가는 비율 (0 = 안 튐, 1 = 완전 탄성).
+ * @property beadRestitution 떨어진 구슬이 쌓인 구슬에 부딪혔을 때 튕겨 나가는 비율. 0 이면 닿는 순간 멎는다.
+ *   더미는 무거워 밀리지 않는 것으로 보고, 나중에 들어온 구슬만 튕긴다.
+ * @property openMouth 위에서 들어오는 구슬을 입구의 보이지 않는 뚜껑이 막지 않는다. 올라가던 구슬은 늘 막는다 (PHY-05).
  * @property friction 벽·바닥 접촉 시 접선 방향 속도를 잃는 비율.
  * @property sleepWindowSteps 이 스텝 수 동안의 이동 거리로 정지 여부를 판단한다.
  * @property sleepDistance 판단 구간 동안 모든 구슬의 이동 거리가 이 값 이하면 시뮬레이션을 재운다.
@@ -28,6 +31,8 @@ data class PhysicsConfig(
     val solverIterations: Int = 2,
     val damping: Float = 0.004f,
     val restitution: Float = 0.3f,
+    val beadRestitution: Float = 0f,
+    val openMouth: Boolean = false,
     val friction: Float = 0.2f,
     val sleepWindowSteps: Int = 30,
     val sleepDistance: Float = 0.0003f,
@@ -47,7 +52,13 @@ data class PhysicsConfig(
 
     internal val subStep: Float get() = timeStep / substeps
 
-    private companion object {
-        const val FRAMES_PER_SECOND = 60f
+    companion object {
+        private const val FRAMES_PER_SECOND = 60f
+
+        /**
+         * 화면에서 눈으로 보는 낙하 (2026-12-28). 입구 위에서 들어와 유리와 구슬에 두세 번 튕긴 뒤 멎는다.
+         * 화면 밖에서 더미를 쌓을 때는 기본값을 써서, 멈춘 병의 모양은 이전과 같다.
+         */
+        val Watched = PhysicsConfig(restitution = 0.5f, beadRestitution = 0.45f, friction = 0.1f, openMouth = true)
     }
 }

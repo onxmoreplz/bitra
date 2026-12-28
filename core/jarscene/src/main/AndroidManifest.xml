@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 구슬이 부딪힌 세기에 맞춘 진동 (ImpactHaptics). 묻지 않는 일반 권한이다 -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+</manifest>

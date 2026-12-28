@@ -40,8 +40,10 @@ internal class ContactSolver(
         return drained
     }
 
-    private fun record(beadIndex: Int, approachSpeed: Float, surface: ImpactEvent.Surface) {
-        if (recording && approachSpeed > config.impactSpeed) impacts += ImpactEvent(beadIndex, approachSpeed, surface)
+    private fun record(beadIndex: Int, approachSpeed: Float, surface: ImpactEvent.Surface, other: Int = NONE) {
+        if (recording && approachSpeed > config.impactSpeed) {
+            impacts += ImpactEvent(beadIndex, approachSpeed, surface, other)
+        }
     }
 
     /** 겹친 구슬 쌍을 중심선 방향으로 절반씩 밀어낸다. */
@@ -64,7 +66,7 @@ internal class ContactSolver(
                 (y[i] - prevY[i] - y[j] + prevY[j]) * dy +
                 (z[i] - prevZ[i] - z[j] + prevZ[j]) * dz
             ) / distance
-        record(i, approach / config.subStep, ImpactEvent.Surface.BEAD)
+        record(i, approach / config.subStep, ImpactEvent.Surface.BEAD, other = j)
         val push = (minDistance - distance) * HALF / distance
         x[i] -= dx * push
         y[i] -= dy * push
@@ -72,6 +74,28 @@ internal class ContactSolver(
         x[j] += dx * push
         y[j] += dy * push
         z[j] += dz * push
+        if (config.beadRestitution > 0f && approach / config.subStep > BOUNCE_MIN_SPEED) bounceOff(i, j, approach)
+    }
+
+    /**
+     * 막 겹침을 푼 두 구슬 가운데 나중에 들어온 [j] 만 [approach] 의 [PhysicsConfig.beadRestitution] 배로 튕긴다.
+     * 위치만 떼어 놓으면 더미에 닿는 순간 멎어, 떨어진 구슬이 달라붙는 것처럼 보였다 (2026-12-28).
+     */
+    private fun bounceOff(i: Int, j: Int, approach: Float) = with(state) {
+        val dx = x[j] - x[i]
+        val dy = y[j] - y[i]
+        val dz = z[j] - z[i]
+        val distanceSq = dx * dx + dy * dy + dz * dz
+        val distance = sqrt(distanceSq)
+        val left = (
+            (x[i] - prevX[i] - x[j] + prevX[j]) * dx +
+                (y[i] - prevY[i] - y[j] + prevY[j]) * dy +
+                (z[i] - prevZ[i] - z[j] + prevZ[j]) * dz
+            ) / distance
+        val kick = (left + approach * config.beadRestitution) / distance
+        prevX[j] -= dx * kick
+        prevY[j] -= dy * kick
+        prevZ[j] -= dz * kick
     }
 
     /** 바닥(y = 반지름)을 뚫으면 올려놓고, 아래로 향하던 속도를 반사·감쇠한다. */
@@ -97,6 +121,8 @@ internal class ContactSolver(
         val top = jar.height - beadRadius
         if (y[i] <= top) return@with
         val vy = y[i] - prevY[i]
+        // 위에서 들어오는 구슬은 입구를 그대로 지나간다
+        if (config.openMouth && vy <= 0f) return@with
         y[i] = top
         prevY[i] = y[i] - if (vy > 0f) -vy * config.restitution else vy
     }
@@ -147,5 +173,9 @@ internal class ContactSolver(
         const val HALF = 0.5f
         const val EPSILON = 1e-12f
         const val SLOPE_DELTA = 1e-4f
+        const val NONE = ImpactEvent.NONE
+
+        /** 이보다 느리게 닿은 구슬(m/s)은 튕기지 않는다. 쉬고 있는 더미가 스스로 들썩이지 않게 한다. */
+        const val BOUNCE_MIN_SPEED = 0.25f
     }
 }

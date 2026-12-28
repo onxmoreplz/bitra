@@ -286,6 +286,12 @@ private fun DrawScope.drawBeadShadow(shadow: ImageBitmap, center: Offset, r: Flo
     )
 }
 
+/** 입구 위에서 나타나는 구슬은 내려오는 동안 서서히 또렷해진다. 병 안에서는 늘 1. */
+private fun entering(y: Float, world: BeadWorld): Float {
+    val above = (y - world.jar.height) / (world.jar.height * WATCHED_SPAWN_RISE)
+    return (1f - above).coerceIn(0f, 1f)
+}
+
 /**
  * 병 그림 위에 구슬을 얹어 그린다. 구슬 위치는 3D 물리([JarSimulation.world])를 그대로 쓰고,
  * 뒤(z-)에 있는 것부터 그려 앞 구슬이 가리게 한다. 멀리 있는 구슬은 조금 어둡다.
@@ -392,16 +398,17 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
                 ),
                 tints[level],
                 glow = if (i == highlighted) 1f else 0f,
+                alpha = entering(positions[i * BeadWorld.AXES + 1], world),
             )
         }
     }
 
-    private fun DrawScope.drawBead(image: ImageBitmap, center: Offset, tint: ColorFilter, glow: Float = 0f) {
+    private fun DrawScope.drawBead(image: ImageBitmap, center: Offset, tint: ColorFilter, glow: Float, alpha: Float) {
         val r = projection.beadRadius
         if (glow > 0f) {
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(GlowColor.copy(alpha = GLOW_ALPHA * glow), GlowColor.copy(alpha = 0f)),
+                    listOf(GlowColor.copy(alpha = GLOW_ALPHA * glow * alpha), GlowColor.copy(alpha = 0f)),
                     center = center,
                     radius = r * GLOW_RADIUS,
                 ),
@@ -409,20 +416,22 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
                 center = center,
             )
         }
-        drawBeadShadow(art.beads.shadow, center, r)
+        if (alpha == 1f) drawBeadShadow(art.beads.shadow, center, r)
         val d = (r * 2f * SPRITE_SCALE).roundToInt()
         drawImage(
             image = image,
             dstOffset = IntOffset((center.x - d * HALF).roundToInt(), (center.y - d * HALF).roundToInt()),
             dstSize = IntSize(d, d),
+            alpha = alpha,
             colorFilter = tint,
             filterQuality = FilterQuality.Medium,
         )
         if (glow > 0f) {
+            val ring = RING_ALPHA * glow * alpha
             // 왼쪽 위(빛 오는 쪽)는 밝은 크림, 오른쪽 아래로 갈수록 따뜻한 호박빛인 테
             drawCircle(
                 brush = Brush.linearGradient(
-                    listOf(RingLight.copy(alpha = RING_ALPHA * glow), RingWarm.copy(alpha = RING_ALPHA * glow)),
+                    listOf(RingLight.copy(alpha = ring), RingWarm.copy(alpha = ring)),
                     start = Offset(center.x - r, center.y - r),
                     end = Offset(center.x + r, center.y + r),
                 ),

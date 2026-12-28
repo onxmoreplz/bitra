@@ -55,9 +55,9 @@ fun JarScene(
             initialBeadCount = state.beadCount,
             capacity = state.beadCapacity,
             initialPositions = { state.restingPositions.map { it?.let { p -> Vec3(p.x, p.y, p.z) } } },
-            onImpact = { impact ->
-                if (hapticsEnabled) haptics.onImpact(impact)
-                sounds?.onImpact(impact)
+            onImpact = { hit ->
+                sounds?.onHit(hit)
+                if (hapticsEnabled) haptics.onHit(hit)
             },
             onSettle = { positions -> onPileSettle(positions.map { BeadPosition(it.x, it.y, it.z) }) },
         )
