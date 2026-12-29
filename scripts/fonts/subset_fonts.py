@@ -5,7 +5,7 @@
   Pretendard  https://github.com/orioncactus/pretendard  (packages/pretendard/dist/public/static/*.otf)
   마루부리    https://github.com/fonts-archive/MaruBuri  (MaruBuri-SemiBold.ttf, MaruBuri-Bold.ttf, 네이버 나눔 글꼴)
   고운돋움    https://github.com/google/fonts  (ofl/gowundodum/GowunDodum-Regular.ttf) — 다이어리 본문 (2026-12-12)
-  Shippori Mincho  https://github.com/google/fonts  (ofl/shipporimincho/ShipporiMincho-SemiBold.ttf) — 일본어 제목 (2026-12-29)
+  Shippori Mincho  https://github.com/google/fonts  (ofl/shipporimincho/ShipporiMincho-SemiBold.ttf·Bold.ttf) — 일본어 제목 (2026-12-29)
   Noto Serif SC·TC https://github.com/google/fonts  (ofl/notoserifsc, ofl/notoseriftc 의 [wght].ttf) — 중국어 제목 (2026-12-29)
   Pretendard JP    https://github.com/orioncactus/pretendard  (packages/pretendard-jp/dist/public/static/*.otf) — 일본어 화면 글 (2026-12-29)
 일본어·중국어 글꼴은 `font-ja`, `font-zh`, `font-b+zh+Hant` 에 한국어 글꼴과 **같은 이름**으로 둔다. 코드는 그대로이고 기기 언어가 고른다.
@@ -140,28 +140,21 @@ def save_only(src, folder, name, codes, features, weight=None, adjust=None):
     print(f"{folder}/{name}: {os.path.getsize(dst) // 1024} KB")
 
 
-# 굵은 제목(12dp 습관 이름)도 SemiBold 하나로 쓴다: 굵기마다 3MB 를 더 담지 않으려고
-BOLD_ALIAS = """<?xml version="1.0" encoding="utf-8"?>
-<!-- scripts/fonts/subset_fonts.py 가 만든다: 이 언어는 굵은 제목도 SemiBold 글꼴로 그린다 -->
-<font-family xmlns:android="http://schemas.android.com/apk/res/android">
-    <font
-        android:font="@font/maruburi_semibold"
-        android:fontStyle="normal"
-        android:fontWeight="700" />
-</font-family>
-"""
-
-
 def cjk(folder):
     serif = ["kern", "ccmp", "locl"]
     sans = ["tnum", "kern", "ccmp", "locl"]
     japanese = LATIN | CJK_MARKS | encodable("shift_jis")
-    save_only(os.path.join(folder, "ShipporiMincho-SemiBold.ttf"), "font-ja", "maruburi_semibold.ttf", japanese, serif, adjust=even_metrics)
+    # 굵은 제목(습관 이름)의 글꼴도 언어마다 진짜 파일로 둔다. SemiBold 를 가리키는 xml 로 두면 lint(MissingDefaultResource)가 막는다
+    for weight in ("SemiBold", "Bold"):
+        src = os.path.join(folder, f"ShipporiMincho-{weight}.ttf")
+        save_only(src, "font-ja", f"maruburi_{weight.lower()}.ttf", japanese, serif, adjust=even_metrics)
     for name, place, chars in (
         ("NotoSerifSC[wght].ttf", "font-zh", encodable("gb2312")),
         ("NotoSerifTC[wght].ttf", "font-b+zh+Hant", encodable("big5", lead=(0xA1, 0xC6))),
     ):
-        save_only(os.path.join(folder, name), place, "maruburi_semibold.ttf", LATIN | CJK_MARKS | chars, serif, 600, even_metrics)
+        for weight, value in (("semibold", 600), ("bold", 700)):
+            src = os.path.join(folder, name)
+            save_only(src, place, f"maruburi_{weight}.ttf", LATIN | CJK_MARKS | chars, serif, value, even_metrics)
     for weight in ("Regular", "Medium", "SemiBold"):
         name = f"pretendard_{weight.lower()}.otf"
         save_only(os.path.join(folder, f"PretendardJP-{weight}.otf"), "font-ja", name, japanese, sans)
@@ -171,8 +164,6 @@ def cjk(folder):
     # 다이어리 본문: 고운돋움에는 가나·한자가 없다. 문장부호만 고운돋움으로 섞이지 않게 라틴 글자만 남긴다
     for place in ("font-ja", "font-zh", "font-b+zh+Hant"):
         save_only(os.path.join(folder, "GowunDodum-Regular.ttf"), place, "gowun_dodum_regular.ttf", LATIN, serif)
-        with open(os.path.join(RES, place, "maruburi_bold.xml"), "w", encoding="utf-8") as alias:
-            alias.write(BOLD_ALIAS)
 
 
 def main():

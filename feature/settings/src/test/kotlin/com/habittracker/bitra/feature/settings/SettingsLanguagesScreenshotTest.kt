@@ -48,7 +48,10 @@ class SettingsLanguagesScreenshotTest(private val language: String) {
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun languages() = LanguageRule.Translated
 
-        private val HalfSize = RoborazziOptions(recordOptions = RoborazziOptions.RecordOptions(resizeScale = 0.5))
+        /** 목록([languages])은 Robolectric 밖에서 먼저 읽힌다. 그때 만들면 실패하므로 쓸 때 만든다. */
+        private val HalfSize by lazy {
+            RoborazziOptions(recordOptions = RoborazziOptions.RecordOptions(resizeScale = 0.5))
+        }
 
         private const val SETTLE_MILLIS = 700L
     }

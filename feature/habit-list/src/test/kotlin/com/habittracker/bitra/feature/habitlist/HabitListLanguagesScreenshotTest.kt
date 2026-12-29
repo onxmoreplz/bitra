@@ -49,7 +49,10 @@ class HabitListLanguagesScreenshotTest(private val language: String) {
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun languages() = LanguageRule.Translated
 
-        private val HalfSize = RoborazziOptions(recordOptions = RoborazziOptions.RecordOptions(resizeScale = 0.5))
+        /** 목록([languages])은 Robolectric 밖에서 먼저 읽힌다. 그때 만들면 실패하므로 쓸 때 만든다. */
+        private val HalfSize by lazy {
+            RoborazziOptions(recordOptions = RoborazziOptions.RecordOptions(resizeScale = 0.5))
+        }
 
         // 병이 나타난 뒤 끈·이름표·벽 그림자가 0.3초 더 뜬다: 구슬 더미가 늦게 준비되어도 다 뜬 뒤에 찍도록 넉넉히 기다린다
         private const val SETTLE_MILLIS = 1500L

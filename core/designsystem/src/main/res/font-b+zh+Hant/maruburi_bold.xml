@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- scripts/fonts/subset_fonts.py 가 만든다: 이 언어는 굵은 제목도 SemiBold 글꼴로 그린다 -->
-<font-family xmlns:android="http://schemas.android.com/apk/res/android">
-    <font
-        android:font="@font/maruburi_semibold"
-        android:fontStyle="normal"
-        android:fontWeight="700" />
-</font-family>
