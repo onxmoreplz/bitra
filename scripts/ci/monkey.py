@@ -87,6 +87,93 @@ def launch(wait):
     time.sleep(wait)
 
 
+def on_splash():
+    """지금 화면이 시작 화면(흰 바탕에 병과 bitra)인지. 병이 놓이기 전 높이의 띠가 온통 흰색이면 그렇다고 본다."""
+    raw = adb("exec-out", "screencap", binary=True, timeout=20)
+    if len(raw) < 16:
+        return False
+    width, height = (int.from_bytes(raw[i : i + 4], "little") for i in (0, 4))
+    row = width * 4
+    start = len(raw) - row * height
+    band = raw[start + row * (height * 14 // 100) : start + row * (height * 36 // 100)]
+    return bool(band) and band.count(255) == len(band)
+
+
+def leaves_splash(wait=45):
+    """[wait]초 안에 시작 화면이 걷히는지. 에뮬레이터가 느려 넉넉히 기다린다."""
+    until = time.time() + wait
+    while time.time() < until:
+        time.sleep(3)
+        if PKG in focus() and not on_splash():
+            return True
+    return False
+
+
+def focus():
+    return "".join(re.findall(r"mCurrentFocus=.*", sh("dumpsys window")))
+
+
+def home():
+    sh("input keyevent 3")
+
+
+def from_launcher():
+    sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
+
+
+def left_early():
+    """켜자마자 홈으로 나갔다가 돌아온다."""
+    sh(f"am start -n {PKG}/.MainActivity")
+    time.sleep(1)
+    home()
+    time.sleep(4)
+    from_launcher()
+
+
+def left_and_killed():
+    launch(12)
+    home()
+    time.sleep(2)
+    sh(f"am kill {PKG}")
+    from_launcher()
+
+
+def warm_after_finish():
+    """프로세스는 살아 있고 화면만 새로 만들어진다."""
+    launch(12)
+    sh(f"am start -n {PKG}/.MainActivity --activity-clear-task --activity-new-task")
+
+
+def from_link():
+    sh(f"am start -a android.intent.action.VIEW -d https://bitra-e7025.web.app/j/ABCDEF -n {PKG}/.MainActivity")
+
+
+LAUNCHES = {
+    "앱 아이콘으로": from_launcher,
+    "다른 앱이나 알림에서": lambda: sh(f"am start -n {PKG}/.MainActivity"),
+    "초대 링크로": from_link,
+    "켜자마자 나갔다 돌아와서": left_early,
+    "시스템이 내린 뒤 돌아와서": left_and_killed,
+    "화면만 새로 만들어져서": warm_after_finish,
+}
+
+
+def stuck_launches(db_name, seeds, out):
+    """켜는 방법마다 시작 화면이 걷히는지 본다. 걷히지 않은 방법의 이름을 돌려준다."""
+    set_up("기록이 있는 사람", db_name, seeds)
+    stuck = []
+    for i, (name, start) in enumerate(LAUNCHES.items()):
+        sh(f"am force-stop {PKG}")
+        time.sleep(2)
+        start()
+        ok = leaves_splash()
+        print(f"켜기: {name} - {'켜짐' if ok else '시작 화면에 멈춤'}", flush=True)
+        if not ok:
+            stuck.append(name)
+            (out / f"stuck_{i}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True, timeout=20))
+    return stuck
+
+
 def own():
     user = sh(f"stat -c %U {DATA}").strip()
     sh(f"mkdir -p {DATA}/shared_prefs; chown -R {user}:{user} {DATA}/databases {DATA}/shared_prefs; restorecon -R {DATA}")
@@ -184,7 +271,7 @@ class Trouble(threading.Thread):
     def look(self):
         """지금 앞에 있는 것이 이 앱인지 세고, 가끔 화면을 남긴다: 엉뚱한 화면만 눌렀다면 "죽지 않음"은 뜻이 없다."""
         self.looks += 1
-        self.in_app += PKG in "".join(re.findall(r"mCurrentFocus=.*", sh("dumpsys window")))
+        self.in_app += PKG in focus() and not on_splash()
         shot = adb("exec-out", "screencap", "-p", binary=True, timeout=20)
         if shot:
             (self.folder / f"last_{self.looks % 3}.png").write_bytes(shot)
@@ -197,7 +284,7 @@ class Trouble(threading.Thread):
             sh("input keyevent 224")
             self.look()
             turn += 1
-            if turn % 3 == 0:
+            if turn % 5 == 0:
                 what = self.dice.choice([self.leave, self.kill, self.fold, self.write, self.stop])
                 self.log.append(f"{datetime.datetime.now():%H:%M:%S} {what.__name__}")
                 what()
@@ -302,7 +389,7 @@ def one_round(number, profile, seed, db_name, seeds, out):
     else:
         memory = None
     anrs = [line for line in adb("logcat", "-d", "-b", "events", "-s", "am_anr").splitlines() if PKG in line]
-    if problems or anrs:
+    if problems or anrs or not pressed or int(pressed.group(1)) < EVENTS:
         (folder / "monkey.txt").write_text(log)
         (folder / "trouble.txt").write_text("\n".join(trouble.log))
         (folder / "crash.txt").write_text("\n\n".join(c for _, c in problems) + "\n\n" + "\n".join(anrs))
@@ -321,14 +408,14 @@ def one_round(number, profile, seed, db_name, seeds, out):
     }
 
 
-def report(rounds, note, out):
-    seen = {}
+def report(rounds, stuck, note, out):
+    seen = {f"시작 화면에 멈춤: {name}": ["", ["여러 방법으로 켜 보기"]] for name in stuck}
     for r in rounds:
         for sign, crash in r["problems"]:
             seen.setdefault(sign, [crash, []])[1].append(f"{r['profile']} (씨앗 {r['seed']})")
     lines = [f"# 앱 괴롭히기: {'문제 ' + str(len(seen)) + '가지' if seen else '죽지 않음'}", ""]
     lines += [f"{len(rounds)}바퀴, 모두 {sum(r['pressed'] for r in rounds)}번 누름. {note}", ""]
-    lines += ["| 상태 | 씨앗 | 누른 수 | 앱이 앞에 있던 때 | 문제 | 멈춤(ANR) | 끝난 뒤 메모리 |", "|---|---|---|---|---|---|---|"]
+    lines += ["| 상태 | 씨앗 | 누른 수 | 앱 화면이 보이던 때 | 문제 | 멈춤(ANR) | 끝난 뒤 메모리 |", "|---|---|---|---|---|---|---|"]
     for r in rounds:
         memory = f"{r['memory']}MB" if r["memory"] else "-"
         lines.append(f"| {r['profile']} | {r['seed']} | {r['pressed']} | {r['in_app']}% | {len(r['problems'])} | {r['anrs']} | {memory} |")
@@ -366,6 +453,7 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         db_name, seeds = make_seeds(temp)
         check_the_detector()
+        stuck = stuck_launches(db_name, seeds, args.out)
         until = time.time() + args.minutes * 60
         # 하루에 다 돌지 못해도 날마다 다른 상태부터 시작한다
         start = args.seed % len(names)
@@ -377,11 +465,11 @@ def main():
             if not alive():
                 note = "에뮬레이터가 도중에 죽어 일찍 끝났다 (앱 문제가 아닐 수 있다)."
                 break
-    failed = report(rounds, note, args.out)
-    if not any(r["pressed"] for r in rounds):
+    failed = report(rounds, stuck, note, args.out)
+    if args.minutes and not any(r["pressed"] for r in rounds):
         sys.exit("한 번도 누르지 못했다: 괴롭히기 자체가 돌지 않았다")
-    if max(r["in_app"] for r in rounds) < 30:
-        sys.exit("앱이 거의 앞에 없었다: 엉뚱한 화면을 눌렀다")
+    if args.minutes and max(r["in_app"] for r in rounds) < 30:
+        sys.exit("앱 화면이 거의 보이지 않았다: 시작 화면이나 엉뚱한 화면을 눌렀다")
     sys.exit(1 if failed else 0)
 
 
