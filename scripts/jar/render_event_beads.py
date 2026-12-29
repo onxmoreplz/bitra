@@ -491,11 +491,95 @@ def penguin():
     patch(p,0,-0.42,0.62,0.52,'FBF8F1',H=0.01); face(p,cheek='F4A7A0'); p.done(coat=0.4,cr=0.12); eyesballs(0.30,0.10,0.074); b=MT('F09A35',0.3,.7); ell((0,-1.04,-0.06),(0.13,0.13,0.06),b); 
     for s in(-1,1): ell((s*0.96,-0.18,-0.18),(0.10,0.22,0.38),MT('2F3B52',0.5,.2),rz=(0,-s*0.30,0))
 
-SCALE = dict(cat=0.86, puppy=0.88, lucky_pouch=0.95, polar_bear=0.88, astronaut=0.88, alien=0.80, santa=0.77, penguin=0.90)
+FACE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../core/designsystem/src/main/res/font/maruburi_bold.ttf")
+
+def numerals(text,size,at,mat,depth=0.03,M=None):
+    cu=bpy.data.curves.new("n",'FONT'); cu.body=text; cu.font=bpy.data.fonts.load(FACE); cu.size=size; cu.extrude=depth; cu.bevel_depth=0.012; cu.bevel_resolution=3; cu.align_x='CENTER'; cu.align_y='CENTER'; cu.space_character=1.02; cu.materials.append(mat)
+    o=bpy.data.objects.new("n",cu); bpy.context.collection.objects.link(o); o.matrix_world=(M or Matrix.Identity(4))@Matrix.Translation(at)@Matrix.Rotation(pi/2,4,'X'); return o
+
+def sunbody(R0=0.75):
+    g=mix(np.tile(hx('FFC94A'),(N_,1)),hx('F48A2A'),ss(0.35,1.0,np.hypot(X,Z))); p=P(g,0.35); p.h=np.full(N_,R0-1); face(p,cheek='F2703F'); p.done(coat=0.6,cr=0.08,shift=0)
+    a,b=MT('F9B233',0.35,.6),MT('F27E2B',0.35,.6)
+    for k in range(16):
+        t=2*pi*k/16; L=0.30 if k%2==0 else 0.20; M=Matrix.Rotation(-t,4,'Y')@Matrix.Translation((0,0.05,0.74)); lathe([(0.135,-0.06),(0.13,0.0),(0.085,L*0.5),(0.03,L*0.88),(0,L*0.93)],a if k%2==0 else b,M)
+
+def heart(x,z,s):
+    x=np.abs(x)/s; z=z/s+0.5
+    a=np.hypot(x-0.25,z-0.75)-math.sqrt(2)/4
+    m=np.maximum(x+z,0)*0.5; b=np.minimum(np.hypot(x,z-1),np.hypot(x-m,z-m))*np.sign(x-z)
+    return np.where(x+z>1,a,b)*s
+
+def mouth(z,w=0.17,d=0.09,r=0.016,c='4A3026',y=0.985,mid=True):
+    m=MT(c,0.5)
+    for s in(-1,1): curve([on(0,z,y+.012),on(s*w*0.45,z-d,y+.012),on(s*w,z-d*0.35,y+.012)],r,m)
+
+def new_year_sun():
+    sunbody(); eye=MT('4A2413',0.15,1)
+    for s in(-1,1): curve([(s*0.34,-0.68,0.17),(s*0.23,-0.70,0.26),(s*0.12,-0.72,0.17)],0.026,eye)
+    curve([(-0.09,-0.745,0.09),(0,-0.75,0.03),(0.09,-0.745,0.09)],0.022,eye)
+    numerals('2027',0.42,(0,-0.80,-0.25),MT('FFF9EA',0.3,.6),0.05)
+
+def choco_sticks():
+    p=P('F7D7CF',0.4); p.done(coat=0.5,cr=0.12); bis=MT('E3B271',0.65,0.1,0.25); ch=MT('4A2517',0.22,0.7); alm=MT('E9C48E',0.6); rr=np.random.default_rng(3)
+    cap=lambda r,a,b:[(0,a),(r*0.6,a+r*0.10),(r*0.9,a+r*0.3),(r,a+r*0.6)]+[(r,a+r*0.6+(b-a-r*1.2)*q/24) for q in range(1,24)]+[(r,b-r*0.6),(r*0.9,b-r*0.3),(r*0.6,b-r*0.10),(0,b)]
+    for k in range(4):
+        x=-0.45+0.30*k; e=0.10*abs(k-1.5)/1.5; M=Matrix.Translation((x,-0.99+0.16*abs(x),0)); lathe(cap(0.090,-0.72+e,0.60-e),bis,M); lathe(cap(0.115,-0.26,0.70-e),ch,M)
+        if k==1:
+            for _ in range(44): t=rr.uniform(-pi*0.95,pi*0.05); z=rr.uniform(-0.20,0.62); ell(tuple(M@Vector((0.115*math.cos(t),0.115*math.sin(t),z))),(0.028,0.022,0.022),alm)
+        if k==2: curve([tuple(M@Vector((0.118*math.sin(t),-0.118*abs(math.cos(t))-0.004,-0.18+0.76*t/(7*pi)))) for t in np.linspace(0,7*pi,60)],0.017,MT('F6D9D2',0.3,.5))
+        if k==3: 
+            c5=[MT(c,0.3,.5) for c in('F2A0AC','F6D36E','9CCBC4','FFFFFF')]
+            for j in range(34): t=rr.uniform(-pi*0.95,pi*0.05); z=rr.uniform(-0.20,0.56); ell(tuple(M@Vector((0.115*math.cos(t),0.115*math.sin(t),z))),(0.018,0.018,0.032),c5[j%4],rz=(rr.uniform(0,3),rr.uniform(0,3),0))
+
+def love_letter():
+    p=P('F4CFCB',0.45); x=X+np.where(FR,0,9); c,s=math.cos(0.10),math.sin(0.10); u=x*c+Z*s; v=-x*s+Z*c+0.02; w,h=0.66,0.45
+    d=np.maximum(np.abs(u)-w,np.abs(v)-h)-0.02; p.lay(d,0.06,'FFFAF0',0.6); q=np.maximum(np.maximum(-v-h,np.abs(u)-w),np.abs(np.abs(u)*(h*0.95/w)-(-v-0.02))-0.008); p.lay(np.where(v<0,q,9),0.05,'D9C9B2',0.6)
+    fl=np.maximum(np.maximum((np.abs(u)*(h*1.12/w)-(v+0.09))*0.85,v-h),np.abs(u)-w); p.c=mix(p.c,hx('9A7F68'),0.35*np.exp(-np.clip(fl,0,None)/0.03)*(fl>0)*(d<0)); p.lay(fl-0.01,0.085,'FBEFDD',0.6)
+    k=heart(u,v+0.03,0.60)-0.05; dome=0.10+0.15*np.sqrt(np.clip(-k/0.26,0,1)); p.lay(k,dome,'5A2C1A',0.14)
+    zz=np.abs(((u*0.9+v*0.5+0.02*np.sin(v*16))%0.17)-0.085)-0.018; p.lay(np.maximum(zz,k+0.035),dome+0.022,'F3A3AE',0.25,soft=0.015); p.done(coat=0.8,cr=0.05)
+
+def hard_hat():
+    p=P('F6CDB2',0.5); face(p,cheek='F2A295'); p.done(coat=0.2,cr=0.25); eyesballs(0.30,-0.10,0.075); mouth(-0.34,0.15,0.08,0.018)
+    y=MT('F6BE2C',0.22,.9); y2=MT('E2A413',0.25,.8)
+    lathe([(1.06,0.14),(1.065,0.18),(1.06,0.22)]+[(1.055*math.cos(t),0.20+0.92*math.sin(t)) for t in np.linspace(0.03,pi/2,24)],y,Matrix.Rotation(0.10,4,'X'))
+    o=ell((0,-0.72,0.17),(0.80,0.52,0.055),y,rz=(0.22,0,0))
+    for x in(-0.26,0,0.26): curve([(x,-1.02*math.cos(t)*math.sqrt(1-(x*0.9)**2)-0.0,0.22+(0.97-0.35*x*x)*math.sin(t)) for t in np.linspace(0.12,2.2,14)],0.060 if x==0 else 0.045,y2 if x==0 else y)
+    ell((0,-1.04,0.46),(0.15,0.04,0.13),MT('FFFFFF',0.3,.6)); g=MT('3F8A5B',0.35); bpy.ops.mesh.primitive_cube_add(size=1,location=(0,-1.085,0.46)); q=bpy.context.object; q.scale=(0.16,0.02,0.05); q.data.materials.append(g); bpy.ops.mesh.primitive_cube_add(size=1,location=(0,-1.085,0.46)); q=bpy.context.object; q.scale=(0.05,0.02,0.16); q.data.materials.append(g)
+
+def pinwheel():
+    p=P('A9D3E2',0.45); x=X+np.where(FR,0,9)
+    def cloud(cx,cz,s):
+        d=np.minimum.reduce([np.hypot(x-cx-a*s,Z-cz-b*s)-r*s for a,b,r in((-0.22,0,0.13),(0,0.07,0.19),(0.22,0,0.14),(0.05,-0.03,0.16))]); p.lay(np.maximum(d,cz-0.11*s-Z),0.04,'FFFFFF',0.7)
+    cloud(-0.60,-0.46,0.75); cloud(0.60,-0.62,0.6); p.done(coat=0.5,cr=0.1)
+    curve([(0.0,-1.02,0.12),(0.01,-1.0,-0.35),(0.02,-0.72,-0.86)],0.035,MT('FFF6E6',0.4,.4)); C=[('E8574B','F7B5A6'),('F5C13F','FCE6A4'),('4F9FCB','B9DDF0'),('66AE6B','C4E4BE')]; M0=Matrix.Translation((0,-1.10,0.14))@Matrix.Rotation(0.20,4,'Y')
+    for k in range(4):
+        vs=[];n=26;m=14; T=M0@Matrix.Rotation(-k*pi/2,4,'Y')
+        # 접힌 날개: 모서리 한쪽이 가운데로 말려 온다
+        for i in range(n+1):
+            a=i/n; P0=Vector((0.66*a,0,0.0)); P1=Vector((0.66*a,0,0.66*a)) 
+            for j in range(m+1):
+                b=j/m; q=P0.lerp(P1,b); lift=0.24*(b**2)*a; 
+                q=Vector((q.x*(1-0.30*b*b),-lift-0.01,q.z*(1-0.05*b))); vs.append(tuple(T@q))
+        fs=[(i*(m+1)+j,i*(m+1)+j+1,(i+1)*(m+1)+j+1,(i+1)*(m+1)+j) for i in range(n) for j in range(m)]; me=bpy.data.meshes.new("w"); me.from_pydata(vs,[],fs); me.polygons.foreach_set("use_smooth",[True]*len(fs)); me.materials.append(MT(C[k][0],0.35,.5)); o=bpy.data.objects.new("w",me); bpy.context.collection.objects.link(o); so=o.modifiers.new("s",'SOLIDIFY'); so.thickness=0.014
+        vs=[tuple(T@Vector(q)) for q in((0.0,-0.02,0.0),(0.46,-0.25,0.62),(0.10,-0.16,0.30))]; me=bpy.data.meshes.new("t"); me.from_pydata(vs,[],[(0,1,2)]); me.materials.append(MT(C[k][1],0.4,.4)); o=bpy.data.objects.new("t",me); bpy.context.collection.objects.link(o); so=o.modifiers.new("s",'SOLIDIFY'); so.thickness=0.014
+    ell(tuple(M0@Vector((0,-0.17,0))),(0.085,0.06,0.085),MT('FFF9EC',0.2,1))
+
+def birthday_cake():
+    R=rot(0,24); p=P('F7C9CC',0.4); d=TH-(1.12+0.13*np.sin(PHI*6)+0.05*np.sin(PHI*11+1)); p.lay(d,0.055*np.sqrt(np.clip(-d/0.09,0,1)),'FFFAF1',0.3); p.done(R,coat=0.5,cr=0.12)
+    g=[material("s",0.3,color=hx(c),coat=.6) for c in 'E98C97 F6CF6E 8FC1B5 8FA9D6'.split()]; rr=np.random.default_rng(3); pts=[]
+    while len(pts)<34:
+        v=rr.normal(size=3); v/=np.linalg.norm(v)
+        if 0.42<v[2]<0.92 and all(np.linalg.norm(v-q)>0.17 for q in pts): pts.append(v); ell(tuple(R@v*1.0),(0.034,)*3,g[len(pts)%4])
+    cream=material("cr",0.4,color=hx('FFF6EA'),coat=.3)
+    for k in range(18):
+        a=2*pi*k/18; lat=-0.42; q=np.array([math.cos(lat)*math.sin(a),-math.cos(lat)*math.cos(a),math.sin(lat)]); ell(tuple(R@q*0.97),(0.125,0.125,0.105),cream)
+    M=T(R,0.95); lathe([(0.062,-0.05),(0.062,0.30),(0.05,0.32),(0,0.32)],material("cd",0.35,color=hx('E98C97'),coat=.5),M); lathe([(0,0.33),(0.045,0.39),(0.05,0.43),(0.025,0.52),(0,0.57)],material("fl",0.5,color=hx('F9C04D'),emit=hx('F6A93B')),M)
+
+SCALE = dict(birthday_cake=0.80, cat=0.86, puppy=0.88, lucky_pouch=0.95, polar_bear=0.88, astronaut=0.88, alien=0.80, santa=0.77, penguin=0.90, new_year_sun=0.95, hard_hat=0.86)
 # 위로 솟은 것은 조금 내려 찍는다
-RAISE = dict(santa=0.14, alien=0.08, astronaut=0.03)
-NAMES = """snowman full_moon ribbon smile rose sprout checkerboard cat hibiscus puppy persimmon olive pumpkin ornament taegeuk earth carnation hangeul lucky_pouch polar_bear astronaut penguin donut alien santa""".split()
-SIDE = 160
+RAISE = dict(birthday_cake=0.12, santa=0.14, alien=0.08, astronaut=0.03, hard_hat=0.06)
+NAMES = """snowman full_moon ribbon smile rose sprout checkerboard cat hibiscus puppy persimmon olive pumpkin ornament taegeuk earth carnation hangeul lucky_pouch polar_bear astronaut penguin donut alien santa new_year_sun choco_sticks love_letter hard_hat pinwheel birthday_cake""".split()
+SIDE = 480   # 받은 순간에는 크게 보인다. 병과 장식장에서는 앱이 줄여 읽는다
 
 
 def main():
@@ -511,7 +595,10 @@ def main():
         shot.render.filepath = os.path.join(tempfile.gettempdir(), name + ".png")
         bpy.ops.render.render(write_still=True)
         image = Image.open(shot.render.filepath).convert("RGBA").resize((SIDE, SIDE), Image.LANCZOS)
-        image.save(os.path.join(res, f"event_bead_{name}.webp"), quality=92, method=6)
+        # 생일 구슬은 아직 장식장의 빈자리에만 보인다
+        path = os.path.join(res, f"event_bead_{name}.webp") if name != "birthday_cake" else os.path.join(
+            os.path.dirname(__file__), "../../feature/archive/src/main/res/drawable-nodpi/bead_birthday_cake.webp")
+        image.save(path, quality=88, method=6)
 
 
 if __name__ == "__main__":

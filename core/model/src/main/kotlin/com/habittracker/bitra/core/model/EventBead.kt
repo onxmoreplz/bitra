@@ -4,13 +4,16 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.Month
 import java.time.MonthDay
+import java.time.Year
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 
 /** 기념일에 담으면 받는 구슬 (2026-12-29). 그날의 물건이나 얼굴 하나를 크게 새긴 모양이다. 2027년에 오는 차례대로 적는다. */
 enum class EventBead {
+    NEW_YEAR_SUN,
     SNOWMAN,
     LUCKY_POUCH,
+    LOVE_LETTER,
     FULL_MOON,
     POLAR_BEAR,
     TAEGEUK,
@@ -19,6 +22,8 @@ enum class EventBead {
     ASTRONAUT,
     EARTH,
     PENGUIN,
+    HARD_HAT,
+    PINWHEEL,
     CARNATION,
     ROSE,
     DONUT,
@@ -32,9 +37,13 @@ enum class EventBead {
     OLIVE,
     HANGEUL,
     PUMPKIN,
+    CHOCO_STICKS,
     SANTA,
     ORNAMENT,
 }
+
+/** 기념일 하루와 그날 받는 구슬. */
+data class EventDay(val date: LocalDate, val bead: EventBead)
 
 /**
  * 어느 구슬이 기념일 구슬인지는 저장하지 않고 담은 날에서 정한다. 그래서 DB 와 서버 기록을 바꾸지 않고,
@@ -64,6 +73,16 @@ object EventBeads {
         firstFridayOfJune(date.year) -> EventBead.DONUT
         else -> null
     }
+
+    /** [year] 에 받을 수 있는 구슬과 받는 날, 날짜순으로. 장식장의 칸이 이 차례다. */
+    fun calendar(year: Int): List<EventDay> = (1..Year.of(year).length())
+        .map { LocalDate.ofYearDay(year, it) }
+        .mapNotNull { date -> on(date)?.let { EventDay(date, it) } }
+
+    /** [drops] 로 받은 기념일 구슬의 날들. 구슬을 받는 날은 하루 한 가지라 날만 알면 모양도 정해진다. */
+    fun earnedDays(drops: List<BeadDrop>, zone: ZoneId): Set<LocalDate> = drops
+        .map { it.droppedAt.atZone(zone).toLocalDate() }
+        .filterTo(mutableSetOf()) { on(it) != null }
 
     /**
      * 병에 담긴 차례([BeadDrop.JAR_ORDER])로 놓인 [drops] 에서 기념일 구슬의 자리와 모양.
@@ -105,7 +124,9 @@ object EventBeads {
         LocalDate.of(year, Month.JUNE, 1).with(TemporalAdjusters.firstInMonth(DayOfWeek.FRIDAY))
 
     private val FIXED_DAYS: Map<MonthDay, EventBead> = mapOf(
+        MonthDay.of(1, 1) to EventBead.NEW_YEAR_SUN,
         MonthDay.of(1, 18) to EventBead.SNOWMAN,
+        MonthDay.of(2, 14) to EventBead.LOVE_LETTER,
         MonthDay.of(2, 27) to EventBead.POLAR_BEAR,
         MonthDay.of(3, 1) to EventBead.TAEGEUK,
         MonthDay.of(3, 14) to EventBead.RIBBON,
@@ -113,6 +134,8 @@ object EventBeads {
         MonthDay.of(4, 12) to EventBead.ASTRONAUT,
         MonthDay.of(4, 22) to EventBead.EARTH,
         MonthDay.of(4, 25) to EventBead.PENGUIN,
+        MonthDay.of(5, 1) to EventBead.HARD_HAT,
+        MonthDay.of(5, 5) to EventBead.PINWHEEL,
         MonthDay.of(5, 8) to EventBead.CARNATION,
         MonthDay.of(5, 14) to EventBead.ROSE,
         MonthDay.of(6, 5) to EventBead.SPROUT,
@@ -124,6 +147,7 @@ object EventBeads {
         MonthDay.of(9, 21) to EventBead.OLIVE,
         MonthDay.of(10, 9) to EventBead.HANGEUL,
         MonthDay.of(10, 31) to EventBead.PUMPKIN,
+        MonthDay.of(11, 11) to EventBead.CHOCO_STICKS,
         MonthDay.of(12, 24) to EventBead.SANTA,
         MonthDay.of(12, 25) to EventBead.ORNAMENT,
     )

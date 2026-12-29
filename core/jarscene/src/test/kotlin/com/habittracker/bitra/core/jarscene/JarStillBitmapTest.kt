@@ -106,7 +106,7 @@ class JarStillBitmapTest {
 
     private companion object {
         const val WIDTH_PX = 320
-        const val EVENT_STEP = 4
+        const val EVENT_STEP = 3
         val JAR_WIDTH = 80.dp
         val AMOUNTS = listOf(0 to 100, 14 to 14, 60 to 100, 100 to 100)
     }

@@ -69,6 +69,20 @@ class EventBeadTest {
     }
 
     @Test
+    fun aYearHasThirtyDaysAndEveryBeadOnce() {
+        val calendar = EventBeads.calendar(2027)
+        assertEquals(30, calendar.size)
+        assertEquals(EventBead.entries, calendar.map { it.bead })
+        assertEquals(LocalDate.parse("2027-01-01"), calendar.first().date)
+    }
+
+    @Test
+    fun earnedDaysAreTheEventDaysWithADrop() {
+        val drops = listOf("2026-12-25 9", "2027-11-11 9", "2027-11-11 10", "2027-11-12 9").map { drop(it, it) }
+        assertEquals(setOf(LocalDate.parse("2027-11-11")), EventBeads.earnedDays(drops, seoul))
+    }
+
+    @Test
     fun placesAreCountedInsideTheJar() {
         val all = mapOf(3 to EventBead.CAT, 15 to EventBead.PUPPY, 30 to EventBead.OLIVE)
         assertEquals(mapOf(1 to EventBead.PUPPY), EventBeads.inJar(all, first = 14, count = 14))
