@@ -1,0 +1,52 @@
+# Play 신고용 모래시계 시연 영상. 결과는 임시 브랜치 hourglass-video-output.
+name: Hourglass video
+
+permissions:
+  contents: write
+
+on:
+  push:
+    branches: ['ci/hourglass-video']
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Firebase config (placeholder)
+        run: cp .github/ci/google-services.json app/google-services.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Record on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
+          script: scripts/ci/hourglass-video.sh
+      - name: Publish video to a scratch branch
+        run: |
+          cp hourglass-video/hourglass.mp4 /tmp/hourglass.mp4
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan hourglass-video-output
+          git rm -rf -q . || true
+          cp /tmp/hourglass.mp4 .
+          git add hourglass.mp4
+          git commit -q -m "hourglass video"
+          git push -f origin hourglass-video-output
