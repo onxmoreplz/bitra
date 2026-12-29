@@ -52,6 +52,9 @@ class ArchiveScreenshotTest {
     @Test
     fun jarPageWithoutNotes() = capture("archive_jar_no_notes") { JarPageWithoutNotesPreview() }
 
+    @Test
+    fun beadCabinet() = capture("bead_cabinet") { BeadCabinetPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent(content)
