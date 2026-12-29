@@ -56,7 +56,7 @@ fun LooseBeads(pile: LoosePile, beadDiameter: Dp, floor: Float, modifier: Modifi
         visible.forEach { i ->
             val place = LoosePlaces[i]
             val center = origin + Offset(place.x * r, place.z * r * FLOOR_TILT - (1f + place.up) * r)
-            drawLooseBead(art.shadow, art.image(colors[i], i), center, r, shown[i].value)
+            drawLooseBead(art.shadow, art.image(colors[i], i, isLast = false), center, r, shown[i].value)
         }
     }
     Layout(modifier = drawn) { _, constraints -> layout(constraints.maxWidth, constraints.maxHeight) {} }
