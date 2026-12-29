@@ -48,7 +48,7 @@ bitra 를 Google Play 에 내기까지의 전 과정을 순서대로 적은 문�
 
 - Google 계정 (운영자용. **2단계 인증을 켠다** — 처리방침에 적어 둔 약속이다).
 - 개발자 등록비 (Play Console, 1회 결제), 신용카드, 본인 확인용 신분증.
-- 노트북 + Node.js 20 이상 (`firebase-tools`, Functions 빌드용), JDK 17 (`keytool`).
+- 노트북 + Node.js 20 이상과 **최신** `firebase-tools`(`npm i -g firebase-tools@latest`). Functions 런타임은 Node 24 라 옛 CLI 는 거부한다. JDK 17 (`keytool`).
 - 안드로이드 폰 1대 이상 (release APK 시험용), 가능하면 2대 (로그인 병합 시험).
 - GitHub 저장소 관리자 권한 (Secrets 등록).
 - 현재 값: 패키지명 `com.habittracker.bitra`, Firebase 프로젝트 `bitra-e7025`, 문의 메일 `bitra.help@gmail.com`,
