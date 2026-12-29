@@ -4,6 +4,8 @@ import com.habittracker.bitra.core.domain.BeadDropRule
 import com.habittracker.bitra.core.domain.DropBlock
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.EventBead
+import com.habittracker.bitra.core.model.EventBeads
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.JarProgress
@@ -31,6 +33,8 @@ internal sealed interface WidgetUiState {
         val justAdded: Boolean,
         /** 함께 채우는 병: 지금 병의 원목색 비율. 개인 병이나 빈 병은 null. */
         val woodShare: Float? = null,
+        /** 지금 병에 든 기념일 구슬의 자리와 모양. */
+        val eventBeads: Map<Int, EventBead> = emptyMap(),
     ) : WidgetUiState
 
     companion object {
@@ -52,11 +56,13 @@ internal sealed interface WidgetUiState {
             val todayBeads = BeadDropRule.countOn(active, today, zone)
             val progress = JarProgress(active.size, capacity)
             val latest = active.maxWithOrNull(compareBy<BeadDrop> { it.droppedAt }.thenBy { it.id })
+            val inJar = progress.beadsInJar(habit.sealedAtBeads)
+            val events = EventBeads.among(active.sortedWith(BeadDrop.JAR_ORDER), zone)
             return Jar(
                 habitId = habit.id,
                 title = habit.title,
                 beadStyle = habit.beadStyle,
-                beadsInJar = progress.beadsInJar(habit.sealedAtBeads),
+                beadsInJar = inJar,
                 capacity = capacity,
                 todayBeads = todayBeads,
                 dailyLimit = habit.dailyLimit,
@@ -69,6 +75,7 @@ internal sealed interface WidgetUiState {
                 ),
                 justAdded = lastDropId != null && latest?.id == lastDropId &&
                     latest.droppedAt.atZone(zone).toLocalDate() == today,
+                eventBeads = EventBeads.inJar(events, first = active.size - inJar, count = inJar),
             )
         }
 

@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.habitdetail
 import com.habittracker.bitra.core.domain.BeadDropRule
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
+import com.habittracker.bitra.core.model.EventBeads
 import com.habittracker.bitra.core.model.FeedbackSettings
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.ReminderSettings
@@ -130,6 +131,7 @@ internal object HabitDetailReducer {
             today = today,
             zone = zone,
             drops = active,
+            eventBeads = EventBeads.among(active, zone),
             // 저장된 봉인과 이 화면에서 방금 한 봉인(저장이 아직 안 돌아왔을 수 있음) 중 늦은 쪽
             acknowledgedFullAt = listOfNotNull(habit.sealedAtBeads, state.acknowledgedFullAt).maxOrNull(),
             totalBeads = active.size,

@@ -2,7 +2,9 @@ package com.habittracker.bitra.feature.habitdetail
 
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.EventBead
 import com.habittracker.bitra.core.model.JarMember
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -27,6 +29,15 @@ class SeatBeadsTest {
         val after = state.copy(totalBeads = 35, todayBeads = 2)
         assertEquals(before.dropLast(1), after.seatColors)
         assertEquals(before.last(), after.jarBeadColors.last())
+    }
+
+    @Test
+    fun onASpecialDayTheNextBeadIsTheDaysBead() {
+        val christmas = state.copy(today = LocalDate.of(2027, 12, 25), todayBeads = 0)
+        assertEquals(mapOf(4 to EventBead.ORNAMENT), christmas.seatEventBeads)
+        // 하루 한 알: 첫 알을 담고 나면 나머지는 고른 색이다
+        assertTrue(christmas.copy(todayBeads = 1).seatEventBeads.isEmpty())
+        assertTrue(state.copy(today = LocalDate.of(2027, 12, 26), todayBeads = 0).seatEventBeads.isEmpty())
     }
 
     @Test

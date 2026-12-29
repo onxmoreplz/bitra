@@ -12,7 +12,7 @@ class DrawOrderTest {
 
     private fun order(front: Int, vararg z: Float): List<Int> {
         val order = IntArray(z.size)
-        sortByDepth(order, z.size, positions(*z), front)
+        sortByDepth(order, z.size, positions(*z)) { it == front }
         return order.toList()
     }
 

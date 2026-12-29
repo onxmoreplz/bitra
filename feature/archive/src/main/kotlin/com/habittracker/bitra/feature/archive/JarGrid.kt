@@ -223,8 +223,8 @@ private fun JarPicture(jar: ArchivedJarUi, tallest: Dp, images: StoneImages, lig
     val height = jarHeight / JAR_BITMAP_VISIBLE
     val width = height * JAR_BITMAP_ASPECT
     val widthPx = with(LocalDensity.current) { width.toPx().roundToInt() }
-    val look = remember(jar.beadColors, jar.beadStyle, jar.capacity, widthPx) {
-        SealedJar(jar.beadColors ?: jar.beadStyle.colorsFor(jar.capacity), widthPx)
+    val look = remember(jar.beadColors, jar.eventBeads, jar.beadStyle, jar.capacity, widthPx) {
+        SealedJar(jar.beadColors ?: jar.beadStyle.colorsFor(jar.capacity), widthPx, jar.eventBeads)
     }
     val context = LocalContext.current
     val picture by produceState(initialValue = SealedJarImages.cached(look), look) {

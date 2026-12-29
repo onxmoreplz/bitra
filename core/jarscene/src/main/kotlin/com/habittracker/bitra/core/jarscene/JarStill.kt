@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import com.habittracker.bitra.core.model.BeadColor
+import com.habittracker.bitra.core.model.EventBead
 import com.habittracker.bitra.core.model.BeadStyle
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
@@ -47,13 +48,14 @@ fun JarStill(
     skipIntro: Boolean = false,
     /** 병 밑의 옅은 그늘을 그릴지. 빛에 맞춘 병 그림자를 밖에서 따로 깔면 끈다 ([JarSceneState.footShadow]). */
     footShadow: Boolean = true,
-    /** 구슬마다의 색. 함께 채운 병처럼 [beadStyle] 로 정해지지 않을 때만 준다. */
+    /** 구슬마다의 색. 함께 채운 병이나 기념일 구슬이 든 병처럼 [beadStyle] 만으로 정해지지 않을 때만 준다. */
     beadColors: BeadColors? = null,
 ) {
     val state = remember(beadCount, beadStyle, capacity, sealed, pile, footShadow, beadColors) {
         JarSceneState(
             beadCount = beadCount,
             beadColors = beadColors?.colors ?: List(beadCount) { colorAt(beadStyle, it) },
+            eventBeads = beadColors?.events.orEmpty(),
             beadCapacity = capacity,
             sealed = sealed,
             restingPositions = pile?.positions.orEmpty(),
@@ -81,9 +83,9 @@ fun JarStill(
     }
 }
 
-/** 병에 든 구슬마다의 색, 담은 순서 (List 를 인자로 받으면 Compose 가 안정성을 못 안다). */
+/** 병에 든 구슬마다의 색과 기념일 구슬의 자리, 담은 순서 (List 를 인자로 받으면 Compose 가 안정성을 못 안다). */
 @Immutable
-data class BeadColors(val colors: List<BeadColor>)
+data class BeadColors(val colors: List<BeadColor>, val events: Map<Int, EventBead> = emptyMap())
 
 /** 0에서 1(또는 반대)로 [FADE_MILLIS] 동안 부드럽게 바뀌는 값. 그리기 단계에서만 읽는다 (CMP-03). */
 private class Fade(initial: Float) {

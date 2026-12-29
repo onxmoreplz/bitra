@@ -2,6 +2,7 @@ package com.habittracker.bitra.core.jarscene
 
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.BeadColor
+import com.habittracker.bitra.core.model.EventBead
 
 /**
  * 병 장면이 받는 유일한 입력 (ARCH-03). 화면(ViewModel)은 "지금 병에 몇 알, 구슬마다 어떤 색"만 알려주고,
@@ -14,6 +15,8 @@ data class JarSceneState(
      * 함께 채우는 병은 구슬 주인으로 정한다. 바뀌어도 장면을 새로 만들지 않고 그 구슬만 다시 칠한다.
      */
     val beadColors: List<BeadColor>,
+    /** 기념일 구슬의 자리(담은 순서, 0부터)와 모양. 그 구슬은 색 대신 그날의 모양으로 그린다. */
+    val eventBeads: Map<Int, EventBead> = emptyMap(),
     /** 병 하나에 들어가는 구슬 수. 30이면 작은 병, 아니면 기본 병(100). 습관마다 고정이다. */
     val beadCapacity: Int = 100,
     /** 다 찬 병에 원목 뚜껑을 얹는다 (봉인하는 동안). */

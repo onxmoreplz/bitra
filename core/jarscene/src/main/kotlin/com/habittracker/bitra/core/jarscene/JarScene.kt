@@ -39,8 +39,11 @@ fun JarScene(
     val currentOnFirstFrame by rememberUpdatedState(onFirstFrame)
     // 병 크기는 습관마다 고정이라, 바뀌면 장면을 새로 만든다. 색은 장면을 그대로 두고 다시 칠한다
     key(state.beadCapacity) {
-        val paint = remember { BeadPaint(state.beadColors) }
-        SideEffect { paint.colors = state.beadColors }
+        val paint = remember { BeadPaint(state.beadColors, state.eventBeads) }
+        SideEffect {
+            paint.colors = state.beadColors
+            paint.events = state.eventBeads
+        }
         val measurer = rememberTextMeasurer()
         val view = LocalView.current
         val haptics = remember(view) { ImpactHaptics(view) }

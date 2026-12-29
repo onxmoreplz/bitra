@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.habittracker.bitra.core.model.BeadColor
+import com.habittracker.bitra.core.model.EventBead
 import com.habittracker.bitra.core.physics.BeadWorld
 import com.habittracker.bitra.core.physics.JarShape
 import kotlinx.coroutines.flow.collectLatest
@@ -83,6 +84,9 @@ internal const val SHADOW_DX = 0.21f
 internal const val SHADOW_DY = 0.13f
 private const val VARIANT_STEP = 7
 private const val HALF = 0.5f
+
+/** 맨 앞에 그릴 구슬에 더하는 깊이 (m). 병 지름보다 훨씬 크다. */
+private const val FRONT_DEPTH = 10f
 
 /** 구슬이 다 멈춘 뒤 지시선이 나타나는 시간. 떨어지는 동안에는 그리지 않는다 (2026-12-18). */
 private const val OVERLAY_FADE_MILLIS = 400f
@@ -149,13 +153,15 @@ internal class BeadArt(
     private val wood: Array<ImageBitmap>,
     private val white: Array<ImageBitmap>,
     private val brass: ImageBitmap,
+    private val events: EventBeadArt,
     val shadow: ImageBitmap,
 ) {
-    /** [isLast] 는 병을 채우는 마지막 한 알: 색과 상관없이 황동이다 (2026-12-29). */
-    fun image(color: BeadColor, index: Int, isLast: Boolean): ImageBitmap {
-        if (isLast) return brass
-        val set = if (color == BeadColor.WOOD) wood else white
-        return set[(index * VARIANT_STEP) % set.size]
+    /** 기념일 구슬([event])이 먼저고, 병을 채우는 마지막 한 알([isLast])은 색과 상관없이 황동이다 (2026-12-29). */
+    fun image(color: BeadColor, index: Int, isLast: Boolean = false, event: EventBead? = null): ImageBitmap = when {
+        event != null -> events.image(event)
+        isLast -> brass
+        color == BeadColor.WOOD -> wood[(index * VARIANT_STEP) % wood.size]
+        else -> white[(index * VARIANT_STEP) % white.size]
     }
 }
 
@@ -192,6 +198,7 @@ private object JarArtCache {
                 white = intArrayOf(R.drawable.bead_white_1, R.drawable.bead_white_2, R.drawable.bead_white_3)
                     .map(::load).toTypedArray(),
                 brass = load(R.drawable.bead_brass),
+                events = EventBeadArt(resources),
                 shadow = load(R.drawable.bead_shadow),
             ),
         )
@@ -391,20 +398,21 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
         if (previous != null && alpha < 1f) {
             for (k in 0 until count * BeadWorld.AXES) positions[k] = previous[k] + (positions[k] - previous[k]) * alpha
         }
-        sortByDepth(order, count, positions, front = lastIndex)
+        sortByDepth(order, count, positions) { it == lastIndex || it in paint.events }
         val depth = world.jar.widestRadius()
         for (n in 0 until count) {
             val i = order[n]
             val z = positions[i * BeadWorld.AXES + 2]
             val isLast = i == lastIndex
-            // 마지막 한 알은 맨 앞에 그리므로 어둡게 하지 않는다
-            val level = if (isLast) {
+            val event = paint.events[i]
+            // 맨 앞에 그리는 구슬은 어둡게 하지 않는다
+            val level = if (isLast || event != null) {
                 TINT_LEVELS - 1
             } else {
                 (((z / depth) * HALF + HALF) * (TINT_LEVELS - 1)).roundToInt().coerceIn(0, TINT_LEVELS - 1)
             }
             drawBead(
-                art.beads.image(paint.colorAt(i), i, isLast),
+                art.beads.image(paint.colorAt(i), i, isLast, event),
                 Offset(
                     projection.screenX(positions[i * BeadWorld.AXES]),
                     projection.screenY(positions[i * BeadWorld.AXES + 1], z),
@@ -503,11 +511,11 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
 /**
  * z가 작은(뒤쪽) 구슬이 앞에 오도록 [order] 를 채운다. 삽입 정렬이면 100알도 한 프레임에 충분하다.
  *
- * [front] 번 구슬은 어디에 놓였든 맨 뒤 차례(맨 앞에 보임)다. 병을 채우는 마지막 한 알은 더미 뒤쪽에 앉으면
- * 좁은 목 아래에서 앞 구슬에 거의 다 가렸다 (2026-12-29).
+ * [isFront] 인 구슬은 어디에 놓였든 맨 뒤 차례(맨 앞에 보임)다. 병을 채우는 마지막 한 알과 기념일 구슬은 더미 뒤쪽에
+ * 앉으면 앞 구슬에 거의 다 가렸다 (2026-12-29). 그런 구슬끼리는 앞뒤 자리를 따른다.
  */
-internal fun sortByDepth(order: IntArray, count: Int, positions: FloatArray, front: Int) {
-    fun depthOf(index: Int) = if (index == front) Float.MAX_VALUE else positions[index * BeadWorld.AXES + 2]
+internal fun sortByDepth(order: IntArray, count: Int, positions: FloatArray, isFront: (Int) -> Boolean) {
+    fun depthOf(index: Int) = positions[index * BeadWorld.AXES + 2] + if (isFront(index)) FRONT_DEPTH else 0f
     for (i in 0 until count) order[i] = i
     for (i in 1 until count) {
         val moving = order[i]

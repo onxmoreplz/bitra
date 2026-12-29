@@ -2,6 +2,8 @@ package com.habittracker.bitra.feature.habitlist
 
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.DiaryVolume
+import com.habittracker.bitra.core.model.EventBead
+import com.habittracker.bitra.core.model.EventBeads
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.JarProgress
@@ -66,6 +68,13 @@ internal object HabitListReducer {
             justShelved = shelved.firstOrNull { it.year == bookYear - 1 && seenYear != bookYear },
         )
     }
+
+    /** 지금 병에 든 기념일 구슬을 카드에 붙인다 (습관 id → [EventBeads.fromLast]). */
+    fun withEventBeads(state: HabitListState, fromLast: Map<String, Map<Int, EventBead>>): HabitListState = state.copy(
+        habits = state.habits.map { card ->
+            card.copy(eventBeads = EventBeads.placesInJar(fromLast[card.id].orEmpty(), card.beadsInCurrentJar))
+        },
+    )
 
     /** 함께 채우는 병마다 몫을 카드에 붙인다 (습관 id → [sharedCardOf]). 없는 카드는 개인 병이다. */
     fun withSharedCards(state: HabitListState, cards: Map<String, SharedCardUi>): HabitListState =

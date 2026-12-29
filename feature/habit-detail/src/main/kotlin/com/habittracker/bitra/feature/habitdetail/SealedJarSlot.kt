@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.jarscene.BeadColors
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarStill
 import com.habittracker.bitra.core.jarscene.SettledPile
@@ -52,6 +53,7 @@ internal fun SealedJarSlot(
     pile: SettledPile?,
     jarHeight: Dp,
     modifier: Modifier = Modifier,
+    beadColors: BeadColors? = null,
 ) {
     val box = jarHeight * WIDTH_PER_HEIGHT
     val boxHeight = box * STILL_ASPECT
@@ -64,6 +66,7 @@ internal fun SealedJarSlot(
                 capacity = capacity,
                 sealed = true,
                 pile = it,
+                beadColors = beadColors,
                 modifier = Modifier
                     .wrapContentSize(Alignment.TopCenter, unbounded = true)
                     .width(box)

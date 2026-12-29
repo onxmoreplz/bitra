@@ -48,6 +48,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import com.habittracker.bitra.core.designsystem.theme.fixFontScale
+import com.habittracker.bitra.core.jarscene.BeadColors
 import com.habittracker.bitra.core.jarscene.JAR_BITMAP_ASPECT
 import com.habittracker.bitra.core.jarscene.jarCardBitmap
 import com.habittracker.bitra.core.model.Habit
@@ -168,7 +169,7 @@ internal fun pickableJar(context: Context, state: WidgetUiState.Jar) = PickableJ
     title = state.title,
     beadsInJar = state.beadsInJar,
     capacity = state.capacity,
-    image = jarCardBitmap(context, beadColors(state), state.capacity, PICKER_BITMAP_PX)
+    image = jarCardBitmap(context, BeadColors(beadColors(state), state.eventBeads), state.capacity, PICKER_BITMAP_PX)
         .asImageBitmap(),
 )
 

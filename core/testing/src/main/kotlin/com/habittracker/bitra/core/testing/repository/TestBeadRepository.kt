@@ -3,6 +3,9 @@ package com.habittracker.bitra.core.testing.repository
 import com.habittracker.bitra.core.data.repository.BeadRepository
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
+import com.habittracker.bitra.core.model.EventBead
+import com.habittracker.bitra.core.model.EventBeads
+import java.time.ZoneOffset
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -22,6 +25,10 @@ class TestBeadRepository(private var clock: Instant = Instant.parse("2026-12-01T
         drops.map { list ->
             list.filter { it.isActive && it.droppedAt >= since }.groupingBy { it.habitId }.eachCount()
         }
+
+    override fun observeEventBeads(): Flow<Map<String, Map<Int, EventBead>>> = drops.map { list ->
+        EventBeads.fromLast(list.filter { it.isActive }.sortedWith(BeadDrop.JAR_ORDER), ZoneOffset.UTC)
+    }
 
     override suspend fun drop(habitId: String): BeadDrop {
         clock = clock.plusSeconds(1)

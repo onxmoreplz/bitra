@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.archive
 
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.DiaryVolume
+import com.habittracker.bitra.core.model.EventBeads
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.JarProgress
@@ -21,7 +22,7 @@ internal object ArchiveReducer {
     fun reduce(records: List<HabitBeads>, zone: ZoneId): ArchiveState = ArchiveState(
         isLoading = false,
         zone = zone,
-        jars = records.flatMap(::sealedJarsOf).sortedByDescending { it.lastAt },
+        jars = records.flatMap { sealedJarsOf(it, zone) }.sortedByDescending { it.lastAt },
     )
 
     /** 지금 쓰는 해([bookYear])보다 앞선 권만 보관함에 꽂는다. */
@@ -51,10 +52,11 @@ internal object ArchiveReducer {
      * 습관의 구슬을 병 크기로 끊어, 봉인한 병만 돌려준다. 가득 찼지만 아직 봉인하지 않은 병은 상세 화면에서
      * "Seal the jar" 를 기다리는 중이라 보관함에 없다. 병 안 순서는 상세 화면과 같다 ([BeadDrop.JAR_ORDER]).
      */
-    private fun sealedJarsOf(record: HabitBeads): List<ArchivedJarUi> {
+    private fun sealedJarsOf(record: HabitBeads, zone: ZoneId): List<ArchivedJarUi> {
         val habit = record.habit
         val capacity = habit.jarSize.beads
         val ordered = record.drops.filter { it.isActive }.sortedWith(BeadDrop.JAR_ORDER)
+        val events = EventBeads.among(ordered, zone)
         val progress = JarProgress(ordered.size, capacity)
         val awaitsSeal = progress.isJarJustFilled && !progress.isSealed(habit.sealedAtBeads)
         val sealedCount = progress.completedJars - if (awaitsSeal) 1 else 0
@@ -76,6 +78,7 @@ internal object ArchiveReducer {
                     JarNote(drop, ordinal = inJar + 1, color = owned?.get(inJar) ?: habit.beadStyle.colorAt(inJar))
                 },
                 beadColors = owned,
+                eventBeads = EventBeads.inJar(events, first = index * capacity, count = capacity),
             )
         }
     }

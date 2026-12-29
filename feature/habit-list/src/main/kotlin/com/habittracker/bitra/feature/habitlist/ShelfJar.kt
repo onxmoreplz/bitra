@@ -42,6 +42,7 @@ import com.habittracker.bitra.core.designsystem.component.PlankFace
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.drawNightHalo
 import com.habittracker.bitra.core.designsystem.component.litBy
+import com.habittracker.bitra.core.jarscene.BeadColors
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarStill
 import com.habittracker.bitra.core.jarscene.drawJarTag
@@ -164,6 +165,9 @@ private fun ShelfJarBody(
                 loading = { ShelfJarLoading() },
                 onShow = onShow,
                 skipIntro = shownBefore,
+                beadColors = remember(habit.beadStyle, count, habit.eventBeads) {
+                    BeadColors(habit.beadStyle.colorsFor(count), habit.eventBeads)
+                },
                 modifier = Modifier
                     .wrapContentSize(Alignment.TopCenter, unbounded = true)
                     .width(width)

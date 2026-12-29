@@ -26,6 +26,7 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
+import com.habittracker.bitra.core.jarscene.BeadColors
 import com.habittracker.bitra.core.jarscene.jarCardBitmap
 import com.habittracker.bitra.core.model.BeadColor
 import kotlin.math.floor
@@ -89,7 +90,7 @@ private fun NoHabit(look: WidgetLook) {
 @Composable
 private fun EmptyJarImage(modifier: GlanceModifier = GlanceModifier) {
     val context = LocalContext.current
-    val bitmap = remember { jarCardBitmap(context, emptyList(), EMPTY_JAR_CAPACITY, JAR_BITMAP_PX) }
+    val bitmap = remember { jarCardBitmap(context, BeadColors(emptyList()), EMPTY_JAR_CAPACITY, JAR_BITMAP_PX) }
     Image(
         provider = ImageProvider(bitmap),
         contentDescription = string(R.string.widget_empty_jar_description),
@@ -124,8 +125,9 @@ private fun SquareJar(state: WidgetUiState.Jar, openApp: Intent, look: WidgetLoo
 private fun JarImage(state: WidgetUiState.Jar, modifier: GlanceModifier = GlanceModifier) {
     val context = LocalContext.current
     val tagged = state.todayBeads > 0
-    val bitmap = remember(state.beadsInJar, state.capacity, state.beadStyle, state.woodShare, tagged) {
-        jarCardBitmap(context, beadColors(state), state.capacity, JAR_BITMAP_PX, tagged)
+    val beads = BeadColors(beadColors(state), state.eventBeads)
+    val bitmap = remember(beads, state.capacity, tagged) {
+        jarCardBitmap(context, beads, state.capacity, JAR_BITMAP_PX, tagged)
     }
     Image(
         provider = ImageProvider(bitmap),

@@ -3,13 +3,19 @@ package com.habittracker.bitra.core.jarscene
 import android.content.Context
 import androidx.compose.ui.graphics.ImageBitmap
 import com.habittracker.bitra.core.model.BeadColor
+import com.habittracker.bitra.core.model.EventBead
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** 봉인한 병 그림을 가리는 값. 같은 색 차례와 크기의 병은 모습이 같아 그림 한 장을 나눠 쓴다. */
-data class SealedJar(val beadColors: List<BeadColor>, val widthPx: Int) {
+data class SealedJar(
+    val beadColors: List<BeadColor>,
+    val widthPx: Int,
+    /** 기념일 구슬의 자리와 모양. */
+    val events: Map<Int, EventBead> = emptyMap(),
+) {
     val capacity: Int get() = beadColors.size
 }
 

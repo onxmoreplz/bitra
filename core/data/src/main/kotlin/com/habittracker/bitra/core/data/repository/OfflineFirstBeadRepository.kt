@@ -12,8 +12,13 @@ import com.habittracker.bitra.core.domain.AnalyticsEvent
 import com.habittracker.bitra.core.domain.BeadActions
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
+import com.habittracker.bitra.core.model.EventBead
+import com.habittracker.bitra.core.model.EventBeads
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import java.time.Instant
 import javax.inject.Inject
@@ -42,6 +47,15 @@ internal class OfflineFirstBeadRepository @Inject constructor(
     override fun observeActiveCountsSince(since: Instant): Flow<Map<String, Int>> =
         beadDropDao.observeActiveCountsSince(since.toEpochMilli())
             .map { counts -> counts.associate { it.habitId to it.beadCount } }
+
+    /** 몇 해 치 구슬을 훑을 수 있어 화면 스레드에서 세지 않는다. */
+    override fun observeEventBeads(): Flow<Map<String, Map<Int, EventBead>>> {
+        val zone = timeSource.zone()
+        return beadDropDao.observeActiveSince(EventBeads.FIRST_DAY.atStartOfDay(zone).toInstant().toEpochMilli())
+            .map { rows -> EventBeads.fromLast(rows.map { it.asModel() }, zone) }
+            .distinctUntilChanged()
+            .flowOn(Dispatchers.Default)
+    }
 
     override suspend fun drop(habitId: String): BeadDrop {
         val owner = owners.ownerFor(habitId)

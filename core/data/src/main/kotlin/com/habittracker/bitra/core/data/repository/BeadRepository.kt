@@ -2,6 +2,8 @@ package com.habittracker.bitra.core.data.repository
 
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
+import com.habittracker.bitra.core.model.EventBead
+import com.habittracker.bitra.core.model.EventBeads
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 
@@ -14,6 +16,9 @@ interface BeadRepository {
 
     /** [since] 이후에 담은 습관별 구슬 수. 구슬이 없는 습관은 키가 없다. */
     fun observeActiveCountsSince(since: Instant): Flow<Map<String, Int>>
+
+    /** 습관 id → 기념일 구슬의 자리와 모양. 자리는 뒤에서부터 센다 ([EventBeads.fromLast]). 없는 습관은 키가 없다. */
+    fun observeEventBeads(): Flow<Map<String, Map<Int, EventBead>>>
 
     suspend fun drop(habitId: String): BeadDrop
 

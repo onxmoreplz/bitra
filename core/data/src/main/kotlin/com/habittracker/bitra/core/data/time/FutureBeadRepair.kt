@@ -8,6 +8,7 @@ import com.habittracker.bitra.core.database.model.asEntity
 import com.habittracker.bitra.core.database.model.asModel
 import com.habittracker.bitra.core.model.BeadDrop
 import javax.inject.Inject
+import kotlinx.coroutines.flow.first
 
 /**
  * 뒷날로 적힌 구슬을 서버 시각의 오늘로 옮긴다 (2026-12-24).
@@ -25,8 +26,9 @@ internal class FutureBeadRepair @Inject constructor(
 ) {
     suspend fun run() {
         val tomorrow = timeSource.today().plusDays(1).atStartOfDay(timeSource.zone()).toInstant()
-        beadDropDao.activeSince(tomorrow.toEpochMilli())
+        beadDropDao.observeActiveSince(tomorrow.toEpochMilli()).first()
             .map { it.asModel() }
+            .filter { it.droppedAt >= tomorrow }
             .groupBy { it.habitId }
             .forEach { (habitId, ahead) -> pullBack(habitId, ahead) }
     }

@@ -36,9 +36,11 @@ import com.habittracker.bitra.core.designsystem.component.ThreadRow
 import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
 import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.textDp
+import com.habittracker.bitra.core.jarscene.BeadColors
 import com.habittracker.bitra.core.jarscene.cachedSettledPile
 import com.habittracker.bitra.core.jarscene.settledPile
 import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.EventBeads
 import java.time.ZoneId
 
 /**
@@ -125,6 +127,10 @@ private fun JarHeader(
                 beadStyle = state.beadStyle,
                 pile = pile,
                 jarHeight = JAR_HEIGHT,
+                beadColors = BeadColors(
+                    colors = state.beadStyle.colorsFor(capacity),
+                    events = EventBeads.inJar(state.eventBeads, first = jarIndex * capacity, count = capacity),
+                ),
                 // 병 그림 상자는 칸보다 넓다. 병이 실 바로 위에 오게 가운데를 맞춘다
                 modifier = Modifier
                     .wrapContentWidth(unbounded = true)

@@ -1,6 +1,7 @@
 package com.habittracker.bitra.feature.habitlist
 
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.EventBead
 import com.habittracker.bitra.core.model.JarSize
 import com.habittracker.bitra.core.model.Habit
 import org.junit.Assert.assertEquals
@@ -22,6 +23,16 @@ class HabitListReducerTest {
         assertEquals(2, state.habits.size)
         assertEquals(1, state.habitsToDoToday)
         assertEquals(1, state.habitsDoneToday)
+    }
+
+    @Test
+    fun eventBeadsInFinishedJarsDoNotShowInTheCurrentOne() {
+        val state = HabitListReducer.reduce(HabitListState(), listOf(habit("a")), mapOf("a" to 103))
+        val shown = HabitListReducer.withEventBeads(
+            state,
+            mapOf("a" to mapOf(1 to EventBead.CAT, 5 to EventBead.PUPPY)),
+        )
+        assertEquals(mapOf(1 to EventBead.CAT), shown.habits.single().eventBeads)
     }
 
     @Test

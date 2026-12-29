@@ -5,6 +5,7 @@ import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.DiaryVolume
+import com.habittracker.bitra.core.model.EventBead
 import java.time.LocalDate
 
 data class HabitListState(
@@ -70,6 +71,8 @@ data class HabitCardUi(
     val shared: SharedCardUi? = null,
     /** 봉인해 선반에 올린 병 수. [completedJars] 에서 가득 찼지만 아직 봉인 전인 병은 뺀다. */
     val sealedJars: Int = completedJars,
+    /** 지금 병에 든 기념일 구슬의 자리(담은 순서, 0부터)와 모양. */
+    val eventBeads: Map<Int, EventBead> = emptyMap(),
 ) {
     /** 지금 병의 원목색 구슬 비율. 개인 병이나 빈 병은 null ([beadStyle] 로 그린다). */
     val woodShare: Float? get() = shared?.woodShare

@@ -180,6 +180,7 @@ private fun sceneStateOf(state: HabitDetailState, clearance: Float): JarSceneSta
     return JarSceneState(
         beadCount = beads,
         beadColors = state.jarBeadColors,
+        eventBeads = state.jarEventBeads,
         beadCapacity = state.jarSize.beads,
         sealed = state.isSealing,
         restingPositions = state.jarDrops.map { it.restingPosition },

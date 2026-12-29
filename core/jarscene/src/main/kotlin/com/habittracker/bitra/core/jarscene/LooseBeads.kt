@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.habittracker.bitra.core.model.BeadColor
+import com.habittracker.bitra.core.model.EventBead
 import kotlin.math.roundToInt
 
 /**
@@ -37,7 +38,8 @@ import kotlin.math.roundToInt
 @Composable
 fun LooseBeads(pile: LoosePile, beadDiameter: Dp, floor: Float, modifier: Modifier = Modifier) {
     val count = pile.colors.size
-    val colors = rememberFadingPile(pile).colors
+    val fading = rememberFadingPile(pile)
+    val colors = fading.colors
     val art = rememberJarArt().beads
     // 그리기 단계에서만 읽어, 옅어지는 동안 다시 구성하지 않는다
     val shown = LoosePlaces.indices.map { i ->
@@ -56,21 +58,26 @@ fun LooseBeads(pile: LoosePile, beadDiameter: Dp, floor: Float, modifier: Modifi
         visible.forEach { i ->
             val place = LoosePlaces[i]
             val center = origin + Offset(place.x * r, place.z * r * FLOOR_TILT - (1f + place.up) * r)
-            drawLooseBead(art.shadow, art.image(colors[i], i, isLast = false), center, r, shown[i].value)
+            val bead = art.image(colors[i], i, event = fading.events[i])
+            drawLooseBead(art.shadow, bead, center, r, shown[i].value)
         }
     }
     Layout(modifier = drawn) { _, constraints -> layout(constraints.maxWidth, constraints.maxHeight) {} }
 }
 
-/** 병 밖에 놓인 구슬들의 색. 앞에서부터 놓이고, 맨 뒤 구슬부터 집어 간다. */
+/** 병 밖에 놓인 구슬들의 색과 기념일 구슬의 자리. 앞에서부터 놓이고, 맨 뒤 구슬부터 집어 간다. */
 @Immutable
-data class LoosePile(val colors: List<BeadColor>)
+data class LoosePile(val colors: List<BeadColor>, val events: Map<Int, EventBead> = emptyMap())
 
-/** 지금 놓인 구슬의 색 뒤에, 방금 집어 간 구슬의 색을 이어 둔다. 옅어지는 동안에도 제 색으로 그리기 위해서다. */
+/** 지금 놓인 구슬의 색 뒤에, 방금 집어 간 구슬의 색과 모양을 이어 둔다. 옅어지는 동안에도 제 모습으로 그리기 위해서다. */
 @Composable
 private fun rememberFadingPile(pile: LoosePile): LoosePile {
     val last = remember { arrayOf(pile) }
-    last[0] = LoosePile(pile.colors + last[0].colors.drop(pile.colors.size))
+    val left = pile.colors.size
+    last[0] = LoosePile(
+        colors = pile.colors + last[0].colors.drop(left),
+        events = last[0].events.filterKeys { it >= left } + pile.events,
+    )
     return last[0]
 }
 

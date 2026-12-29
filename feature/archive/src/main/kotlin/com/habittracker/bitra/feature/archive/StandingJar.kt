@@ -65,7 +65,9 @@ internal fun StandingJar(
                 pile = it,
                 skipIntro = appeared,
                 footShadow = false,
-                beadColors = remember(jar.beadColors) { jar.beadColors?.let(::BeadColors) },
+                beadColors = remember(jar.beadColors, jar.eventBeads) {
+                    BeadColors(jar.beadColors ?: jar.beadStyle.colorsFor(capacity), jar.eventBeads)
+                },
                 onShow = { shown = true },
                 // 병 그림의 상자는 이 틀보다 크다. 병 가운데와 밑면을 그림자의 기준점에 맞춘다
                 modifier = Modifier

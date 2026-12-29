@@ -7,6 +7,8 @@ import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadPosition
 import com.habittracker.bitra.core.model.DailyLimits
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.EventBead
+import com.habittracker.bitra.core.model.EventBeads
 import com.habittracker.bitra.core.model.FeedbackSettings
 import com.habittracker.bitra.core.model.JarProgress
 import com.habittracker.bitra.core.model.JarSize
@@ -68,6 +70,8 @@ data class HabitDetailState(
     val openShelfJar: Int? = null,
     /** 구독이 끝나 한도를 넘는 습관이다. 기록은 그대로 보고 고칠 수 있지만 구슬은 담지 못한다 (2026-12-23). */
     val isLocked: Boolean = false,
+    /** [drops] 에서 기념일 구슬의 자리와 모양. */
+    val eventBeads: Map<Int, EventBead> = emptyMap(),
 ) {
     /** 기록을 다 불러왔고 병이 있다. */
     val isReady: Boolean get() = !isLoading && !isMissing
@@ -86,6 +90,10 @@ data class HabitDetailState(
     val jarBeadColors: List<BeadColor>
         get() = shared?.let { SharedJar.beadColors(jarDrops, it.members, fallback = beadStyle.colorAt(0)) }
             ?: beadStyle.colorsFor(beadsInJar)
+
+    /** 지금 병에 든 기념일 구슬. 자리는 병 안의 차례다. */
+    val jarEventBeads: Map<Int, EventBead>
+        get() = EventBeads.inJar(eventBeads, first = drops.size - beadsInJar, count = beadsInJar)
 
     /** 지금 병에서 멤버마다 담은 수 ("You 41 · Mina 35"). 개인 병이면 빈 값. */
     val jarBeadsPerMember: Map<String, Int>
@@ -114,6 +122,13 @@ data class HabitDetailState(
             val left = (dailyLimit - todayBeads).coerceIn(0, DailyLimits.FALLBACK)
             val mine = shared?.let { it.member(it.myUid)?.color }
             return List(left) { mine ?: beadStyle.colorAt(beadsInJar + left - 1 - it) }
+        }
+
+    /** 오늘이 기념일이고 아직 한 알도 담지 않았으면, 돌에 놓인 다음 구슬(맨 뒤)이 그날의 구슬이다. */
+    val seatEventBeads: Map<Int, EventBead>
+        get() {
+            val bead = today?.let(EventBeads::on)?.takeIf { todayBeads == 0 } ?: return emptyMap()
+            return mapOf(seatColors.lastIndex to bead)
         }
 
     /** 숫자 아래에 보이는 연속 일수. */

@@ -5,6 +5,7 @@ import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.DiaryVolume
+import com.habittracker.bitra.core.model.EventBead
 import java.time.Instant
 import java.time.ZoneId
 
@@ -59,6 +60,8 @@ data class ArchivedJarUi(
     val notes: List<JarNote> = emptyList(),
     /** 함께 채운 병이면 구슬 주인의 색, 개인 병이면 null ([beadStyle] 로 정해진다). */
     val beadColors: List<BeadColor>? = null,
+    /** 이 병에 든 기념일 구슬의 자리와 모양. */
+    val eventBeads: Map<Int, EventBead> = emptyMap(),
 ) {
     val key: String get() = "$habitId#$number"
 }

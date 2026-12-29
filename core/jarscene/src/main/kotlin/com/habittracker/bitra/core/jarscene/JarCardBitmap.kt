@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
-import com.habittracker.bitra.core.model.BeadColor
 import kotlin.math.roundToInt
 
 /** 이름표를 건 병 그림의 가로÷세로. 병 오른쪽으로 나온 이름표가 잘리지 않고 병은 가운데에 남는 너비다. */
@@ -41,13 +40,13 @@ private var cachedTag: ImageBitmap? = null
  */
 fun jarCardBitmap(
     context: Context,
-    beads: List<BeadColor>,
+    beads: BeadColors,
     capacity: Int,
     heightPx: Int,
     tagged: Boolean = false,
 ): Bitmap {
     val jarWidth = (heightPx * JAR_BITMAP_ASPECT).roundToInt()
-    val jar = jarStillBitmap(context, beads.size, beads, capacity, jarWidth).asImageBitmap()
+    val jar = jarStillBitmap(context, beads.colors.size, beads, capacity, jarWidth).asImageBitmap()
     val width = if (tagged) (heightPx * TAGGED_ASPECT).roundToInt() else jarWidth
     val image = ImageBitmap(width, heightPx)
     val scale = JarSceneLayout.jarScale(capacity)

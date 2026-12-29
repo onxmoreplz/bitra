@@ -97,10 +97,11 @@ class HabitListViewModel @Inject constructor(
                 beadRepository.observeActiveCounts(),
                 beadRepository.observeActiveCountsSince(startOfToday),
                 observeSharedCards(),
-            ) { habits, counts, todayCounts, sharedCards ->
+                beadRepository.observeEventBeads(),
+            ) { habits, counts, todayCounts, sharedCards, eventBeads ->
                 mutableState.update {
                     val cards = HabitListReducer.reduce(it, habits, counts, todayCounts, today)
-                    HabitListReducer.withSharedCards(cards, sharedCards)
+                    HabitListReducer.withEventBeads(HabitListReducer.withSharedCards(cards, sharedCards), eventBeads)
                 }
             }
         }.launchIn(viewModelScope)

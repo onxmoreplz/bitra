@@ -37,7 +37,7 @@ internal fun SeatBeads(
         stringResource(R.string.habit_detail_done_today)
     }
     LooseBeads(
-        pile = LoosePile(state.seatColors),
+        pile = LoosePile(state.seatColors, state.seatEventBeads),
         beadDiameter = beadDiameter,
         floor = SEAT_FLOOR_FRACTION,
         modifier = modifier

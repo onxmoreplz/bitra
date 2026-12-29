@@ -11,7 +11,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.physics.Vec3
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -46,7 +45,7 @@ private var cachedArt: JarArt? = null
 fun jarStillBitmap(
     context: Context,
     beadCount: Int,
-    beadColors: List<BeadColor>,
+    beadColors: BeadColors,
     capacity: Int,
     widthPx: Int,
 ): Bitmap {
@@ -57,7 +56,7 @@ fun jarStillBitmap(
 /** 그림의 크기와, 마개를 닫을지. */
 private class JarFrame(val capacity: Int, val widthPx: Int, val sealed: Boolean = false)
 
-private fun drawJar(context: Context, count: Int, beadColors: List<BeadColor>, frame: JarFrame): ImageBitmap {
+private fun drawJar(context: Context, count: Int, beads: BeadColors, frame: JarFrame): ImageBitmap {
     val capacity = frame.capacity
     val full = piles.getOrPut(capacity) { settledWorldFor(capacity, capacity, emptyList()).positions() }
     val world = settledWorldFor(capacity, count, full.take(count))
@@ -68,7 +67,7 @@ private fun drawJar(context: Context, count: Int, beadColors: List<BeadColor>, f
         JarPainter(art(context), capacity).drawStill(
             scope = this,
             world = world,
-            paint = BeadPaint(beadColors),
+            paint = BeadPaint(beads.colors, beads.events),
             fit = StillFit(FIT_HEIGHT, JAR_BITMAP_FLOOR, frame.sealed),
         )
     }
@@ -77,7 +76,12 @@ private fun drawJar(context: Context, count: Int, beadColors: List<BeadColor>, f
 
 /** 다 채워 마개를 닫은 병 한 장. [SealedJarImages] 가 기억해 두고 나눠 쓴다. */
 internal fun sealedJarImage(context: Context, jar: SealedJar): ImageBitmap =
-    drawJar(context, jar.capacity, jar.beadColors, JarFrame(jar.capacity, jar.widthPx, sealed = true))
+    drawJar(
+        context = context,
+        count = jar.capacity,
+        beads = BeadColors(jar.beadColors, jar.events),
+        frame = JarFrame(jar.capacity, jar.widthPx, sealed = true),
+    )
 
 /** [capacity] 병의 가득 찬 더미를 미리 쌓아 둔다 (백그라운드 스레드). 이후 [jarStillBitmap] 이 바로 그려진다. */
 suspend fun preparePile(capacity: Int) {
@@ -110,6 +114,7 @@ private fun loadArt(context: Context): JarArt {
                 image(R.drawable.bead_white_3),
             ),
             brass = image(R.drawable.bead_brass),
+            events = EventBeadArt(context.resources),
             shadow = image(R.drawable.bead_shadow),
         ),
     )
