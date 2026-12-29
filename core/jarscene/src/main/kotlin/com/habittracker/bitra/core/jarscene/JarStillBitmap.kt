@@ -109,6 +109,7 @@ private fun loadArt(context: Context): JarArt {
                 image(R.drawable.bead_white_2),
                 image(R.drawable.bead_white_3),
             ),
+            brass = image(R.drawable.bead_brass),
             shadow = image(R.drawable.bead_shadow),
         ),
     )

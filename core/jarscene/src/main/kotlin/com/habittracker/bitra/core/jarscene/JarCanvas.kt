@@ -144,13 +144,16 @@ internal class Callout(
     val clearance: Float = 0f,
 )
 
-/** 구슬 그림(나무 6장, 흰색 3장)과 그림자. 구슬은 빛이 왼쪽 위에서 오는 그림이라 돌리거나 뒤집지 않는다. */
+/** 구슬 그림(나무 6장, 흰색 3장, 마지막 한 알의 황동)과 그림자. 구슬은 빛이 왼쪽 위에서 오는 그림이라 돌리거나 뒤집지 않는다. */
 internal class BeadArt(
     private val wood: Array<ImageBitmap>,
     private val white: Array<ImageBitmap>,
+    private val brass: ImageBitmap,
     val shadow: ImageBitmap,
 ) {
-    fun image(color: BeadColor, index: Int): ImageBitmap {
+    /** [isLast] 는 병을 채우는 마지막 한 알: 색과 상관없이 황동이다 (2026-12-29). */
+    fun image(color: BeadColor, index: Int, isLast: Boolean): ImageBitmap {
+        if (isLast) return brass
         val set = if (color == BeadColor.WOOD) wood else white
         return set[(index * VARIANT_STEP) % set.size]
     }
@@ -188,6 +191,7 @@ private object JarArtCache {
                 ).map(::load).toTypedArray(),
                 white = intArrayOf(R.drawable.bead_white_1, R.drawable.bead_white_2, R.drawable.bead_white_3)
                     .map(::load).toTypedArray(),
+                brass = load(R.drawable.bead_brass),
                 shadow = load(R.drawable.bead_shadow),
             ),
         )
@@ -309,6 +313,9 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
     /** 병 밑의 옅은 그늘을 그릴지 ([JarSceneState.footShadow]). */
     var footShadow = true
     private val order = IntArray(capacity)
+
+    /** 병을 채우는 마지막 구슬의 번호. */
+    private val lastIndex = capacity - 1
     private val tints = Array(TINT_LEVELS) { level ->
         val b = FAR_BRIGHTNESS + (1f - FAR_BRIGHTNESS) * level / (TINT_LEVELS - 1)
         ColorFilter.tint(Color(b, b, b), BlendMode.Modulate)
@@ -384,14 +391,20 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
         if (previous != null && alpha < 1f) {
             for (k in 0 until count * BeadWorld.AXES) positions[k] = previous[k] + (positions[k] - previous[k]) * alpha
         }
-        sortByDepth(count, positions)
+        sortByDepth(order, count, positions, front = lastIndex)
         val depth = world.jar.widestRadius()
         for (n in 0 until count) {
             val i = order[n]
             val z = positions[i * BeadWorld.AXES + 2]
-            val level = (((z / depth) * HALF + HALF) * (TINT_LEVELS - 1)).roundToInt().coerceIn(0, TINT_LEVELS - 1)
+            val isLast = i == lastIndex
+            // 마지막 한 알은 맨 앞에 그리므로 어둡게 하지 않는다
+            val level = if (isLast) {
+                TINT_LEVELS - 1
+            } else {
+                (((z / depth) * HALF + HALF) * (TINT_LEVELS - 1)).roundToInt().coerceIn(0, TINT_LEVELS - 1)
+            }
             drawBead(
-                art.beads.image(paint.colorAt(i), i),
+                art.beads.image(paint.colorAt(i), i, isLast),
                 Offset(
                     projection.screenX(positions[i * BeadWorld.AXES]),
                     projection.screenY(positions[i * BeadWorld.AXES + 1], z),
@@ -442,21 +455,6 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
         }
     }
 
-    /** z가 작은(뒤쪽) 구슬이 앞에 오도록 [order] 를 정렬한다. 삽입 정렬이면 100알도 한 프레임에 충분하다. */
-    private fun sortByDepth(count: Int, positions: FloatArray) {
-        for (i in 0 until count) order[i] = i
-        for (i in 1 until count) {
-            val moving = order[i]
-            val key = positions[moving * BeadWorld.AXES + 2]
-            var j = i - 1
-            while (j >= 0 && positions[order[j] * BeadWorld.AXES + 2] > key) {
-                order[j + 1] = order[j]
-                j--
-            }
-            order[j + 1] = moving
-        }
-    }
-
     /**
      * 구슬 뒤에 그리는 유리. 병 그림을 앞·뒤 두 장으로 나눠(`scripts/jar/split_jar_glass.py`) 바닥 안쪽 테가
      * 구슬을 가리지 않게 한다 (2026-12-14). 구슬이 없는 곳에서는 두 장이 겹쳐 원본과 같게 보인다.
@@ -499,6 +497,27 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             alpha = (progress * CORK_FADE_SPEED).coerceAtMost(1f),
             filterQuality = FilterQuality.High,
         )
+    }
+}
+
+/**
+ * z가 작은(뒤쪽) 구슬이 앞에 오도록 [order] 를 채운다. 삽입 정렬이면 100알도 한 프레임에 충분하다.
+ *
+ * [front] 번 구슬은 어디에 놓였든 맨 뒤 차례(맨 앞에 보임)다. 병을 채우는 마지막 한 알은 더미 뒤쪽에 앉으면
+ * 좁은 목 아래에서 앞 구슬에 거의 다 가렸다 (2026-12-29).
+ */
+internal fun sortByDepth(order: IntArray, count: Int, positions: FloatArray, front: Int) {
+    fun depthOf(index: Int) = if (index == front) Float.MAX_VALUE else positions[index * BeadWorld.AXES + 2]
+    for (i in 0 until count) order[i] = i
+    for (i in 1 until count) {
+        val moving = order[i]
+        val key = depthOf(moving)
+        var j = i - 1
+        while (j >= 0 && depthOf(order[j]) > key) {
+            order[j + 1] = order[j]
+            j--
+        }
+        order[j + 1] = moving
     }
 }
 
