@@ -1,0 +1,40 @@
+# 서버 보안 규칙(firebase/firestore.rules)을 Firestore 에뮬레이터에서 시험한다 (2026-12-29 사용자 요청).
+# 규칙이나 시험, 서버에 쓰는 코드가 바뀐 푸시에서만 돈다. 무엇을 보는지는 firebase/rules-test/rules.test.js 에 있다.
+# 저장소의 규칙을 보는 것이다: Firebase 콘솔에 게시된 규칙이 이것과 같은지는 알 수 없다.
+name: Firestore rules
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'firebase/firestore.rules'
+      - 'firebase/rules-test/**'
+      - 'firebase.json'
+      - 'core/data/src/main/**/*Documents.kt'
+      - 'core/data/src/main/**/Firestore*.kt'
+      - '.github/workflows/rules-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: firebase/rules-test
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: firebase/rules-test/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npm test
