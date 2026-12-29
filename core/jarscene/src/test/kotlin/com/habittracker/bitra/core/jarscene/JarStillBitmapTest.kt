@@ -81,7 +81,7 @@ class JarStillBitmapTest {
         compose.onRoot().captureRoboImage("src/test/screenshots/jar_still_bitmap.png")
     }
 
-    /** 기념일 구슬 열네 가지가 병 안에서 앞 구슬에 가리지 않고 보인다. */
+    /** 기념일 구슬 모두가 병 안에서 앞 구슬에 가리지 않고 보인다. */
     @Test
     fun jarWithEveryEventBead() {
         val events = EventBead.entries.associateBy { it.ordinal * EVENT_STEP }
@@ -106,7 +106,7 @@ class JarStillBitmapTest {
 
     private companion object {
         const val WIDTH_PX = 320
-        const val EVENT_STEP = 7
+        const val EVENT_STEP = 4
         val JAR_WIDTH = 80.dp
         val AMOUNTS = listOf(0 to 100, 14 to 14, 60 to 100, 100 to 100)
     }

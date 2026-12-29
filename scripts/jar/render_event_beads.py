@@ -3,7 +3,12 @@
 `pip install bpy==5.3.1 pillow numpy` 뒤 `python3 scripts/jar/render_event_beads.py [이름 …]`.
 빛은 다른 구슬처럼 왼쪽 위에서 온다. 귀처럼 튀어나온 것이 있으면 SCALE 로 줄여 그림 안에 넣는다.
 사진이나 AI 그림을 재료로 쓰지 않는다. 모양은 `EventBead` 의 이름과 같다.
+
+지구와 붓글씨에는 재료가 더 필요하다: `RES` 폴더에 npm `world-atlas` 의 land-50m.json 과
+데비안 `fonts-unfonts-core` 의 UnGungseo.ttf 를 둔다.
 """
+import os
+RES = os.environ.get("BEAD_RES", "/tmp/bead-res")
 PX = 480
 import math, sys
 import numpy as np, bpy
@@ -242,6 +247,9 @@ def loc(cx,cz,ro=0.0):
     n=np.array([cx,-math.sqrt(max(0.0,1-cx*cx-cz*cz)),cz]); n/=np.linalg.norm(n); e=np.cross(n,[0,0,1.0]); e/=np.linalg.norm(e); f=np.cross(e,n); e=-e if e[0]<0 else e
     a,b=D@e,D@f; w=np.where(D@n>0,0,9); c,s=math.cos(ro),math.sin(ro); return a*c+b*s+w,-a*s+b*c,np.arccos(np.clip(D@n,-1,1))
 
+def fib(n,ro=0.0):
+    i=np.arange(n)+.5; z=1-2*i/n; t=i*2.399963+ro; r=np.sqrt(1-z*z); return np.stack([r*np.cos(t),r*np.sin(t),z],-1)
+
 def seg(a,b,p,q):
     p,q=np.array(p,float),np.array(q,float); e=q-p; t=np.clip(((a-p[0])*e[0]+(b-p[1])*e[1])/(e@e),0,1); return np.hypot(a-p[0]-t*e[0],b-p[1]-t*e[1])
 
@@ -353,13 +361,144 @@ def olive():
     for cx,cz in ((-0.18,-0.42),(0.36,0.02),(-0.05,0.30)): d=np.hypot((x-cx)/0.85,Z-cz)-0.095; p.lay(d,0.10*np.sqrt(np.clip(-d/0.09,0,1))+.02,'5D6B35',0.2)
     p.done(coat=0.4)
 
-SCALE = dict(cat=0.86, puppy=0.88)
-NAMES = "snowman full_moon ribbon smile rose sprout checkerboard cat hibiscus puppy persimmon olive pumpkin ornament".split()
+from PIL import Image,ImageDraw,ImageFont
+def mask(draw,n=1200):
+    """보는 쪽 원판(-1~1)에 그린 그림을 점마다의 덮임으로"""
+    im=Image.new('L',(n,n),0); draw(ImageDraw.Draw(im),n,im); a=np.asarray(im,float)/255
+    u=np.clip(((X+1)/2*n).astype(int),0,n-1); v=np.clip(((1-Z)/2*n).astype(int),0,n-1); return np.where(FR,a[v,u],0)
+
+MT=lambda c,r=0.6,coat=0.0,g=0.0,e=None: material("m",r,color=hx(c),coat=coat,grain=g,emit=e)
+def patch(p,cx,cz,a,b,c,ro=0.0,r=0.6,H=0.0,soft=0):
+    x=(X-cx)*math.cos(ro)+(Z-cz)*math.sin(ro); y=-(X-cx)*math.sin(ro)+(Z-cz)*math.cos(ro); p.lay((np.hypot(x/a,y/b)-1)*min(a,b),H,c,r,front=True)
+
+def fur(p,a=0.004): p.h=p.h+a*ball_noise(36,3)
+
+CREAM='F5EEDF'
+def taegeuk():
+    p=P('FBFAF6',0.35); th=math.radians(33.69); a=X*math.cos(th)-Z*math.sin(th); b=X*math.sin(th)+Z*math.cos(th); R=0.42; r=np.hypot(a,b)
+    red=(b>0); red=np.where(np.hypot(a+R/2,b)<R/2,True,red); red=np.where(np.hypot(a-R/2,b)<R/2,False,red); im=lambda: None
+    def tg(d,n,i):
+        S=n/2; c=(S,S); q=lambda x,z:(S+x*S,S-z*S)
+        d.ellipse([S-R*S,S-R*S,S+R*S,S+R*S],fill=255)
+    cr=mask(tg); n=1600; img=np.zeros((n,n)); gx,gz=np.meshgrid(np.linspace(-1,1,n),np.linspace(1,-1,n)); ga=gx*math.cos(th)-gz*math.sin(th); gb=gx*math.sin(th)+gz*math.cos(th); g=gb>0; g=np.where(np.hypot(ga+R/2,gb)<R/2,True,g); g=np.where(np.hypot(ga-R/2,gb)<R/2,False,g)
+    from PIL import ImageFilter
+    im=Image.fromarray((g*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)); gm=np.asarray(im,float)/255; u=np.clip(((X+1)/2*n).astype(int),0,n-1); v=np.clip(((1-Z)/2*n).astype(int),0,n-1); k=gm[v,u]
+    p.lay(r-R,0.035,mix(np.tile(hx('1F4E9C'),(N_,1)),hx('CD2E3A'),k),0.22,front=True)
+    K='1E1E22'
+    for sx,sz,bars in ((-1,1,(1,1,1)),(1,-1,(0,0,0)),(1,1,(0,1,0)),(-1,-1,(1,0,1))):
+        e=np.array([sx*math.cos(th),sz*math.sin(th)]); f=np.array([-e[1],e[0]]); x=X*e[0]+Z*e[1]; y=X*f[0]+Z*f[1]
+        for i,full in enumerate(bars):
+            d=np.maximum(np.abs(x-(0.60+i*0.088))-0.030,np.abs(y)-0.165)
+            if not full: d=np.maximum(d,0.020-np.abs(y))
+            p.lay(d,0.022,K,0.3,front=True)
+    p.done(coat=0.6,cr=0.07)
+
+def earth():
+    import json; t=json.load(open(RES+"/land-50m.json")); sx,sy=t['transform']['scale']; tx,ty=t['transform']['translate']; W,Hh=4096,2048; im=Image.new('L',(W,Hh),0); d=ImageDraw.Draw(im); arcs=[]
+    for a in t['arcs']:
+        x=y=0; q=[]
+        for dx,dy in a: x+=dx; y+=dy; q.append((x*sx+tx,y*sy+ty))
+        arcs.append(q)
+    def ring(ids):
+        o=[]
+        for i in ids: q=arcs[i] if i>=0 else arcs[~i][::-1]; o+=q if not o else q[1:]
+        return [((x+180)/360*W,(90-y)/180*Hh) for x,y in o]
+    for g in t['objects']['land']['geometries']:
+        for poly in (g['arcs'] if g['type']=='MultiPolygon' else [g['arcs']]):
+            d.polygon(ring(poly[0]),fill=255)
+            for h in poly[1:]: d.polygon(ring(h),fill=0)
+    from PIL import ImageFilter
+    m=np.asarray(im.filter(ImageFilter.GaussianBlur(5)),float)/255; far=np.asarray(im.filter(ImageFilter.GaussianBlur(26)),float)/255
+    lon=(PHI+math.radians(118))%(2*pi); lon=np.where(lon>pi,lon-2*pi,lon); lat=pi/2-TH; u=((lon+pi)/(2*pi)*W).astype(int)%W; v=np.clip(((pi/2-lat)/pi*Hh).astype(int),0,Hh-1); L=ss(0.40,0.60,m[v,u]); sea=far[v,u]; n=ball_noise(9,3)
+    c=mix(np.tile(hx('1F5F9E'),(N_,1)),hx('5FB3D3'),ss(0.05,0.5,sea)); west=ss(math.radians(116),math.radians(96),lon); dry=np.exp(-((lat-math.radians(27))/0.20)**2)*west+0.9*np.exp(-((lat+math.radians(25))/0.15)**2)*ss(1.85,2.05,lon)*ss(2.65,2.45,lon)+0.6*np.exp(-((lat-math.radians(42))/0.13)**2)*west; land=mix(np.tile(hx('5E9C55'),(N_,1)),hx('DDBB7C'),np.clip(dry+0.15*n,0,1)); land=mix(land,hx('F4F4EF'),ss(1.12,1.28,lat+0.03*n))
+    c=c*(1-L[:,None])+land*L[:,None]; c=mix(c,hx('F7F9FA'),ss(-1.15,-1.25,lat)); w=ball_noise(6,31)+0.8*ball_noise(13,8)+0.4*ball_noise(27,4)+0.5*np.sin(lat*8+n); cl=ss(1.25,1.75,w)
+    p=P(c,0.18); p.r=0.15+0.45*L; p.h=0.028*L; p.c=mix(p.c,hx('FFFFFF'),0.92*cl); p.h=p.h+0.03*cl; p.r=np.maximum(p.r,0.7*cl); p.done(rot(-14,16),coat=0.5,cr=0.05)
+
+def carnation():
+    p=P('FBEFE6',0.45); x=X+np.where(FR,0,9)
+    p.lay(path(x,Z,bez((0.0,0.0),(0.03,-0.35),(-0.02,-0.80)))-0.028,0.04,'6F9A5B')
+    for s,cz,L in((-1,-0.42,0.20),(1,-0.50,0.20)): leaf(p,x,Z,0,cz,pi/2-s*0.95,L,0.045,'6F9A5B','A8C78E',0.045)
+    p.lay(np.maximum(np.abs(x)-(0.07+0.35*np.clip(Z+0.22,0,1)),np.abs(Z+0.13)-0.12)-0.01,0.09,'7FA868')
+    a,b=x,Z-0.20
+    r=np.hypot(a,b); t=np.arctan2(a,b); g=np.random.default_rng(4)
+    for i,(R0,w,c) in enumerate(((0.53,2.15,'C5283C'),(0.47,2.0,'D23A4B'),(0.40,1.85,'DC4C5A'),(0.31,1.7,'E5636C'),(0.21,3.2,'EC7C80'))):
+        fr=0.030*np.abs(((t*13/w+i*0.37)%1)-.5)*2+0.030*np.cos(t*7/w+i*1.7); d=np.maximum(r-R0-fr,(np.abs(t)-w)*r*0.8) if w<3 else r-R0-fr; p.c=mix(p.c,hx('6E0E1C'),0.35*np.exp(-np.clip(d,0,None)/0.03)*(d>0)*(r<1)); p.lay(np.where(r<2,d,9),0.05+0.030*i+0.014*np.cos(t*26/w+i),mix(np.tile(hx(c),(N_,1)),hx('F6A9A8'),0.6*np.exp(-np.clip(-d,0,None)/0.03)),0.6,soft=0.03)
+    # 리본
+    for s in(-1,1): d,_,_=leafd(x,Z,0,-0.33,pi/2-s*1.25,0.15,0.085,0.7); p.lay(d,0.10,'F4C7CB',0.35); q=seg(x,Z,(0,-0.33),(s*0.15,-0.62))-0.032; p.lay(q,0.075,'F0B4BA',0.35)
+    p.lay(np.hypot(x,Z+0.33)-0.05,0.13,'E59AA4',0.35); p.done(coat=0.2,cr=0.25)
+
+def hangeul():
+    F=ImageFont.truetype(RES+"/UnGungseo.ttf",560)
+    p=P('F3EAD6',0.75); p.c=np.clip(p.c*(1+0.012*ball_noise(40,2)[:,None]+0.010*ball_noise(17,5)[:,None]),0,1)
+    m=mask(lambda d,n,i:(d.text((n/2,n*0.335),'한',font=F,fill=255,anchor='mm',stroke_width=5),d.text((n/2,n*0.695),'글',font=F,fill=255,anchor='mm',stroke_width=5))); p.c=mix(p.c,hx('1B1917'),np.clip(m*1.02,0,1)); p.r=p.r*(1-m)+0.45*m; p.h=0.010*m
+    p.lay(np.maximum(np.abs(X-0.66),np.abs(Z+0.42))-0.075,0.012,'BC3B2E',0.5,front=True); s=ImageFont.truetype(RES+"/UnGungseo.ttf",78); w=mask(lambda d,n,i:d.text((n*0.83,n*0.71),'正',font=s,fill=255,anchor='mm')) ; p.c=mix(p.c,hx('F3EAD6'),w); p.done(coat=0)
+
+def lucky_pouch():
+    R=rot(0,10); f=np.cos(PHI*11); neck=np.exp(-((TH-0.62)/0.13)**2); p=P('C22F3A',0.45); p.h=-0.02+0.018*f*ss(1.5,0.5,TH)-0.30*neck-0.10*ss(0.6,0,TH); p.c=mix(p.c,hx('8E1C28'),0.5*ss(0.5,-1,f)*ss(1.4,0.5,TH))
+    x=X+np.where(FR,0,9); a,b=x,Z+0.24; r=np.hypot(a,b); p.lay(np.abs(r-0.36)-0.022,p.h+0.025,'E9BE62',0.25,0.9)
+    p=p; F=ImageFont.truetype(RES+"/UnGungseo.ttf",400); m=mask(lambda d,n,i:d.text((n/2,n*0.615),'福',font=F,fill=255,anchor='mm',stroke_width=6)); p.c=mix(p.c,hx('E9BE62'),m); p.m=np.maximum(p.m,0.9*m); p.r=p.r*(1-m)+0.25*m; p.h=p.h+0.02*m; p.done(R,coat=0.15,cr=0.3,shift=0)
+    g=MT('E9BE62',0.4,.3); bpy.ops.mesh.primitive_torus_add(major_radius=0.43,minor_radius=0.045,major_segments=90); o=bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(g); o.matrix_world=T(R,0.62)
+    for s in(-1,1): curve([(s*0.02,-0.60,0.52),(s*0.20,-0.80,0.62),(s*0.26,-0.88,0.46),(s*0.03,-0.66,0.50)],0.030,g); curve([(s*0.02,-0.62,0.52),(s*0.07,-0.93,0.36),(s*0.12,-1.02,0.22)],0.026,g); ell((s*0.12,-1.03,0.17),(0.05,0.05,0.07),MT('3F7F78' if s<0 else 'F3E3C0',0.4))
+
+def bearface(base,muz,inn,nz='2A2020',eye=0.32):
+    p=P(base,0.75); fur(p); p.done(coat=0); 
+    for s in(-1,1): ell((s*0.66,-0.10,0.70),(0.25,0.15,0.25),MT(base,0.8)); ell((s*0.66,-0.20,0.70),(0.15,0.08,0.15),MT(inn,0.7))
+    ell((0,-0.82,-0.22),(0.36,0.24,0.27),MT(muz,0.75)); eyesballs(eye,0.10,0.072); ell((0,-1.06,-0.10),(0.115,0.06,0.075),MT(nz,0.15,1)); mm=MT('4A4040')
+    for s in(-1,1): curve([(0,-1.075,-0.16),(s*0.07,-1.06,-0.29),(s*0.16,-1.01,-0.26)],0.014,mm)
+
+def polar_bear(): 
+    bearface('F8F6F1','FFFFFF','E6DCD2'); sc=MT('5B8DB0',0.8,0,0.5); bpy.ops.mesh.primitive_torus_add(major_radius=0.77,minor_radius=0.135,major_segments=90); o=bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(sc); o.location=(0,0,-0.62); o.rotation_euler=(0.10,0,0); ell((0.36,-0.80,-0.78),(0.12,0.07,0.22),sc,rz=(0,-0.2,0))
+
+def astronaut():
+    p=P('F4F1EA',0.35); x=X+np.where(FR,0,9); q=np.hypot(x/1.0,(Z-0.02)/0.80); d=(q-0.70)*0.9; p.lay(np.abs(d-0.03)-0.045,0.05,'D9DCE0',0.3); p.lay(np.abs(d-0.03)-0.018,0.06,'E2853E',0.3)
+    n=ball_noise(5,3); v=mix(np.tile(hx('161C3A'),(N_,1)),hx('5A4C93'),np.clip(0.35+0.4*n+0.5*Z,0,1)); p.lay(d,-0.03+0.07*np.sqrt(np.clip(1-(q/0.7)**2,0,1)),v,0.04); g=np.random.default_rng(4)
+    for _ in range(26): a,b=g.uniform(-0.5,0.5),g.uniform(-0.35,0.45); p.c=mix(p.c,hx('FFF7DA'),inside(np.hypot(x-a,Z-b)-g.uniform(0.007,0.016)))
+    pl=np.hypot(x-0.20,Z-0.10); p.c=mix(p.c,hx('F0B878'),inside(pl-0.13)); rg=np.abs(np.hypot((x-0.20)*0.95+(Z-0.10)*0.3,((Z-0.10)*0.95-(x-0.20)*0.3)*3.6)-0.22)-0.022; p.c=mix(p.c,hx('FBE3BE'),inside(rg)*(1-inside(pl-0.13)*(Z>0.10+(x-0.2)*0.3)))
+    p.done(coat=1,cr=0.03)
+    for s in(-1,1): ell((s*0.93,-0.16,0.0),(0.11,0.22,0.24),MT('E2853E',0.35,.5))
+    curve([(0.45,-0.10,0.86),(0.47,-0.12,1.02),(0.47,-0.12,1.06)],0.022,MT('C9CDD2',0.3)); ell((0.47,-0.12,1.09),(0.055,)*3,MT('D8453C',0.2,1))
+
+def alien():
+    p=P('9CCB6B',0.4); face(p,cheek='D9E27A'); p.done(coat=0.6,cr=0.08); e=MT('15131C',0.05,1)
+    for s in(-1,1):
+        o=ell(on(s*0.37,0.10,0.95),(0.155,0.09,0.25),e,rz=(0,s*0.50,0)); ell(on(s*0.37-0.05,0.21,1.055),(0.035,0.015,0.045),MT('FFFFFF',0.2)); curve([(s*0.28,-0.12,0.90),(s*0.36,-0.14,1.08),(s*0.42,-0.14,1.16)],0.028,MT('8ABB5B',0.4)); ell((s*0.43,-0.14,1.20),(0.075,)*3,MT('F2D35C',0.25,1))
+    curve([on(-0.12,-0.34,1.0),on(0,-0.40,1.0),on(0.12,-0.34,1.0)],0.020,MT('3F5E2A'))
+
+def donut():
+    p=P('F9EDDC',0.45); p.done(coat=0.4,cr=0.12); M=Matrix.Translation((0,-0.86,0))@Matrix.Rotation(pi/2,4,'X')
+    def tor(R0,r,mat,y,sq=1.0): bpy.ops.mesh.primitive_torus_add(major_radius=R0,minor_radius=r,major_segments=120,minor_segments=40); o=bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(mat); o.matrix_world=Matrix.Translation((0,y,0))@Matrix.Rotation(pi/2,4,'X')@Matrix.Diagonal((1,1,sq,1)); return o
+    tor(0.43,0.235,MT('DDA25C',0.6,0.1,0.2),-0.86,0.8); o=tor(0.43,0.228,MT('F29DAE',0.12,1),-0.94,0.85)
+    for v in o.data.vertices: t=math.atan2(v.co.y,v.co.x); r=math.hypot(v.co.x,v.co.y); k=1+(0.05*math.sin(t*7)+0.03*math.sin(t*11+1))*(1 if r>0.43 else -0.6)*min(1,abs(r-0.43)/0.15); v.co.x*=k; v.co.y*=k
+    cs=[MT(c,0.3,.6) for c in('FFFFFF','F7D36A','8CC5C0','C8323F','8FA9D6')]; g=np.random.default_rng(5); done=[]
+    while len(done)<44:
+        t=g.uniform(0,2*pi); r=0.43+g.uniform(-0.13,0.13); q=np.array([r*math.cos(t),r*math.sin(t)])
+        if any(np.linalg.norm(q-w)<0.095 for w in done): continue
+        done.append(q); y=-0.94-0.228*0.85*math.sqrt(1-((r-0.43)/0.228)**2)-0.008; a=g.uniform(0,pi); e=(0.040*math.cos(a),0.040*math.sin(a)); curve([(q[0]-e[0],y,q[1]-e[1]),(q[0]+e[0],y,q[1]+e[1])],0.017,cs[len(done)%5]).data.use_fill_caps=True
+
+def santa():
+    p=P('F6CDB2',0.55); face(p,cheek='EE8E84'); p.done(coat=0.1,cr=0.3); eyesballs(0.27,0.06,0.062); w=MT('FFFDF8',0.95,0,0.4); r=MT('C1272F',0.7,0,0.3)
+    for v in fib(300,0.1):
+        if v[1]<0.25 and v[2]<-0.22-0.16*math.cos(v[0]*3.2)+0.10*abs(v[0]) : ell(tuple(v*0.95),(0.135,0.12,0.13),w)
+    for s in(-1,1): ell((s*0.17,-1.02,-0.21),(0.20,0.09,0.085),w,rz=(0,s*0.30,0))
+    ell((0,-1.04,-0.07),(0.095,0.08,0.085),MT('EE9C86',0.35,.5)); bpy.ops.mesh.primitive_torus_add(major_radius=0.80,minor_radius=0.15,major_segments=90); o=bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(w); o.location=(0,-0.06,0.46); o.rotation_euler=(-0.10,0,0)
+    lathe([(0.80,0.46),(0.76,0.62),(0.62,0.86),(0.44,1.06),(0.28,1.20),(0.12,1.28),(0,1.30)],r,Matrix.Identity(4)); c=curve([(0.0,-0.10,1.18),(0.34,-0.30,1.16),(0.66,-0.42,0.92),(0.74,-0.46,0.70)],0.15,r)
+    for q,a in zip(c.data.splines[0].bezier_points,(1.5,1.1,0.75,0.45)): q.radius=a
+    ell((0.75,-0.48,0.60),(0.155,)*3,w)
+
+def penguin():
+    p=P('2F3B52',0.45); x=X+np.where(FR,0,9)
+    for s in(-1,1): patch(p,s*0.26,0.10,0.36,0.40,'FBF8F1',H=0.01)
+    patch(p,0,-0.42,0.62,0.52,'FBF8F1',H=0.01); face(p,cheek='F4A7A0'); p.done(coat=0.4,cr=0.12); eyesballs(0.30,0.10,0.074); b=MT('F09A35',0.3,.7); ell((0,-1.04,-0.06),(0.13,0.13,0.06),b); 
+    for s in(-1,1): ell((s*0.96,-0.18,-0.18),(0.10,0.22,0.38),MT('2F3B52',0.5,.2),rz=(0,-s*0.30,0))
+
+SCALE = dict(cat=0.86, puppy=0.88, lucky_pouch=0.95, polar_bear=0.88, astronaut=0.88, alien=0.80, santa=0.77, penguin=0.90)
+# 위로 솟은 것은 조금 내려 찍는다
+RAISE = dict(santa=0.14, alien=0.08, astronaut=0.03)
+NAMES = """snowman full_moon ribbon smile rose sprout checkerboard cat hibiscus puppy persimmon olive pumpkin ornament taegeuk earth carnation hangeul lucky_pouch polar_bear astronaut penguin donut alien santa""".split()
 SIDE = 160
 
 
 def main():
-    import os
     import tempfile
     from PIL import Image
     res = os.path.join(os.path.dirname(__file__), "../../core/jarscene/src/main/res/drawable-nodpi")
@@ -368,6 +507,7 @@ def main():
         shot = bpy.context.scene
         globals()[name]()
         shot.camera.data.ortho_scale /= SCALE.get(name, 1.0)
+        shot.camera.location.z = RAISE.get(name, 0)
         shot.render.filepath = os.path.join(tempfile.gettempdir(), name + ".png")
         bpy.ops.render.render(write_still=True)
         image = Image.open(shot.render.filepath).convert("RGBA").resize((SIDE, SIDE), Image.LANCZOS)

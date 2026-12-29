@@ -18,25 +18,34 @@ class EventBeadTest {
     )
 
     @Test
-    fun eachBeadHasADayInTheFirstYear() {
-        val days = generateSequence(EventBeads.FIRST_DAY) { it.plusDays(1) }.takeWhile { it.year == 2027 }
-        assertEquals(EventBead.entries.sorted(), days.mapNotNull(EventBeads::on).toList().sorted())
+    fun everyBeadCanBeCollectedOnceEveryYear() {
+        (2027..2040).forEach { year ->
+            val days = (1..LocalDate.of(year, 12, 31).dayOfYear).map { LocalDate.ofYearDay(year, it) }
+            val beads = days.mapNotNull(EventBeads::on)
+            assertEquals("$year", EventBead.entries.sorted(), beads.sorted())
+        }
     }
 
     @Test
-    fun lunarDaysMoveEveryYear() {
-        assertEquals(EventBead.PERSIMMON, EventBeads.on(LocalDate.parse("2027-09-15")))
-        assertNull(EventBeads.on(LocalDate.parse("2028-09-15")))
-        assertEquals(EventBead.FULL_MOON, EventBeads.on(LocalDate.parse("2027-02-21")))
-        assertTrue((2027..2040).all { year -> (1..365).count { isLunar(LocalDate.ofYearDay(year, it)) } == 2 })
+    fun beadsAreListedInTheOrderTheyComeIn2027() {
+        val beads = (1..365).mapNotNull { EventBeads.on(LocalDate.ofYearDay(2027, it)) }
+        assertEquals(EventBead.entries, beads)
     }
 
-    private fun isLunar(day: LocalDate) = EventBeads.on(day) in setOf(EventBead.PERSIMMON, EventBead.FULL_MOON)
+    @Test
+    fun movingDaysFollowTheYear() {
+        assertEquals(EventBead.PERSIMMON, EventBeads.on(LocalDate.parse("2027-09-15")))
+        assertNull(EventBeads.on(LocalDate.parse("2028-09-15")))
+        assertEquals(EventBead.LUCKY_POUCH, EventBeads.on(LocalDate.parse("2027-02-07")))
+        // 6월 첫째 금요일이 환경의 날(5일)인 해에는 도넛을 하루 먼저 준다
+        assertEquals(EventBead.DONUT, EventBeads.on(LocalDate.parse("2037-06-04")))
+        assertEquals(EventBead.SPROUT, EventBeads.on(LocalDate.parse("2037-06-05")))
+    }
 
     @Test
     fun onlyTheFirstBeadOfTheDayChanges() {
         val drops = listOf(
-            drop("a", "2027-12-24 23"),
+            drop("a", "2027-12-23 23"),
             drop("b", "2027-12-25 0"),
             drop("c", "2027-12-25 9"),
             drop("d", "2027-12-26 9"),
