@@ -178,14 +178,24 @@ class Trouble(threading.Thread):
         self.folder = folder
         self.over = threading.Event()
         self.log = []
+        self.looks = 0
+        self.in_app = 0
+
+    def look(self):
+        """지금 앞에 있는 것이 이 앱인지 세고, 가끔 화면을 남긴다: 엉뚱한 화면만 눌렀다면 "죽지 않음"은 뜻이 없다."""
+        self.looks += 1
+        self.in_app += PKG in "".join(re.findall(r"mCurrentFocus=.*", sh("dumpsys window")))
+        shot = adb("exec-out", "screencap", "-p", binary=True, timeout=20)
+        if shot:
+            (self.folder / f"last_{self.looks % 3}.png").write_bytes(shot)
+            if self.looks % 8 == 4:
+                (self.folder / f"seen_{self.looks:02d}.png").write_bytes(shot)
 
     def run(self):
         turn = 0
         while not self.over.wait(12):
             sh("input keyevent 224")
-            shot = adb("exec-out", "screencap", "-p", binary=True, timeout=20)
-            if shot:
-                (self.folder / f"last_{turn % 3}.png").write_bytes(shot)
+            self.look()
             turn += 1
             if turn % 3 == 0:
                 what = self.dice.choice([self.leave, self.kill, self.fold, self.write, self.stop])
@@ -249,6 +259,17 @@ def broken_records(db_name, folder, off):
     return wrong + [f"하루에 {count}알이 담긴 습관 {habit}" for habit, count in too_many]
 
 
+def check_the_detector():
+    """일부러 앱을 죽여 보고 잡아내는지 본다. 못 잡으면 "죽지 않음"을 믿을 수 없다."""
+    adb("logcat", "-b", "all", "-c")
+    launch(5)
+    sh(f"am crash {PKG}")
+    time.sleep(5)
+    if not crashes():
+        sys.exit("일부러 낸 크래시를 잡지 못했다: 크래시 기록을 읽는 방법이 맞지 않는다")
+    print("일부러 낸 크래시를 잡았다")
+
+
 def one_round(number, profile, seed, db_name, seeds, out):
     folder = out / f"round_{number:02d}"
     folder.mkdir(parents=True)
@@ -287,13 +308,15 @@ def one_round(number, profile, seed, db_name, seeds, out):
         (folder / "crash.txt").write_text("\n\n".join(c for _, c in problems) + "\n\n" + "\n".join(anrs))
         (folder / "logcat.txt").write_text("\n".join(adb("logcat", "-d", "-t", "4000").splitlines()))
     else:
-        shutil.rmtree(folder)
+        for last in folder.glob("last_*.png"):
+            last.unlink()
     return {
         "profile": profile,
         "seed": seed,
         "pressed": int(pressed.group(1)) if pressed else 0,
         "problems": problems,
         "anrs": len(anrs),
+        "in_app": round(100 * trouble.in_app / trouble.looks) if trouble.looks else 0,
         "memory": int(memory.group(1)) // 1024 if memory else None,
     }
 
@@ -305,10 +328,10 @@ def report(rounds, note, out):
             seen.setdefault(sign, [crash, []])[1].append(f"{r['profile']} (씨앗 {r['seed']})")
     lines = [f"# 앱 괴롭히기: {'문제 ' + str(len(seen)) + '가지' if seen else '죽지 않음'}", ""]
     lines += [f"{len(rounds)}바퀴, 모두 {sum(r['pressed'] for r in rounds)}번 누름. {note}", ""]
-    lines += ["| 상태 | 씨앗 | 누른 수 | 문제 | 멈춤(ANR) | 끝난 뒤 메모리 |", "|---|---|---|---|---|---|"]
+    lines += ["| 상태 | 씨앗 | 누른 수 | 앱이 앞에 있던 때 | 문제 | 멈춤(ANR) | 끝난 뒤 메모리 |", "|---|---|---|---|---|---|---|"]
     for r in rounds:
         memory = f"{r['memory']}MB" if r["memory"] else "-"
-        lines.append(f"| {r['profile']} | {r['seed']} | {r['pressed']} | {len(r['problems'])} | {r['anrs']} | {memory} |")
+        lines.append(f"| {r['profile']} | {r['seed']} | {r['pressed']} | {r['in_app']}% | {len(r['problems'])} | {r['anrs']} | {memory} |")
     for sign, (crash, where) in seen.items():
         lines += ["", f"## {sign}", "", "나온 곳: " + ", ".join(dict.fromkeys(where))]
         if crash:
@@ -342,6 +365,7 @@ def main():
     rounds, note = [], ""
     with tempfile.TemporaryDirectory() as temp:
         db_name, seeds = make_seeds(temp)
+        check_the_detector()
         until = time.time() + args.minutes * 60
         # 하루에 다 돌지 못해도 날마다 다른 상태부터 시작한다
         start = args.seed % len(names)
@@ -356,6 +380,8 @@ def main():
     failed = report(rounds, note, args.out)
     if not any(r["pressed"] for r in rounds):
         sys.exit("한 번도 누르지 못했다: 괴롭히기 자체가 돌지 않았다")
+    if max(r["in_app"] for r in rounds) < 30:
+        sys.exit("앱이 거의 앞에 없었다: 엉뚱한 화면을 눌렀다")
     sys.exit(1 if failed else 0)
 
 

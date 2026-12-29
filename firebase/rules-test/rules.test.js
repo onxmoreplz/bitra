@@ -6,7 +6,7 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
   arrayRemove, arrayUnion, collection, deleteDoc, deleteField, doc, getDoc, getDocs, query,
-  runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch,
+  runTransaction, serverTimestamp, setLogLevel, setDoc, Timestamp, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 
 const NOW = 1_798_000_000_000;
@@ -18,6 +18,8 @@ let eve; // 아무 관계 없는 로그인한 사람
 let guest; // 로그인하지 않은 사람
 
 before(async () => {
+  // 막히는 것이 정상인 시험이 많아, 거절 기록이 결과를 덮지 않게 한다
+  setLogLevel('silent');
   env = await initializeTestEnvironment({
     projectId: 'demo-bitra',
     firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8') },
