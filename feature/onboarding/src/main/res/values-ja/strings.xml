@@ -10,7 +10,7 @@
     <string name="onboarding_habit_label">習慣の名前</string>
     <string name="onboarding_habit_placeholder">本を10ページ読む</string>
     <string name="onboarding_suggestions">こんな習慣はいかがですか</string>
-    <string name="onboarding_suggestion_walk">5,000歩歩く</string>
+    <string name="onboarding_suggestion_walk">1日5,000歩</string>
     <string name="onboarding_suggestion_water">水を飲む</string>
     <string name="onboarding_suggestion_stretch">ストレッチ</string>
     <string name="onboarding_next">次へ</string>

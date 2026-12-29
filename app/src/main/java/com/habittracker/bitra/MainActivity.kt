@@ -108,6 +108,7 @@ class MainActivity : ComponentActivity() {
         val splashStartedAt = SystemClock.uptimeMillis()
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        if (restartForNewFonts()) return
         splashScreen.setKeepOnScreenCondition {
             SystemClock.uptimeMillis() - splashStartedAt < MIN_SPLASH_DURATION_MS
         }

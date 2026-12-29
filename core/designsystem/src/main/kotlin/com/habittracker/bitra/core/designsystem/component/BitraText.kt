@@ -25,6 +25,7 @@ import com.habittracker.bitra.core.designsystem.theme.BitraLineBreak
  *
  * - 한국어는 어절 안에서 끊지 않는다. 기기에 맡기면([LineBreak.WordBreak.Phrase]) Android 14 이하에서 "로그인 / 할" 처럼 끊긴다.
  *   그래서 어절 안의 글자를 보이지 않는 이음 글자로 묶는다 ([keepWords]). 읽어 주는 글(TalkBack)은 원래 글 그대로다.
+ * - 일본어도 어절처럼 묶는다. 중국어는 어디서나 끊는 것이 보통이라 그대로 둔다.
  * - 여러 줄이면 줄 길이를 고르게 해서 마지막 줄에 한두 낱말만 남지 않게 한다.
  */
 @Composable
@@ -100,20 +101,53 @@ private fun TextStyle.balanced(): TextStyle = if (lineBreak == BitraLineBreak) c
 private val Balanced = BitraLineBreak.copy(strategy = LineBreak.Strategy.Balanced)
 
 /**
- * 한글이 닿은 자리마다 줄이 끊기지 않는 폭 없는 글자를 넣는다: "1개에" → 한 덩어리.
+ * 한글이 닿은 자리마다 줄이 끊기지 않는 폭 없는 글자를 넣는다: "1개에" → 한 덩어리. 일본어는 [insideJapanesePhrase] 를 따른다.
  * 낱말 잇기 글자(U+2060) 대신 U+FEFF 를 쓴다. 줄바꿈에서 같은 뜻이고, 안드로이드가 글꼴에 없어도 되는 글자로 다룬다.
  */
 internal fun String.keepWords(): String {
-    if (none { it.isHangul() }) return this
+    val staysTogether: (Int) -> Boolean = when {
+        any { it.isHangul() } -> this::insideKoreanWord
+        any { it.isKana() } -> this::insideJapanesePhrase
+        else -> return this
+    }
     return buildString(length * 2) {
         this@keepWords.forEachIndexed { i, char ->
-            val before = this@keepWords.getOrNull(i - 1)
-            val insideWord = before != null && !before.isWhitespace() && !char.isWhitespace()
-            if (insideWord && (char.isHangul() || before?.isHangul() == true)) append(WORD_JOINER)
+            if (i > 0 && staysTogether(i)) append(WORD_JOINER)
             append(char)
         }
     }
 }
+
+/** [i] 번째 글자와 그 앞 글자가 한 어절인지. */
+private fun String.insideKoreanWord(i: Int): Boolean {
+    val before = this[i - 1]
+    val insideWord = !before.isWhitespace() && !this[i].isWhitespace()
+    return insideWord && (this[i].isHangul() || before.isHangul())
+}
+
+/**
+ * 일본어는 띄어쓰기가 없어 "メニ / ュー" 처럼 낱말 가운데가 끊긴다 (2026-12-29 캡처에서 발견). 조사와 어미는 히라가나이므로,
+ * 히라가나 다음에 한자·가타카나·라틴 글자가 오는 자리와 문장부호 뒤에서만 끊는다: "招待してくれた / 人から / 届いた".
+ * 낱말 앞에 붙는 お·ご 뒤에서는 끊지 않는다.
+ */
+private fun String.insideJapanesePhrase(i: Int): Boolean {
+    val before = this[i - 1]
+    val char = this[i]
+    val prefix = before in "おご" && getOrNull(i - 2)?.isHiragana() != true
+    return when {
+        before.isWhitespace() || char.isWhitespace() -> false
+        char in CLOSING || before in OPENING -> true
+        before in CLOSING -> false
+        else -> !before.isHiragana() || char.isHiragana() || prefix
+    }
+}
+
+private const val CLOSING = "、。！？）」』：…"
+private const val OPENING = "（「『"
+
+private fun Char.isHiragana(): Boolean = this in 'ぁ'..'ゟ'
+
+private fun Char.isKana(): Boolean = this in 'ぁ'..'ヿ'
 
 private fun Char.isHangul(): Boolean = this in '가'..'힣'
 

@@ -98,8 +98,8 @@
     <string name="habit_detail_history_longest">最長連續</string>
     <string name="habit_detail_history_per_week">每週平均</string>
     <string name="habit_detail_history_months">日復一日</string>
-    <string name="habit_detail_history_months_hint">點按珠子，回看那一天。</string>
-    <string name="habit_detail_history_months_hint_sizes">珠子越大，那天放得越多。點按可回看那一天。</string>
+    <string name="habit_detail_history_months_hint">點一下珠子，回看那一天。</string>
+    <string name="habit_detail_history_months_hint_sizes">珠子越大，那天放得越多。點一下可回看那一天。</string>
     <plurals name="habit_detail_history_month">
         <item quantity="other">%1$s，%2$d 顆珠子</item>
     </plurals>

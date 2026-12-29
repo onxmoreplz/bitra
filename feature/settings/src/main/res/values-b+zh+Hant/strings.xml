@@ -29,13 +29,13 @@
     <string name="settings_privacy">隱私權政策</string>
     <string name="settings_terms">服務條款</string>
     <string name="settings_licenses">開放原始碼授權</string>
-    <string name="settings_licenses_intro">Bitra 使用了以下開放原始碼專案。\n點按可查看授權條款。</string>
+    <string name="settings_licenses_intro">Bitra 使用了以下開放原始碼專案。\n點一下可查看授權條款。</string>
     <string name="settings_version_footer">版本 %1$s</string>
     <string name="settings_contact_no_mail_app">找不到郵件 App。請寄信至 %1$s</string>
     <string name="settings_contact">聯絡我們</string>
     <string name="settings_section_subscription">訂閱</string>
     <string name="settings_subscription_name">Bitra\u00A0Plus</string>
-    <string name="settings_subscription_none">未訂閱 · 點按查看方案</string>
+    <string name="settings_subscription_none">未訂閱 · 點一下查看方案</string>
     <string name="settings_subscription_sign_in">登入後即可訂閱</string>
     <string name="settings_subscription_checking">正在確認訂閱…</string>
     <string name="settings_subscription_renews">已訂閱 · %1$s續訂</string>

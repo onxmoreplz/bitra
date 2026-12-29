@@ -10,7 +10,7 @@
     <string name="widget_jar_full">瓶子滿了</string>
     <string name="widget_jar_description">瓶子裡有 %1$d 顆珠子，共可放 %2$d 顆</string>
     <string name="widget_empty_title">還沒有瓶子</string>
-    <string name="widget_empty_body">點按開始第一個瓶子</string>
+    <string name="widget_empty_body">點一下開始第一個瓶子</string>
     <string name="widget_empty_jar_description">空瓶子</string>
     <string name="widget_pick_title">選擇瓶子</string>
     <string name="widget_pick_body">這個小工具會在主畫面上顯示它。</string>

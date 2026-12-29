@@ -3,7 +3,7 @@
     <!-- 중국어 번체 언어팩. 정본은 values/strings.xml (영어) -->
     <string name="account_back">返回</string>
     <string name="account_sign_in_title">讓你的珠子安心保存</string>
-    <string name="account_sign_in_body">現在的瓶子會一起轉入帳號。\n免費版可往最早建立的瓶子裡放珠子，Bitra\u00A0Plus 可使用全部瓶子。</string>
+    <string name="account_sign_in_body">現在的瓶子會一起轉入帳號。\n免費版只能放進最早建立的瓶子，\nBitra\u00A0Plus 可以使用全部瓶子。</string>
     <string name="account_sign_in_benefit_together">和另一個人一起裝滿瓶子</string>
     <string name="account_sign_in_benefit_backup">珠子會自動備份</string>
     <string name="account_sign_in_benefit_new_phone">換新手機也能接著繼續</string>

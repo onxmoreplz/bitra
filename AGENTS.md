@@ -19,6 +19,8 @@
   - 말을 통일한다. 구슬: bolita(스페인어 cuenta 는 "계정"과 같은 말이라 쓰지 않는다) · ビーズ · 珠子. 병: frasco · びん · 瓶子. 보관함: vitrina · 保管棚 · 收藏柜/收藏櫃. 다이어리: diario · 日記 · 日记/日記. 모래시계: reloj de arena · 砂時計 · 沙漏. 스페인어는 tú 로 부르고 중남미와 스페인에서 모두 통하는 말을 쓴다. 번체는 대만 표현을 따른다.
   - 글꼴은 `font-ja`·`font-zh`·`font-b+zh+Hant` 에 **한국어 글꼴과 같은 파일 이름**으로 있어 코드가 언어를 가리지 않는다(`subset_fonts.py --cjk`). 제목은 일본어 Shippori Mincho, 중국어 Noto Serif 이고, 화면 글은 일본어 Pretendard JP, 중국어는 기기 글꼴이다. 다이어리 글의 가나·한자도 기기 글꼴이다.
   - 달·요일 이름이 줄 맨 앞에 홀로 서면 `asDateTitle` 을 붙인다(스페인어는 소문자로 시작한다). 캡처는 `es`·`ja`·`zh-rCN`·`zh-rTW` 폴더(`*LanguagesScreenshotTest`, 절반 크기).
+  - **앱을 켜 둔 채 휴대폰 언어를 바꾸면 앱을 새로 시작한다** (`FontLanguage`·`restartForNewFonts`): Compose 가 읽은 글꼴을 계속 기억해, 일본어 화면이 한국어 글꼴과 기기 글꼴로 섞여 보인다. 한국어·영어·스페인어 사이는 글꼴이 같아 새로 시작하지 않는다.
+  - 일본어 줄바꿈도 `Text` 가 맡는다(`insideJapanesePhrase`, CMP-07): 히라가나 뒤와 문장부호 뒤에서만 끊는다.
   - 번역은 에이전트가 했고 원어민이 보지 않았다. 이용약관·처리방침은 한국어와 영어만 있다.
 
 ### 확정된 제품 규칙 (2026-11-30)

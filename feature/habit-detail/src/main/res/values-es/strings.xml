@@ -61,7 +61,7 @@
     </plurals>
     <string name="habit_detail_invite_title">Invita a alguien a llenarlo contigo</string>
     <string name="habit_detail_invite_body">Envía el enlace. Si aún no tiene Bitra, lo llevará a la tienda y después a este frasco.</string>
-    <string name="habit_detail_invite_code_hint">o puede escribir este código en Bitra · caduca en 48 horas · una persona</string>
+    <string name="habit_detail_invite_code_hint">o puede escribir este código en Bitra\ncaduca en 48 horas · una persona</string>
     <string name="habit_detail_invite_share">Compartir enlace</string>
     <string name="habit_detail_invite_copy">Copiar código</string>
     <string name="habit_detail_invite_full">Este frasco ya lo llenan dos personas.</string>

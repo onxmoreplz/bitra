@@ -38,7 +38,7 @@
     <string name="habit_list_olive_grew">你的橄欖樹長大了</string>
     <string name="habit_list_olive_grew_complete">你的橄欖樹已經長成</string>
     <string name="habit_list_olive_see_status">查看成長情況</string>
-    <string name="habit_list_olive_description">橄欖樹，第 %1$d 階段，共 %2$d 階段。點按查看成長情況</string>
+    <string name="habit_list_olive_description">橄欖樹，第 %1$d 階段，共 %2$d 階段。點一下查看成長情況</string>
     <string name="habit_list_olive_stage">第 %1$d / %2$d 階段</string>
     <plurals name="habit_list_olive_next">
         <item quantity="other">再在 %1$d 個不同的時段開啟 App，\n就能進入下一階段。</item>
