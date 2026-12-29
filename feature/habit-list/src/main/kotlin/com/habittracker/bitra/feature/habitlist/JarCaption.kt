@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -107,6 +108,8 @@ internal fun SharedCountPill(shared: SharedCardUi, modifier: Modifier = Modifier
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
+            // 폭 320dp 폰은 병 한 칸이 알약보다 좁아 수가 두 줄로 꺾였다. 칸을 조금 넘더라도 한 줄로 둔다 (2026-12-29)
+            .wrapContentWidth(unbounded = true)
             .shadow(2.dp, CircleShape)
             .background(PillFill.now, CircleShape)
             .padding(start = 5.dp, top = 4.dp, end = 9.dp, bottom = 4.dp),
@@ -118,6 +121,7 @@ internal fun SharedCountPill(shared: SharedCardUi, modifier: Modifier = Modifier
                     text = member.count.toString(),
                     style = MaterialTheme.typography.labelSmall,
                     color = PillInk.now,
+                    maxLines = 1,
                     modifier = Modifier.padding(start = 4.dp),
                 )
             }
