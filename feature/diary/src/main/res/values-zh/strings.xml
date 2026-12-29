@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 중국어 간체 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="diary_previous_month">上个月</string>
+    <string name="diary_next_month">下个月</string>
+    <string name="diary_empty_today">还没有写日记。</string>
+    <string name="diary_empty_past">这一天没有日记。</string>
+    <string name="diary_has_entry">有日记</string>
+    <string name="diary_button_write">写日记</string>
+    <string name="diary_button_read">看日记</string>
+    <string name="diary_goal_month">%1$s目标</string>
+    <string name="diary_goal_hint_month">你的目标是什么？</string>
+    <string name="diary_goal_save">保存</string>
+    <string name="diary_back">返回</string>
+    <string name="diary_editor_count">%1$d / %2$d</string>
+    <string name="diary_goal_dialog_sub">一行就够了。\n选一件能坚持一个月的事。</string>
+    <string name="diary_goal_cancel">关闭</string>
+    <string name="diary_goal_count">%1$d / %2$d</string>
+    <string name="diary_edit">编辑</string>
+    <string name="diary_done">完成</string>
+    <string name="diary_month_empty">这个月写的日记会收在这里。</string>
+    <string name="diary_feed_open">查看全部</string>
+    <string name="diary_feed_title">全部日记</string>
+    <string name="diary_feed_title_year">%1$d 年的日记</string>
+    <string name="diary_older_entry">上一篇日记</string>
+    <string name="diary_newer_entry">下一篇日记</string>
+    <string name="diary_hint_past">这一天过得怎么样？</string>
+    <string-array name="diary_questions">
+        <item>今天过得怎么样？</item>
+        <item>今天哪个瞬间最让你难忘？</item>
+        <item>今天什么时候笑了？</item>
+        <item>今天的天气给你什么感觉？</item>
+        <item>今天和谁一起度过？</item>
+        <item>想对今天的自己说什么？</item>
+        <item>今天有什么想记住的？</item>
+    </string-array>
+    <string name="diary_erase_title">要删除这一天的日记吗？</string>
+    <string name="diary_erase_message">页面是空的，这篇日记会被删除。</string>
+    <string name="diary_erase_confirm">删除</string>
+    <string name="diary_locked_title">日记已锁定</string>
+    <string name="diary_unlock">解锁</string>
+    <string name="diary_search_hint">搜索日记</string>
+    <string name="diary_search_clear">清除</string>
+    <string name="diary_search_none">没有找到相关日记。</string>
+    <string name="diary_memory_year">一年前的今天</string>
+    <string name="diary_memory_month">一个月前的今天</string>
+    <string name="diary_keep_writing">继续写</string>
+    <string name="diary_revert">还原</string>
+    <string name="diary_revert_title">要恢复到修改前吗？</string>
+    <string name="diary_revert_message">刚才的修改会丢失。</string>
+    <string name="diary_feed_day">%1$d/%2$d（%3$s）</string>
+</resources>

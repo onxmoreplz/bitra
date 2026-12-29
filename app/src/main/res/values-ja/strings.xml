@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 일본어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="notice_signed_in">ログインしました。</string>
+    <string name="notice_signed_in_name">%1$sさん、ログインしました。</string>
+    <string name="notice_signed_out">ログアウトしました。</string>
+    <string name="notice_signed_out_keeping">ログアウトしました。\nまだバックアップされていない記録はこのスマホに保管し、もう一度ログインすると戻ります。</string>
+    <string name="notice_session_ended">ログインが切れたため、このスマホの記録を消去しました。\nバックアップ済みの記録は、もう一度ログインすると戻ります。</string>
+    <string name="notice_jar_deleted">「%1$s」を削除しました。</string>
+    <string name="notice_jar_sealed">完成したびんを保管棚に入れました。</string>
+    <string name="notice_left_jar">びんから抜けました。</string>
+    <string name="notice_left_jar_own">びんから抜けました。\nあなたのビーズは新しいびんに入れてあります。</string>
+</resources>

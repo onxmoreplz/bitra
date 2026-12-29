@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 일본어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="hourglass_back">戻る</string>
+    <string name="hourglass_minutes">分</string>
+    <string name="hourglass_hint">上にスライドすると砂が増えます</string>
+    <string name="hourglass_turn">ひっくり返す</string>
+    <string name="hourglass_stop">止める</string>
+    <string name="hourglass_again">もう一度</string>
+    <string name="hourglass_hours">%1$s – %2$s</string>
+    <string name="hourglass_sand">砂時計の砂</string>
+    <string name="hourglass_time_left">残り%1$d分%2$d秒</string>
+    <plurals name="hourglass_minutes_spoken">
+        <item quantity="other">%d分</item>
+    </plurals>
+    <string name="hourglass_channel_running">砂時計の進行</string>
+    <string name="hourglass_channel_done">砂時計の終了</string>
+    <string name="hourglass_running_title">砂が落ちています</string>
+    <string name="hourglass_running_text">%1$d分 · %2$sまで</string>
+    <string name="hourglass_done_title">砂が落ちきりました</string>
+    <plurals name="hourglass_done_text">
+        <item quantity="other">%d分が経ちました。</item>
+    </plurals>
+</resources>

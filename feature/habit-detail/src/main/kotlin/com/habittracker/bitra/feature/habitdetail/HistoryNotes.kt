@@ -1,4 +1,5 @@
 package com.habittracker.bitra.feature.habitdetail
+import java.util.Locale
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import com.habittracker.bitra.core.designsystem.component.NoteStyle
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.ThreadRow
 import com.habittracker.bitra.core.designsystem.component.alignTextButtonStart
+import com.habittracker.bitra.core.designsystem.component.asDateTitle
 import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
 import com.habittracker.bitra.core.designsystem.component.rememberTimeFormat
 import com.habittracker.bitra.core.model.BeadColor
@@ -106,7 +108,7 @@ internal fun HistoryDayContent(
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = HISTORY_SIDE)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = rememberDateFormat(DAY_SKELETON).format(day),
+                text = rememberDateFormat(DAY_SKELETON).format(day).asDateTitle(Locale.getDefault()),
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = HeadingSize),
                 modifier = Modifier.weight(1f),
             )

@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.Text
+import com.habittracker.bitra.core.designsystem.component.asDateTitle
 import com.habittracker.bitra.core.designsystem.theme.Fraunces
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
 import com.habittracker.bitra.core.designsystem.theme.textDp
@@ -42,13 +43,13 @@ internal fun BigDate(date: LocalDate, modifier: Modifier = Modifier) {
         )
         Column(modifier = Modifier.alignBy(LastBaseline).padding(start = 16.dp)) {
             Text(
-                text = date.month.getDisplayName(DateNameStyle.FULL_STANDALONE, locale),
+                text = date.month.getDisplayName(DateNameStyle.FULL_STANDALONE, locale).asDateTitle(locale),
                 style = NameStyle,
                 color = PressSoft,
                 maxLines = 1,
             )
             Text(
-                text = date.dayOfWeek.getDisplayName(DateNameStyle.FULL_STANDALONE, locale),
+                text = date.dayOfWeek.getDisplayName(DateNameStyle.FULL_STANDALONE, locale).asDateTitle(locale),
                 style = NameStyle,
                 color = PressSoft,
                 maxLines = 1,

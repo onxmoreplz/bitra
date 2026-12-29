@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 일본어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="reminder_channel_name">習慣のお知らせ</string>
+    <string name="reminder_channel_description">びんごとに設定したお知らせ</string>
+    <string name="reminder_notification_text">今日のビーズを入れる時間です。びんの中は%2$d個中%1$d個。</string>
+    <string name="diary_channel_name">日記のお知らせ</string>
+    <string name="diary_channel_description">夜、まだ書いていない日だけお知らせします</string>
+    <string name="diary_reminder_title">今日はどんな一日でしたか？</string>
+    <string name="diary_reminder_text">今日の日記をまだ書いていません。</string>
+</resources>

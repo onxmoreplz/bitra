@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 중국어 간체 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="reminder_title">提醒我</string>
+    <string name="reminder_detail">仅在还没放珠子时提醒</string>
+    <string name="reminder_time_heading">提醒时间</string>
+    <string name="reminder_days">星期</string>
+    <string name="reminder_permission_title">要开启提醒吗？</string>
+    <string name="reminder_permission_body">发送提醒需要通知权限。\n我们只发送你设置的提醒，不会推送广告。</string>
+    <string name="reminder_permission_continue">继续</string>
+    <string name="reminder_permission_not_now">以后再说</string>
+    <string name="reminder_permission_denied">Bitra 的通知已关闭。\n你可以在手机设置中开启。</string>
+    <string name="jar_form_name">名称</string>
+    <string name="jar_form_name_placeholder">想坚持做什么？</string>
+    <string name="jar_form_name_required">给瓶子取个名字才能保存。</string>
+    <string name="jar_form_size">瓶子大小</string>
+    <string name="jar_form_size_grow_only">只能换成更大的</string>
+    <string name="jar_form_size_largest">这已经是最大的瓶子</string>
+    <string name="jar_form_size_beads">%1$d 颗</string>
+    <string name="jar_form_daily_limit">每天最多放几颗</string>
+    <string name="jar_form_daily_limit_per_person">每天最多放几颗 · 每人</string>
+    <string name="bead_ordinal">第 %1$s 颗珠子</string>
+    <string-array name="bead_ordinal_suffixes">
+        <item></item>
+        <item></item>
+        <item></item>
+        <item></item>
+    </string-array>
+    <string name="jar_notes_empty">这个瓶子里还没有留言</string>
+    <string name="jar_notes_empty_hint">放入珠子后点按“留言”，\n那颗珠子就会和你的话一起串在这里。</string>
+</resources>

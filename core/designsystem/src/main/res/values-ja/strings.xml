@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 일본어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="reminder_title">リマインダー</string>
+    <string name="reminder_detail">まだ入れていないときだけお知らせします</string>
+    <string name="reminder_time_heading">お知らせの時刻</string>
+    <string name="reminder_days">曜日</string>
+    <string name="reminder_permission_title">お知らせをオンにしますか？</string>
+    <string name="reminder_permission_body">お知らせを送るには許可が必要です。\n自分で設定したお知らせだけを送り、広告は送りません。</string>
+    <string name="reminder_permission_continue">続ける</string>
+    <string name="reminder_permission_not_now">あとで</string>
+    <string name="reminder_permission_denied">Bitraの通知がオフになっています。\nスマホの設定からオンにできます。</string>
+    <string name="jar_form_name">名前</string>
+    <string name="jar_form_name_placeholder">何を続けますか？</string>
+    <string name="jar_form_name_required">びんの名前を入力すると保存できます。</string>
+    <string name="jar_form_size">びんの大きさ</string>
+    <string name="jar_form_size_grow_only">大きくすることだけできます</string>
+    <string name="jar_form_size_largest">いちばん大きなびんです</string>
+    <string name="jar_form_size_beads">%1$d個</string>
+    <string name="jar_form_daily_limit">1日に入れる最大数</string>
+    <string name="jar_form_daily_limit_per_person">1日に入れる最大数 · ひとりあたり</string>
+    <string name="bead_ordinal">%1$s個目のビーズ</string>
+    <string-array name="bead_ordinal_suffixes">
+        <item></item>
+        <item></item>
+        <item></item>
+        <item></item>
+    </string-array>
+    <string name="jar_notes_empty">このびんにはまだメモがありません</string>
+    <string name="jar_notes_empty_hint">ビーズを入れた直後に「メモを残す」を押すと、\nそのビーズがひとことと一緒にここに通されます。</string>
+</resources>

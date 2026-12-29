@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 스페인어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="hourglass_back">Atrás</string>
+    <string name="hourglass_minutes">min</string>
+    <string name="hourglass_hint">Desliza hacia arriba para añadir arena</string>
+    <string name="hourglass_turn">Dar la vuelta</string>
+    <string name="hourglass_stop">Parar</string>
+    <string name="hourglass_again">Otra vez</string>
+    <string name="hourglass_hours">%1$s – %2$s</string>
+    <string name="hourglass_sand">Arena del reloj</string>
+    <string name="hourglass_time_left">Quedan %1$d min %2$d s</string>
+    <plurals name="hourglass_minutes_spoken">
+        <item quantity="one">%d minuto</item>
+        <item quantity="many">%d minutos</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <string name="hourglass_channel_running">Reloj de arena en marcha</string>
+    <string name="hourglass_channel_done">Reloj de arena terminado</string>
+    <string name="hourglass_running_title">La arena está cayendo</string>
+    <string name="hourglass_running_text">%1$d min · hasta las %2$s</string>
+    <string name="hourglass_done_title">Ya cayó toda la arena</string>
+    <plurals name="hourglass_done_text">
+        <item quantity="one">Ha pasado %d minuto.</item>
+        <item quantity="many">Han pasado %d minutos.</item>
+        <item quantity="other">Han pasado %d minutos.</item>
+    </plurals>
+</resources>

@@ -34,6 +34,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
+import com.habittracker.bitra.core.designsystem.component.asDateTitle
 import com.habittracker.bitra.core.designsystem.component.buttonWidth
 import com.habittracker.bitra.core.designsystem.component.isUnfolded
 import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
@@ -44,6 +45,7 @@ import com.habittracker.bitra.core.designsystem.theme.MaruBuri
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import java.time.LocalDate
 import java.time.YearMonth
+import java.util.Locale
 
 @Composable
 internal fun DiaryListRoute(
@@ -157,7 +159,7 @@ private fun DayTitle(date: LocalDate, state: DiaryListState) {
         modifier = Modifier.fillMaxWidth().height(DayTitleHeight).pageSides(),
     ) {
         Text(
-            text = rememberDateFormat("dEEEE").format(date),
+            text = rememberDateFormat("dEEEE").format(date).asDateTitle(Locale.getDefault()),
             style = DayTitleStyle,
             color = PressInk,
             maxLines = 1,

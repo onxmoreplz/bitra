@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 중국어 번체 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="join_jar_back">返回</string>
+    <string name="join_jar_checking">正在確認邀請…</string>
+    <string name="join_jar_code_title">用邀請碼加入</string>
+    <string name="join_jar_code_body">請輸入邀請人給你的 6 位邀請碼。</string>
+    <string name="join_jar_code_hint">只包含字母和數字，不會出現 O 和 0、I 和 1。</string>
+    <string name="join_jar_code_field">邀請碼</string>
+    <string name="join_jar_code_empty">空</string>
+    <string name="join_jar_code_progress">%1$s，已輸入 %2$d / %3$d 位</string>
+    <string name="join_jar_continue">繼續</string>
+    <string name="join_jar_invited_by">%1$s 邀請了你</string>
+    <plurals name="join_jar_beads_so_far">
+        <item quantity="other">瓶子裡已有 %d 顆珠子</item>
+    </plurals>
+    <string name="join_jar_your_wood">你的珠子是原木色</string>
+    <string name="join_jar_your_white">你的珠子是白色</string>
+    <string name="join_jar_theirs_wood">%1$s 的是原木色</string>
+    <string name="join_jar_theirs_white">%1$s 的是白色</string>
+    <string name="join_jar_privacy">%1$s 會看到你的名字、放珠子的時間和留言。\n你可以隨時退出，並保留自己的珠子。</string>
+    <string name="join_jar_join">加入這個瓶子</string>
+    <string name="join_jar_joining">正在加入…</string>
+    <string name="join_jar_not_now">以後再說</string>
+    <string name="join_jar_sign_in_title">登入後即可加入</string>
+    <string name="join_jar_sign_in_body">一起裝瓶子需要帳號，\n這樣兩個人在任何手機上都能看到同一個瓶子。</string>
+    <string name="join_jar_sign_in">登入</string>
+    <string name="join_jar_not_found_title">找不到這個邀請</string>
+    <string name="join_jar_not_found_body">請檢查邀請碼後重試。</string>
+    <string name="join_jar_expired_title">邀請已過期</string>
+    <string name="join_jar_expired_body">邀請的有效期為 48 小時。\n請讓邀請人重新傳送一個。</string>
+    <string name="join_jar_used_title">這個邀請已被使用</string>
+    <string name="join_jar_used_body">每個邀請只能使用一次。\n請再要一個新的。</string>
+    <string name="join_jar_full_title">這個瓶子已經有兩個人了</string>
+    <string name="join_jar_full_body">一個瓶子最多由兩個人裝。\n可以問問邀請人是否有人退出了。</string>
+    <string name="join_jar_mine_title">這已經是你的瓶子了</string>
+    <string name="join_jar_mine_body">你已經在裝這個瓶子了。\n把連結分享給別人吧。</string>
+    <string name="join_jar_offline_title">無法確認邀請</string>
+    <string name="join_jar_offline_body">你似乎處於離線狀態。\n連上網路後請重試。</string>
+    <string name="join_jar_enter_another">輸入其他邀請碼</string>
+    <string name="join_jar_ok">好</string>
+    <string name="join_jar_open_jar">開啟瓶子</string>
+    <string name="join_jar_try_again">重試</string>
+    <string name="join_jar_limit_title">免費帳號只能加入一個共用瓶子</string>
+    <string name="join_jar_limit_body">退出目前的共用瓶子，或訂閱後加入更多。</string>
+    <string name="join_jar_loading">載入中</string>
+</resources>

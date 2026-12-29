@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 스페인어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="habit_create_title">Frasco nuevo</string>
+    <string name="habit_create_back_description">Atrás</string>
+    <string name="habit_create_bead_color">Color de las bolitas</string>
+    <string name="habit_create_bead_white">Blanco</string>
+    <string name="habit_create_bead_wood">Madera</string>
+    <string name="habit_create_bead_alternating">Dos tonos</string>
+    <string name="habit_create_submit">Crear frasco</string>
+    <string name="habit_create_fill_together">Llenarlo entre dos</string>
+    <string name="habit_create_fill_together_hint">Dos personas, un frasco. Después de crearlo recibirás un enlace para invitar.</string>
+    <string name="habit_create_my_bead_color">Color de tus bolitas</string>
+    <string name="habit_create_other_color_hint">La persona que invites tendrá el otro color, así siempre sabrás cuáles son las tuyas.</string>
+    <string name="habit_create_shared_failed">No se pudo crear el frasco. Revisa tu conexión e inténtalo de nuevo.</string>
+</resources>

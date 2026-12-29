@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 일본어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="widget_name">Bitraのびん</string>
+    <string name="widget_description">ホーム画面からビーズを入れます</string>
+    <string name="widget_drop_in">「%1$s」にビーズを入れる</string>
+    <string name="widget_added">ビーズを入れました</string>
+    <string name="widget_undo">元に戻す</string>
+    <string name="widget_done_today">今日は完了</string>
+    <string name="widget_jar_full">びんが満杯です</string>
+    <string name="widget_jar_description">%2$d個のうち%1$d個のビーズが入ったびん</string>
+    <string name="widget_empty_title">まだびんがありません</string>
+    <string name="widget_empty_body">タップして最初のびんを始めましょう</string>
+    <string name="widget_empty_jar_description">空のびん</string>
+    <string name="widget_pick_title">びんを選ぶ</string>
+    <string name="widget_pick_body">このウィジェットがホーム画面に表示するびんです。</string>
+    <string name="widget_pick_empty">まだびんがありません。\nBitraでびんを始めてから、ウィジェットをもう一度置いてください。</string>
+    <string name="widget_back">戻る</string>
+    <string name="widget_locked">プランが必要です</string>
+</resources>

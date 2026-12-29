@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 스페인어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="account_back">Atrás</string>
+    <string name="account_sign_in_title">Pon tus bolitas a salvo</string>
+    <string name="account_sign_in_body">El frasco que tienes ahora va contigo. Con el plan gratuito puedes añadir bolitas al primer frasco que creaste. Bitra\u00A0Plus abre los demás.</string>
+    <string name="account_sign_in_benefit_together">Llena un frasco junto a alguien</string>
+    <string name="account_sign_in_benefit_backup">Tus bolitas quedan respaldadas</string>
+    <string name="account_sign_in_benefit_new_phone">Sigue donde lo dejaste en un teléfono nuevo</string>
+    <string name="account_sign_in_google">Continuar con Google</string>
+    <string name="account_sign_in_progress">Iniciando sesión…</string>
+    <string name="account_sign_in_failed">No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="account_sign_in_offline">Sin conexión. Podrás iniciar sesión en cuanto te conectes.</string>
+    <string name="account_sign_in_not_now">Ahora no</string>
+    <string name="account_sign_in_legal">Al continuar, aceptas los %1$s y la %2$s.</string>
+    <string name="account_sign_in_terms">Términos</string>
+    <string name="account_sign_in_privacy">Política de privacidad</string>
+    <string name="account_delete_header">Eliminar cuenta</string>
+    <string name="account_delete_title">¿Eliminar tu cuenta?</string>
+    <string name="account_delete_body">Se eliminará todo lo vinculado a %1$s.</string>
+    <string name="account_delete_body_no_email">Se eliminará todo lo vinculado a tu cuenta.</string>
+    <string name="account_delete_item_beads">Todos los frascos y bolitas, en este teléfono y en tu copia de seguridad</string>
+    <string name="account_delete_item_shelf">Los frascos completos de tu estante</string>
+    <string name="account_delete_item_sign_in">Tu inicio de sesión en Bitra</string>
+    <string name="account_delete_warning">No se puede deshacer. Si solo quieres empezar de cero, puedes eliminar un frasco desde su menú ···.</string>
+    <string name="account_delete_confirm">Eliminar cuenta</string>
+    <string name="account_delete_progress">Eliminando…</string>
+    <string name="account_delete_cancel">Cancelar</string>
+    <string name="account_delete_error_wrong_account">Esa es otra cuenta de Google. Elige la que usaste para iniciar sesión.</string>
+    <string name="account_delete_error_failed">No se pudo eliminar tu cuenta. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="account_delete_offline">Sin conexión. Para eliminar tu copia de seguridad hace falta conectarse.</string>
+    <string name="account_deleted_title">Tu cuenta se ha eliminado</string>
+    <string name="account_deleted_body">Se ha borrado todo de este teléfono y de tu copia de seguridad.</string>
+    <string name="account_deleted_start">Empezar un frasco nuevo</string>
+    <string name="account_delete_web">¿No puedes abrir la app? Pídelo en %1$s</string>
+</resources>

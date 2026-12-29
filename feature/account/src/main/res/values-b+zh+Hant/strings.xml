@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 중국어 번체 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="account_back">返回</string>
+    <string name="account_sign_in_title">讓你的珠子安心保存</string>
+    <string name="account_sign_in_body">現在的瓶子會一起轉入帳號。\n免費版可往最早建立的瓶子裡放珠子，Bitra\u00A0Plus 可使用全部瓶子。</string>
+    <string name="account_sign_in_benefit_together">和另一個人一起裝滿瓶子</string>
+    <string name="account_sign_in_benefit_backup">珠子會自動備份</string>
+    <string name="account_sign_in_benefit_new_phone">換新手機也能接著繼續</string>
+    <string name="account_sign_in_google">使用 Google 繼續</string>
+    <string name="account_sign_in_progress">正在登入…</string>
+    <string name="account_sign_in_failed">無法登入。\n請檢查網路後重試。</string>
+    <string name="account_sign_in_offline">目前處於離線狀態。\n連上網路後即可登入。</string>
+    <string name="account_sign_in_not_now">以後再說</string>
+    <string name="account_sign_in_legal">繼續即表示你同意%1$s和%2$s。</string>
+    <string name="account_sign_in_terms">服務條款</string>
+    <string name="account_sign_in_privacy">隱私權政策</string>
+    <string name="account_delete_header">刪除帳號</string>
+    <string name="account_delete_title">要刪除帳號嗎？</string>
+    <string name="account_delete_body">與 %1$s 相關的所有內容都會被刪除。</string>
+    <string name="account_delete_body_no_email">與你的帳號相關的所有內容都會被刪除。</string>
+    <string name="account_delete_item_beads">這部手機和備份中的所有瓶子與珠子</string>
+    <string name="account_delete_item_shelf">架子上裝滿的瓶子</string>
+    <string name="account_delete_item_sign_in">你在 Bitra 的登入資訊</string>
+    <string name="account_delete_warning">此操作無法復原。\n如果只是想重新開始，可以在瓶子的 ··· 選單中單獨刪除它。</string>
+    <string name="account_delete_confirm">刪除帳號</string>
+    <string name="account_delete_progress">正在刪除…</string>
+    <string name="account_delete_cancel">取消</string>
+    <string name="account_delete_error_wrong_account">這是另一個 Google 帳號。\n請選擇你登入時使用的帳號。</string>
+    <string name="account_delete_error_failed">無法刪除帳號。\n請檢查網路後重試。</string>
+    <string name="account_delete_offline">目前處於離線狀態。\n刪除備份需要連上網路。</string>
+    <string name="account_deleted_title">帳號已刪除</string>
+    <string name="account_deleted_body">這部手機和備份中的所有內容都已刪除。</string>
+    <string name="account_deleted_start">開始新的瓶子</string>
+    <string name="account_delete_web">無法開啟 App？請前往 %1$s 申請</string>
+</resources>

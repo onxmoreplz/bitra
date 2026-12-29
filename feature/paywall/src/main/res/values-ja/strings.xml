@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 일본어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="paywall_title">すべての習慣をびんに</string>
+    <string name="paywall_body">Bitra\u00A0Plusなら、びんの数に制限がありません。</string>
+    <string name="paywall_benefit_jars">びんを好きなだけ</string>
+    <string name="paywall_benefit_shared">ふたりで満たすびんに2本以上参加</string>
+    <string name="paywall_plan_monthly">月額</string>
+    <string name="paywall_plan_yearly">年額</string>
+    <string name="paywall_plan_other">Bitra\u00A0Plus</string>
+    <string name="paywall_price_per_month">%1$s / 月</string>
+    <string name="paywall_price_per_year">%1$s / 年</string>
+    <string name="paywall_subscribe">登録する</string>
+    <string name="paywall_restore">購入を復元</string>
+    <string name="paywall_retry">もう一度試す</string>
+    <string name="paywall_close">閉じる</string>
+    <string name="paywall_unavailable_title">プランをまだ表示できません</string>
+    <string name="paywall_unavailable">プランと価格はGoogle Playから届きます。\nPlayに接続でき、このアプリでプランが公開されると表示されます。\nその間もびんはそのまま使えます。\nしばらくしてからもう一度お試しください。</string>
+    <string name="paywall_free_plan">無料アカウントでは、自分のびん1本と、ふたりで満たすびん1本への参加ができます。</string>
+    <string name="paywall_notice_pending">お支払いは保留中です。\n完了するとBitra\u00A0Plusが有効になります。</string>
+    <string name="paywall_notice_failed">購入を完了できませんでした。\nしばらくしてからもう一度お試しください。</string>
+    <string name="paywall_notice_nothing_to_restore">このGoogleアカウントにはサブスクリプションがありません。</string>
+    <string name="paywall_notice_unconfirmed">購入を確認できませんでした。\n接続を確認して、もう一度お試しください。</string>
+    <string name="paywall_subscribed_title">Bitra\u00A0Plusをご利用中です</string>
+    <string name="paywall_subscribed_body">Bitraを応援してくださり、ありがとうございます。\nプランの変更や解約はGoogle Playでできます。</string>
+    <string name="paywall_manage">サブスクリプションを管理</string>
+    <string name="paywall_legal">サブスクリプションは、Google Playで解約するまで自動的に更新されます。登録すると、%1$sと%2$sに同意したことになります。</string>
+    <string name="paywall_terms">利用規約</string>
+    <string name="paywall_privacy">プライバシーポリシー</string>
+</resources>

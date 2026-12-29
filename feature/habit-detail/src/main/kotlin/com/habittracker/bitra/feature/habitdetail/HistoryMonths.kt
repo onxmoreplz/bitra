@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BeadSprites
 import com.habittracker.bitra.core.designsystem.component.BitraAccent
 import com.habittracker.bitra.core.designsystem.component.Text
+import com.habittracker.bitra.core.designsystem.component.asDateTitle
 import com.habittracker.bitra.core.designsystem.component.drawBead
 import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.NightTones
@@ -140,7 +141,7 @@ private fun MonthName(month: YearMonth, beads: Int, modifier: Modifier = Modifie
     val locale = LocalConfiguration.current.locales[0]
     Row(modifier = modifier.fillMaxWidth().padding(start = 3.dp, end = 3.dp, bottom = 6.dp)) {
         Text(
-            text = month.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale),
+            text = month.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale).asDateTitle(locale),
             style = MaterialTheme.typography.titleMedium.copy(fontSize = MonthNameSize),
             maxLines = 1,
             modifier = Modifier.weight(1f).alignByBaseline(),

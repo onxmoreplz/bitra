@@ -38,6 +38,7 @@ import com.habittracker.bitra.core.designsystem.component.NotificationPermission
 import com.habittracker.bitra.core.designsystem.component.RoomInk
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
+import com.habittracker.bitra.core.designsystem.component.asDateTitle
 import com.habittracker.bitra.core.designsystem.component.ink
 import com.habittracker.bitra.core.designsystem.component.needsNotificationPermission
 import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
@@ -168,7 +169,7 @@ private fun TopBarDate(visible: Boolean, today: LocalDate?, ink: Color, modifier
     }
     if (visible && today != null) {
         Text(
-            text = today.format(format),
+            text = today.format(format).asDateTitle(locale),
             style = MaterialTheme.typography.titleMedium,
             color = ink,
             modifier = modifier,

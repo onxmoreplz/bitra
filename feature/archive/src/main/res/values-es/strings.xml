@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 스페인어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="archive_title">Vitrina</string>
+    <string name="archive_back">Atrás</string>
+    <string name="archive_jar_count">Sellados: %1$d</string>
+    <plurals name="archive_jar_notes">
+        <item quantity="one">%1$d nota</item>
+        <item quantity="many">%1$d notas</item>
+        <item quantity="other">%1$d notas</item>
+    </plurals>
+    <plurals name="archive_diaries">
+        <item quantity="one">%1$d tomo</item>
+        <item quantity="many">%1$d tomos</item>
+        <item quantity="other">%1$d tomos</item>
+    </plurals>
+    <string name="archive_books">Diarios</string>
+    <string name="archive_jars">Frascos completos</string>
+    <string name="archive_diaries_empty">Cuando cambie el año, el diario de este año estará aquí.</string>
+    <string name="archive_diary_year">%1$d</string>
+    <plurals name="archive_diary_entries">
+        <item quantity="one">%1$d entrada</item>
+        <item quantity="many">%1$d entradas</item>
+        <item quantity="other">%1$d entradas</item>
+    </plurals>
+    <string name="archive_diary_open">Abrir este diario</string>
+    <string name="archive_jar_description">%1$s, frasco %2$d, %3$s</string>
+    <string name="archive_jar_open">Ver sus notas</string>
+    <string name="archive_empty_hint">Llena un frasco, séllalo y aparecerá aquí.</string>
+    <string name="archive_open_habit">Abrir hábito</string>
+    <string name="archive_jar_number">Frasco %1$d · %2$d bolitas</string>
+    <string name="archive_all">Todos</string>
+    <string name="archive_jar_nth">Frasco %1$d</string>
+</resources>

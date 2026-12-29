@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 스페인어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="notice_signed_in">Has iniciado sesión.</string>
+    <string name="notice_signed_in_name">Hola, %1$s. Has iniciado sesión.</string>
+    <string name="notice_signed_out">Has cerrado sesión.</string>
+    <string name="notice_signed_out_keeping">Has cerrado sesión. Los registros sin respaldar se guardan en este teléfono y vuelven cuando inicies sesión de nuevo.</string>
+    <string name="notice_session_ended">Tu sesión terminó y se borraron los registros de este teléfono. Lo que ya tenía respaldo vuelve al iniciar sesión de nuevo.</string>
+    <string name="notice_jar_deleted">Se eliminó “%1$s”.</string>
+    <string name="notice_jar_sealed">Tu frasco completo ya está en la vitrina.</string>
+    <string name="notice_left_jar">Saliste del frasco.</string>
+    <string name="notice_left_jar_own">Saliste del frasco. Tus bolitas están en un frasco nuevo, solo tuyo.</string>
+</resources>

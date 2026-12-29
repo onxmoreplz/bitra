@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 중국어 번체 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="notice_signed_in">已登入。</string>
+    <string name="notice_signed_in_name">%1$s，你已登入。</string>
+    <string name="notice_signed_out">已登出。</string>
+    <string name="notice_signed_out_keeping">已登出。\n尚未備份的紀錄會保存在這部手機上，重新登入後就會恢復。</string>
+    <string name="notice_session_ended">登入已失效，這部手機上的紀錄已清除。\n已備份的紀錄會在重新登入後恢復。</string>
+    <string name="notice_jar_deleted">已刪除「%1$s」。</string>
+    <string name="notice_jar_sealed">裝滿的瓶子已放進收藏櫃。</string>
+    <string name="notice_left_jar">你已退出這個瓶子。</string>
+    <string name="notice_left_jar_own">你已退出這個瓶子。\n你的珠子已裝進一個屬於你自己的新瓶子。</string>
+</resources>

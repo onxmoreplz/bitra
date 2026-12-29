@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 스페인어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="habit_list_empty">Todo hábito empieza con una sola bolita</string>
+    <string name="habit_list_create">+ Crear un hábito</string>
+    <string name="habit_list_archive_empty">Todavía está vacía</string>
+    <string name="habit_list_archive_label">Ver la vitrina</string>
+    <string name="habit_list_archive_name">Vitrina</string>
+    <string name="habit_list_archive_description">Frascos sellados: %1$d</string>
+    <string name="habit_list_today_named">Hola, %1$s.\n%2$s</string>
+    <plurals name="habit_list_today_waiting">
+        <item quantity="one">%1$d hábito te espera hoy.</item>
+        <item quantity="many">%1$d hábitos te esperan hoy.</item>
+        <item quantity="other">%1$d hábitos te esperan hoy.</item>
+    </plurals>
+    <string name="habit_list_today_some_done">Hoy llevas %2$d de %1$d hábitos.</string>
+    <string name="habit_list_today_all_done">Ya cumpliste todos los hábitos de hoy.</string>
+    <string name="habit_list_today_beads">+%1$d hoy</string>
+    <string name="habit_list_today_none">Hoy todavía no</string>
+    <string name="habit_list_settings">Ajustes</string>
+    <plurals name="habit_list_archive_diaries">
+        <item quantity="one">%1$d diario anterior</item>
+        <item quantity="many">%1$d diarios anteriores</item>
+        <item quantity="other">%1$d diarios anteriores</item>
+    </plurals>
+    <plurals name="habit_list_shelved_title">
+        <item quantity="one">%1$d, guardado en %2$d entrada</item>
+        <item quantity="many">%1$d, guardado en %2$d entradas</item>
+        <item quantity="other">%1$d, guardado en %2$d entradas</item>
+    </plurals>
+    <string name="habit_list_shelved_message">El diario del año pasado está en la vitrina. Ábrelo cuando quieras. En el estante ya hay uno nuevo para %1$d.</string>
+    <string name="habit_list_hourglass">Abrir el reloj de arena</string>
+    <string name="habit_list_diary">Abrir el diario</string>
+    <string name="habit_list_open">Abrir el frasco</string>
+    <plurals name="habit_list_count_description">
+        <item quantity="one">%1$d de %2$d bolitas</item>
+        <item quantity="many">%1$d de %2$d bolitas</item>
+        <item quantity="other">%1$d de %2$d bolitas</item>
+    </plurals>
+    <string name="habit_list_loading">Cargando</string>
+    <string name="habit_list_join_with_code">Unirse con un código</string>
+    <string name="habit_list_shared_with">con %1$s</string>
+    <string name="habit_list_guest_over_title">Todos tus frascos vinieron contigo</string>
+    <string name="habit_list_guest_over_message">Con el plan gratuito puedes añadir bolitas al primer frasco que creaste. Los demás conservan sus registros y podrás seguir llenándolos con Bitra\u00A0Plus.</string>
+    <string name="habit_list_guest_over_ok">Aceptar</string>
+    <string name="habit_list_olive_grew">Tu olivo ha crecido</string>
+    <string name="habit_list_olive_grew_complete">Tu olivo ha crecido del todo</string>
+    <string name="habit_list_olive_see_status">Ver cómo crece</string>
+    <string name="habit_list_olive_description">Olivo, etapa %1$d de %2$d. Toca para ver cómo crece</string>
+    <string name="habit_list_olive_stage">Etapa %1$d de %2$d</string>
+    <plurals name="habit_list_olive_next">
+        <item quantity="one">Abre la app en una hora distinta más para llegar a la siguiente etapa.</item>
+        <item quantity="many">Abre la app en %1$d horas distintas más para llegar a la siguiente etapa.</item>
+        <item quantity="other">Abre la app en %1$d horas distintas más para llegar a la siguiente etapa.</item>
+    </plurals>
+    <string name="habit_list_olive_full">Ya ha crecido del todo.</string>
+    <string name="habit_list_olive_rule">Abrirla varias veces en la misma hora cuenta como una. Nunca se marchita, aunque te tomes un descanso.</string>
+    <string name="habit_list_olive_rule_full">Gracias por cuidarlo, hora a hora.</string>
+    <string name="habit_list_olive_change_leaves">Han brotado unas hojas tiernas más</string>
+    <string name="habit_list_olive_change_branches">Está echando ramas nuevas</string>
+    <string name="habit_list_olive_change_trunk">El tronco está más fuerte</string>
+    <string name="habit_list_olive_change_flowers">Han salido florecitas blancas</string>
+    <string name="habit_list_olive_change_fruit">Han aparecido las primeras aceitunas verdes</string>
+    <string name="habit_list_olive_change_ripe">Las aceitunas se están poniendo negras</string>
+    <string name="habit_list_olive_change_pot">Se mudó a una maceta más grande</string>
+    <string name="habit_list_olive_change_full">Las ramas están cargadas de aceitunas</string>
+    <string name="habit_list_olive_change_complete">Este árbol te acompaña desde el primer día</string>
+    <string name="habit_list_olive_name_sapling">Plantón</string>
+    <string name="habit_list_olive_name_branching">Echando ramas</string>
+    <string name="habit_list_olive_name_young">Árbol joven</string>
+    <string name="habit_list_olive_name_lush">Ramas frondosas</string>
+    <string name="habit_list_olive_name_fruit">Primeras aceitunas</string>
+    <string name="habit_list_olive_name_mature">Árbol adulto</string>
+    <string name="habit_list_olive_name_complete">En plenitud</string>
+    <string name="habit_list_olive_ok">Aceptar</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 중국어 번체 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="paywall_title">讓每個習慣都有自己的瓶子</string>
+    <string name="paywall_body">Bitra\u00A0Plus 不限制瓶子的數量。</string>
+    <string name="paywall_benefit_jars">瓶子數量不限</string>
+    <string name="paywall_benefit_shared">可加入多個共用瓶子</string>
+    <string name="paywall_plan_monthly">月繳</string>
+    <string name="paywall_plan_yearly">年繳</string>
+    <string name="paywall_plan_other">Bitra\u00A0Plus</string>
+    <string name="paywall_price_per_month">%1$s / 月</string>
+    <string name="paywall_price_per_year">%1$s / 年</string>
+    <string name="paywall_subscribe">訂閱</string>
+    <string name="paywall_restore">恢復購買</string>
+    <string name="paywall_retry">重試</string>
+    <string name="paywall_close">關閉</string>
+    <string name="paywall_unavailable_title">暫時無法顯示方案</string>
+    <string name="paywall_unavailable">方案和價格由 Google Play 提供。\n連線到 Play 且方案對此 App 開放後就會顯示。\n在此期間，你的瓶子可以照常使用。\n請稍後再試。</string>
+    <string name="paywall_free_plan">免費帳號可以擁有一個自己的瓶子，並加入一個共用瓶子。</string>
+    <string name="paywall_notice_pending">付款仍在處理中。\n完成後 Bitra\u00A0Plus 就會生效。</string>
+    <string name="paywall_notice_failed">無法完成購買。\n請稍後再試。</string>
+    <string name="paywall_notice_nothing_to_restore">此 Google 帳號沒有訂閱紀錄。</string>
+    <string name="paywall_notice_unconfirmed">無法確認你的購買紀錄。\n請檢查網路後重試。</string>
+    <string name="paywall_subscribed_title">你已擁有 Bitra\u00A0Plus</string>
+    <string name="paywall_subscribed_body">謝謝你支持 Bitra。\n你可以在 Google Play 中更改或取消方案。</string>
+    <string name="paywall_manage">管理訂閱</string>
+    <string name="paywall_legal">訂閱會自動續訂，直到你在 Google Play 中取消。訂閱即表示你同意%1$s和%2$s。</string>
+    <string name="paywall_terms">服務條款</string>
+    <string name="paywall_privacy">隱私權政策</string>
+</resources>

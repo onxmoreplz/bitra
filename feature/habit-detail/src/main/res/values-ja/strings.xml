@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 일본어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="habit_detail_back_description">戻る</string>
+    <string name="habit_detail_missing">このびんが見つかりません。</string>
+    <string name="habit_detail_undo">元に戻す</string>
+    <string name="habit_detail_jar_full">いっぱいです。ふたを閉めましょう。</string>
+    <string name="habit_detail_shelf_jar_title">%1$d本目のびん</string>
+    <string name="habit_detail_shelf_jar_range">%1$s – %2$s</string>
+    <plurals name="habit_detail_shelf_jar_notes">
+        <item quantity="other">ビーズ%2$d個 · メモ%1$d件</item>
+    </plurals>
+    <plurals name="habit_detail_left_today">
+        <item quantity="other">今日はあと%1$d個</item>
+    </plurals>
+    <string name="habit_detail_done_today">今日の分は入れました</string>
+    <string name="habit_detail_drop">ビーズを入れる</string>
+    <string name="habit_detail_seal">ふたを閉める</string>
+    <string name="habit_detail_open_board">記録を見る</string>
+    <string name="habit_detail_menu_description">その他</string>
+    <string name="habit_detail_since">%1$sから</string>
+    <string name="habit_detail_tag_since">開始</string>
+    <string name="habit_detail_note_remove">メモを削除</string>
+    <string name="habit_detail_menu_edit">びんを編集</string>
+    <string name="habit_detail_menu_delete">びんを削除</string>
+    <string name="habit_detail_edit_title">びんを編集</string>
+    <string name="habit_detail_edit_save">保存</string>
+    <string name="habit_detail_delete_title">このびんを削除しますか？</string>
+    <string name="habit_detail_delete_message">「%1$s」とすべてのビーズが削除されます。\n元に戻せません。</string>
+    <string name="habit_detail_delete_cancel">キャンセル</string>
+    <string name="habit_detail_delete_confirm">削除</string>
+    <string name="habit_detail_board_previous">前の年</string>
+    <string name="habit_detail_board_next">次の年</string>
+    <plurals name="habit_detail_count_description">
+        <item quantity="other">びんの中のビーズは%2$d個中%1$d個</item>
+    </plurals>
+    <string name="habit_detail_added_snackbar">ビーズを入れました</string>
+    <string name="habit_detail_loading">読み込み中</string>
+    <string name="habit_detail_add_note">メモを残す</string>
+    <string name="habit_detail_note_title">メモを残す</string>
+    <string name="habit_detail_note_edit_title">メモを編集</string>
+    <string name="habit_detail_note_placeholder">今日はどうでしたか？</string>
+    <string name="habit_detail_note_save">保存</string>
+    <string name="habit_detail_menu_invite">招待する</string>
+    <string name="habit_detail_shared_you">自分</string>
+    <string name="habit_detail_shared_partner">一緒に入れる人</string>
+    <string name="habit_detail_shared_deleted_account">削除されたアカウント</string>
+    <string name="habit_detail_shared_member_count">%1$s %2$d</string>
+    <string name="habit_detail_shared_waiting">一緒に入れる人を待っています</string>
+    <string name="habit_detail_shared_invite">招待する</string>
+    <plurals name="habit_detail_shared_arrival">
+        <item quantity="other">%1$sさんがビーズを%2$d個入れました</item>
+    </plurals>
+    <string name="habit_detail_invite_title">一緒に満たす人を招待しましょう</string>
+    <string name="habit_detail_invite_body">リンクを送ってください。\nBitraがない場合は、ストアを経てこのびんに戻ってきます。</string>
+    <string name="habit_detail_invite_code_hint">アプリでこのコードを入力しても参加できます · 48時間 · ひとりまで</string>
+    <string name="habit_detail_invite_share">招待リンクを送る</string>
+    <string name="habit_detail_invite_copy">コードをコピー</string>
+    <string name="habit_detail_invite_full">このびんはすでにふたりで満たしています。</string>
+    <string name="habit_detail_invite_failed">招待を作れませんでした。\n接続を確認して、もう一度お試しください。</string>
+    <string name="habit_detail_invite_retry">もう一度試す</string>
+    <string name="habit_detail_invite_share_title">招待を送る</string>
+    <string name="habit_detail_invite_message">Bitraで「%1$s」のびんを一緒に満たしましょう。\n%2$s\nアプリでコード %3$s を入力しても参加できます。</string>
+    <string name="habit_detail_menu_leave">このびんから抜ける</string>
+    <string name="habit_detail_shared_former_member">抜けたメンバー</string>
+    <string name="habit_detail_leave_title">「%1$s」から抜けますか？</string>
+    <plurals name="habit_detail_leave_stays">
+        <item quantity="other">あなたのビーズ%1$d個とメモは、%2$sさんのためにこのびんに残ります。</item>
+    </plurals>
+    <string name="habit_detail_leave_alone">ほかに入れている人がいないため、このびんは削除されます。</string>
+    <string name="habit_detail_leave_own_jar">自分のビーズだけが入ったびんを受け取り、ひとりで続けられます。</string>
+    <string name="habit_detail_leave_confirm">抜ける</string>
+    <string name="habit_detail_leave_leaving">処理中…</string>
+    <string name="habit_detail_leave_failed">抜けられませんでした。\n接続を確認して、もう一度お試しください。</string>
+    <string name="habit_detail_shared_today">今日 %1$d</string>
+    <string name="habit_detail_missing_body">削除されたか、まだこの端末にないびんです。</string>
+    <string name="habit_detail_missing_back">戻る</string>
+    <string name="habit_detail_locked">無料プランでは、最初に作ったびんにだけ入れられます。\nこのびんの記録はいつでも見られます。</string>
+    <string name="habit_detail_upgrade">登録して続ける</string>
+    <string name="habit_detail_finished_jars">完成したびん %1$d</string>
+    <string name="habit_detail_jar_previous">前のびん</string>
+    <string name="habit_detail_jar_next">次のびん</string>
+    <plurals name="habit_detail_streak">
+        <item quantity="other">連続%1$d日</item>
+    </plurals>
+    <string name="habit_detail_pace_only">毎日%1$d個</string>
+    <string name="habit_detail_history_empty">この年に入れたビーズはまだありません</string>
+    <plurals name="habit_detail_history_first_day">
+        <item quantity="other">初日に入れたビーズです</item>
+    </plurals>
+    <plurals name="habit_detail_history_on_days">
+        <item quantity="other">%2$d日のうち%1$d日に入れたビーズです</item>
+    </plurals>
+    <string name="habit_detail_history_days">%1$s日</string>
+    <plurals name="habit_detail_history_streak">
+        <item quantity="other">いまの連続</item>
+    </plurals>
+    <string name="habit_detail_history_longest">最長の連続</string>
+    <string name="habit_detail_history_per_week">週の平均</string>
+    <string name="habit_detail_history_months">一日ずつ</string>
+    <string name="habit_detail_history_months_hint">ビーズをタップすると、その日が開きます。</string>
+    <string name="habit_detail_history_months_hint_sizes">たくさん入れた日ほどビーズが大きくなります。タップするとその日が開きます。</string>
+    <plurals name="habit_detail_history_month">
+        <item quantity="other">%1$s、ビーズ%2$d個</item>
+    </plurals>
+    <string name="habit_detail_history_open_day">最後の日を開く</string>
+    <string name="habit_detail_history_earlier">前に入れた日</string>
+    <string name="habit_detail_history_later">次に入れた日</string>
+    <string name="habit_detail_history_busiest">%1$sにいちばん多く入れました</string>
+    <string name="habit_detail_history_week">曜日ごとのビーズ</string>
+    <string name="habit_detail_history_usual_hour">いつもは%1$sごろ</string>
+    <string name="habit_detail_history_notes">メモ</string>
+    <string name="habit_detail_history_no_notes">この年に残したメモはまだありません</string>
+    <plurals name="habit_detail_history_all_notes">
+        <item quantity="other">メモ%1$d件をすべて見る</item>
+    </plurals>
+</resources>

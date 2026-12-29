@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 중국어 번체 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="archive_title">收藏櫃</string>
+    <string name="archive_back">返回</string>
+    <string name="archive_jar_count">%1$d 個</string>
+    <plurals name="archive_jar_notes">
+        <item quantity="other">%1$d 條留言</item>
+    </plurals>
+    <plurals name="archive_diaries">
+        <item quantity="other">%1$d 本</item>
+    </plurals>
+    <string name="archive_books">日記</string>
+    <string name="archive_jars">裝滿的瓶子</string>
+    <string name="archive_diaries_empty">新年到來時，今年的日記會放在這裡。</string>
+    <string name="archive_diary_year">%1$d 年</string>
+    <plurals name="archive_diary_entries">
+        <item quantity="other">%1$d 篇日記</item>
+    </plurals>
+    <string name="archive_diary_open">開啟這本日記</string>
+    <string name="archive_jar_description">%1$s，第 %2$d 個瓶子，%3$s</string>
+    <string name="archive_jar_open">查看瓶中留言</string>
+    <string name="archive_empty_hint">裝滿並封存瓶子後，它會擺在這裡。</string>
+    <string name="archive_open_habit">開啟習慣</string>
+    <string name="archive_jar_number">第 %1$d 個瓶子 · %2$d 顆珠子</string>
+    <string name="archive_all">全部</string>
+    <string name="archive_jar_nth">第 %1$d 瓶</string>
+</resources>

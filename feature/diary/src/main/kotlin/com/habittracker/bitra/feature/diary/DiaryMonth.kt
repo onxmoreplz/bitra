@@ -36,6 +36,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraWalnut
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.WEEK_DAYS
+import com.habittracker.bitra.core.designsystem.component.asDateTitle
 import com.habittracker.bitra.core.designsystem.component.monthWeeks
 import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
 import com.habittracker.bitra.core.designsystem.theme.Fraunces
@@ -94,6 +95,7 @@ internal fun rememberWeeks(month: YearMonth): List<List<LocalDate?>> {
 
 @Composable
 private fun MonthHeading(month: YearMonth, state: DiaryListState, onIntent: (DiaryListIntent) -> Unit) {
+    val locale = Locale.getDefault()
     val spoken = rememberDateFormat("yMMMM").format(month)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(HeadingHeight)) {
         Row(
@@ -103,7 +105,7 @@ private fun MonthHeading(month: YearMonth, state: DiaryListState, onIntent: (Dia
             },
         ) {
             Text(
-                text = month.month.getDisplayName(DateNameStyle.FULL_STANDALONE, Locale.getDefault()),
+                text = month.month.getDisplayName(DateNameStyle.FULL_STANDALONE, locale).asDateTitle(locale),
                 style = MonthStyle,
                 color = PressInk,
                 maxLines = 1,

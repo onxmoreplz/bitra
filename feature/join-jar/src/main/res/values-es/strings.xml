@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 스페인어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="join_jar_back">Atrás</string>
+    <string name="join_jar_checking">Comprobando la invitación…</string>
+    <string name="join_jar_code_title">Unirse con un código</string>
+    <string name="join_jar_code_body">Escribe el código de 6 caracteres que te dio quien te invitó.</string>
+    <string name="join_jar_code_hint">Solo letras y números. Nunca se usan O y 0, ni I y 1.</string>
+    <string name="join_jar_code_field">Código de invitación</string>
+    <string name="join_jar_code_empty">Vacío</string>
+    <string name="join_jar_code_progress">%1$s, %2$d de %3$d caracteres</string>
+    <string name="join_jar_continue">Continuar</string>
+    <string name="join_jar_invited_by">%1$s te ha invitado</string>
+    <plurals name="join_jar_beads_so_far">
+        <item quantity="one">%d bolita en el frasco hasta ahora</item>
+        <item quantity="many">%d bolitas en el frasco hasta ahora</item>
+        <item quantity="other">%d bolitas en el frasco hasta ahora</item>
+    </plurals>
+    <string name="join_jar_your_wood">Tus bolitas serán de madera</string>
+    <string name="join_jar_your_white">Tus bolitas serán blancas</string>
+    <string name="join_jar_theirs_wood">Las de %1$s son de madera</string>
+    <string name="join_jar_theirs_white">Las de %1$s son blancas</string>
+    <string name="join_jar_privacy">%1$s verá tu nombre, cuándo añades bolitas y tus notas. Puedes salir cuando quieras y conservar tus bolitas.</string>
+    <string name="join_jar_join">Unirme al frasco</string>
+    <string name="join_jar_joining">Uniéndote…</string>
+    <string name="join_jar_not_now">Ahora no</string>
+    <string name="join_jar_sign_in_title">Inicia sesión para unirte</string>
+    <string name="join_jar_sign_in_body">Para llenar un frasco entre dos hace falta una cuenta; así ambos ven el mismo frasco en cualquier teléfono.</string>
+    <string name="join_jar_sign_in">Iniciar sesión</string>
+    <string name="join_jar_not_found_title">No encontramos esa invitación</string>
+    <string name="join_jar_not_found_body">Revisa el código e inténtalo de nuevo.</string>
+    <string name="join_jar_expired_title">Esta invitación ha caducado</string>
+    <string name="join_jar_expired_body">Las invitaciones duran 48 horas. Pide una nueva a quien te invitó.</string>
+    <string name="join_jar_used_title">Esta invitación ya se usó</string>
+    <string name="join_jar_used_body">Cada invitación sirve una sola vez. Pide otra.</string>
+    <string name="join_jar_full_title">Este frasco ya tiene dos personas</string>
+    <string name="join_jar_full_body">Un frasco lo llenan dos personas. Pregunta a quien te invitó si alguien se fue.</string>
+    <string name="join_jar_mine_title">Este frasco ya es tuyo</string>
+    <string name="join_jar_mine_body">Ya lo estás llenando. Comparte el enlace con otra persona.</string>
+    <string name="join_jar_offline_title">No se pudo comprobar la invitación</string>
+    <string name="join_jar_offline_body">Parece que no tienes conexión. Inténtalo cuando te conectes.</string>
+    <string name="join_jar_enter_another">Escribir otro código</string>
+    <string name="join_jar_ok">Aceptar</string>
+    <string name="join_jar_open_jar">Abrir el frasco</string>
+    <string name="join_jar_try_again">Reintentar</string>
+    <string name="join_jar_limit_title">Las cuentas gratuitas pueden unirse a un frasco compartido</string>
+    <string name="join_jar_limit_body">Sal del frasco compartido en el que estás o suscríbete para unirte a más.</string>
+    <string name="join_jar_loading">Cargando</string>
+</resources>

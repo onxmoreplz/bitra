@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 스페인어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="widget_name">Frasco de Bitra</string>
+    <string name="widget_description">Añade una bolita desde la pantalla de inicio</string>
+    <string name="widget_drop_in">Añadir una bolita a %1$s</string>
+    <string name="widget_added">Bolita añadida</string>
+    <string name="widget_undo">Deshacer</string>
+    <string name="widget_done_today">Listo por hoy</string>
+    <string name="widget_jar_full">Frasco lleno</string>
+    <string name="widget_jar_description">Frasco con %1$d de %2$d bolitas</string>
+    <string name="widget_empty_title">Aún no hay frascos</string>
+    <string name="widget_empty_body">Toca para empezar el primero</string>
+    <string name="widget_empty_jar_description">Frasco vacío</string>
+    <string name="widget_pick_title">Elige un frasco</string>
+    <string name="widget_pick_body">Este widget lo mostrará en tu pantalla de inicio.</string>
+    <string name="widget_pick_empty">Aún no tienes frascos. Empieza uno en Bitra y vuelve a añadir el widget.</string>
+    <string name="widget_back">Volver</string>
+    <string name="widget_locked">Requiere plan</string>
+</resources>

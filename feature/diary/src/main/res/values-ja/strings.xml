@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 일본어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="diary_previous_month">前の月</string>
+    <string name="diary_next_month">次の月</string>
+    <string name="diary_empty_today">まだ日記がありません。</string>
+    <string name="diary_empty_past">この日の日記はありません。</string>
+    <string name="diary_has_entry">日記あり</string>
+    <string name="diary_button_write">日記を書く</string>
+    <string name="diary_button_read">日記を読む</string>
+    <string name="diary_goal_month">%1$sの目標</string>
+    <string name="diary_goal_hint_month">目標は何ですか？</string>
+    <string name="diary_goal_save">保存</string>
+    <string name="diary_back">戻る</string>
+    <string name="diary_editor_count">%1$d / %2$d</string>
+    <string name="diary_goal_dialog_sub">一行で十分です。\nひと月続けられることだけで。</string>
+    <string name="diary_goal_cancel">閉じる</string>
+    <string name="diary_goal_count">%1$d / %2$d</string>
+    <string name="diary_edit">編集</string>
+    <string name="diary_done">完了</string>
+    <string name="diary_month_empty">今月書いた日記がここに集まります。</string>
+    <string name="diary_feed_open">まとめて見る</string>
+    <string name="diary_feed_title">これまでの日記</string>
+    <string name="diary_feed_title_year">%1$d年の日記</string>
+    <string name="diary_older_entry">前の日記</string>
+    <string name="diary_newer_entry">次の日記</string>
+    <string name="diary_hint_past">この日はどんな一日でしたか？</string>
+    <string-array name="diary_questions">
+        <item>今日はどんな一日でしたか？</item>
+        <item>今日いちばん心に残った場面は何ですか？</item>
+        <item>今日はいつ笑いましたか？</item>
+        <item>今日の天気はどんな感じでしたか？</item>
+        <item>今日は誰と過ごしましたか？</item>
+        <item>今日の自分にどんな言葉をかけたいですか？</item>
+        <item>今日のどんなことを覚えていたいですか？</item>
+    </string-array>
+    <string name="diary_erase_title">この日の日記を削除しますか？</string>
+    <string name="diary_erase_message">本文が空のため、日記は削除されます。</string>
+    <string name="diary_erase_confirm">削除</string>
+    <string name="diary_locked_title">日記はロックされています</string>
+    <string name="diary_unlock">ロックを解除</string>
+    <string name="diary_search_hint">日記の中を探す</string>
+    <string name="diary_search_clear">消去</string>
+    <string name="diary_search_none">見つかりませんでした。</string>
+    <string name="diary_memory_year">一年前の今日</string>
+    <string name="diary_memory_month">ひと月前の今日</string>
+    <string name="diary_keep_writing">書き続ける</string>
+    <string name="diary_revert">元に戻す</string>
+    <string name="diary_revert_title">編集する前に戻しますか？</string>
+    <string name="diary_revert_message">いま編集した内容は消えます。</string>
+    <string name="diary_feed_day">%1$d/%2$d（%3$s）</string>
+</resources>

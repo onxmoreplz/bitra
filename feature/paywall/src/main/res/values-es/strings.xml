@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 스페인어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="paywall_title">Un frasco para cada hábito</string>
+    <string name="paywall_body">Con Bitra\u00A0Plus no hay límite de frascos.</string>
+    <string name="paywall_benefit_jars">Todos los frascos que quieras</string>
+    <string name="paywall_benefit_shared">Únete a más de un frasco compartido</string>
+    <string name="paywall_plan_monthly">Mensual</string>
+    <string name="paywall_plan_yearly">Anual</string>
+    <string name="paywall_plan_other">Bitra\u00A0Plus</string>
+    <string name="paywall_price_per_month">%1$s / mes</string>
+    <string name="paywall_price_per_year">%1$s / año</string>
+    <string name="paywall_subscribe">Suscribirme</string>
+    <string name="paywall_restore">Restaurar compra</string>
+    <string name="paywall_retry">Reintentar</string>
+    <string name="paywall_close">Cerrar</string>
+    <string name="paywall_unavailable_title">Aún no podemos mostrar los planes</string>
+    <string name="paywall_unavailable">Los planes y precios vienen de Google Play y aparecerán cuando haya conexión con Play y el plan esté disponible para esta app. Mientras tanto, tus frascos siguen funcionando. Inténtalo en un momento o vuelve más tarde.</string>
+    <string name="paywall_free_plan">Las cuentas gratuitas tienen un frasco propio y pueden unirse a un frasco compartido.</string>
+    <string name="paywall_notice_pending">Tu pago sigue pendiente. Bitra\u00A0Plus se activará cuando se complete.</string>
+    <string name="paywall_notice_failed">No se pudo completar la compra. Inténtalo de nuevo en un momento.</string>
+    <string name="paywall_notice_nothing_to_restore">No hay ninguna suscripción en esta cuenta de Google.</string>
+    <string name="paywall_notice_unconfirmed">No se pudieron comprobar tus compras. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="paywall_subscribed_title">Tienes Bitra\u00A0Plus</string>
+    <string name="paywall_subscribed_body">Gracias por apoyar a Bitra. Puedes cambiar o cancelar tu plan en Google Play.</string>
+    <string name="paywall_manage">Gestionar suscripción</string>
+    <string name="paywall_legal">Las suscripciones se renuevan automáticamente hasta que las canceles en Google Play. Al suscribirte, aceptas los %1$s y la %2$s.</string>
+    <string name="paywall_terms">Términos</string>
+    <string name="paywall_privacy">Política de privacidad</string>
+</resources>

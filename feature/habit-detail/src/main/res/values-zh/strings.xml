@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 중국어 간체 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="habit_detail_back_description">返回</string>
+    <string name="habit_detail_missing">找不到这个瓶子。</string>
+    <string name="habit_detail_undo">撤销</string>
+    <string name="habit_detail_jar_full">已装满，可以封存了</string>
+    <string name="habit_detail_shelf_jar_title">第 %1$d 个瓶子</string>
+    <string name="habit_detail_shelf_jar_range">%1$s – %2$s</string>
+    <plurals name="habit_detail_shelf_jar_notes">
+        <item quantity="other">%2$d 颗珠子 · %1$d 条留言</item>
+    </plurals>
+    <plurals name="habit_detail_left_today">
+        <item quantity="other">今天还剩 %1$d 颗</item>
+    </plurals>
+    <string name="habit_detail_done_today">今天已放满</string>
+    <string name="habit_detail_drop">放入珠子</string>
+    <string name="habit_detail_seal">盖上瓶盖</string>
+    <string name="habit_detail_open_board">查看记录</string>
+    <string name="habit_detail_menu_description">更多选项</string>
+    <string name="habit_detail_since">始于 %1$s</string>
+    <string name="habit_detail_tag_since">始于</string>
+    <string name="habit_detail_note_remove">删除留言</string>
+    <string name="habit_detail_menu_edit">编辑瓶子</string>
+    <string name="habit_detail_menu_delete">删除瓶子</string>
+    <string name="habit_detail_edit_title">编辑瓶子</string>
+    <string name="habit_detail_edit_save">保存</string>
+    <string name="habit_detail_delete_title">要删除这个瓶子吗？</string>
+    <string name="habit_detail_delete_message">“%1$s”和里面所有的珠子都会被删除。\n此操作无法撤销。</string>
+    <string name="habit_detail_delete_cancel">取消</string>
+    <string name="habit_detail_delete_confirm">删除</string>
+    <string name="habit_detail_board_previous">上一年</string>
+    <string name="habit_detail_board_next">下一年</string>
+    <plurals name="habit_detail_count_description">
+        <item quantity="other">瓶子里有 %1$d / %2$d 颗珠子</item>
+    </plurals>
+    <string name="habit_detail_added_snackbar">已放入珠子</string>
+    <string name="habit_detail_loading">正在加载</string>
+    <string name="habit_detail_add_note">留言</string>
+    <string name="habit_detail_note_title">留言</string>
+    <string name="habit_detail_note_edit_title">编辑留言</string>
+    <string name="habit_detail_note_placeholder">今天过得怎么样？</string>
+    <string name="habit_detail_note_save">保存</string>
+    <string name="habit_detail_menu_invite">邀请</string>
+    <string name="habit_detail_shared_you">我</string>
+    <string name="habit_detail_shared_partner">伙伴</string>
+    <string name="habit_detail_shared_deleted_account">已删除的账号</string>
+    <string name="habit_detail_shared_member_count">%1$s %2$d</string>
+    <string name="habit_detail_shared_waiting">正在等人加入</string>
+    <string name="habit_detail_shared_invite">邀请</string>
+    <plurals name="habit_detail_shared_arrival">
+        <item quantity="other">%1$s 放入了 %2$d 颗珠子</item>
+    </plurals>
+    <string name="habit_detail_invite_title">邀请一个人和你一起装满它</string>
+    <string name="habit_detail_invite_body">把链接发给对方。\n如果对方还没有 Bitra，会先前往应用商店，再回到这个瓶子。</string>
+    <string name="habit_detail_invite_code_hint">也可以在 Bitra 中输入此邀请码 · 48 小时内有效 · 限一人</string>
+    <string name="habit_detail_invite_share">分享邀请链接</string>
+    <string name="habit_detail_invite_copy">复制邀请码</string>
+    <string name="habit_detail_invite_full">已经有两个人在装这个瓶子了。</string>
+    <string name="habit_detail_invite_failed">无法创建邀请。\n请检查网络后重试。</string>
+    <string name="habit_detail_invite_retry">重试</string>
+    <string name="habit_detail_invite_share_title">分享邀请</string>
+    <string name="habit_detail_invite_message">和我一起在 Bitra 装满“%1$s”吧。\n%2$s\n也可以在应用中输入邀请码 %3$s。</string>
+    <string name="habit_detail_menu_leave">退出这个瓶子</string>
+    <string name="habit_detail_shared_former_member">已退出的成员</string>
+    <string name="habit_detail_leave_title">要退出“%1$s”吗？</string>
+    <plurals name="habit_detail_leave_stays">
+        <item quantity="other">你的 %1$d 颗珠子和留言会为 %2$s 留在这个瓶子里。</item>
+    </plurals>
+    <string name="habit_detail_leave_alone">没有其他人在装这个瓶子，所以它会被删除。</string>
+    <string name="habit_detail_leave_own_jar">你还会得到一个只装着自己珠子的瓶子，可以独自继续。</string>
+    <string name="habit_detail_leave_confirm">退出</string>
+    <string name="habit_detail_leave_leaving">正在退出…</string>
+    <string name="habit_detail_leave_failed">无法退出。\n请检查网络后重试。</string>
+    <string name="habit_detail_shared_today">今天 %1$d</string>
+    <string name="habit_detail_missing_body">它可能已被删除，或者还没同步到这台设备。</string>
+    <string name="habit_detail_missing_back">返回</string>
+    <string name="habit_detail_locked">免费版只能往最早创建的瓶子里放珠子。\n这个瓶子的记录仍可随时查看。</string>
+    <string name="habit_detail_upgrade">订阅后继续放</string>
+    <string name="habit_detail_finished_jars">装满的瓶子 %1$d</string>
+    <string name="habit_detail_jar_previous">上一个瓶子</string>
+    <string name="habit_detail_jar_next">下一个瓶子</string>
+    <plurals name="habit_detail_streak">
+        <item quantity="other">连续 %1$d 天</item>
+    </plurals>
+    <string name="habit_detail_pace_only">每天 %1$d 颗</string>
+    <string name="habit_detail_history_empty">这一年还没有珠子</string>
+    <plurals name="habit_detail_history_first_day">
+        <item quantity="other">颗珠子，都来自第一天</item>
+    </plurals>
+    <plurals name="habit_detail_history_on_days">
+        <item quantity="other">颗珠子，%2$d 天里放了 %1$d 天</item>
+    </plurals>
+    <string name="habit_detail_history_days">%1$s 天</string>
+    <plurals name="habit_detail_history_streak">
+        <item quantity="other">当前连续</item>
+    </plurals>
+    <string name="habit_detail_history_longest">最长连续</string>
+    <string name="habit_detail_history_per_week">每周平均</string>
+    <string name="habit_detail_history_months">日复一日</string>
+    <string name="habit_detail_history_months_hint">点按珠子，回看那一天。</string>
+    <string name="habit_detail_history_months_hint_sizes">珠子越大，那天放得越多。点按可回看那一天。</string>
+    <plurals name="habit_detail_history_month">
+        <item quantity="other">%1$s，%2$d 颗珠子</item>
+    </plurals>
+    <string name="habit_detail_history_open_day">打开最近一天</string>
+    <string name="habit_detail_history_earlier">之前放珠子的日子</string>
+    <string name="habit_detail_history_later">之后放珠子的日子</string>
+    <string name="habit_detail_history_busiest">%1$s放得最多</string>
+    <string name="habit_detail_history_week">一周里的珠子</string>
+    <string name="habit_detail_history_usual_hour">通常在 %1$s 左右</string>
+    <string name="habit_detail_history_notes">留言</string>
+    <string name="habit_detail_history_no_notes">这一年还没有留言</string>
+    <plurals name="habit_detail_history_all_notes">
+        <item quantity="other">查看全部 %1$d 条留言</item>
+    </plurals>
+</resources>

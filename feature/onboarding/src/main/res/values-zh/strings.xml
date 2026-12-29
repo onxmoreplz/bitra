@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 중국어 간체 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="onboarding_bead_title">每坚持一次习惯\n就放一颗珠子</string>
+    <string name="onboarding_bead_body">每做到一次，就放入一颗珠子。</string>
+    <string name="onboarding_jar_title">装满一个个瓶子\n摆满你的架子</string>
+    <string name="onboarding_jar_body">装满的瓶子会留在架子上，\n记录你的每一分努力。</string>
+    <string name="onboarding_first_title">开始你的第一个瓶子</string>
+    <string name="onboarding_first_body">选一个习惯。\n名称以后可以修改。</string>
+    <string name="onboarding_habit_label">习惯名称</string>
+    <string name="onboarding_habit_placeholder">读 10 页书</string>
+    <string name="onboarding_suggestions">也可以试试这些</string>
+    <string name="onboarding_suggestion_walk">走 5,000 步</string>
+    <string name="onboarding_suggestion_water">喝水</string>
+    <string name="onboarding_suggestion_stretch">拉伸</string>
+    <string name="onboarding_next">下一步</string>
+    <string name="onboarding_back">返回</string>
+    <string name="onboarding_start">开始我的瓶子</string>
+    <string name="onboarding_page_indicator">第 %1$d 页，共 %2$d 页</string>
+    <string name="onboarding_loading">正在加载</string>
+</resources>

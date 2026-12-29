@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 중국어 간체 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="widget_name">Bitra 瓶子</string>
+    <string name="widget_description">在主屏幕上放入珠子</string>
+    <string name="widget_drop_in">往“%1$s”里放一颗珠子</string>
+    <string name="widget_added">已放入珠子</string>
+    <string name="widget_undo">撤销</string>
+    <string name="widget_done_today">今天已完成</string>
+    <string name="widget_jar_full">瓶子满了</string>
+    <string name="widget_jar_description">瓶子里有 %1$d 颗珠子，共可放 %2$d 颗</string>
+    <string name="widget_empty_title">还没有瓶子</string>
+    <string name="widget_empty_body">点按开始第一个瓶子</string>
+    <string name="widget_empty_jar_description">空瓶子</string>
+    <string name="widget_pick_title">选择瓶子</string>
+    <string name="widget_pick_body">这个小组件会在主屏幕上显示它。</string>
+    <string name="widget_pick_empty">你还没有瓶子。\n先在 Bitra 里开始一个，再重新添加小组件。</string>
+    <string name="widget_back">返回</string>
+    <string name="widget_locked">需要订阅</string>
+</resources>

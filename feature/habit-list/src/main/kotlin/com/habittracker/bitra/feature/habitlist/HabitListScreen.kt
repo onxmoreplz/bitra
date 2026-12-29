@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -258,7 +259,7 @@ private fun ListHeader(
                     DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, DATE_SKELETON), locale)
                 }
                 val date = it.format(monthDay)
-                val drop = if (date.any(::isHangul)) with(LocalDensity.current) { HangulDrop.roundToPx() } else 0
+                val drop = with(LocalDensity.current) { dropOf(date).roundToPx() }
                 Text(
                     text = date,
                     style = MaterialTheme.typography.headlineMedium,
@@ -321,7 +322,17 @@ private const val NARROW_HEADER_DP = 360
 /** 26dp 마루부리 한글이 14dp Pretendard 한글보다 밑선 아래로 더 내려오는 길이 (글꼴에서 잰 값, 4.5dp - 1.1dp). */
 private val HangulDrop = 3.4.dp
 
-private fun isHangul(char: Char): Boolean = char in '가'..'힣'
+/** 한자(일본어·중국어 날짜)는 한글보다 덜 내려온다 (글꼴에서 잰 값, 2.2dp - 0.9dp). */
+private val KanjiDrop = 1.3.dp
+
+/** 요일을 날짜의 아래 끝에 맞추려고 내리는 길이. 라틴 글자는 밑선 그대로다. */
+private fun dropOf(date: String): Dp = when {
+    date.any { it in '가'..'힣' } -> HangulDrop
+    date.any(Char::isIdeographic) -> KanjiDrop
+    else -> 0.dp
+}
+
+private fun Char.isIdeographic(): Boolean = Character.isIdeographic(code)
 
 /** 마루부리 글 상자의 아래 여백만큼 날짜 줄을 내려 아이콘과 높이를 맞춘다 (2026-12-24). */
 private val DateDrop = 2.5.dp

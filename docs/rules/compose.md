@@ -42,3 +42,9 @@
 - Why: 기기의 어절 줄바꿈은 Android 15 부터 한국어에 듣는다. 그 아래에서는 "로그인 / 할", "연 / 결되면" 처럼 낱말 가운데가 끊겨 읽기 어렵고 조잡해 보인다.
 - Verified by: detekt `ForbiddenImport`(Material `Text`), `KeepWordsTest`, 한국어 화면 캡처(`ko/`, Android 14 로 그린다)
 - Origin: 2026-12-28 사용자 요청 "문장 줄바꿈 고려 좀 해줘. 이런 디테일 하나하나 중요해"
+
+### CMP-08 문구는 지원하는 모든 언어에 함께 적는다
+- Rule: `values/strings.xml`(영어)에 문구를 더하거나 뜻을 바꾸면 `values-ko`·`values-es`·`values-ja`·`values-zh`·`values-b+zh+Hant` 도 같은 작업에서 고친다. 스페인어 plurals 는 `one`·`many`·`other`, 한국어·일본어·중국어는 `other` 만 둔다. 낱말은 AGENTS.md 의 통일한 말을 따른다. 날짜·시각의 차례는 `rememberDateFormat` 에 맡기고 언어를 코드에서 가리지 않는다.
+- Why: 한 언어만 빠지면 그 자리만 영어로 보인다. 문장을 이어 붙이거나 날짜 차례를 정해 두면 어순이 다른 언어에서 틀린다.
+- Verified by: Android Lint `MissingTranslation`·`StringFormatMatches`, `*LanguagesScreenshotTest` 의 기준 이미지
+- Origin: 2026-12-29 스페인어·일본어·중국어 추가 (사용자 요청)

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 중국어 간체 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="reminder_channel_name">习惯提醒</string>
+    <string name="reminder_channel_description">你为每个瓶子设置的提醒</string>
+    <string name="reminder_notification_text">该放今天的珠子了。瓶子里已有 %1$d / %2$d 颗。</string>
+    <string name="diary_channel_name">日记提醒</string>
+    <string name="diary_channel_description">晚上提醒，仅限还没写日记的日子</string>
+    <string name="diary_reminder_title">今天过得怎么样？</string>
+    <string name="diary_reminder_text">你还没写今天的日记。</string>
+</resources>

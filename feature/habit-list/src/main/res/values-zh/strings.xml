@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 중국어 간체 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="habit_list_empty">每个习惯都从一颗珠子开始</string>
+    <string name="habit_list_create">+ 新建习惯</string>
+    <string name="habit_list_archive_empty">还是空的</string>
+    <string name="habit_list_archive_label">查看收藏柜</string>
+    <string name="habit_list_archive_name">收藏柜</string>
+    <string name="habit_list_archive_description">已封存的瓶子：%1$d 个</string>
+    <string name="habit_list_today_named">%1$s，\n%2$s</string>
+    <plurals name="habit_list_today_waiting">
+        <item quantity="other">今天有 %1$d 个习惯在等你</item>
+    </plurals>
+    <string name="habit_list_today_some_done">今天的 %1$d 个习惯，已完成 %2$d 个</string>
+    <string name="habit_list_today_all_done">今天的习惯全部完成了</string>
+    <string name="habit_list_today_beads">今天 +%1$d</string>
+    <string name="habit_list_today_none">今天还没有</string>
+    <string name="habit_list_settings">设置</string>
+    <plurals name="habit_list_archive_diaries">
+        <item quantity="other">往年日记 %1$d 本</item>
+    </plurals>
+    <plurals name="habit_list_shelved_title">
+        <item quantity="other">%1$d 年，留下了 %2$d 篇日记</item>
+    </plurals>
+    <string name="habit_list_shelved_message">去年的日记已放进收藏柜，\n随时可以翻看。\n架子上摆好了 %1$d 年的新日记。</string>
+    <string name="habit_list_hourglass">打开沙漏计时器</string>
+    <string name="habit_list_diary">打开日记</string>
+    <string name="habit_list_open">打开瓶子</string>
+    <plurals name="habit_list_count_description">
+        <item quantity="other">%1$d / %2$d 颗珠子</item>
+    </plurals>
+    <string name="habit_list_loading">正在加载</string>
+    <string name="habit_list_join_with_code">用邀请码加入</string>
+    <string name="habit_list_shared_with">和 %1$s 一起</string>
+    <string name="habit_list_guest_over_title">所有瓶子都已转入你的账号</string>
+    <string name="habit_list_guest_over_message">免费版只能往最早创建的瓶子里放珠子。\n其他瓶子的记录仍会保留，订阅 Bitra\u00A0Plus 后可以继续放。</string>
+    <string name="habit_list_guest_over_ok">好</string>
+    <string name="habit_list_olive_grew">你的橄榄树长大了</string>
+    <string name="habit_list_olive_grew_complete">你的橄榄树已经长成</string>
+    <string name="habit_list_olive_see_status">查看成长情况</string>
+    <string name="habit_list_olive_description">橄榄树，第 %1$d 阶段，共 %2$d 阶段。点按查看成长情况</string>
+    <string name="habit_list_olive_stage">第 %1$d / %2$d 阶段</string>
+    <plurals name="habit_list_olive_next">
+        <item quantity="other">再在 %1$d 个不同的时段打开应用，\n就能进入下一阶段。</item>
+    </plurals>
+    <string name="habit_list_olive_full">它已经长成了。</string>
+    <string name="habit_list_olive_rule">同一小时内多次打开只算一次。\n休息几天，它也不会枯萎。</string>
+    <string name="habit_list_olive_rule_full">谢谢你一小时一小时地陪它长大。</string>
+    <string name="habit_list_olive_change_leaves">又长出了几片嫩叶</string>
+    <string name="habit_list_olive_change_branches">正在伸出新的枝条</string>
+    <string name="habit_list_olive_change_trunk">树干更结实了</string>
+    <string name="habit_list_olive_change_flowers">开出了小小的白花</string>
+    <string name="habit_list_olive_change_fruit">结出了第一批青橄榄</string>
+    <string name="habit_list_olive_change_ripe">橄榄正慢慢变黑成熟</string>
+    <string name="habit_list_olive_change_pot">换进了更大的花盆</string>
+    <string name="habit_list_olive_change_full">枝头挂满了橄榄</string>
+    <string name="habit_list_olive_change_complete">这棵树从第一天起就陪着你</string>
+    <string name="habit_list_olive_name_sapling">树苗</string>
+    <string name="habit_list_olive_name_branching">抽枝</string>
+    <string name="habit_list_olive_name_young">小树</string>
+    <string name="habit_list_olive_name_lush">枝叶渐茂</string>
+    <string name="habit_list_olive_name_fruit">初结果实</string>
+    <string name="habit_list_olive_name_mature">成树</string>
+    <string name="habit_list_olive_name_complete">长成</string>
+    <string name="habit_list_olive_ok">好</string>
+</resources>

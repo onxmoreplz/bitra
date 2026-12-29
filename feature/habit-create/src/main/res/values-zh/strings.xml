@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 중국어 간체 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="habit_create_title">新瓶子</string>
+    <string name="habit_create_back_description">返回</string>
+    <string name="habit_create_bead_color">珠子颜色</string>
+    <string name="habit_create_bead_white">白色</string>
+    <string name="habit_create_bead_wood">木色</string>
+    <string name="habit_create_bead_alternating">双色</string>
+    <string name="habit_create_submit">创建瓶子</string>
+    <string name="habit_create_fill_together">两人一起放</string>
+    <string name="habit_create_fill_together_hint">两个人，一个瓶子。\n创建后会得到邀请链接。</string>
+    <string name="habit_create_my_bead_color">你的珠子颜色</string>
+    <string name="habit_create_other_color_hint">被邀请的人会使用另一种颜色，\n随时都能分清哪些是你的珠子。</string>
+    <string name="habit_create_shared_failed">无法创建瓶子。\n请检查网络后重试。</string>
+</resources>

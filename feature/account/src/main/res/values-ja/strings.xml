@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 일본어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="account_back">戻る</string>
+    <string name="account_sign_in_title">ビーズを安全に残しましょう</string>
+    <string name="account_sign_in_body">いまのびんもそのまま引き継がれます。\n無料プランでは最初に作ったびんに、Bitra\u00A0Plusならすべてのびんに入れられます。</string>
+    <string name="account_sign_in_benefit_together">誰かと一緒にびんを満たせます</string>
+    <string name="account_sign_in_benefit_backup">ビーズがバックアップされます</string>
+    <string name="account_sign_in_benefit_new_phone">新しいスマホでも続きから始められます</string>
+    <string name="account_sign_in_google">Googleで続ける</string>
+    <string name="account_sign_in_progress">ログイン中…</string>
+    <string name="account_sign_in_failed">ログインできませんでした。\n接続を確認して、もう一度お試しください。</string>
+    <string name="account_sign_in_offline">オフラインです。\n接続するとすぐにログインできます。</string>
+    <string name="account_sign_in_not_now">あとで</string>
+    <string name="account_sign_in_legal">続けると、%1$sと%2$sに同意したことになります。</string>
+    <string name="account_sign_in_terms">利用規約</string>
+    <string name="account_sign_in_privacy">プライバシーポリシー</string>
+    <string name="account_delete_header">アカウントを削除</string>
+    <string name="account_delete_title">アカウントを削除しますか？</string>
+    <string name="account_delete_body">%1$sに関連するすべてが削除されます。</string>
+    <string name="account_delete_body_no_email">アカウントに関連するすべてが削除されます。</string>
+    <string name="account_delete_item_beads">このスマホとバックアップにあるすべてのびんとビーズ</string>
+    <string name="account_delete_item_shelf">棚にある完成したびん</string>
+    <string name="account_delete_item_sign_in">Bitraへのログイン情報</string>
+    <string name="account_delete_warning">元に戻せません。\nやり直したいだけなら、びんの ··· メニューからそのびんだけを削除できます。</string>
+    <string name="account_delete_confirm">アカウントを削除</string>
+    <string name="account_delete_progress">削除中…</string>
+    <string name="account_delete_cancel">キャンセル</string>
+    <string name="account_delete_error_wrong_account">別のGoogleアカウントです。\nログインに使ったアカウントを選んでください。</string>
+    <string name="account_delete_error_failed">アカウントを削除できませんでした。\n接続を確認して、もう一度お試しください。</string>
+    <string name="account_delete_offline">オフラインです。\nバックアップを削除するには接続が必要です。</string>
+    <string name="account_deleted_title">アカウントを削除しました</string>
+    <string name="account_deleted_body">このスマホとバックアップからすべて削除しました。</string>
+    <string name="account_deleted_start">新しいびんを始める</string>
+    <string name="account_delete_web">アプリを開けない場合は %1$s から依頼できます</string>
+</resources>

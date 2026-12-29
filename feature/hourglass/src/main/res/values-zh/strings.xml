@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 중국어 간체 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="hourglass_back">返回</string>
+    <string name="hourglass_minutes">分钟</string>
+    <string name="hourglass_hint">向上滑动可增加沙子</string>
+    <string name="hourglass_turn">翻转</string>
+    <string name="hourglass_stop">停止</string>
+    <string name="hourglass_again">再来一次</string>
+    <string name="hourglass_hours">%1$s – %2$s</string>
+    <string name="hourglass_sand">沙漏里的沙子</string>
+    <string name="hourglass_time_left">还剩 %1$d 分 %2$d 秒</string>
+    <plurals name="hourglass_minutes_spoken">
+        <item quantity="other">%d 分钟</item>
+    </plurals>
+    <string name="hourglass_channel_running">沙漏计时中</string>
+    <string name="hourglass_channel_done">沙漏计时结束</string>
+    <string name="hourglass_running_title">沙子正在流下</string>
+    <string name="hourglass_running_text">%1$d 分钟 · 到 %2$s</string>
+    <string name="hourglass_done_title">沙子流完了</string>
+    <plurals name="hourglass_done_text">
+        <item quantity="other">已经过去 %d 分钟。</item>
+    </plurals>
+</resources>

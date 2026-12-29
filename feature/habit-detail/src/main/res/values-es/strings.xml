@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 스페인어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="habit_detail_back_description">Atrás</string>
+    <string name="habit_detail_missing">No se encontró este frasco.</string>
+    <string name="habit_detail_undo">Deshacer</string>
+    <string name="habit_detail_jar_full">Lleno y listo para sellar</string>
+    <string name="habit_detail_shelf_jar_title">Frasco %1$d</string>
+    <string name="habit_detail_shelf_jar_range">%1$s – %2$s</string>
+    <plurals name="habit_detail_shelf_jar_notes">
+        <item quantity="one">%2$d bolitas · %1$d nota</item>
+        <item quantity="many">%2$d bolitas · %1$d notas</item>
+        <item quantity="other">%2$d bolitas · %1$d notas</item>
+    </plurals>
+    <plurals name="habit_detail_left_today">
+        <item quantity="one">Hoy queda %1$d</item>
+        <item quantity="many">Hoy quedan %1$d</item>
+        <item quantity="other">Hoy quedan %1$d</item>
+    </plurals>
+    <string name="habit_detail_done_today">Todo listo por hoy</string>
+    <string name="habit_detail_drop">Añadir una bolita</string>
+    <string name="habit_detail_seal">Sellar el frasco</string>
+    <string name="habit_detail_open_board">Historial</string>
+    <string name="habit_detail_menu_description">Más opciones</string>
+    <string name="habit_detail_since">Desde el %1$s</string>
+    <string name="habit_detail_tag_since">Desde</string>
+    <string name="habit_detail_note_remove">Eliminar nota</string>
+    <string name="habit_detail_menu_edit">Editar frasco</string>
+    <string name="habit_detail_menu_delete">Eliminar frasco</string>
+    <string name="habit_detail_edit_title">Editar frasco</string>
+    <string name="habit_detail_edit_save">Guardar</string>
+    <string name="habit_detail_delete_title">¿Eliminar este frasco?</string>
+    <string name="habit_detail_delete_message">Se eliminarán “%1$s” y todas sus bolitas. No se puede deshacer.</string>
+    <string name="habit_detail_delete_cancel">Cancelar</string>
+    <string name="habit_detail_delete_confirm">Eliminar</string>
+    <string name="habit_detail_board_previous">Año anterior</string>
+    <string name="habit_detail_board_next">Año siguiente</string>
+    <plurals name="habit_detail_count_description">
+        <item quantity="one">%1$d de %2$d bolitas en el frasco</item>
+        <item quantity="many">%1$d de %2$d bolitas en el frasco</item>
+        <item quantity="other">%1$d de %2$d bolitas en el frasco</item>
+    </plurals>
+    <string name="habit_detail_added_snackbar">Bolita añadida</string>
+    <string name="habit_detail_loading">Cargando</string>
+    <string name="habit_detail_add_note">Añadir nota</string>
+    <string name="habit_detail_note_title">Añadir nota</string>
+    <string name="habit_detail_note_edit_title">Editar nota</string>
+    <string name="habit_detail_note_placeholder">¿Qué pasó hoy?</string>
+    <string name="habit_detail_note_save">Guardar</string>
+    <string name="habit_detail_menu_invite">Invitar a alguien</string>
+    <string name="habit_detail_shared_you">Tú</string>
+    <string name="habit_detail_shared_partner">Tu pareja de frasco</string>
+    <string name="habit_detail_shared_deleted_account">Cuenta eliminada</string>
+    <string name="habit_detail_shared_member_count">%1$s %2$d</string>
+    <string name="habit_detail_shared_waiting">Esperando a que alguien se una</string>
+    <string name="habit_detail_shared_invite">Invitar a alguien</string>
+    <plurals name="habit_detail_shared_arrival">
+        <item quantity="one">%1$s añadió una bolita</item>
+        <item quantity="many">%1$s añadió %2$d bolitas</item>
+        <item quantity="other">%1$s añadió %2$d bolitas</item>
+    </plurals>
+    <string name="habit_detail_invite_title">Invita a alguien a llenarlo contigo</string>
+    <string name="habit_detail_invite_body">Envía el enlace. Si aún no tiene Bitra, lo llevará a la tienda y después a este frasco.</string>
+    <string name="habit_detail_invite_code_hint">o puede escribir este código en Bitra · caduca en 48 horas · una persona</string>
+    <string name="habit_detail_invite_share">Compartir enlace</string>
+    <string name="habit_detail_invite_copy">Copiar código</string>
+    <string name="habit_detail_invite_full">Este frasco ya lo llenan dos personas.</string>
+    <string name="habit_detail_invite_failed">No se pudo crear la invitación. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="habit_detail_invite_retry">Reintentar</string>
+    <string name="habit_detail_invite_share_title">Compartir invitación</string>
+    <string name="habit_detail_invite_message">Llena “%1$s” conmigo en Bitra.\n%2$s\nO escribe el código %3$s en la app.</string>
+    <string name="habit_detail_menu_leave">Salir de este frasco</string>
+    <string name="habit_detail_shared_former_member">Ya no participa</string>
+    <string name="habit_detail_leave_title">¿Salir de “%1$s”?</string>
+    <plurals name="habit_detail_leave_stays">
+        <item quantity="one">Tu bolita (%1$d) y su nota se quedan en este frasco para %2$s.</item>
+        <item quantity="many">Tus %1$d bolitas y sus notas se quedan en este frasco para %2$s.</item>
+        <item quantity="other">Tus %1$d bolitas y sus notas se quedan en este frasco para %2$s.</item>
+    </plurals>
+    <string name="habit_detail_leave_alone">Nadie más está llenando este frasco, así que se eliminará.</string>
+    <string name="habit_detail_leave_own_jar">También recibirás un frasco propio con solo tus bolitas, para seguir por tu cuenta.</string>
+    <string name="habit_detail_leave_confirm">Salir</string>
+    <string name="habit_detail_leave_leaving">Saliendo…</string>
+    <string name="habit_detail_leave_failed">No se pudo salir. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="habit_detail_shared_today">%1$d hoy</string>
+    <string name="habit_detail_missing_body">Puede que se haya eliminado o que aún no esté en este dispositivo.</string>
+    <string name="habit_detail_missing_back">Volver</string>
+    <string name="habit_detail_locked">Con el plan gratuito puedes añadir bolitas al primer frasco que creaste. Tus registros de aquí se conservan tal cual.</string>
+    <string name="habit_detail_upgrade">Suscribirme y seguir</string>
+    <string name="habit_detail_finished_jars">Frascos completos: %1$d</string>
+    <string name="habit_detail_jar_previous">Frasco anterior</string>
+    <string name="habit_detail_jar_next">Frasco siguiente</string>
+    <plurals name="habit_detail_streak">
+        <item quantity="one">racha de %1$d día</item>
+        <item quantity="many">racha de %1$d días</item>
+        <item quantity="other">racha de %1$d días</item>
+    </plurals>
+    <string name="habit_detail_pace_only">%1$d al día</string>
+    <string name="habit_detail_history_empty">Aún no hay bolitas este año</string>
+    <plurals name="habit_detail_history_first_day">
+        <item quantity="one">bolita el primer día</item>
+        <item quantity="many">bolitas el primer día</item>
+        <item quantity="other">bolitas el primer día</item>
+    </plurals>
+    <plurals name="habit_detail_history_on_days">
+        <item quantity="one">bolita, en %1$d de %2$d días</item>
+        <item quantity="many">bolitas, en %1$d de %2$d días</item>
+        <item quantity="other">bolitas, en %1$d de %2$d días</item>
+    </plurals>
+    <string name="habit_detail_history_days">%1$s</string>
+    <plurals name="habit_detail_history_streak">
+        <item quantity="one">día seguido</item>
+        <item quantity="many">días seguidos</item>
+        <item quantity="other">días seguidos</item>
+    </plurals>
+    <string name="habit_detail_history_longest">mejor racha</string>
+    <string name="habit_detail_history_per_week">días por semana</string>
+    <string name="habit_detail_history_months">Día a día</string>
+    <string name="habit_detail_history_months_hint">Toca una bolita para volver a ese día.</string>
+    <string name="habit_detail_history_months_hint_sizes">Cuanto más grande la bolita, más completo fue el día. Tócala para volver a él.</string>
+    <plurals name="habit_detail_history_month">
+        <item quantity="one">%1$s, %2$d bolita</item>
+        <item quantity="many">%1$s, %2$d bolitas</item>
+        <item quantity="other">%1$s, %2$d bolitas</item>
+    </plurals>
+    <string name="habit_detail_history_open_day">Abrir el último día</string>
+    <string name="habit_detail_history_earlier">Día anterior con bolitas</string>
+    <string name="habit_detail_history_later">Día siguiente con bolitas</string>
+    <string name="habit_detail_history_busiest">Tu mejor día: %1$s</string>
+    <string name="habit_detail_history_week">A lo largo de la semana</string>
+    <string name="habit_detail_history_usual_hour">Normalmente hacia las %1$s</string>
+    <string name="habit_detail_history_notes">Notas</string>
+    <string name="habit_detail_history_no_notes">Aún no hay notas este año</string>
+    <plurals name="habit_detail_history_all_notes">
+        <item quantity="one">Ver %1$d nota</item>
+        <item quantity="many">Ver las %1$d notas</item>
+        <item quantity="other">Ver las %1$d notas</item>
+    </plurals>
+</resources>

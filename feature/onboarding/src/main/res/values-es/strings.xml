@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 스페인어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="onboarding_bead_title">Crea un hábito,\nbolita a bolita</string>
+    <string name="onboarding_bead_body">Añade una bolita cada vez que cumplas tu hábito.</string>
+    <string name="onboarding_jar_title">Llena frascos,\nllena tu estante</string>
+    <string name="onboarding_jar_body">Cada frasco lleno se queda en tu estante como recuerdo de tu esfuerzo.</string>
+    <string name="onboarding_first_title">Empieza tu primer frasco</string>
+    <string name="onboarding_first_body">Elige un hábito.\nPodrás cambiarle el nombre después.</string>
+    <string name="onboarding_habit_label">Nombre del hábito</string>
+    <string name="onboarding_habit_placeholder">Leer 10 páginas</string>
+    <string name="onboarding_suggestions">O prueba con uno de estos</string>
+    <string name="onboarding_suggestion_walk">Caminar 5000 pasos</string>
+    <string name="onboarding_suggestion_water">Beber agua</string>
+    <string name="onboarding_suggestion_stretch">Estirar</string>
+    <string name="onboarding_next">Siguiente</string>
+    <string name="onboarding_back">Atrás</string>
+    <string name="onboarding_start">Empezar mi frasco</string>
+    <string name="onboarding_page_indicator">Página %1$d de %2$d</string>
+    <string name="onboarding_loading">Cargando</string>
+</resources>

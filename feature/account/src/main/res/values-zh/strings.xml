@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 중국어 간체 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="account_back">返回</string>
+    <string name="account_sign_in_title">让你的珠子安心保存</string>
+    <string name="account_sign_in_body">现在的瓶子会一起转入账号。\n免费版可往最早创建的瓶子里放珠子，Bitra\u00A0Plus 可使用全部瓶子。</string>
+    <string name="account_sign_in_benefit_together">和另一个人一起装满瓶子</string>
+    <string name="account_sign_in_benefit_backup">珠子会自动备份</string>
+    <string name="account_sign_in_benefit_new_phone">换新手机也能接着继续</string>
+    <string name="account_sign_in_google">使用 Google 继续</string>
+    <string name="account_sign_in_progress">正在登录…</string>
+    <string name="account_sign_in_failed">无法登录。\n请检查网络后重试。</string>
+    <string name="account_sign_in_offline">当前处于离线状态。\n联网后即可登录。</string>
+    <string name="account_sign_in_not_now">以后再说</string>
+    <string name="account_sign_in_legal">继续即表示你同意%1$s和%2$s。</string>
+    <string name="account_sign_in_terms">服务条款</string>
+    <string name="account_sign_in_privacy">隐私政策</string>
+    <string name="account_delete_header">删除账号</string>
+    <string name="account_delete_title">要删除账号吗？</string>
+    <string name="account_delete_body">与 %1$s 关联的所有内容都会被删除。</string>
+    <string name="account_delete_body_no_email">与你的账号关联的所有内容都会被删除。</string>
+    <string name="account_delete_item_beads">这部手机和备份中的所有瓶子与珠子</string>
+    <string name="account_delete_item_shelf">架子上装满的瓶子</string>
+    <string name="account_delete_item_sign_in">你在 Bitra 的登录信息</string>
+    <string name="account_delete_warning">此操作无法撤销。\n如果只是想重新开始，可以在瓶子的 ··· 菜单中单独删除它。</string>
+    <string name="account_delete_confirm">删除账号</string>
+    <string name="account_delete_progress">正在删除…</string>
+    <string name="account_delete_cancel">取消</string>
+    <string name="account_delete_error_wrong_account">这是另一个 Google 账号。\n请选择你登录时使用的账号。</string>
+    <string name="account_delete_error_failed">无法删除账号。\n请检查网络后重试。</string>
+    <string name="account_delete_offline">当前处于离线状态。\n删除备份需要联网。</string>
+    <string name="account_deleted_title">账号已删除</string>
+    <string name="account_deleted_body">这部手机和备份中的所有内容都已删除。</string>
+    <string name="account_deleted_start">开始新的瓶子</string>
+    <string name="account_delete_web">无法打开应用？请前往 %1$s 申请</string>
+</resources>

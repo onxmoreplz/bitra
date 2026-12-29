@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 스페인어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="diary_previous_month">Mes anterior</string>
+    <string name="diary_next_month">Mes siguiente</string>
+    <string name="diary_empty_today">Aún no hay entrada.</string>
+    <string name="diary_empty_past">No hay entrada para este día.</string>
+    <string name="diary_has_entry">Tiene una entrada</string>
+    <string name="diary_button_write">Escribir</string>
+    <string name="diary_button_read">Leer</string>
+    <string name="diary_goal_month">Objetivo de %1$s</string>
+    <string name="diary_goal_hint_month">¿Cuál es tu objetivo?</string>
+    <string name="diary_goal_save">Guardar</string>
+    <string name="diary_back">Atrás</string>
+    <string name="diary_editor_count">%1$d / %2$d</string>
+    <string name="diary_goal_dialog_sub">Con una línea basta. Elige algo que puedas mantener todo el mes.</string>
+    <string name="diary_goal_cancel">Cerrar</string>
+    <string name="diary_goal_count">%1$d / %2$d</string>
+    <string name="diary_edit">Editar</string>
+    <string name="diary_done">Listo</string>
+    <string name="diary_month_empty">Lo que escribas este mes se reunirá aquí.</string>
+    <string name="diary_feed_open">Ver todo</string>
+    <string name="diary_feed_title">Todas las entradas</string>
+    <string name="diary_feed_title_year">Entradas de %1$d</string>
+    <string name="diary_older_entry">Entrada anterior</string>
+    <string name="diary_newer_entry">Entrada siguiente</string>
+    <string name="diary_hint_past">¿Cómo fue este día?</string>
+    <string-array name="diary_questions">
+        <item>¿Qué tal tu día?</item>
+        <item>¿Qué momento de hoy se te quedó grabado?</item>
+        <item>¿Qué te hizo sonreír hoy?</item>
+        <item>¿Cómo se sentía el tiempo hoy?</item>
+        <item>¿Con quién pasaste el día?</item>
+        <item>¿Qué te gustaría decirte hoy?</item>
+        <item>¿Qué quieres recordar de hoy?</item>
+    </string-array>
+    <string name="diary_erase_title">¿Eliminar la entrada de este día?</string>
+    <string name="diary_erase_message">La página está vacía, así que la entrada se eliminará.</string>
+    <string name="diary_erase_confirm">Eliminar</string>
+    <string name="diary_locked_title">Tu diario está bloqueado</string>
+    <string name="diary_unlock">Desbloquear</string>
+    <string name="diary_search_hint">Buscar en tus entradas</string>
+    <string name="diary_search_clear">Borrar</string>
+    <string name="diary_search_none">Ninguna entrada coincide.</string>
+    <string name="diary_memory_year">Hoy hace un año</string>
+    <string name="diary_memory_month">Hoy hace un mes</string>
+    <string name="diary_keep_writing">Seguir escribiendo</string>
+    <string name="diary_revert">Deshacer</string>
+    <string name="diary_revert_title">¿Volver al texto anterior?</string>
+    <string name="diary_revert_message">Perderás lo que acabas de cambiar.</string>
+    <string name="diary_feed_day">%2$d/%1$d (%3$s)</string>
+</resources>

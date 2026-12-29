@@ -88,7 +88,9 @@ internal val OpenSourceComponents = listOf(
     OpenSourceComponent("Fraunces", License.Ofl11),
     OpenSourceComponent("Gowun Dodum", License.Ofl11),
     OpenSourceComponent("MaruBuri", License.Ofl11),
-    OpenSourceComponent("Pretendard", License.Ofl11),
+    OpenSourceComponent("Noto Serif SC, Noto Serif TC", License.Ofl11),
+    OpenSourceComponent("Pretendard, Pretendard JP", License.Ofl11),
+    OpenSourceComponent("Shippori Mincho", License.Ofl11),
 )
 
 @Preview

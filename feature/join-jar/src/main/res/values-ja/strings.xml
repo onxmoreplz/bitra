@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 일본어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="join_jar_back">戻る</string>
+    <string name="join_jar_checking">招待を確認しています…</string>
+    <string name="join_jar_code_title">コードで参加</string>
+    <string name="join_jar_code_body">招待してくれた人から届いた6文字のコードを入力してください。</string>
+    <string name="join_jar_code_hint">英字と数字だけです。Oと0、Iと1は使いません。</string>
+    <string name="join_jar_code_field">招待コード</string>
+    <string name="join_jar_code_empty">未入力</string>
+    <string name="join_jar_code_progress">%1$s、%3$d文字中%2$d文字</string>
+    <string name="join_jar_continue">続ける</string>
+    <string name="join_jar_invited_by">%1$sさんからの招待です</string>
+    <plurals name="join_jar_beads_so_far">
+        <item quantity="other">いままでに入ったビーズは%d個</item>
+    </plurals>
+    <string name="join_jar_your_wood">あなたのビーズは木の色です</string>
+    <string name="join_jar_your_white">あなたのビーズは白です</string>
+    <string name="join_jar_theirs_wood">%1$sさんは木の色です</string>
+    <string name="join_jar_theirs_white">%1$sさんは白です</string>
+    <string name="join_jar_privacy">%1$sさんには、あなたの名前、ビーズを入れた時刻、メモが見えます。\nいつでも抜けられ、自分のビーズは手元に残ります。</string>
+    <string name="join_jar_join">びんに参加する</string>
+    <string name="join_jar_joining">参加しています…</string>
+    <string name="join_jar_not_now">あとで</string>
+    <string name="join_jar_sign_in_title">参加するにはログインが必要です</string>
+    <string name="join_jar_sign_in_body">ふたりでびんを満たすにはアカウントが必要です。\nどのスマホでも同じびんを見られるようになります。</string>
+    <string name="join_jar_sign_in">ログイン</string>
+    <string name="join_jar_not_found_title">招待が見つかりません</string>
+    <string name="join_jar_not_found_body">コードを確認して、もう一度お試しください。</string>
+    <string name="join_jar_expired_title">招待の期限が切れています</string>
+    <string name="join_jar_expired_body">招待は48時間有効です。\n招待してくれた人に、新しい招待を頼んでください。</string>
+    <string name="join_jar_used_title">すでに使われた招待です</string>
+    <string name="join_jar_used_body">招待は1回だけ使えます。\n新しい招待を頼んでください。</string>
+    <string name="join_jar_full_title">このびんにはすでにふたりいます</string>
+    <string name="join_jar_full_body">びんはふたりまでです。\n空きができたか、招待してくれた人に聞いてみてください。</string>
+    <string name="join_jar_mine_title">すでにあなたのびんです</string>
+    <string name="join_jar_mine_body">もうこのびんに参加しています。\nリンクはほかの人に送ってください。</string>
+    <string name="join_jar_offline_title">招待を確認できませんでした</string>
+    <string name="join_jar_offline_body">オフラインのようです。\n接続してからもう一度お試しください。</string>
+    <string name="join_jar_enter_another">別のコードを入力</string>
+    <string name="join_jar_ok">OK</string>
+    <string name="join_jar_open_jar">びんを開く</string>
+    <string name="join_jar_try_again">もう一度試す</string>
+    <string name="join_jar_limit_title">無料で参加できるびんは1本です</string>
+    <string name="join_jar_limit_body">いま参加しているびんから抜けるか、登録するとさらに参加できます。</string>
+    <string name="join_jar_loading">読み込み中</string>
+</resources>

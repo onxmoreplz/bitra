@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 일본어 언어팩. 정본은 values/strings.xml (영어) -->
+    <string name="archive_title">保管棚</string>
+    <string name="archive_back">戻る</string>
+    <string name="archive_jar_count">%1$d本</string>
+    <plurals name="archive_jar_notes">
+        <item quantity="other">メモ%1$d件</item>
+    </plurals>
+    <plurals name="archive_diaries">
+        <item quantity="other">%1$d冊</item>
+    </plurals>
+    <string name="archive_books">日記</string>
+    <string name="archive_jars">完成したびん</string>
+    <string name="archive_diaries_empty">年が変わると、今年の日記がここに並びます。</string>
+    <string name="archive_diary_year">%1$d年</string>
+    <plurals name="archive_diary_entries">
+        <item quantity="other">日記%1$d編</item>
+    </plurals>
+    <string name="archive_diary_open">この日記を開く</string>
+    <string name="archive_jar_description">%1$s、%2$d本目のびん、%3$s</string>
+    <string name="archive_jar_open">このびんのメモを見る</string>
+    <string name="archive_empty_hint">びんを満たしてふたを閉めると、ここに並びます。</string>
+    <string name="archive_open_habit">習慣を開く</string>
+    <string name="archive_jar_number">%1$d本目のびん · ビーズ%2$d個</string>
+    <string name="archive_all">すべて</string>
+    <string name="archive_jar_nth">%1$d本目</string>
+</resources>

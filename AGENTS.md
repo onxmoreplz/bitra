@@ -15,6 +15,11 @@
   - 병 모양(`JarShape.vase`)을 바꾸면 두 스크립트의 옆선 값도 같이 바꾸고 다시 만든다.
 - 목표: Google Play 출시. 포트폴리오로서 설계 결정의 이유를 설명할 수 있어야 한다.
 - **화면 문구는 영어가 기본이다** (2026-12-02, 글로벌 출시 고려). `values/strings.xml` 이 영어 정본이고, 다른 언어는 나중에 `values-ko/` 처럼 언어팩으로 더한다. 화면에 보이는 글자를 코드에 직접 쓰지 않는다. 날짜·월 이름은 기기 언어(`Locale.getDefault()`)로 만든다.
+- **지원하는 언어는 영어·한국어·스페인어·일본어·중국어(간체·번체)다 (2026-12-29 사용자 요청)**: 언어팩은 `values-ko`·`values-es`·`values-ja`·`values-zh`(간체)·`values-b+zh+Hant`(번체). **문구를 더하거나 고치면 여섯 언어를 같은 작업에서 고친다** (빠지면 lint `MissingTranslation` 이 막는다). 휴대폰 설정의 앱별 언어 목록은 `app/src/main/res/xml/locales_config.xml`.
+  - 말을 통일한다. 구슬: bolita(스페인어 cuenta 는 "계정"과 같은 말이라 쓰지 않는다) · ビーズ · 珠子. 병: frasco · びん · 瓶子. 보관함: vitrina · 保管棚 · 收藏柜/收藏櫃. 다이어리: diario · 日記 · 日记/日記. 모래시계: reloj de arena · 砂時計 · 沙漏. 스페인어는 tú 로 부르고 중남미와 스페인에서 모두 통하는 말을 쓴다. 번체는 대만 표현을 따른다.
+  - 글꼴은 `font-ja`·`font-zh`·`font-b+zh+Hant` 에 **한국어 글꼴과 같은 파일 이름**으로 있어 코드가 언어를 가리지 않는다(`subset_fonts.py --cjk`). 제목은 일본어 Shippori Mincho, 중국어 Noto Serif 이고, 화면 글은 일본어 Pretendard JP, 중국어는 기기 글꼴이다. 다이어리 글의 가나·한자도 기기 글꼴이다.
+  - 달·요일 이름이 줄 맨 앞에 홀로 서면 `asDateTitle` 을 붙인다(스페인어는 소문자로 시작한다). 캡처는 `es`·`ja`·`zh-rCN`·`zh-rTW` 폴더(`*LanguagesScreenshotTest`, 절반 크기).
+  - 번역은 에이전트가 했고 원어민이 보지 않았다. 이용약관·처리방침은 한국어와 영어만 있다.
 
 ### 확정된 제품 규칙 (2026-11-30)
 
