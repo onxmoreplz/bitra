@@ -27,4 +27,20 @@
     <string name="archive_jar_number">Jar %1$d · %2$d beads</string>
     <string name="archive_all">All</string>
     <string name="archive_jar_nth">Jar %1$d</string>
+    <string name="archive_beads">Bead cabinet</string>
+    <string name="archive_beads_open">Open the bead cabinet</string>
+    <string name="archive_beads_count">%1$d · %2$d / %3$d</string>
+    <string name="archive_beads_next">Next bead</string>
+    <string name="archive_beads_today">Today’s bead</string>
+    <string name="archive_beads_earned">Collected</string>
+    <string name="archive_beads_missed">Not collected</string>
+    <string name="archive_beads_on">%1$s · %2$s</string>
+    <string name="archive_beads_birthday">Birthday</string>
+    <string name="archive_beads_earlier">Previous year</string>
+    <string name="archive_beads_later">Next year</string>
+    <plurals name="archive_beads_days_left">
+        <item quantity="one">In %1$d day</item>
+        <item quantity="other">In %1$d days</item>
+    </plurals>
+    <string name="archive_beads_progress">%1$d / %2$d</string>
 </resources>

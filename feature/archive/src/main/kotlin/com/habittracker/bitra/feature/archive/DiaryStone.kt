@@ -184,8 +184,8 @@ private fun spineArt(year: Int): Int = when (DiaryCover.of(year)) {
 private const val BOOK_SCALE = 0.78f
 
 /** 돌 위에 책이 서는 자리와, 돌 앞 모서리 아래(돌 두께와 벽 그림자) 자리. */
-internal val BookRoom = 135.dp
-internal val BelowBooks = 96.dp
+private val BookRoom = 135.dp
+private val BelowBooks = 96.dp
 
 /** 돌 끝에서 첫 권까지. */
 private val FirstBook = 16.dp

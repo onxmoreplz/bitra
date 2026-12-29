@@ -80,6 +80,9 @@ class HabitDetailViewModel @Inject constructor(
         services.locks.lockedIds
             .onEach { locked -> mutableState.update { DeviceSettingsReducer.withLock(it, habitId in locked) } }
             .launchIn(viewModelScope)
+        beadRepository.observeEarnedEventDays()
+            .onEach { days -> mutableState.update { DeviceSettingsReducer.withEarnedDays(it, days) } }
+            .launchIn(viewModelScope)
         observeSharedJar()
         // 함께 채우는 병을 막 만들었으면 초대 시트를 바로 연다
         if (savedStateHandle.get<Boolean>(OPEN_INVITE_ARG) == true) {
@@ -186,6 +189,8 @@ class HabitDetailViewModel @Inject constructor(
             HabitDetailNoteIntent.SaveBeadNote -> before.noteEditor?.let { form ->
                 viewModelScope.launch { beadRepository.saveNote(form.beadId, form.text) }
             }
+            HabitDetailIntent.OpenBeadCabinet -> sideEffects.trySend(HabitDetailSideEffect.NavigateToBeadCabinet)
+            HabitDetailIntent.DismissGained,
             HabitDetailIntent.SealJar,
             HabitDetailIntent.AppResumed,
             HabitDetailIntent.DismissUndo,

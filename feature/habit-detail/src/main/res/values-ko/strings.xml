@@ -114,4 +114,7 @@
     <plurals name="habit_detail_history_all_notes">
         <item quantity="other">메모 %1$d개 모두 보기</item>
     </plurals>
+    <string name="habit_detail_gained_day">%1$s에만 받는 구슬이에요</string>
+    <string name="habit_detail_gained_count">%1$d 장식장 · %2$d / %3$d</string>
+    <string name="habit_detail_gained_open">장식장에서 보기</string>
 </resources>

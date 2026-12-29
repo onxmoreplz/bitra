@@ -75,6 +75,23 @@ class ArchiveKoScreenshotTest {
     @Config(sdk = [34], qualifiers = NARROW)
     fun jarsNarrow() = capture("archive_narrow") { ArchivePreview() }
 
+    @Test
+    fun beadCabinet() = capture("bead_cabinet") { BeadCabinetPreview() }
+
+    @Test
+    fun beadCabinetFirst() = capture("bead_cabinet_first") { BeadCabinetFirstPreview() }
+
+    @Test
+    fun beadCabinetChosen() = capture("bead_cabinet_chosen") { BeadCabinetChosenPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = FOLD_OPEN)
+    fun beadCabinetFoldOpen() = capture("bead_cabinet_foldopen") { BeadCabinetPreview() }
+
+    @Test
+    @Config(sdk = [34], qualifiers = NARROW)
+    fun beadCabinetNarrow() = capture("bead_cabinet_narrow") { BeadCabinetPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent(content)

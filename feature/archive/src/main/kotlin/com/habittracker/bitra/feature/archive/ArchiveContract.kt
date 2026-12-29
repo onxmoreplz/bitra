@@ -7,6 +7,7 @@ import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.model.EventBead
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 /** 보관함 화면 (2026-12-17): 지난해 다이어리(2026-12-25)와 완성해 봉인한 병을 모아 보여 준다. */
@@ -22,6 +23,8 @@ data class ArchiveState(
     val shownHabitId: String? = null,
     /** 크게 열어 메모를 읽고 있는 병 ([ArchivedJarUi.key]). */
     val openKey: String? = null,
+    /** 기념일 구슬 장식장. 아직 읽지 못했으면 null. */
+    val cabinet: BeadCabinet? = null,
 ) {
     /** 봉인한 병에 남긴 메모의 수. */
     val noteCount: Int get() = jars.sumOf { it.notes.size }
@@ -82,6 +85,17 @@ sealed interface ArchiveIntent {
 
     /** 크게 연 병에서 "습관 열기" 를 눌렀다. */
     data class OpenHabit(val habitId: String) : ArchiveIntent
+
+    /** 구슬 장식장을 눌러 가까이서 본다. */
+    data object OpenBeadCabinet : ArchiveIntent
+
+    data object CloseBeadCabinet : ArchiveIntent
+
+    /** 장식장에서 앞이나 뒤의 해로 넘겼다. */
+    data class ShowBeadYear(val year: Int) : ArchiveIntent
+
+    /** 장식장의 칸을 눌렀다: 그 구슬의 이름과 날을 보인다. */
+    data class ChooseBead(val date: LocalDate) : ArchiveIntent
 
     /** 지난해 다이어리를 눌렀다: 그해 다이어리를 연다. */
     data class OpenDiary(val year: Int) : ArchiveIntent

@@ -3,7 +3,9 @@ package com.habittracker.bitra.feature.archive
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.DiaryVolume
+import com.habittracker.bitra.core.model.EventBeads
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
@@ -65,12 +67,24 @@ internal val SampleDiaries = listOf(
     DiaryVolume(year = 2026, entries = 214),
 )
 
-internal val FourJars = ArchiveState(isLoading = false, zone = Zone, jars = SampleJars)
+/** 8월 5일까지 몇 날만 빼고 모은 장식장. */
+internal val SampleCabinet = BeadCabinet(
+    year = 2027,
+    today = LocalDate.of(2027, 8, 5),
+    earnedDays = EventBeads.calendar(2027)
+        .map { it.date }
+        .filterIndexed { index, date -> date.monthValue < 8 && index % MISSED_EVERY != 3 }
+        .toSet(),
+)
+private const val MISSED_EVERY = 7
+
+internal val FourJars = ArchiveState(isLoading = false, zone = Zone, jars = SampleJars, cabinet = SampleCabinet)
 
 /** 세 해 동안 채운 병 [count] 개. 습관 넷을 돌려 가며 채웠다. */
 internal fun manyJars(count: Int) = ArchiveState(
     isLoading = false,
     zone = Zone,
+    cabinet = SampleCabinet,
     diaries = SampleDiaries,
     jars = List(count) { index ->
         val sample = SampleJars[index % SampleJars.size]

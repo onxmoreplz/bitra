@@ -41,6 +41,9 @@ class ArchiveNightScreenshotTest {
     @Config(sdk = [34], qualifiers = FOLD_OPEN)
     fun jarsFoldOpen() = capture("archive_night_foldopen") { ArchiveNightPreview() }
 
+    @Test
+    fun beadCabinet() = capture("bead_cabinet_night") { BeadCabinetNightPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent(content)

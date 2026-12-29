@@ -31,4 +31,21 @@
     <string name="archive_jar_number">Frasco %1$d · %2$d bolitas</string>
     <string name="archive_all">Todos</string>
     <string name="archive_jar_nth">Frasco %1$d</string>
+    <string name="archive_beads">Vitrina de bolitas</string>
+    <string name="archive_beads_open">Abrir la vitrina de bolitas</string>
+    <string name="archive_beads_count">%1$d · %2$d / %3$d</string>
+    <string name="archive_beads_next">Próxima bolita</string>
+    <string name="archive_beads_today">Bolita de hoy</string>
+    <string name="archive_beads_earned">Conseguida</string>
+    <string name="archive_beads_missed">No conseguida</string>
+    <string name="archive_beads_on">%1$s · %2$s</string>
+    <string name="archive_beads_birthday">Cumpleaños</string>
+    <string name="archive_beads_earlier">Año anterior</string>
+    <string name="archive_beads_later">Año siguiente</string>
+    <plurals name="archive_beads_days_left">
+        <item quantity="one">Falta %1$d día</item>
+        <item quantity="many">Faltan %1$d días</item>
+        <item quantity="other">Faltan %1$d días</item>
+    </plurals>
+    <string name="archive_beads_progress">%1$d / %2$d</string>
 </resources>

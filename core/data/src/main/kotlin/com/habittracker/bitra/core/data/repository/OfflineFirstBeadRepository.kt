@@ -16,11 +16,13 @@ import com.habittracker.bitra.core.model.EventBead
 import com.habittracker.bitra.core.model.EventBeads
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import java.time.Instant
+import java.time.LocalDate
 import javax.inject.Inject
 
 /**
@@ -57,6 +59,17 @@ internal class OfflineFirstBeadRepository @Inject constructor(
             .flowOn(Dispatchers.Default)
     }
 
+    override fun observeEarnedEventDays(): Flow<Set<LocalDate>> {
+        val zone = timeSource.zone()
+        val since = EventBeads.FIRST_DAY.atStartOfDay(zone).toInstant().toEpochMilli()
+        return combine(beadDropDao.observeActiveSince(since), owners.signedInUid) { rows, uid ->
+            val mine = rows.map { it.asModel() }.filter { it.ownerUid == null || it.ownerUid == uid }
+            EventBeads.earnedDays(mine, zone)
+        }
+            .distinctUntilChanged()
+            .flowOn(Dispatchers.Default)
+    }
+
     override suspend fun drop(habitId: String): BeadDrop {
         val owner = owners.ownerFor(habitId)
         // 개인 병은 시계가 뒤로 돌아가도 새 구슬이 앞선 구슬보다 앞서지 않게 한다 (병 안의 순서는 담은 시각 순이다).
@@ -68,7 +81,7 @@ internal class OfflineFirstBeadRepository @Inject constructor(
         }
         val drop = BeadActions.drop(habitId, idGenerator.newId(), dropTime, owner.uid)
         beadDropDao.upsert(drop.asEntity())
-        record(drop, owner)
+        outbox.record(drop, owner)
         analytics.log(AnalyticsEvent.BeadDropped(shared = owner.shared))
         return drop
     }
@@ -82,7 +95,7 @@ internal class OfflineFirstBeadRepository @Inject constructor(
         if (updates.isEmpty()) return
         beadDropDao.upsertAll(updates.map { it.asEntity() })
         val ownerByHabit = updates.map { it.habitId }.distinct().associateWith { owners.ownerFor(it) }
-        updates.forEach { record(it, ownerByHabit.getValue(it.habitId)) }
+        updates.forEach { outbox.record(it, ownerByHabit.getValue(it.habitId)) }
     }
 
     override suspend fun clearRestingPositions(habitId: String) {
@@ -90,7 +103,7 @@ internal class OfflineFirstBeadRepository @Inject constructor(
         beadDropDao.clearRestingPositions(habitId, now.toEpochMilli())
         // 위 쿼리가 바꾼 행 = 이 습관의 활성 구슬 전부
         val owner = owners.ownerFor(habitId)
-        beadDropDao.observeActive(habitId).first().forEach { record(it.asModel(), owner) }
+        beadDropDao.observeActive(habitId).first().forEach { outbox.record(it.asModel(), owner) }
     }
 
     override suspend fun saveNote(beadId: String, note: String?) {
@@ -101,7 +114,7 @@ internal class OfflineFirstBeadRepository @Inject constructor(
         if (notMine || drop.note == BeadDrop.normalizeNote(note)) return
         val noted = drop.withNote(note, timeSource.after(drop.updatedAt))
         beadDropDao.upsert(noted.asEntity())
-        record(noted, owner)
+        outbox.record(noted, owner)
     }
 
     override suspend fun undoLast(habitId: String): BeadDrop? {
@@ -116,14 +129,14 @@ internal class OfflineFirstBeadRepository @Inject constructor(
         }
         undone?.let {
             beadDropDao.upsert(it.asEntity())
-            record(it, owner)
+            outbox.record(it, owner)
         }
         return undone
     }
+}
 
-    /** 서버로 보낼 변경만 남긴다. 함께 채우는 병에서는 내 구슬만 (상대 구슬은 쓸 권한이 없다). */
-    private fun record(drop: BeadDrop, owner: BeadOwner) {
-        if (owner.shared && drop.ownerUid != owner.uid) return
-        outbox.record(SyncKind.forBead(owner.shared), drop.id, drop.updatedAt)
-    }
+/** 서버로 보낼 변경만 남긴다. 함께 채우는 병에서는 내 구슬만 (상대 구슬은 쓸 권한이 없다). */
+private fun SyncOutbox.record(drop: BeadDrop, owner: BeadOwner) {
+    if (owner.shared && drop.ownerUid != owner.uid) return
+    record(SyncKind.forBead(owner.shared), drop.id, drop.updatedAt)
 }

@@ -24,4 +24,19 @@
     <string name="archive_jar_number">%1$d번째 병 · 구슬 %2$d알</string>
     <string name="archive_all">모두</string>
     <string name="archive_jar_nth">%1$d번째 병</string>
+    <string name="archive_beads">구슬 장식장</string>
+    <string name="archive_beads_open">구슬 장식장 열기</string>
+    <string name="archive_beads_count">%1$d · %2$d / %3$d</string>
+    <string name="archive_beads_next">다음 구슬</string>
+    <string name="archive_beads_today">오늘의 구슬</string>
+    <string name="archive_beads_earned">받았어요</string>
+    <string name="archive_beads_missed">받지 못했어요</string>
+    <string name="archive_beads_on">%1$s · %2$s</string>
+    <string name="archive_beads_birthday">생일</string>
+    <string name="archive_beads_earlier">이전 해</string>
+    <string name="archive_beads_later">다음 해</string>
+    <plurals name="archive_beads_days_left">
+        <item quantity="other">%1$d일 남았어요</item>
+    </plurals>
+    <string name="archive_beads_progress">%1$d / %2$d</string>
 </resources>

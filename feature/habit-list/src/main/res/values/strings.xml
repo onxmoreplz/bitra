@@ -70,4 +70,6 @@
     <string name="habit_list_olive_name_mature">Mature tree</string>
     <string name="habit_list_olive_name_complete">Fully grown</string>
     <string name="habit_list_olive_ok">OK</string>
+    <string name="habit_list_event_today">Today is %1$s.\nDrop your first bead to collect the one on the shelf.</string>
+    <string name="habit_list_event_bead">%1$s: %2$s. Open the bead cabinet</string>
 </resources>

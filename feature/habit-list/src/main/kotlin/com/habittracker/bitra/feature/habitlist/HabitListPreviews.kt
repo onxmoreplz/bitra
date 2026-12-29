@@ -7,6 +7,7 @@ import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.DiaryVolume
+import com.habittracker.bitra.core.model.EventBead
 import java.time.LocalDate
 
 @Preview
@@ -58,6 +59,25 @@ internal fun HabitListScreenPreview(dayPart: DayPart? = null) {
 internal fun HabitListScreenEmptyPreview() {
     HabitTrackerTheme {
         HabitListScreen(state = HabitListState(isLoading = false), onIntent = {})
+    }
+}
+
+/** 기념일: 아직 받지 않은 그날의 구슬이 맨 위 선반에 앉아 있고, 날짜 아래에 오늘이 무슨 날인지 적힌다. */
+@Preview
+@Composable
+internal fun HabitListScreenEventPreview(dayPart: DayPart? = null) {
+    HabitTrackerTheme(night = dayPart == DayPart.NIGHT) {
+        HabitListScreen(
+            state = HabitListState(
+                isLoading = false,
+                today = LocalDate.of(2027, 12, 25),
+                bookYear = 2027,
+                dayPart = dayPart,
+                todayEvent = EventBead.ORNAMENT,
+                habits = listOf(HabitCardUi("1", "Morning stretch", null, BeadStyle.WOOD, WOOD_PREVIEW_BEADS, 0)),
+            ),
+            onIntent = {},
+        )
     }
 }
 

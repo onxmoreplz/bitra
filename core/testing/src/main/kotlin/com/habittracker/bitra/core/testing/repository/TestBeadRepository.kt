@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import java.time.Instant
+import java.time.LocalDate
 
 /** 메모리 구슬 저장소. 담을 때마다 [clock]을 1초씩 밀어 순서를 구분한다. */
 class TestBeadRepository(private var clock: Instant = Instant.parse("2026-12-01T00:00:00Z")) : BeadRepository {
@@ -29,6 +30,9 @@ class TestBeadRepository(private var clock: Instant = Instant.parse("2026-12-01T
     override fun observeEventBeads(): Flow<Map<String, Map<Int, EventBead>>> = drops.map { list ->
         EventBeads.fromLast(list.filter { it.isActive }.sortedWith(BeadDrop.JAR_ORDER), ZoneOffset.UTC)
     }
+
+    override fun observeEarnedEventDays(): Flow<Set<LocalDate>> =
+        drops.map { list -> EventBeads.earnedDays(list.filter { it.isActive }, ZoneOffset.UTC) }
 
     override suspend fun drop(habitId: String): BeadDrop {
         clock = clock.plusSeconds(1)

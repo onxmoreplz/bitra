@@ -34,12 +34,20 @@ internal fun rememberPeriod(jar: ArchivedJarUi, zone: ZoneId): String {
 /** 작은 병 아래에 들어가는 짧은 기간: "10/2 – 12/9". */
 @Composable
 internal fun rememberShortPeriod(jar: ArchivedJarUi, zone: ZoneId): String {
+    val format = rememberShortDate()
+    return remember(jar.firstAt, jar.lastAt, zone, format) {
+        listOf(jar.firstAt, jar.lastAt).map { format.format(it.atZone(zone)) }.distinct().joinToString(" – ")
+    }
+}
+
+/** 달과 날만 짧게: "12/9". */
+@Composable
+internal fun rememberShortDate(): DateTimeFormatter {
     val locale = LocalConfiguration.current.locales[0]
-    return remember(jar.firstAt, jar.lastAt, zone, locale) {
+    return remember(locale) {
         // 한국어 기본 짧은 형식은 "12. 6." 이라 "12/6" 으로 정한다. 다른 언어는 월·일 순서가 달라 기기 형식을 따른다
         val korean = locale.language == Locale.KOREAN.language
         val pattern = if (korean) "M/d" else DateFormat.getBestDateTimePattern(locale, "Md")
-        val format = DateTimeFormatter.ofPattern(pattern, locale)
-        listOf(jar.firstAt, jar.lastAt).map { format.format(it.atZone(zone)) }.distinct().joinToString(" – ")
+        DateTimeFormatter.ofPattern(pattern, locale)
     }
 }

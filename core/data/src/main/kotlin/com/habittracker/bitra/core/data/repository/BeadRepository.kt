@@ -6,6 +6,7 @@ import com.habittracker.bitra.core.model.EventBead
 import com.habittracker.bitra.core.model.EventBeads
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
+import java.time.LocalDate
 
 interface BeadRepository {
     /** 담긴(되돌리지 않은) 구슬을 담은 순서대로. */
@@ -19,6 +20,12 @@ interface BeadRepository {
 
     /** 습관 id → 기념일 구슬의 자리와 모양. 자리는 뒤에서부터 센다 ([EventBeads.fromLast]). 없는 습관은 키가 없다. */
     fun observeEventBeads(): Flow<Map<String, Map<Int, EventBead>>>
+
+    /**
+     * 내가 기념일 구슬을 받은 날들 (장식장). 습관을 지워도 그날 받은 구슬은 남고, 함께 채우는 병에서 상대가 받은 것은 세지 않는다.
+     * 되돌리면 그날 다른 구슬을 담지 않은 한 사라진다.
+     */
+    fun observeEarnedEventDays(): Flow<Set<LocalDate>>
 
     suspend fun drop(habitId: String): BeadDrop
 

@@ -25,4 +25,19 @@
     <string name="archive_jar_number">%1$d本目のびん · ビーズ%2$d個</string>
     <string name="archive_all">すべて</string>
     <string name="archive_jar_nth">%1$d本目</string>
+    <string name="archive_beads">ビーズの飾り棚</string>
+    <string name="archive_beads_open">ビーズの飾り棚を開く</string>
+    <string name="archive_beads_count">%1$d · %2$d / %3$d</string>
+    <string name="archive_beads_next">次のビーズ</string>
+    <string name="archive_beads_today">今日のビーズ</string>
+    <string name="archive_beads_earned">もらいました</string>
+    <string name="archive_beads_missed">もらえませんでした</string>
+    <string name="archive_beads_on">%1$s · %2$s</string>
+    <string name="archive_beads_birthday">誕生日</string>
+    <string name="archive_beads_earlier">前の年</string>
+    <string name="archive_beads_later">次の年</string>
+    <plurals name="archive_beads_days_left">
+        <item quantity="other">あと%1$d日</item>
+    </plurals>
+    <string name="archive_beads_progress">%1$d / %2$d</string>
 </resources>

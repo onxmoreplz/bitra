@@ -24,8 +24,9 @@ internal object HabitDetailReducer {
     /** 담기·되돌리기·봉인: 병 자체에 대한 Intent. */
     private fun reduceJar(state: HabitDetailState, intent: HabitDetailIntent): HabitDetailState = when (intent) {
         HabitDetailIntent.DropBead ->
-            if (state.canDropBead) state.copy(showUndo = true) else state
-        HabitDetailIntent.UndoLastBead -> state.copy(showUndo = false)
+            if (state.canDropBead) state.copy(showUndo = true, gained = state.nextGain ?: state.gained) else state
+        HabitDetailIntent.UndoLastBead -> state.copy(showUndo = false, gained = null)
+        HabitDetailIntent.DismissGained, HabitDetailIntent.OpenBeadCabinet -> state.copy(gained = null)
         HabitDetailIntent.SealJar ->
             if (state.isJarFullPending && !state.isSealing) state.copy(isSealing = true) else state
         HabitDetailIntent.SealingFinished ->
@@ -148,6 +149,10 @@ internal object DeviceSettingsReducer {
     /** 기기 설정(소리·진동)이 바뀌었다. */
     fun withFeedback(state: HabitDetailState, feedback: FeedbackSettings): HabitDetailState =
         state.copy(feedback = feedback)
+
+    /** 기념일 구슬을 받은 날들이 바뀌었다. */
+    fun withEarnedDays(state: HabitDetailState, days: Set<LocalDate>): HabitDetailState =
+        state.copy(earnedEventDays = days)
 
     /** 구독이 끝나 잠겼거나, 다시 구독해 풀렸다. */
     fun withLock(state: HabitDetailState, locked: Boolean): HabitDetailState = state.copy(isLocked = locked)

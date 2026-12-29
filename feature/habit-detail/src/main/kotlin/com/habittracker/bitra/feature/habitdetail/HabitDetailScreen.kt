@@ -55,6 +55,7 @@ internal fun HabitDetailRoute(
     /** 떠나며 생긴 개인 병을 이 화면 대신 연다. */
     onOpenHabit: (String) -> Unit,
     onRequireUpgrade: () -> Unit,
+    onOpenBeadCabinet: () -> Unit,
     dayPart: DayPart?,
     modifier: Modifier = Modifier,
     viewModel: HabitDetailViewModel = hiltViewModel(),
@@ -73,7 +74,13 @@ internal fun HabitDetailRoute(
     }
 
     val context = LocalContext.current
-    SideEffects(viewModel.sideEffect, onBack = onBack, onOpenHabit = onOpenHabit, onRequireUpgrade = onRequireUpgrade)
+    SideEffects(
+        effects = viewModel.sideEffect,
+        onBack = onBack,
+        onOpenHabit = onOpenHabit,
+        onRequireUpgrade = onRequireUpgrade,
+        onOpenBeadCabinet = onOpenBeadCabinet,
+    )
 
     // 알림을 켤 때 권한이 없으면 안내 → 권한 창을 거친 뒤에만 켠다
     var askingNotifications by remember { mutableStateOf(false) }
@@ -106,15 +113,18 @@ private fun SideEffects(
     onBack: () -> Unit,
     onOpenHabit: (String) -> Unit,
     onRequireUpgrade: () -> Unit,
+    onOpenBeadCabinet: () -> Unit,
 ) {
     val context = LocalContext.current
     val currentOnBack by rememberUpdatedState(onBack)
     val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
     val currentOnRequireUpgrade by rememberUpdatedState(onRequireUpgrade)
+    val currentOnOpenBeadCabinet by rememberUpdatedState(onOpenBeadCabinet)
     LaunchedEffect(effects) {
         effects.collect { effect ->
             when (effect) {
                 HabitDetailSideEffect.HabitDeleted -> currentOnBack()
+                HabitDetailSideEffect.NavigateToBeadCabinet -> currentOnOpenBeadCabinet()
                 HabitDetailSideEffect.RequireUpgrade -> currentOnRequireUpgrade()
                 is HabitDetailSideEffect.ShareInvite -> context.shareInvite(effect)
                 is HabitDetailSideEffect.LeftJar ->
@@ -155,6 +165,7 @@ internal fun HabitDetailScreen(
         if (state.confirmingDelete) {
             DeleteHabitDialog(title = state.title, onIntent = onIntent)
         }
+        GainedBeadOverlay(state = state, onIntent = onIntent, modifier = Modifier.zIndex(1f))
         HistoryOverlay(state = state, light = light, onIntent = onIntent, modifier = Modifier.zIndex(2f))
         EditHabitOverlay(state = state, onIntent = onIntent, modifier = Modifier.zIndex(2f))
     }

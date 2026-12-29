@@ -72,6 +72,9 @@ class HabitListViewModel @Inject constructor(
         timeSource.dayParts(services.settings.daylight)
             .onEach { part -> mutableState.update { it.copy(dayPart = part) } }
             .launchIn(viewModelScope)
+        timeSource.recheck(beadRepository.observeEarnedEventDays())
+            .onEach { days -> mutableState.update { HabitListReducer.withEarnedDays(it, days, timeSource.today()) } }
+            .launchIn(viewModelScope)
         accountRepository.account
             .map { account -> (account as? Account.SignedIn)?.displayName?.let(::nameWithoutId) }
             .map { name -> name?.takeIf(String::isNotEmpty) }
@@ -171,6 +174,7 @@ class HabitListViewModel @Inject constructor(
             HabitListIntent.OpenDiary -> sideEffects.trySend(HabitListSideEffect.NavigateToDiary)
             HabitListIntent.OpenHourglass -> sideEffects.trySend(HabitListSideEffect.NavigateToHourglass)
             HabitListIntent.OpenArchive -> sideEffects.trySend(HabitListSideEffect.NavigateToArchive)
+            HabitListIntent.OpenBeadCabinet -> sideEffects.trySend(HabitListSideEffect.NavigateToBeadCabinet)
             HabitListIntent.JoinWithCode -> sideEffects.trySend(HabitListSideEffect.NavigateToJoin)
             HabitListIntent.OpenOliveStatus,
             HabitListIntent.DismissOliveStatus,

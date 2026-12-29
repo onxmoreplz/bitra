@@ -76,6 +76,10 @@ internal object HabitListReducer {
         },
     )
 
+    /** 오늘이 기념일이면 그날의 구슬을 받을 때까지 선반에 놓아 둔다. */
+    fun withEarnedDays(state: HabitListState, earnedDays: Set<LocalDate>, today: LocalDate): HabitListState =
+        state.copy(todayEvent = EventBeads.on(today).takeIf { today !in earnedDays })
+
     /** 함께 채우는 병마다 몫을 카드에 붙인다 (습관 id → [sharedCardOf]). 없는 카드는 개인 병이다. */
     fun withSharedCards(state: HabitListState, cards: Map<String, SharedCardUi>): HabitListState =
         state.copy(habits = state.habits.map { it.copy(shared = cards[it.id]) })

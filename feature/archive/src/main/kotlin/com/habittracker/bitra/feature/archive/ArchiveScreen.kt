@@ -118,6 +118,7 @@ private fun ArchiveRoom(
             }
         }
         JarPageOverlay(state = state, images = images, light = light, onIntent = onIntent)
+        BeadCabinetOverlay(cabinet = state.cabinet, light = light, onIntent = onIntent)
     }
 }
 
@@ -145,26 +146,25 @@ private fun Collection(
         modifier = Modifier.fillMaxSize(),
     ) {
         item(key = "diaries") {
-            // 병 묶음의 제목은 돌 그림자 옆 빈 벽에 올려 적는다. 책이 많아 돌이 길면 그림자 아래로 내린다
-            val longStone = diaryStoneLength(diaries.diaries.size, screenWidth) > screenWidth * LONG_STONE
-            Box {
-                DiaryStone(
-                    row = diaries,
-                    images = images,
+            DiaryStone(
+                row = diaries,
+                images = images,
+                light = light,
+                screenWidth = screenWidth,
+                onOpen = { onIntent(ArchiveIntent.OpenDiary(it)) },
+            )
+        }
+        state.cabinet?.let { cabinet ->
+            item(key = "beads") {
+                BeadCabinetCorner(
+                    cabinet = cabinet,
                     light = light,
                     screenWidth = screenWidth,
-                    onOpen = { onIntent(ArchiveIntent.OpenDiary(it)) },
-                )
-                GroupHeading(
-                    title = stringResource(R.string.archive_jars),
-                    detail = jarDetail(state),
-                    modifier = Modifier.padding(
-                        top = BookRoom + if (longStone) BelowBooks else BESIDE_SHADOW,
-                        bottom = HEADING_BOTTOM,
-                    ),
+                    onOpen = { onIntent(ArchiveIntent.OpenBeadCabinet) },
                 )
             }
         }
+        item(key = "jars") { JarsHeading(state) }
         if (state.canChooseHabit) {
             item(key = "habits") { HabitChoices(state = state, onChoose = { onIntent(ArchiveIntent.ShowHabit(it)) }) }
         }
@@ -184,6 +184,13 @@ private fun Collection(
         item(key = "still") { ArchiveStill(image = images.still, light = light, screenWidth = screenWidth) }
     }
 }
+
+@Composable
+private fun JarsHeading(state: ArchiveState) = GroupHeading(
+    title = stringResource(R.string.archive_jars),
+    detail = jarDetail(state),
+    modifier = Modifier.padding(top = HEADING_TOP, bottom = HEADING_BOTTOM),
+)
 
 /** "4개 · 메모 16개". 메모를 남기지 않았으면 병의 수만, 병이 없으면 언제 놓이는지 알린다. */
 @Composable
@@ -213,9 +220,6 @@ internal val SIDE_PADDING = 24.dp
 private const val JAR_TO_CELL = 1.05f
 private val TallestJar = 128.dp
 
-/** 돌이 화면 폭의 이만큼보다 길면 병 묶음의 제목이 돌 그림자와 겹친다. */
-private const val LONG_STONE = 0.55f
-private val BESIDE_SHADOW = 58.dp
-
 private val LIST_TOP = 8.dp
+private val HEADING_TOP = 12.dp
 private val HEADING_BOTTOM = 8.dp

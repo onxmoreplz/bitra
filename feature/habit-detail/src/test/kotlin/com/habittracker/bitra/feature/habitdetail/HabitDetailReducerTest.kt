@@ -14,6 +14,8 @@ import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import org.junit.Assert.assertNull
+import com.habittracker.bitra.core.model.EventBead
 
 class HabitDetailReducerTest {
 
@@ -63,6 +65,27 @@ class HabitDetailReducerTest {
         assertFalse(HabitDetailReducer.reduce(deleting, null, emptyList(), today, seoul).isMissing)
         val leaving = loaded.copy(leave = LeaveDialog.Leaving)
         assertFalse(HabitDetailReducer.reduce(leaving, null, emptyList(), today, seoul).isMissing)
+    }
+
+    @Test
+    fun theFirstBeadOfAnEventDayIsShownLarge() {
+        val christmas = LocalDate.of(2027, 12, 25)
+        val event = loaded.copy(today = christmas)
+        val dropped = HabitDetailReducer.reduce(event, HabitDetailIntent.DropBead)
+        assertEquals(EventBead.ORNAMENT, dropped.gained?.bead)
+        // 이어서 한 알 더 담아도 보여 주던 구슬은 그대로다
+        val again = dropped.copy(earnedEventDays = setOf(christmas))
+        assertEquals(EventBead.ORNAMENT, HabitDetailReducer.reduce(again, HabitDetailIntent.DropBead).gained?.bead)
+        assertNull(HabitDetailReducer.reduce(dropped, HabitDetailIntent.UndoLastBead).gained)
+        assertNull(HabitDetailReducer.reduce(dropped, HabitDetailIntent.DismissGained).gained)
+    }
+
+    /** 오늘 다른 습관에서 이미 받은 구슬은 다시 알리지 않는다. */
+    @Test
+    fun aBeadAlreadyEarnedTodayIsNotShownAgain() {
+        val christmas = LocalDate.of(2027, 12, 25)
+        val event = loaded.copy(today = christmas, earnedEventDays = setOf(christmas))
+        assertNull(HabitDetailReducer.reduce(event, HabitDetailIntent.DropBead).gained)
     }
 
     @Test

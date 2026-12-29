@@ -32,6 +32,8 @@ data class HabitListState(
     val bookYear: Int = DiaryEntry.FIRST_DATE.year,
     /** 보관함에 꽂힌 지난해 다이어리의 수. */
     val shelvedDiaries: Int = 0,
+    /** 오늘이 기념일이고 아직 그날의 구슬을 받지 않았으면 그 구슬. 맨 위 선반에 놓여 오늘을 알린다 (2026-12-29). */
+    val todayEvent: EventBead? = null,
     /** 해가 바뀌어 방금 보관함에 꽂은 다이어리. 안내를 읽을 때까지 값이 있다. */
     val justShelved: DiaryVolume? = null,
 ) {
@@ -105,6 +107,9 @@ sealed interface HabitListIntent {
     /** 벽의 "보관함" 글자나 그 아래 장(완성한 병 보관함)를 눌렀다 (2026-12-17). */
     data object OpenArchive : HabitListIntent
 
+    /** 맨 위 선반에 놓인 기념일 구슬을 눌렀다: 구슬 장식장을 연다. */
+    data object OpenBeadCabinet : HabitListIntent
+
     /** "Join with a code": 받은 초대 코드로 함께 채우는 병에 참여한다. */
     data object JoinWithCode : HabitListIntent
 
@@ -138,6 +143,8 @@ sealed interface HabitListSideEffect {
     data object NavigateToHourglass : HabitListSideEffect
 
     data object NavigateToArchive : HabitListSideEffect
+
+    data object NavigateToBeadCabinet : HabitListSideEffect
 
     data object NavigateToJoin : HabitListSideEffect
 

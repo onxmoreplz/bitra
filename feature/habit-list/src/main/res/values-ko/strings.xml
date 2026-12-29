@@ -63,4 +63,6 @@
     <string name="habit_list_olive_name_mature">성목</string>
     <string name="habit_list_olive_name_complete">완성</string>
     <string name="habit_list_olive_ok">확인</string>
+    <string name="habit_list_event_today">오늘은 %1$s.\n첫 구슬을 담으면 선반의 구슬을 받아요.</string>
+    <string name="habit_list_event_bead">%1$s, %2$s. 구슬 장식장 열기</string>
 </resources>

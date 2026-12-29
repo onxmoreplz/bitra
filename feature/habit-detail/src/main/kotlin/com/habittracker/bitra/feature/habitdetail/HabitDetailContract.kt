@@ -9,6 +9,7 @@ import com.habittracker.bitra.core.model.DailyLimits
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.EventBead
 import com.habittracker.bitra.core.model.EventBeads
+import com.habittracker.bitra.core.model.EventDay
 import com.habittracker.bitra.core.model.FeedbackSettings
 import com.habittracker.bitra.core.model.JarProgress
 import com.habittracker.bitra.core.model.JarSize
@@ -72,6 +73,10 @@ data class HabitDetailState(
     val isLocked: Boolean = false,
     /** [drops] 에서 기념일 구슬의 자리와 모양. */
     val eventBeads: Map<Int, EventBead> = emptyMap(),
+    /** 어느 습관에서든 기념일 구슬을 받은 날들 (장식장의 등이 켜진 칸). */
+    val earnedEventDays: Set<LocalDate> = emptySet(),
+    /** 방금 장식장에 새로 넣은 구슬. 크게 보여 주고 나면 null (2026-12-29). */
+    val gained: EventDay? = null,
 ) {
     /** 기록을 다 불러왔고 병이 있다. */
     val isReady: Boolean get() = !isLoading && !isMissing
@@ -130,6 +135,10 @@ data class HabitDetailState(
             val bead = today?.let(EventBeads::on)?.takeIf { todayBeads == 0 } ?: return emptyMap()
             return mapOf(seatColors.lastIndex to bead)
         }
+
+    /** 지금 한 알을 담으면 장식장에 새로 들어올 구슬. 다른 습관에서 이미 받았으면 null. */
+    val nextGain: EventDay?
+        get() = today?.takeIf { it !in earnedEventDays }?.let { day -> EventBeads.on(day)?.let { EventDay(day, it) } }
 
     /** 숫자 아래에 보이는 연속 일수. */
     val streakDays: Int get() = currentStreak(beadsByDay.keys, today)
@@ -245,6 +254,11 @@ sealed interface HabitDetailIntent {
 
     data object DismissUndo : HabitDetailIntent
 
+    /** 크게 보이던 기념일 구슬을 눌러 병으로 돌아간다. */
+    data object DismissGained : HabitDetailIntent
+
+    /** 크게 보이던 구슬에서 "장식장에서 보기". */
+    data object OpenBeadCabinet : HabitDetailIntent
 
     data object OpenYearBoard : HabitDetailBoardIntent
 
@@ -339,6 +353,8 @@ sealed interface HabitDetailSideEffect {
 
     /** 초대 링크를 Android 공유 창으로 보낸다 (카카오톡·문자 등). */
     data class ShareInvite(val jarTitle: String, val invite: InviteSheet.Ready) : HabitDetailSideEffect
+
+    data object NavigateToBeadCabinet : HabitDetailSideEffect
 
     /** 잠긴 습관에 담으려 했다. 구독 화면을 연다. */
     data object RequireUpgrade : HabitDetailSideEffect

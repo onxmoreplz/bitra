@@ -64,6 +64,7 @@ internal fun HabitListRoute(
     onOpenDiary: () -> Unit,
     onOpenArchive: () -> Unit,
     onOpenHourglass: () -> Unit,
+    onOpenBeadCabinet: () -> Unit,
     onJoinWithCode: () -> Unit,
     onRequireSignIn: () -> Unit,
     onRequireUpgrade: () -> Unit,
@@ -77,6 +78,7 @@ internal fun HabitListRoute(
     val currentOnOpenDiary by rememberUpdatedState(onOpenDiary)
     val currentOnOpenHourglass by rememberUpdatedState(onOpenHourglass)
     val currentOnOpenArchive by rememberUpdatedState(onOpenArchive)
+    val currentOnOpenBeadCabinet by rememberUpdatedState(onOpenBeadCabinet)
     val currentOnJoinWithCode by rememberUpdatedState(onJoinWithCode)
     val currentOnRequireSignIn by rememberUpdatedState(onRequireSignIn)
     val currentOnRequireUpgrade by rememberUpdatedState(onRequireUpgrade)
@@ -90,6 +92,7 @@ internal fun HabitListRoute(
                 HabitListSideEffect.NavigateToHourglass -> currentOnOpenHourglass()
                 HabitListSideEffect.NavigateToDiary -> currentOnOpenDiary()
                 HabitListSideEffect.NavigateToArchive -> currentOnOpenArchive()
+                HabitListSideEffect.NavigateToBeadCabinet -> currentOnOpenBeadCabinet()
                 HabitListSideEffect.NavigateToJoin -> currentOnJoinWithCode()
                 // 두 번째 병은 로그인이 필요하다: 로그인 시트를 연다
                 HabitListSideEffect.ShowSignInRequired -> currentOnRequireSignIn()
@@ -198,9 +201,11 @@ private fun Bookcase(
             BookcaseTop(
                 year = state.bookYear,
                 sandQuarters = state.sandQuarters,
+                todayEvent = state.todayEvent,
                 light = light,
                 onOpenDiary = { onIntent(HabitListIntent.OpenDiary) },
                 onOpenHourglass = { onIntent(HabitListIntent.OpenHourglass) },
+                onOpenEvent = { onIntent(HabitListIntent.OpenBeadCabinet) },
             )
         }
         itemsIndexed(rows, key = { index, row -> row.firstOrNull()?.id ?: "empty-$index" }) { rowIndex, row ->

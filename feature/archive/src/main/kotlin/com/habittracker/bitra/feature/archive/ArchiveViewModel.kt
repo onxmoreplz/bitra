@@ -57,7 +57,14 @@ class ArchiveViewModel @Inject constructor(
             }
             // 기록이 바뀌어도 크게 열어 둔 병과 골라 둔 습관은 그대로다
             .onEach { loaded ->
-                mutableState.update { loaded.copy(openKey = it.openKey, shownHabitId = it.shownHabitId) }
+                mutableState.update {
+                    loaded.copy(openKey = it.openKey, shownHabitId = it.shownHabitId, cabinet = it.cabinet)
+                }
+            }
+            .launchIn(viewModelScope)
+        timeSource.recheck(beadRepository.observeEarnedEventDays())
+            .onEach { days ->
+                mutableState.update { ArchiveReducer.withEarnedBeads(it, days, timeSource.today()) }
             }
             .launchIn(viewModelScope)
     }
@@ -75,7 +82,7 @@ class ArchiveViewModel @Inject constructor(
         when (intent) {
             is ArchiveIntent.OpenHabit -> sideEffects.trySend(ArchiveSideEffect.NavigateToHabit(intent.habitId))
             is ArchiveIntent.OpenDiary -> sideEffects.trySend(ArchiveSideEffect.NavigateToDiary(intent.year))
-            is ArchiveIntent.OpenJar, ArchiveIntent.CloseJar, is ArchiveIntent.ShowHabit -> Unit
+            else -> Unit
         }
     }
 }

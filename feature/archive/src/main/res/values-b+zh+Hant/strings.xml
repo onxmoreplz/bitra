@@ -25,4 +25,19 @@
     <string name="archive_jar_number">第 %1$d 個瓶子 · %2$d 顆珠子</string>
     <string name="archive_all">全部</string>
     <string name="archive_jar_nth">第 %1$d 瓶</string>
+    <string name="archive_beads">珠子陳列櫃</string>
+    <string name="archive_beads_open">打開珠子陳列櫃</string>
+    <string name="archive_beads_count">%1$d · %2$d / %3$d</string>
+    <string name="archive_beads_next">下一顆珠子</string>
+    <string name="archive_beads_today">今天的珠子</string>
+    <string name="archive_beads_earned">已獲得</string>
+    <string name="archive_beads_missed">未獲得</string>
+    <string name="archive_beads_on">%1$s · %2$s</string>
+    <string name="archive_beads_birthday">生日</string>
+    <string name="archive_beads_earlier">上一年</string>
+    <string name="archive_beads_later">下一年</string>
+    <plurals name="archive_beads_days_left">
+        <item quantity="other">還有 %1$d 天</item>
+    </plurals>
+    <string name="archive_beads_progress">%1$d / %2$d</string>
 </resources>

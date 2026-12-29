@@ -53,6 +53,9 @@ class HabitDetailKoScreenshotTest {
     fun beadAddedSnackbar() = capture("bead_added_snackbar") { BeadAddedSnackbarPreview() }
 
     @Test
+    fun gainedBead() = capture("habit_detail_gained_bead") { GainedBeadPreview() }
+
+    @Test
     fun jarCaption() = capture("jar_caption") { JarCaptionPreview() }
 
     @Test

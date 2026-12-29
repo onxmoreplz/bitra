@@ -9,6 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
+import org.junit.Assert.assertNull
 
 class HabitListReducerTest {
 
@@ -33,6 +34,17 @@ class HabitListReducerTest {
             mapOf("a" to mapOf(1 to EventBead.CAT, 5 to EventBead.PUPPY)),
         )
         assertEquals(mapOf(1 to EventBead.CAT), shown.habits.single().eventBeads)
+    }
+
+    @Test
+    fun theEventBeadWaitsOnTheShelfUntilItIsEarned() {
+        val christmas = LocalDate.of(2027, 12, 25)
+        assertEquals(
+            EventBead.ORNAMENT,
+            HabitListReducer.withEarnedDays(HabitListState(), emptySet(), christmas).todayEvent,
+        )
+        assertNull(HabitListReducer.withEarnedDays(HabitListState(), setOf(christmas), christmas).todayEvent)
+        assertNull(HabitListReducer.withEarnedDays(HabitListState(), emptySet(), christmas.plusDays(1)).todayEvent)
     }
 
     @Test

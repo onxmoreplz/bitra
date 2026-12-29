@@ -26,6 +26,7 @@ fun NavGraphBuilder.habitDetailScreen(
     onBack: () -> Unit,
     onOpenHabit: (String) -> Unit,
     onRequireUpgrade: () -> Unit,
+    onOpenBeadCabinet: () -> Unit,
 ) {
     composable(
         route = HABIT_DETAIL_ROUTE,
@@ -41,6 +42,7 @@ fun NavGraphBuilder.habitDetailScreen(
             onBack = onBack,
             onOpenHabit = onOpenHabit,
             onRequireUpgrade = onRequireUpgrade,
+            onOpenBeadCabinet = onOpenBeadCabinet,
             dayPart = dayPart(),
         )
     }

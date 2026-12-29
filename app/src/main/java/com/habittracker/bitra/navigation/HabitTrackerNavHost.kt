@@ -37,8 +37,11 @@ import com.habittracker.bitra.feature.account.navigation.navigateToDeleteAccount
 import com.habittracker.bitra.feature.account.navigation.navigateToSignIn
 import com.habittracker.bitra.feature.account.navigation.signInSheet
 import com.habittracker.bitra.feature.archive.navigation.ARCHIVE_ROUTE
+import com.habittracker.bitra.feature.archive.navigation.BEAD_CABINET_ROUTE
 import com.habittracker.bitra.feature.archive.navigation.archiveScreen
+import com.habittracker.bitra.feature.archive.navigation.beadCabinetScreen
 import com.habittracker.bitra.feature.archive.navigation.navigateToArchive
+import com.habittracker.bitra.feature.archive.navigation.navigateToBeadCabinet
 import com.habittracker.bitra.feature.diary.navigation.DIARY_BOOK_ROUTE
 import com.habittracker.bitra.feature.diary.navigation.DIARY_ENTRY_ROUTE
 import com.habittracker.bitra.feature.diary.navigation.DIARY_ROUTE
@@ -167,6 +170,7 @@ fun HabitTrackerNavHost(
 private val WideRoutes = setOf(
     HABIT_LIST_ROUTE,
     ARCHIVE_ROUTE,
+    BEAD_CABINET_ROUTE,
     DIARY_ROUTE,
     DIARY_BOOK_ROUTE,
     DIARY_ENTRY_ROUTE,
@@ -230,6 +234,7 @@ private fun NavGraphBuilder.habitListDestination(navController: NavController) {
             onOpenDiary = { navController.from(HABIT_LIST_ROUTE) { navigateToDiary() } },
             onOpenArchive = { navController.from(HABIT_LIST_ROUTE) { navigateToArchive() } },
             onOpenHourglass = { navController.from(HABIT_LIST_ROUTE) { navigateToHourglass() } },
+            onOpenBeadCabinet = { navController.from(HABIT_LIST_ROUTE) { navigateToBeadCabinet() } },
         ),
         onJoinWithCode = { navController.from(HABIT_LIST_ROUTE) { navigateToJoinJar() } },
         limits = HabitLimitDestinations(
@@ -256,6 +261,7 @@ private fun NavGraphBuilder.archiveDestination(navController: NavController, day
         onOpenHabit = { habitId -> navController.from(ARCHIVE_ROUTE) { navigateToHabitDetail(habitId) } },
         onOpenDiary = { year -> navController.from(ARCHIVE_ROUTE) { navigateToDiaryBook(year) } },
     )
+    beadCabinetScreen(dayPart = dayPart, onBack = { navController.leave(BEAD_CABINET_ROUTE) })
 }
 
 /** 습관 상세. 함께 채우던 병을 떠나면 그 화면을 걷고 새 개인 병을 연다 (뒤로 가면 목록). */
@@ -267,6 +273,7 @@ private fun NavGraphBuilder.habitDetailDestination(navController: NavController,
             navController.navigateToHabitDetail(habitId) { popUpTo(HABIT_DETAIL_ROUTE) { inclusive = true } }
         },
         onRequireUpgrade = { navController.from(HABIT_DETAIL_ROUTE) { navigateToPaywall() } },
+        onOpenBeadCabinet = { navController.from(HABIT_DETAIL_ROUTE) { navigateToBeadCabinet() } },
     )
 }
 

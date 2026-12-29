@@ -73,4 +73,6 @@
     <string name="habit_list_olive_name_mature">Árbol adulto</string>
     <string name="habit_list_olive_name_complete">En plenitud</string>
     <string name="habit_list_olive_ok">Aceptar</string>
+    <string name="habit_list_event_today">Hoy: %1$s.\nEcha tu primera bolita y consigue la del estante.</string>
+    <string name="habit_list_event_bead">%1$s: %2$s. Abrir la vitrina de bolitas</string>
 </resources>

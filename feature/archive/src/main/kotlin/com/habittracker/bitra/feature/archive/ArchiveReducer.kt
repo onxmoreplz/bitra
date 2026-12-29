@@ -7,6 +7,7 @@ import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.JarProgress
 import com.habittracker.bitra.core.model.SharedJar
+import java.time.LocalDate
 import java.time.ZoneId
 
 /** 한 습관의 기록: 담은 구슬과, 함께 채우는 병이면 그 멤버. */
@@ -29,12 +30,33 @@ internal object ArchiveReducer {
     fun withDiaries(state: ArchiveState, volumes: List<DiaryVolume>, bookYear: Int): ArchiveState =
         state.copy(diaries = volumes.filter { it.year < bookYear })
 
+    /** 받은 구슬이나 오늘이 바뀌었다. 보고 있던 해와 고른 칸은 그대로 둔다. */
+    fun withEarnedBeads(state: ArchiveState, earnedDays: Set<LocalDate>, today: LocalDate): ArchiveState {
+        val cabinet = state.cabinet ?: BeadCabinet(year = BeadCabinet.currentYear(today), today = today)
+        return state.copy(cabinet = cabinet.copy(today = today, earnedDays = earnedDays))
+    }
+
+    private fun reduceCabinet(cabinet: BeadCabinet, intent: ArchiveIntent): BeadCabinet = when (intent) {
+        ArchiveIntent.OpenBeadCabinet -> cabinet.copy(isOpen = true)
+        // 닫으면 고른 칸을 잊고 올해로 돌아온다
+        ArchiveIntent.CloseBeadCabinet ->
+            cabinet.copy(isOpen = false, chosen = null, year = BeadCabinet.currentYear(cabinet.today))
+        is ArchiveIntent.ShowBeadYear -> cabinet.copy(year = intent.year, chosen = null)
+        is ArchiveIntent.ChooseBead -> cabinet.copy(chosen = intent.date.takeIf { it != cabinet.chosen })
+        else -> cabinet
+    }
+
     /** 병을 크게 열거나 닫고, 볼 습관을 고른다. 화면 밖으로 나가는 일은 상태를 바꾸지 않는다. */
     fun reduce(state: ArchiveState, intent: ArchiveIntent): ArchiveState = when (intent) {
         is ArchiveIntent.OpenJar ->
             if (state.jars.any { it.key == intent.key }) state.copy(openKey = intent.key) else state
         ArchiveIntent.CloseJar -> state.copy(openKey = null)
         is ArchiveIntent.ShowHabit -> state.copy(shownHabitId = intent.habitId)
+        ArchiveIntent.OpenBeadCabinet,
+        ArchiveIntent.CloseBeadCabinet,
+        is ArchiveIntent.ShowBeadYear,
+        is ArchiveIntent.ChooseBead,
+        -> state.copy(cabinet = state.cabinet?.let { reduceCabinet(it, intent) })
         is ArchiveIntent.OpenHabit, is ArchiveIntent.OpenDiary -> state
     }
 

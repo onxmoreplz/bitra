@@ -251,6 +251,12 @@ class HabitListViewModelTest {
     }
 
     @Test
+    fun theEventBeadOpensTheBeadCabinet() = runTest {
+        viewModel.onIntent(HabitListIntent.OpenBeadCabinet)
+        assertEquals(HabitListSideEffect.NavigateToBeadCabinet, viewModel.sideEffect.first())
+    }
+
+    @Test
     fun sharedJarShowsBothColorsInProportion() = runTest {
         val t0 = Instant.parse("2026-12-01T00:00:00Z")
         val shared = Habit(
