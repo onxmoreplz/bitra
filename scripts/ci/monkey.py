@@ -158,6 +158,25 @@ LAUNCHES = {
 }
 
 
+def explain_stuck(folder):
+    """시작 화면에 멈춘 순간의 화면·뷰·창·기록과, 나갔다 오면 풀리는지를 남긴다."""
+    folder.mkdir(parents=True)
+    (folder / "screen.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True, timeout=20))
+    for name, command in {
+        "views": f"dumpsys activity {PKG}/.MainActivity",
+        "windows": "dumpsys window windows",
+        "activities": "dumpsys activity activities",
+        "log": "logcat -d -v time -t 2500",
+    }.items():
+        (folder / f"{name}.txt").write_text(sh(command))
+    sh(f"kill -3 $(pidof {PKG})")
+    home()
+    time.sleep(3)
+    from_launcher()
+    again = "풀림" if leaves_splash(25) else "그대로 멈춤"
+    print(f"  나갔다 오면: {again}", flush=True)
+
+
 def stuck_launches(db_name, seeds, out):
     """켜는 방법마다 시작 화면이 걷히는지 본다. 걷히지 않은 방법의 이름을 돌려준다."""
     set_up("기록이 있는 사람", db_name, seeds)
@@ -170,7 +189,7 @@ def stuck_launches(db_name, seeds, out):
         print(f"켜기: {name} - {'켜짐' if ok else '시작 화면에 멈춤'}", flush=True)
         if not ok:
             stuck.append(name)
-            (out / f"stuck_{i}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True, timeout=20))
+            explain_stuck(out / f"stuck_{i}")
     return stuck
 
 
