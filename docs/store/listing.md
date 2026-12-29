@@ -24,7 +24,7 @@ Bitra is a quiet habit tracker built around a glass jar. There are no charts to 
 
 ONE HABIT, ONE JAR
 • Choose a jar of 14, 30 or 100 beads
-• Set how many beads a day, from 1 to 10
+• Choose your daily limit: 1, 3, 5 or 10 beads
 • Leave a short note on any bead
 • When the jar is full, close it with a cork and keep it
 
@@ -65,7 +65,7 @@ Bitra 는 유리병 하나로 쓰는 조용한 습관 트래커예요. 읽어야
 
 습관 하나에 병 하나
 • 14알, 30알, 100알 병 중에서 골라요
-• 하루에 담을 구슬을 1개부터 10개까지 정해요
+• 하루에 담을 수 있는 구슬은 1·3·5·10알 중에서 정해요
 • 구슬마다 한 줄 메모를 남겨요
 • 병이 가득 차면 코르크를 닫아 간직해요
 
