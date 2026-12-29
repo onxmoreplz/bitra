@@ -167,7 +167,6 @@ class HabitListViewModel @Inject constructor(
         when (intent) {
             is HabitListIntent.OpenHabit -> sideEffects.trySend(HabitListSideEffect.NavigateToDetail(intent.habitId))
             HabitListIntent.OpenSettings -> sideEffects.trySend(HabitListSideEffect.NavigateToSettings)
-            HabitListIntent.OpenCalendar -> sideEffects.trySend(HabitListSideEffect.NavigateToCalendar)
             HabitListIntent.OpenDiary -> sideEffects.trySend(HabitListSideEffect.NavigateToDiary)
             HabitListIntent.OpenHourglass -> sideEffects.trySend(HabitListSideEffect.NavigateToHourglass)
             HabitListIntent.OpenArchive -> sideEffects.trySend(HabitListSideEffect.NavigateToArchive)

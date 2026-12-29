@@ -39,9 +39,6 @@ import com.habittracker.bitra.feature.account.navigation.signInSheet
 import com.habittracker.bitra.feature.archive.navigation.ARCHIVE_ROUTE
 import com.habittracker.bitra.feature.archive.navigation.archiveScreen
 import com.habittracker.bitra.feature.archive.navigation.navigateToArchive
-import com.habittracker.bitra.feature.calendar.navigation.CALENDAR_ROUTE
-import com.habittracker.bitra.feature.calendar.navigation.calendarScreen
-import com.habittracker.bitra.feature.calendar.navigation.navigateToCalendar
 import com.habittracker.bitra.feature.diary.navigation.DIARY_BOOK_ROUTE
 import com.habittracker.bitra.feature.diary.navigation.DIARY_ENTRY_ROUTE
 import com.habittracker.bitra.feature.diary.navigation.DIARY_ROUTE
@@ -136,10 +133,6 @@ fun HabitTrackerNavHost(
             licensesScreen(onBack = { navController.leave(LICENSES_ROUTE) })
             archiveDestination(navController, dayPartNow)
             hourglassScreen(dayPart = dayPartNow, onBack = { navController.leave(HOURGLASS_ROUTE) })
-            calendarScreen(
-                onBack = { navController.leave(CALENDAR_ROUTE) },
-                onRequireUpgrade = { navController.from(CALENDAR_ROUTE) { navigateToPaywall() } },
-            )
             diaryDestination(navController, dayPartNow)
             signInSheet(onClose = { navController.leave(SIGN_IN_ROUTE) })
             paywallSheet(
@@ -210,7 +203,6 @@ private fun OpenPendingDestination(
         when (val destination = pendingDestination) {
             is PendingDestination.OpenHabit -> navController.navigateToHabitDetail(destination.habitId)
             is PendingDestination.JoinJar -> navController.navigateToJoinJar(destination.code)
-            PendingDestination.OpenCalendar -> navController.navigateToCalendar()
             PendingDestination.OpenDiary -> navController.navigateToDiary()
             PendingDestination.OpenHourglass -> navController.navigateToHourglass()
             null -> return@LaunchedEffect
@@ -235,7 +227,6 @@ private fun NavGraphBuilder.habitListDestination(navController: NavController) {
         onCreateHabit = { navController.from(HABIT_LIST_ROUTE) { navigateToHabitCreate() } },
         shortcuts = HabitListShortcuts(
             onOpenSettings = { navController.from(HABIT_LIST_ROUTE) { navigateToSettings() } },
-            onOpenCalendar = { navController.from(HABIT_LIST_ROUTE) { navigateToCalendar() } },
             onOpenDiary = { navController.from(HABIT_LIST_ROUTE) { navigateToDiary() } },
             onOpenArchive = { navController.from(HABIT_LIST_ROUTE) { navigateToArchive() } },
             onOpenHourglass = { navController.from(HABIT_LIST_ROUTE) { navigateToHourglass() } },

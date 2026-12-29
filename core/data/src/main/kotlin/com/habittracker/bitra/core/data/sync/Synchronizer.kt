@@ -28,7 +28,7 @@ import javax.inject.Singleton
  * 3. 올리기: [SyncOutbox] 에 남은 로컬 변경을 올린다. 받기를 먼저 해서, 다른 기기의 새 기록을 옛 사본으로 덮을 틈을 줄인다.
  * 4. 함께 채우는 병: [SharedJarSynchronizer] 가 같은 순서로 `jars/{jarId}` 와 맞춘다.
  *
- * 종류(습관·구슬 / 다이어리 / 함께 채우는 병 / 일정 / 월 목표)는 서로를 막지 않는다. 서버가 한 종류를 거절해도 나머지는 올라간다.
+ * 종류(습관·구슬 / 다이어리 / 함께 채우는 병 / 월 목표)는 서로를 막지 않는다. 서버가 한 종류를 거절해도 나머지는 올라간다.
  * 로그아웃할 때 못 올려 치워 둔 기록([UnsentVault])은 다시 로그인한 뒤 맨 먼저 되돌린다 (2026-12-27).
  *
  * 한계: 받기와 올리기 사이(보통 1초 미만)에 다른 기기가 같은 기록을 바꾸면 이 기기의 값이 덮어쓴다.
@@ -45,7 +45,6 @@ class Synchronizer @Inject constructor(
 ) {
     private val shared = followers.sharedJars
     private val goals = followers.goals
-    private val schedules = followers.schedules
     private val vault = followers.vault
     private val mutex = Mutex()
 
@@ -148,9 +147,8 @@ class Synchronizer @Inject constructor(
             pullAndMerge(uid, diaries)
             pushDiaries(uid)
         }
-        val plans = attempt { schedules.sync(uid) }
         val aims = attempt { goals.sync(uid) }
-        val failures = listOf(comeBack, personal, jars, pages, plans, aims).mapNotNull { it.exceptionOrNull() }
+        val failures = listOf(comeBack, personal, jars, pages, aims).mapNotNull { it.exceptionOrNull() }
         // 다시 하면 될 수 있는 실패를 먼저 알린다. 거절만 있으면 다시 해도 같다 ([SyncManager])
         (failures.firstOrNull { !it.isRefusal() } ?: failures.firstOrNull())?.let { throw it }
     }
@@ -222,10 +220,9 @@ class Synchronizer @Inject constructor(
 /** 로그아웃·계정 삭제가 도는 동기화를 멈췄다. 못 올린 변경은 목록에 그대로 남아 있다. */
 class SyncInterruptedException(cause: Throwable? = null) : IOException("sync interrupted by sign-out", cause)
 
-/** 개인 기록과 함께 맞추는 것들: 함께 채우는 병, 월 목표, 달력 일정, 로그아웃 때 치워 둔 기록. 묶어서 [Synchronizer] 생성자를 짧게 둔다. */
+/** 개인 기록과 함께 맞추는 것들: 함께 채우는 병, 월 목표, 로그아웃 때 치워 둔 기록. 묶어서 [Synchronizer] 생성자를 짧게 둔다. */
 class SyncFollowers @Inject constructor(
     val sharedJars: SharedJarSynchronizer,
     val goals: GoalSynchronizer,
-    val schedules: ScheduleSynchronizer,
     val vault: UnsentVault = UnsentVault.NONE,
 )

@@ -3,10 +3,8 @@ package com.habittracker.bitra.core.data.sync
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.habittracker.bitra.core.data.testdouble.FakeLocalGoalSync
-import com.habittracker.bitra.core.data.testdouble.FakeLocalScheduleSync
 import com.habittracker.bitra.core.data.testdouble.FakeLocalSyncStore
 import com.habittracker.bitra.core.data.testdouble.FakeRemoteGoalStore
-import com.habittracker.bitra.core.data.testdouble.FakeRemoteScheduleStore
 import com.habittracker.bitra.core.data.testdouble.FakeRemoteSyncStore
 import com.habittracker.bitra.core.data.testdouble.FakeSharedJarRemote
 import com.habittracker.bitra.core.data.testdouble.FakeSyncCursors
@@ -17,7 +15,6 @@ import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.Habit
-import com.habittracker.bitra.core.model.Schedule
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -39,15 +36,13 @@ class UnsentVaultTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val store = FakeLocalSyncStore()
-    private val schedules = FakeLocalScheduleSync()
     private val goals = FakeLocalGoalSync()
     private val outbox = FakeSyncOutbox()
     private val cursors = FakeSyncCursors()
     private val remote = FakeRemoteSyncStore()
-    private val remoteSchedules = FakeRemoteScheduleStore()
     private var signedIn: String? = ADA
     private val vault =
-        RoomUnsentVault(context, KeptDatabases(context), LocalRecords(store, schedules, goals), outbox) { signedIn }
+        RoomUnsentVault(context, KeptDatabases(context), LocalRecords(store, goals), outbox) { signedIn }
     private val synchronizer = Synchronizer(
         store,
         remote,
@@ -56,7 +51,6 @@ class UnsentVaultTest {
         SyncFollowers(
             SharedJarSynchronizer(store, FakeSharedJarRemote(), outbox, cursors, timeSourceAt("2026-12-27T09:00:00Z")),
             GoalSynchronizer(goals, FakeRemoteGoalStore(), outbox, cursors),
-            ScheduleSynchronizer(schedules, remoteSchedules, outbox, cursors),
             vault,
         ),
         OneHabitGate,
@@ -79,10 +73,9 @@ class UnsentVaultTest {
         assertEquals("Read", store.habits.getValue("h").title)
         assertEquals("rainy", store.beads.getValue("b").note)
         assertEquals("오늘의 글", store.diaries.getValue(DiaryEntry.idFor(DAY)).body)
-        assertEquals("치과", schedules.schedules.getValue("s").title)
         assertEquals("매일 | 읽기", goals.goals.getValue("2026-12").text)
         val waiting = SyncKind.entries.filter { outbox.pending(it).isNotEmpty() }
-        assertEquals(listOf(SyncKind.HABIT, SyncKind.BEAD, SyncKind.DIARY, SyncKind.GOAL, SyncKind.SCHEDULE), waiting)
+        assertEquals(listOf(SyncKind.HABIT, SyncKind.BEAD, SyncKind.DIARY, SyncKind.GOAL), waiting)
     }
 
     @Test
@@ -122,22 +115,22 @@ class UnsentVaultTest {
         assertNull(vault.bringBack(ADA))
     }
 
-    /** 신고된 상황: 서버가 일정을 거절해(규칙 미게시) 못 올린 기록이 늘 남아 있다. */
+    /** 신고된 상황: 서버가 한 종류를 거절해(규칙 미게시) 못 올린 기록이 늘 남아 있다. */
     @Test
     fun recordsTheServerRefusedAreUploadedAfterSigningInAgain() = runBlocking {
-        remoteSchedules.refuses = true
+        remote.refusesDiaries = true
         writeOneOfEach()
         runCatching { synchronizer.sync(ADA) }
-        assertEquals(setOf("s"), outbox.pending(SyncKind.SCHEDULE).keys)
+        assertEquals(setOf(DiaryEntry.idFor(DAY)), outbox.pending(SyncKind.DIARY).keys)
 
         assertTrue(vault.keep(ADA))
         signOut()
-        remoteSchedules.refuses = false
+        remote.refusesDiaries = false
         signedIn = ADA
         synchronizer.sync(ADA)
 
-        assertEquals("치과", remoteSchedules.schedules.getValue("s").title)
-        assertEquals("치과", schedules.schedules.getValue("s").title)
+        assertEquals("오늘의 글", remote.diaryValues.getValue(DiaryEntry.idFor(DAY)).body)
+        assertEquals("오늘의 글", store.diaries.getValue(DiaryEntry.idFor(DAY)).body)
         assertTrue(outbox.isEmpty())
         assertNull("돌아온 뒤에는 치워 둔 것이 남지 않는다", vault.bringBack(ADA))
     }
@@ -163,12 +156,10 @@ class UnsentVaultTest {
         store.habits["h"] = habit("h")
         store.beads["b"] = BeadDrop(id = "b", habitId = "h", droppedAt = T1, updatedAt = T1, note = "rainy")
         store.diaries[DiaryEntry.idFor(DAY)] = DiaryEntry(DAY, "오늘의 글", T1)
-        schedules.schedules["s"] = Schedule("s", DAY, null, "치과", createdAt = T1)
         goals.saveGoals(listOf(MonthlyGoal(YearMonth.parse("2026-12"), "매일 | 읽기", T1)))
         outbox.record(SyncKind.HABIT, "h", T1)
         outbox.record(SyncKind.BEAD, "b", T1)
         outbox.record(SyncKind.DIARY, DiaryEntry.idFor(DAY), T1)
-        outbox.record(SyncKind.SCHEDULE, "s", T1)
         outbox.record(SyncKind.GOAL, "2026-12", T1)
     }
 
@@ -178,7 +169,6 @@ class UnsentVaultTest {
         store.habits.clear()
         store.beads.clear()
         store.diaries.clear()
-        schedules.schedules.clear()
         goals.goals.clear()
         outbox.clear()
         cursors.clear()

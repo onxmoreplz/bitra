@@ -16,7 +16,6 @@
     <string name="habit_list_today_beads">오늘 +%1$d</string>
     <string name="habit_list_today_none">오늘은 아직</string>
     <string name="habit_list_settings">설정</string>
-    <string name="habit_list_calendar">달력 열기</string>
     <plurals name="habit_list_archive_diaries">
         <item quantity="other">지난 다이어리 %1$d권</item>
     </plurals>

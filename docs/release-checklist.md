@@ -54,7 +54,7 @@ keytool -genkeypair -v -keystore bitra-release.jks -alias bitra -keyalg RSA -key
 
 ## 2. Firebase 콘솔 (로그인·함께 채우는 병이 동작하려면 필수)
 
-- [ ] **Firestore 규칙 게시**: Firestore Database → 규칙 → `firebase/firestore.rules` 내용을 붙여 넣고 게시(또는 `firebase deploy --only firestore:rules`). 안 하면 함께 채우는 병이 전부 거부되고 달력 일정(2026-12-22 추가)·월 목표가 백업되지 않는다. **규칙 파일이 바뀔 때마다 다시 게시한다.**
+- [ ] **Firestore 규칙 게시**: Firestore Database → 규칙 → `firebase/firestore.rules` 내용을 붙여 넣고 게시(또는 `firebase deploy --only firestore:rules`). 안 하면 함께 채우는 병이 전부 거부되고 월 목표가 백업되지 않는다. **규칙 파일이 바뀔 때마다 다시 게시한다.**
 - [ ] 규칙 플레이그라운드에서 **남의 uid 경로(`users/다른uid/habits/x`) 읽기가 거부**되는지 확인.
 - [ ] Firestore 위치가 **서울(`asia-northeast3`)** 인지 확인 (만든 뒤 바꿀 수 없다).
 - [ ] **TTL 정책**: Firestore → TTL → 컬렉션 그룹 `invites`, 필드 `expiresAt` (만료된 초대 문서가 쌓이지 않게).

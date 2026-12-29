@@ -42,10 +42,6 @@ const bead = (id, habitId, ownerUid, more) => ({
 });
 const diary = (id, more) => ({ id, epochDay: 20_816, body: '오래 걸었다.', createdAt: NOW, deletedAt: null, ...synced(), ...more });
 const goal = (id, more) => ({ id, text: '매일 걷기', ...synced(), ...more });
-const schedule = (id, more) => ({
-  id, epochDay: 20_816, secondOfDay: null, title: '엄마 생신', kind: 'BIRTHDAY', yearly: true, reminder: 'SAME_DAY',
-  moreDays: 0, endSecondOfDay: null, createdAt: NOW, deletedAt: null, ...synced(), ...more,
-});
 const member = (name, color) => ({ displayName: name, color, joinedAt: NOW, leftAt: null, accountDeleted: false });
 const jar = (id, more) => ({
   ...habit(id), ownerUid: 'ada', memberUids: ['ada'], members: { ada: member('Ada', 'WOOD') }, ...more,
@@ -75,7 +71,7 @@ const leave = (db, uid, more = {}) => updateDoc(doc(db, 'jars/jar'), {
 describe('내 기록', () => {
   const kinds = {
     habits: ['h1', habit], beads: ['b1', (id, more) => bead(id, 'h1', null, more)], diaries: ['2026-12-29', diary],
-    goals: ['2026-12', goal], schedules: ['s1', schedule],
+    goals: ['2026-12', goal],
   };
   for (const [kind, [id, make]] of Object.entries(kinds)) {
     const path = `users/ada/${kind}/${id}`;
@@ -114,14 +110,23 @@ describe('내 기록', () => {
     await assertSucceeds(write('beads/b1', bead('b1', 'h1', null, { note: '가'.repeat(60) })));
     await assertFails(write('beads/b1', bead('b1', 'h1', null, { note: '가'.repeat(61) })));
     await assertFails(write('goals/2026-12', goal('2026-12', { text: '가'.repeat(61) })));
-    await assertFails(write('schedules/s1', schedule('s1', { title: '가'.repeat(61) })));
     await assertFails(write('habits/h1', habit('h1', { title: '가'.repeat(201) })));
   });
 
   test('나중에 더한 칸이 없는 옛 기록도 올라간다', async () => {
     await assertSucceeds(setDoc(doc(ada, 'users/ada/habits/h1'), { id: 'h1', title: '물', ...synced() }));
     await assertSucceeds(setDoc(doc(ada, 'users/ada/beads/b1'), { id: 'b1', habitId: 'h1', ...synced() }));
-    await assertSucceeds(setDoc(doc(ada, 'users/ada/schedules/s1'), { id: 's1', title: '점심', epochDay: 1, ...synced() }));
+  });
+
+  test('없앤 달력의 일정은 주인이 읽고 지울 수만 있다', async () => {
+    const path = 'users/ada/schedules/s1';
+    const old = { id: 's1', title: '점심', epochDay: 1, ...synced() };
+    await given(path, old);
+    await assertFails(getDoc(doc(eve, path)));
+    await assertFails(deleteDoc(doc(eve, path)));
+    await assertFails(setDoc(doc(ada, path), old));
+    await assertSucceeds(getDocs(collection(ada, 'users/ada/schedules')));
+    await assertSucceeds(deleteDoc(doc(ada, path)));
   });
 
   test('규칙에 없는 경로는 모두 막힌다', async () => {

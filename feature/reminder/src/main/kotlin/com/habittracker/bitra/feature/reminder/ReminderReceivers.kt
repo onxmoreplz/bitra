@@ -24,8 +24,6 @@ internal interface ReminderEntryPoint {
 
     fun pending(): ReminderPending
 
-    fun schedules(): ScheduleReminderCoordinator
-
     fun diary(): DiaryReminderCoordinator
 
     fun clock(): TrustedClockSync
@@ -71,17 +69,8 @@ class RescheduleReceiver : BroadcastReceiver() {
         entryPoint.clock().onDeviceTimeChanged()
         runAsync {
             entryPoint.coordinator().rescheduleAll()
-            entryPoint.schedules().reschedule()
             entryPoint.diary().reschedule()
         }
-    }
-}
-
-/** 달력 일정 알림 시각이 되었다. */
-class ScheduleReminderReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        val entryPoint = context.reminders()
-        runAsync { entryPoint.schedules().ring() }
     }
 }
 

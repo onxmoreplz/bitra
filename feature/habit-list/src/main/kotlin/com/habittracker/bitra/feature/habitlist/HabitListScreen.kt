@@ -60,7 +60,6 @@ internal fun HabitListRoute(
     onOpenHabit: (String) -> Unit,
     onCreateHabit: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenCalendar: () -> Unit,
     onOpenDiary: () -> Unit,
     onOpenArchive: () -> Unit,
     onOpenHourglass: () -> Unit,
@@ -74,7 +73,6 @@ internal fun HabitListRoute(
     val currentOnOpenHabit by rememberUpdatedState(onOpenHabit)
     val currentOnCreateHabit by rememberUpdatedState(onCreateHabit)
     val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
-    val currentOnOpenCalendar by rememberUpdatedState(onOpenCalendar)
     val currentOnOpenDiary by rememberUpdatedState(onOpenDiary)
     val currentOnOpenHourglass by rememberUpdatedState(onOpenHourglass)
     val currentOnOpenArchive by rememberUpdatedState(onOpenArchive)
@@ -88,7 +86,6 @@ internal fun HabitListRoute(
                 is HabitListSideEffect.NavigateToDetail -> currentOnOpenHabit(effect.habitId)
                 HabitListSideEffect.NavigateToCreate -> currentOnCreateHabit()
                 HabitListSideEffect.NavigateToSettings -> currentOnOpenSettings()
-                HabitListSideEffect.NavigateToCalendar -> currentOnOpenCalendar()
                 HabitListSideEffect.NavigateToHourglass -> currentOnOpenHourglass()
                 HabitListSideEffect.NavigateToDiary -> currentOnOpenDiary()
                 HabitListSideEffect.NavigateToArchive -> currentOnOpenArchive()
@@ -290,13 +287,6 @@ private fun ListHeader(
 @Composable
 private fun HeaderIcons(ink: Color, onIntent: (HabitListIntent) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier = modifier.offset(y = HeaderIconDrop)) {
-        // 달력은 화면을 채우지 않게 아이콘으로만 둔다 (2026-12-23, 벽에 걸었던 작은 달력을 옮김)
-        BitraIconButton(
-            icon = BitraIcon.Calendar,
-            contentDescription = stringResource(R.string.habit_list_calendar),
-            onClick = { onIntent(HabitListIntent.OpenCalendar) },
-            tint = ink,
-        )
         // 초대 코드로 참여: 예전의 아래쪽 버튼을 머리줄 아이콘으로 옮겼다
         BitraIconButton(
             icon = BitraIcon.Mail,

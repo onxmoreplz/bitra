@@ -155,21 +155,6 @@ tap "물 마시기" && sleep 30 && shot 34_detail_small_jar || true
 tap "완성한 병" && sleep 8 && shot 35_jar_notes || true
 adb shell am force-stop "$PKG"
 fi
-if part calendar; then
-start 30
-tap "달력 열기" && sleep 12 && shot 09_calendar || true
-tap "일정 추가" && sleep 8 && tap "달력에 아이콘 붙이기" && sleep 5 && tap "생일" && sleep 5 && shot 14_schedule_new || true
-adb shell input keyevent 4; sleep 4
-tap "케이크 사기" && sleep 8 && tap "시간 정하기" && sleep 6 && shot 15_schedule_edit || true
-adb shell input keyevent 4; sleep 4
-tap "다음 달" && sleep 3 && tap "다음 달" && sleep 6 && tap "2월 7일" && sleep 8 && shot 17_day_sheet || true
-# 키보드가 올라와도 적는 칸과 저장 버튼이 보이는지
-adb shell settings put secure show_ime_with_hard_keyboard 1 || true
-tap "어떤 일정인가요?" && sleep 10 && shot 18_day_sheet_keyboard && adb shell input keyevent 4 && sleep 4 || true
-adb shell input keyevent 4; sleep 5
-shot 16_calendar_seollal || true
-adb shell am force-stop "$PKG"
-fi
 if part diary; then
 # 저녁 일기 알림: 오늘 글을 지운 상태로 만들고 알림 시각이 된 것처럼 깨워, 알림이 오고 누르면 다이어리가 열리는지 본다
 adb shell "sqlite3 $DATA/databases/$DB 'UPDATE diary_entries SET deleted_at = 1 WHERE date_epoch_day = (SELECT MAX(date_epoch_day) FROM diary_entries)'" || true
@@ -206,7 +191,6 @@ tap "기록 보기" && sleep 12 && shot 41_fold_record || true
 adb shell am force-stop "$PKG"
 start 40
 shot 42_fold_main
-tap "달력 열기" && sleep 12 && shot 43_fold_calendar && adb shell input keyevent 4 && sleep 5 || true
 tap "다이어리 열기" && sleep 12 && shot 45_fold_diary && adb shell input keyevent 4 && sleep 5 || true
 tap "설정" && sleep 8 && shot 46_fold_settings && adb shell input keyevent 4 && sleep 5 || true
 tap "물 마시기" && sleep 25 && shot 47_fold_detail_small_jar || true

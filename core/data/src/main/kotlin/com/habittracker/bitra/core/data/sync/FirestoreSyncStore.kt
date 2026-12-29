@@ -58,7 +58,7 @@ internal class FirestoreSyncStore @Inject constructor(
             FirestoreDocuments.BEADS,
             FirestoreDiaryDocuments.DIARIES,
             FirestoreGoalStore.GOALS,
-            FirestoreScheduleStore.SCHEDULES,
+            RETIRED_SCHEDULES,
         )
         val refs = names.flatMap { name ->
             collection(uid, name).get(Source.SERVER).await().documents.map { it.reference }
@@ -100,5 +100,8 @@ internal class FirestoreSyncStore @Inject constructor(
 
     private companion object {
         const val BATCH_LIMIT = 400
+
+        /** 없앤 달력의 일정 (2026-12-29). 전에 올라간 기록이 계정 삭제 뒤에 남지 않게 지우기만 한다. */
+        const val RETIRED_SCHEDULES = "schedules"
     }
 }

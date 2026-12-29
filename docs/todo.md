@@ -8,7 +8,7 @@
 
 ## A. 콘솔·계정 작업 (코드로 못 한다, 사람이 직접)
 
-- [ ] `firebase/firestore.rules` 를 Firebase 콘솔에 게시한다 (2026-12-07 `jars`·`invites`, 2026-12-15 `goals`, 2026-12-22·24 `schedules` 규칙이 더해짐). 안 하면 함께 채우는 병과 달력 일정·월 목표 백업이 거부된다
+- [ ] `firebase/firestore.rules` 를 Firebase 콘솔에 게시한다 (2026-12-07 `jars`·`invites`, 2026-12-15 `goals` 규칙이 더해지고, 2026-12-29 달력을 없애며 `schedules` 쓰기를 막음). 안 하면 함께 채우는 병과 월 목표 백업이 거부된다
 - [ ] 규칙 플레이그라운드에서 남의 uid 경로 읽기가 거부되는지 확인한다
 - [ ] Play Console 앱 서명 키 SHA-1 + 업로드 키 SHA-1 을 Firebase 프로젝트 설정에 더한다 (없으면 스토어에서 받은 앱만 Google 로그인 실패)
 - [ ] Firestore 위치가 `asia-northeast3` 인지 확인한다 (바꿀 수 없다)

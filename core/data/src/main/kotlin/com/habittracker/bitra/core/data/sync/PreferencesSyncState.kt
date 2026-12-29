@@ -26,6 +26,13 @@ internal class PreferencesSyncOutbox @Inject constructor(
     private val signals =
         MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
+    init {
+        // 없앤 종류(달력 일정, 2026-12-29)가 남아 있으면 영영 올라가지 않아 늘 "못 올린 기록"이 있는 것으로 보인다
+        val prefixes = SyncKind.entries.map { prefix(it) }
+        val retired = preferences.all.keys.filter { key -> prefixes.none { key.startsWith(it) } }
+        if (retired.isNotEmpty()) preferences.edit().apply { retired.forEach { remove(it) } }.apply()
+    }
+
     override val changes: Flow<Unit> = signals.asSharedFlow()
 
     override fun record(kind: SyncKind, id: String, updatedAt: Instant) {

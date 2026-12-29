@@ -5,7 +5,6 @@ import androidx.room.Room
 import com.habittracker.bitra.core.database.dao.BeadDropDao
 import com.habittracker.bitra.core.database.dao.DiaryDao
 import com.habittracker.bitra.core.database.dao.HabitDao
-import com.habittracker.bitra.core.database.dao.ScheduleDao
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -17,7 +16,6 @@ class KeptRecords internal constructor(database: HabitTrackerDatabase) {
     val habits: HabitDao = database.habitDao()
     val beads: BeadDropDao = database.beadDropDao()
     val diaries: DiaryDao = database.diaryDao()
-    val schedules: ScheduleDao = database.scheduleDao()
 }
 
 /**

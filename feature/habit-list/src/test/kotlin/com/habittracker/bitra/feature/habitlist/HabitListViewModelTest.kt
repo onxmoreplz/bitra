@@ -120,12 +120,6 @@ class HabitListViewModelTest {
         assertEquals(setOf("b"), viewModel.state.value.lockedIds)
     }
 
-    @Test
-    fun tappingTheCalendarIconOpensTheCalendar() = runTest {
-        viewModel.onIntent(HabitListIntent.OpenCalendar)
-        assertEquals(HabitListSideEffect.NavigateToCalendar, viewModel.sideEffect.first())
-    }
-
     private fun viewModelWith(entry: TestAppEntryRepository) = HabitListViewModel(
         habits,
         beads,

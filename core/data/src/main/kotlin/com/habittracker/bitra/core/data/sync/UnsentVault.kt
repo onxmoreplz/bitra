@@ -43,10 +43,9 @@ interface UnsentVault {
     }
 }
 
-/** 이 기기의 기록 전부: 습관·구슬·다이어리, 일정, 월 목표. */
+/** 이 기기의 기록 전부: 습관·구슬·다이어리, 월 목표. */
 class LocalRecords @Inject constructor(
     val store: LocalSyncStore,
-    val schedules: LocalScheduleSync,
     val goals: LocalGoalSync,
 )
 
@@ -65,12 +64,10 @@ internal class RoomUnsentVault @Inject constructor(
         // 구슬만 못 올렸어도 그 병을 함께 둔다: 되돌릴 때 개인 병의 구슬인지 함께 채우는 병의 구슬인지 알아야 한다
         val habits = local.store.habits(ids(SyncKind.HABIT, SyncKind.SHARED_HABIT) + beads.map { it.habitId })
         val diaries = local.store.diaries(ids(SyncKind.DIARY))
-        val schedules = local.schedules.schedules(ids(SyncKind.SCHEDULE))
         databases.use(uid) { kept ->
             kept.habits.upsertAll(habits.map { it.asEntity() })
             kept.beads.upsertAll(beads.map { it.asEntity() })
             kept.diaries.upsertAll(diaries.map { it.asEntity() })
-            kept.schedules.upsertAll(schedules.map { it.asEntity() })
         }
         val goalIds = ids(SyncKind.GOAL)
         keepGoals(uid, local.goals.allGoals().filter { it.syncId in goalIds })
@@ -108,17 +105,11 @@ internal class RoomUnsentVault @Inject constructor(
         return habits.mapTo(HashSet()) { it.id }
     }
 
-    /** 다이어리와 달력 일정. */
     private suspend fun bringBackPages(kept: KeptRecords) {
         val diaries = kept.diaries.getAll().map { it.asModel() }
         val newerDiaries = diaries.newerThan(local.store.diaries(diaries.map { it.syncId }))
         local.store.saveDiaries(newerDiaries)
         newerDiaries.forEach { outbox.record(SyncKind.DIARY, it.syncId, it.updatedAt) }
-
-        val schedules = kept.schedules.getAll().map { it.asModel() }
-        val newerSchedules = schedules.newerThan(local.schedules.schedules(schedules.map { it.id }))
-        local.schedules.saveSchedules(newerSchedules)
-        newerSchedules.forEach { outbox.record(SyncKind.SCHEDULE, it.id, it.updatedAt) }
     }
 
     private fun bringBackGoals(uid: String) {

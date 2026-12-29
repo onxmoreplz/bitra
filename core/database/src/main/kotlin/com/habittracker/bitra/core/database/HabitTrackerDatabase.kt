@@ -6,7 +6,6 @@ import com.habittracker.bitra.core.database.dao.BeadDropDao
 import com.habittracker.bitra.core.database.dao.DiaryDao
 import com.habittracker.bitra.core.database.dao.HabitDao
 import com.habittracker.bitra.core.database.dao.JarMemberDao
-import com.habittracker.bitra.core.database.dao.ScheduleDao
 import com.habittracker.bitra.core.database.model.BeadDropEntity
 import com.habittracker.bitra.core.database.model.DiaryEntryEntity
 import com.habittracker.bitra.core.database.model.HabitEntity
@@ -32,6 +31,4 @@ abstract class HabitTrackerDatabase : RoomDatabase() {
     abstract fun jarMemberDao(): JarMemberDao
 
     abstract fun diaryDao(): DiaryDao
-
-    abstract fun scheduleDao(): ScheduleDao
 }

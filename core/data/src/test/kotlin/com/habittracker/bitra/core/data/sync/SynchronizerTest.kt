@@ -1,8 +1,6 @@
 package com.habittracker.bitra.core.data.sync
 
 import com.habittracker.bitra.core.data.testdouble.FakeLocalGoalSync
-import com.habittracker.bitra.core.data.testdouble.FakeLocalScheduleSync
-import com.habittracker.bitra.core.data.testdouble.FakeRemoteScheduleStore
 import com.habittracker.bitra.core.data.testdouble.FakeLocalSyncStore
 import com.habittracker.bitra.core.data.testdouble.FakeRemoteGoalStore
 import com.habittracker.bitra.core.data.testdouble.FakeRemoteSyncStore
@@ -14,7 +12,6 @@ import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.Habit
-import com.habittracker.bitra.core.model.Schedule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
@@ -37,8 +34,6 @@ class SynchronizerTest {
     private val sharedRemote = FakeSharedJarRemote()
     private val localGoals = FakeLocalGoalSync()
     private val remoteGoals = FakeRemoteGoalStore()
-    private val localSchedules = FakeLocalScheduleSync()
-    private val remoteSchedules = FakeRemoteScheduleStore()
     private val synchronizer = Synchronizer(
         local,
         remote,
@@ -47,7 +42,6 @@ class SynchronizerTest {
         SyncFollowers(
             SharedJarSynchronizer(local, sharedRemote, outbox, cursors, timeSourceAt("2026-12-07T09:00:00Z")),
             GoalSynchronizer(localGoals, remoteGoals, outbox, cursors),
-            ScheduleSynchronizer(localSchedules, remoteSchedules, outbox, cursors),
         ),
     )
 
@@ -67,23 +61,8 @@ class SynchronizerTest {
     }
 
     @Test
-    fun schedulesWrittenAsAGuestGoUpAndServerOnesComeDown() = runBlocking {
-        localSchedules.schedules["guest"] = schedule("guest", "치과", T1)
-        localSchedules.schedules["both"] = schedule("both", "옛 이름", T1)
-        remoteSchedules.schedules["both"] = schedule("both", "새 이름", T2)
-        remoteSchedules.schedules["server"] = schedule("server", "회의", T1)
-
-        synchronizer.sync(UID)
-
-        assertEquals(setOf("guest", "both", "server"), localSchedules.schedules.keys)
-        assertEquals(setOf("guest", "both", "server"), remoteSchedules.schedules.keys)
-        assertEquals("새 이름", localSchedules.schedules.getValue("both").title)
-        assertTrue(outbox.isEmpty())
-    }
-
-    @Test
-    fun goalsAreStillSyncedWhenTheServerRefusesSchedules() = runBlocking {
-        remoteSchedules.refuses = true
+    fun goalsAreStillSyncedWhenTheServerRefusesDiaries() = runBlocking {
+        remote.refusesDiaries = true
         localGoals.saveGoals(listOf(MonthlyGoal(YearMonth.parse("2026-12"), "매일 읽기", T1)))
 
         assertTrue(runCatching { synchronizer.sync(UID) }.isFailure)
@@ -290,9 +269,6 @@ class SynchronizerTest {
         updatedAt = updatedAt,
         deletedAt = deletedAt,
     )
-
-    private fun schedule(id: String, title: String, updatedAt: Instant) =
-        Schedule(id, LocalDate.of(2026, 12, 24), null, title, createdAt = T1, updatedAt = updatedAt)
 
     private companion object {
         const val WAIT_MILLIS = 5_000L

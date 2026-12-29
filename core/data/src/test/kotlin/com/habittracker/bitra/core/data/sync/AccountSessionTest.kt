@@ -3,10 +3,8 @@ package com.habittracker.bitra.core.data.sync
 import com.habittracker.bitra.core.data.notice.AppNotice
 import com.habittracker.bitra.core.data.notice.AppNotices
 import com.habittracker.bitra.core.data.testdouble.FakeLocalGoalSync
-import com.habittracker.bitra.core.data.testdouble.FakeLocalScheduleSync
 import com.habittracker.bitra.core.data.testdouble.FakeLocalSyncStore
 import com.habittracker.bitra.core.data.testdouble.FakeRemoteGoalStore
-import com.habittracker.bitra.core.data.testdouble.FakeRemoteScheduleStore
 import com.habittracker.bitra.core.data.testdouble.FakeRemoteSyncStore
 import com.habittracker.bitra.core.data.testdouble.FakeSharedJarRemote
 import com.habittracker.bitra.core.data.testdouble.FakeSyncCursors
@@ -112,7 +110,6 @@ class AccountSessionTest {
             SyncFollowers(
                 SharedJarSynchronizer(store, FakeSharedJarRemote(), outbox, cursors, time),
                 GoalSynchronizer(FakeLocalGoalSync(), FakeRemoteGoalStore(), outbox, cursors),
-                ScheduleSynchronizer(FakeLocalScheduleSync(), FakeRemoteScheduleStore(), outbox, cursors),
             ),
         )
     }

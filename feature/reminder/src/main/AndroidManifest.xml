@@ -12,11 +12,6 @@
             android:name=".ReminderReceiver"
             android:exported="false" />
 
-        <!-- 달력 일정 알림 -->
-        <receiver
-            android:name=".ScheduleReminderReceiver"
-            android:exported="false" />
-
         <!-- 저녁 일기 알림 -->
         <receiver
             android:name=".DiaryReminderReceiver"

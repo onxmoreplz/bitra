@@ -99,9 +99,6 @@ sealed interface HabitListIntent {
     /** 맨 위 선반의 모래시계를 눌렀다. */
     data object OpenHourglass : HabitListIntent
 
-    /** 머리줄의 달력 아이콘을 눌렀다. */
-    data object OpenCalendar : HabitListIntent
-
     /** 벽의 "보관함" 글자나 그 아래 장(완성한 병 보관함)를 눌렀다 (2026-12-17). */
     data object OpenArchive : HabitListIntent
 
@@ -136,8 +133,6 @@ sealed interface HabitListSideEffect {
     data object NavigateToDiary : HabitListSideEffect
 
     data object NavigateToHourglass : HabitListSideEffect
-
-    data object NavigateToCalendar : HabitListSideEffect
 
     data object NavigateToArchive : HabitListSideEffect
 
