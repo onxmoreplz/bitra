@@ -1,6 +1,6 @@
 // firebase/firestore.rules 를 에뮬레이터에 올려, 앱이 하는 일은 되고 남의 기록에 손대는 일은 막히는지 본다.
 // 문서 모양은 앱이 실제로 보내는 것과 같다: core/data 의 FirestoreDocuments·JarDocuments·InviteDocuments 등. 거기를 고치면 여기도 고친다.
-// 돌리기: npm ci && npm test (자바 21 이상). 진짜 서버에는 닿지 않는다 (demo- 프로젝트).
+// 돌리기: npm ci && npm test (자바 25 이상). 진짜 서버에는 닿지 않는다 (demo- 프로젝트).
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
