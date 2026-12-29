@@ -69,6 +69,7 @@ internal fun ShelfJar(
     } else {
         stringResource(R.string.habit_list_today_none)
     }
+    val withPartner = habit.shared?.partnerName?.let { stringResource(R.string.habit_list_shared_with, it) }
     // 이름표는 병이 다 나타난 뒤에 서서히 뜬다 (2026-12-15, 병이 로딩 중일 때 체크만 먼저 보이던 것을 고침)
     // 스크롤로 화면 밖에 나갔다 돌아와도 기억해, 로딩과 서서히 나타나는 연출을 되풀이하지 않는다 (2026-12-18)
     var jarShown by rememberSaveable(habit.id, habit.jarCapacity) { mutableStateOf(false) }
@@ -103,7 +104,7 @@ internal fun ShelfJar(
                     role = Role.Button,
                     onClick = onClick,
                 )
-                .semantics { stateDescription = todayState },
+                .semantics { stateDescription = listOfNotNull(withPartner, todayState).joinToString() },
         ) {
             JarCaption(habit = habit, light = light)
             ShelfJarBody(
