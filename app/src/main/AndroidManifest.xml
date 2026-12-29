@@ -32,10 +32,12 @@
             android:name="firebase_crashlytics_collection_enabled"
             android:value="false" />
 
+        <!-- singleTop: 앱이 떠 있을 때 초대 링크나 아이콘으로 다시 열면 화면을 하나 더 쌓지 않고 onNewIntent 로 받는다 -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
+            android:launchMode="singleTop"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.HabitTracker.Starting"
             android:windowSoftInputMode="adjustResize"

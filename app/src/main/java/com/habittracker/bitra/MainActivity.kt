@@ -28,12 +28,16 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -59,6 +63,7 @@ import com.habittracker.bitra.navigation.pendingDestination
 import com.habittracker.bitra.notice.text
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -161,6 +166,7 @@ class MainActivity : ComponentActivity() {
                         ComposeSplashCover(
                             shouldFade = fadeComposeSplash,
                             onFadeEnd = { showComposeSplash = false },
+                            onHandoverTimeout = { fadeComposeSplash = true },
                         )
                     }
                 }
@@ -177,11 +183,27 @@ class MainActivity : ComponentActivity() {
 
 private const val MIN_SPLASH_DURATION_MS = 1_000L
 private const val SPLASH_EXIT_FADE_MS = 200
+
+/** 첫 화면을 그린 뒤 시스템 시작 화면이 끝났다는 알림을 기다리는 시간. 느린 기기에서 알림보다 먼저 걷히지 않게 넉넉히 둔다. */
+private const val SPLASH_HANDOVER_TIMEOUT_MS = 1_000L
 // Match AOSP Android 12+ SplashScreenView: its branding slot has a fixed 60dp bottom margin.
 private const val SPLASH_BRANDING_BOTTOM_MARGIN_DP = 60
 
+/**
+ * 시스템 시작 화면과 똑같이 그려 앱 화면으로 옅어지며 넘어가는 덮개.
+ * 시스템이 시작 화면을 띄우지 않고 이 액티비티를 만들면(이미 떠 있는 앱 위에 하나 더 뜰 때) 끝났다는 알림이 오지 않는다.
+ * 그 알림만 기다리면 덮개가 영영 남으므로(2026-12-29 괴롭히기에서 발견), 그려진 뒤 잠시 지나면 [onHandoverTimeout] 으로 스스로 걷는다.
+ */
 @Composable
-private fun ComposeSplashCover(shouldFade: Boolean, onFadeEnd: () -> Unit) {
+private fun ComposeSplashCover(shouldFade: Boolean, onFadeEnd: () -> Unit, onHandoverTimeout: () -> Unit) {
+    var isDrawn by remember { mutableStateOf(false) }
+    val currentOnHandoverTimeout by rememberUpdatedState(onHandoverTimeout)
+    LaunchedEffect(isDrawn) {
+        if (isDrawn) {
+            delay(SPLASH_HANDOVER_TIMEOUT_MS)
+            currentOnHandoverTimeout()
+        }
+    }
     val alpha by animateFloatAsState(
         targetValue = if (shouldFade) 0f else 1f,
         animationSpec = tween(durationMillis = SPLASH_EXIT_FADE_MS, easing = LinearEasing),
@@ -192,6 +214,7 @@ private fun ComposeSplashCover(shouldFade: Boolean, onFadeEnd: () -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .graphicsLayer { this.alpha = alpha }
+            .drawBehind { isDrawn = true }
             .background(androidx.compose.ui.graphics.Color.White),
         contentAlignment = Alignment.Center,
     ) {

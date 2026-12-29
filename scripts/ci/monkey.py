@@ -144,6 +144,17 @@ def warm_after_finish():
     sh(f"am start -n {PKG}/.MainActivity --activity-clear-task --activity-new-task")
 
 
+def from_link_while_open():
+    launch(12)
+    from_link()
+
+
+def from_launcher_while_open():
+    """처음 켠 방법과 달라, 막지 않으면 화면이 하나 더 쌓인다."""
+    launch(12)
+    from_launcher()
+
+
 def from_link():
     sh(f"am start -a android.intent.action.VIEW -d https://bitra-e7025.web.app/j/ABCDEF -n {PKG}/.MainActivity")
 
@@ -152,6 +163,8 @@ LAUNCHES = {
     "앱 아이콘으로": from_launcher,
     "다른 앱이나 알림에서": lambda: sh(f"am start -n {PKG}/.MainActivity"),
     "초대 링크로": from_link,
+    "켜 둔 채 초대 링크로": from_link_while_open,
+    "켜 둔 채 앱 아이콘으로": from_launcher_while_open,
     "켜자마자 나갔다 돌아와서": left_early,
     "시스템이 내린 뒤 돌아와서": left_and_killed,
     "화면만 새로 만들어져서": warm_after_finish,
