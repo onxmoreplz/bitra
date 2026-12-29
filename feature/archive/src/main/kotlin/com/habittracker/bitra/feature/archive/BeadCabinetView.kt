@@ -34,6 +34,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -47,6 +49,7 @@ import com.habittracker.bitra.core.jarscene.EventBeadSize
 import com.habittracker.bitra.core.jarscene.beadName
 import com.habittracker.bitra.core.jarscene.dayName
 import com.habittracker.bitra.core.jarscene.rememberEventBeadImages
+import com.habittracker.bitra.core.jarscene.shortDayName
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
@@ -174,13 +177,17 @@ private fun DrawScope.drawPicture(image: ImageBitmap, place: Rect, filter: Color
 private class CabinetLabels(
     private val measurer: TextMeasurer,
     private val style: TextStyle,
+    private val nameStyle: TextStyle,
+    private val names: List<String>,
     private val texts: List<Pair<String, Boolean>>,
     private val birthday: String,
 ) {
     fun draw(scope: DrawScope, unit: Float) = with(scope) {
         engrave(birthday, BeadCabinetArt.label(BeadCabinetArt.Crown) * unit, isEarned = false)
         texts.forEachIndexed { index, (text, isEarned) ->
-            engrave(text, BeadCabinetArt.label(BeadCabinetArt.cell(index)) * unit, isEarned)
+            val cell = BeadCabinetArt.cell(index)
+            engrave(text, BeadCabinetArt.label(cell) * unit, isEarned)
+            name(names[index], cell, unit, isEarned)
         }
     }
 
@@ -189,6 +196,23 @@ private class CabinetLabels(
         drawText(
             textLayoutResult = layout,
             color = if (isEarned) LabelLit else LabelDim,
+            topLeft = center - Offset(layout.size.width / 2f, layout.size.height / 2f),
+        )
+    }
+
+    /** 칸 위쪽에 적는 그날의 이름. 등이 켜진 칸은 밝아 짙은 글자, 어두운 칸은 옅은 글자다. */
+    private fun DrawScope.name(text: String, cell: Rect, unit: Float, isEarned: Boolean) {
+        val layout = measurer.measure(
+            text = text,
+            style = nameStyle,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+            constraints = Constraints(maxWidth = (cell.width * unit).roundToInt()),
+        )
+        val center = Offset(cell.center.x, cell.top + NAME_DROP) * unit
+        drawText(
+            textLayoutResult = layout,
+            color = if (isEarned) NameLit else LabelDim,
             topLeft = center - Offset(layout.size.width / 2f, layout.size.height / 2f),
         )
     }
@@ -202,11 +226,13 @@ private fun rememberCabinetLabels(cabinet: BeadCabinet): CabinetLabels {
         lineHeight = LabelLine,
         fontWeight = FontWeight.Medium,
     )
+    val nameStyle = style.copy(fontSize = NameSize)
+    val names = cabinet.slots.take(BeadCabinetArt.SLOTS).map { stringResource(it.day.bead.shortDayName) }
     val format = rememberShortDate()
     val birthday = stringResource(R.string.archive_beads_birthday)
-    return remember(measurer, style, format, birthday, cabinet.slots) {
+    return remember(measurer, style, names, format, birthday, cabinet.slots) {
         val texts = cabinet.slots.take(BeadCabinetArt.SLOTS).map { format.format(it.day.date) to it.isEarned }
-        CabinetLabels(measurer, style, texts, birthday)
+        CabinetLabels(measurer, style, nameStyle, names, texts, birthday)
     }
 }
 
@@ -237,6 +263,11 @@ private val ChosenLine = Color(0xFFFFF1D6)
 private const val CHOSEN_LINE = 1.4f
 private val LabelLit = Color(0xFFFFEBCB)
 private val LabelDim = Color(0xB3E9D8C0)
+private val NameLit = Color(0xFF5A3D2B)
 private val LabelSize = 9.5.textDp
+private val NameSize = 8.textDp
+
+/** 칸 윗변에서 이름 한가운데까지 (그림 dp). */
+private const val NAME_DROP = 9f
 private val LabelLine = 12.textDp
 internal const val DAY_SKELETON = "MMMMd"

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 장식장 칸 안에 적는 짧은 기념일 이름. 칸 폭(66dp)에 들어가야 한다 -->
+    <string name="event_short_new_year_sun">New Year</string>
+    <string name="event_short_snowman">Snowman</string>
+    <string name="event_short_lucky_pouch">Lunar New Year</string>
+    <string name="event_short_love_letter">Valentine’s</string>
+    <string name="event_short_full_moon">Full Moon</string>
+    <string name="event_short_polar_bear">Polar Bear</string>
+    <string name="event_short_taegeuk">March 1st</string>
+    <string name="event_short_ribbon">White Day</string>
+    <string name="event_short_smile">Happiness</string>
+    <string name="event_short_astronaut">Spaceflight</string>
+    <string name="event_short_earth">Earth Day</string>
+    <string name="event_short_penguin">Penguin Day</string>
+    <string name="event_short_hard_hat">Labor Day</string>
+    <string name="event_short_pinwheel">Children’s</string>
+    <string name="event_short_carnation">Parents’ Day</string>
+    <string name="event_short_rose">Rose Day</string>
+    <string name="event_short_donut">Donut Day</string>
+    <string name="event_short_sprout">Environment</string>
+    <string name="event_short_alien">UFO Day</string>
+    <string name="event_short_checkerboard">Chess Day</string>
+    <string name="event_short_cat">Cat Day</string>
+    <string name="event_short_hibiscus">Liberation</string>
+    <string name="event_short_puppy">Dog Day</string>
+    <string name="event_short_persimmon">Mid-Autumn</string>
+    <string name="event_short_olive">Peace Day</string>
+    <string name="event_short_hangeul">Hangeul Day</string>
+    <string name="event_short_pumpkin">Halloween</string>
+    <string name="event_short_choco_sticks">Choco Stick</string>
+    <string name="event_short_santa">Xmas Eve</string>
+    <string name="event_short_ornament">Christmas</string>
+</resources>

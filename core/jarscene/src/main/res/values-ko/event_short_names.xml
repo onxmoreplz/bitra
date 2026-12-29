@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 장식장 칸 안에 적는 짧은 기념일 이름. 칸 폭(66dp)에 들어가야 한다 -->
+    <string name="event_short_new_year_sun">새해 첫날</string>
+    <string name="event_short_snowman">눈사람의 날</string>
+    <string name="event_short_lucky_pouch">설날</string>
+    <string name="event_short_love_letter">밸런타인데이</string>
+    <string name="event_short_full_moon">정월대보름</string>
+    <string name="event_short_polar_bear">북극곰의 날</string>
+    <string name="event_short_taegeuk">삼일절</string>
+    <string name="event_short_ribbon">화이트데이</string>
+    <string name="event_short_smile">행복의 날</string>
+    <string name="event_short_astronaut">우주비행의 날</string>
+    <string name="event_short_earth">지구의 날</string>
+    <string name="event_short_penguin">펭귄의 날</string>
+    <string name="event_short_hard_hat">노동절</string>
+    <string name="event_short_pinwheel">어린이날</string>
+    <string name="event_short_carnation">어버이날</string>
+    <string name="event_short_rose">로즈데이</string>
+    <string name="event_short_donut">도넛의 날</string>
+    <string name="event_short_sprout">환경의 날</string>
+    <string name="event_short_alien">UFO의 날</string>
+    <string name="event_short_checkerboard">체스의 날</string>
+    <string name="event_short_cat">고양이의 날</string>
+    <string name="event_short_hibiscus">광복절</string>
+    <string name="event_short_puppy">강아지의 날</string>
+    <string name="event_short_persimmon">추석</string>
+    <string name="event_short_olive">평화의 날</string>
+    <string name="event_short_hangeul">한글날</string>
+    <string name="event_short_pumpkin">핼러윈</string>
+    <string name="event_short_choco_sticks">막대과자의 날</string>
+    <string name="event_short_santa">크리스마스이브</string>
+    <string name="event_short_ornament">크리스마스</string>
+</resources>

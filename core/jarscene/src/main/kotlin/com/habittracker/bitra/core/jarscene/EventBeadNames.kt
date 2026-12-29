@@ -7,6 +7,10 @@ import com.habittracker.bitra.core.model.EventBead
 @get:StringRes
 val EventBead.dayName: Int get() = Names.getValue(this).first
 
+/** 장식장 칸에 적는 짧은 기념일 이름 ("고양이의 날"). */
+@get:StringRes
+val EventBead.shortDayName: Int get() = ShortNames.getValue(this)
+
 /** 그날 받는 구슬의 이름 ("오너먼트"). */
 @get:StringRes
 val EventBead.beadName: Int get() = Names.getValue(this).second
@@ -42,4 +46,37 @@ private val Names: Map<EventBead, Pair<Int, Int>> = mapOf(
     EventBead.CHOCO_STICKS to (R.string.event_day_choco_sticks to R.string.event_bead_name_choco_sticks),
     EventBead.SANTA to (R.string.event_day_santa to R.string.event_bead_name_santa),
     EventBead.ORNAMENT to (R.string.event_day_ornament to R.string.event_bead_name_ornament),
+)
+
+private val ShortNames: Map<EventBead, Int> = mapOf(
+    EventBead.NEW_YEAR_SUN to R.string.event_short_new_year_sun,
+    EventBead.SNOWMAN to R.string.event_short_snowman,
+    EventBead.LUCKY_POUCH to R.string.event_short_lucky_pouch,
+    EventBead.LOVE_LETTER to R.string.event_short_love_letter,
+    EventBead.FULL_MOON to R.string.event_short_full_moon,
+    EventBead.POLAR_BEAR to R.string.event_short_polar_bear,
+    EventBead.TAEGEUK to R.string.event_short_taegeuk,
+    EventBead.RIBBON to R.string.event_short_ribbon,
+    EventBead.SMILE to R.string.event_short_smile,
+    EventBead.ASTRONAUT to R.string.event_short_astronaut,
+    EventBead.EARTH to R.string.event_short_earth,
+    EventBead.PENGUIN to R.string.event_short_penguin,
+    EventBead.HARD_HAT to R.string.event_short_hard_hat,
+    EventBead.PINWHEEL to R.string.event_short_pinwheel,
+    EventBead.CARNATION to R.string.event_short_carnation,
+    EventBead.ROSE to R.string.event_short_rose,
+    EventBead.DONUT to R.string.event_short_donut,
+    EventBead.SPROUT to R.string.event_short_sprout,
+    EventBead.ALIEN to R.string.event_short_alien,
+    EventBead.CHECKERBOARD to R.string.event_short_checkerboard,
+    EventBead.CAT to R.string.event_short_cat,
+    EventBead.HIBISCUS to R.string.event_short_hibiscus,
+    EventBead.PUPPY to R.string.event_short_puppy,
+    EventBead.PERSIMMON to R.string.event_short_persimmon,
+    EventBead.OLIVE to R.string.event_short_olive,
+    EventBead.HANGEUL to R.string.event_short_hangeul,
+    EventBead.PUMPKIN to R.string.event_short_pumpkin,
+    EventBead.CHOCO_STICKS to R.string.event_short_choco_sticks,
+    EventBead.SANTA to R.string.event_short_santa,
+    EventBead.ORNAMENT to R.string.event_short_ornament,
 )

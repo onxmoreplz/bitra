@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 장식장 칸 안에 적는 짧은 기념일 이름. 칸 폭(66dp)에 들어가야 한다 -->
+    <string name="event_short_new_year_sun">元旦</string>
+    <string name="event_short_snowman">雪人日</string>
+    <string name="event_short_lucky_pouch">春节</string>
+    <string name="event_short_love_letter">情人节</string>
+    <string name="event_short_full_moon">元宵节</string>
+    <string name="event_short_polar_bear">北极熊日</string>
+    <string name="event_short_taegeuk">三一节</string>
+    <string name="event_short_ribbon">白色情人节</string>
+    <string name="event_short_smile">幸福日</string>
+    <string name="event_short_astronaut">航天日</string>
+    <string name="event_short_earth">地球日</string>
+    <string name="event_short_penguin">企鹅日</string>
+    <string name="event_short_hard_hat">劳动节</string>
+    <string name="event_short_pinwheel">儿童节</string>
+    <string name="event_short_carnation">双亲节</string>
+    <string name="event_short_rose">玫瑰节</string>
+    <string name="event_short_donut">甜甜圈日</string>
+    <string name="event_short_sprout">环境日</string>
+    <string name="event_short_alien">UFO日</string>
+    <string name="event_short_checkerboard">象棋日</string>
+    <string name="event_short_cat">猫日</string>
+    <string name="event_short_hibiscus">光复节</string>
+    <string name="event_short_puppy">狗狗日</string>
+    <string name="event_short_persimmon">中秋节</string>
+    <string name="event_short_olive">和平日</string>
+    <string name="event_short_hangeul">韩文日</string>
+    <string name="event_short_pumpkin">万圣节</string>
+    <string name="event_short_choco_sticks">巧克力棒日</string>
+    <string name="event_short_santa">平安夜</string>
+    <string name="event_short_ornament">圣诞节</string>
+</resources>

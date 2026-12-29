@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 장식장 칸 안에 적는 짧은 기념일 이름. 칸 폭(66dp)에 들어가야 한다 -->
+    <string name="event_short_new_year_sun">元日</string>
+    <string name="event_short_snowman">雪だるまの日</string>
+    <string name="event_short_lucky_pouch">旧正月</string>
+    <string name="event_short_love_letter">バレンタイン</string>
+    <string name="event_short_full_moon">小正月</string>
+    <string name="event_short_polar_bear">シロクマの日</string>
+    <string name="event_short_taegeuk">三一節</string>
+    <string name="event_short_ribbon">ホワイトデー</string>
+    <string name="event_short_smile">幸福デー</string>
+    <string name="event_short_astronaut">宇宙飛行の日</string>
+    <string name="event_short_earth">アースデー</string>
+    <string name="event_short_penguin">ペンギンの日</string>
+    <string name="event_short_hard_hat">メーデー</string>
+    <string name="event_short_pinwheel">こどもの日</string>
+    <string name="event_short_carnation">父母の日</string>
+    <string name="event_short_rose">ローズデー</string>
+    <string name="event_short_donut">ドーナツの日</string>
+    <string name="event_short_sprout">環境の日</string>
+    <string name="event_short_alien">UFOの日</string>
+    <string name="event_short_checkerboard">チェスの日</string>
+    <string name="event_short_cat">猫の日</string>
+    <string name="event_short_hibiscus">光復節</string>
+    <string name="event_short_puppy">犬の日</string>
+    <string name="event_short_persimmon">中秋節</string>
+    <string name="event_short_olive">平和デー</string>
+    <string name="event_short_hangeul">ハングルの日</string>
+    <string name="event_short_pumpkin">ハロウィン</string>
+    <string name="event_short_choco_sticks">チョコ棒の日</string>
+    <string name="event_short_santa">イブ</string>
+    <string name="event_short_ornament">クリスマス</string>
+</resources>
