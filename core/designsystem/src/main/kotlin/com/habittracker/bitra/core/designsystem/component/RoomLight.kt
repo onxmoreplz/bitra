@@ -36,10 +36,14 @@ class RoomLight internal constructor(
     private val tint: State<Color>,
     private val grey: State<Float>,
     private val dark: State<Float>,
+    private val sunlight: State<Float>,
     private val closeUp: Boolean = false,
 ) {
     /** 밤의 짙기 0~1. 병 둘레와 보관함의 불빛이 이만큼 드러난다. */
     val darkness: Float get() = dark.value
+
+    /** 볕의 세기 0~1. 선반·병·나무가 벽에 드리우는 그림자가 이만큼 짙다 (2026-12-30). */
+    val sun: Float get() = sunlight.value
 
     /** 이 빛을 받은 물건의 색. 밝은 낮이면 null 이라 아무것도 덧그리지 않는다. [near] 는 밤에도 또렷해야 하는 병과 모래시계다. */
     fun filter(near: Boolean = false): ColorFilter? = when {
@@ -98,21 +102,30 @@ class RoomLook private constructor(
     val inkSoft: Color? get() = wallInk.soft
 
     internal companion object {
-        /** 밤낮 테마를 껐을 때: 늘 같은 아침 햇살 (2026-12-16 시안). */
-        val Steady = RoomLook(wall = Color.White, lit = Color.White, pattern = R.drawable.wall_sunlight)
+        /** 왼쪽 위 창에서 비스듬히 쏟아지는 아침 햇살과 따뜻한 회벽 (2026-12-30 시안). 밤낮 테마를 끄면 늘 이 빛이다. */
         val Morning = RoomLook(
-            wall = Color(0xFFEAEAE9),
-            lit = Color(0xFFFFFDF7),
+            wall = Color(0xFFB9AFA1),
+            lit = Color(0xFFF4EFE6),
             pattern = R.drawable.wall_light_morning,
+            wallInk = DayWallInk,
         )
-        val Noon = RoomLook(wall = Color.White, lit = Color.White, pattern = null)
+        val Noon = RoomLook(
+            wall = Color(0xFFCEC6BB),
+            lit = Color(0xFFF8F5EE),
+            pattern = R.drawable.wall_light_noon,
+            wallInk = DayWallInk,
+        )
         val Evening = RoomLook(
-            wall = Color(0xFFECE5DD),
-            lit = Color(0xFFFDF3E5),
+            wall = Color(0xFFABA092),
+            lit = Color(0xFFEFE3D2),
             pattern = R.drawable.wall_light_evening,
             tint = Color(0xFFF8ECDE),
             grey = 0.14f,
+            wallInk = DayWallInk,
         )
+
+        /** 상세 화면의 낮: 빛을 입히지 않는다. */
+        val CloseUpDay = RoomLook(wall = Color.White, lit = Color.White, pattern = null)
 
         /** 벽이 가라앉은 만큼 흐린 글자를 한 단계 짙게 적는다. */
         val Dusk = RoomLook(
@@ -151,8 +164,7 @@ class RoomLook private constructor(
         )
 
         fun of(part: DayPart?): RoomLook = when (part) {
-            null -> Steady
-            DayPart.MORNING -> Morning
+            null, DayPart.MORNING -> Morning
             DayPart.NOON -> Noon
             DayPart.EVENING -> Evening
             DayPart.DUSK -> Dusk
@@ -162,7 +174,7 @@ class RoomLook private constructor(
         fun closeUp(part: DayPart?): RoomLook = when (part) {
             DayPart.DUSK -> CloseUpDusk
             DayPart.NIGHT -> CloseUpNight
-            else -> Noon
+            else -> CloseUpDay
         }
     }
 }
@@ -171,6 +183,8 @@ class RoomLook private constructor(
 @Immutable
 private class WallInk(val strong: Color? = null, val soft: Color? = null)
 
+/** 볕이 들지 않은 회벽은 흰 벽보다 어두워, 흐린 글자를 한 단계 짙게 적는다 (2026-12-30). */
+private val DayWallInk = WallInk(soft = Color(0xFF5A5048))
 private val NightWallInk = WallInk(strong = NightTones.Ink, soft = NightTones.Soft)
 
 /** [part] 의 빛. 밤낮 테마를 껐으면 null 을 넘긴다. */
@@ -189,7 +203,15 @@ private fun rememberLight(look: RoomLook, part: DayPart?, closeUp: Boolean): Roo
     val tint = animateColorAsState(look.tint, tween(LIGHT_TURN_MILLIS), label = "roomTint")
     val grey = animateFloatAsState(look.grey, tween(LIGHT_TURN_MILLIS), label = "roomGrey")
     val dark = animateFloatAsState(if (part == DayPart.NIGHT) 1f else 0f, tween(LIGHT_TURN_MILLIS), label = "roomDark")
-    return remember(look, tint, grey, dark) { RoomLight(look, tint, grey, dark, closeUp) }
+    val sun = animateFloatAsState(sunOf(part), tween(LIGHT_TURN_MILLIS), label = "roomSun")
+    return remember(look, tint, grey, dark, sun) { RoomLight(look, tint, grey, dark, sun, closeUp) }
+}
+
+private fun sunOf(part: DayPart?): Float = when (part) {
+    null, DayPart.MORNING, DayPart.EVENING -> 1f
+    DayPart.NOON -> NOON_SUN
+    DayPart.DUSK -> DUSK_SUN
+    DayPart.NIGHT -> MOON
 }
 
 /** 그림에 방의 빛을 입힌다. 그림자가 상자 밖으로 넘치는 물건이 많아 [LAYER_BLEED] 만큼 넓게 받는다. */
@@ -212,6 +234,11 @@ fun ContentDrawScope.drawLit(filter: ColorFilter?) {
 
 /** 시간대가 넘어가는 시간. */
 internal const val LIGHT_TURN_MILLIS = 1_600
+
+/** 한낮의 해는 높아 벽 그림자가 옅고, 해가 지면 거의 남지 않는다. */
+private const val NOON_SUN = 0.55f
+private const val DUSK_SUN = 0.35f
+private const val MOON = 0.3f
 private const val NEAR_LIFT = 0.36f
 private const val RGB = 3
 

@@ -206,8 +206,8 @@ private fun Modifier.jarBackdrop(
     val scale = (shelfJarVisible(SHELF_JAR_WIDTH * jarScale) - FLOOR_GAP).toPx() / GLASS_IMAGE_HEIGHT
     val glassLeft = size.width / 2f - GLASS_CENTER_X * scale
     val glassTop = floor - GLASS_SILL_Y * scale
-    // 벽 그림자: 판자 윗면 뒤쪽 모서리 위까지만 (판자 위에 걸치지 않게)
-    clipRect(bottom = floor - PlankFace.toPx() * WALL_SHADOW_CLIP) {
+    // 벽 그림자: 판자 윗면 뒤쪽 모서리 위까지만 (판자 위에 걸치지 않게). 오른쪽은 옆 칸으로 넘어간다
+    clipRect(right = size.width * 2f, bottom = floor - PlankFace.toPx() * WALL_SHADOW_CLIP) {
         drawImage(
             image = art.wallShadow,
             dstOffset = IntOffset(
@@ -215,7 +215,7 @@ private fun Modifier.jarBackdrop(
                 (glassTop - WALL_SHADOW_DY.toPx() * jarScale).roundToInt(),
             ),
             dstSize = IntSize((GLASS_IMAGE_WIDTH * scale).roundToInt(), (GLASS_IMAGE_HEIGHT * scale).roundToInt()),
-            alpha = WALL_SHADOW_ALPHA * shown(),
+            alpha = WALL_SHADOW_ALPHA * light.sun * shown(),
             filterQuality = FilterQuality.Medium,
         )
     }
@@ -275,7 +275,7 @@ private fun shelfJarVisible(width: Dp): Dp =
     width * SHELF_JAR_ASPECT * JarSceneLayout.JAR_HEIGHT_FRACTION + FLOOR_GAP
 
 private val SHARED_PILL_DROP = 17.dp
-private const val DIM_ALPHA = 0.78f
+private const val DIM_ALPHA = 0.9f
 private const val SHADOW_INSET = 0.34f
 private val JAR_SHADOW_HEIGHT = 6.dp
 private const val JAR_SHADOW_LIFT = 0.7f
@@ -293,7 +293,7 @@ private const val GLASS_IMAGE_WIDTH = 640f
 private const val GLASS_IMAGE_HEIGHT = 1000f
 private const val GLASS_CENTER_X = 320f
 private const val GLASS_SILL_Y = 980f
-private val WALL_SHADOW_DX = 11.dp
-private val WALL_SHADOW_DY = 3.dp
-private const val WALL_SHADOW_ALPHA = 0.09f
+private val WALL_SHADOW_DX = 32.dp
+private val WALL_SHADOW_DY = (-9).dp
+private const val WALL_SHADOW_ALPHA = 0.26f
 private const val WALL_SHADOW_CLIP = 0.55f

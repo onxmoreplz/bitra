@@ -82,7 +82,7 @@ internal fun OliveFloor(
 
 /** 바닥에 선 나무가 벽에 드리우는 그림자. 보관함과 그 위 알약보다 먼저 깔아 그 뒤로 지나가게 한다 (2026-12-22). */
 @Composable
-internal fun OliveWallShadow(stage: Int, floorTop: Dp, modifier: Modifier = Modifier) {
+internal fun OliveWallShadow(stage: Int, floorTop: Dp, light: RoomLight, modifier: Modifier = Modifier) {
     val plant = rememberOliveStage(stage)
     val shadow = rememberOliveWallShadow(plant)
     val tree = oliveFloorHeight(stage)
@@ -96,7 +96,7 @@ internal fun OliveWallShadow(stage: Int, floorTop: Dp, modifier: Modifier = Modi
         val wallLine = size.height - POT_DEPTH.toPx()
         clipRect(left = 0f, top = -size.height, right = size.width * 2f, bottom = wallLine) {
             scale(tree / OliveStages.heightDp(stage).dp, pivot = base) {
-                drawOliveWallShadow(shadow, plant, base, stage)
+                drawOliveWallShadow(shadow, plant, base, stage, light.sun)
             }
         }
     }

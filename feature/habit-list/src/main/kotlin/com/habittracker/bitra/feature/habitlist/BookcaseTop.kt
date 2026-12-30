@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.DiaryBook
 import com.habittracker.bitra.core.designsystem.component.DiaryBookSink
 import com.habittracker.bitra.core.designsystem.component.Hourglass
+import com.habittracker.bitra.core.designsystem.component.HourglassCast
 import com.habittracker.bitra.core.designsystem.component.HourglassSink
 import com.habittracker.bitra.core.designsystem.component.PlankHeight
 import com.habittracker.bitra.core.designsystem.component.RoomLight
@@ -66,6 +67,7 @@ internal fun BookcaseTop(
                     .weight(1f)
                     .drawBehind { drawNightHalo(size.height, HourglassGlow.toPx(), light.darkness, GlowRoom.toPx()) },
             ) {
+                HourglassCast(light, modifier = Modifier.matchParentSize())
                 Hourglass(
                     quarters = sandQuarters,
                     contentDescription = stringResource(R.string.habit_list_hourglass),

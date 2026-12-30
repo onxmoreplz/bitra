@@ -15,7 +15,7 @@ import com.habittracker.bitra.core.designsystem.R
  * 표에 없는 해는 숫자 없는 표지다.
  */
 enum class DiaryCover(@DrawableRes internal val art: Int, private val year: Int? = null) {
-    Walnut(R.drawable.diary_2026, year = 2026),
+    Linen(R.drawable.diary_2026, year = 2026),
     Terracotta(R.drawable.diary_2027, year = 2027),
     Olive(R.drawable.diary_2028, year = 2028),
     Ink(R.drawable.diary_2029, year = 2029),

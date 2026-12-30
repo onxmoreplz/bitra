@@ -132,7 +132,7 @@ def oak(name, axis, seed, tone=0.0, attribute=False, rough=0.46):
     f = math_node(nt, "ADD", math_node(nt, "MULTIPLY", ring, 0.20), math_node(nt, "MULTIPLY", fibre, 0.68))
     f = math_node(nt, "ADD", f, math_node(nt, "MULTIPLY", cloud, 0.30))
     col = ramp(nt, f, [(0.30, (0.66, 0.455, 0.250)), (0.55, (0.545, 0.350, 0.175)), (0.85, (0.385, 0.222, 0.098))])
-    col = mix(nt, math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", pore, 0.42), math_node(nt, "ADD", ring, 0.35)), col, (0.17, 0.092, 0.040))
+    col = mix(nt, math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", pore, 0.55), math_node(nt, "ADD", ring, 0.35)), col, (0.17, 0.092, 0.040))
     if vary is not None:
         hsv = add(nt, "ShaderNodeHueSaturation", {"Color": col, "Value": math_node(nt, "ADD", 0.88, math_node(nt, "MULTIPLY", vary, 0.22)),
                                                  "Saturation": math_node(nt, "ADD", 1.0, math_node(nt, "MULTIPLY", vary, 0.10))})
@@ -159,6 +159,22 @@ def save(name, bgra, quality=92):
     path = os.path.join(OUT, name)
     cv2.imwrite(path, bgra, [cv2.IMWRITE_WEBP_QUALITY, quality])
     print(name, bgra.shape[1], "x", bgra.shape[0], os.path.getsize(path) // 1024, "KB", flush=True)
+
+
+def grade(img, contrast=1.16, pivot=0.50, saturation=1.12, warm=1.0):
+    """사진처럼 마감한다: 밝은 곳과 그늘의 차이를 벌리고 나무색을 조금 진하게. 알파는 그대로 둔다."""
+    out = img.astype(np.float32) / 255
+    rgb = out[..., :3]
+    t = np.clip(rgb, 0, 1)
+    curved = pivot + (t - pivot) * contrast
+    # 끝에서 뭉개지지 않게 S 자로 눕힌다
+    rgb = np.where(curved > 0.88, 0.88 + 0.12 * np.tanh((curved - 0.88) / 0.12), curved)
+    rgb = np.where(rgb < 0.08, 0.08 * np.exp((rgb - 0.08) / 0.08), rgb)
+    grey = (rgb @ np.array([0.114, 0.587, 0.299], np.float32))[..., None]
+    rgb = grey + (rgb - grey) * saturation
+    rgb = rgb * np.array([2 - warm, 1.0, warm], np.float32)
+    out[..., :3] = np.clip(rgb, 0, 1)
+    return (out * 255 + 0.5).astype(np.uint8)
 
 
 def window_light(strength):
@@ -213,10 +229,11 @@ def floor_mesh():
 
 
 def room_light(sun):
-    world(0.92)
-    light("AREA", (-330, -420, 330), (0, -120, 0), 520000, 260)
+    # 2026-12-30 시안: 고르게 밝던 방을 창 하나가 비추는 방으로. 그늘을 가라앉히고 햇살을 키운다
+    world(0.56, (1.0, 0.93, 0.83))
+    light("AREA", (-330, -420, 330), (0, -120, 0), 640000, 200, (1, 0.92, 0.80))
     if sun:
-        window_light(2.3)
+        window_light(2.9)
 
 
 def room_wall():
@@ -238,8 +255,15 @@ def floor(tmp):
 
 def pack_floor(tmp):
     """앱에는 1dp = 2px 로 줄여 넣는다: 펼친 메모리가 11.3MB → 3.7MB 이고, 폰에서 늘려 깔아도 차이가 거의 없다."""
-    img = cv2.imread(f"{tmp}/floor.png")
-    save("floor_oak.webp", cv2.resize(img, (824, 1120), interpolation=cv2.INTER_AREA), 86)
+    img = grade(cv2.imread(f"{tmp}/floor.png"), 1.12, 0.46, 0.90, 1.0).astype(np.float32)
+    h, w = img.shape[:2]
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    # 벽과 만나는 줄의 접지 그늘, 앞으로 올수록 창에서 멀어지는 그늘
+    near = 1 - 0.22 * np.exp(-ys / (h * 0.012)) - 0.10 * np.exp(-ys / (h * 0.05))
+    far = 1 - 0.26 * np.clip((ys / h - 0.42) / 0.50, 0, 1) ** 1.2 - 0.07 * np.clip((ys / h - 0.3) * 2, 0, 1) * np.clip(xs / w - 0.4, 0, 1)
+    img = np.clip(img * (near * far)[..., None], 0, 255)
+    img = cv2.addWeighted(img, 1.5, cv2.GaussianBlur(img, (0, 0), 2.2), -0.5, 0)      # 결을 또렷하게
+    save("floor_oak.webp", cv2.resize(np.clip(img, 0, 255).astype(np.uint8), (824, 1120), interpolation=cv2.INTER_AREA), 88)
 
 
 # ---------------------------------------------------------------- 러그
@@ -363,7 +387,7 @@ def rug(tmp, name="floor_rug", dp=330, cm=82.0, px=4):
         if not sun:      # 바닥에 지는 그림자만 (창살 그림자는 마루 그림에 이미 있다)
             catcher((-400, -500, -1), (400, 0, 0))
         layers.append(shoot(sc, f"{tmp}/{name}_{int(sun)}.png", 64 if sun else 40))
-    save(f"{name}.webp", over(layers[0], layers[1]), 90)
+    save(f"{name}.webp", over(grade(layers[0], 1.12, 0.52, 0.86), layers[1]), 90)
 
 
 def rug_wide(tmp):
@@ -623,8 +647,8 @@ def cabinet_scene(kind=None, slot=None, shadow=False):
     if shadow:
         catcher((-400, -500, -1), (400, 1, 0))
         catcher((-400, 0.5, 0), (400, 2, 300))
-    world(0.80)
-    light("AREA", (-300, -420, 330), (0, -20, 30), 560000, 130)
+    world(0.55, (1.0, 0.95, 0.88))
+    light("AREA", (-330, -400, 330), (0, -20, 30), 1050000, 110, (1, 0.93, 0.82))
     # 유리 너머가 보이게 칸 안을 옅게 밝힌다
     for cx in (-23, 23):
         inside = light("AREA", (cx, FRONT + 18, LEG + BODY - T - 0.6), (cx, FRONT + 14, 0), 3600, 17, (1, 0.93, 0.82))
@@ -651,6 +675,7 @@ def finish_glass(img):
     return (out + 0.5).astype(np.uint8)
 
 
+CABINET_GRADE = (1.20, 0.50, 0.95, 1.01)     # 장과 병 겹은 같은 마감이어야 이음매가 보이지 않는다
 SHRINK = 0.8   # 앱에는 1100px 장을 880px 로 줄여 넣는다 (화면에서 280dp, 메모리 절약)
 JAR_CROP = {"center": (575, 965), "left": (575, 790), "right": (760, 965)}   # 병 그림에서 남기는 가로 자리 (1100px 기준)
 JAR_ROWS = (90, 470)                                                         # 세로 자리. ArchiveCabinet.kt 의 JarSlot 과 같아야 한다
@@ -672,10 +697,10 @@ def cabinet(tmp):
 
 
 def pack_cabinet(tmp):
-    img = finish_glass(cv2.imread(f"{tmp}/cabinet.png", cv2.IMREAD_UNCHANGED))
+    img = grade(finish_glass(cv2.imread(f"{tmp}/cabinet.png", cv2.IMREAD_UNCHANGED)), *CABINET_GRADE)
     dark = cv2.imread(f"{tmp}/cabinet_shadow.png", cv2.IMREAD_UNCHANGED).astype(np.float32)
     # 넓게 깔린 옅은 그늘은 덜고(벽·마루가 이미 밝기를 갖고 있다) 그림 가장자리에서 0 이 되게 한다
-    a = np.clip((dark[..., 3] / 255 - 0.42) / 0.58, 0, 1) * 0.62
+    a = np.clip((dark[..., 3] / 255 - 0.30) / 0.70, 0, 1) * 0.72
     ys, xs = np.mgrid[0:PX_H, 0:PX_W].astype(np.float32)
     rim = np.minimum(np.minimum(xs, PX_W - 1 - xs) / 60, np.minimum(ys, PX_H - 1 - ys) / 40)
     a = cv2.GaussianBlur(a, (0, 0), 2) * np.clip(rim, 0, 1)
@@ -710,7 +735,7 @@ def jars(tmp):
 def pack_jars(tmp):
     xs, ys, soft = np.arange(PX_W, dtype=np.float32), np.arange(PX_H, dtype=np.float32), 14.0
     for kind, slot in JARS:
-        img = finish_glass(cv2.imread(f"{tmp}/jar_{kind}_{slot}.png", cv2.IMREAD_UNCHANGED))
+        img = grade(finish_glass(cv2.imread(f"{tmp}/jar_{kind}_{slot}.png", cv2.IMREAD_UNCHANGED)), *CABINET_GRADE)
         a, b, top, bottom = jar_window(slot)
         mx = np.clip((xs - a) / soft, 0, 1) * np.clip((b - xs) / soft, 0, 1)
         my = np.clip((ys - top) / soft, 0, 1) * np.clip((bottom - ys) / soft, 0, 1)
@@ -722,8 +747,10 @@ def pack_jars(tmp):
 
 def pack(tmp):
     """이미 찍은 PNG 로 보관함 그림만 다시 만든다 (유리 마감을 고칠 때)."""
+    pack_floor(tmp)
     pack_cabinet(tmp)
-    pack_jars(tmp)
+    if os.path.exists(f"{tmp}/jar_wood_left.png"):
+        pack_jars(tmp)
 
 
 if __name__ == "__main__":

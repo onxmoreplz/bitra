@@ -154,11 +154,11 @@ def terracotta_material():
     fine = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 520.0, "Detail": 3.0}).outputs[0]
     mp = add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": (0.15, 0.15, 6.0)}).outputs[0]
     rings = add(nt, "ShaderNodeTexNoise", {"Vector": mp, "Scale": 60.0, "Detail": 3.0}).outputs[0]
-    col = ramp(nt, big, [(0.25, (0.36, 0.135, 0.062)), (0.5, (0.47, 0.195, 0.095)), (0.78, (0.57, 0.285, 0.165))])
+    col = ramp(nt, big, [(0.25, (0.27, 0.098, 0.046)), (0.5, (0.40, 0.165, 0.084)), (0.78, (0.52, 0.255, 0.150))])
     # 물이 배어 마른 하얀 자국
     lime = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 33.0, "Detail": 8.0, "Roughness": 0.72}).outputs[0]
-    lime = ramp(nt, lime, [(0.56, (0, 0, 0)), (0.76, (1, 1, 1))])
-    col = mix(nt, math_node(nt, "MULTIPLY", lime, 0.38), col, (0.66, 0.50, 0.40))
+    lime = ramp(nt, lime, [(0.50, (0, 0, 0)), (0.72, (1, 1, 1))])
+    col = mix(nt, math_node(nt, "MULTIPLY", lime, 0.46), col, (0.66, 0.50, 0.40))
     h = math_node(nt, "ADD", math_node(nt, "MULTIPLY", fine, 0.35), math_node(nt, "MULTIPLY", rings, 0.6))
     bump = add(nt, "ShaderNodeBump", {"Strength": 0.35, "Distance": 0.0012, "Height": h})
     b = add(nt, "ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": 0.88, "Normal": bump.outputs[0], "Specular IOR Level": 0.2})
@@ -269,8 +269,13 @@ def terracotta_pot(width, mat):
     r, h = width / 2, width * 0.86
     rim = h * 0.24
     p = [(0.001, 0), (r * 0.66, 0), (r * 0.905, h - rim), (r * 0.985, h - rim), (r, h), (r * 0.90, h), (r * 0.79, h * 0.55)]
-    lathe("pot", rounded(p, r * 0.035), mat)
-    return h * 0.90, r * 0.885, h
+    # 얕은 받침 위에 선다 (2026-12-30 시안)
+    lift = width * 0.030
+    lathe("pot", rounded([(x, z + lift) for x, z in p], r * 0.035), mat)
+    s = r * 0.90
+    saucer = [(0.001, 0), (s * 0.86, 0), (s, width * 0.095), (s * 0.945, width * 0.100), (s * 0.83, width * 0.030), (0.001, width * 0.030)]
+    lathe("saucer", rounded(saucer, r * 0.028), mat)
+    return h * 0.90 + lift, r * 0.885, h + lift
 
 
 def stone_pot(width, mat):

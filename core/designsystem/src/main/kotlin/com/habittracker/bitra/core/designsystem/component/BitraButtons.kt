@@ -31,7 +31,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -47,7 +54,7 @@ import com.habittracker.bitra.core.designsystem.theme.Typography
 import com.habittracker.bitra.core.designsystem.theme.isNight
 import com.habittracker.bitra.core.designsystem.theme.textDp
 
-// 앱의 버튼은 이 파일의 세 가지뿐이다 (CMP-05, 2026-12-25). 색·글꼴·모서리·높이를 부르는 쪽이 정할 수 없어 화면마다 달라지지 않는다.
+// 메인 화면의 가죽 버튼 하나를 빼면, 앱의 버튼은 이 파일의 세 가지뿐이다 (CMP-05, 2026-12-25). 색·글꼴·모서리·높이를 부르는 쪽이 정할 수 없어 화면마다 달라지지 않는다.
 
 /** 모든 버튼 글자. 화면의 글꼴 테마(다이어리의 고운돋움)를 따르지 않고 어디서나 같다. */
 val BitraButtonText: TextStyle = Typography.labelLarge
@@ -94,6 +101,52 @@ fun BitraButton(
         }
     }
 }
+
+/**
+ * 메인 화면 바닥에 놓인 "새 습관 만들기" 하나만 쓰는 주 버튼 (2026-12-30 시안): 둘레를 눌러 박은 밤색 가죽 한 장.
+ * 방 안의 물건으로 보여야 하는 자리라 다른 화면의 버튼은 [BitraButton] 그대로 둔다 (CMP-05 의 예외).
+ */
+@Composable
+fun BitraLeatherButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    ButtonFrame(
+        onClick = onClick,
+        enabled = true,
+        clickable = true,
+        filled = true,
+        modifier = modifier,
+        surfaceModifier = Modifier.leather(),
+    ) {
+        Text(text = text, style = BitraButtonText, color = Color.White, textAlign = TextAlign.Center)
+    }
+}
+
+/** 왼쪽 위에서 볕을 받은 가죽: 오른쪽으로 갈수록 짙고, 가장자리 안쪽에 눌러 박은 선이 돈다. */
+private fun Modifier.leather(): Modifier = this
+    .shadow(LeatherLift, ButtonShape)
+    .background(LeatherBrush, ButtonShape)
+    .drawBehind {
+        val corner = ButtonCorner.toPx()
+        // 두께: 위 모서리는 볕을 받고 아래 모서리는 그늘진다
+        val edge = LeatherEdge.toPx()
+        drawRoundRect(
+            brush = Brush.verticalGradient(listOf(LeatherLight, Color.Transparent, LeatherShade)),
+            topLeft = Offset(edge / 2f, edge / 2f),
+            size = Size(size.width - edge, size.height - edge),
+            cornerRadius = CornerRadius(corner),
+            style = Stroke(edge),
+        )
+        // 눌린 선은 그늘과 볕 두 줄이 나란해야 파인 것으로 보인다
+        listOf(LeatherShade to 0f, LeatherLight to edge / 2f).forEach { (color, shift) ->
+            val inset = StitchInset.toPx() + shift
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(inset, inset),
+                size = Size(size.width - inset * 2f, size.height - inset * 2f),
+                cornerRadius = CornerRadius(corner - inset),
+                style = Stroke(edge / 2f),
+            )
+        }
+    }
 
 /** 보조 버튼: 주 버튼 옆이나 아래의 다른 길 (취소, 나중에). 바탕 없이 외곽선만. 두 버튼이 나란하면 왼쪽에 둔다. */
 @Composable
@@ -169,6 +222,7 @@ private fun ButtonFrame(
     clickable: Boolean,
     filled: Boolean,
     modifier: Modifier = Modifier,
+    surfaceModifier: Modifier = Modifier.background(BitraWalnut, ButtonShape),
     content: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -182,7 +236,7 @@ private fun ButtonFrame(
             .buttonWidth()
             .height(ButtonHeight)
             .pressFeedback(feedback)
-            .then(if (filled) Modifier.background(BitraWalnut, ButtonShape) else Modifier)
+            .then(if (filled) surfaceModifier else Modifier)
             .then(if (filled && !night) Modifier else Modifier.border(OutlineWidth, outline, ButtonShape))
             .clickable(
                 interactionSource = interaction,
@@ -201,6 +255,12 @@ private fun ButtonFrame(
 /** 버튼의 둥근 모서리. 버튼 둘레에 무언가를 맞춰 그릴 때 쓴다. */
 val ButtonCorner = 14.dp
 private val ButtonShape = RoundedCornerShape(ButtonCorner)
+private val LeatherBrush = Brush.linearGradient(listOf(Color(0xFF96634A), Color(0xFF85543D), Color(0xFF6A412E)))
+private val LeatherLight = Color(0x4DFFD9BE)
+private val LeatherShade = Color(0x59331A0E)
+private val LeatherLift = 5.dp
+private val LeatherEdge = 1.5.dp
+private val StitchInset = 3.5.dp
 private val ButtonHeight = 56.dp
 private val ButtonMaxWidth = 400.dp
 private val ButtonPadding = 8.dp
@@ -223,6 +283,7 @@ internal fun BitraButtonsPreview() {
     HabitTrackerTheme {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(24.dp)) {
             BitraButton(text = "Add a bead", onClick = {}, modifier = Modifier.fillMaxWidth())
+            BitraLeatherButton(text = "New habit", onClick = {}, modifier = Modifier.fillMaxWidth())
             BitraButton(text = "Add a bead", onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth())
             BitraButton(text = "Saving…", onClick = {}, loading = true, modifier = Modifier.fillMaxWidth())
             BitraSecondaryButton(text = "Cancel", onClick = {})

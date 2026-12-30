@@ -32,9 +32,9 @@ object OliveStages {
     )
 
     private val potWidths = floatArrayOf(
-        43.7f, 46.0f, 48.8f, 51.3f, 54.4f, 57.3f, 60.7f,
-        63.7f, 66.5f, 69.5f, 72.9f, 76.2f, 79.4f, 82.1f,
-        84.7f, 88.1f, 109.1f, 112.6f, 115.7f, 119.1f, 122.6f,
+        47.6f, 49.9f, 52.6f, 55.4f, 58.0f, 61.1f, 63.9f,
+        66.5f, 69.2f, 72.0f, 74.5f, 77.2f, 80.3f, 82.9f,
+        85.8f, 88.2f, 109.1f, 112.6f, 115.7f, 119.1f, 122.6f,
     )
 
     private val drawables = intArrayOf(

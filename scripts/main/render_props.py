@@ -4,7 +4,6 @@
   diary_<해>.webp       해마다의 다이어리  diary_spine_<해>.webp  보관함에 꽂은 권
   jar_coaster.webp  황마 코스터
   jar_tag.webp          삼끈 나비 매듭과 이름표
-  baseboard.webp        걸레받이 단면 (가로로 늘여 쓴다)
 
 사진·AI 그림은 쓰지 않는다.
 사용: python scripts/main/render_props.py <임시폴더> [이름 ...] [--quick]   (저장소 루트에서)
@@ -164,16 +163,41 @@ def plank(tmp, name, folder, width, depth, front, side, below, dist, height, sla
             catcher((-900, slab, -600), (900, slab + 3, 400))
         else:
             unseen(box("wall", (-900, slab, -600), (900, slab + 3, 400), plain("wall", (0.86, 0.86, 0.85), 1), 0))
-        world(0.70)
-        light("AREA", (-330, -230, 520), (0, 0, -10), 1010000, 120)
+        world(0.60, (1.0, 0.96, 0.90))
+        light("AREA", (-330, -230, 520), (0, 0, -10), 1230000, 90, (1, 0.94, 0.84))
         layers.append(shoot(sc, f"{tmp}/{name}_{int(cast)}.png", 160 if not cast else 64))
-    save(folder, f"{name}.webp", over(layers[0], shade_only(layers[1], shadow, 0.16, (side * scale, below * scale * 0.6))), 93)
+    wood = room.grade(layers[0], 1.14, 0.55, 0.88)
+    save(folder, f"{name}.webp", over(wood, shade_only(layers[1], shadow, 0.16, (side * scale, below * scale * 0.6))), 93)
 
 
 def wall_shelf(tmp):
     # 앞에서 본 윗면 12dp, 앞면 8dp. 위에 선 병·화분과 같은 눈높이. 줄마다 결이 다르게 세 장을 만든다
     for n, (seed, core) in enumerate(((11, (6.0, -30.0)), (27, (13.0, -24.0)), (42, (-2.0, 34.0))), 1):
         plank(tmp, f"wall_shelf_{n}", CORE, 363, 12, 8, 12, 44, 1650, 440, 46, 3.5, 0.60, seed, core)
+
+
+def shelf_clip(tmp):
+    """선반 앞면 아래를 무는 작은 황동 받침 (2026-12-30 시안). 12×12dp, 위 3dp 가 판자 앞면에 걸친다."""
+    s = 8
+    w = h = 12 * s
+    layers = []
+    for cast in (False, True):
+        sc = reset()
+        camera(sc, w, h, s, 1650, 440, 1.6 * s)
+        m, nt, out = material("brass")
+        n = add(nt, "ShaderNodeTexNoise", {"Vector": add(nt, "ShaderNodeMapping", {"Vector": add(nt, "ShaderNodeTexCoord").outputs["Object"], "Scale": (0.4, 1, 9.0)}).outputs[0], "Detail": 4.0}).outputs[0]
+        b = add(nt, "ShaderNodeBsdfPrincipled", {
+            "Base Color": ramp(nt, n, [(0.35, (0.42, 0.27, 0.10)), (0.65, (0.66, 0.46, 0.20))]), "Metallic": 0.9, "Roughness": 0.36})
+        nt.links.new(b.outputs[0], out.inputs[0])
+        box("clip", (-4.0, -0.9, -7.6), (4.0, 6, 0), m, 0.7)
+        if cast:
+            catcher((-60, 0.0, -60), (60, 1, 60))
+        world(0.75, (1.0, 0.95, 0.88))
+        light("AREA", (-330, -330, 420), (0, 0, -4), 1100000, 160, (1, 0.94, 0.84))
+        layers.append(shoot(sc, f"{tmp}/clip_{int(cast)}.png", 128))
+    small = room.shrink(over(layers[0], shade_only(layers[1], 0.8, 0.10, (10, 10))), 48, 48)
+    small[..., :3] = (small[..., :3] * np.array([0.72, 0.76, 0.78])).astype(np.uint8)      # 오래된 황동
+    save(CORE, "shelf_clip.webp", small, 101)
 
 
 # ---------------------------------------------------------------- 다이어리
@@ -193,12 +217,14 @@ def book_cloth(name, color):
     thread = M("ADD", M("MULTIPLY", M("ADD", weft, warp), 0.5), M("MULTIPLY", weave, 0.07))
     cloud = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 0.12, "Detail": 3.0}).outputs[0]
     t = M("ADD", thread, M("MULTIPLY", M("SUBTRACT", cloud, 0.5), 0.25))
-    col = ramp(nt, t, [(0.34, tuple(c * 0.52 for c in color)), (0.50, color), (0.68, tuple(min(1, c * 1.75 + 0.012) for c in color))])
+    # 밝은 천은 같은 비율로 벌리면 얼룩져 보인다: 실의 명암을 좁힌다
+    low, high, rub = (0.80, 1.18, 1.25) if color[0] > 0.5 else (0.52, 1.75, 2.6)
+    col = ramp(nt, t, [(0.34, tuple(c * low for c in color)), (0.50, color), (0.68, tuple(min(1, c * high + 0.012) for c in color))])
     n0 = add(nt, "ShaderNodeNewGeometry").outputs["Normal"]
     soft = add(nt, "ShaderNodeBevel", {"Radius": 0.42}).outputs[0]
     same = add(nt, "ShaderNodeVectorMath", {0: n0, 1: soft}, operation="DOT_PRODUCT").outputs["Value"]
     worn = M("MULTIPLY", ramp(nt, same, [(0.86, (1, 1, 1)), (0.985, (0, 0, 0))]), M("ADD", 0.15, M("MULTIPLY", thread, 0.9)))
-    col = mix(nt, worn, col, tuple(min(1, c * 2.6 + 0.03) for c in color))
+    col = mix(nt, worn, col, tuple(min(1, c * rub + 0.03) for c in color))
     bump = add(nt, "ShaderNodeBump", {"Strength": 0.55, "Distance": 0.045, "Height": thread}).outputs[0]
     b = add(nt, "ShaderNodeBsdfPrincipled", {
         "Base Color": col, "Roughness": 0.74, "Specular IOR Level": 0.30, "Normal": bump, "Sheen Weight": 0.35, "Sheen Roughness": 0.45})
@@ -223,7 +249,7 @@ def saddle(name, color):
 #   strap 넓은 가죽 끈 · cord 가는 고무 끈 · lines 책등 양 끝의 박 줄 · label 붙인 종이 이름표
 GOLD, SILVER, UMBER, CREAM = (0.80, 0.58, 0.28), (0.78, 0.77, 0.74), (0.085, 0.040, 0.020), (0.88, 0.84, 0.74)
 COVERS = {
-    2026: ((0.172, 0.072, 0.031), GOLD, "strap"),       # 고동색
+    2026: ((0.660, 0.580, 0.470), (0.400, 0.225, 0.060), "strap"),       # 생리넨 (2026-12-30 시안, 고동색에서 바꿈)
     2027: ((0.340, 0.098, 0.047), GOLD, "cord"),        # 테라코타 (2026-12-26 사용자 결정)
     2028: ((0.060, 0.095, 0.058), GOLD, "lines"),       # 짙은 올리브
     2029: ((0.030, 0.052, 0.098), SILVER, "strap"),     # 잉크 남색
@@ -239,7 +265,7 @@ COVERS = {
 
 
 def diary(tmp):
-    """해마다의 다이어리 표지. 다 만들거나 `diary:2027,2028` 처럼 해를 골라 만든다. 2026 은 처음 만든 그림을 그대로 쓴다."""
+    """해마다의 다이어리 표지. 다 만들거나 `diary:2027,2028` 처럼 해를 골라 만든다. 2026 은 이름을 적어야 다시 만든다."""
     for year in [y for y in COVERS if y != 2026] if not YEARS else YEARS:
         diary_cover(tmp, year, *COVERS[year])
 
@@ -334,7 +360,7 @@ def diary_cover(tmp, year, color, foil, detail, stand=False):
         if detail in ("strap", "cord"):
             # 둘러 묶은 끈: 넓은 가죽 끈이나 가는 고무 끈
             half = 0.60 if detail == "strap" else 0.20
-            leather = saddle("leather", tuple(v * 0.45 for v in color) if year == 2026 else tuple(v * 0.5 + 0.004 for v in color))
+            leather = saddle("leather", (0.36, 0.215, 0.095) if year == 2026 else tuple(v * 0.5 + 0.004 for v in color))
             sx = L / 2 - 7.6
             band = [(sx, y - 0.10 * (1 if y < 2 else 0), z) for (y, z) in [(D * 0.9, T + 0.10), (5.0, T + 0.10), (2.6, T + 0.10)] + [(py - 0.12, pz + (0.09 if pz > T / 2 else 0.0)) for (py, pz) in u(0, D)[6:-6]]]
             vv, ff = [], []
@@ -569,10 +595,10 @@ def tag(tmp):
     save(JAR, "jar_tag.webp", over(layers[0], shade_only(layers[1], 0.38, 0.16, (24, 16))), 93)
 
 
-# ---------------------------------------------------------------- 코르크 병
+# ---------------------------------------------------------------- 걸레받이
 
 def baseboard(tmp):
-    """걸레받이 단면: 위 6dp 는 벽에 지는 그늘, 아래 24dp 가 몰딩. 가로는 한결같아 8px 만 남긴다."""
+    """보관함 화면의 바닥(`render_archive_room.py`)에 쓰는 걸레받이 단면. 앱에는 넣지 않고 scripts/main/src 에 둔다. 위 6dp 는 벽에 지는 그늘, 아래 24dp 가 몰딩. 가로는 한결같아 8px 만 남긴다."""
     s = 6
     w, h = 96, 30 * s
     sc = reset()
@@ -607,10 +633,10 @@ def baseboard(tmp):
     out_img[:top, :, 3] = (dark * 255)[:, None]
     out_img[top:, :, :3] = row[top:, None]
     out_img[top:, :, 3] = 255
-    save(LIST, "baseboard.webp", out_img.astype(np.uint8), 101)
+    save("scripts/main/src", "baseboard.webp", out_img.astype(np.uint8), 101)
 
 
-ALL = {"wall_shelf": wall_shelf, "diary": diary, "spine": spine, "coaster": coaster,
+ALL = {"wall_shelf": wall_shelf, "shelf_clip": shelf_clip, "diary": diary, "spine": spine, "coaster": coaster,
        "tag": tag, "baseboard": baseboard}
 
 if __name__ == "__main__":

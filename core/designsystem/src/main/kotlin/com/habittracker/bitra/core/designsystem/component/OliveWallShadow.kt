@@ -23,8 +23,8 @@ import kotlin.math.roundToInt
 @Composable
 fun rememberOliveWallShadow(plant: ImageBitmap): ImageBitmap = remember(plant) { softShadow(plant) }
 
-/** [base] 는 화분 바닥 가운데. 빛이 왼쪽 위에서 와 그림자는 오른쪽으로 밀린다. */
-fun DrawScope.drawOliveWallShadow(shadow: ImageBitmap, plant: ImageBitmap, base: Offset, stage: Int) {
+/** [base] 는 화분 바닥 가운데. 빛이 왼쪽 위에서 와 그림자는 오른쪽으로 밀리고, [sun] 만큼 짙다. */
+fun DrawScope.drawOliveWallShadow(shadow: ImageBitmap, plant: ImageBitmap, base: Offset, stage: Int, sun: Float = 1f) {
     val size = oliveStageSize(plant, stage)
     val unit = size.width / SHADOW_WIDTH
     val shift = SHADOW_SHIFT * density * OliveStages.heightDp(stage) / SHADOW_REF_HEIGHT
@@ -35,7 +35,7 @@ fun DrawScope.drawOliveWallShadow(shadow: ImageBitmap, plant: ImageBitmap, base:
             (base.y - size.height - SHADOW_PAD * unit).roundToInt(),
         ),
         dstSize = IntSize((shadow.width * unit).roundToInt(), (shadow.height * unit).roundToInt()),
-        alpha = SHADOW_ALPHA,
+        alpha = SHADOW_ALPHA * sun,
         filterQuality = FilterQuality.Medium,
     )
 }
@@ -82,11 +82,11 @@ private fun rowAverage(source: IntArray, row: Int, width: Int, x: Int): Int {
 
 private const val SHADOW_WIDTH = 72
 private const val SHADOW_PAD = 14
-private const val SHADOW_SHIFT = 30f
-private const val SHADOW_ALPHA = 0.13f
+private const val SHADOW_SHIFT = 44f
+private const val SHADOW_ALPHA = 0.24f
 
 /** 그림자 밀림은 그림 높이 155dp 를 기준으로 나무 높이에 비례한다. */
 private const val SHADOW_REF_HEIGHT = 155f
 private const val BLUR_RADIUS = 2
-private const val BLUR_PASSES = 3
+private const val BLUR_PASSES = 2
 private const val ALPHA_SHIFT = 24

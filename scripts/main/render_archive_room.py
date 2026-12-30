@@ -498,7 +498,8 @@ def bowl(tmp):
 def floor(tmp):
     """메인 화면의 걸레받이와 마루를 한 장으로. 위 6dp 는 벽에 지는 그늘이라 비친다."""
     read = lambda n: cv2.imread(os.path.join(ROOT, LIST, n), cv2.IMREAD_UNCHANGED)
-    oak, skirting = read("floor_oak.webp"), read("baseboard.webp")
+    oak = read("floor_oak.webp")
+    skirting = cv2.imread(os.path.join(ROOT, "scripts/main/src/baseboard.webp"), cv2.IMREAD_UNCHANGED)
     s, w = 2, oak.shape[1]
     top = cv2.resize(np.repeat(skirting[:, 4:5], w, 1), (w, 30 * s), interpolation=cv2.INTER_AREA)
     top[..., :3] = np.clip(top[..., :3] * np.array((0.905, 0.945, 0.965)), 0, 255)      # 회벽과 같은 칠

@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.Lamp
@@ -48,8 +47,7 @@ internal fun OliveScene(
     growth: () -> Float = { 1f },
     content: @Composable () -> Unit = {},
 ) {
-    val floor = ImageBitmap.imageResource(R.drawable.floor_oak)
-    val board = ImageBitmap.imageResource(R.drawable.baseboard)
+    val room = rememberRoomArt()
     val now = rememberOliveTree(stage)
     val before = rememberOliveTree((stage - 1).coerceAtLeast(0))
     // 밤에는 나무 곁에 등 하나가 켜진 방이다 (2026-12-28)
@@ -60,13 +58,13 @@ internal fun OliveScene(
                 Lamp(center = Offset(size.width * treeAt, size.height * LAMP_HEIGHT), radius = size.height)
             },
         ) {
-            WallBackdrop(modifier = Modifier.matchParentSize(), bright = true)
+            WallBackdrop(modifier = Modifier.matchParentSize())
             Canvas(modifier = Modifier.matchParentSize()) {
                 val floorTop = size.height - FloorShown.toPx()
                 val base = Offset(size.width * treeAt, floorTop + PotAhead.toPx())
                 val grown = growth().coerceIn(0f, 1f)
                 drawGlow(base, now, grown)
-                drawRoom(floor, board, floorTop)
+                drawRoom(room, floorTop)
                 // 자라는 동안 두 나무는 늘 같은 키로 겹쳐 있고, 앞의 것이 옅어지며 새 잎이 드러난다
                 val tall = before.height + (now.height - before.height) * grown
                 if (grown < 1f) drawTree(before, base, floorTop, tall, alpha = 1f - grown)

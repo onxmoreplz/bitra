@@ -1,6 +1,7 @@
 package com.habittracker.bitra.feature.habitlist
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -106,15 +107,19 @@ internal fun initialOf(name: String): String {
 internal fun SharedCountPill(shared: SharedCardUi, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
         modifier = modifier
             // 폭 320dp 폰은 병 한 칸이 알약보다 좁아 수가 두 줄로 꺾였다. 칸을 조금 넘더라도 한 줄로 둔다 (2026-12-29)
             .wrapContentWidth(unbounded = true)
             .shadow(2.dp, CircleShape)
             .background(PillFill.now, CircleShape)
-            .padding(start = 5.dp, top = 4.dp, end = 9.dp, bottom = 4.dp),
+            // 도자기 이름표처럼 테 안쪽에 가는 선이 한 줄 돈다 (2026-12-30 시안)
+            .padding(2.dp)
+            .border(PILL_LINE, PillRim.now, CircleShape)
+            .padding(start = 4.dp, top = 3.dp, end = 9.dp, bottom = 3.dp),
     ) {
-        shared.counts.forEach { member ->
+        shared.counts.forEachIndexed { index, member ->
+            if (index > 0) Box(modifier = Modifier.size(PILL_DOT).background(PillInk.now, CircleShape))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MemberFace(member)
                 Text(
@@ -147,7 +152,10 @@ private fun MemberFace(member: MemberBeads, modifier: Modifier = Modifier) {
     }
 }
 
-private val PillFill = DayNight(Color(0xF2FFFFFF), Color(0xF26A6058))
+private val PillFill = DayNight(Color(0xFFFAF6EC), Color(0xF26A6058))
+private val PillRim = DayNight(Color(0xFFDDD0B9), Color(0x33F4ECDE))
+private val PILL_LINE = 0.75.dp
+private val PILL_DOT = 2.dp
 private val PillInk = DayNight(BookInk, NightTones.Ink)
 private val FACE_SIZE = 16.dp
 private val FACE_TEXT = 9.textDp

@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -81,7 +83,7 @@ internal fun ArchiveCabinet(
     }
 }
 
-/** 보관함 위 벽에 바로 적은 이름 (2026-12-27 사용자 결정, 크림 알약을 바꿈). 가는 밑줄로 눌리는 것임을 알린다. */
+/** 보관함 위 벽에 바로 적은 이름 (2026-12-27 사용자 결정, 크림 알약을 바꿈). 가는 밑줄과 화살표로 눌리는 것임을 알린다 (화살표 2026-12-30 시안). */
 @Composable
 private fun ArchiveWord(label: String, color: Color, modifier: Modifier = Modifier) {
     Box(contentAlignment = Alignment.Center, modifier = modifier.height(LabelHeight)) {
@@ -93,9 +95,20 @@ private fun ArchiveWord(label: String, color: Color, modifier: Modifier = Modifi
                 val y = size.height + UnderlineGap.toPx()
                 val line = color.copy(alpha = UNDERLINE_ALPHA)
                 drawLine(line, Offset(0f, y), Offset(size.width, y), UnderlineWidth.toPx())
+                drawArrow(color)
             },
         )
     }
+}
+
+/** 이름 오른쪽에 붙는 가는 화살표. 이름은 장 가운데에 그대로 두려고 글 상자 밖에 그린다. */
+private fun DrawScope.drawArrow(color: Color) {
+    val tip = Offset(size.width + (ArrowGap + ArrowLength).toPx(), size.height / 2f)
+    val head = ArrowHead.toPx()
+    val stroke = ArrowWidth.toPx()
+    drawLine(color, tip.copy(x = size.width + ArrowGap.toPx()), tip, stroke, StrokeCap.Round)
+    drawLine(color, tip, tip + Offset(-head, -head), stroke, StrokeCap.Round)
+    drawLine(color, tip, tip + Offset(-head, head), stroke, StrokeCap.Round)
 }
 
 /** 병이 비치는 유리 부분만 담은 그림을 장 그림의 제자리에 놓는다 (2026-12-22, 메모리를 아끼려 투명한 곳을 잘라 냄). */
@@ -151,6 +164,10 @@ private val LabelGap = 14.dp
 private val LabelHeight = 40.dp
 private val WordSize = 16.textDp
 private val UnderlineGap = 2.dp
+private val ArrowGap = 7.dp
+private val ArrowLength = 11.dp
+private val ArrowHead = 4.dp
+private val ArrowWidth = 1.dp
 private val UnderlineWidth = 1.dp
 private const val UNDERLINE_ALPHA = 0.55f
 internal val CabinetWidth = 232.dp

@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraLeatherButton
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.WallShelfInset
 import com.habittracker.bitra.core.designsystem.component.buttonWidth
@@ -51,6 +51,7 @@ internal fun HabitListFooter(
             OliveWallShadow(
                 stage = oliveStage,
                 floorTop = floorTop,
+                light = light,
                 modifier = Modifier.padding(start = if (wide) WIDE_TREE_START else 0.dp),
             )
             ArchiveCabinet(
@@ -77,7 +78,7 @@ internal fun HabitListFooter(
             )
         }
         FloorRug(wide = wide, modifier = Modifier.litBy(light))
-        BitraButton(
+        BitraLeatherButton(
             text = stringResource(R.string.habit_list_create),
             onClick = { onIntent(HabitListIntent.CreateHabit) },
             modifier = Modifier

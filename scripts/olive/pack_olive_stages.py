@@ -47,9 +47,14 @@ def table(text, name, values, fmt):
 def main():
     text = KT.read_text(encoding="utf-8")
     heights = [float(x) for x in re.findall(r"[\d.]+(?=f)", re.search(r"heights = floatArrayOf\(([^)]*)\)", text).group(1))]
+    kept = [float(x) for x in re.findall(r"[\d.]+(?=f)", re.search(r"potWidths = floatArrayOf\(([^)]*)\)", text).group(1))]
     pots = []
     for stage in range(len(heights)):
-        im, pot = pack(Path(sys.argv[1]) / f"olive_{stage:02d}.png", stage, heights)
+        shot = Path(sys.argv[1]) / f"olive_{stage:02d}.png"
+        if not shot.exists():      # 다시 찍지 않은 단계는 그대로 둔다
+            pots.append(kept[stage])
+            continue
+        im, pot = pack(shot, stage, heights)
         out = RES / f"olive_stage_{stage:02d}.webp"
         im.save(out, quality=90, method=6)
         if stage == 0:

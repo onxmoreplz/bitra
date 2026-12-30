@@ -2,7 +2,6 @@
 """메인 화면(벽 선반) 소품 그림을 만든다 (2026-12-16 시안 "실물 같은 벽 선반").
 
 만드는 그림 (모두 투명 webp, 1dp = 4px):
-- core/designsystem/.../wall_sunlight.webp : 창으로 들어온 아침 햇살과 창살 그림자 (흰 벽 위에 얹는 옅은 회색 그늘)
 - feature/habit-list/.../jar_wall_shadow.webp : 병 그림 윤곽을 흐린 벽 그림자 (빛이 왼쪽 위에서 온다)
 
 사용: python3 scripts/main/make_main_props.py [미리보기폴더]   (저장소 루트에서. pycairo, numpy, opencv-python, pillow)
@@ -17,7 +16,6 @@ import numpy as np
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-DS = os.path.join(ROOT, "core/designsystem/src/main/res/drawable-nodpi")
 HL = os.path.join(ROOT, "feature/habit-list/src/main/res/drawable-nodpi")
 JAR = os.path.join(ROOT, "core/jarscene/src/main/res/drawable-nodpi/jar_glass.webp")
 RNG = np.random.default_rng(16)
@@ -59,50 +57,6 @@ def shadow_of(alpha, blur, dx, dy, strength, color=(0.10, 0.09, 0.08)):
     out = np.zeros(alpha.shape + (4,), np.float32)
     out[..., :3] = color
     out[..., 3] = np.clip(sh * strength, 0, 1)
-    return out
-
-
-# ---------------------------------------------------------------- 벽 햇살
-def wall_sunlight():
-    """왼쪽 위 창에서 비스듬히 들어온 햇살. 빛이 닿지 않는 곳만 옅은 회색으로 덮는다 (흰 벽은 그대로 흰색).
-
-    창은 세로 창살 둘·가로 창살 둘로 나뉜 9칸이고, 벽에 비친 모양은 가로 창살이 오른쪽 아래로 기운 평행사변형이다.
-    전체를 크게 흐려 햇살 가장자리가 부드럽게 번지게 한다. 화면 비율(약 9:19.5)에 맞춰 세로로 길다.
-    """
-    W, H = 540, 1170
-    s, c = surface(W, H)
-    slope = 0.62  # 가로 창살이 오른쪽으로 갈수록 내려가는 기울기
-    cols = [(-40, 150), (175, 350), (375, 600)]   # 세로 칸 (창살 사이 틈 25px)
-    rows = [(-260, 60), (88, 380), (408, 720)]     # 가로 칸 (x=0 에서의 높이)
-
-    def pane(x0, x1, y0, y1):
-        c.move_to(x0, y0 + slope * x0)
-        c.line_to(x1, y0 + slope * x1)
-        c.line_to(x1, y1 + slope * x1)
-        c.line_to(x0, y1 + slope * x0)
-        c.close_path()
-
-    c.set_source_rgba(1, 1, 1, 1)
-    for x0, x1 in cols:
-        for y0, y1 in rows:
-            pane(x0, x1, y0, y1)
-    c.fill()
-    light = to_rgba(s)[..., 3]
-    # 창에서 멀수록(아래로) 빛 가장자리가 더 번진다: 두 가지 흐림을 높이에 따라 섞는다
-    near = cv2.GaussianBlur(light, (0, 0), 9)
-    far = cv2.GaussianBlur(light, (0, 0), 22)
-    t = np.clip(np.linspace(0, 1, H), 0, 1)[:, None]
-    light = near * (1 - t) + far * t
-    # 아래쪽은 햇살이 약해진다
-    light *= (1 - 0.35 * t)
-    # 큰 잎사귀 결 같은 아주 낮은 얼룩 (평평한 회색이 아니게)
-    blotch = cv2.GaussianBlur(RNG.normal(0, 1, (H // 8, W // 8)).astype(np.float32), (0, 0), 3)
-    blotch = cv2.resize(blotch, (W, H), interpolation=cv2.INTER_CUBIC)
-    blotch = blotch / (np.abs(blotch).max() + 1e-6)
-    shade = (1 - light) * 0.085 + 0.010 + blotch * 0.006
-    out = np.zeros((H, W, 4), np.float32)
-    out[..., :3] = (0.30, 0.29, 0.27)
-    out[..., 3] = np.clip(shade, 0, 1)
     return out
 
 
@@ -194,7 +148,6 @@ def preview(rgba, path, bg=(250, 249, 246)):
 
 def main():
     outs = {
-        os.path.join(DS, "wall_sunlight.webp"): (wall_sunlight(), dict(quality=90)),
         os.path.join(HL, "jar_wall_shadow.webp"): (jar_wall_shadow(), dict(quality=88)),
     }
     for path, (rgba, kw) in outs.items():
