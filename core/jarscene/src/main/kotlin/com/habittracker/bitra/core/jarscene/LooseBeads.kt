@@ -1,11 +1,9 @@
 package com.habittracker.bitra.core.jarscene
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.animateOffsetAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -31,9 +29,9 @@ import kotlin.math.roundToInt
 /**
  * 병 밖에 가만히 놓인 구슬 몇 알 (2026-12-23, 상세 화면의 오늘 담을 구슬). 병 안 구슬과 같은 그림이다.
  * 한 알을 가운데 두고 여섯 알이 둘러앉고, 여덟째부터는 그 위에 얹힌다. 굴러다니지 않으므로 물리를 돌리지 않는다.
- * 집어 간 구슬은 그 자리에서 천천히 옅어지고, 남은 구슬은 그동안 가운데로 조금씩 모인다 (2026-12-23).
+ * 집어 간 구슬은 그 자리에서 천천히 옅어지고, 남은 구슬은 놓인 자리를 지킨다 (2026-12-30 사용자 요청, 가운데로 모이던 것을 바꿈).
  *
- * 구슬 밑이 닿는 바닥의 한가운데가 이 컴포저블의 가로 가운데, 위에서 [floor] 비율인 곳에 온다.
+ * 구슬 밑이 닿는 바닥의 한가운데([LoosePile.places] 를 다 놓았을 때)가 이 컴포저블의 가로 가운데, 위에서 [floor] 비율인 곳에 온다.
  */
 @Composable
 fun LooseBeads(pile: LoosePile, beadDiameter: Dp, floor: Float, modifier: Modifier = Modifier) {
@@ -45,7 +43,7 @@ fun LooseBeads(pile: LoosePile, beadDiameter: Dp, floor: Float, modifier: Modifi
     val shown = LoosePlaces.indices.map { i ->
         animateFloatAsState(if (i < count) 1f else 0f, tween(FADE_MILLIS), label = "looseBead")
     }
-    val middle by animateOffsetAsState(looseMiddle(count), tween(FADE_MILLIS), label = "looseMiddle")
+    val middle = looseMiddle(pile.places)
     val layer = Modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
     val drawn = modifier.then(layer).drawBehind {
         val r = beadDiameter.toPx() * HALF
@@ -65,9 +63,16 @@ fun LooseBeads(pile: LoosePile, beadDiameter: Dp, floor: Float, modifier: Modifi
     Layout(modifier = drawn) { _, constraints -> layout(constraints.maxWidth, constraints.maxHeight) {} }
 }
 
-/** 병 밖에 놓인 구슬들의 색과 기념일 구슬의 자리. 앞에서부터 놓이고, 맨 뒤 구슬부터 집어 간다. */
+/**
+ * 병 밖에 놓인 구슬들의 색과 기념일 구슬의 자리. 앞에서부터 놓이고, 맨 뒤 구슬부터 집어 간다.
+ * [places] 는 하나도 집어 가지 않았을 때의 수다. 몇 알이 남든 이 수로 자리를 잡아 남은 구슬이 움직이지 않는다.
+ */
 @Immutable
-data class LoosePile(val colors: List<BeadColor>, val events: Map<Int, EventBead> = emptyMap())
+data class LoosePile(
+    val colors: List<BeadColor>,
+    val places: Int = colors.size,
+    val events: Map<Int, EventBead> = emptyMap(),
+)
 
 /** 지금 놓인 구슬의 색 뒤에, 방금 집어 간 구슬의 색과 모양을 이어 둔다. 옅어지는 동안에도 제 모습으로 그리기 위해서다. */
 @Composable
@@ -76,6 +81,7 @@ private fun rememberFadingPile(pile: LoosePile): LoosePile {
     val left = pile.colors.size
     last[0] = LoosePile(
         colors = pile.colors + last[0].colors.drop(left),
+        places = pile.places,
         events = last[0].events.filterKeys { it >= left } + pile.events,
     )
     return last[0]

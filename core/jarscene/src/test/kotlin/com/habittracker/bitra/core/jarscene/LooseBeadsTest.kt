@@ -1,5 +1,6 @@
 package com.habittracker.bitra.core.jarscene
 
+import com.habittracker.bitra.core.model.BeadColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -32,10 +33,12 @@ class LooseBeadsTest {
         assertEquals(MAX_LOOSE, LoosePlaces.size)
     }
 
-    /** 마지막 한 알이 옅어지는 동안 자리를 옮기지 않는다. */
+    /** 구슬을 집어 가도 남은 구슬의 자리는 처음 놓은 수로 정한다. */
     @Test
-    fun theLastBeadFadesWhereItLies() {
-        assertEquals(looseMiddle(1), looseMiddle(0))
+    fun takingBeadsKeepsThePlaces() {
+        val pile = LoosePile(List(5) { BeadColor.WOOD })
+        assertEquals(5, pile.places)
+        assertEquals(5, LoosePile(pile.colors.dropLast(2), places = pile.places).places)
     }
 
     /** 구슬 크기는 같고 병만 작아지므로, 작은 병일수록 병에 견준 구슬이 크다. */

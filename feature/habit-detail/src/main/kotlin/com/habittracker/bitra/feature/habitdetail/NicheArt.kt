@@ -78,7 +78,7 @@ internal class NicheKind(
 
 private val PhoneNiche = NicheKind(
     opening = NicheOpening(left = 76f, right = 336f, height = 392f, tallest = 420f),
-    spots = NicheSpots(tagX = 41f, jarX = 173f, seatX = 275.6f, innerRight = 328f),
+    spots = NicheSpots(tagX = 39f, jarX = 173f, seatX = 275.6f, innerRight = 328f),
     above = 240f,
     below = 520f,
     day = NichePictures(R.drawable.detail_wall, R.drawable.detail_niche),

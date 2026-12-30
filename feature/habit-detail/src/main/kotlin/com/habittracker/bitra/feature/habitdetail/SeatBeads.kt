@@ -20,6 +20,7 @@ import com.habittracker.bitra.core.jarscene.LoosePile
 
 /**
  * 오늘 더 담을 구슬 (2026-12-28, 도자 접시를 바꿈): 돌에 얕게 파인 자리에 앉아 있다. 담을 때마다 한 알씩 비고, 되돌리면 돌아온다.
+ * 남은 구슬은 자리를 옮기지 않는다.
  * 다 담으면 빈자리만 남는다. 구슬을 눌러도 "구슬 담기" 버튼과 같다. 크기는 병 안의 구슬과 같다.
  */
 @Composable
@@ -37,7 +38,7 @@ internal fun SeatBeads(
         stringResource(R.string.habit_detail_done_today)
     }
     LooseBeads(
-        pile = LoosePile(state.seatColors, state.seatEventBeads),
+        pile = LoosePile(state.seatColors, places = state.dailyLimit, events = state.seatEventBeads),
         beadDiameter = beadDiameter,
         floor = SEAT_FLOOR_FRACTION,
         modifier = modifier
