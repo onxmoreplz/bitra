@@ -19,7 +19,7 @@ private fun Archive(state: ArchiveState, dayPart: DayPart? = null) {
 @Composable
 internal fun ArchivePreview() = Archive(FourJars)
 
-/** 네 해째: 지난 세 해의 다이어리가 맨 위 돌에. */
+/** 네 해째: 지난 세 해의 다이어리가 맨 위 벽감에. */
 @Preview
 @Composable
 internal fun ArchiveDiariesPreview() = Archive(FourJars.copy(diaries = SampleDiaries))
@@ -50,7 +50,7 @@ internal fun ArchiveManyJarsPreview() = Archive(manyJars(MANY))
 @Composable
 internal fun ArchiveOneHabitPreview() = Archive(manyJars(MANY).copy(shownHabitId = "b"))
 
-/** 밤: 책과 병, 화병 곁에 등이 켜진다 (2026-12-28). */
+/** 밤: 벽감마다 숨은 등이 켜진다 (2026-12-28). */
 @Preview
 @Composable
 internal fun ArchiveNightPreview() = Archive(FourJars.copy(diaries = SampleDiaries), DayPart.NIGHT)

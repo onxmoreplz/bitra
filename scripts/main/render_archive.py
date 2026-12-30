@@ -1,10 +1,9 @@
 """병 하나를 보는 화면의 트래버틴 돌과 보관함 병의 그림자를 3D 로 렌더링한다 (Blender Cycles, 2026-12-27). 돌은 모래시계 화면과 같은 재질을 조금 따뜻하게 쓴다.
 
-  archive_floor_shadow.webp    진열장 선반에 세운 병의 그림자. 병 높이에 맞춰 줄여 모든 병이 같이 쓴다
   archive_ledge.webp           병 하나와 그 메모를 보는 화면의, 양 끝이 화면 밖인 돌
   archive_jar_shadow_*.webp    그 돌 위의 병(14·30·100알)이 돌과 벽에 드리우는 그림자. 병은 앱이 그린다
 
-벽과 책 선반, 진열장은 render_archive_room.py 가 만든다 (2026-12-30).
+벽과 벽감은 render_alcove.py 가 만든다 (2026-12-30).
 치수는 dp 이고 앱의 StoneImages.kt·JarPage.kt 와 같아야 한다. 원점은 돌의 끝(또는 병 가운데)과 돌 앞 윗모서리다.
 사용: python3 scripts/main/render_archive.py <임시폴더> [이름 ...] [--quick]   (저장소 루트에서)
 """
@@ -33,7 +32,6 @@ SCALE = 3.0
 LEDGE = (760, 60, 230)                # 폭, 앞 윗모서리 위, 아래
 LEDGE_U, LEDGE_THICK = 11.0, 58
 SHADOW = (90, 170, 190, 30)           # 병 가운데에서 왼쪽, 오른쪽, 앞 윗모서리 위, 아래
-FLOOR = (90, 210, 70, 24)             # 병 가운데에서 왼쪽, 오른쪽, 병 밑면 앞 끝에서 위, 아래
 WARM = (0.940, 0.985, 1.01)           # 돌을 조금 따뜻하게 (BGR 배율). 차가운 잿빛이 돌면 흰 벽 앞에서 탁해 보인다
 INK, SHADE = (24, 56, 80), 0.44         # 벽 그림자의 색(BGR)과 가장 짙은 곳
 
@@ -148,35 +146,10 @@ def jar_shadows(tmp):
         save(ARCHIVE, f"archive_jar_shadow_{beads}.webp", faded(img, right=20, left=10, bottom=8), 88)
 
 
-def floor_sun():
-    """흰 바닥에 세운 병을 비추는 해. 그림자가 옆 병까지 가지 않게 높이 든다."""
-    a, e = math.radians(48), math.radians(60)
-    d = Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), -math.sin(e)))
-    light("SUN", tuple(-d * 500), (0, 0, 0), 3.1, 0.10, (1, 0.965, 0.92))
-    light("AREA", (-150, -160, 120), (0, 8, 0), 20000, 120)
-    world(0.30)
-
-
-def floor_shadow(tmp):
-    """벽 없이 흰 바닥에만 진 병 그림자. 어느 크기의 병이든 병 높이에 맞춰 줄여 쓴다."""
-    sc = stage(FLOOR, scale=1.5)
-    k = JARS[100] / U / JAR_H
-    for ob in (lathe("glass", [(r * JAR_H, h * JAR_H) for r, h in JAR] + [(0.001, JAR_H)], veil("glass", 0.80), 64),
-               lathe("foot", [(0.001, 0.05), (6.2, 0.05), (6.5, 0.5), (0.001, 1.1)], veil("foot", 0.45), 64)):
-        ob.visible_camera = False
-        ob.location, ob.scale = (0, 6.24, 0), (k,) * 3
-    catcher((-300, -60, -1), (300, 400, 0))
-    floor_sun()
-    a = shoot(sc, f"{tmp}/floor.png", 240)[..., 3].astype(np.float32)
-    a = np.clip(cv2.GaussianBlur(a, (0, 0), 1.6) - 14, 0, 150)
-    img = np.dstack([np.full((*a.shape, 3), INK, np.float32), a]).astype(np.uint8)
-    save(ARCHIVE, "archive_floor_shadow.webp", faded(img, right=30, left=10, top=12, bottom=8), 90)
-
-
 if __name__ == "__main__":
     folder, wanted = sys.argv[1], [a for a in sys.argv[2:] if not a.startswith("-")]
     os.makedirs(folder, exist_ok=True)
-    jobs = {"ledge": ledge, "shadows": jar_shadows, "floor": floor_shadow}
+    jobs = {"ledge": ledge, "shadows": jar_shadows}
     for key, job in jobs.items():
         if not wanted or key in wanted:
             job(folder)

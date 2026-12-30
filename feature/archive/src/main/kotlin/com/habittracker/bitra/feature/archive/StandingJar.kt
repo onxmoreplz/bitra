@@ -54,7 +54,7 @@ internal fun StandingJar(
     val sill = width * JAR_ASPECT * JarSceneLayout.FLOOR_FRACTION
     Box(modifier = modifier.size(ShadowWidth * scale, ShadowHeight * scale)) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawArt(image = shadow, topLeft = Offset.Zero, width = size.width, alpha = shade)
+            drawArt(image = shadow, topLeft = Offset.Zero, width = size.width, tone = SliceTone(alpha = shade))
         }
         pile?.let {
             JarStill(

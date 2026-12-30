@@ -21,6 +21,9 @@ data class BeadCabinet(
 
     val earnedCount: Int get() = slots.count { it.isEarned }
 
+    /** 최근에 받은 구슬 [count] 알, 받은 차례대로. */
+    fun latest(count: Int): List<BeadSlot> = slots.filter { it.isEarned }.takeLast(count)
+
     /** 위에 이름을 적는 칸: 고른 칸, 없으면 오늘이나 다음에 올 구슬, 한 해가 끝났으면 마지막 구슬. */
     val shown: BeadSlot
         get() = slots.firstOrNull { it.day.date == chosen }

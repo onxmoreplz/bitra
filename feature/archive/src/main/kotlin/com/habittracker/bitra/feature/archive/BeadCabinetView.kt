@@ -50,7 +50,6 @@ import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.jarscene.EventBeadImages
-import com.habittracker.bitra.core.jarscene.EventBeadSize
 import com.habittracker.bitra.core.jarscene.beadName
 import com.habittracker.bitra.core.jarscene.dayName
 import com.habittracker.bitra.core.jarscene.rememberEventBeadImages
@@ -59,32 +58,33 @@ import java.time.LocalDate
 import kotlin.math.roundToInt
 
 /**
- * 기념일 구슬 장식장 한 채 (2026-12-29 사용자 요청, 2026-12-30 시안대로 밝은 오크). 받지 못한 칸은 등이 꺼져 어둡고, 받은 칸만 등이 켜진다.
- * [onChoose] 를 주면 칸마다 누를 수 있고 선반에 날짜를 새긴다. 멀리서 보는 작은 장에는 주지 않는다.
+ * 기념일 구슬 장식장 (2026-12-29 사용자 요청, 2026-12-30 가구 대신 벽을 파낸 칸). 받지 못한 칸은 등이 꺼져 어둡고, 받은 칸만 등이 켜진다.
+ * 칸마다 눌러 구슬의 이름을 보고, 칸 아래 벽에 날짜를 적는다.
  */
 @Composable
 internal fun BeadCabinetView(
     cabinet: BeadCabinet,
     light: RoomLight,
     width: Dp,
+    onChoose: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
-    onChoose: ((LocalDate) -> Unit)? = null,
 ) {
     val scale = width / BeadCabinetArt.WIDTH.dp
     val dark = ImageBitmap.imageResource(R.drawable.bead_cabinet)
+    val night = nightImage(light, R.drawable.bead_cabinet_night)
     val lit = ImageBitmap.imageResource(R.drawable.bead_cabinet_lit)
     val cake = ImageBitmap.imageResource(R.drawable.bead_birthday_cake)
-    val beads = rememberEventBeadImages(if (onChoose == null) EventBeadSize.SMALL else EventBeadSize.SLOT)
-    val labels = rememberCabinetLabels(cabinet).takeIf { onChoose != null }
+    val beads = rememberEventBeadImages()
+    val labels = rememberCabinetLabels(cabinet)
     Box(modifier = modifier.size(width, BeadCabinetArt.HEIGHT.dp * scale)) {
-        // 장은 방의 빛을 받고, 등이 켜진 칸과 구슬은 밤에도 제 빛으로 밝다
+        // 벽은 방의 빛을 받고, 등이 켜진 칸과 구슬은 밤에도 제 빛으로 밝다
         Spacer(
-            modifier = Modifier.matchParentSize().litBy(light).drawBehind {
-                drawPicture(dark, Rect(0f, 0f, size.width, size.height))
+            modifier = Modifier.matchParentSize().drawBehind {
+                drawDayAndNight(light, night) { image, tone -> drawArt(image ?: dark, Offset.Zero, size.width, tone) }
             },
         )
         Spacer(
-            modifier = Modifier.matchParentSize().drawBehind {
+            modifier = Modifier.matchParentSize().litBy(light, near = true).drawBehind {
                 val unit = size.width / BeadCabinetArt.WIDTH
                 scale(unit, pivot = Offset.Zero) {
                     drawBead(cake, CAKE_FOOT, BeadCabinetArt.Crown, CROWN_BEAD, Waiting)
@@ -93,10 +93,13 @@ internal fun BeadCabinetView(
                     }
                     cabinet.chosenIndex()?.let { drawChosen(BeadCabinetArt.cell(it)) }
                 }
-                labels?.draw(this, unit)
             },
         )
-        if (onChoose != null) SlotButtons(cabinet = cabinet, scale = scale, onChoose = onChoose)
+        // 글자는 빛을 받지 않는다
+        Spacer(
+            modifier = Modifier.matchParentSize().drawBehind { labels.draw(this, size.width / BeadCabinetArt.WIDTH) },
+        )
+        SlotButtons(cabinet = cabinet, scale = scale, onChoose = onChoose)
     }
 }
 
@@ -130,14 +133,12 @@ private fun SlotButtons(cabinet: BeadCabinet, scale: Float, onChoose: (LocalDate
 
 private fun BeadCabinet.chosenIndex(): Int? = slots.indexOfFirst { it.day.date == chosen }.takeIf { it >= 0 }
 
-/** 받은 칸은 등이 켜진 그림에서 그 칸만 오려 겹치고, 받지 못한 칸은 그늘을 한 겹 더 드리운다. */
+/** 받은 칸은 등이 켜진 그림에서 그 칸만 오려 겹치고, 받지 못한 칸은 어두운 그대로 둔다. */
 private fun DrawScope.drawSlot(slot: BeadSlot, cell: Rect, lit: ImageBitmap, beads: EventBeadImages) {
     if (slot.isEarned) {
         clipPath(cell.carved()) {
             drawPicture(lit, Rect(0f, 0f, BeadCabinetArt.WIDTH, BeadCabinetArt.HEIGHT))
         }
-    } else {
-        drawPath(cell.carved(), SlotShade)
     }
     beads[slot.day.bead]?.let {
         drawBead(it.image, it.foot, cell, SLOT_BEAD, filter = if (slot.isEarned) null else Unearned)
@@ -152,7 +153,7 @@ private fun Rect.carved(): Path = Path().apply {
 /** 구슬의 밑([foot])이 선반에 닿게 놓는다. */
 private fun DrawScope.drawBead(image: ImageBitmap, foot: Float, cell: Rect, side: Float, filter: ColorFilter?) {
     val seat = BeadCabinetArt.seat(cell)
-    // 선반에 닿은 자리의 그늘. 칸 밖의 선반 앞면에는 지지 않는다
+    // 선반에 닿은 자리의 그늘. 칸 밖의 벽에는 지지 않는다
     clipRect(cell.left, cell.top, cell.right, cell.bottom) {
         drawOval(
             color = ContactShade,
@@ -163,7 +164,7 @@ private fun DrawScope.drawBead(image: ImageBitmap, foot: Float, cell: Rect, side
     drawPicture(image, Rect(Offset(seat.x - side / 2, seat.y - side * foot), Size(side, side)), filter)
 }
 
-/** 고른 칸의 안쪽에 두르는 가는 밝은 테. */
+/** 고른 칸에 두르는 가는 테. */
 private fun DrawScope.drawChosen(cell: Rect) {
     val inside = cell.deflate(CHOSEN_LINE / 2)
     drawRoundRect(ChosenLine, inside.topLeft, inside.size, CornerRadius(BeadCabinetArt.ROUND), Stroke(CHOSEN_LINE))
@@ -186,10 +187,10 @@ private fun DrawScope.drawPicture(image: ImageBitmap, place: Rect, filter: Color
 /** 한 칸에 적는 글: 그날의 짧은 이름과 날짜. */
 private class SlotLabel(val name: String, val date: String, val isEarned: Boolean)
 
-/** 선반에 새긴 날짜의 색: 받은 칸과 받지 못한 칸. */
+/** 벽에 적은 날짜의 색: 받은 칸과 받지 못한 칸. */
 private data class LabelInk(val lit: Color, val dim: Color)
 
-/** 선반 앞면에 새긴 날짜. */
+/** 칸 아래 벽에 적은 날짜와 칸 속의 이름. */
 private class CabinetLabels(
     private val measurer: TextMeasurer,
     private val style: TextStyle,
@@ -263,7 +264,7 @@ private const val CAKE_FOOT = 0.921f
 /** 아직 받지 못한 구슬: 색과 밝기를 덜어 어두운 칸에 잠긴 듯 보인다. 무엇인지는 알아볼 수 있다. */
 private val Unearned = dimmed(saturation = 0.42f, brightness = 0.52f)
 
-/** 햇살이 드는 지붕 아래의 생일 구슬. 칸이 밝아 조금만 가라앉힌다. */
+/** 넓은 칸의 생일 구슬. 칸이 밝아 조금만 가라앉힌다. */
 private val Waiting = dimmed(saturation = 0.45f, brightness = 0.62f)
 
 private fun dimmed(saturation: Float, brightness: Float) = ColorFilter.colorMatrix(
@@ -273,15 +274,14 @@ private fun dimmed(saturation: Float, brightness: Float) = ColorFilter.colorMatr
     },
 )
 private const val RGB = 3
-private val SlotShade = Color(0x2E2E2018)
 private val ContactShade = Color(0x4D2B1C10)
 private const val CONTACT_WIDTH = 0.62f
 private const val CONTACT_HEIGHT = 0.10f
 private const val CONTACT_LIFT = 0.6f
-private val ChosenLine = Color(0xFFFFF1D6)
+private val ChosenLine = Color(0xFF8A5C40)
 private const val CHOSEN_LINE = 1.4f
 
-// 선반 앞면에 새긴 날짜는 밝은 오크 위의 짙은 글자, 칸 속의 이름은 등이 켜졌는지에 따라 짙거나 옅다
+// 칸 아래의 날짜는 흰 벽 위의 짙은 글자, 칸 속의 이름은 등이 켜졌는지에 따라 짙거나 옅다
 private val LabelLit = DayNight(day = Color(0xFF3E2718), night = NightTones.Ink)
 private val LabelDim = DayNight(day = Color(0xFF634731), night = NightTones.Faint)
 private val NameDim = Color(0xD9F0E2CC)

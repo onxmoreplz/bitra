@@ -27,7 +27,6 @@
     <string name="archive_jar_nth">第 %1$d 瓶</string>
     <string name="archive_beads">珠子陈列柜</string>
     <string name="archive_beads_open">打开珠子陈列柜</string>
-    <string name="archive_beads_count">%1$d · %2$d / %3$d</string>
     <string name="archive_beads_next">下一颗珠子</string>
     <string name="archive_beads_today">今天的珠子</string>
     <string name="archive_beads_earned">已获得</string>
@@ -36,9 +35,6 @@
     <string name="archive_beads_birthday">生日</string>
     <string name="archive_beads_earlier">上一年</string>
     <string name="archive_beads_later">下一年</string>
-    <plurals name="archive_beads_countdown">
-        <item quantity="other">%1$d 天后</item>
-    </plurals>
     <plurals name="archive_beads_days_left">
         <item quantity="other">还有 %1$d 天</item>
     </plurals>

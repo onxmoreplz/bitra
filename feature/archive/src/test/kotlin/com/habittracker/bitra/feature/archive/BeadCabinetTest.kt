@@ -34,6 +34,14 @@ class BeadCabinetTest {
     }
 
     @Test
+    fun theLatestBeadsKeepTheOrderTheyCame() {
+        val newYear = LocalDate.of(2027, 1, 1)
+        val cabinet = checkNotNull(state(christmas, christmas, newYear, halloween).cabinet)
+        assertEquals(listOf(EventBead.PUMPKIN, EventBead.ORNAMENT), cabinet.latest(2).map { it.day.bead })
+        assertEquals(3, cabinet.latest(4).size)
+    }
+
+    @Test
     fun beforeTheFirstYearTheNextBeadIsNewYear() {
         val cabinet = checkNotNull(state(LocalDate.of(2026, 12, 29)).cabinet)
         assertEquals(2027, cabinet.year)
