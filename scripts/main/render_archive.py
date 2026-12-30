@@ -1,12 +1,10 @@
-"""보관함의 흰 벽과 트래버틴 돌을 3D 로 렌더링한다 (Blender Cycles, 2026-12-27). 돌은 모래시계 화면과 같은 재질을 조금 따뜻하게 쓴다.
+"""병 하나를 보는 화면의 트래버틴 돌과 보관함 병의 그림자를 3D 로 렌더링한다 (Blender Cycles, 2026-12-27). 돌은 모래시계 화면과 같은 재질을 조금 따뜻하게 쓴다.
 
-  archive_wall.webp            모서리에만 옅은 그늘이 있는 흰 벽. 화면에 고정된다
-  archive_stone_right.webp     다이어리를 꽂는 돌. 벽에 박혀 화면 오른쪽 끝으로 이어진다. 벽에 진 그림자까지
-  archive_floor_shadow.webp    흰 바닥에 세운 병의 그림자. 병 높이에 맞춰 줄여 모든 병이 같이 쓴다
+  archive_floor_shadow.webp    진열장 선반에 세운 병의 그림자. 병 높이에 맞춰 줄여 모든 병이 같이 쓴다
   archive_ledge.webp           병 하나와 그 메모를 보는 화면의, 양 끝이 화면 밖인 돌
   archive_jar_shadow_*.webp    그 돌 위의 병(14·30·100알)이 돌과 벽에 드리우는 그림자. 병은 앱이 그린다
 
-맨 아래의 정물은 render_archive_still.py 가 만든다.
+벽과 책 선반, 진열장은 render_archive_room.py 가 만든다 (2026-12-30).
 치수는 dp 이고 앱의 StoneImages.kt·JarPage.kt 와 같아야 한다. 원점은 돌의 끝(또는 병 가운데)과 돌 앞 윗모서리다.
 사용: python3 scripts/main/render_archive.py <임시폴더> [이름 ...] [--quick]   (저장소 루트에서)
 """
@@ -21,7 +19,7 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from render_niche import veil  # noqa: E402
-from render_hourglass_still import plaster, travertine  # noqa: E402
+from render_hourglass_still import travertine  # noqa: E402
 from render_props import ARCHIVE, camera, eased, save, unseen  # noqa: E402
 from render_room import (  # noqa: E402
     JAR, JAR_H, box, catcher, lathe, light, mesh_object, plain, reset, shoot, world)
@@ -32,14 +30,11 @@ DIST, EYE, DEPTH = 230, 40, 16        # 카메라 거리·높이, 돌이 벽에�
 JAR_Y = 7.6                           # 병 가운데 (돌 앞에서 안쪽으로)
 JARS = {100: 196, 30: 153, 14: 127}   # 병 크기별 보이는 높이 (dp)
 SCALE = 3.0
-# 돌 그림의 틀 (dp): 끝에서 바깥, 끝에서 화면 쪽, 앞 윗모서리 위, 아래
-STONE, THICK = (24, 360, 34, 170), 46
 LEDGE = (760, 60, 230)                # 폭, 앞 윗모서리 위, 아래
 LEDGE_U, LEDGE_THICK = 11.0, 58
 SHADOW = (90, 170, 190, 30)           # 병 가운데에서 왼쪽, 오른쪽, 앞 윗모서리 위, 아래
 FLOOR = (90, 210, 70, 24)             # 병 가운데에서 왼쪽, 오른쪽, 병 밑면 앞 끝에서 위, 아래
 WARM = (0.940, 0.985, 1.01)           # 돌을 조금 따뜻하게 (BGR 배율). 차가운 잿빛이 돌면 흰 벽 앞에서 탁해 보인다
-WALL_SHADE = (0.55, 0.45, 0.36)       # 그늘진 벽이 어두워지는 정도 (BGR): 붉은 쪽을 덜 어둡게 해 따뜻하다
 INK, SHADE = (24, 56, 80), 0.44         # 벽 그림자의 색(BGR)과 가장 짙은 곳
 
 
@@ -130,12 +125,6 @@ def lit_slab(tmp, name, frame, build, u=U, scale=SCALE):
     return softened(layers[1], layers[0])
 
 
-def stone(tmp):
-    # 화면 밖으로 넉넉히 길게 두어야 그림자의 다른 쪽 끝이 그림에 들어오지 않는다
-    img = lit_slab(tmp, "right", STONE, lambda: slab(0, 90, THICK / U, 1))
-    save(ARCHIVE, "archive_stone_right.webp", faded(img, bottom=30), 90)
-
-
 def ledge(tmp):
     w, above, below = LEDGE
     img = lit_slab(tmp, "ledge", (w / 2, w / 2, above, below), lambda: slab(-80, 80, LEDGE_THICK / LEDGE_U, 3), LEDGE_U, 2.25)
@@ -184,43 +173,10 @@ def floor_shadow(tmp):
     save(ARCHIVE, "archive_floor_shadow.webp", faded(img, right=30, left=10, top=12, bottom=8), 90)
 
 
-def quiet(img):
-    """앱의 바탕은 흰색이다. 햇살이 든 곳은 순백으로 두고 그늘과 흙손 자국만 아주 옅게 남긴다."""
-    v = img.astype(np.float32).mean(2)
-    dark = np.clip(1 - v / np.percentile(v, 70), 0, 1)[..., None]
-    # 머리줄과 그 아래는 순백이다. 지나가는 병이 머리줄의 흰색으로 스며든다 (앱의 UnderHeader)
-    dark = dark * np.clip((np.arange(v.shape[0]) - 200) / 400, 0, 1)[:, None, None]
-    v = 255 * (1 - dark * np.array(WALL_SHADE, np.float32) * 0.42)
-    return (v + np.random.default_rng(1).uniform(-0.4, 0.4, v.shape)).clip(0, 255).astype(np.uint8)
-
-
-def wall(tmp):
-    """창 너머로 든 햇살이 벽을 비스듬히 스친다. 움직이지 않는 바탕이라 경계는 아주 흐리게 둔다."""
-    sc = stage((206, 206, 460, 460), scale=1.5)
-    sc.render.film_transparent = False
-    box("wall", (-300, DEPTH, -200), (300, DEPTH + 2, 200), plaster(), 0)
-    a, e = math.radians(60), math.radians(30)
-    d = Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), -math.sin(e)))
-    light("SUN", tuple(-d * 500), (0, 0, 0), 2.6, 0.16, (1, 0.955, 0.90))
-    light("AREA", (-150, -160, 120), (0, 8, 0), 60000, 160)
-    world(0.42)
-    side, black = d.cross(Vector((0, 0, 1))).normalized(), plain("black", (0, 0, 0), 1)
-    up = side.cross(d).normalized()
-    slope = (side * 0.80 + up * 0.60).normalized()
-    across = d.cross(slope).normalized()
-    for at in (-46, 44):
-        c = Vector((0, DEPTH, 0)) - d * 120 + across * at
-        ob = mesh_object("shade", [tuple(c + slope * i * 300 + across * j * 13) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3)], black, smooth=False)
-        for ray in ("camera", "glossy", "transmission", "diffuse"):
-            setattr(ob, "visible_" + ray, False)
-    save(ARCHIVE, "archive_wall.webp", quiet(shoot(sc, f"{tmp}/wall.png", 64)[..., :3]), 90)
-
-
 if __name__ == "__main__":
     folder, wanted = sys.argv[1], [a for a in sys.argv[2:] if not a.startswith("-")]
     os.makedirs(folder, exist_ok=True)
-    jobs = {"wall": wall, "stone": stone, "ledge": ledge,
-            "shadows": jar_shadows, "floor": floor_shadow}
+    jobs = {"ledge": ledge, "shadows": jar_shadows, "floor": floor_shadow}
     for key, job in jobs.items():
         if not wanted or key in wanted:
             job(folder)

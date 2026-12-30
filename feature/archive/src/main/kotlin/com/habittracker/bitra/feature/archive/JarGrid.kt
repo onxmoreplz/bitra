@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
@@ -27,6 +29,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -36,7 +41,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,6 +54,7 @@ import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.WIDE_SHELF_BREAKPOINT_DP
 import com.habittracker.bitra.core.designsystem.component.drawNightHalo
+import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.designsystem.component.pickedInk
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
 import com.habittracker.bitra.core.designsystem.motion.pressFeedback
@@ -118,26 +123,40 @@ private fun HabitChoice(text: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
+/** 진열장 병의 크기: 칸의 수와 폭, 100알 병의 높이, 병이 서는 칸의 높이. */
+@Immutable
+internal class JarShelfPlan(val columns: Int, screenWidth: Dp) {
+    private val cell: Dp = (screenWidth - (VitrineSide + VitrinePost) * 2) / columns
+    val jarHeight: Dp = (cell * JAR_TO_CELL).coerceAtMost(TallestJar)
+    val opening: Dp = jarHeight + CorkRoom + HeadRoom
+}
+
 /**
- * 나란히 선 병 한 줄 (2026-12-27, 선반도 돌도 없이 흰 바닥에 세운다). 그 해의 첫 줄이면 위에 해를 적는다.
- * 병은 [columns] 칸의 너비에 맞춰 크기가 정해지고, 모자란 칸은 비워 둔다.
+ * 진열장의 한 층 (2026-12-30, 흰 바닥에 세우던 것을 바꿈). 그 해의 첫 층이면 위의 앞판에 해를 새긴다.
+ * 병은 [plan] 의 칸 너비에 맞춰 크기가 정해지고, 마지막 층에 빈 칸이 남으면 오른쪽 끝에 구슬 그릇을 둔다.
  */
 @Composable
 internal fun JarRow(
     line: JarLine,
-    columns: Int,
-    jarHeight: Dp,
-    images: StoneImages,
-    light: RoomLight,
+    index: Int,
+    plan: JarShelfPlan,
+    look: JarShelfLook,
     zone: ZoneId,
     /** 한 습관만 보는 중이면 이름 대신 몇 번째 병인지 적는다. */
     numbered: Boolean,
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.padding(bottom = RowGap)) {
-        line.year?.let { YearLabel(it) }
-        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = GridSide)) {
+    val bay = look.vitrine.bay(index)
+    val empty = plan.columns - line.jars.size
+    Column(modifier = modifier) {
+        line.year?.let { YearRail(year = it, image = bay, light = look.light) }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .vitrineBay(bay, plan.opening, look.light)
+                .padding(horizontal = VitrineSide + VitrinePost),
+        ) {
             line.jars.forEach { jar ->
                 // 습관을 골라 줄이 다시 짜일 때 앞서 그 자리에 있던 병 그림이 남지 않게 병마다 따로 기억한다
                 key(jar.key) {
@@ -145,25 +164,38 @@ internal fun JarRow(
                         jar = jar,
                         name = if (numbered) stringResource(R.string.archive_jar_nth, jar.number) else jar.title,
                         period = rememberShortPeriod(jar, zone),
-                        jarHeight = jarHeight,
-                        images = images,
-                        light = light,
+                        plan = plan,
+                        look = look,
                         onClick = { onOpen(jar.key) },
                         modifier = Modifier.weight(1f),
                     )
                 }
             }
-            repeat(columns - line.jars.size) { Spacer(modifier = Modifier.weight(1f)) }
+            repeat(empty) { slot ->
+                val cell = Modifier.weight(1f).height(plan.opening + VitrineRail)
+                if (slot == empty - 1) Bowl(look = look, plan = plan, modifier = cell) else Spacer(modifier = cell)
+            }
         }
     }
 }
 
+/** 진열장 한 층을 그리는 데 드는 그림과 빛. */
+@Immutable
+internal class JarShelfLook(val vitrine: VitrineImages, val floorShadow: ImageBitmap, val light: RoomLight)
+
+/** 병이 없는 칸에 두는 구슬 그릇. 누르는 것이 아니다. */
 @Composable
-private fun YearLabel(year: Int) {
-    Text(
-        text = year.toString(),
-        style = MaterialTheme.typography.headlineSmall.copy(fontSize = YearText, lineHeight = YearLine),
-        modifier = Modifier.padding(start = SIDE_PADDING, bottom = 4.dp).semantics { heading() },
+private fun Bowl(look: JarShelfLook, plan: JarShelfPlan, modifier: Modifier = Modifier) {
+    Spacer(
+        modifier = modifier.litBy(look.light, near = true).drawBehind {
+            val scale = (plan.jarHeight / BowlJar).coerceAtMost(1f)
+            val foot = (plan.opening - VitrineLift).toPx()
+            drawArt(
+                image = look.vitrine.bowl,
+                topLeft = Offset(center.x - (BowlCentre * scale).toPx(), foot - (BowlFoot * scale).toPx()),
+                width = (BowlWidth * scale).toPx(),
+            )
+        },
     )
 }
 
@@ -172,9 +204,8 @@ private fun JarCell(
     jar: ArchivedJarUi,
     name: String,
     period: String,
-    jarHeight: Dp,
-    images: StoneImages,
-    light: RoomLight,
+    plan: JarShelfPlan,
+    look: JarShelfLook,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -195,21 +226,50 @@ private fun JarCell(
             .semantics(mergeDescendants = true) { contentDescription = description }
             .pressFeedback(feedback),
     ) {
-        JarPicture(jar = jar, tallest = jarHeight, images = images, light = light)
-        Text(
-            text = name,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = NameText, lineHeight = NameLine),
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = NameGap, start = NameSide, end = NameSide),
-        )
-        Text(
-            text = period,
-            style = MaterialTheme.typography.bodySmall.copy(fontSize = PeriodText, lineHeight = PeriodLine),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-        )
+        Box(
+            contentAlignment = Alignment.BottomCenter,
+            modifier = Modifier.height(plan.opening).padding(bottom = VitrineLift),
+        ) {
+            JarPicture(jar = jar, tallest = plan.jarHeight, floorShadow = look.floorShadow, light = look.light)
+        }
+        NamePlate(name = name, period = period, look = look)
+    }
+}
+
+/** 앞판에 박은 황동 이름표: 습관 이름과 병을 채운 기간. */
+@Composable
+private fun NamePlate(name: String, period: String, look: JarShelfLook, modifier: Modifier = Modifier) {
+    Box(contentAlignment = Alignment.Center, modifier = modifier.fillMaxWidth().height(VitrineRail)) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = PlateSide)
+                .height(PlateHeight)
+                .litBy(look.light, near = true)
+                .drawBehind {
+                    val unit = 1.dp.toPx()
+                    val place = Rect(0f, 0f, size.width, size.height).inflate(PLATE_EDGE * unit)
+                    drawSliced(look.vitrine.plate, PlateArt, place, unit)
+                }
+                .padding(horizontal = PlateInside),
+        ) {
+            Text(
+                text = name,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = NameText, lineHeight = NameLine),
+                color = PlateInk,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = period,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = PeriodText, lineHeight = PeriodLine),
+                color = PlateSoft,
+                maxLines = 1,
+            )
+        }
     }
 }
 
@@ -218,7 +278,7 @@ private fun JarCell(
  * ([SealedJarImages]). [tallest] 는 100알 병의 높이고 작은 병은 그만큼 낮게, 같은 바닥에 선다.
  */
 @Composable
-private fun JarPicture(jar: ArchivedJarUi, tallest: Dp, images: StoneImages, light: RoomLight) {
+private fun JarPicture(jar: ArchivedJarUi, tallest: Dp, floorShadow: ImageBitmap, light: RoomLight) {
     val jarHeight = tallest * JarSceneLayout.jarScale(jar.capacity)
     val height = jarHeight / JAR_BITMAP_VISIBLE
     val width = height * JAR_BITMAP_ASPECT
@@ -242,7 +302,7 @@ private fun JarPicture(jar: ArchivedJarUi, tallest: Dp, images: StoneImages, lig
             .fillMaxWidth()
             .height(tallest + CorkRoom)
             .drawBehind { drawNightHalo(size.height, jarHeight.toPx() * JAR_GLOW, light.darkness * shown) }
-            .floorShadow(images.floorShadow, jarHeight) { shown },
+            .floorShadow(floorShadow, jarHeight) { shown },
     ) {
         picture?.let {
             // 병 밑면이 칸의 아래 끝에 닿게 그림 아래의 빈 곳만큼 내린다
@@ -278,22 +338,33 @@ private const val WIDE_FEW = 5
 private const val WIDE_MANY = 7
 private val NarrowPhone = 350.dp
 
-/** 병 줄의 양옆 여백. 칸 안에서 병이 가운데에 서므로 글의 여백([SIDE_PADDING])보다 좁다. */
-internal val GridSide = 16.dp
+/** 병 높이 ÷ 칸 너비. 넓은 칸에서는 [TallestJar] 에서 멈춘다. */
+private const val JAR_TO_CELL = 1.02f
+private val TallestJar = 120.dp
 
 /** 마개가 병 입구 위로 올라오는 자리. */
 private val CorkRoom = 14.dp
-private val RowGap = 22.dp
+private val HeadRoom = 24.dp
 
 private val ChoiceSide = 11.dp
 private val ChoiceTop = 10.dp
 private val ChoiceWidest = 160.dp
 
-private val YearText = 20.textDp
-private val YearLine = 26.textDp
-private val NameText = 13.textDp
-private val NameLine = 18.textDp
-private val NameGap = 10.dp
-private val NameSide = 3.dp
-private val PeriodText = 11.textDp
-private val PeriodLine = 16.textDp
+// 이름표 그림 (102×45dp): 황동 테 92×35dp 와 둘레 5dp
+private const val PLATE_EDGE = 5f
+private val PlateArt = SlicedArt(width = 102f, part = Rect(0f, 0f, 102f, 45f), keep = Rect(14f, 14f, 14f, 14f))
+private val PlateSide = 5.dp
+private val PlateInside = 5.dp
+private val PlateHeight = 35.dp
+private val PlateInk = Color(0xFF36291F)
+private val PlateSoft = Color(0xFF6B5A4B)
+private val NameText = 12.textDp
+private val NameLine = 16.textDp
+private val PeriodText = 10.textDp
+private val PeriodLine = 13.textDp
+
+// 그릇 그림 (114×76dp): 그릇의 밑은 왼쪽에서 52dp, 위에서 66dp. 병이 이보다 낮으면 함께 줄인다
+private val BowlWidth = 114.dp
+private val BowlCentre = 52.dp
+private val BowlFoot = 66.dp
+private val BowlJar = 112.dp

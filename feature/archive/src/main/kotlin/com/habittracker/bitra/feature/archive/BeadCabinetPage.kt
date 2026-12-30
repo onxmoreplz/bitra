@@ -33,12 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -72,7 +68,7 @@ internal fun BeadCabinetRoute(
     Box(modifier = modifier.fillMaxSize()) {
         PlasterWall(light = light, modifier = Modifier.matchParentSize())
         state.cabinet?.let { cabinet ->
-            RoomInk(light) {
+            RoomInk(light, daySoft = PlasterSoft) {
                 BeadCabinetPage(
                     cabinet = cabinet,
                     light = light,
@@ -82,51 +78,6 @@ internal fun BeadCabinetRoute(
         }
     }
     NightSystemBars(night = dayPart == DayPart.NIGHT)
-}
-
-/** 보관함 목록에 걸린 작은 장식장과 그 옆의 이름. 누르면 가까이 다가간다. */
-@Composable
-internal fun BeadCabinetCorner(
-    cabinet: BeadCabinet,
-    light: RoomLight,
-    screenWidth: Dp,
-    onOpen: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val label = stringResource(R.string.archive_beads_open)
-    val width = (screenWidth * CORNER_SHARE).coerceIn(NarrowCorner, WideCorner)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClickLabel = label,
-                role = Role.Button,
-                onClick = onOpen,
-            )
-            .padding(start = CornerStart),
-    ) {
-        BeadCabinetView(cabinet = cabinet, light = light, width = width)
-        Column(modifier = Modifier.weight(1f)) {
-            GroupHeading(
-                title = stringResource(R.string.archive_beads),
-                detail = stringResource(
-                    R.string.archive_beads_count, cabinet.year, cabinet.earnedCount, cabinet.slots.size,
-                ),
-            )
-            val shown = cabinet.shown
-            Column(modifier = Modifier.padding(start = SIDE_PADDING, top = 20.dp, end = 12.dp)) {
-                WallNote(text = shownStatus(cabinet))
-                Text(
-                    text = stringResource(shown.day.bead.beadName),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
-            }
-        }
-    }
 }
 
 /** 장식장을 누르면 보관함 위에 겹쳐 열리는 [BeadCabinetPage]. */
@@ -282,12 +233,6 @@ internal fun slotStatus(slot: BeadSlot, today: LocalDate): String {
         else -> pluralStringResource(R.plurals.archive_beads_days_left, left, left)
     }
 }
-
-/** 목록에 걸린 작은 장의 너비. */
-private const val CORNER_SHARE = 0.52f
-private val NarrowCorner = 160.dp
-private val WideCorner = 250.dp
-private val CornerStart = 4.dp
 
 /** 넓은 화면에서도 장이 이보다 커지지 않는다. */
 private val WidestCabinet = 480.dp

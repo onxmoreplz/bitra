@@ -1,9 +1,9 @@
 package com.habittracker.bitra.feature.archive
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +40,8 @@ import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.RoomInk
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.model.DayPart
 
 @Composable
@@ -71,8 +73,8 @@ internal fun ArchiveRoute(
 }
 
 /**
- * 보관함 (2026-12-27): 맨 위 돌에는 지난해 다이어리가 늘 꽂혀 있고, 그 아래 흰 바닥에 봉인한 병이 나란히 선다.
- * 병이 많아지면 작게 촘촘히 놓고 습관별로 골라 볼 수 있다. 목록의 끝은 정물([ArchiveStill])이 맺는다.
+ * 보관함 (2026-12-30 사용자 시안): 회벽에 다이어리를 꽂은 책 선반과 구슬 장식장이 걸리고([ArchiveWall]), 그 아래 마루에
+ * 봉인한 병을 넣은 진열장이 선다([JarRow]). 병이 많아지면 층이 늘고, 작게 촘촘히 놓으며 습관별로 골라 볼 수 있다.
  * 병을 누르면 [JarPageOverlay] 가 그 병과 메모를 보인다.
  */
 @Composable
@@ -84,7 +86,7 @@ internal fun ArchiveScreen(
     light: RoomLight = rememberCloseUpLight(null),
 ) {
     // 화면 전체가 벽이라 글과 아이콘이 모두 벽의 글자색을 따른다
-    RoomInk(light) {
+    RoomInk(light, daySoft = PlasterSoft) {
         ArchiveRoom(state = state, light = light, onIntent = onIntent, onBack = onBack, modifier = modifier)
     }
 }
@@ -100,17 +102,25 @@ private fun ArchiveRoom(
     Box(modifier = modifier.fillMaxSize()) {
         PlasterWall(light = light, modifier = Modifier.matchParentSize())
         val images = rememberStoneImages()
-        Column(
-            modifier = Modifier.fillMaxSize().windowInsetsPadding(
-                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-            ),
-        ) {
-            BitraScreenHeader(
-                backDescription = stringResource(R.string.archive_back),
-                onBack = onBack,
-                title = stringResource(R.string.archive_title),
-            )
-            BoxWithConstraints(modifier = Modifier.weight(1f).clipToBounds().mistyTop()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // 머리줄은 벽 앞의 흰 띠다. 벽과 가구가 그 뒤로 지나간다
+            Box(
+                modifier = Modifier.background(HeaderPaper.now).windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                ),
+            ) {
+                BitraScreenHeader(
+                    backDescription = stringResource(R.string.archive_back),
+                    onBack = onBack,
+                    title = stringResource(R.string.archive_title),
+                )
+            }
+            BoxWithConstraints(
+                modifier = Modifier
+                    .weight(1f)
+                    .clipToBounds()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            ) {
                 val width = maxWidth
                 if (!state.isLoading) {
                     Collection(state = state, images = images, light = light, screenWidth = width, onIntent = onIntent)
@@ -130,65 +140,52 @@ private fun Collection(
     screenWidth: Dp,
     onIntent: (ArchiveIntent) -> Unit,
 ) {
-    val diaries = remember(state.diaries) { DiaryRow(state.diaries.sortedBy { it.year }) }
     // 습관을 골라도 병의 크기는 그대로다: 칸 수는 모든 병의 수로 정한다
     val columns = jarColumns(state.jars.size, screenWidth)
+    val plan = remember(columns, screenWidth) { JarShelfPlan(columns, screenWidth) }
     val shown = state.shownJars
-    val lines = remember(shown, columns, state.zone) { ArchiveReducer.lines(shown, columns, state.zone) }
+    // 병이 하나도 없어도 진열장은 빈 층 하나로 서 있다
+    val lines = remember(shown, columns, state.zone) {
+        ArchiveReducer.lines(shown, columns, state.zone).ifEmpty { listOf(JarLine(year = null, jars = emptyList())) }
+    }
+    val vitrine = rememberVitrineImages()
+    val look = remember(vitrine, images, light) { JarShelfLook(vitrine, images.floorShadow, light) }
     val bottomBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val emptySlots = columns - (lines.lastOrNull()?.jars?.size ?: columns)
-    val cell = (screenWidth - GridSide * 2) / columns
-    val jarHeight = (cell * JAR_TO_CELL).coerceAtMost(TallestJar)
-    val overlap = stillOverlap(freeWidth = cell * emptySlots, screenWidth = screenWidth)
-    LazyColumn(
-        contentPadding = PaddingValues(top = LIST_TOP, bottom = bottomBar),
-        verticalArrangement = LastAtBottom,
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        item(key = "diaries") {
-            DiaryStone(
-                row = diaries,
-                images = images,
-                light = light,
-                screenWidth = screenWidth,
-                onOpen = { onIntent(ArchiveIntent.OpenDiary(it)) },
-            )
+    LazyColumn(modifier = Modifier.fillMaxSize()) {
+        item(key = "wall") {
+            ArchiveWall(state = state, light = light, screenWidth = screenWidth, onIntent = onIntent)
         }
-        state.cabinet?.let { cabinet ->
-            item(key = "beads") {
-                BeadCabinetCorner(
-                    cabinet = cabinet,
-                    light = light,
-                    screenWidth = screenWidth,
-                    onOpen = { onIntent(ArchiveIntent.OpenBeadCabinet) },
+        item(key = "jars") { JarsHeading(state = state, start = WallPlan(screenWidth).start) }
+        if (state.canChooseHabit) {
+            item(key = "habits") {
+                HabitChoices(
+                    state = state,
+                    onChoose = { onIntent(ArchiveIntent.ShowHabit(it)) },
+                    modifier = Modifier.padding(bottom = CHOICES_BOTTOM),
                 )
             }
         }
-        item(key = "jars") { JarsHeading(state) }
-        if (state.canChooseHabit) {
-            item(key = "habits") { HabitChoices(state = state, onChoose = { onIntent(ArchiveIntent.ShowHabit(it)) }) }
-        }
-        items(lines, key = { it.jars.first().key }) { line ->
+        item(key = "top") { VitrineTop(images = vitrine, light = light) }
+        itemsIndexed(lines, key = { _, line -> line.jars.firstOrNull()?.key ?: "empty" }) { index, line ->
             JarRow(
                 line = line,
-                columns = columns,
-                jarHeight = jarHeight,
-                images = images,
-                light = light,
+                index = index,
+                plan = plan,
+                look = look,
                 zone = state.zone,
                 numbered = shown.size < state.jars.size,
                 onOpen = { onIntent(ArchiveIntent.OpenJar(it)) },
-                modifier = if (line === lines.last()) Modifier.overlappedBy(overlap) else Modifier,
             )
         }
-        item(key = "still") { ArchiveStill(image = images.still, light = light, screenWidth = screenWidth) }
+        item(key = "foot") { VitrineFoot(images = vitrine, light = light, bottomBar = bottomBar) }
     }
 }
 
 @Composable
-private fun JarsHeading(state: ArchiveState) = GroupHeading(
+private fun JarsHeading(state: ArchiveState, start: Dp) = GroupHeading(
     title = stringResource(R.string.archive_jars),
     detail = jarDetail(state),
+    start = start,
     modifier = Modifier.padding(top = HEADING_TOP, bottom = HEADING_BOTTOM),
 )
 
@@ -216,10 +213,9 @@ internal fun Modifier.mistyTop(): Modifier = this
 private val MIST = 20.dp
 internal val SIDE_PADDING = 24.dp
 
-/** 병 높이 ÷ 칸 너비. 넓은 칸에서는 [TallestJar] 에서 멈춘다. */
-private const val JAR_TO_CELL = 1.05f
-private val TallestJar = 128.dp
+private val HEADING_TOP = 16.dp
+private val HEADING_BOTTOM = 6.dp
+private val CHOICES_BOTTOM = 4.dp
 
-private val LIST_TOP = 8.dp
-private val HEADING_TOP = 12.dp
-private val HEADING_BOTTOM = 8.dp
+/** 시안의 옅은 미색 머리줄. 밤에는 다른 화면의 바탕과 같다. */
+private val HeaderPaper = DayNight(day = Color(0xFFF8F6F2), night = NightTones.Paper)

@@ -38,6 +38,10 @@
     <string name="archive_beads_birthday">Birthday</string>
     <string name="archive_beads_earlier">Previous year</string>
     <string name="archive_beads_later">Next year</string>
+    <plurals name="archive_beads_countdown">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
     <plurals name="archive_beads_days_left">
         <item quantity="one">In %1$d day</item>
         <item quantity="other">In %1$d days</item>

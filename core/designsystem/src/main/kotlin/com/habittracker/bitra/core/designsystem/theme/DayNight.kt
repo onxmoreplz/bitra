@@ -23,6 +23,8 @@ val ColorScheme.isNight: Boolean get() = background == NightPaper
 
 /** 밤에 여러 화면이 함께 쓰는 색. 낮의 색은 자리마다 다르지만 어두운 바탕에서는 이만큼 밝아야 읽힌다. */
 object NightTones {
+    /** 화면의 바탕. */
+    val Paper = NightPaper
     val Ink = NightInk
     val Soft = NightInkQuiet
 

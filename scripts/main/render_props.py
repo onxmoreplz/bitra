@@ -1,7 +1,7 @@
 """메인·상세 화면의 소품을 3D 로 만들어 실사 렌더링한다 (Blender Cycles, 2026-12-22). 재질·도우미는 render_room.py 것을 쓴다.
 
   wall_shelf_1~3.webp   메인 벽 선반 (판자 363×20dp + 둘레 그림자). 왼쪽 위 빛
-  diary_<해>.webp       해마다의 다이어리  diary_spine_<해>.webp, book_rack_beads.webp  보관함에 꽂은 권과 받침 구슬
+  diary_<해>.webp       해마다의 다이어리  diary_spine_<해>.webp  보관함에 꽂은 권
   jar_coaster.webp  황마 코스터
   jar_tag.webp          삼끈 나비 매듭과 이름표
   baseboard.webp        걸레받이 단면 (가로로 늘여 쓴다)
@@ -377,33 +377,6 @@ def room_around(front, wall=17.5):
     unseen(box("wall", (-200, wall, -60), (200, wall + 1, 200), plain("wall", (0.86, 0.86, 0.85), 1), 0))
 
 
-# ---------------------------------------------------------------- 보관함의 책 받침
-
-def bookend(tmp):
-    """책이 넘어지지 않게 받치는 큰 나무 구슬과 작은 흰 구슬."""
-    s, k = 3.5, SPINE_CM
-    w, h = round(88 * s), round(64 * s)
-    layers = []
-    for cast in (False, True):
-        sc = reset()
-        camera(sc, w, h, k * s, 640, 172, 50 * s, x=(88 / 2 - 6) / k)
-        for name, x, y, r, mat in (("big", 4.7, 6.4, 4.7, timber("oak", 71, axis="z", ring=0.75, core=(7.0, 2.0), dye=(1.06, 0.98, 0.88), rough=0.38)),
-                                   ("small", 11.6, 5.0, 2.7, plain("ivory", (0.80, 0.765, 0.69), 0.42))):
-            bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=(x, y, r), segments=96, ring_count=64)
-            ob = bpy.context.object
-            bpy.ops.object.shade_smooth()
-            ob.data.materials.append(mat)
-            ob.rotation_euler = (0.5, 0.35, 0.3)
-        if cast:
-            catcher((-60, -0.4, -1), (90, 17, 0))
-        else:
-            room_around(-0.4)
-        world(0.62)
-        light("AREA", (-250, -230, 330), (0, 0, 0), 400000, 90)
-        layers.append(shoot(sc, f"{tmp}/bookend_{int(cast)}.png", 160 if not cast else 64))
-    save(ARCHIVE, "book_rack_beads.webp", over(layers[0], shade_only(layers[1], 0.80, 0.08, (8, 6))), 94)
-
-
 # ---------------------------------------------------------------- 코스터
 
 def strand(tubes, pts, radius, rng, plies=3, twist=2.4, seg=6, hair=2):
@@ -637,7 +610,7 @@ def baseboard(tmp):
     save(LIST, "baseboard.webp", out_img.astype(np.uint8), 101)
 
 
-ALL = {"wall_shelf": wall_shelf, "diary": diary, "spine": spine, "bookend": bookend, "coaster": coaster,
+ALL = {"wall_shelf": wall_shelf, "diary": diary, "spine": spine, "coaster": coaster,
        "tag": tag, "baseboard": baseboard}
 
 if __name__ == "__main__":

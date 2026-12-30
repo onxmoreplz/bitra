@@ -14,14 +14,17 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.res.imageResource
@@ -54,7 +57,7 @@ import java.time.LocalDate
 import kotlin.math.roundToInt
 
 /**
- * 기념일 구슬 장식장 한 채 (2026-12-29 사용자 요청). 받지 못한 칸은 등이 꺼져 어둡고, 받은 칸만 등이 켜진다.
+ * 기념일 구슬 장식장 한 채 (2026-12-29 사용자 요청, 2026-12-30 시안대로 밝은 오크). 받지 못한 칸은 등이 꺼져 어둡고, 받은 칸만 등이 켜진다.
  * [onChoose] 를 주면 칸마다 누를 수 있고 선반에 날짜를 새긴다. 멀리서 보는 작은 장에는 주지 않는다.
  */
 @Composable
@@ -128,15 +131,20 @@ private fun BeadCabinet.chosenIndex(): Int? = slots.indexOfFirst { it.day.date =
 /** 받은 칸은 등이 켜진 그림에서 그 칸만 오려 겹치고, 받지 못한 칸은 그늘을 한 겹 더 드리운다. */
 private fun DrawScope.drawSlot(slot: BeadSlot, cell: Rect, lit: ImageBitmap, beads: EventBeadImages) {
     if (slot.isEarned) {
-        clipRect(cell.left, cell.top, cell.right, cell.bottom) {
+        clipPath(cell.carved()) {
             drawPicture(lit, Rect(0f, 0f, BeadCabinetArt.WIDTH, BeadCabinetArt.HEIGHT))
         }
     } else {
-        drawRect(color = SlotShade, topLeft = cell.topLeft, size = cell.size)
+        drawPath(cell.carved(), SlotShade)
     }
     beads[slot.day.bead]?.let {
         drawBead(it.image, it.foot, cell, SLOT_BEAD, filter = if (slot.isEarned) null else Unearned)
     }
+}
+
+/** 모서리를 둥글게 파낸 칸의 모양. */
+private fun Rect.carved(): Path = Path().apply {
+    addRoundRect(RoundRect(this@carved, CornerRadius(BeadCabinetArt.ROUND)))
 }
 
 /** 구슬의 밑([foot])이 선반에 닿게 놓는다. */
@@ -156,7 +164,7 @@ private fun DrawScope.drawBead(image: ImageBitmap, foot: Float, cell: Rect, side
 /** 고른 칸의 안쪽에 두르는 가는 밝은 테. */
 private fun DrawScope.drawChosen(cell: Rect) {
     val inside = cell.deflate(CHOSEN_LINE / 2)
-    drawRoundRect(ChosenLine, inside.topLeft, inside.size, CornerRadius(2f), Stroke(CHOSEN_LINE))
+    drawRoundRect(ChosenLine, inside.topLeft, inside.size, CornerRadius(BeadCabinetArt.ROUND), Stroke(CHOSEN_LINE))
 }
 
 private fun DrawScope.drawPicture(image: ImageBitmap, place: Rect, filter: ColorFilter? = null) {
@@ -212,7 +220,7 @@ private class CabinetLabels(
         val center = Offset(cell.center.x, cell.top + NAME_DROP) * unit
         drawText(
             textLayoutResult = layout,
-            color = if (isEarned) NameLit else LabelDim,
+            color = if (isEarned) NameLit else NameDim,
             topLeft = center - Offset(layout.size.width / 2f, layout.size.height / 2f),
         )
     }
@@ -242,7 +250,7 @@ private const val CROWN_BEAD = 84f
 private const val CAKE_FOOT = 0.921f
 
 /** 아직 받지 못한 구슬: 색과 밝기를 덜어 어두운 칸에 잠긴 듯 보인다. 무엇인지는 알아볼 수 있다. */
-private val Unearned = dimmed(saturation = 0.30f, brightness = 0.42f)
+private val Unearned = dimmed(saturation = 0.42f, brightness = 0.52f)
 
 /** 햇살이 드는 지붕 아래의 생일 구슬. 칸이 밝아 조금만 가라앉힌다. */
 private val Waiting = dimmed(saturation = 0.45f, brightness = 0.62f)
@@ -254,16 +262,19 @@ private fun dimmed(saturation: Float, brightness: Float) = ColorFilter.colorMatr
     },
 )
 private const val RGB = 3
-private val SlotShade = Color(0x573A2C22)
+private val SlotShade = Color(0x2E2E2018)
 private val ContactShade = Color(0x4D2B1C10)
 private const val CONTACT_WIDTH = 0.62f
 private const val CONTACT_HEIGHT = 0.10f
 private const val CONTACT_LIFT = 0.6f
 private val ChosenLine = Color(0xFFFFF1D6)
 private const val CHOSEN_LINE = 1.4f
-private val LabelLit = Color(0xFFFFEBCB)
-private val LabelDim = Color(0xB3E9D8C0)
-private val NameLit = Color(0xFF5A3D2B)
+
+// 선반 앞면에 새긴 날짜는 밝은 오크 위의 짙은 글자, 칸 속의 이름은 등이 켜졌는지에 따라 짙거나 옅다
+private val LabelLit = Color(0xFF3E2718)
+private val LabelDim = Color(0xFF634731)
+private val NameDim = Color(0xD9F0E2CC)
+private val NameLit = Color(0xFF432B1B)
 private val LabelSize = 9.5.textDp
 private val NameSize = 8.textDp
 

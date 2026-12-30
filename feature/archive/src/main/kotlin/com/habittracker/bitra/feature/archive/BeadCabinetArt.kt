@@ -13,20 +13,23 @@ internal object BeadCabinetArt {
     const val HEIGHT = 704f
 
     /** 장의 아래 끝. 그 밑은 벽에 진 그림자다. */
-    const val FOOT = 656f
+    const val FOOT = 650f
 
     const val COLUMNS = 5
     private const val ROWS = 6
     const val SLOTS = COLUMNS * ROWS
 
-    private const val LEFT = 34f
-    private const val CELL = 66f
-    private const val DIVIDER = 3.5f
-    private const val FIRST_ROW = 159f
+    private const val LEFT = 33f
+    private const val CELL = 64f
+    private const val DIVIDER = 6.5f
+    private const val FIRST_ROW = 158f
     private const val OPENING = 68f
     private const val SHELF = 15f
 
-    val Crown = Rect(LEFT, 26f, 378f, 144f)
+    /** 통판을 둥글게 파낸 칸의 모서리. */
+    const val ROUND = 8f
+
+    val Crown = Rect(LEFT, 25f, 379f, 143f)
 
     /** [index] 번째 구슬의 칸. */
     fun cell(index: Int): Rect = Rect(
@@ -47,6 +50,6 @@ internal object BeadCabinetArt {
     fun label(cell: Rect): Offset = Offset(cell.center.x, cell.bottom + SHELF / 2)
 
     private const val EYE_X = 206f
-    private const val EYE_Y = 270.4f
+    private const val EYE_Y = 269.6f
     private const val DEPTH = 330f / 334f
 }

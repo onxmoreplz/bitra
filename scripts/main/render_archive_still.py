@@ -1,11 +1,12 @@
-"""보관함 맨 아래의 정물을 3D 로 렌더링한다 (Blender Cycles, 2026-12-27).
+"""정물(화병과 마른 루나리아, 구슬 그릇)을 3D 로 렌더링한다 (Blender Cycles, 2026-12-27).
+
+2026-12-30 부터 앱에는 구슬 그릇만 남아 진열장의 빈 칸에 선다 (render_archive_room.py 의 bowl 이 이 파일의 그릇을 쓴다).
 
 구김이 남은 리넨 위에 흙빛 화병과 마른 루나리아, 구슬 몇 알이 든 나무 그릇. 병과 같은 바닥에 같은 크기로 놓인 물건이라
 치수를 병에 맞췄다 (병 22cm = 화면 128dp). 해는 왼쪽 앞 위 하나이고 그림자는 오른쪽으로 진다.
 
-  archive_still.webp   412×400dp. 오른쪽 끝을 화면 끝에 맞춘다. 위 절반은 가지가 오른쪽에만 있어 마지막 줄의 병과 나란히 선다
+  still.png   412×400dp. 임시 폴더에만 둔다
 
-치수는 앱의 ArchiveStill.kt 와 같아야 한다.
 사용: python3 scripts/main/render_archive_still.py <임시폴더> [--quick]   (저장소 루트에서)
 """
 import math
@@ -20,7 +21,7 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from render_props import ARCHIVE, camera, resample, save, timber  # noqa: E402
+from render_props import camera, resample, timber  # noqa: E402
 from render_room import (  # noqa: E402
     Tubes, add, bead_material, lathe, light, material, math_node, mesh_object, mix, plain, ramp, reset, shoot, world)
 
@@ -346,10 +347,7 @@ def still(tmp):
     out = own + cast * (1 - own)
     rgb = (solid[..., :3].astype(np.float32) * own[..., None] + np.array(INK, np.float32) * (cast * (1 - own))[..., None]) / np.maximum(out, 1e-6)[..., None]
     img = np.dstack([rgb, out * 255]).clip(0, 255).astype(np.uint8)
-    if QUICK:
-        cv2.imwrite(f"{tmp}/still.png", img)
-    else:
-        save(ARCHIVE, "archive_still.webp", img, 88)
+    cv2.imwrite(f"{tmp}/still.png", img)
 
 
 if __name__ == "__main__":

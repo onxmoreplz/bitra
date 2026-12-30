@@ -36,6 +36,9 @@
     <string name="archive_beads_birthday">生日</string>
     <string name="archive_beads_earlier">上一年</string>
     <string name="archive_beads_later">下一年</string>
+    <plurals name="archive_beads_countdown">
+        <item quantity="other">%1$d 天后</item>
+    </plurals>
     <plurals name="archive_beads_days_left">
         <item quantity="other">还有 %1$d 天</item>
     </plurals>

@@ -42,6 +42,11 @@
     <string name="archive_beads_birthday">Cumpleaños</string>
     <string name="archive_beads_earlier">Año anterior</string>
     <string name="archive_beads_later">Año siguiente</string>
+    <plurals name="archive_beads_countdown">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
     <plurals name="archive_beads_days_left">
         <item quantity="one">Falta %1$d día</item>
         <item quantity="many">Faltan %1$d días</item>
