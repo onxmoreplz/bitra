@@ -1,0 +1,183 @@
+  bash arg: -p
+  bash arg: com.habittracker.bitra
+  bash arg: -s
+  bash arg: 2081711
+  bash arg: --throttle
+  bash arg: 100
+  bash arg: --pct-touch
+  bash arg: 52
+  bash arg: --pct-motion
+  bash arg: 22
+  bash arg: --pct-nav
+  bash arg: 4
+  bash arg: --pct-majornav
+  bash arg: 4
+  bash arg: --pct-syskeys
+  bash arg: 4
+  bash arg: --pct-appswitch
+  bash arg: 3
+  bash arg: --pct-anyevent
+  bash arg: 11
+  bash arg: --ignore-timeouts
+  bash arg: --ignore-security-exceptions
+  bash arg: --monitor-native-crashes
+  bash arg: -v
+  bash arg: 3000
+:Monkey: seed=2081711 count=3000
+:AllowPackage: com.habittracker.bitra
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 52.0%
+//   1: 22.0%
+//   2: 0.0%
+//   3: 0.0%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 4.0%
+//   7: 4.0%
+//   8: 4.0%
+//   9: 3.0%
+//   10: 0.0%
+//   11: 11.0%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    //[calendar_time:2026-12-30 12:46:34.219  system_uptime:2785678]
+    // Sending event #100
+    //[calendar_time:2026-12-30 12:46:34.320  system_uptime:2785779]
+    // Sending event #100
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    //[calendar_time:2026-12-30 12:46:39.630  system_uptime:2791088]
+    // Sending event #200
+    //[calendar_time:2026-12-30 12:46:39.730  system_uptime:2791188]
+    // Sending event #200
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    //[calendar_time:2026-12-30 12:46:43.826  system_uptime:2795285]
+    // Sending event #300
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    //[calendar_time:2026-12-30 12:46:46.630  system_uptime:2798088]
+    // Sending event #400
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.contacts/com.android.contacts.activities.PeopleActivity } in package com.google.android.contacts
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    //[calendar_time:2026-12-30 12:46:49.749  system_uptime:2801207]
+    // Sending event #500
+    //[calendar_time:2026-12-30 12:46:49.849  system_uptime:2801307]
+    // Sending event #500
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } in package com.google.android.apps.nexuslauncher
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.android.camera2/com.android.camera.CameraLauncher } in package com.android.camera2
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.contacts/com.android.contacts.activities.PeopleActivity } in package com.google.android.contacts
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.dialer/.extensions.GoogleDialtactsActivity } in package com.google.android.dialer
+    //[calendar_time:2026-12-30 12:46:56.704  system_uptime:2808163]
+    // Sending event #600
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    //[calendar_time:2026-12-30 12:47:00.817  system_uptime:2812275]
+    // Sending event #700
+    //[calendar_time:2026-12-30 12:47:05.095  system_uptime:2816553]
+    // Sending event #800
+    //[calendar_time:2026-12-30 12:47:05.197  system_uptime:2816655]
+    // Sending event #800
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    //[calendar_time:2026-12-30 12:47:09.447  system_uptime:2820906]
+    // Sending event #900
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } in package com.google.android.apps.nexuslauncher
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.contacts/com.android.contacts.activities.PeopleActivity } in package com.google.android.contacts
+    //[calendar_time:2026-12-30 12:47:12.908  system_uptime:2824366]
+    // Sending event #1000
+    //[calendar_time:2026-12-30 12:47:13.008  system_uptime:2824467]
+    // Sending event #1000
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } in package com.google.android.apps.nexuslauncher
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.youtube/.app.honeycomb.Shell$HomeActivity } in package com.google.android.youtube
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.apps.maps/com.google.android.maps.MapsActivity } in package com.google.android.apps.maps
+    //[calendar_time:2026-12-30 12:47:18.618  system_uptime:2830076]
+    // Sending event #1100
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    //[calendar_time:2026-12-30 12:47:24.353  system_uptime:2835811]
+    // Sending event #1200
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    //[calendar_time:2026-12-30 12:47:28.126  system_uptime:2839584]
+    // Sending event #1300
+    //[calendar_time:2026-12-30 12:47:28.226  system_uptime:2839684]
+    // Sending event #1300
+    //[calendar_time:2026-12-30 12:47:32.548  system_uptime:2844006]
+    // Sending event #1400
+    //[calendar_time:2026-12-30 12:47:32.649  system_uptime:2844107]
+    // Sending event #1400
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } in package com.google.android.apps.nexuslauncher
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } in package com.google.android.apps.nexuslauncher
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=content://com.android.calendar/... cmp=com.google.android.calendar/com.android.calendar.AllInOneActivity } in package com.google.android.calendar
+    //[calendar_time:2026-12-30 12:47:38.417  system_uptime:2849875]
+    // Sending event #1500
+    //[calendar_time:2026-12-30 12:47:38.524  system_uptime:2849982]
+    // Sending event #1500
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    //[calendar_time:2026-12-30 12:47:43.258  system_uptime:2854716]
+    // Sending event #1600
+    //[calendar_time:2026-12-30 12:47:43.416  system_uptime:2854874]
+    // Sending event #1600
+    // Allowing start of Intent { cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    //[calendar_time:2026-12-30 12:47:48.879  system_uptime:2860337]
+    // Sending event #1700
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    //[calendar_time:2026-12-30 12:47:53.067  system_uptime:2864526]
+    // Sending event #1800
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } in package com.google.android.apps.nexuslauncher
+    //[calendar_time:2026-12-30 12:47:57.135  system_uptime:2868593]
+    // Sending event #1900
+    //[calendar_time:2026-12-30 12:47:57.294  system_uptime:2868752]
+    // Sending event #1900
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.googlequicksearchbox/.SearchActivity } in package com.google.android.googlequicksearchbox
+    //[calendar_time:2026-12-30 12:48:02.466  system_uptime:2873924]
+    // Sending event #2000
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.habittracker.bitra/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.habittracker.bitra/.MainActivity } in package com.habittracker.bitra
+    //[calendar_time:2026-12-30 12:48:07.639  system_uptime:2879097]
+    // Sending event #2100
+    //[calendar_time:2026-12-30 12:48:07.739  system_uptime:2879198]
+    // Sending event #2100
+** Monkey aborted due to error.
+Events injected: 2118
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=97837ms (0ms mobile, 0ms wifi, 97837ms not connected)
