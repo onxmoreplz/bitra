@@ -46,9 +46,14 @@ internal object BeadCabinetArt {
         y = EYE_Y + (cell.bottom - EYE_Y) * DEPTH,
     )
 
-    /** 날짜를 적는 선반 앞면의 한가운데. */
-    fun label(cell: Rect): Offset = Offset(cell.center.x, cell.bottom + SHELF / 2)
+    /** 날짜를 적는 선반 앞면의 한가운데. 지붕 칸은 튀어나온 턱 아래에, 맨 아랫줄은 얇은 밑판에 적는다. */
+    fun label(cell: Rect): Offset {
+        val drop = if (cell == Crown) SHELF - CROWN_LABEL else SHELF / 2
+        return Offset(cell.center.x, minOf(cell.bottom + drop, FOOT - FOOT_LABEL))
+    }
 
+    private const val CROWN_LABEL = 4.5f
+    private const val FOOT_LABEL = 5f
     private const val EYE_X = 206f
     private const val EYE_Y = 269.6f
     private const val DEPTH = 330f / 334f

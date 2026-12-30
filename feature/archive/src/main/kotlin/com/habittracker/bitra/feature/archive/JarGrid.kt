@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.DotGap
 import com.habittracker.bitra.core.designsystem.component.PickedDot
@@ -129,6 +130,9 @@ internal class JarShelfPlan(val columns: Int, screenWidth: Dp) {
     private val cell: Dp = (screenWidth - (VitrineSide + VitrinePost) * 2) / columns
     val jarHeight: Dp = (cell * JAR_TO_CELL).coerceAtMost(TallestJar)
     val opening: Dp = jarHeight + CorkRoom + HeadRoom
+
+    /** 이름표의 기간. 칸이 좁으면 "11/16 – 12/20" 이 한 줄에 들어가게 줄인다. */
+    val periodText: TextUnit = if (cell < RoomyCell) SmallPeriodText else PeriodText
 }
 
 /**
@@ -150,7 +154,7 @@ internal fun JarRow(
     val bay = look.vitrine.bay(index)
     val empty = plan.columns - line.jars.size
     Column(modifier = modifier) {
-        line.year?.let { YearRail(year = it, image = bay, light = look.light) }
+        line.year?.let { YearRail(year = it, image = bay, light = look.light, first = index == 0) }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -232,13 +236,19 @@ private fun JarCell(
         ) {
             JarPicture(jar = jar, tallest = plan.jarHeight, floorShadow = look.floorShadow, light = look.light)
         }
-        NamePlate(name = name, period = period, look = look)
+        NamePlate(name = name, period = period, periodText = plan.periodText, look = look)
     }
 }
 
 /** 앞판에 박은 황동 이름표: 습관 이름과 병을 채운 기간. */
 @Composable
-private fun NamePlate(name: String, period: String, look: JarShelfLook, modifier: Modifier = Modifier) {
+private fun NamePlate(
+    name: String,
+    period: String,
+    periodText: TextUnit,
+    look: JarShelfLook,
+    modifier: Modifier = Modifier,
+) {
     Box(contentAlignment = Alignment.Center, modifier = modifier.fillMaxWidth().height(VitrineRail)) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -265,9 +275,10 @@ private fun NamePlate(name: String, period: String, look: JarShelfLook, modifier
             )
             Text(
                 text = period,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = PeriodText, lineHeight = PeriodLine),
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = periodText, lineHeight = PeriodLine),
                 color = PlateSoft,
                 maxLines = 1,
+                softWrap = false,
             )
         }
     }
@@ -353,14 +364,16 @@ private val ChoiceWidest = 160.dp
 // 이름표 그림 (102×45dp): 황동 테 92×35dp 와 둘레 5dp
 private const val PLATE_EDGE = 5f
 private val PlateArt = SlicedArt(width = 102f, part = Rect(0f, 0f, 102f, 45f), keep = Rect(14f, 14f, 14f, 14f))
-private val PlateSide = 5.dp
-private val PlateInside = 5.dp
+private val PlateSide = 4.dp
+private val PlateInside = 2.5.dp
 private val PlateHeight = 35.dp
 private val PlateInk = Color(0xFF36291F)
 private val PlateSoft = Color(0xFF6B5A4B)
 private val NameText = 12.textDp
 private val NameLine = 16.textDp
 private val PeriodText = 10.textDp
+private val SmallPeriodText = 9.textDp
+private val RoomyCell = 92.dp
 private val PeriodLine = 13.textDp
 
 // 그릇 그림 (114×76dp): 그릇의 밑은 왼쪽에서 52dp, 위에서 66dp. 병이 이보다 낮으면 함께 줄인다

@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.litBy
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.designsystem.theme.textDp
 
 /** 진열장의 상판. */
@@ -50,21 +52,30 @@ internal fun Modifier.vitrineBay(image: ImageBitmap, opening: Dp, light: RoomLig
     }
 }
 
-/** 해가 바뀌는 층 위에 두는 앞판. 왼쪽에 해를 새긴다. */
+/** 해가 바뀌는 층 위에 두는 앞판. 왼쪽에 해를 새긴다. 상판 바로 아래([first])에서는 벽 그림자를 그리지 않아 이음매가 없다. */
 @Composable
-internal fun YearRail(year: Int, image: ImageBitmap, light: RoomLight, modifier: Modifier = Modifier) {
+internal fun YearRail(
+    year: Int,
+    image: ImageBitmap,
+    light: RoomLight,
+    first: Boolean,
+    modifier: Modifier = Modifier,
+) {
     Box(
         contentAlignment = Alignment.CenterStart,
         modifier = modifier
             .fillMaxWidth()
             .height(YearHeight)
-            .litBy(light, near = true)
-            .drawBehind { drawSliced(image, RailArt, vitrinePlace(size.height), 1.dp.toPx()) },
+            .drawBehind {
+                clipRect(right = if (first) size.width - VitrineSide.toPx() else size.width) {
+                    drawSliced(image, RailArt, vitrinePlace(size.height), 1.dp.toPx(), light.filter())
+                }
+            },
     ) {
         Text(
             text = year.toString(),
             style = MaterialTheme.typography.titleMedium.copy(fontSize = YearText, lineHeight = YearLine),
-            color = Engraved,
+            color = Engraved.now,
             modifier = Modifier
                 .padding(start = VitrineSide + VitrinePost + 14.dp)
                 .semantics { heading() },
@@ -162,7 +173,7 @@ private val PlanksArt =
 /** 다리와 그 앞에 보이는 마루. */
 private val FootHeight = 124.dp
 
-/** 나무에 새긴 글자. */
-private val Engraved = Color(0xFF432B1B)
+/** 나무에 새긴 글자. 밤에는 앞판이 어두워져 밝은 글자다. */
+private val Engraved = DayNight(day = Color(0xFF432B1B), night = NightTones.Soft)
 private val YearText = 16.textDp
 private val YearLine = 21.textDp

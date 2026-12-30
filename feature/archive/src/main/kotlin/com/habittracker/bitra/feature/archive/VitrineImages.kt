@@ -19,8 +19,8 @@ internal class VitrineImages(
     val plate: ImageBitmap,
     val bowl: ImageBitmap,
 ) {
-    /** 층마다 나뭇결이 되풀이되어 보이지 않게 세 그림을 돌려 쓴다. */
-    fun bay(index: Int): ImageBitmap = bays[index % bays.size]
+    /** 첫 그림은 상판 바로 아래라 벽 그림자가 막 시작한다. 그 아래 층은 나머지를 돌려 써 나뭇결이 되풀이되지 않는다. */
+    fun bay(index: Int): ImageBitmap = if (index == 0) bays[0] else bays[1 + (index - 1) % (bays.size - 1)]
 }
 
 @Composable

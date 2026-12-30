@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.jarscene.EventBeadImages
 import com.habittracker.bitra.core.jarscene.EventBeadSize
@@ -181,21 +183,27 @@ private fun DrawScope.drawPicture(image: ImageBitmap, place: Rect, filter: Color
     }
 }
 
+/** 한 칸에 적는 글: 그날의 짧은 이름과 날짜. */
+private class SlotLabel(val name: String, val date: String, val isEarned: Boolean)
+
+/** 선반에 새긴 날짜의 색: 받은 칸과 받지 못한 칸. */
+private data class LabelInk(val lit: Color, val dim: Color)
+
 /** 선반 앞면에 새긴 날짜. */
 private class CabinetLabels(
     private val measurer: TextMeasurer,
     private val style: TextStyle,
     private val nameStyle: TextStyle,
-    private val names: List<String>,
-    private val texts: List<Pair<String, Boolean>>,
+    private val slots: List<SlotLabel>,
     private val birthday: String,
+    private val ink: LabelInk,
 ) {
     fun draw(scope: DrawScope, unit: Float) = with(scope) {
         engrave(birthday, BeadCabinetArt.label(BeadCabinetArt.Crown) * unit, isEarned = false)
-        texts.forEachIndexed { index, (text, isEarned) ->
+        slots.forEachIndexed { index, slot ->
             val cell = BeadCabinetArt.cell(index)
-            engrave(text, BeadCabinetArt.label(cell) * unit, isEarned)
-            name(names[index], cell, unit, isEarned)
+            engrave(slot.date, BeadCabinetArt.label(cell) * unit, slot.isEarned)
+            name(slot.name, cell, unit, slot.isEarned)
         }
     }
 
@@ -203,7 +211,7 @@ private class CabinetLabels(
         val layout = measurer.measure(text, style)
         drawText(
             textLayoutResult = layout,
-            color = if (isEarned) LabelLit else LabelDim,
+            color = if (isEarned) ink.lit else ink.dim,
             topLeft = center - Offset(layout.size.width / 2f, layout.size.height / 2f),
         )
     }
@@ -238,9 +246,12 @@ private fun rememberCabinetLabels(cabinet: BeadCabinet): CabinetLabels {
     val names = cabinet.slots.take(BeadCabinetArt.SLOTS).map { stringResource(it.day.bead.shortDayName) }
     val format = rememberShortDate()
     val birthday = stringResource(R.string.archive_beads_birthday)
-    return remember(measurer, style, names, format, birthday, cabinet.slots) {
-        val texts = cabinet.slots.take(BeadCabinetArt.SLOTS).map { format.format(it.day.date) to it.isEarned }
-        CabinetLabels(measurer, style, nameStyle, names, texts, birthday)
+    val ink = LabelInk(lit = LabelLit.now, dim = LabelDim.now)
+    return remember(measurer, style, names, format, birthday, cabinet.slots, ink) {
+        val labels = names.zip(cabinet.slots) { name, slot ->
+            SlotLabel(name, format.format(slot.day.date), slot.isEarned)
+        }
+        CabinetLabels(measurer, style, nameStyle, labels, birthday, ink)
     }
 }
 
@@ -271,8 +282,8 @@ private val ChosenLine = Color(0xFFFFF1D6)
 private const val CHOSEN_LINE = 1.4f
 
 // 선반 앞면에 새긴 날짜는 밝은 오크 위의 짙은 글자, 칸 속의 이름은 등이 켜졌는지에 따라 짙거나 옅다
-private val LabelLit = Color(0xFF3E2718)
-private val LabelDim = Color(0xFF634731)
+private val LabelLit = DayNight(day = Color(0xFF3E2718), night = NightTones.Ink)
+private val LabelDim = DayNight(day = Color(0xFF634731), night = NightTones.Faint)
 private val NameDim = Color(0xD9F0E2CC)
 private val NameLit = Color(0xFF432B1B)
 private val LabelSize = 9.5.textDp
