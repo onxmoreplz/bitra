@@ -1,53 +1,77 @@
 package com.habittracker.bitra.feature.archive
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 
 /**
- * 구슬 장식장 그림(`scripts/main/render_bead_cabinet.py`)의 자리. 단위는 그림의 dp 이고 스크립트의 치수와 같아야 한다.
- * 맨 위 넓은 칸은 생일 구슬의 자리고, 그 아래 다섯 칸 여섯 줄에 한 해의 구슬이 날짜순으로 앉는다.
+ * 장식장 그림(`scripts/main/render_bead_cabinet.py`)의 자리. 단위는 그림의 dp 이고 스크립트의 치수와 같아야 한다.
+ * 한 해의 구슬이 날짜순으로 앉고 생일 구슬이 그 뒤에 같은 크기로 앉는다. 마지막 한 칸은 비어 있다.
+ *
+ * 같은 장을 두 모양으로 둔다: 가까이서 보는 [Page] 는 이름과 날짜를 적을 만큼 칸이 넓고, 보관함 벽의 [Shelf] 는
+ * 책 선반과 높이가 맞게 가로로 낮다.
  */
-internal object BeadCabinetArt {
-    const val WIDTH = 412f
-    const val HEIGHT = 704f
+@Immutable
+internal class BeadCabinetArt private constructor(
+    val picture: Size,
+    /** 장의 바깥 (둘레의 그림자를 뺀 자리). */
+    val body: Rect,
+    /** 칸의 둥근 모서리. */
+    val round: Float,
+    /** 구슬 그림의 한 변. */
+    val bead: Float,
+    private val grid: Grid,
+    private val eye: Eye,
+) {
+    /** 한 줄의 칸 수, 첫 칸의 자리, 칸마다 옆과 아래로 옮겨 가는 거리. */
+    private class Grid(val columns: Int, val first: Rect, val step: Offset)
 
-    const val COLUMNS = 5
-    private const val ROWS = 6
-    const val SLOTS = COLUMNS * ROWS
-
-    private const val LEFT = 33f
-    private const val CELL = 64f
-    private const val DIVIDER = 6.5f
-    private const val FIRST_ROW = 158f
-    private const val OPENING = 68f
-    private const val SHELF = 15f
-
-    /** 벽을 둥글게 파낸 칸의 모서리. */
-    const val ROUND = 8f
-    const val CROWN_ROUND = 16f
-
-    val Crown = Rect(LEFT, 25f, 379f, 143f)
+    /** 그림을 찍은 눈높이와, 구슬이 앉은 깊이에서의 배율. */
+    private class Eye(val at: Offset, val depth: Float)
 
     /** [index] 번째 구슬의 칸. */
-    fun cell(index: Int): Rect = Rect(
-        offset = Offset(
-            x = LEFT + index % COLUMNS * (CELL + DIVIDER),
-            y = FIRST_ROW + index / COLUMNS * (OPENING + SHELF),
-        ),
-        size = Size(CELL, OPENING),
-    )
+    fun cell(index: Int): Rect =
+        grid.first.translate(index % grid.columns * grid.step.x, index / grid.columns * grid.step.y)
 
     /** 구슬이 [cell] 의 선반에 닿는 자리. 선반 안쪽이라 카메라의 원근만큼 눈높이 쪽으로 다가간다. */
-    fun seat(cell: Rect): Offset = Offset(
-        x = EYE_X + (cell.center.x - EYE_X) * DEPTH,
-        y = EYE_Y + (cell.bottom - EYE_Y) * DEPTH,
-    )
+    fun seat(cell: Rect): Offset = eye.at + (cell.bottomCenter - eye.at) * eye.depth
 
-    /** 날짜를 적는 자리: [cell] 아래 벽의 한가운데. */
-    fun label(cell: Rect): Offset = Offset(cell.center.x, cell.bottom + SHELF / 2)
+    /** 날짜를 적는 선반 앞면의 한가운데. 맨 아랫줄은 얇은 밑판에 적는다. */
+    fun label(cell: Rect): Offset {
+        val shelf = grid.step.y - cell.height
+        return Offset(cell.center.x, minOf(cell.bottom + shelf / 2, body.bottom - FOOT_LABEL))
+    }
 
-    private const val EYE_X = 206f
-    private const val EYE_Y = 269.6f
-    private const val DEPTH = 330f / 334f
+    companion object {
+        /** 생일 구슬의 칸. 그 앞은 모두 한 해의 기념일이다. */
+        const val BIRTHDAY = 30
+        private const val FOOT_LABEL = 5f
+
+        val Page = BeadCabinetArt(
+            picture = Size(412f, 716f),
+            body = Rect(24f, 12f, 388f, 663f),
+            round = 8f,
+            bead = 54f,
+            grid = Grid(
+                columns = 4,
+                first = Rect(Offset(33f, 21f), Size(81.625f, 66f)),
+                step = Offset(88.125f, 81f),
+            ),
+            eye = Eye(at = Offset(206f, 272.4f), depth = 330f / 334f),
+        )
+
+        val Shelf = BeadCabinetArt(
+            picture = Size(460f, 288f),
+            body = Rect(16f, 12f, 424f, 236f),
+            round = 6f,
+            bead = 42f,
+            grid = Grid(
+                columns = 8,
+                first = Rect(Offset(24f, 20f), Size(44.625f, 46f)),
+                step = Offset(49.625f, 54f),
+            ),
+            eye = Eye(at = Offset(220f, 101.6f), depth = 330f / 332.8f),
+        )
+    }
 }

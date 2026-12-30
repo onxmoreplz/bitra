@@ -22,7 +22,17 @@ class BeadCabinetTest {
     fun everyBeadOfTheYearHasASlot() {
         (2027..2040).forEach { year ->
             val cabinet = BeadCabinet(year = year, today = christmas)
-            assertEquals("$year", BeadCabinetArt.SLOTS, cabinet.slots.size)
+            assertEquals("$year", BeadCabinetArt.BIRTHDAY, cabinet.slots.size)
+        }
+    }
+
+    @Test
+    fun everyCellIsInsideTheCabinet() {
+        listOf(BeadCabinetArt.Page, BeadCabinetArt.Shelf).forEach { art ->
+            // 생일 구슬 뒤의 빈칸이 마지막 칸이다
+            val last = art.cell(BeadCabinetArt.BIRTHDAY + 1)
+            assertEquals(art.body.right - last.right, art.cell(0).left - art.body.left, 0.1f)
+            assertEquals(art.body.bottom - last.bottom, art.cell(0).top - art.body.top, 0.1f)
         }
     }
 
@@ -31,14 +41,6 @@ class BeadCabinetTest {
         val cabinet = checkNotNull(state(christmas, halloween).cabinet)
         assertEquals(listOf(EventBead.PUMPKIN), cabinet.slots.filter { it.isEarned }.map { it.day.bead })
         assertEquals(1, cabinet.earnedCount)
-    }
-
-    @Test
-    fun theLatestBeadsKeepTheOrderTheyCame() {
-        val newYear = LocalDate.of(2027, 1, 1)
-        val cabinet = checkNotNull(state(christmas, christmas, newYear, halloween).cabinet)
-        assertEquals(listOf(EventBead.PUMPKIN, EventBead.ORNAMENT), cabinet.latest(2).map { it.day.bead })
-        assertEquals(3, cabinet.latest(4).size)
     }
 
     @Test

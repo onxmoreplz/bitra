@@ -12,30 +12,20 @@ import androidx.compose.ui.unit.IntSize
 import kotlin.math.roundToInt
 
 /** [image] 를 가로세로 비율대로 [width] 폭으로 그린다. */
-internal fun DrawScope.drawArt(
-    image: ImageBitmap,
-    topLeft: Offset,
-    width: Float,
-    tone: SliceTone = SliceTone(),
-) = drawImage(
+internal fun DrawScope.drawArt(image: ImageBitmap, topLeft: Offset, width: Float, alpha: Float = 1f) = drawImage(
     image = image,
     dstOffset = IntOffset(topLeft.x.roundToInt(), topLeft.y.roundToInt()),
     dstSize = IntSize(width.roundToInt(), (width * image.height / image.width).roundToInt()),
-    alpha = tone.alpha,
-    colorFilter = tone.filter,
+    alpha = alpha,
     filterQuality = FilterQuality.Medium,
 )
 
 /**
- * 폭과 높이를 늘여 쓰는 그림 (벽감, 책의 그림자). 단위는 그림의 dp 다.
+ * 폭과 높이를 늘여 쓰는 그림 (진열장, 이름표). 단위는 그림의 dp 다.
  * [part] 는 그림에서 쓸 자리이고, 그 네 변에서 [keep] 의 값만큼은 늘이지 않고 가운데만 늘이고 줄인다.
  */
 @Immutable
 internal class SlicedArt(val width: Float, val part: Rect, val keep: Rect)
-
-/** 그림에 입히는 빛과 짙기. */
-@Immutable
-internal class SliceTone(val alpha: Float = 1f, val filter: ColorFilter? = null)
 
 /** [art] 를 [place] 에 맞춰 그린다. 늘이지 않는 자리는 그림의 1dp 를 [unit] px 로 그린다. */
 internal fun DrawScope.drawSliced(
@@ -43,7 +33,7 @@ internal fun DrawScope.drawSliced(
     art: SlicedArt,
     place: Rect,
     unit: Float,
-    tone: SliceTone = SliceTone(),
+    filter: ColorFilter? = null,
 ) {
     val density = image.width / art.width
     val (part, keep) = art.part to art.keep
@@ -63,8 +53,7 @@ internal fun DrawScope.drawSliced(
                     srcSize = from,
                     dstOffset = IntOffset(toX[column], toY[row]),
                     dstSize = to,
-                    alpha = tone.alpha,
-                    colorFilter = tone.filter,
+                    colorFilter = filter,
                     filterQuality = FilterQuality.Medium,
                 )
             }

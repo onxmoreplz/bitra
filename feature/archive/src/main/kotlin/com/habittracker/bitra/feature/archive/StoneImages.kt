@@ -1,18 +1,23 @@
 package com.habittracker.bitra.feature.archive
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.litBy
+import com.habittracker.bitra.core.designsystem.component.restAtNight
 
 /** 보관함의 렌더링 그림 (`scripts/main/render_archive.py`): 병 그림자. 한 번만 읽어 나눠 쓴다. */
 @Immutable
@@ -39,27 +44,26 @@ internal fun rememberStoneImages(): StoneImages {
     return remember(floor, large, small, tiny) { StoneImages(floor, large, small, tiny) }
 }
 
-/** 습관 상세 화면과 같은 흰 회벽. 목록이 움직여도 제자리에 있고, 밤에는 해가 진 벽이 겹쳐 나타난다. */
+/** 햇살이 비스듬히 스치는 회벽 (2026-12-30 사용자 시안). 목록이 움직여도 제자리에 있다. */
 @Composable
 internal fun PlasterWall(light: RoomLight, modifier: Modifier = Modifier) {
-    val day = ImageBitmap.imageResource(R.drawable.archive_wall)
-    val night = nightImage(light, R.drawable.archive_wall_night)
-    Canvas(modifier = modifier) {
-        val width = maxOf(size.width, size.height * day.width / day.height)
-        drawDayAndNight(light, night) { image, tone ->
-            drawArt(image ?: day, Offset((size.width - width) / 2, 0f), width, tone)
-        }
-    }
+    Image(
+        painter = painterResource(R.drawable.archive_wall),
+        contentDescription = null,
+        alignment = Alignment.TopCenter,
+        contentScale = ContentScale.Crop,
+        modifier = modifier.restAtNight(light).litBy(light),
+    )
 }
 
-/** 벽감에 선 병이 돌과 안쪽 벽에 드리우는 그림자. [jarHeight] 는 보이는 병 높이고, 병은 이 칸의 가운데 아래 끝에 선다. */
+/** 진열장 선반에 선 병의 그림자. [jarHeight] 는 보이는 병 높이고, 병은 이 칸의 가운데 아래 끝에 선다. */
 internal fun Modifier.floorShadow(image: ImageBitmap, jarHeight: Dp, shown: () -> Float): Modifier = drawBehind {
-    val scale = jarHeight / FloorJar
+    val scale = jarHeight / LargeJarHeight
     drawArt(
         image = image,
-        topLeft = Offset(size.width / 2 - (FloorCentre * scale).toPx(), size.height - (FloorFoot * scale).toPx()),
+        topLeft = Offset(size.width / 2 - (FloorCentre * scale).toPx(), size.height - (FloorEdge * scale).toPx()),
         width = (FloorWidth * scale).toPx(),
-        tone = SliceTone(alpha = shown()),
+        alpha = shown(),
     )
 }
 
@@ -82,11 +86,10 @@ internal val ShadowHeight = 220.dp
 internal val ShadowCentre = 90.dp
 internal val ShadowEdge = 190.dp
 
-// 벽감의 병 그림자 그림 (200×144dp): 120dp 병의 가운데는 왼쪽에서 70dp, 병 밑면의 앞 끝은 위에서 137dp
-private val FloorJar = 120.dp
-private val FloorWidth = 200.dp
-private val FloorCentre = 70.dp
-private val FloorFoot = 137.dp
+// 바닥 그림자 그림 (300×94dp): 병 가운데는 왼쪽에서 90dp, 병 밑면의 앞 끝은 위에서 70dp
+private val FloorWidth = 300.dp
+private val FloorCentre = 90.dp
+private val FloorEdge = 70.dp
 
 /** 돌에서 늘어진 실. 돌 그림자 속에서도 보이게 메모 시트의 실보다 짙고, 밤에는 어두운 벽 위에서 밝다. */
 internal fun wallThread(light: RoomLight): Color = if (light.look.ink == null) DayThread else NightThread

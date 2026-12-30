@@ -134,7 +134,7 @@ internal fun BeadCabinetPage(
                 title = stringResource(R.string.archive_beads),
             )
             BoxWithConstraints(modifier = Modifier.weight(1f).clipToBounds().mistyTop()) {
-                val width = min(maxWidth * CELLS_TO_TITLE, WidestCabinet)
+                val width = min(maxWidth, WidestCabinet)
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
@@ -236,9 +236,6 @@ internal fun slotStatus(slot: BeadSlot, today: LocalDate): String {
 
 /** 넓은 화면에서도 장이 이보다 커지지 않는다. */
 private val WidestCabinet = 480.dp
-
-/** 첫 칸의 왼쪽 끝이 위의 글과 한 줄에 서게 그림을 화면보다 조금 크게 그린다. 넘치는 것은 빈 벽이다. */
-private const val CELLS_TO_TITLE = 1.052f
 
 private const val CLOSER_MILLIS = 420
 private const val AFAR = 0.94f

@@ -29,6 +29,15 @@ class EventBeadImages internal constructor(private val images: Map<EventBead, Ev
     operator fun get(bead: EventBead): EventBeadPicture? = images[bead]
 }
 
+/** 기념일 구슬을 보이는 크기. 그림(480px)을 몇 분의 1로 줄여 읽을지 정한다. */
+enum class EventBeadSize(internal val shrink: Int) {
+    /** 장식장의 한 칸. */
+    SLOT(HALF_SIZE),
+
+    /** 멀리 보이는 작은 장식장. */
+    SMALL(IN_JAR),
+}
+
 private const val FULL = 1
 private const val HALF_SIZE = 2
 private const val SOLID = 0.5f
@@ -45,11 +54,11 @@ fun rememberEventBeadPicture(bead: EventBead): EventBeadPicture? {
 
 /** 모든 구슬의 그림을 화면 밖에서 읽는다. 서른 장을 화면 스레드에서 풀면 화면이 열리다 멈칫한다. */
 @Composable
-fun rememberEventBeadImages(): EventBeadImages {
+fun rememberEventBeadImages(size: EventBeadSize): EventBeadImages {
     val resources = LocalContext.current.resources
-    val images by produceState(EventBeadImages(emptyMap()), resources) {
+    val images by produceState(EventBeadImages(emptyMap()), size, resources) {
         value = withContext(Dispatchers.IO) {
-            EventBeadImages(EventBead.entries.associateWith { pictureOf(resources.eventBeadImage(it, HALF_SIZE)) })
+            EventBeadImages(EventBead.entries.associateWith { pictureOf(resources.eventBeadImage(it, size.shrink)) })
         }
     }
     return images

@@ -34,6 +34,9 @@
     <string name="archive_beads_birthday">생일</string>
     <string name="archive_beads_earlier">이전 해</string>
     <string name="archive_beads_later">다음 해</string>
+    <plurals name="archive_beads_countdown">
+        <item quantity="other">D-%1$d</item>
+    </plurals>
     <plurals name="archive_beads_days_left">
         <item quantity="other">%1$d일 남았어요</item>
     </plurals>
