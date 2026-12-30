@@ -5,6 +5,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -76,7 +77,7 @@ internal fun BeadCabinetView(
     val cake = ImageBitmap.imageResource(R.drawable.bead_birthday_cake)
     val beads = rememberEventBeadImages()
     val labels = rememberCabinetLabels(cabinet)
-    Box(modifier = modifier.size(width, BeadCabinetArt.HEIGHT.dp * scale)) {
+    Box(modifier = modifier.requiredSize(width, BeadCabinetArt.HEIGHT.dp * scale)) {
         // 벽은 방의 빛을 받고, 등이 켜진 칸과 구슬은 밤에도 제 빛으로 밝다
         Spacer(
             modifier = Modifier.matchParentSize().drawBehind {
@@ -87,9 +88,10 @@ internal fun BeadCabinetView(
             modifier = Modifier.matchParentSize().litBy(light, near = true).drawBehind {
                 val unit = size.width / BeadCabinetArt.WIDTH
                 scale(unit, pivot = Offset.Zero) {
+                    drawLit(lit, BeadCabinetArt.Crown, BeadCabinetArt.CROWN_ROUND, CROWN_GLOW)
                     drawBead(cake, CAKE_FOOT, BeadCabinetArt.Crown, CROWN_BEAD, Waiting)
                     cabinet.slots.take(BeadCabinetArt.SLOTS).forEachIndexed { index, slot ->
-                        drawSlot(slot, BeadCabinetArt.cell(index), lit, beads)
+                        drawSlot(slot, BeadCabinetArt.cell(index), lit, beads, light.darkness)
                     }
                     cabinet.chosenIndex()?.let { drawChosen(BeadCabinetArt.cell(it)) }
                 }
@@ -133,21 +135,27 @@ private fun SlotButtons(cabinet: BeadCabinet, scale: Float, onChoose: (LocalDate
 
 private fun BeadCabinet.chosenIndex(): Int? = slots.indexOfFirst { it.day.date == chosen }.takeIf { it >= 0 }
 
-/** 받은 칸은 등이 켜진 그림에서 그 칸만 오려 겹치고, 받지 못한 칸은 어두운 그대로 둔다. */
-private fun DrawScope.drawSlot(slot: BeadSlot, cell: Rect, lit: ImageBitmap, beads: EventBeadImages) {
-    if (slot.isEarned) {
-        clipPath(cell.carved()) {
-            drawPicture(lit, Rect(0f, 0f, BeadCabinetArt.WIDTH, BeadCabinetArt.HEIGHT))
-        }
-    }
+/** 받은 칸은 등이 켜진 그림에서 그 칸만 오려 겹치고, 받지 못한 칸은 어두운 그대로 둔다. 밤에는 새까맣지 않게 아주 조금만 비친다. */
+private fun DrawScope.drawSlot(
+    slot: BeadSlot,
+    cell: Rect,
+    lit: ImageBitmap,
+    beads: EventBeadImages,
+    darkness: Float,
+) {
+    drawLit(lit, cell, BeadCabinetArt.ROUND, alpha = if (slot.isEarned) 1f else NIGHT_GLOW * darkness)
     beads[slot.day.bead]?.let {
         drawBead(it.image, it.foot, cell, SLOT_BEAD, filter = if (slot.isEarned) null else Unearned)
     }
 }
 
-/** 모서리를 둥글게 파낸 칸의 모양. */
-private fun Rect.carved(): Path = Path().apply {
-    addRoundRect(RoundRect(this@carved, CornerRadius(BeadCabinetArt.ROUND)))
+/** 등이 켜진 그림에서 [cell] 만 오려 [alpha] 만큼 겹친다. */
+private fun DrawScope.drawLit(lit: ImageBitmap, cell: Rect, round: Float, alpha: Float) {
+    if (alpha == 0f) return
+    val carved = Path().apply { addRoundRect(RoundRect(cell, CornerRadius(round))) }
+    clipPath(carved) {
+        drawPicture(lit, Rect(0f, 0f, BeadCabinetArt.WIDTH, BeadCabinetArt.HEIGHT), alpha = alpha)
+    }
 }
 
 /** 구슬의 밑([foot])이 선반에 닿게 놓는다. */
@@ -170,7 +178,7 @@ private fun DrawScope.drawChosen(cell: Rect) {
     drawRoundRect(ChosenLine, inside.topLeft, inside.size, CornerRadius(BeadCabinetArt.ROUND), Stroke(CHOSEN_LINE))
 }
 
-private fun DrawScope.drawPicture(image: ImageBitmap, place: Rect, filter: ColorFilter? = null) {
+private fun DrawScope.drawPicture(image: ImageBitmap, place: Rect, filter: ColorFilter? = null, alpha: Float = 1f) {
     // 그림 dp 단위의 작은 자리에도 정확히 놓이게, 정수로 자르지 않고 그림 크기를 배율로 맞춘다
     val ratio = Size(place.width / image.width, place.height / image.height)
     scale(ratio.width, ratio.height, pivot = place.topLeft) {
@@ -178,6 +186,7 @@ private fun DrawScope.drawPicture(image: ImageBitmap, place: Rect, filter: Color
             image = image,
             dstOffset = IntOffset(place.left.roundToInt(), place.top.roundToInt()),
             dstSize = IntSize(image.width, image.height),
+            alpha = alpha,
             colorFilter = filter,
             filterQuality = FilterQuality.Medium,
         )
@@ -260,6 +269,10 @@ private fun rememberCabinetLabels(cabinet: BeadCabinet): CabinetLabels {
 private const val SLOT_BEAD = 54f
 private const val CROWN_BEAD = 84f
 private const val CAKE_FOOT = 0.921f
+
+/** 생일 칸과 밤의 꺼진 칸에 비치는 등빛. */
+private const val CROWN_GLOW = 0.45f
+private const val NIGHT_GLOW = 0.16f
 
 /** 아직 받지 못한 구슬: 색과 밝기를 덜어 어두운 칸에 잠긴 듯 보인다. 무엇인지는 알아볼 수 있다. */
 private val Unearned = dimmed(saturation = 0.42f, brightness = 0.52f)

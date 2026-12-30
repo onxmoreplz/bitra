@@ -83,7 +83,8 @@ internal fun HabitChoices(state: ArchiveState, onChoose: (String?) -> Unit, modi
         modifier = modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = SIDE_PADDING - ChoiceSide),
+            .padding(horizontal = SIDE_PADDING - ChoiceSide)
+            .padding(bottom = ChoicesBottom),
     ) {
         HabitChoice(stringResource(R.string.archive_all), selected = shown == null, onClick = { onChoose(null) })
         state.habits.forEach { habit ->
@@ -310,6 +311,7 @@ private val CorkRoom = 14.dp
 private val HeadRoom = 32.dp
 
 private val ChoiceSide = 11.dp
+private val ChoicesBottom = 14.dp
 private val ChoiceTop = 10.dp
 private val ChoiceWidest = 160.dp
 

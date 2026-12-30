@@ -25,6 +25,7 @@ internal object BeadCabinetArt {
 
     /** 벽을 둥글게 파낸 칸의 모서리. */
     const val ROUND = 8f
+    const val CROWN_ROUND = 16f
 
     val Crown = Rect(LEFT, 25f, 379f, 143f)
 

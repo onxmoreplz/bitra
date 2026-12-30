@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -66,7 +67,8 @@ private fun Books(row: DiaryRow, light: RoomLight, onOpen: (year: Int) -> Unit) 
     val shadow = ImageBitmap.imageResource(R.drawable.archive_book_shadow)
     Row(
         modifier = Modifier
-            .fillMaxHeight()
+            // 폭을 다 써야 책의 그림자가 마지막 책 옆에서 잘리지 않는다
+            .fillMaxSize()
             .horizontalScroll(rememberScrollState())
             .drawBehind {
                 val unit = 1.dp.toPx()
