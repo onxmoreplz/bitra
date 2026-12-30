@@ -249,7 +249,7 @@ def saddle(name, color):
 #   strap 넓은 가죽 끈 · cord 가는 고무 끈 · lines 책등 양 끝의 박 줄 · label 붙인 종이 이름표
 GOLD, SILVER, UMBER, CREAM = (0.80, 0.58, 0.28), (0.78, 0.77, 0.74), (0.085, 0.040, 0.020), (0.88, 0.84, 0.74)
 COVERS = {
-    2026: ((0.660, 0.580, 0.470), (0.400, 0.225, 0.060), "strap"),       # 생리넨 (2026-12-30 시안, 고동색에서 바꿈)
+    2026: ((0.172, 0.072, 0.031), GOLD, "strap"),       # 고동색
     2027: ((0.340, 0.098, 0.047), GOLD, "cord"),        # 테라코타 (2026-12-26 사용자 결정)
     2028: ((0.060, 0.095, 0.058), GOLD, "lines"),       # 짙은 올리브
     2029: ((0.030, 0.052, 0.098), SILVER, "strap"),     # 잉크 남색
@@ -360,7 +360,7 @@ def diary_cover(tmp, year, color, foil, detail, stand=False):
         if detail in ("strap", "cord"):
             # 둘러 묶은 끈: 넓은 가죽 끈이나 가는 고무 끈
             half = 0.60 if detail == "strap" else 0.20
-            leather = saddle("leather", (0.36, 0.215, 0.095) if year == 2026 else tuple(v * 0.5 + 0.004 for v in color))
+            leather = saddle("leather", tuple(v * 0.45 for v in color) if year == 2026 else tuple(v * 0.5 + 0.004 for v in color))
             sx = L / 2 - 7.6
             band = [(sx, y - 0.10 * (1 if y < 2 else 0), z) for (y, z) in [(D * 0.9, T + 0.10), (5.0, T + 0.10), (2.6, T + 0.10)] + [(py - 0.12, pz + (0.09 if pz > T / 2 else 0.0)) for (py, pz) in u(0, D)[6:-6]]]
             vv, ff = [], []

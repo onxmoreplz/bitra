@@ -154,7 +154,7 @@ private fun BlankBook(number: Int, unit: Float) {
 /** 해마다의 책등 그림. 표지([DiaryCover])와 같은 책을 세워 찍은 것이다. */
 @DrawableRes
 private fun spineArt(year: Int): Int = when (DiaryCover.of(year)) {
-    DiaryCover.Linen -> R.drawable.diary_spine_2026
+    DiaryCover.Walnut -> R.drawable.diary_spine_2026
     DiaryCover.Terracotta -> R.drawable.diary_spine_2027
     DiaryCover.Olive -> R.drawable.diary_spine_2028
     DiaryCover.Ink -> R.drawable.diary_spine_2029

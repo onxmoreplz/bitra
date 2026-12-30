@@ -123,7 +123,9 @@ private val FLOOR_TREE_MAX = 300.dp
 /** 벽과 마루가 만나는 줄에서 화분 바닥까지. 장 다리(약 14dp)보다 앞이라 나무가 장 앞에 선다. */
 private val POT_DEPTH = 26.dp
 private val HEAD_ROOM = 16.dp
-private val SIDE_MARGIN = 10.dp
+
+/** 화면 왼쪽 끝에서 나무까지. 보관함 쪽으로 조금 다가서 있다 (2026-12-30 사용자 요청, 10dp 에서). */
+private val SIDE_MARGIN = 22.dp
 private const val SHADOW_LENGTH = 2f
 private const val SHADOW_THICKNESS = 0.3f
 private const val SHADOW_START = 0.45f
