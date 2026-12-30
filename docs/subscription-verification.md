@@ -26,7 +26,7 @@
 ## 출시 전에 사람이 해야 하는 일 (서버)
 
 - [ ] Firebase 프로젝트를 **Blaze(종량제)** 로 올린다 (Cloud Functions 배포에 필요).
-- [ ] Play Console → 설정 → **API 액세스**에서 Google Cloud 프로젝트를 연결하고, Functions 가 쓰는 서비스 계정(`<project>@appspot.gserviceaccount.com`)에 "재무 데이터 보기" + "주문 및 구독 관리" 권한을 준다.
+- [ ] Play Console → 설정 → **API 액세스**에서 Google Cloud 프로젝트를 연결하고, Functions 가 쓰는 서비스 계정(2세대 함수라 `<프로젝트 번호>-compute@developer.gserviceaccount.com`. 배포 뒤 Google Cloud › Cloud Run › `verifysubscription` 의 보안 탭에서 확인한다. 콘솔에 "API 액세스" 메뉴가 없으면 "사용자 및 권한"에서 이 주소를 초대한다)에 "재무 데이터 보기" + "주문 및 구독 관리" 권한을 준다.
 - [ ] Google Cloud 콘솔에서 **Google Play Android Developer API** 를 사용 설정한다.
 - [ ] `firebase deploy --only functions` (루트에서). 리전은 `asia-northeast3`.
 - [ ] Play Console 에서 구독 상품 `bitra_plus` 를 만들고 테스트 트랙 + 라이선스 테스터로 구매→설정 화면 상태→해지 순서를 확인한다.
