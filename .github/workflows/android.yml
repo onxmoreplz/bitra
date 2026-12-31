@@ -1,17 +1,13 @@
-# build: 푸시마다 품질 게이트(로컬 scripts/agent/quality-gate.sh 와 같은 검사) + 화면 캡처 비교 + debug APK 빌드.
-# release: R8 을 켠 출시 빌드와 16KB 정렬 확인. 하루 한 번(한국 시각 새벽 4시 17분)과 직접 실행할 때만 돈다
-#   (2026-12-29 사용자 결정, 푸시마다 돌리면 30분 제한에 걸렸다). 그래서 출시 빌드만 깨진 것은 하루 늦게 알 수 있다.
-#   출시 전에는 Actions → Android CI → Run workflow 로 직접 돌린다 (docs/release.md).
+# 하루 한 번(한국 시각 새벽 4시 17분)과 직접 실행할 때만 돈다. 푸시마다 돌지 않는다 (2026-12-31 사용자 결정, 비공개 저장소의 무료 한도 때문).
+# build: 품질 게이트(로컬 scripts/agent/quality-gate.sh 와 같은 검사) + 화면 캡처 비교 + debug APK 빌드.
+# release: R8 을 켠 출시 빌드와 16KB 정렬 확인.
+#   깨진 코드를 하루 늦게 알 수 있다. 크게 바꿨거나 출시하기 전에는 직접 돌린다: gh workflow run "Android CI" --ref develop (docs/release.md)
 #   따로 파일로 빼지 않는다: versionCode 가 이 워크플로의 실행 번호라, 옮기면 1부터 다시 센다.
-# 문서만 바뀐 푸시는 건너뛴다.
 # - 로컬 Stop 훅은 우회될 수 있으므로 CI가 최종 관문이다 (AGENTS.md 4단계 루프의 [4]).
 # - 결과 APK는 Actions 실행 화면의 Artifacts 에서 받아 폰에 설치할 수 있다.
 name: Android CI
 
 on:
-  push:
-    branches: [develop, master, 'feat/**', 'fix/**', 'build/**', 'chore/**', 'refactor/**', 'docs/**', 'ci/**']
-    paths-ignore: ['**/*.md']
   pull_request:
     paths-ignore: ['**/*.md']
   schedule:
@@ -19,13 +15,12 @@ on:
   workflow_dispatch:
 
 concurrency:
-  # 푸시가 하루 한 번 도는 출시 빌드를 취소하지 않게 사건마다 따로 묶는다
+  # 직접 실행이 하루 한 번 도는 검사를 취소하지 않게 사건마다 따로 묶는다
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
   build:
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -68,20 +63,19 @@ jobs:
 
       # 화면 캡처 (TEST-05). 기준 이미지와 다르면 실패하고, 비교 이미지(_compare.png)가 아래 아티팩트로 올라간다.
       # 화면을 일부러 바꿨으면 커밋 메시지에 [record screenshots] 를 넣어 기준을 다시 찍는다 (screenshots-record.yml)
-      # [record screenshots] 커밋은 기준을 새로 찍는 중이므로 비교하지 않는다 (screenshots-record.yml 이 찍어 커밋)
       - name: Screenshots (verify)
-        if: ${{ !contains(github.event.head_commit.message, '[record screenshots]') }}
         run: ./gradlew verifyRoborazziDebug
 
+      # 한 번에 300MB 가 넘어, 실패했을 때만 올리고 하루 뒤 지운다 (2026-12-31 사용자 결정)
       - name: Upload screenshots
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: screenshots-${{ github.sha }}
           path: |
             **/src/test/screenshots/
             **/build/outputs/roborazzi/
-          retention-days: 14
+          retention-days: 1
 
       - name: Build debug APK
         run: ./gradlew assembleDebug
@@ -95,7 +89,7 @@ jobs:
         with:
           name: habittracker-debug-${{ github.sha }}
           path: app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 14
+          retention-days: 3
 
       - name: Upload reports
         if: always()
@@ -175,4 +169,4 @@ jobs:
             app/build/outputs/apk/release/app-release.apk
             app/build/outputs/bundle/release/app-release.aab
             app/build/outputs/mapping/release/mapping.txt
-          retention-days: 14
+          retention-days: 5

@@ -1,6 +1,5 @@
 # 에뮬레이터(Android 16)에 앱을 실제로 설치·실행해 화면을 찍는다. PC 없이 실제로 도는 화면을 확인할 때 쓴다.
-# 커밋 메시지에 [emulator shots] 를 넣어 푸시하면 돌고, 그림은 Artifacts 의 emulator-shots 로 받는다.
-# 임시 브랜치 emulator-shots-output 에도 올린다 (Artifacts 에 접속할 수 없는 에이전트가 받아 보려고). 저장소 이력에는 섞지 않는다.
+# 커밋 메시지에 [emulator shots] 를 넣어 푸시하면 돌고, 그림은 임시 브랜치 emulator-shots-output 에서 본다 (실패했을 때만 Artifacts 에도 올리고 하루 뒤 지운다). 저장소 이력에는 섞지 않는다.
 name: Emulator shots
 
 permissions:
@@ -54,11 +53,11 @@ jobs:
           emulator-options: -no-window -gpu ${{ inputs.gpu || 'lavapipe' }} -no-snapshot -noaudio -no-boot-anim
           script: scripts/ci/emulator-shots.sh emulator-shots
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: emulator-shots
           path: emulator-shots
-          retention-days: 7
+          retention-days: 1
       # 중간에 죽어도 그때까지 찍은 화면은 볼 수 있게 한다
       - name: Publish shots to a scratch branch
         if: always() && hashFiles('emulator-shots/*.png') != ''

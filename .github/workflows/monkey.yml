@@ -1,4 +1,4 @@
-# 밤마다 에뮬레이터(Android 16)에서 앱을 무작위로 눌러 죽는지 본다 (2026-12-29 사용자 요청). 무엇을 하는지는 scripts/ci/monkey.py 에 있다.
+# 한 주에 한 번(일요일 새벽) 에뮬레이터(Android 16)에서 앱을 무작위로 눌러 죽는지 본다 (2026-12-29 사용자 요청, 밤마다 돌던 것을 2026-12-31 에 주 1회로). 무엇을 하는지는 scripts/ci/monkey.py 에 있다.
 # debug 와 출시 빌드(R8)를 따로 돌린다: R8 때문에만 죽는 것을 찾으려고. 실패하면 앱이 죽었거나 기록이 망가진 것이다.
 # 결과는 실행 화면의 요약과 임시 브랜치 monkey-output-debug·monkey-output-release 에 있다 (Artifacts 에 접속할 수 없는 에이전트가 받아 보려고).
 # 되풀이하려면: gh workflow run "Monkey" --ref develop -f seed=<날짜 씨앗> -f only=<상태 이름>
@@ -9,8 +9,8 @@ permissions:
 
 on:
   schedule:
-    # 한국 시각 새벽 2시 43분
-    - cron: '43 17 * * *'
+    # 한국 시각 일요일 새벽 2시 43분
+    - cron: '43 17 * * 6'
   workflow_dispatch:
     inputs:
       minutes:

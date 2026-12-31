@@ -119,7 +119,7 @@ Firebase 콘솔(https://console.firebase.google.com) → 프로젝트 `bitra-e70
 
 - 비밀번호에 특수문자가 있으면 따옴표 없이 그대로 붙여 넣는다. **앞뒤에 공백·줄바꿈이 들어가지 않게** 한다.
 - 지금 CI 의 `:app:packageRelease` 가 "keystore password was incorrect" 로 실패한다면 `BITRA_KEYSTORE_PASSWORD` / `BITRA_KEY_PASSWORD` 값이 틀렸거나(공백 포함) `BITRA_KEYSTORE_BASE64` 가 깨진 것이다. 로컬에서 `keytool -list -keystore bitra-release.jks` 로 비밀번호가 맞는지 먼저 확인한다.
-- 확인: Secrets 등록 뒤 푸시하면 CI 의 release 빌드가 이 키로 서명되고, Artifacts 의 `app-release.aab` 가 **스토어에 올릴 수 있는 파일**이다 (Secrets 가 없으면 debug 키로 서명되어 올릴 수 없다).
+- 확인: Secrets 등록 뒤 `Android CI` 를 직접 실행하면 release 빌드가 이 키로 서명되고, Artifacts 의 `app-release.aab` 가 **스토어에 올릴 수 있는 파일**이다 (Secrets 가 없으면 debug 키로 서명되어 올릴 수 없다).
 - 이 파일에는 Firebase 웹 API 키가 들어 있다. 비밀번호 같은 비밀은 아니지만(앱에도 들어간다) 공개 저장소에 올리지 않는다. Artifacts 는 저장소 권한자만 받을 수 있고 14일 뒤 지워진다.
 
 **3-5. Google Cloud 콘솔 (같은 프로젝트)**
@@ -190,7 +190,7 @@ OpenGL ES 3.0 미만 기기에는 스토어가 앱을 보여주지 않는다 (`u
 
 ### 6단계. 첫 업로드 → 앱 서명 키 등록 → 다시 빌드 [사람]
 
-1. [ ] GitHub 저장소 → Actions → `Android CI` → **Run workflow** (develop) 로 출시 빌드를 돌린다 (푸시 때는 만들지 않고, 하루 한 번과 직접 실행할 때만 만든다) → 그 실행의 Artifacts 의 `habittracker-release-…` 를 내려 받는다 → `app-release.aab` (같은 폴더의 `mapping.txt` 는 크래시 분석용으로 보관).
+1. [ ] GitHub 저장소 → Actions → `Android CI` → **Run workflow** (develop) 로 출시 빌드를 돌린다 (하루 한 번과 직접 실행할 때만 만들고, 5일 뒤 지워지니 받아 둔다) → 그 실행의 Artifacts 의 `habittracker-release-…` 를 내려 받는다 → `app-release.aab` (같은 폴더의 `mapping.txt` 는 크래시 분석용으로 보관).
    - **이 aab 는 3-4 의 Secrets 를 등록한 *뒤*에 돈 CI 실행이어야 한다.** 이전 실행의 aab 는 가짜 Firebase 설정이다.
    - `versionCode` 는 CI 실행 번호라 매번 오른다 (Play 는 같은 versionCode 를 다시 받지 않는다). `versionName` 은 `app/build.gradle.kts` 의 `"1.0"`.
 2. [ ] Play Console → 테스트 → **비공개 테스트** → 트랙 만들기 → 테스터(1단계의 그룹) 등록 → 새 버전 만들기 → aab 업로드 → 출시 노트 → 검토 → 출시.
@@ -258,7 +258,7 @@ release APK(R8)로 확인한다. CI Artifacts 의 `app-release.apk` 를 설치�
 
 - [ ] **계정 삭제 요청 메일** (`bitra.help@gmail.com`)은 **10일 안에** 처리한다 (아래 "계정 삭제 요청 처리").
 - [ ] 운영자 Google 계정 2단계 인증 유지 (처리방침의 약속).
-- [ ] 업데이트 때마다: 코드 푸시 → CI 성공 → Artifacts 의 새 aab → Play Console 에 새 버전 (versionCode 는 CI 실행 번호라 자동 증가, 사용자에게 보이는 `versionName` 을 바꾸려면 `app/build.gradle.kts`).
+- [ ] 업데이트 때마다: 코드 푸시 → `Android CI` 직접 실행 → 성공 → Artifacts 의 새 aab → Play Console 에 새 버전 (versionCode 는 CI 실행 번호라 자동 증가, 사용자에게 보이는 `versionName` 을 바꾸려면 `app/build.gradle.kts`).
 - [ ] 매 릴리스의 `mapping.txt` 를 보관한다 (크래시 스택 해독용). Play Console 에 업로드하면 Android vitals 가 자동으로 해독해 준다.
 - [ ] 크래시율·ANR·리뷰를 주 1회 확인한다. 별점 낮은 리뷰의 원인은 대부분 로그인 실패(SHA 누락)나 알림 미도착(제조사 절전)이다.
 - [ ] Firebase 사용량(Firestore 읽기·쓰기, Functions 호출)을 예산 알림과 함께 본다.
@@ -269,7 +269,7 @@ release APK(R8)로 확인한다. CI Artifacts 의 `app-release.apk` 를 설치�
 
 ### CI 와 빌드
 
-- CI 는 매 푸시마다 detekt·lint·단위 테스트·화면 캡처 비교 → debug APK → release(R8) `assembleRelease bundleRelease` → 16KB 정렬 확인을 돌린다.
+- CI 는 하루 한 번과 직접 실행할 때 detekt·lint·단위 테스트·화면 캡처 비교 → debug APK → release(R8) `assembleRelease bundleRelease` → 16KB 정렬 확인을 돌린다.
 - Secrets 가 모두 있으면 release 빌드가 출시 키 + 진짜 Firebase 설정으로 만들어진다. 없으면 debug 키 + 가짜 설정이라 **스토어에 올릴 수 없다** (R8 빌드가 깨지지 않는지 시험하는 용도).
 - 로컬에서 서명 빌드를 만들려면 환경 변수 네 개를 쓴다 (그리고 `app/google-services.json` 에 진짜 파일을 둔다):
 
