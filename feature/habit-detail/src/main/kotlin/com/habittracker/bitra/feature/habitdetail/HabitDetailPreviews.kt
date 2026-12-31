@@ -71,13 +71,13 @@ internal fun HabitDetailNightSmallJarPreview() = DetailCase(
 internal fun HabitDetailDuskPreview() = DetailCase(PreviewDetail, DayPart.DUSK)
 
 @Composable
-private fun DetailCase(state: HabitDetailState, dayPart: DayPart? = null) {
+internal fun DetailCase(state: HabitDetailState, dayPart: DayPart? = null) {
     HabitTrackerTheme(night = dayPart == DayPart.NIGHT) {
         HabitDetailScreen(state = state, onIntent = {}, onBack = {}, light = rememberCloseUpLight(dayPart))
     }
 }
 
-private val PreviewDetail = HabitDetailState(
+internal val PreviewDetail = HabitDetailState(
     isLoading = false,
     title = "Morning stretch",
     subtitle = "Ten minutes to wake up",

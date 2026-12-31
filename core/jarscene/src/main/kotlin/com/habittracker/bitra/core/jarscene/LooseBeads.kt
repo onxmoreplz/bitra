@@ -28,7 +28,8 @@ import kotlin.math.roundToInt
 
 /**
  * 병 밖에 가만히 놓인 구슬 몇 알 (2026-12-23, 상세 화면의 오늘 담을 구슬). 병 안 구슬과 같은 그림이다.
- * 한 알을 가운데 두고 여섯 알이 둘러앉고, 여덟째부터는 그 위에 얹힌다. 굴러다니지 않으므로 물리를 돌리지 않는다.
+ * 한 알을 가운데 두고 여섯 알이 둘러앉고, 여덟째부터는 그 위에 얹힌다. 가장 먼저 집어 갈 구슬은 늘 맨 앞에,
+ * 다섯 알과 열 알이면 맨 위에 놓인다: 기념일 구슬이 그 자리에 온다 (2026-12-31 사용자 요청). 굴러다니지 않으므로 물리를 돌리지 않는다.
  * 집어 간 구슬은 그 자리에서 천천히 옅어지고, 남은 구슬은 놓인 자리를 지킨다 (2026-12-30 사용자 요청, 가운데로 모이던 것을 바꿈).
  *
  * 구슬 밑이 닿는 바닥의 한가운데([LoosePile.places] 를 다 놓았을 때)가 이 컴포저블의 가로 가운데, 위에서 [floor] 비율인 곳에 온다.
@@ -40,21 +41,23 @@ fun LooseBeads(pile: LoosePile, beadDiameter: Dp, floor: Float, modifier: Modifi
     val colors = fading.colors
     val art = rememberJarArt().beads
     // 그리기 단계에서만 읽어, 옅어지는 동안 다시 구성하지 않는다
-    val shown = LoosePlaces.indices.map { i ->
+    val shown = List(MAX_LOOSE) { i ->
         animateFloatAsState(if (i < count) 1f else 0f, tween(FADE_MILLIS), label = "looseBead")
     }
-    val middle = looseMiddle(pile.places)
+    val places = remember(pile.places) { loosePlaces(pile.places) }
+    val drawOrder = remember(places) { places.drawOrder() }
+    val middle = places.middle()
     val layer = Modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
     val drawn = modifier.then(layer).drawBehind {
         val r = beadDiameter.toPx() * HALF
         val origin = Offset(size.width * HALF - middle.x * r, size.height * floor - middle.y * r * FLOOR_TILT)
-        val visible = DrawOrder.filter { it < colors.size && shown[it].value > 0f }
-        visible.filter { LoosePlaces[it].up == 0f }.forEach { i ->
-            val place = LoosePlaces[i]
+        val visible = drawOrder.filter { it < colors.size && shown[it].value > 0f }
+        visible.filter { places[it].up == 0f }.forEach { i ->
+            val place = places[i]
             drawFloorShade(origin + Offset(place.x * r, place.z * r * FLOOR_TILT), r, shown[i].value)
         }
         visible.forEach { i ->
-            val place = LoosePlaces[i]
+            val place = places[i]
             val center = origin + Offset(place.x * r, place.z * r * FLOOR_TILT - (1f + place.up) * r)
             val bead = art.image(colors[i], i, event = fading.events[i])
             drawLooseBead(art.shadow, bead, center, r, shown[i].value)
@@ -90,9 +93,9 @@ private fun rememberFadingPile(pile: LoosePile): LoosePile {
 /** 구슬 한 알의 자리. 단위는 구슬 반지름: 오른쪽 [x], 앞쪽 [z], 바닥에서 위로 [up]. */
 internal data class LoosePlace(val x: Float, val z: Float, val up: Float = 0f)
 
-/** 앞에서부터 [count] 알을 놓았을 때 바닥에 놓인 구슬들의 한가운데 (x 는 오른쪽, y 는 앞쪽). */
-internal fun looseMiddle(count: Int): Offset {
-    val onFloor = LoosePlaces.take(count).filter { it.up == 0f }
+/** 바닥에 놓인 구슬들의 한가운데 (x 는 오른쪽, y 는 앞쪽). */
+internal fun List<LoosePlace>.middle(): Offset {
+    val onFloor = filter { it.up == 0f }
     if (onFloor.isEmpty()) return Offset.Zero
     return Offset(onFloor.map { it.x }.average().toFloat(), onFloor.map { it.z }.average().toFloat())
 }
@@ -152,7 +155,8 @@ private const val ROW = 1.732f
 private const val NEST = 0.577f
 private const val SECOND_FLOOR = 1.633f
 
-internal val LoosePlaces = listOf(
+/** 바닥에 놓이는 자리: 한 알과 그 둘레의 여섯 알. */
+private val FloorPlaces = listOf(
     LoosePlace(0f, 0f),
     LoosePlace(2f, 0f),
     LoosePlace(1f, ROW),
@@ -160,13 +164,27 @@ internal val LoosePlaces = listOf(
     LoosePlace(-2f, 0f),
     LoosePlace(-1f, -ROW),
     LoosePlace(1f, -ROW),
-    LoosePlace(1f, NEST, SECOND_FLOOR),
-    LoosePlace(-1f, NEST, SECOND_FLOOR),
-    LoosePlace(0f, -2f * NEST, SECOND_FLOOR),
 )
 
+/** 그 위에 얹히는 자리. 마지막 하나가 맨 앞이다. */
+private val TopPlaces = listOf(
+    LoosePlace(-1f, -NEST, SECOND_FLOOR),
+    LoosePlace(1f, -NEST, SECOND_FLOOR),
+    LoosePlace(0f, 2f * NEST, SECOND_FLOOR),
+)
+
+/** 다섯 알은 넷을 깔고 하나를 얹는다. 모두 깔면 마지막 구슬이 앞 구슬에 가린다. */
+private const val PYRAMID = 5
+
+/** 구슬 [count] 알의 자리. 뒤엣것부터 집어 가므로, 마지막 자리가 가장 잘 보이는 곳이다. */
+internal fun loosePlaces(count: Int): List<LoosePlace> {
+    val onTop = if (count == PYRAMID) 1 else (count - FloorPlaces.size).coerceIn(0, TopPlaces.size)
+    return FloorPlaces.take(count - onTop) + TopPlaces.takeLast(onTop)
+}
+
 /** 뒤에서 앞으로, 아래에서 위로 그려 앞 구슬이 뒤 구슬을 가리게 한다. */
-private val DrawOrder = LoosePlaces.indices.sortedWith(compareBy({ LoosePlaces[it].up }, { LoosePlaces[it].z }))
+internal fun List<LoosePlace>.drawOrder(): List<Int> =
+    indices.sortedWith(compareBy({ this[it].up }, { this[it].z }))
 
 /** 집어 간 구슬이 옅어지는 시간. 담은 구슬이 병에 떨어져 멎을 즈음 다 사라진다. */
 private const val FADE_MILLIS = 800

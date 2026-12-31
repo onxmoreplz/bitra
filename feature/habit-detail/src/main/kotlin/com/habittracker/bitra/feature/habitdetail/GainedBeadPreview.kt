@@ -19,3 +19,10 @@ internal fun GainedBeadPreview() = Box {
         onIntent = {},
     )
 }
+
+/** 기념일에 아직 담지 않았다: 돌에 놓인 구슬 가운데 맨 앞·맨 위가 그날의 구슬이다 (2026-12-31). */
+@Preview
+@Composable
+internal fun HabitDetailEventPreview(dailyLimit: Int = 5) = DetailCase(
+    PreviewDetail.copy(today = LocalDate.of(2027, 12, 25), todayBeads = 0, dailyLimit = dailyLimit),
+)

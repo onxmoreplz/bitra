@@ -41,6 +41,15 @@ class HabitDetailKoScreenshotTest {
     fun historyDay() = capture("history_day") { HistoryDayPreview() }
 
     @Test
+    fun habitDetailEvent() = capture("habit_detail_event") { HabitDetailEventPreview() }
+
+    @Test
+    fun habitDetailEventThree() = capture("habit_detail_event_three") { HabitDetailEventPreview(dailyLimit = 3) }
+
+    @Test
+    fun habitDetailEventTen() = capture("habit_detail_event_ten") { HabitDetailEventPreview(dailyLimit = 10) }
+
+    @Test
     fun habitDetail() = capture("habit_detail") { HabitDetailScreenPreview() }
 
     @Test
