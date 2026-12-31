@@ -63,6 +63,8 @@
     <string name="habit_list_olive_name_mature">成树</string>
     <string name="habit_list_olive_name_complete">长成</string>
     <string name="habit_list_olive_ok">好</string>
-    <string name="habit_list_event_today">今天是%1$s。\n放入第一颗珠子，就能获得架上的珠子。</string>
+    <string name="habit_list_event_today">今天是%1$s</string>
+    <string name="habit_list_event_reward">放入一颗，就能获得“%1$s”珠子。</string>
+    <string name="habit_list_event_label">今天的珠子</string>
     <string name="habit_list_event_bead">%1$s，%2$s。打开珠子陈列柜</string>
 </resources>

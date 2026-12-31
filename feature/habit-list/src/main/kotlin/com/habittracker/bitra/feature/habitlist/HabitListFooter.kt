@@ -39,7 +39,7 @@ internal fun HabitListFooter(
 ) {
     val jars = state.archiveJarStyles
     val wide = isWideShelf()
-    val cabinetWidth = if (wide) WideCabinetWidth else CabinetWidth
+    val cabinetWidth = archiveCabinetWidth(wide)
     // 걸레받이가 보관함 다리 뒤를 지난다
     val cabinetFloorLine = archiveFloorLine(cabinetWidth)
     // 왼쪽에 선 올리브나무의 키만큼 벽이 필요하다. 모자라는 만큼 보관함과 마루를 함께 내린다

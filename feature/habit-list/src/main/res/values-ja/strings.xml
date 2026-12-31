@@ -63,6 +63,8 @@
     <string name="habit_list_olive_name_mature">成木</string>
     <string name="habit_list_olive_name_complete">完成</string>
     <string name="habit_list_olive_ok">OK</string>
-    <string name="habit_list_event_today">今日は%1$s。\n最初の一粒を入れると、棚のビーズがもらえます。</string>
+    <string name="habit_list_event_today">今日は%1$s</string>
+    <string name="habit_list_event_reward">一粒入れると「%1$s」のビーズがもらえます。</string>
+    <string name="habit_list_event_label">今日のビーズ</string>
     <string name="habit_list_event_bead">%1$s、%2$s。ビーズの飾り棚を開く</string>
 </resources>

@@ -124,8 +124,8 @@ private val FLOOR_TREE_MAX = 300.dp
 private val POT_DEPTH = 26.dp
 private val HEAD_ROOM = 16.dp
 
-/** 화면 왼쪽 끝에서 나무까지. 보관함 쪽으로 조금 다가서 있다 (2026-12-30 사용자 요청, 10dp 에서). */
-private val SIDE_MARGIN = 22.dp
+/** 화면 왼쪽 끝에서 나무까지. 22dp 였을 때 다 자란 나무의 잎이 보관함에 걸렸다 (2026-12-31 사용자 지적). */
+private val SIDE_MARGIN = 6.dp
 private const val SHADOW_LENGTH = 1.5f
 private const val SHADOW_THICKNESS = 0.3f
 private const val SHADOW_START = 0.45f

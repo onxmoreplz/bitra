@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -48,9 +49,9 @@ internal fun ArchiveCabinet(
     diaries: Int,
     firstJar: BeadStyle?,
     secondJar: BeadStyle?,
+    width: Dp,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
-    width: Dp = CabinetWidth,
 ) {
     val description = listOfNotNull(
         diaries.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.habit_list_archive_diaries, it, it) },
@@ -170,10 +171,20 @@ private val ArrowHead = 4.dp
 private val ArrowWidth = 1.dp
 private val UnderlineWidth = 1.dp
 private const val UNDERLINE_ALPHA = 0.55f
-internal val CabinetWidth = 232.dp
+private val CabinetWidth = 232.dp
 
 /** 펼친 폴드·태블릿에서는 벽이 넓어 장도 크게 선다 (2026-12-26). */
-internal val WideCabinetWidth = 300.dp
+private val WideCabinetWidth = 300.dp
+
+/** 좁은 폰(360dp 안팎)에서 장이 차지하는 폭의 비율. 나머지는 왼쪽에 선 나무의 자리다. */
+private const val CABINET_SHARE = 0.56f
+
+/** 이 화면에 놓는 장의 폭. 좁은 폰에서는 다 자란 나무와 겹치지 않게 조금 줄인다 (2026-12-31). */
+@Composable
+internal fun archiveCabinetWidth(wide: Boolean): Dp {
+    if (wide) return WideCabinetWidth
+    return minOf(CabinetWidth, LocalConfiguration.current.screenWidthDp.dp * CABINET_SHARE)
+}
 
 /**
  * 걸레받이 아래 끝(마루가 시작하는 줄)이 오는 높이: 장 그림을 렌더링한 방의 벽 모서리(그림 568px)라, 다리가 마루에 원근대로 선다.

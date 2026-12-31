@@ -1,13 +1,20 @@
 package com.habittracker.bitra.feature.habitlist
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -25,14 +33,21 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.Text
+import com.habittracker.bitra.core.designsystem.theme.MaruBuri
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.jarscene.EventBeadPicture
 import com.habittracker.bitra.core.jarscene.beadName
 import com.habittracker.bitra.core.jarscene.dayName
@@ -57,25 +72,48 @@ internal fun EventShelfBead(bead: EventBead, light: RoomLight, onClick: () -> Un
     val description = stringResource(
         R.string.habit_list_event_bead, stringResource(bead.dayName), stringResource(bead.beadName),
     )
-    Spacer(
+    val breath = rememberInfiniteTransition(label = "event").animateFloat(
+        initialValue = GLOW_REST,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(BREATH_MILLIS, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "glow",
+    )
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .offset(y = BeadSink)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 role = Role.Button,
                 onClick = onClick,
             )
-            .semantics { contentDescription = description }
-            .size(BeadSide)
-            .drawBehind { drawGlow(fall.value) }
-            .drawBehind { picture?.let { drawFallingBead(it, fall.value, light.filter(near = true)) } },
-    )
+            .semantics { contentDescription = description },
+    ) {
+        // 병 위의 이름처럼 벽에 적는다. 구슬이 지나간 뒤에 나타난다
+        Text(
+            text = stringResource(R.string.habit_list_event_label),
+            style = LabelStyle,
+            color = light.look.ink ?: BookInk,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier
+                .wrapContentWidth(unbounded = true)
+                .clearAndSetSemantics {}
+                .graphicsLayer { alpha = ((fall.value - LABEL_FROM) / (1f - LABEL_FROM)).coerceIn(0f, 1f) },
+        )
+        Spacer(
+            modifier = Modifier
+                .offset(y = BeadSink)
+                .size(BeadSide)
+                .drawBehind { drawGlow(fall.value, breath.value) }
+                .drawBehind { picture?.let { drawFallingBead(it, fall.value, light.filter(near = true)) } },
+        )
+    }
 }
 
 /** 구슬이 앉으면 뒤로 번지는 따뜻한 빛. */
-private fun DrawScope.drawGlow(progress: Float) {
-    val alpha = ((progress - GLOW_FROM) / (1f - GLOW_FROM)).coerceIn(0f, 1f) * GLOW_ALPHA
+private fun DrawScope.drawGlow(progress: Float, breath: Float) {
+    val alpha = ((progress - GLOW_FROM) / (1f - GLOW_FROM)).coerceIn(0f, 1f) * GLOW_ALPHA * breath
     if (alpha == 0f) return
     val radius = size.width * GLOW_REACH
     drawCircle(
@@ -146,7 +184,18 @@ private const val HALF = 0.5f
 private const val HIDDEN_ABOVE = 0.55f
 private const val FADE_IN = 0.3f
 private const val GLOW_FROM = 0.45f
-private const val GLOW_ALPHA = 0.55f
+
+/** 앉은 뒤에는 빛이 숨처럼 천천히 짙어졌다 옅어져 눈길을 부른다 (2026-12-31). */
+private const val GLOW_REST = 0.55f
+private const val BREATH_MILLIS = 2_400
+private const val LABEL_FROM = 0.8f
+private val LabelStyle = TextStyle(
+    fontFamily = MaruBuri,
+    fontWeight = FontWeight.Bold,
+    fontSize = 12.textDp,
+    lineHeight = 18.textDp,
+)
+private const val GLOW_ALPHA = 0.8f
 private const val GLOW_REACH = 1.25f
 private val GlowColor = Color(0xFFFFD795)
 private const val SHADE_WIDTH = 0.95f

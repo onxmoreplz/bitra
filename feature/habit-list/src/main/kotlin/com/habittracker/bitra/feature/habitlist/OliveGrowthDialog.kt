@@ -35,7 +35,8 @@ import com.habittracker.bitra.core.designsystem.component.Text
 
 /**
  * 앱을 열었더니 올리브나무가 자랐을 때 띄우는 팝업 (2026-12-21, 2026-12-26 다시 만듦).
- * 색종이 대신, 어제까지의 나무가 눈앞에서 지금 모습으로 자라고 잎 몇 장이 천천히 내린다. 글은 그 단계에 실제로 달라진 것을 말한다.
+ * 어제까지의 나무가 눈앞에서 지금 모습으로 자라고, 다 자랄 무렵 팡파레가 두 번 터진다 ([fanfare], 2026-12-31).
+ * 그 뒤에는 잎 몇 장이 천천히 내린다. 글은 그 단계에 실제로 달라진 것을 말한다.
  * 확인·바깥 누르기·뒤로 가기는 [onDismiss], 성장 현황 보기는 [onOpenStatus] 다.
  */
 @Composable
@@ -59,6 +60,12 @@ internal fun OliveGrowthContent(
     LaunchedEffect(stage) {
         growth.animateTo(1f, tween(GROW_MILLIS, delayMillis = GROW_DELAY_MILLIS, easing = FastOutSlowInEasing))
     }
+    val scraps = remember(stage) { fanfare(stage) }
+    val cheer = remember(stage) { Animatable(0f) }
+    LaunchedEffect(stage) {
+        val millis = (FANFARE_SECONDS * MILLIS).toInt()
+        cheer.animateTo(FANFARE_SECONDS, tween(millis, delayMillis = CHEER_DELAY_MILLIS, easing = LinearEasing))
+    }
     Surface(
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -68,7 +75,10 @@ internal fun OliveGrowthContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.verticalScroll(rememberScrollState()),
         ) {
-            OliveScene(stage = stage, height = SceneHeight, growth = { growth.value }) { FallingLeaves(stage) }
+            OliveScene(stage = stage, height = SceneHeight, growth = { growth.value }) {
+                FallingLeaves(stage)
+                Canvas(modifier = Modifier.fillMaxSize()) { drawFanfare(scraps, cheer.value) }
+            }
             GrowthMessage(stage, modifier = Modifier.padding(horizontal = CardSide).padding(top = 24.dp))
             BitraButton(
                 text = stringResource(R.string.habit_list_olive_ok),
@@ -147,4 +157,8 @@ private val STAGE_CHANGES = listOf(
 private val SceneHeight = 320.dp
 private const val GROW_MILLIS = 1800
 private const val GROW_DELAY_MILLIS = 500
+
+/** 나무가 거의 다 자랐을 때 터진다. */
+private const val CHEER_DELAY_MILLIS = 1500
+private const val MILLIS = 1_000
 private const val LEAF_CYCLE_MILLIS = 9000

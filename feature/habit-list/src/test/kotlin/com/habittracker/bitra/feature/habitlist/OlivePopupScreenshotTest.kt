@@ -38,6 +38,10 @@ class OlivePopupScreenshotTest {
     @Test
     fun growthStarts() = capture("ko/olive_growth_start", FIRST_MILLIS) { OliveGrowthPreview() }
 
+    /** 팡파레가 터진 직후. */
+    @Test
+    fun growthCheers() = capture("ko/olive_growth_cheer", CHEER_MILLIS) { OliveGrowthPreview() }
+
     @Test
     fun growth() = capture("ko/olive_growth") { OliveGrowthPreview() }
 
@@ -57,6 +61,7 @@ class OlivePopupScreenshotTest {
 
     private companion object {
         const val FIRST_MILLIS = 300L
+        const val CHEER_MILLIS = 2100L
 
         /** 나무가 다 자란 뒤. */
         const val GROWN_MILLIS = 3000L
