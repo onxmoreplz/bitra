@@ -108,7 +108,7 @@ fun TimeWheel(
 /** 바퀴 하나. [cyclic] 이면 끝에서 처음으로 이어진다 (시·분). 아니면 위아래에 빈 줄을 둔다 (오전·오후). */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Wheel(
+internal fun Wheel(
     labels: WheelLabels,
     selected: Int,
     cyclic: Boolean,
@@ -161,7 +161,7 @@ private fun Wheel(
 
 /** 바퀴 한 개의 글자 목록. 바뀌지 않음을 Compose 에 알려 쓸데없이 다시 그리지 않게 한다. */
 @Immutable
-private class WheelLabels(val values: List<String>)
+internal class WheelLabels(val values: List<String>)
 
 /** 바퀴의 한 줄. 가운데 줄만 크고 짙게, 나머지는 옅게. [label] 이 null 이면 빈 줄. */
 @Composable
@@ -220,16 +220,16 @@ private const val MINUTE_STEP = 10
 private const val MINUTES_PER_HOUR = 60
 private const val HOURS_PER_DAY = 24
 private const val HALF_DAY = 12
-private const val VISIBLE_ROWS = 3
+internal const val VISIBLE_ROWS = 3
 /** 이어지는 바퀴를 흉내 내려고 값 목록을 이만큼 되풀이하고 가운데에서 시작한다. */
 private const val CYCLES = 200
-private val ROW_HEIGHT = 36.dp
+internal val ROW_HEIGHT = 36.dp
 private val COLUMN_WIDTH = 64.dp
 private val SEPARATOR_WIDTH = 24.dp
 private val DIVIDER_HEIGHT = 20.dp
-private val BAND_CORNER = 10.dp
+internal val BAND_CORNER = 10.dp
 private val CENTER_TEXT = 20.textDp
 private val SIDE_TEXT = 17.textDp
-private val WheelBand = DayNight(Color(0xFFF8F6F1), NightTones.Dish)
+internal val WheelBand = DayNight(Color(0xFFF8F6F1), NightTones.Dish)
 private val SideInk = DayNight(Color(0xFFBDB8B3), Color(0xFF9B938A))
 private val DividerInk = DayNight(Color(0xFFDDD8D2), Color(0xFF8B847C))

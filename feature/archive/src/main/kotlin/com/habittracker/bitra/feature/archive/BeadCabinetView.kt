@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -32,13 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -46,21 +38,16 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
-import com.habittracker.bitra.core.designsystem.theme.DayNight
-import com.habittracker.bitra.core.designsystem.theme.NightTones
-import com.habittracker.bitra.core.designsystem.theme.textDp
-import com.habittracker.bitra.core.jarscene.EventBeadImages
 import com.habittracker.bitra.core.jarscene.EventBeadSize
 import com.habittracker.bitra.core.jarscene.beadName
 import com.habittracker.bitra.core.jarscene.dayName
 import com.habittracker.bitra.core.jarscene.rememberEventBeadImages
-import com.habittracker.bitra.core.jarscene.shortDayName
-import java.time.LocalDate
+import com.habittracker.bitra.core.model.EventBead
 import kotlin.math.roundToInt
 
 /**
  * 기념일 구슬 장식장 한 채 (2026-12-29 사용자 요청, 2026-12-30 시안대로 밝은 오크). 받지 못한 칸은 등이 꺼져 어둡고, 받은 칸만 등이 켜진다.
- * [onChoose] 를 주면 칸마다 누를 수 있고 선반에 날짜를 새긴다. 보관함 벽에 걸린 낮은 장에는 주지 않는다.
+ * [onIntent] 를 주면 칸마다 누를 수 있고 선반에 날짜를 새긴다. 보관함 벽에 걸린 낮은 장에는 주지 않는다.
  * [width] 는 둘레의 그림자까지 든 그림의 폭이다.
  */
 @Composable
@@ -69,14 +56,13 @@ internal fun BeadCabinetView(
     light: RoomLight,
     width: Dp,
     modifier: Modifier = Modifier,
-    onChoose: ((LocalDate) -> Unit)? = null,
+    onIntent: ((ArchiveIntent) -> Unit)? = null,
 ) {
-    val isNear = onChoose != null
+    val isNear = onIntent != null
     val art = if (isNear) BeadCabinetArt.Page else BeadCabinetArt.Shelf
     val scale = width / art.picture.width.dp
     val dark = ImageBitmap.imageResource(if (isNear) R.drawable.bead_cabinet else R.drawable.bead_cabinet_shelf)
     val lit = ImageBitmap.imageResource(if (isNear) R.drawable.bead_cabinet_lit else R.drawable.bead_cabinet_shelf_lit)
-    val cake = ImageBitmap.imageResource(R.drawable.bead_birthday_cake)
     val beads = rememberEventBeadImages(if (isNear) EventBeadSize.SLOT else EventBeadSize.SMALL)
     val labels = rememberCabinetLabels(cabinet).takeIf { isNear }
     Box(modifier = modifier.size(width, art.picture.height.dp * scale)) {
@@ -91,53 +77,67 @@ internal fun BeadCabinetView(
                 val unit = size.width / art.picture.width
                 val unearned = if (isNear) Unearned else UnearnedAfar
                 scale(unit, pivot = Offset.Zero) {
-                    cabinet.slots.take(BeadCabinetArt.BIRTHDAY).forEachIndexed { index, slot ->
-                        drawSlot(art, art.cell(index), lit.takeIf { slot.isEarned })
-                        beads[slot.day.bead]?.let {
-                            drawBead(it.image, it.foot, art, index, if (slot.isEarned) null else unearned)
+                    val beadsShown = cabinet.slots.map { it.day.bead to it.isEarned } + cabinet.birthdayInvite()
+                    repeat(BeadCabinetArt.CELLS) { index ->
+                        val (bead, isEarned) = beadsShown.getOrNull(index) ?: (null to false)
+                        drawSlot(art, art.cell(index), lit.takeIf { isEarned })
+                        bead?.let { beads[it] }?.let {
+                            drawBead(it.image, it.foot, art, index, if (isEarned) null else unearned)
                         }
                     }
-                    drawSlot(art, art.cell(BeadCabinetArt.BIRTHDAY), lit = null)
-                    drawBead(cake, CAKE_FOOT, art, BeadCabinetArt.BIRTHDAY, unearned)
-                    drawSlot(art, art.cell(BeadCabinetArt.BIRTHDAY + 1), lit = null)
                     cabinet.chosenIndex()?.let { drawChosen(art.cell(it), art.round) }
                 }
                 labels?.draw(this, unit)
             },
         )
-        if (onChoose != null) SlotButtons(cabinet = cabinet, scale = scale, onChoose = onChoose)
+        if (onIntent != null) SlotButtons(cabinet = cabinet, scale = scale, onIntent = onIntent)
     }
 }
 
+/** 생일을 아직 모르면 한 해의 구슬 뒤에 어두운 케이크를 두고, 누르면 생일을 묻는다. */
+private fun BeadCabinet.birthdayInvite() =
+    if (birthday == null) listOf(EventBead.BIRTHDAY to false) else emptyList()
+
 /** 칸마다 눌러 구슬의 이름을 본다. 읽어 주기는 "10월 31일, 핼러윈, 호박, 받았어요". */
 @Composable
-private fun SlotButtons(cabinet: BeadCabinet, scale: Float, onChoose: (LocalDate) -> Unit) {
+private fun SlotButtons(cabinet: BeadCabinet, scale: Float, onIntent: (ArchiveIntent) -> Unit) {
     val date = rememberDateFormat(DAY_SKELETON)
     Box {
-        cabinet.slots.take(BeadCabinetArt.BIRTHDAY).forEachIndexed { index, slot ->
-            val cell = BeadCabinetArt.Page.cell(index)
+        cabinet.slots.forEachIndexed { index, slot ->
             val (day, bead) = slot.day
-            val status = slotStatus(slot, cabinet.today)
             val description = listOf(
-                date.format(day), stringResource(bead.dayName), stringResource(bead.beadName), status,
+                date.format(day),
+                stringResource(bead.dayName),
+                stringResource(bead.beadName),
+                slotStatus(slot, cabinet.today),
             ).joinToString()
-            Spacer(
-                modifier = Modifier
-                    .offset(cell.left.dp * scale, cell.top.dp * scale)
-                    .size(cell.width.dp * scale, cell.height.dp * scale)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        role = Role.Button,
-                        onClick = { onChoose(day) },
-                    )
-                    .semantics { contentDescription = description },
-            )
+            SlotButton(index, scale, description, onClick = { onIntent(ArchiveIntent.ChooseBead(bead)) })
+        }
+        if (cabinet.birthday == null) {
+            val ask = stringResource(R.string.archive_birthday_title)
+            SlotButton(cabinet.slots.size, scale, ask, onClick = { onIntent(ArchiveIntent.AskBirthday) })
         }
     }
 }
 
-private fun BeadCabinet.chosenIndex(): Int? = slots.indexOfFirst { it.day.date == chosen }.takeIf { it >= 0 }
+@Composable
+private fun SlotButton(index: Int, scale: Float, description: String, onClick: () -> Unit) {
+    val cell = BeadCabinetArt.Page.cell(index)
+    Spacer(
+        modifier = Modifier
+            .offset(cell.left.dp * scale, cell.top.dp * scale)
+            .size(cell.width.dp * scale, cell.height.dp * scale)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .semantics { contentDescription = description },
+    )
+}
+
+private fun BeadCabinet.chosenIndex(): Int? = slots.indexOfFirst { it.day.bead == chosen }.takeIf { it >= 0 }
 
 /** 받은 칸은 등이 켜진 그림([lit])에서 그 칸만 오려 겹치고, 받지 못한 칸은 그늘을 한 겹 더 드리운다. */
 private fun DrawScope.drawSlot(art: BeadCabinetArt, cell: Rect, lit: ImageBitmap?) {
@@ -191,82 +191,6 @@ private fun DrawScope.drawPicture(image: ImageBitmap, place: Rect, filter: Color
     }
 }
 
-/** 한 칸에 적는 글: 그날의 짧은 이름과 날짜. */
-private class SlotLabel(val name: String, val date: String, val isEarned: Boolean)
-
-/** 선반에 새긴 날짜의 색: 받은 칸과 받지 못한 칸. */
-private data class LabelInk(val lit: Color, val dim: Color)
-
-/** 선반 앞면에 새긴 날짜. */
-private class CabinetLabels(
-    private val measurer: TextMeasurer,
-    private val style: TextStyle,
-    private val nameStyle: TextStyle,
-    private val slots: List<SlotLabel>,
-    private val birthday: String,
-    private val ink: LabelInk,
-) {
-    fun draw(scope: DrawScope, unit: Float) = with(scope) {
-        val art = BeadCabinetArt.Page
-        name(birthday, art.cell(BeadCabinetArt.BIRTHDAY), unit, isEarned = false)
-        slots.forEachIndexed { index, slot ->
-            val cell = art.cell(index)
-            engrave(slot.date, art.label(cell) * unit, slot.isEarned)
-            name(slot.name, cell, unit, slot.isEarned)
-        }
-    }
-
-    private fun DrawScope.engrave(text: String, center: Offset, isEarned: Boolean) {
-        val layout = measurer.measure(text, style)
-        drawText(
-            textLayoutResult = layout,
-            color = if (isEarned) ink.lit else ink.dim,
-            topLeft = center - Offset(layout.size.width / 2f, layout.size.height / 2f),
-        )
-    }
-
-    /** 칸 위쪽에 적는 그날의 이름. 등이 켜진 칸은 밝아 짙은 글자, 어두운 칸은 옅은 글자다. */
-    private fun DrawScope.name(text: String, cell: Rect, unit: Float, isEarned: Boolean) {
-        val layout = measurer.measure(
-            text = text,
-            style = nameStyle,
-            overflow = TextOverflow.Ellipsis,
-            maxLines = 1,
-            constraints = Constraints(maxWidth = (cell.width * unit).roundToInt()),
-        )
-        val center = Offset(cell.center.x, cell.top + NAME_DROP) * unit
-        drawText(
-            textLayoutResult = layout,
-            color = if (isEarned) NameLit else NameDim,
-            topLeft = center - Offset(layout.size.width / 2f, layout.size.height / 2f),
-        )
-    }
-}
-
-@Composable
-private fun rememberCabinetLabels(cabinet: BeadCabinet): CabinetLabels {
-    val measurer = rememberTextMeasurer(cacheSize = 2 * BeadCabinetArt.BIRTHDAY + 1)
-    val style = MaterialTheme.typography.labelSmall.copy(
-        fontSize = LabelSize,
-        lineHeight = LabelLine,
-        fontWeight = FontWeight.Medium,
-    )
-    val nameStyle = style.copy(fontSize = NameSize)
-    val names = cabinet.slots.take(BeadCabinetArt.BIRTHDAY).map { stringResource(it.day.bead.shortDayName) }
-    val format = rememberShortDate()
-    val birthday = stringResource(R.string.archive_beads_birthday)
-    val ink = LabelInk(lit = LabelLit.now, dim = LabelDim.now)
-    return remember(measurer, style, names, format, birthday, cabinet.slots, ink) {
-        val labels = names.zip(cabinet.slots) { name, slot ->
-            SlotLabel(name, format.format(slot.day.date), slot.isEarned)
-        }
-        CabinetLabels(measurer, style, nameStyle, labels, birthday, ink)
-    }
-}
-
-/** 생일 케이크 그림에서 바닥이 닿는 줄. */
-private const val CAKE_FOOT = 0.921f
-
 /** 아직 받지 못한 구슬: 색과 밝기를 덜어 어두운 칸에 잠긴 듯 보인다. 무엇인지는 알아볼 수 있다. */
 private val Unearned = dimmed(saturation = 0.42f, brightness = 0.52f)
 
@@ -288,15 +212,4 @@ private const val CONTACT_LIFT = 0.6f
 private val ChosenLine = Color(0xFFFFF1D6)
 private const val CHOSEN_LINE = 1.4f
 
-// 선반 앞면에 새긴 날짜는 밝은 오크 위의 짙은 글자, 칸 속의 이름은 등이 켜졌는지에 따라 짙거나 옅다
-private val LabelLit = DayNight(day = Color(0xFF3E2718), night = NightTones.Ink)
-private val LabelDim = DayNight(day = Color(0xFF634731), night = NightTones.Faint)
-private val NameDim = Color(0xD9F0E2CC)
-private val NameLit = Color(0xFF432B1B)
-private val LabelSize = 9.5.textDp
-private val NameSize = 8.textDp
-
-/** 칸 윗변에서 이름 한가운데까지 (그림 dp). */
-private const val NAME_DROP = 9f
-private val LabelLine = 12.textDp
 internal const val DAY_SKELETON = "MMMMd"

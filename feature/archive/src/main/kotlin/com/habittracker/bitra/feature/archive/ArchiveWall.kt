@@ -20,12 +20,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.RoomLight
-import com.habittracker.bitra.core.jarscene.beadName
-import java.time.temporal.ChronoUnit
 
 /**
  * 보관함의 위쪽 벽 (2026-12-30): 왼쪽에 다이어리를 꽂은 책 선반, 오른쪽에 구슬 장식장이 걸려 있다.
- * 두 이름이 한 줄에, 선반의 밑과 장식장의 밑이 한 줄에 온다. 장식장에는 한 해에 받을 수 있는 구슬이 모두 보인다.
+ * 이름 아래에는 수만 짧게 적는다 (2026-12-31 사용자 요청). 두 이름이 한 줄에, 선반의 밑과 장식장의 밑이 한 줄에 온다. 장식장에는 한 해에 받을 수 있는 구슬이 모두 보인다.
  */
 @Composable
 internal fun ArchiveWall(
@@ -48,16 +46,19 @@ internal fun ArchiveWall(
         Row {
             GroupHeading(
                 title = stringResource(R.string.archive_books),
-                detail = diaryDetail(diaries),
-                start = VitrineSide,
+                detail = diaries.diaries.size.takeIf { it > 0 }
+                    ?.let { pluralStringResource(R.plurals.archive_diaries, it, it) },
+                start = RoomSide,
                 modifier = Modifier.width(plan.cabinetLeft - HeadingApart),
             )
             state.cabinet?.let { cabinet ->
                 GroupHeading(
                     title = stringResource(R.string.archive_beads),
-                    detail = cabinetDetail(cabinet),
+                    detail = stringResource(
+                        R.string.archive_beads_progress, cabinet.earnedCount, cabinet.slots.size,
+                    ),
                     start = HeadingApart,
-                    modifier = Modifier.weight(1f).padding(end = VitrineSide).then(opensCabinet),
+                    modifier = Modifier.weight(1f).padding(end = RoomSide).then(opensCabinet),
                 )
             }
         }
@@ -83,31 +84,6 @@ internal fun ArchiveWall(
             }
         }
     }
-}
-
-/** "3권 · 글 516편". 아직 꽂힌 권이 없으면 언제 꽂히는지 알린다. */
-@Composable
-private fun diaryDetail(row: DiaryRow): String {
-    if (row.diaries.isEmpty()) return stringResource(R.string.archive_diaries_empty)
-    val volumes = row.diaries.size
-    val entries = row.diaries.sumOf { it.entries }
-    return pluralStringResource(R.plurals.archive_diaries, volumes, volumes) + " · " +
-        pluralStringResource(R.plurals.archive_diary_entries, entries, entries)
-}
-
-/** "17 / 30 · 고양이 · D-3". 오늘의 구슬이거나 한 해가 끝났으면 "17 / 30 · 오늘의 구슬 · 고양이". */
-@Composable
-private fun cabinetDetail(cabinet: BeadCabinet): String {
-    val shown = cabinet.shown
-    val progress = stringResource(R.string.archive_beads_progress, cabinet.earnedCount, cabinet.slots.size)
-    val name = stringResource(shown.day.bead.beadName)
-    val left = ChronoUnit.DAYS.between(cabinet.today, shown.day.date).toInt()
-    val next = if (left > 0) {
-        listOf(name, pluralStringResource(R.plurals.archive_beads_countdown, left, left))
-    } else {
-        listOf(slotStatus(shown, cabinet.today), name)
-    }
-    return (listOf(progress) + next).joinToString(" · ")
 }
 
 private val HeadingTop = 26.dp

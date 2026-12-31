@@ -13,7 +13,7 @@
     </plurals>
     <string name="archive_books">Diaries</string>
     <string name="archive_jars">Completed jars</string>
-    <string name="archive_diaries_empty">Each January and July, the diary you finished will stand here.</string>
+    <string name="archive_diaries_empty">Finished diaries\nwill stand here</string>
     <plurals name="archive_diary_entries">
         <item quantity="one">%1$d entry</item>
         <item quantity="other">%1$d entries</item>
@@ -21,11 +21,10 @@
     <string name="archive_diary_open">Open this diary</string>
     <string name="archive_jar_description">%1$s, jar %2$d, %3$s</string>
     <string name="archive_jar_open">See its notes</string>
-    <string name="archive_empty_hint">Fill a jar and seal it, and it will stand here.</string>
+    <string name="archive_empty_hint">Jars you fill and seal\nwill stand here</string>
     <string name="archive_open_habit">Open habit</string>
     <string name="archive_jar_number">Jar %1$d · %2$d beads</string>
     <string name="archive_all">All</string>
-    <string name="archive_jar_nth">Jar %1$d</string>
     <string name="archive_beads">Bead cabinet</string>
     <string name="archive_beads_open">Open the bead cabinet</string>
     <string name="archive_beads_next">Next bead</string>
@@ -33,16 +32,17 @@
     <string name="archive_beads_earned">Collected</string>
     <string name="archive_beads_missed">Not collected</string>
     <string name="archive_beads_on">%1$s · %2$s</string>
-    <string name="archive_beads_birthday">Birthday</string>
     <string name="archive_beads_earlier">Previous year</string>
     <string name="archive_beads_later">Next year</string>
-    <plurals name="archive_beads_countdown">
-        <item quantity="one">%1$d day</item>
-        <item quantity="other">%1$d days</item>
-    </plurals>
     <plurals name="archive_beads_days_left">
         <item quantity="one">In %1$d day</item>
         <item quantity="other">In %1$d days</item>
     </plurals>
     <string name="archive_beads_progress">%1$d / %2$d</string>
+    <string name="archive_birthday_add">Add date</string>
+    <string name="archive_birthday_title">When is your birthday?</string>
+    <string name="archive_birthday_message">Drop a bead that day and you’ll get a cake bead. Your birthday is stored only on this phone.</string>
+    <string name="archive_birthday_save">Save</string>
+    <string name="archive_birthday_delete">Delete birthday</string>
+    <string name="archive_birthday_edit">Change</string>
 </resources>

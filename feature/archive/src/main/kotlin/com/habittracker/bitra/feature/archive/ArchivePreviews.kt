@@ -20,7 +20,7 @@ private fun Archive(state: ArchiveState, dayPart: DayPart? = null) {
 @Composable
 internal fun ArchivePreview() = Archive(FourJars)
 
-/** 네 해째: 지난 세 해의 다이어리가 맨 위 돌에. */
+/** 이듬해: 지난 다이어리 세 권이 책 선반에. */
 @Preview
 @Composable
 internal fun ArchiveDiariesPreview() = Archive(FourJars.copy(diaries = SampleDiaries))

@@ -60,4 +60,6 @@
     <string name="event_bead_name_santa">산타</string>
     <string name="event_day_ornament">크리스마스</string>
     <string name="event_bead_name_ornament">오너먼트</string>
+    <string name="event_day_birthday">내 생일</string>
+    <string name="event_bead_name_birthday">케이크</string>
 </resources>

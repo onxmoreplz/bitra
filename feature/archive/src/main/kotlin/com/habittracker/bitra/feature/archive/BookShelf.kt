@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -34,10 +36,12 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.DiaryCover
 import com.habittracker.bitra.core.designsystem.component.Lamp
 import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.diaryHalfName
 import com.habittracker.bitra.core.designsystem.component.drawNightHalo
 import com.habittracker.bitra.core.designsystem.component.lampLit
 import com.habittracker.bitra.core.designsystem.component.litBy
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.DiaryVolume
 
@@ -54,13 +58,16 @@ internal fun BookShelf(
     onOpen: (book: DiaryHalf) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val plank = ImageBitmap.imageResource(R.drawable.archive_shelf)
+    val isEmpty = row.diaries.isEmpty()
+    val plank = ImageBitmap.imageResource(if (isEmpty) R.drawable.archive_shelf_empty else R.drawable.archive_shelf)
     val rail = ImageBitmap.imageResource(R.drawable.archive_shelf_rail)
     val unit = plan.unit
     val length = plan.shelfLength
     val room = (length / unit).value - FIRST_BOOK - LAST_BOOK
     val entries = remember(row) { row.diaries.associateBy { it.half } }
-    val books = remember(row, room) { shelfBooks(row.diaries.map { it.half }, room) }
+    val books = remember(row, room) {
+        if (isEmpty) emptyList() else shelfBooks(row.diaries.map { it.half }, room)
+    }
     val lamp = Modifier.lampLit(light, bleed = ShelfShadow) {
         Lamp(Offset((length * LAMP_AT).toPx(), size.height), ShelfLamp.toPx())
     }
@@ -91,7 +98,19 @@ internal fun BookShelf(
             }
         }
         Spacer(modifier = Modifier.matchParentSize().then(lamp).shelfArt(rail, unit))
+        if (isEmpty) EmptyShelfText(unit = unit, modifier = Modifier.align(Alignment.BottomStart))
     }
+}
+
+/** 아직 꽂힌 다이어리가 없을 때 빈 선반 위에 적는 글. */
+@Composable
+private fun EmptyShelfText(unit: Float, modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.archive_diaries_empty),
+        style = MaterialTheme.typography.bodySmall.copy(fontSize = EmptyText, lineHeight = EmptyLine),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(start = RoomSide, bottom = EmptyAbove * unit),
+    )
 }
 
 /** 선반 그림은 오른쪽 끝을 이 상자의 오른쪽 아래에 맞춘다. 남는 왼쪽은 화면 밖이다. */
@@ -182,6 +201,12 @@ private val BlankArt = listOf(
     R.drawable.archive_blank_6,
     R.drawable.archive_blank_7,
 )
+
+private val EmptyText = 12.textDp
+private val EmptyLine = 18.textDp
+
+/** 난간 위로 글을 띄우는 높이. */
+private val EmptyAbove = 30.dp
 
 /** 책이 서는 자리의 높이와, 선반 양 끝에서 책까지의 거리 (그림 dp). */
 internal val BookRoom = 76.dp

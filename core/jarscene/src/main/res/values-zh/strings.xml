@@ -60,4 +60,6 @@
     <string name="event_bead_name_santa">圣诞老人</string>
     <string name="event_day_ornament">圣诞节</string>
     <string name="event_bead_name_ornament">圣诞球</string>
+    <string name="event_day_birthday">我的生日</string>
+    <string name="event_bead_name_birthday">蛋糕</string>
 </resources>

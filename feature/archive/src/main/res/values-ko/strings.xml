@@ -11,18 +11,17 @@
     </plurals>
     <string name="archive_books">다이어리</string>
     <string name="archive_jars">완성한 병</string>
-    <string name="archive_diaries_empty">1월과 7월이 되면 다 쓴 다이어리가 이곳에 꽂혀요.</string>
+    <string name="archive_diaries_empty">다 쓴 다이어리가\n이곳에 꽂혀요</string>
     <plurals name="archive_diary_entries">
         <item quantity="other">글 %1$d편</item>
     </plurals>
     <string name="archive_diary_open">이 다이어리 열기</string>
     <string name="archive_jar_description">%1$s, %2$d번째 병, %3$s</string>
     <string name="archive_jar_open">이 병의 메모 보기</string>
-    <string name="archive_empty_hint">병을 가득 채워 봉인하면 이곳에 놓여요.</string>
+    <string name="archive_empty_hint">가득 채워 봉인한 병이\n이곳에 놓여요</string>
     <string name="archive_open_habit">습관 열기</string>
     <string name="archive_jar_number">%1$d번째 병 · 구슬 %2$d알</string>
     <string name="archive_all">모두</string>
-    <string name="archive_jar_nth">%1$d번째 병</string>
     <string name="archive_beads">구슬 장식장</string>
     <string name="archive_beads_open">구슬 장식장 열기</string>
     <string name="archive_beads_next">다음 구슬</string>
@@ -30,14 +29,16 @@
     <string name="archive_beads_earned">받았어요</string>
     <string name="archive_beads_missed">받지 못했어요</string>
     <string name="archive_beads_on">%1$s · %2$s</string>
-    <string name="archive_beads_birthday">생일</string>
     <string name="archive_beads_earlier">이전 해</string>
     <string name="archive_beads_later">다음 해</string>
-    <plurals name="archive_beads_countdown">
-        <item quantity="other">D-%1$d</item>
-    </plurals>
     <plurals name="archive_beads_days_left">
         <item quantity="other">%1$d일 남았어요</item>
     </plurals>
     <string name="archive_beads_progress">%1$d / %2$d</string>
+    <string name="archive_birthday_add">입력하기</string>
+    <string name="archive_birthday_title">생일이 언제인가요?</string>
+    <string name="archive_birthday_message">그날 구슬을 담으면 케이크 구슬을 받아요.\n생일은 이 휴대폰에만 저장돼요.</string>
+    <string name="archive_birthday_save">저장</string>
+    <string name="archive_birthday_delete">생일 삭제</string>
+    <string name="archive_birthday_edit">생일 바꾸기</string>
 </resources>

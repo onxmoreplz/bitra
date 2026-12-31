@@ -6,7 +6,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * 보관함 위쪽 벽의 자리. 폭 412dp 에 맞춘 치수를 화면 폭에 맞춰 [unit] 배로 늘이고 줄인다.
- * 양쪽 끝은 아래에 선 진열장의 양 끝과 나란하다.
+ * 양쪽 끝은 아래에 선 책장의 양 끝과 나란하다.
  */
 @Immutable
 internal data class WallPlan(val screen: Dp) {
@@ -14,7 +14,7 @@ internal data class WallPlan(val screen: Dp) {
 
     /** 장식장 그림의 배율과, 그림자를 뺀 장의 왼쪽 끝과 높이. */
     private val cabinetScale: Float get() = CABINET_SCALE * unit
-    val cabinetLeft: Dp get() = screen - VitrineSide - BeadCabinetArt.Shelf.body.width.dp * cabinetScale
+    val cabinetLeft: Dp get() = screen - RoomSide - BeadCabinetArt.Shelf.body.width.dp * cabinetScale
     val cabinetHeight: Dp get() = BeadCabinetArt.Shelf.body.height.dp * cabinetScale
 
     /** 그림자까지 든 장식장 그림의 폭과 자리. */

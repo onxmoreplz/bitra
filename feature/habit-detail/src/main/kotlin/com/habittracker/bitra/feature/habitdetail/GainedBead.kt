@@ -72,7 +72,10 @@ internal fun GainedBeadOverlay(
     GainedBead(
         gained = gained,
         // 막 담은 구슬이 저장되기 전이라도 이 구슬까지 센다
-        count = (state.earnedEventDays + gained.date).count { it.year == gained.date.year },
+        count = remember(gained, state.earnedEventDays) {
+            val earned = state.earnedEventDays + gained.date
+            EventBeads.calendar(gained.date.year).count { it.date in earned }
+        },
         progress = { show.value },
         onIntent = onIntent,
         modifier = modifier,

@@ -3,12 +3,14 @@ package com.habittracker.bitra.feature.archive
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.DiaryVolume
+import com.habittracker.bitra.core.model.EventBead
 import com.habittracker.bitra.core.model.EventBeads
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.JarProgress
 import com.habittracker.bitra.core.model.SharedJar
 import java.time.LocalDate
+import java.time.MonthDay
 import java.time.ZoneId
 
 /** 한 습관의 기록: 담은 구슬과, 함께 채우는 병이면 그 멤버. */
@@ -21,6 +23,9 @@ internal data class HabitBeads(
 /** 저장소에서 온 데이터를 화면 상태로 바꾼다. ViewModel 없이 테스트한다 (MVI-03). */
 internal object ArchiveReducer {
 
+    /** 지붕이 낮아 병을 세우지 않는 첫 층의 양 끝 칸. */
+    private const val ROOF_ENDS = 2
+
     fun reduce(records: List<HabitBeads>, zone: ZoneId): ArchiveState = ArchiveState(
         isLoading = false,
         zone = zone,
@@ -32,9 +37,14 @@ internal object ArchiveReducer {
         state.copy(diaries = volumes.filter { it.half < current })
 
     /** 받은 구슬이나 오늘이 바뀌었다. 보고 있던 해와 고른 칸은 그대로 둔다. */
-    fun withEarnedBeads(state: ArchiveState, earnedDays: Set<LocalDate>, today: LocalDate): ArchiveState {
+    fun withEarnedBeads(
+        state: ArchiveState,
+        earnedDays: Set<LocalDate>,
+        today: LocalDate,
+        birthday: MonthDay?,
+    ): ArchiveState {
         val cabinet = state.cabinet ?: BeadCabinet(year = BeadCabinet.currentYear(today), today = today)
-        return state.copy(cabinet = cabinet.copy(today = today, earnedDays = earnedDays))
+        return state.copy(cabinet = cabinet.copy(today = today, earnedDays = earnedDays, birthday = birthday))
     }
 
     private fun reduceCabinet(cabinet: BeadCabinet, intent: ArchiveIntent): BeadCabinet = when (intent) {
@@ -43,7 +53,15 @@ internal object ArchiveReducer {
         ArchiveIntent.CloseBeadCabinet ->
             cabinet.copy(isOpen = false, chosen = null, year = BeadCabinet.currentYear(cabinet.today))
         is ArchiveIntent.ShowBeadYear -> cabinet.copy(year = intent.year, chosen = null)
-        is ArchiveIntent.ChooseBead -> cabinet.copy(chosen = intent.date.takeIf { it != cabinet.chosen })
+        is ArchiveIntent.ChooseBead -> cabinet.copy(chosen = intent.bead.takeIf { it != cabinet.chosen })
+        ArchiveIntent.AskBirthday -> cabinet.copy(isAskingBirthday = true)
+        ArchiveIntent.DismissBirthday -> cabinet.copy(isAskingBirthday = false)
+        // 정한 생일의 칸을 골라 두어 어디에 놓였는지 바로 보인다
+        is ArchiveIntent.SaveBirthday -> cabinet.copy(
+            isAskingBirthday = false,
+            birthday = intent.birthday,
+            chosen = EventBead.BIRTHDAY.takeIf { intent.birthday != null },
+        )
         else -> cabinet
     }
 
@@ -57,18 +75,26 @@ internal object ArchiveReducer {
         ArchiveIntent.CloseBeadCabinet,
         is ArchiveIntent.ShowBeadYear,
         is ArchiveIntent.ChooseBead,
+        ArchiveIntent.AskBirthday,
+        ArchiveIntent.DismissBirthday,
+        is ArchiveIntent.SaveBirthday,
         -> state.copy(cabinet = state.cabinet?.let { reduceCabinet(it, intent) })
         is ArchiveIntent.OpenHabit, is ArchiveIntent.OpenDiary -> state
     }
 
-    /** 병을 [columns] 개씩 줄로 나눈다. 채운 해가 둘 이상이면 해마다 새 줄에서 시작하고 첫 줄에 해를 적는다. */
+    /**
+     * 병을 책장의 층으로 나눈다. 둥근 지붕 아래의 첫 층은 양 끝이 낮아 [columns] 보다 둘 적게 선다.
+     * 병이 적어도 지붕 아래와 그 밑의 한 층은 늘 있다.
+     */
     fun lines(jars: List<ArchivedJarUi>, columns: Int, zone: ZoneId): List<JarLine> {
-        val byYear = jars.groupBy { it.lastAt.atZone(zone).year }
-        return byYear.flatMap { (year, ofYear) ->
-            ofYear.chunked(columns).mapIndexed { index, row ->
-                JarLine(year = year.takeIf { index == 0 && byYear.size > 1 }, jars = row)
-            }
+        val years = jars.map { it.lastAt.atZone(zone).year }
+        val manyYears = years.distinct().size > 1
+        val shelved = jars.mapIndexed { index, jar ->
+            ShelvedJar(jar, year = years[index].takeIf { manyYears && years.getOrNull(index - 1) != it })
         }
+        val underRoof = columns - ROOF_ENDS
+        val below = shelved.drop(underRoof).chunked(columns).ifEmpty { listOf(emptyList()) }
+        return (listOf(shelved.take(underRoof)) + below).map(::JarLine)
     }
 
     /**

@@ -3,13 +3,13 @@ package com.habittracker.bitra.feature.archive
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.BeadRepository
+import com.habittracker.bitra.core.data.repository.BirthdayRepository
 import com.habittracker.bitra.core.data.repository.DiaryRepository
 import com.habittracker.bitra.core.data.repository.HabitRepository
 import com.habittracker.bitra.core.data.repository.SharedJarRepository
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.model.Habit
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -32,6 +33,7 @@ class ArchiveViewModel @Inject constructor(
     private val beadRepository: BeadRepository,
     private val sharedJarRepository: SharedJarRepository,
     diaryRepository: DiaryRepository,
+    private val birthdayRepository: BirthdayRepository,
     timeSource: TimeSource,
 ) : ViewModel() {
 
@@ -63,8 +65,9 @@ class ArchiveViewModel @Inject constructor(
             }
             .launchIn(viewModelScope)
         timeSource.recheck(beadRepository.observeEarnedEventDays())
-            .onEach { days ->
-                mutableState.update { ArchiveReducer.withEarnedBeads(it, days, timeSource.today()) }
+            .combine(birthdayRepository.birthday, ::Pair)
+            .onEach { (days, birthday) ->
+                mutableState.update { ArchiveReducer.withEarnedBeads(it, days, timeSource.today(), birthday) }
             }
             .launchIn(viewModelScope)
     }
@@ -82,6 +85,7 @@ class ArchiveViewModel @Inject constructor(
         when (intent) {
             is ArchiveIntent.OpenHabit -> sideEffects.trySend(ArchiveSideEffect.NavigateToHabit(intent.habitId))
             is ArchiveIntent.OpenDiary -> sideEffects.trySend(ArchiveSideEffect.NavigateToDiary(intent.book))
+            is ArchiveIntent.SaveBirthday -> birthdayRepository.set(intent.birthday)
             else -> Unit
         }
     }

@@ -60,4 +60,6 @@
     <string name="event_bead_name_santa">Papá Noel</string>
     <string name="event_day_ornament">Navidad</string>
     <string name="event_bead_name_ornament">Adorno navideño</string>
+    <string name="event_day_birthday">Mi cumpleaños</string>
+    <string name="event_bead_name_birthday">Pastel</string>
 </resources>

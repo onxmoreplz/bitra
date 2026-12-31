@@ -8,7 +8,7 @@ import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.model.EventBead
 import java.time.Instant
-import java.time.LocalDate
+import java.time.MonthDay
 import java.time.ZoneId
 
 /** 보관함 화면 (2026-12-17): 지난 다이어리(2026-12-25)와 완성해 봉인한 병을 모아 보여 준다. */
@@ -43,7 +43,7 @@ data class ArchiveState(
         get() = jars.filter { it.habitId == shownHabitId }.ifEmpty { jars }
 
     companion object {
-        /** 이만큼까지는 병을 크게 놓고, 넘으면 작게 촘촘히 놓는다. */
+        /** 이보다 많으면 습관별로 골라 볼 수 있다. */
         const val FEW_JARS = 9
     }
 }
@@ -96,7 +96,15 @@ sealed interface ArchiveIntent {
     data class ShowBeadYear(val year: Int) : ArchiveIntent
 
     /** 장식장의 칸을 눌렀다: 그 구슬의 이름과 날을 보인다. */
-    data class ChooseBead(val date: LocalDate) : ArchiveIntent
+    data class ChooseBead(val bead: EventBead) : ArchiveIntent
+
+    /** 생일을 적거나 고치려고 한다: 월·일을 고르는 시트를 연다. */
+    data object AskBirthday : ArchiveIntent
+
+    data object DismissBirthday : ArchiveIntent
+
+    /** 생일을 정했다. null 이면 적어 둔 생일을 지운다. */
+    data class SaveBirthday(val birthday: MonthDay?) : ArchiveIntent
 
     /** 지난 다이어리를 눌렀다: 그 권을 연다. */
     data class OpenDiary(val book: DiaryHalf) : ArchiveIntent
@@ -108,9 +116,13 @@ sealed interface ArchiveSideEffect {
     data class NavigateToDiary(val book: DiaryHalf) : ArchiveSideEffect
 }
 
-/** 한 줄에 나란히 서는 병들. [year] 는 그 해의 첫 줄에만 있다. */
+/** 책장의 한 층에 나란히 서는 병들. */
 @Immutable
-internal data class JarLine(val year: Int?, val jars: List<ArchivedJarUi>)
+internal data class JarLine(val jars: List<ShelvedJar>)
+
+/** 책장에 놓인 병. [year] 는 채운 해가 둘 이상일 때 그 해의 첫 병에만 있고, 병 앞 선반에 새긴다. */
+@Immutable
+internal data class ShelvedJar(val jar: ArchivedJarUi, val year: Int?)
 
 /** 돌에 꽂힌 다이어리, 오래된 권부터 (List 를 인자로 받으면 Compose 가 안정성을 못 안다). */
 @Immutable

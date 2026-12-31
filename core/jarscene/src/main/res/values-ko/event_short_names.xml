@@ -31,4 +31,5 @@
     <string name="event_short_choco_sticks">막대과자의 날</string>
     <string name="event_short_santa">크리스마스이브</string>
     <string name="event_short_ornament">크리스마스</string>
+    <string name="event_short_birthday">생일</string>
 </resources>

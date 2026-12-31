@@ -1,6 +1,6 @@
 """기념일 구슬 장식장을 3D 로 렌더링한다 (Blender Cycles, 2026-12-29. 2026-12-30 가로로 낮은 장과 세로로 긴 장으로 나눔).
 
-벽에 거는 오크 장. 칸은 통판을 둥글게 파낸 모양이다. 한 해의 구슬 서른 알과 생일 구슬이 서른두 칸에 같은 크기로 앉고, 마지막 한 칸은 비어 있다.
+벽에 거는 오크 장. 칸은 통판을 둥글게 파낸 모양이다. 한 해의 구슬 서른 알과 생일 구슬이 서른두 칸에 같은 크기로 앉고, 한 칸이 남는다. 첫 줄 위의 이름판에는 앱이 해를 새긴다.
 
   bead_cabinet.webp        장식장 화면의 장 (네 칸 여덟 줄). 등이 모두 꺼진 장과 벽에 진 그림자
   bead_cabinet_shelf.webp  보관함 벽에 책 선반과 나란히 걸린 낮은 장 (여덟 칸 네 줄)
@@ -21,7 +21,7 @@ from render_props import ARCHIVE, camera, save, timber, unseen  # noqa: E402
 from render_room import add, box, catcher, light, material, math_node, mesh_object, plain, ramp, reset, shoot, world  # noqa: E402
 
 QUICK = "--quick" in sys.argv
-OAK = (0.86, 0.80, 0.74)                   # 보관함의 진열장·책 선반과 같은 오크
+OAK = (0.86, 0.80, 0.74)                   # 보관함의 책장·책 선반과 같은 오크
 DARK = (0.62, 0.545, 0.475)                  # 칸 속의 나무. 그늘에 잠겨 구슬이 도드라진다
 U = 8.0                                    # 1단위 = 8dp
 DIST = 330
@@ -31,19 +31,20 @@ LAP = 1.4                                  # 통판이 테두리 밑으로 물�
 class Plan:
     """장 한 채의 치수 (그림 dp). 칸의 깊이와 구슬 가운데까지의 거리는 단위(8dp)다."""
 
-    def __init__(self, name, size, left, top, outer, cols, rows, opening, frame, divider, shelf, round_, corner, depth, seat, power, scale):
+    def __init__(self, name, size, left, top, outer, cols, rows, opening, frame, divider, shelf, round_, corner, depth, seat, power, scale, crown=0):
+        self.crown = crown                                      # 첫 줄 위의 이름판 높이. 해는 앱이 새긴다
         self.name, (self.width, self.height), self.left, self.top, self.outer = name, size, left, top, outer
         self.cols, self.rows, self.opening = cols, rows, opening
         self.frame, self.divider, self.shelf, self.round, self.corner = frame, divider, shelf, round_, corner
         self.depth, self.seat, self.power, self.scale = depth, seat, power, 1.0 if QUICK else scale
-        self.body = rows * (opening + shelf) - shelf + frame * 2
+        self.body = rows * (opening + shelf) - shelf + frame * 2 + crown
         self.eye = top + self.body * 0.40                       # 눈높이
         self.cell = (outer - 2 * frame - (cols - 1) * divider) / cols
         self.middle = left + outer / 2
 
 
 PLANS = {
-    "page": Plan("bead_cabinet", (412, 716), 24, 12, 364, 4, 8, 66, 9, 6.5, 15, 8, 14, 8.4, 4.0, 700, 2.5),
+    "page": Plan("bead_cabinet", (412, 758), 24, 12, 364, 4, 8, 66, 9, 6.5, 15, 8, 14, 8.4, 4.0, 700, 2.5, crown=42),
     # 화면에서는 이 치수의 절반으로 건다
     "shelf": Plan("bead_cabinet_shelf", (460, 288), 16, 12, 408, 8, 4, 46, 8, 5, 8, 6, 13, 5.6, 2.8, 330, 2.4),
 }
@@ -82,7 +83,7 @@ def extruded(name, ring, y0, y1, mat, bevel=0.0):
 
 def cells():
     """칸마다 (왼쪽, 위, 오른쪽, 아래) dp. 앞면 기준이다."""
-    x0, y0 = P.left + P.frame, P.top + P.frame
+    x0, y0 = P.left + P.frame, P.top + P.frame + P.crown
     return [(x0 + c * (P.cell + P.divider), y0 + r * (P.opening + P.shelf), x0 + c * (P.cell + P.divider) + P.cell, y0 + r * (P.opening + P.shelf) + P.opening)
             for r in range(P.rows) for c in range(P.cols)]
 
@@ -152,6 +153,12 @@ def cabinet(lit):
     bottom = Z(P.top + P.body)
     box("base", (X(P.left + P.frame - LAP), -0.25, bottom), (X(P.left + P.outer - P.frame + LAP), P.depth, bottom + (P.frame - LAP) / U), wood[0], 0.10)
     carved(wood[0], inner)
+    if P.crown:
+        # 첫 줄 위를 가로지르는 이름판: 테두리보다 살짝 들어가고, 아래 끝에 가는 턱이 있다
+        x0, x1 = X(P.left + P.frame - LAP), X(P.left + P.outer - P.frame + LAP)
+        low = P.top + P.frame + P.crown - 4
+        box("crown", (x0, 0.05, Z(low)), (x1, 1.4, Z(P.top + P.frame - LAP)), wood[2], 0.05)
+        box("bead", (x0, -0.12, Z(low + 2.2)), (x1, 1.4, Z(low)), wood[0], 0.06)
     if lit:
         for left, up, right, down in cells():
             glow(left, up, right)
@@ -214,6 +221,6 @@ if __name__ == "__main__":
         cast = take(folder, "cast", False, True, 32)
         lamp = take(folder, "lit", True, False, 96)
         edge = lambda dp: round(dp * P.scale)
-        dark = faded(merged(solid, cast, 0.42), left=edge(8), right=edge(16), bottom=edge(24))
+        dark = faded(merged(solid, cast, 0.24), left=edge(8), right=edge(16), bottom=edge(24))
         save(ARCHIVE if not QUICK else folder, f"{P.name}.webp", dark, 90)
         save(ARCHIVE if not QUICK else folder, f"{P.name}_lit.webp", lamp, 90)

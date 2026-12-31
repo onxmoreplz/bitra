@@ -12,18 +12,17 @@
     </plurals>
     <string name="archive_books">日記</string>
     <string name="archive_jars">完成したびん</string>
-    <string name="archive_diaries_empty">1月と7月になると、書き終えた日記がここに並びます。</string>
+    <string name="archive_diaries_empty">書き終えた日記が\nここに並びます</string>
     <plurals name="archive_diary_entries">
         <item quantity="other">日記%1$d編</item>
     </plurals>
     <string name="archive_diary_open">この日記を開く</string>
     <string name="archive_jar_description">%1$s、%2$d本目のびん、%3$s</string>
     <string name="archive_jar_open">このびんのメモを見る</string>
-    <string name="archive_empty_hint">びんを満たしてふたを閉めると、ここに並びます。</string>
+    <string name="archive_empty_hint">満たしてふたをしたびんが\nここに並びます</string>
     <string name="archive_open_habit">習慣を開く</string>
     <string name="archive_jar_number">%1$d本目のびん · ビーズ%2$d個</string>
     <string name="archive_all">すべて</string>
-    <string name="archive_jar_nth">%1$d本目</string>
     <string name="archive_beads">ビーズの飾り棚</string>
     <string name="archive_beads_open">ビーズの飾り棚を開く</string>
     <string name="archive_beads_next">次のビーズ</string>
@@ -31,14 +30,16 @@
     <string name="archive_beads_earned">もらいました</string>
     <string name="archive_beads_missed">もらえませんでした</string>
     <string name="archive_beads_on">%1$s · %2$s</string>
-    <string name="archive_beads_birthday">誕生日</string>
     <string name="archive_beads_earlier">前の年</string>
     <string name="archive_beads_later">次の年</string>
-    <plurals name="archive_beads_countdown">
-        <item quantity="other">あと%1$d日</item>
-    </plurals>
     <plurals name="archive_beads_days_left">
         <item quantity="other">あと%1$d日</item>
     </plurals>
     <string name="archive_beads_progress">%1$d / %2$d</string>
+    <string name="archive_birthday_add">入力する</string>
+    <string name="archive_birthday_title">誕生日はいつですか？</string>
+    <string name="archive_birthday_message">その日にビーズを入れると、ケーキのビーズがもらえます。\n誕生日はこのスマートフォンにだけ保存されます。</string>
+    <string name="archive_birthday_save">保存</string>
+    <string name="archive_birthday_delete">誕生日を削除</string>
+    <string name="archive_birthday_edit">変更</string>
 </resources>

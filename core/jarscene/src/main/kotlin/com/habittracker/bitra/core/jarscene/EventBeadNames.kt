@@ -46,6 +46,7 @@ private val Names: Map<EventBead, Pair<Int, Int>> = mapOf(
     EventBead.CHOCO_STICKS to (R.string.event_day_choco_sticks to R.string.event_bead_name_choco_sticks),
     EventBead.SANTA to (R.string.event_day_santa to R.string.event_bead_name_santa),
     EventBead.ORNAMENT to (R.string.event_day_ornament to R.string.event_bead_name_ornament),
+    EventBead.BIRTHDAY to (R.string.event_day_birthday to R.string.event_bead_name_birthday),
 )
 
 private val ShortNames: Map<EventBead, Int> = mapOf(
@@ -79,4 +80,5 @@ private val ShortNames: Map<EventBead, Int> = mapOf(
     EventBead.CHOCO_STICKS to R.string.event_short_choco_sticks,
     EventBead.SANTA to R.string.event_short_santa,
     EventBead.ORNAMENT to R.string.event_short_ornament,
+    EventBead.BIRTHDAY to R.string.event_short_birthday,
 )

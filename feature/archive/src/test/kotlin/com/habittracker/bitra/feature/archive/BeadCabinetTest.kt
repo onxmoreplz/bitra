@@ -7,13 +7,14 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import java.time.MonthDay
 
 class BeadCabinetTest {
     private val christmas = LocalDate.of(2027, 12, 25)
     private val halloween = LocalDate.of(2027, 10, 31)
 
     private fun state(today: LocalDate, vararg earned: LocalDate) =
-        ArchiveReducer.withEarnedBeads(ArchiveState(isLoading = false), earned.toSet(), today)
+        ArchiveReducer.withEarnedBeads(ArchiveState(isLoading = false), earned.toSet(), today, birthday = null)
 
     private fun ArchiveState.then(vararg intents: ArchiveIntent) =
         intents.fold(this) { state, intent -> ArchiveReducer.reduce(state, intent) }
@@ -22,17 +23,18 @@ class BeadCabinetTest {
     fun everyBeadOfTheYearHasASlot() {
         (2027..2040).forEach { year ->
             val cabinet = BeadCabinet(year = year, today = christmas)
-            assertEquals("$year", BeadCabinetArt.BIRTHDAY, cabinet.slots.size)
+            assertEquals("$year", BeadCabinetArt.CELLS - 2, cabinet.slots.size)
+            // 생일 구슬까지 앉아도 칸이 남는다
+            assertEquals("$year", BeadCabinetArt.CELLS - 1, cabinet.copy(birthday = MonthDay.of(8, 20)).slots.size)
         }
     }
 
     @Test
     fun everyCellIsInsideTheCabinet() {
         listOf(BeadCabinetArt.Page, BeadCabinetArt.Shelf).forEach { art ->
-            // 생일 구슬 뒤의 빈칸이 마지막 칸이다
-            val last = art.cell(BeadCabinetArt.BIRTHDAY + 1)
+            val last = art.cell(BeadCabinetArt.CELLS - 1)
             assertEquals(art.body.right - last.right, art.cell(0).left - art.body.left, 0.1f)
-            assertEquals(art.body.bottom - last.bottom, art.cell(0).top - art.body.top, 0.1f)
+            assertTrue(last.bottom < art.body.bottom)
         }
     }
 
@@ -53,9 +55,9 @@ class BeadCabinetTest {
 
     @Test
     fun choosingASlotShowsItAndChoosingAgainForgetsIt() {
-        val chosen = state(LocalDate.of(2027, 12, 1)).then(ArchiveIntent.ChooseBead(halloween))
+        val chosen = state(LocalDate.of(2027, 12, 1)).then(ArchiveIntent.ChooseBead(EventBead.PUMPKIN))
         assertEquals(EventBead.PUMPKIN, chosen.cabinet?.shown?.day?.bead)
-        assertNull(chosen.then(ArchiveIntent.ChooseBead(halloween)).cabinet?.chosen)
+        assertNull(chosen.then(ArchiveIntent.ChooseBead(EventBead.PUMPKIN)).cabinet?.chosen)
     }
 
     @Test
@@ -72,8 +74,27 @@ class BeadCabinetTest {
     @Test
     fun earningABeadKeepsTheOpenCabinetOpen() {
         val open = state(christmas).then(ArchiveIntent.OpenBeadCabinet)
-        val earned = ArchiveReducer.withEarnedBeads(open, setOf(christmas), christmas)
+        val earned = ArchiveReducer.withEarnedBeads(open, setOf(christmas), christmas, birthday = null)
         assertTrue(earned.cabinet?.isOpen == true)
         assertEquals(1, earned.cabinet?.earnedCount)
+    }
+
+    @Test
+    fun theBirthdayIsAskedAndCanBeDismissed() {
+        val asking = state(christmas).then(ArchiveIntent.AskBirthday)
+        assertTrue(asking.cabinet?.isAskingBirthday == true)
+        assertFalse(asking.then(ArchiveIntent.DismissBirthday).cabinet?.isAskingBirthday == true)
+    }
+
+    @Test
+    fun aSavedBirthdayTakesItsPlaceByDateAndIsChosen() {
+        val saved = state(christmas).then(ArchiveIntent.AskBirthday, ArchiveIntent.SaveBirthday(MonthDay.of(8, 20)))
+        val cabinet = checkNotNull(saved.cabinet)
+        assertFalse(cabinet.isAskingBirthday)
+        assertEquals(LocalDate.of(2027, 8, 20), cabinet.shown.day.date)
+        assertEquals(cabinet.slots.map { it.day.date }.sorted(), cabinet.slots.map { it.day.date })
+        val deleted = saved.then(ArchiveIntent.SaveBirthday(null)).cabinet
+        assertNull(deleted?.chosen)
+        assertEquals(BeadCabinetArt.CELLS - 2, deleted?.slots?.size)
     }
 }

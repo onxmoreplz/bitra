@@ -31,4 +31,5 @@
     <string name="event_short_choco_sticks">巧克力棒日</string>
     <string name="event_short_santa">平安夜</string>
     <string name="event_short_ornament">圣诞节</string>
+    <string name="event_short_birthday">生日</string>
 </resources>

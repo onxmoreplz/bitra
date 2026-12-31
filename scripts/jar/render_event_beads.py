@@ -596,8 +596,7 @@ def main():
         bpy.ops.render.render(write_still=True)
         image = Image.open(shot.render.filepath).convert("RGBA").resize((SIDE, SIDE), Image.LANCZOS)
         # 생일 구슬은 아직 장식장의 빈자리에만 보인다
-        path = os.path.join(res, f"event_bead_{name}.webp") if name != "birthday_cake" else os.path.join(
-            os.path.dirname(__file__), "../../feature/archive/src/main/res/drawable-nodpi/bead_birthday_cake.webp")
+        path = os.path.join(res, f"event_bead_{name}.webp")
         image.save(path, quality=88, method=6)
 
 

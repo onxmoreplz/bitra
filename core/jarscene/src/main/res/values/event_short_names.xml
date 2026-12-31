@@ -31,4 +31,5 @@
     <string name="event_short_choco_sticks">Choco Stick</string>
     <string name="event_short_santa">Xmas Eve</string>
     <string name="event_short_ornament">Christmas</string>
+    <string name="event_short_birthday">Birthday</string>
 </resources>

@@ -1,11 +1,13 @@
 package com.habittracker.bitra
 
 import android.app.Application
+import com.habittracker.bitra.core.data.repository.BirthdayRepository
 import com.habittracker.bitra.core.data.repository.SubscriptionStore
 import com.habittracker.bitra.core.data.sync.SyncManager
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.data.time.TrustedClockSync
 import com.habittracker.bitra.core.designsystem.theme.FontLanguage
+import com.habittracker.bitra.core.model.EventBeads
 import com.habittracker.bitra.feature.reminder.DiaryReminderCoordinator
 import com.habittracker.bitra.feature.reminder.ReminderCoordinator
 import com.habittracker.bitra.feature.widget.WidgetRefresher
@@ -25,6 +27,9 @@ class HabitTrackerApplication : Application() {
     lateinit var timeSource: TimeSource
 
     @Inject
+    lateinit var birthdayRepository: BirthdayRepository
+
+    @Inject
     lateinit var subscriptionStore: SubscriptionStore
 
     @Inject
@@ -40,6 +45,8 @@ class HabitTrackerApplication : Application() {
         super.onCreate()
         // 켜 둔 채 휴대폰 언어를 바꾸면 글꼴을 다시 읽어야 하는지 가린다 (MainActivity)
         FontLanguage.atStart = FontLanguage.of(resources.configuration.locales[0])
+        // 병 속 구슬의 모양은 생일도 알아야 정해진다. 화면과 위젯이 병을 그리기 전에 채운다
+        EventBeads.birthday = birthdayRepository.birthday.value
         startTrialEventDay(timeSource)
         // 서버 시각을 받아 시계의 기준으로 삼는다 (기기 날짜를 바꿔도 하루 한도·일기 날짜가 안 속도록)
         trustedClockSync.start()

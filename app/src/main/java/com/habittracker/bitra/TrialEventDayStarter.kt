@@ -18,6 +18,6 @@ internal fun Context.startTrialEventDay(timeSource: TimeSource) {
     if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) return
     val asked = Settings.Global.getString(contentResolver, "bitra_bead")
     if (asked == "off") return
-    val bead = EventBead.entries.firstOrNull { it.name.equals(asked, ignoreCase = true) } ?: EventBead.entries.random()
+    val bead = EventBead.entries.firstOrNull { it.name.equals(asked, ignoreCase = true) } ?: EventBead.yearly.random()
     EventBeads.trial = TrialEventDay(bead) { timeSource.today() }
 }

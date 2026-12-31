@@ -61,4 +61,6 @@
     <string name="event_bead_name_santa">Santa</string>
     <string name="event_day_ornament">Christmas</string>
     <string name="event_bead_name_ornament">Ornament</string>
+    <string name="event_day_birthday">My birthday</string>
+    <string name="event_bead_name_birthday">Cake</string>
 </resources>

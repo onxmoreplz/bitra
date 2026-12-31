@@ -1,16 +1,15 @@
 """보관함의 벽과 가구를 3D 로 렌더링한다 (Blender Cycles, 2026-12-30 사용자 시안).
 
-회벽에 황동 난간을 두른 책 선반과 종이 카드를 걸고, 아래 마루에는 병을 넣는 오크 진열장이 선다. 해는 왼쪽 앞 위 하나다.
-진열장은 병이 늘면 층이 늘어나야 해서 토막으로 찍는다: 상판, 층(칸 하나와 그 아래 이름표를 붙이는 앞판), 다리.
-앞면은 카메라에서 같은 거리라 어느 층을 이어 붙여도 어긋나지 않는다.
+회벽에 황동 난간을 두른 책 선반을 걸고, 아래에는 마루가 깔린다. 해는 왼쪽 앞 위 하나다.
+병을 두는 아치 책장은 render_arch_cabinet.py 가 찍는다.
 
   archive_wall.webp              햇살이 비스듬히 스치는 회벽. 화면에 고정된다
   archive_shelf.webp             왼쪽 벽 끝에서 나온 책 선반과 벽 그림자   archive_shelf_rail.webp  책 앞을 지나는 황동 난간
   archive_blank_1~7.webp         다이어리 사이의 빈 책 (해가 없다)
-  archive_vitrine_top / _bay_1~3 / _foot.webp   진열장   archive_plate.webp  병 이름을 적는 황동 이름표
+  archive_shelf_empty.webp       책이 한 권도 없는 선반
   archive_bowl.webp              빈 칸에 놓는 구슬 그릇   archive_floor.webp  걸레받이와 마루 (메인 화면의 그림을 옮긴다)
 
-치수는 dp 이고 앱의 ArchiveShelf.kt·Vitrine.kt 와 같아야 한다.
+치수는 dp 이고 앱의 BookShelf.kt·ArchCabinet.kt 와 같아야 한다.
 사용: python3 scripts/main/render_archive_room.py <임시폴더> [이름 ...] [--quick]   (저장소 루트에서)
 """
 import math
@@ -201,13 +200,16 @@ def turned(name, profile, at, mat):
     return ob
 
 
-def shelf(tmp):
+def shelf(tmp, books=True):
+    """[books] 가 없으면 아직 한 권도 없는 빈 선반이다: 벽에 책 그림자가 지지 않는다."""
     scale = 2 if QUICK else 3
 
     def build():
         shelf_plank()
         for ob in railing():
             unseen(ob)
+        if not books:
+            return
         # 책은 앱이 그린다. 여기서는 벽에 그림자만 드리운다
         rng = random.Random(3)
         x = -146 / U
@@ -215,8 +217,10 @@ def shelf(tmp):
             w = rng.uniform(1.3, 1.6)
             unseen(box("book", (x, 0.9, 0.3), (x + w, 7.6, rng.uniform(7.8, 9.9)), plain("book", (0.45, 0.36, 0.28), 1), 0.1))
             x += w
-    img = calmer(twice(tmp, "shelf", SHELF, SHELF_EYE, scale, build, wall_at(SHELF_DEPTH), 0.36))
-    save(out(tmp), "archive_shelf.webp", faded(img, right=round(24 * scale), bottom=round(34 * scale), top=round(12 * scale)), 93)
+    img = calmer(twice(tmp, "shelf", SHELF, SHELF_EYE, scale, build, wall_at(SHELF_DEPTH), 0.13))
+    save(out(tmp), "archive_shelf.webp" if books else "archive_shelf_empty.webp", faded(img, right=round(24 * scale), bottom=round(34 * scale), top=round(12 * scale)), 93)
+    if not books:
+        return
     sc = stage(SHELF[:3] + (40,), SHELF_EYE, scale)
     railing()
     shelf_plank().is_holdout = True      # 판자 뒤로 숨은 황동은 그림에서 뺀다
@@ -273,168 +277,11 @@ def blanks(tmp):
         save(out(tmp), f"archive_blank_{i}.webp", faded(img, left=8, right=24, bottom=12), 90)
 
 
-# ---------------------------------------------------------------- 진열장
-
-WIDE, POST = 520, 14                   # 진열장의 폭, 양옆 기둥 (dp)
-SIDE_L, SIDE_R = 14, 30                # 그림에 담는 둘레
-TOP, TOP_ABOVE = 24, 16                # 상판 앞면에서 첫 칸까지, 그 위에 보이는 상판 윗면
-OPEN, RAIL_H = 150, 46                 # 칸의 높이, 이름표를 붙이는 앞판의 높이
-FOOT, FLOOR_FRONT = 50, 26             # 앞판 아래에서 바닥까지, 바닥 앞의 그림자
-DEEP = 13.0                            # 앞에서 벽까지 (단위)
-BAYS = 3
-BAY_EYE, TOP_EYE, FOOT_EYE = 30, 34, 55      # 선반(또는 상판, 바닥)에서 카메라까지의 높이 (단위)
+BAY_EYE = 30                           # 그릇을 내려다보는 높이 (단위)
 
 
 def z_of(dp):
     return -dp / U
-
-
-def vitrine():
-    """상판 윗면 앞 모서리가 z=0. 세 층짜리 한 채."""
-    w = WIDE / U
-    along = [timber(f"along{k}", 61 + k, axis="x", ring=0.42, core=(16.0 + 5 * k, -34.0 - 7 * k), dye=OAK, contrast=0.66) for k in range(4)]
-    upright = timber("upright", 71, axis="z", ring=0.40, core=(-12.0, -20.0), dye=OAK, contrast=0.85)
-    inside = [timber(f"inside{k}", 81 + k, axis="z", ring=0.55, core=(-9.0 - 4 * k, -18.0), dye=(0.68, 0.61, 0.535), contrast=0.7) for k in range(3)]
-    eased(box("slab", (-0.85, -0.85, z_of(9)), (w + 0.85, DEEP, 0), along[0], 0.16), 0.03, 4)
-    box("cove1", (-0.50, -0.50, z_of(12.5)), (w + 0.50, DEEP, z_of(9) + 0.02), along[1], 0.14)
-    box("cove2", (-0.22, -0.22, z_of(15.5)), (w + 0.22, DEEP, z_of(12.5) + 0.02), along[2], 0.12)
-    box("head", (0, 0, z_of(TOP)), (w, 1.4, z_of(15.4)), along[1], 0.05)
-    bottom = TOP + BAYS * (OPEN + RAIL_H)
-    p = POST / U
-    for x in (0, w - p):
-        box("post", (x, 0, z_of(bottom + 1)), (x + p, DEEP, z_of(TOP - 1)), upright, 0.10)
-        # 기둥 앞면에 판 두 줄의 홈
-        for q in (0.36, 0.64):
-            for b in range(BAYS):
-                top = TOP + b * (OPEN + RAIL_H)
-                box("flute", (x + p * q - 0.07, -0.012, z_of(top + OPEN - 8)), (x + p * q + 0.07, 0.03, z_of(top + 8)), plain("flute", (0.16, 0.095, 0.05), 0.9), 0.01)
-    boards = 13
-    bw = (w - 2 * p) / boards
-    for i in range(boards):
-        x = p + i * bw
-        box("back", (x + 0.03, DEEP - 0.7, z_of(bottom)), (x + bw - 0.03, DEEP - 0.3, z_of(TOP - 6)), inside[i % 3], 0.09)
-    box("behind", (p, DEEP - 0.32, z_of(bottom)), (w - p, DEEP - 0.05, z_of(TOP - 6)), plain("gap", (0.10, 0.06, 0.03), 1), 0)
-    for b in range(BAYS):
-        top = TOP + b * (OPEN + RAIL_H)
-        sill = top + OPEN
-        box("shelf", (p, 0.95, z_of(sill + 8)), (w - p, DEEP - 0.4, z_of(sill)), along[(b + 2) % 4], 0.08)
-        # 앞판: 테두리를 둘러 가운데가 살짝 들어간 서랍 앞면
-        box("rail", (p, 0.16, z_of(sill + RAIL_H)), (w - p, 1.2, z_of(sill + 6)), along[b], 0.03)
-        for lo, hi in ((0, 5.0), (RAIL_H - 4.0, RAIL_H)):
-            box("lip", (p, 0.0, z_of(sill + hi)), (w - p, 1.0 if lo == 0 else 1.6, z_of(sill + lo)), along[(b + 1) % 4], 0.09)
-        strip(p, w - p, top)
-
-
-def strip(x0, x1, top):
-    """칸의 앞 윗선 뒤에 숨은 긴 등. 병의 어깨와 뒤판을 따뜻하게 비춘다."""
-    for k in range(4):
-        data = bpy.data.lights.new("strip", "AREA")
-        data.shape, data.size, data.size_y = "RECTANGLE", (x1 - x0) / 5, 0.5
-        data.energy, data.color = 760, (1, 0.80, 0.56)
-        ob = bpy.data.objects.new("strip", data)
-        ob.location, ob.rotation_euler = (x0 + (x1 - x0) * (0.14 + 0.24 * k), 1.9, z_of(top + 2)), (math.radians(24), 0, 0)
-        ob.visible_camera = False
-        bpy.context.collection.objects.link(ob)
-
-
-def vitrine_part(tmp, name, first, height, eye, build, behind, shade=0.42, above=0, samples=110):
-    """진열장에서 [first] dp 아래의 [height] dp 만 찍는다."""
-    scale = 1.4 if QUICK else 2.2
-    frame = (SIDE_L, WIDE + SIDE_R, above, height)
-
-    def moved():
-        build()
-        for ob in bpy.data.objects:
-            if ob.type in ("MESH", "LIGHT"):
-                ob.location.z += first / U
-    return calmer(twice(tmp, name, frame, eye, scale, moved, behind, shade, samples)), scale
-
-
-def vitrine_top(tmp):
-    img, s = vitrine_part(tmp, "vitrine_top", 0, TOP, TOP_EYE, vitrine, wall_at(DEEP), above=TOP_ABOVE)
-    # 오른쪽 벽의 그림자는 칸 그림의 첫 줄과 같은 짙기로 끝나게 이어 준다 (층마다 눈높이가 달라 뒤의 벽은 조금씩 어긋난다)
-    bay = cv2.imread(os.path.join(ROOT, out(tmp), "archive_vitrine_bay_1.webp"), cv2.IMREAD_UNCHANGED)
-    side = round((SIDE_L + WIDE + 9) * s)
-    t = np.clip((np.arange(img.shape[0]) / s - TOP_ABOVE - 8) / (TOP - 8), 0, 1)
-    # 상판의 튀어나온 턱 아래부터는 기둥 바로 옆까지 이어 준다
-    for first, x in ((0, side), (round((TOP_ABOVE + 16.5) * s), round((SIDE_L + WIDE + 0.6) * s))):
-        img[first:, x:, 3] = bay[0, x:, 3][None, :] * (t * t * (3 - 2 * t))[first:, None]
-        img[first:, x:, :3] = INK
-    save(out(tmp), "archive_vitrine_top.webp", faded(img, left=round(8 * s)), 90)
-
-
-def vitrine_bays(tmp):
-    for b in range(BAYS):
-        top = TOP + b * (OPEN + RAIL_H)
-        img, s = vitrine_part(tmp, f"vitrine_bay_{b + 1}", top, OPEN + RAIL_H, -OPEN / U + BAY_EYE, vitrine, wall_at(DEEP))
-        save(out(tmp), f"archive_vitrine_bay_{b + 1}.webp", faded(img, left=round(8 * s), right=round(20 * s)), 88)
-
-
-def legs():
-    """앞판 아래의 활처럼 휜 앞치마와 아래로 가늘어지는 다리. z=0 이 앞판 아래 끝."""
-    w, p = WIDE / U, POST / U
-    mat, leg = timber("apron", 91, ring=0.42, core=(9.0, -26.0), dye=OAK, contrast=0.85), timber("leg", 92, axis="z", ring=0.40, dye=OAK, contrast=0.85)
-    box("plinth", (-0.40, -0.40, z_of(6)), (w + 0.40, DEEP, 0), mat, 0.16)
-    n = 80
-    ring = [(p * 0.6 + (w - p * 1.2) * i / n, z_of(5)) for i in range(n + 1)]
-    low = [(x, z_of(18 - 7.5 * math.sin(math.pi * i / n) ** 0.55)) for i, (x, _) in enumerate(ring)]
-    loop = ring + low[::-1]
-    m = len(loop)
-    v = [(x, y, z) for y in (0.10, 0.9) for x, z in loop]
-    f = [tuple(range(m))[::-1], tuple(range(m, 2 * m))] + [(i, (i + 1) % m, (i + 1) % m + m, i + m) for i in range(m)]
-    mesh_object("apron", v, f, mat, smooth=False)
-    for x in (0.0, w - 2.1):
-        for y in (0.0, DEEP - 3.0):
-            top, foot = 2.1, 1.25
-            at = x + (0 if x == 0 else top - foot)
-            vs = [(x, y, z_of(5)), (x + top, y, z_of(5)), (x + top, y + top, z_of(5)), (x, y + top, z_of(5)),
-                  (at, y, z_of(FOOT)), (at + foot, y, z_of(FOOT)), (at + foot, y + foot, z_of(FOOT)), (at, y + foot, z_of(FOOT))]
-            ob = mesh_object("leg", vs, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], leg, smooth=False)
-            b = ob.modifiers.new("b", "BEVEL")
-            b.width, b.segments = 0.12, 3
-    unseen(box("body", (0, 0, 0.02), (w, DEEP, 40), plain("body", (0.45, 0.32, 0.2), 1), 0))
-
-
-def vitrine_foot(tmp):
-    def behind(cast):
-        ground = z_of(FOOT)
-        if cast:
-            catcher((-300, DEEP, ground), (400, DEEP + 2, 300))
-            catcher((-300, -200, ground - 2), (400, DEEP, ground))
-        else:
-            unseen(box("ground", (-300, -200, ground - 2), (400, DEEP, ground), plain("ground", (0.42, 0.27, 0.14), 0.6), 0))
-            unseen(box("wall", (-300, DEEP, ground), (400, DEEP + 2, 300), plain("wall", (0.7, 0.66, 0.6), 1), 0))
-    img, s = vitrine_part(tmp, "vitrine_foot", 0, FOOT + FLOOR_FRONT, -FOOT / U + FOOT_EYE, legs, behind, 0.66)
-    save(out(tmp), "archive_vitrine_foot.webp", faded(img, left=round(8 * s), right=round(20 * s), bottom=round(16 * s)), 90)
-
-
-# ---------------------------------------------------------------- 이름표
-
-PLATE, PLATE_SIDE = (92, 35), 5
-
-
-def plate(tmp):
-    """작은 못 두 개로 박은 황동 테와 그 안에 끼운 미색 종이."""
-    scale, (w, h) = 5, PLATE
-    W, H = w / U, h / U
-
-    def ring(inset, r, n=10):
-        a, b = inset / U, r / U
-        pts = []
-        for cx, cz, start in ((W - a - b, -a - b, 0), (a + b, -a - b, 90), (a + b, -H + a + b, 180), (W - a - b, -H + a + b, 270)):
-            pts += [(cx + b * math.cos(math.radians(start + 90 * i / n)), cz + b * math.sin(math.radians(start + 90 * i / n))) for i in range(n + 1)]
-        return pts
-
-    def build():
-        loops = [(ring(0, 3.2), 0.0), (ring(0, 3.2), -0.10), (ring(0.55, 2.8), -0.17), (ring(1.5, 2.2), -0.17), (ring(2.0, 1.8), -0.08)]
-        n = len(loops[0][0])
-        v = [(x, y, z) for pts, y in loops for x, z in pts]
-        f = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(loops) - 1) for i in range(n)]
-        mesh_object("frame", v, f, brass("frame", 0.26))
-        paper = ring(1.6, 2.0)
-        mesh_object("paper", [(x, -0.07, z) for x, z in paper], [tuple(range(len(paper)))[::-1]], cotton_paper("paper"), smooth=False)
-    img = twice(tmp, "plate", (PLATE_SIDE, w + PLATE_SIDE, PLATE_SIDE, h + PLATE_SIDE), -H / 2, scale, build, wall_at(0), 0.60)
-    save(out(tmp), "archive_plate.webp", faded(img, left=6, right=8, top=6, bottom=8), 95)
 
 
 # ---------------------------------------------------------------- 빈 칸의 그릇, 마루
@@ -479,7 +326,7 @@ def floor(tmp):
     near = 1 - 0.30 * np.exp(-np.arange(ground.shape[0]) / (9 * s))
     ground = (ground * near[:, None, None]).astype(np.uint8)
     grey = ground.mean(2, keepdims=True)
-    ground = np.clip(grey + (ground - grey) * 0.74, 0, 255).astype(np.uint8)               # 진열장과 같이 조금 가라앉힌다
+    ground = np.clip(grey + (ground - grey) * 0.74, 0, 255).astype(np.uint8)               # 책장과 같이 조금 가라앉힌다
     img = np.vstack([top, np.dstack([ground, np.full(ground.shape[:2], 255, np.uint8)])])
     save(out(tmp), "archive_floor.webp", img, 88)
 
@@ -487,8 +334,8 @@ def floor(tmp):
 if __name__ == "__main__":
     folder, wanted = sys.argv[1], [a for a in sys.argv[2:] if not a.startswith("-")]
     os.makedirs(folder, exist_ok=True)
-    jobs = {"wall": wall, "shelf": shelf, "blanks": blanks, "bays": vitrine_bays, "top": vitrine_top, "foot": vitrine_foot,
-            "plate": plate, "bowl": bowl, "floor": floor}
+    jobs = {"wall": wall, "shelf": shelf, "empty": lambda tmp: shelf(tmp, books=False), "blanks": blanks,
+            "bowl": bowl, "floor": floor}
     for key, job in jobs.items():
         if not wanted or key in wanted:
             job(folder)

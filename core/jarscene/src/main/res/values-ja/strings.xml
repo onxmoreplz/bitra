@@ -60,4 +60,6 @@
     <string name="event_bead_name_santa">サンタ</string>
     <string name="event_day_ornament">クリスマス</string>
     <string name="event_bead_name_ornament">オーナメント</string>
+    <string name="event_day_birthday">わたしの誕生日</string>
+    <string name="event_bead_name_birthday">ケーキ</string>
 </resources>

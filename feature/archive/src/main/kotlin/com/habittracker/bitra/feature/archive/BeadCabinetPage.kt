@@ -18,9 +18,11 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -31,10 +33,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -42,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.RoomInk
 import com.habittracker.bitra.core.designsystem.component.RoomLight
@@ -49,9 +57,12 @@ import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
+import com.habittracker.bitra.core.designsystem.theme.DayNight
+import com.habittracker.bitra.core.designsystem.theme.textDp
 import com.habittracker.bitra.core.jarscene.beadName
 import com.habittracker.bitra.core.jarscene.dayName
 import com.habittracker.bitra.core.model.DayPart
+import com.habittracker.bitra.core.model.EventBead
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -113,7 +124,7 @@ internal fun BeadCabinetOverlay(
     }
 }
 
-/** 장식장 앞에 선 화면: 해와 받은 수, 다음에 올(또는 고른) 구슬의 이름, 그 아래 한 해의 구슬이 모두 든 장. */
+/** 장식장 앞에 선 화면: 다음에 올(또는 고른) 구슬의 이름과 받은 수, 그 아래 해를 새긴 장에 한 해의 구슬이 모두 있다. */
 @Composable
 internal fun BeadCabinetPage(
     cabinet: BeadCabinet,
@@ -144,41 +155,34 @@ internal fun BeadCabinetPage(
                 ) {
                     CabinetCaption(
                         cabinet = cabinet,
-                        onShowYear = { onIntent(ArchiveIntent.ShowBeadYear(it)) },
+                        onEditBirthday = { onIntent(ArchiveIntent.AskBirthday) },
                         modifier = Modifier.padding(horizontal = SIDE_PADDING).padding(top = 14.dp, bottom = 6.dp),
                     )
-                    BeadCabinetView(
-                        cabinet = cabinet,
-                        light = light,
-                        width = width,
-                        onChoose = { onIntent(ArchiveIntent.ChooseBead(it)) },
-                    )
+                    Box {
+                        BeadCabinetView(cabinet = cabinet, light = light, width = width, onIntent = onIntent)
+                        CabinetCrown(
+                            cabinet = cabinet,
+                            scale = width / BeadCabinetArt.Page.picture.width.dp,
+                            onShowYear = { onIntent(ArchiveIntent.ShowBeadYear(it)) },
+                        )
+                    }
                 }
             }
         }
+        if (cabinet.isAskingBirthday) BirthdaySheet(birthday = cabinet.birthday, onIntent = onIntent)
     }
 }
 
+/** 장 위의 글: 왼쪽에 다음에 올(또는 고른) 구슬, 오른쪽에 받은 수. 생일 구슬을 골랐으면 생일을 고칠 수 있다. */
 @Composable
-private fun CabinetCaption(cabinet: BeadCabinet, onShowYear: (Int) -> Unit, modifier: Modifier = Modifier) {
+private fun CabinetCaption(cabinet: BeadCabinet, onEditBirthday: () -> Unit, modifier: Modifier = Modifier) {
     val shown = cabinet.shown
     Row(verticalAlignment = Alignment.Bottom, modifier = modifier.fillMaxWidth()) {
-        Column {
-            Text(
-                text = stringResource(
-                    R.string.archive_beads_progress, cabinet.earnedCount, cabinet.slots.size,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            YearTurner(cabinet = cabinet, onShowYear = onShowYear)
-        }
-        Column(horizontalAlignment = Alignment.End, modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f)) {
             WallNote(text = shownStatus(cabinet))
             Text(
                 text = stringResource(shown.day.bead.beadName),
                 style = MaterialTheme.typography.titleLarge,
-                textAlign = TextAlign.End,
                 modifier = Modifier.padding(top = 2.dp),
             )
             WallNote(
@@ -189,26 +193,61 @@ private fun CabinetCaption(cabinet: BeadCabinet, onShowYear: (Int) -> Unit, modi
                 ),
             )
         }
+        if (cabinet.chosen == EventBead.BIRTHDAY) {
+            BitraTextButton(text = stringResource(R.string.archive_birthday_edit), onClick = onEditBirthday)
+        } else {
+            WallNote(
+                text = stringResource(R.string.archive_beads_progress, cabinet.earnedCount, cabinet.slots.size),
+            )
+        }
     }
 }
 
-/** 큰 해와, 다른 해가 있을 때만 그 옆의 꺾쇠. */
+/** 장 맨 위 이름판에 새긴 해 (2026-12-31 사용자 요청). 다른 해가 있으면 양 끝의 꺾쇠로 넘긴다. */
 @Composable
-private fun YearTurner(cabinet: BeadCabinet, onShowYear: (Int) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(text = cabinet.year.toString(), style = MaterialTheme.typography.displaySmall)
-        if (cabinet.hasEarlierYear || cabinet.hasLaterYear) {
+private fun CabinetCrown(
+    cabinet: BeadCabinet,
+    scale: Float,
+    onShowYear: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val crown = BeadCabinetArt.Page.crown
+    val groove = EngravedEdge.now
+    val drop = with(LocalDensity.current) { ENGRAVED_DROP.toPx() }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .offset(crown.left.dp * scale, crown.top.dp * scale)
+            .size(crown.width.dp * scale, crown.height.dp * scale),
+    ) {
+        Text(
+            text = cabinet.year.toString(),
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontSize = YearText,
+                lineHeight = YearText,
+                letterSpacing = YearSpacing,
+                // 파인 글자의 아래쪽 모서리에 빛이 걸린다
+                shadow = Shadow(color = groove, offset = Offset(0f, drop), blurRadius = 0f),
+            ),
+            color = Engraved.now,
+            modifier = Modifier.semantics { heading() },
+        )
+        if (cabinet.hasEarlierYear) {
             BitraIconButton(
                 icon = BitraIcon.Back,
                 contentDescription = stringResource(R.string.archive_beads_earlier),
                 onClick = { onShowYear(cabinet.year - 1) },
-                enabled = cabinet.hasEarlierYear,
+                tint = Engraved.now,
+                modifier = Modifier.align(Alignment.CenterStart).padding(start = CrownSide),
             )
+        }
+        if (cabinet.hasLaterYear) {
             BitraIconButton(
                 icon = BitraIcon.Forward,
                 contentDescription = stringResource(R.string.archive_beads_later),
                 onClick = { onShowYear(cabinet.year + 1) },
-                enabled = cabinet.hasLaterYear,
+                tint = Engraved.now,
+                modifier = Modifier.align(Alignment.CenterEnd).padding(end = CrownSide),
             )
         }
     }
@@ -239,3 +278,11 @@ private val WidestCabinet = 480.dp
 
 private const val CLOSER_MILLIS = 420
 private const val AFAR = 0.94f
+
+private val CrownSide = 6.dp
+private val YearText = 22.textDp
+private val YearSpacing = 3.textDp
+private val ENGRAVED_DROP = 1.dp
+
+/** 새긴 글자 아래 모서리의 밝은 선. */
+private val EngravedEdge = DayNight(day = Color(0x99FFF3DC), night = Color(0x66000000))

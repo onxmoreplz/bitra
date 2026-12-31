@@ -16,7 +16,7 @@
     </plurals>
     <string name="archive_books">Diarios</string>
     <string name="archive_jars">Frascos completos</string>
-    <string name="archive_diaries_empty">Cada enero y cada julio, el diario terminado estará aquí.</string>
+    <string name="archive_diaries_empty">Aquí estarán tus\ndiarios terminados</string>
     <plurals name="archive_diary_entries">
         <item quantity="one">%1$d entrada</item>
         <item quantity="many">%1$d entradas</item>
@@ -25,11 +25,10 @@
     <string name="archive_diary_open">Abrir este diario</string>
     <string name="archive_jar_description">%1$s, frasco %2$d, %3$s</string>
     <string name="archive_jar_open">Ver sus notas</string>
-    <string name="archive_empty_hint">Llena un frasco, séllalo y aparecerá aquí.</string>
+    <string name="archive_empty_hint">Los frascos que llenes\ny selles estarán aquí</string>
     <string name="archive_open_habit">Abrir hábito</string>
     <string name="archive_jar_number">Frasco %1$d · %2$d bolitas</string>
     <string name="archive_all">Todos</string>
-    <string name="archive_jar_nth">Frasco %1$d</string>
     <string name="archive_beads">Vitrina de bolitas</string>
     <string name="archive_beads_open">Abrir la vitrina de bolitas</string>
     <string name="archive_beads_next">Próxima bolita</string>
@@ -37,18 +36,18 @@
     <string name="archive_beads_earned">Conseguida</string>
     <string name="archive_beads_missed">No conseguida</string>
     <string name="archive_beads_on">%1$s · %2$s</string>
-    <string name="archive_beads_birthday">Cumpleaños</string>
     <string name="archive_beads_earlier">Año anterior</string>
     <string name="archive_beads_later">Año siguiente</string>
-    <plurals name="archive_beads_countdown">
-        <item quantity="one">%1$d día</item>
-        <item quantity="many">%1$d días</item>
-        <item quantity="other">%1$d días</item>
-    </plurals>
     <plurals name="archive_beads_days_left">
         <item quantity="one">Falta %1$d día</item>
         <item quantity="many">Faltan %1$d días</item>
         <item quantity="other">Faltan %1$d días</item>
     </plurals>
     <string name="archive_beads_progress">%1$d / %2$d</string>
+    <string name="archive_birthday_add">Añadir</string>
+    <string name="archive_birthday_title">¿Cuándo es tu cumpleaños?</string>
+    <string name="archive_birthday_message">Echa una bolita ese día y recibirás una con un pastel. Tu cumpleaños se guarda solo en este teléfono.</string>
+    <string name="archive_birthday_save">Guardar</string>
+    <string name="archive_birthday_delete">Eliminar cumpleaños</string>
+    <string name="archive_birthday_edit">Cambiar</string>
 </resources>

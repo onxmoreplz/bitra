@@ -62,6 +62,12 @@ class ArchiveKoScreenshotTest {
     fun manyJarsFoldOpen() = capture("archive_many_jars_foldopen") { ArchiveManyJarsPreview() }
 
     @Test
+    fun beadCabinetBirthday() = capture("bead_cabinet_birthday") { BeadCabinetBirthdayPreview() }
+
+    @Test
+    fun birthday() = capture("birthday_sheet") { BirthdayPreview() }
+
+    @Test
     fun jarPage() = capture("archive_jar") { JarPagePreview() }
 
     @Test

@@ -149,19 +149,26 @@ class ArchiveReducerTest {
     ).jars
 
     @Test
-    fun jarsOfOneYearStandInRowsWithoutAYear() {
+    fun twoFewerJarsStandUnderTheRoof() {
         val jars = jarsEndingAt("2026-12-04", "2026-12-03", "2026-12-02", "2026-12-01")
-        val lines = ArchiveReducer.lines(jars, columns = 3, zone = ZoneOffset.UTC)
-        assertEquals(listOf(3, 1), lines.map { it.jars.size })
-        assertEquals(listOf(null, null), lines.map { it.year })
+        val lines = ArchiveReducer.lines(jars, columns = 4, zone = ZoneOffset.UTC)
+        assertEquals(listOf(2, 2), lines.map { it.jars.size })
+        assertEquals(jars, lines.flatMap { it.jars }.map { it.jar })
+        assertTrue(lines.flatMap { it.jars }.all { it.year == null })
     }
 
     @Test
-    fun eachYearStartsItsOwnRow() {
+    fun theCaseKeepsOneShelfBelowTheRoofEvenWhenEmpty() {
+        assertEquals(listOf(0, 0), ArchiveReducer.lines(emptyList(), 4, ZoneOffset.UTC).map { it.jars.size })
+        val one = ArchiveReducer.lines(jarsEndingAt("2026-12-04"), 4, ZoneOffset.UTC)
+        assertEquals(listOf(1, 0), one.map { it.jars.size })
+    }
+
+    @Test
+    fun theFirstJarOfEachYearCarriesTheYear() {
         val jars = jarsEndingAt("2027-02-01", "2026-12-02", "2026-12-01")
-        val lines = ArchiveReducer.lines(jars, columns = 3, zone = ZoneOffset.UTC)
-        assertEquals(listOf(2027, 2026), lines.map { it.year })
-        assertEquals(listOf(1, 2), lines.map { it.jars.size })
+        val lines = ArchiveReducer.lines(jars, columns = 4, zone = ZoneOffset.UTC)
+        assertEquals(listOf(2027, 2026, null), lines.flatMap { it.jars }.map { it.year })
     }
 
     @Test

@@ -1,10 +1,10 @@
 """병 하나를 보는 화면의 트래버틴 돌과 보관함 병의 그림자를 3D 로 렌더링한다 (Blender Cycles, 2026-12-27). 돌은 모래시계 화면과 같은 재질을 조금 따뜻하게 쓴다.
 
-  archive_floor_shadow.webp    진열장 선반에 세운 병의 그림자. 병 높이에 맞춰 줄여 모든 병이 같이 쓴다
+  archive_floor_shadow.webp    책장 선반에 세운 병의 그림자. 병 높이에 맞춰 줄여 모든 병이 같이 쓴다
   archive_ledge.webp           병 하나와 그 메모를 보는 화면의, 양 끝이 화면 밖인 돌
   archive_jar_shadow_*.webp    그 돌 위의 병(14·30·100알)이 돌과 벽에 드리우는 그림자. 병은 앱이 그린다
 
-벽과 책 선반, 진열장은 render_archive_room.py 가 만든다 (2026-12-30).
+벽과 책 선반, 책장은 render_archive_room.py·render_arch_cabinet.py 가 만든다 (2026-12-30).
 치수는 dp 이고 앱의 StoneImages.kt·JarPage.kt 와 같아야 한다. 원점은 돌의 끝(또는 병 가운데)과 돌 앞 윗모서리다.
 사용: python3 scripts/main/render_archive.py <임시폴더> [이름 ...] [--quick]   (저장소 루트에서)
 """

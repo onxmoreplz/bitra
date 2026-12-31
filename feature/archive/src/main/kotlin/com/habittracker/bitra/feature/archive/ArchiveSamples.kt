@@ -7,6 +7,7 @@ import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.model.EventBeads
 import java.time.Instant
 import java.time.LocalDate
+import java.time.MonthDay
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
@@ -72,6 +73,7 @@ internal val SampleDiaries = listOf(
 internal val SampleCabinet = BeadCabinet(
     year = 2027,
     today = LocalDate.of(2027, 8, 5),
+    birthday = MonthDay.of(8, 20),
     earnedDays = EventBeads.calendar(2027)
         .map { it.date }
         .filterIndexed { index, date -> date.monthValue < 8 && index % MISSED_EVERY != 3 }

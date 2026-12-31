@@ -12,18 +12,17 @@
     </plurals>
     <string name="archive_books">日記</string>
     <string name="archive_jars">裝滿的瓶子</string>
-    <string name="archive_diaries_empty">每到一月和七月，寫完的日記會放在這裡。</string>
+    <string name="archive_diaries_empty">寫完的日記\n會放在這裡</string>
     <plurals name="archive_diary_entries">
         <item quantity="other">%1$d 篇日記</item>
     </plurals>
     <string name="archive_diary_open">開啟這本日記</string>
     <string name="archive_jar_description">%1$s，第 %2$d 個瓶子，%3$s</string>
     <string name="archive_jar_open">查看瓶中留言</string>
-    <string name="archive_empty_hint">裝滿並封存瓶子後，它會擺在這裡。</string>
+    <string name="archive_empty_hint">裝滿並封存的瓶子\n會擺在這裡</string>
     <string name="archive_open_habit">開啟習慣</string>
     <string name="archive_jar_number">第 %1$d 個瓶子 · %2$d 顆珠子</string>
     <string name="archive_all">全部</string>
-    <string name="archive_jar_nth">第 %1$d 瓶</string>
     <string name="archive_beads">珠子陳列櫃</string>
     <string name="archive_beads_open">打開珠子陳列櫃</string>
     <string name="archive_beads_next">下一顆珠子</string>
@@ -31,14 +30,16 @@
     <string name="archive_beads_earned">已獲得</string>
     <string name="archive_beads_missed">未獲得</string>
     <string name="archive_beads_on">%1$s · %2$s</string>
-    <string name="archive_beads_birthday">生日</string>
     <string name="archive_beads_earlier">上一年</string>
     <string name="archive_beads_later">下一年</string>
-    <plurals name="archive_beads_countdown">
-        <item quantity="other">%1$d 天後</item>
-    </plurals>
     <plurals name="archive_beads_days_left">
         <item quantity="other">還有 %1$d 天</item>
     </plurals>
     <string name="archive_beads_progress">%1$d / %2$d</string>
+    <string name="archive_birthday_add">填寫</string>
+    <string name="archive_birthday_title">你的生日是哪一天？</string>
+    <string name="archive_birthday_message">那天放入珠子，就能獲得蛋糕珠子。\n生日只儲存在這支手機上。</string>
+    <string name="archive_birthday_save">儲存</string>
+    <string name="archive_birthday_delete">刪除生日</string>
+    <string name="archive_birthday_edit">變更</string>
 </resources>

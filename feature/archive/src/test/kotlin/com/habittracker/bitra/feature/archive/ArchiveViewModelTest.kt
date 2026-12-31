@@ -9,13 +9,10 @@ import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarSize
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
+import com.habittracker.bitra.core.testing.repository.TestBirthdayRepository
 import com.habittracker.bitra.core.testing.repository.TestDiaryRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
 import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -23,8 +20,14 @@ import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.MonthDay
+import java.time.ZoneOffset
 
 class ArchiveViewModelTest {
+    private val birthday = TestBirthdayRepository()
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -38,7 +41,7 @@ class ArchiveViewModelTest {
     @Before
     fun setUp() {
         val clock = Clock.fixed(Instant.parse("2026-12-17T12:00:00Z"), ZoneOffset.UTC)
-        viewModel = ArchiveViewModel(habits, beads, TestSharedJarRepository(), diary, TimeSource(clock))
+        viewModel = ArchiveViewModel(habits, beads, TestSharedJarRepository(), diary, birthday, TimeSource(clock))
     }
 
     private fun tinyHabit(sealedAtBeads: Int?): Habit {
@@ -106,5 +109,12 @@ class ArchiveViewModelTest {
 
         viewModel.onIntent(ArchiveIntent.CloseJar)
         assertEquals(null, viewModel.state.value.openJar)
+    }
+
+    @Test
+    fun aSavedBirthdayIsKeptAndSitsInTheCabinet() {
+        viewModel.onIntent(ArchiveIntent.SaveBirthday(MonthDay.of(8, 20)))
+        assertEquals(MonthDay.of(8, 20), birthday.birthday.value)
+        assertEquals(MonthDay.of(8, 20), viewModel.state.value.cabinet?.birthday)
     }
 }

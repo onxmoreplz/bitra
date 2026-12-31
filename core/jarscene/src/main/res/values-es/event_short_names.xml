@@ -31,4 +31,5 @@
     <string name="event_short_choco_sticks">Palitos</string>
     <string name="event_short_santa">Nochebuena</string>
     <string name="event_short_ornament">Navidad</string>
+    <string name="event_short_birthday">Cumpleaños</string>
 </resources>

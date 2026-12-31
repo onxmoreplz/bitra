@@ -7,7 +7,7 @@ import androidx.compose.ui.geometry.Size
 
 /**
  * 장식장 그림(`scripts/main/render_bead_cabinet.py`)의 자리. 단위는 그림의 dp 이고 스크립트의 치수와 같아야 한다.
- * 한 해의 구슬이 날짜순으로 앉고 생일 구슬이 그 뒤에 같은 크기로 앉는다. 마지막 한 칸은 비어 있다.
+ * 한 해의 구슬이 날짜순으로 앉는다. 생일을 알려 주면 생일 구슬도 제 날짜에 앉고, 아직이면 한 해의 구슬 뒤에서 묻는다.
  *
  * 같은 장을 두 모양으로 둔다: 가까이서 보는 [Page] 는 이름과 날짜를 적을 만큼 칸이 넓고, 보관함 벽의 [Shelf] 는
  * 책 선반과 높이가 맞게 가로로 낮다.
@@ -43,22 +43,27 @@ internal class BeadCabinetArt private constructor(
         return Offset(cell.center.x, minOf(cell.bottom + shelf / 2, body.bottom - FOOT_LABEL))
     }
 
+    /** 첫 줄 위의 이름판. 여기에 해를 새긴다 (2026-12-31 사용자 요청). */
+    val crown: Rect get() = Rect(body.left, body.top + CROWN_EDGE, body.right, grid.first.top - CROWN_EDGE)
+
     companion object {
-        /** 생일 구슬의 칸. 그 앞은 모두 한 해의 기념일이다. */
-        const val BIRTHDAY = 30
+        private const val CROWN_EDGE = 7f
+
+        /** 장의 칸 수. */
+        const val CELLS = 32
         private const val FOOT_LABEL = 5f
 
         val Page = BeadCabinetArt(
-            picture = Size(412f, 716f),
-            body = Rect(24f, 12f, 388f, 663f),
+            picture = Size(412f, 758f),
+            body = Rect(24f, 12f, 388f, 705f),
             round = 8f,
             bead = 54f,
             grid = Grid(
                 columns = 4,
-                first = Rect(Offset(33f, 21f), Size(81.625f, 66f)),
+                first = Rect(Offset(33f, 63f), Size(81.625f, 66f)),
                 step = Offset(88.125f, 81f),
             ),
-            eye = Eye(at = Offset(206f, 272.4f), depth = 330f / 334f),
+            eye = Eye(at = Offset(206f, 289.2f), depth = 330f / 334f),
         )
 
         val Shelf = BeadCabinetArt(

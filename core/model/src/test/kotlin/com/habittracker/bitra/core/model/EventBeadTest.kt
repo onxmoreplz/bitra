@@ -5,6 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import java.time.MonthDay
 import java.time.ZoneId
 
 class EventBeadTest {
@@ -22,14 +23,14 @@ class EventBeadTest {
         (2027..2040).forEach { year ->
             val days = (1..LocalDate.of(year, 12, 31).dayOfYear).map { LocalDate.ofYearDay(year, it) }
             val beads = days.mapNotNull(EventBeads::on)
-            assertEquals("$year", EventBead.entries.sorted(), beads.sorted())
+            assertEquals("$year", EventBead.yearly.sorted(), beads.sorted())
         }
     }
 
     @Test
     fun beadsAreListedInTheOrderTheyComeIn2027() {
         val beads = (1..365).mapNotNull { EventBeads.on(LocalDate.ofYearDay(2027, it)) }
-        assertEquals(EventBead.entries, beads)
+        assertEquals(EventBead.yearly, beads)
     }
 
     @Test
@@ -53,7 +54,7 @@ class EventBeadTest {
             assertEquals(mapOf(0 to EventBead.CAT), EventBeads.among(listOf(drop("a", "2026-12-31 9")), seoul))
             // 장식장의 칸 수와 차례는 그대로이고 고양이 칸만 오늘 받은 것이 된다
             val calendar = EventBeads.calendar(2027)
-            assertEquals(EventBead.entries, calendar.map { it.bead })
+            assertEquals(EventBead.yearly, calendar.map { it.bead })
             assertEquals(today, calendar.single { it.bead == EventBead.CAT }.date)
         } finally {
             EventBeads.trial = null
@@ -90,8 +91,34 @@ class EventBeadTest {
     fun aYearHasThirtyDaysAndEveryBeadOnce() {
         val calendar = EventBeads.calendar(2027)
         assertEquals(30, calendar.size)
-        assertEquals(EventBead.entries, calendar.map { it.bead })
+        assertEquals(EventBead.yearly, calendar.map { it.bead })
         assertEquals(LocalDate.parse("2027-01-01"), calendar.first().date)
+    }
+
+    @Test
+    fun theBirthdayBeadSitsAmongTheOthersInOrder() {
+        val calendar = EventBeads.calendar(2027, MonthDay.of(8, 20))
+        assertEquals(31, calendar.size)
+        val at = calendar.indexOfFirst { it.bead == EventBead.BIRTHDAY }
+        assertEquals(listOf(EventBead.HIBISCUS, EventBead.PUPPY), listOf(calendar[at - 1].bead, calendar[at + 1].bead))
+        assertEquals(LocalDate.parse("2027-08-20"), calendar[at].date)
+    }
+
+    @Test
+    fun theBirthdayGivesItsCakeEvenOnAnotherEventDay() {
+        EventBeads.birthday = MonthDay.of(12, 25)
+        try {
+            assertEquals(EventBead.BIRTHDAY, EventBeads.on(LocalDate.parse("2027-12-25")))
+            assertNull(EventBeads.on(LocalDate.parse("2026-12-25")))
+            val both = EventBeads.calendar(2027).filter { it.date == LocalDate.parse("2027-12-25") }
+            assertEquals(listOf(EventBead.ORNAMENT, EventBead.BIRTHDAY), both.map { it.bead })
+            // 윤날에 태어난 사람은 평년에는 2월 28일에 받는다
+            EventBeads.birthday = MonthDay.of(2, 29)
+            assertEquals(EventBead.BIRTHDAY, EventBeads.on(LocalDate.parse("2027-02-28")))
+            assertEquals(EventBead.BIRTHDAY, EventBeads.on(LocalDate.parse("2028-02-29")))
+        } finally {
+            EventBeads.birthday = null
+        }
     }
 
     @Test

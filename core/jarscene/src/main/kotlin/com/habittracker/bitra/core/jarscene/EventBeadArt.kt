@@ -55,4 +55,5 @@ private val Drawables: Map<EventBead, Int> = mapOf(
     EventBead.CHOCO_STICKS to R.drawable.event_bead_choco_sticks,
     EventBead.SANTA to R.drawable.event_bead_santa,
     EventBead.ORNAMENT to R.drawable.event_bead_ornament,
+    EventBead.BIRTHDAY to R.drawable.event_bead_birthday_cake,
 )
