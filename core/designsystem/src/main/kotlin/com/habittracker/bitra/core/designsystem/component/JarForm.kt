@@ -84,7 +84,7 @@ fun JarFormScaffold(
                 loading = loading,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 16.dp),
+                    .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = ButtonBottomGap),
             )
         }
     }

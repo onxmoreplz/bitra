@@ -25,11 +25,11 @@
 - Origin: 2026-12-07 글꼴 크기 고정, 2026-12-23 로그아웃·로그인·완성 병 메모·올리브 팝업에서 글자가 커지는 것을 사용자가 발견
 
 ### CMP-05 버튼은 designsystem 의 세 가지만 쓰고, 부르는 쪽에서 모양을 바꾸지 않는다
-- Rule: 버튼은 `BitraButton`(주 버튼: 짙은 호두색 바탕·흰 글자, 한 화면이나 창에 하나) · `BitraSecondaryButton`(보조: 외곽선) · `BitraTextButton`(글자만) 뿐이다. 묻는 창은 `BitraConfirmDialog`, 알리는 창은 `BitraAlertDialog`, 스위치는 `BitraSwitch` 를 쓴다. 이 부품에 색·글꼴·높이 파라미터를 더하지 않는다. 메인 화면의 "새 습관 만들기" 하나만 방 안의 물건으로 보이게 `BitraLeatherButton` 을 쓴다(2026-12-30 사용자 시안). 다른 자리에는 쓰지 않는다. 폭도 부품이 정한다(폰에서는 꽉 차고 400dp 에서 멈춤, 나란한 두 버튼은 줄에 `buttonWidth()`): 부르는 쪽은 여백만 준다. 버튼처럼 눌리지만 부품을 쓸 수 없는 그림 속 글자("기록 보기")는 `BitraButtonText` 와 `BitraButtonInk` 를 쓴다. 위젯(Glance)은 부품을 쓸 수 없어 `BitraWalnut` 색만 맞춘다.
+- Rule: 버튼은 `BitraButton`(주 버튼: 에스프레소색 알약·흰 글자, 한 화면이나 창에 하나) · `BitraSecondaryButton`(보조: 외곽선 알약, 주 버튼과 나란할 때나 홀로 쓸 때) · `BitraTextButton`(글자만, 주 버튼 아래의 다른 길도 이것) 뿐이고 예외는 없다. 화면 맨 아래의 버튼은 내비게이션 바에서 `ButtonBottomGap` 만큼 띄운다. 묻는 창은 `BitraConfirmDialog`, 알리는 창은 `BitraAlertDialog`, 스위치는 `BitraSwitch` 를 쓴다. 이 부품에 색·글꼴·높이 파라미터를 더하지 않는다. 폭도 부품이 정한다(폰에서는 꽉 차고 400dp 에서 멈춤, 나란한 두 버튼은 줄에 `buttonWidth()`): 부르는 쪽은 여백만 준다. 버튼처럼 눌리지만 부품을 쓸 수 없는 그림 속 글자("기록 보기")는 `BitraButtonText` 와 `BitraButtonInk` 를 쓴다. 위젯(Glance)은 부품을 쓸 수 없어 `BitraWalnut` 색만 맞춘다.
 - 문구: 지우는 일은 "삭제"(글자 칸 비우기만 "지우기"), 미루는 일은 "나중에", 다시 하는 일은 "다시 시도", 그만두는 일은 "취소"로 적는다.
 - Why: `BitraButton` 이 바탕색을 파라미터로 받자, 같은 "저장"이 화면마다 원목색·호두색으로 갈리고 다이어리에서는 글꼴까지 달랐다. 고를 수 있으면 언젠가 달라진다. 고를 수 없게 하는 편이 확인하는 것보다 싸다.
 - Verified by: 색 파라미터가 없어 컴파일되지 않음(구조적 강제), detekt `ForbiddenImport`(Material 버튼·`AlertDialog`·`Switch`), `DesignSystemScreenshotTest.buttons`·`confirm`, `ButtonStyleTest`(글꼴 테마를 바꿔도 버튼 글꼴이 그대로인지, 넓은 화면에서 폭이 멈추는지)
-- Origin: 2026-12-25 사용자 지적 "모든 화면에 버튼 색상, 버튼 텍스트가 통일이 안 되어 있어서 조잡해"
+- Origin: 2026-12-25 사용자 지적 "모든 화면에 버튼 색상, 버튼 텍스트가 통일이 안 되어 있어서 조잡해", 2026-12-31 "모든 화면 버튼이 통일이 안되어 있어. 세련된거로 통일시켜줘"
 
 ### CMP-06 색은 낮과 밤을 함께 정한다
 - Rule: 화면·시트·창에서 색을 정할 때는 `MaterialTheme.colorScheme` 의 색이나 `DayNight(낮, 밤)` 의 `.now` 를 쓴다. 바탕에 `Color.White` 를 직접 칠하지 않는다. 방의 벽과 물건은 `RoomLight` 가, 등 아래의 종이는 `DaylightTheme` + `pageLit`/`paperLit` 이 맡는다. 색이 늘 같아야 하는 그림(구슬, 배지)은 예외다.

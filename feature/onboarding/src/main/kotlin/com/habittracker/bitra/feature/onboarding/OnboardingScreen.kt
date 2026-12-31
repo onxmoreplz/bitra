@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.ButtonBottomGap
 import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.theme.DaylightTheme
@@ -78,7 +79,7 @@ internal fun OnboardingScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding()
-            .padding(bottom = 12.dp),
+            .padding(bottom = ButtonBottomGap),
     ) {
         // 세 장을 모두 미리 그려 두고 옆으로 밀기만 한다. 장면이 새로 만들어지는 비용이 전환 중에 들지 않아 끊기지 않는다.
         // 연출은 장이 멈춘 뒤에만 시작한다 (active). 기기의 '애니메이션 끄기'는 animateScrollToPage 가 따른다

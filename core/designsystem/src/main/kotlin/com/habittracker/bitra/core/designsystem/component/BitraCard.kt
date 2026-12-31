@@ -24,10 +24,10 @@ fun Modifier.bitraCard(): Modifier = this
     .border(1.dp, CardEdge.now, CardShape)
 
 /**
- * 짙은 호두색: 주 버튼, 켠 스위치, 커서. 다이어리 가죽 표지와 같은 깊은 갈색이다
- * (2026-12-27, 붉은 기가 돌던 #9C6E52 를 바꿈: 밝은 오크 마루 위에서도 또렷하고 흰 글자 대비가 9.8:1).
+ * 에스프레소에 가까운 짙은 호두색: 주 버튼, 켠 스위치, 커서.
+ * 붉은 기를 빼고 더 깊게 했다 (2026-12-31, #5A3D2B 를 바꿈. 밝은 오크 마루 위에서도 또렷하다).
  */
-val BitraWalnut = Color(0xFF5A3D2B)
+val BitraWalnut = Color(0xFF433127)
 
 /** 고른 날·커서·지금 자리처럼 호두색으로 짚어 주는 것. 밤에는 호두색이 묻혀 밝은 원목색으로 바뀐다. */
 val BitraAccent = DayNight(day = BitraWalnut, night = WoodFill)

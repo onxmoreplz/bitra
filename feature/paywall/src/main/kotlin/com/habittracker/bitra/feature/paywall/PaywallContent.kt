@@ -27,7 +27,9 @@ import com.habittracker.bitra.core.data.repository.BillingPeriod
 import com.habittracker.bitra.core.data.repository.SubscriptionOffer
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.Text
+import com.habittracker.bitra.core.designsystem.component.buttonWidth
 
 @Composable
 internal fun SubscribedBody(onIntent: (PaywallIntent) -> Unit, modifier: Modifier = Modifier) {
@@ -50,10 +52,10 @@ internal fun SubscribedBody(onIntent: (PaywallIntent) -> Unit, modifier: Modifie
                 .fillMaxWidth()
                 .padding(top = 32.dp),
         )
-        BitraSecondaryButton(
+        BitraTextButton(
             text = stringResource(R.string.paywall_close),
             onClick = { onIntent(PaywallIntent.Dismiss) },
-            modifier = Modifier.padding(top = 12.dp),
+            modifier = Modifier.padding(top = 4.dp).buttonWidth(),
         )
     }
 }
@@ -88,13 +90,13 @@ internal fun OfferBody(state: PaywallState, onIntent: (PaywallIntent) -> Unit, m
             PaywallPhase.READY -> Offers(state, onIntent)
         }
         state.notice?.let { Notice(it) }
-        BitraSecondaryButton(
+        BitraTextButton(
             text = stringResource(R.string.paywall_restore),
             onClick = { onIntent(PaywallIntent.RestorePurchase) },
             enabled = !state.isWorking,
-            modifier = Modifier.padding(top = 12.dp),
+            modifier = Modifier.padding(top = 4.dp).buttonWidth(),
         )
-        LegalText(onIntent = onIntent, modifier = Modifier.padding(top = 16.dp))
+        LegalText(onIntent = onIntent, modifier = Modifier.padding(top = 8.dp))
     }
 }
 

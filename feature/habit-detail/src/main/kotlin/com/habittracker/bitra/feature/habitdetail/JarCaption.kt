@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraRollingNumber
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
+import com.habittracker.bitra.core.designsystem.component.ButtonBottomGap
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.buttonWidth
@@ -192,7 +193,7 @@ internal fun ActionBar(
             .fillMaxWidth()
             .then(if (overContent) Modifier.drawBehind { drawWallFade(light) } else Modifier)
             .navigationBarsPadding()
-            .padding(start = CaptionSide, end = CaptionSide, top = 14.dp, bottom = 18.dp),
+            .padding(start = CaptionSide, end = CaptionSide, top = 14.dp, bottom = ButtonBottomGap),
     ) {
         if (state.isMissing) return@Column
         if (state.isLocked && !state.isJarFullPending) {

@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,12 +22,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.designsystem.component.BitraButton
-import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.component.BitraLoadingIndicator
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.Text
+import com.habittracker.bitra.core.designsystem.component.buttonWidth
 import com.habittracker.bitra.core.jarscene.JarStill
-import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.BeadColor
+import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.InvitePreview
 
 /** 참여 화면 (시안 27). 내 구슬 색은 고르지 않고 알려준다 (초대한 사람과 다른 색). */
@@ -83,10 +84,10 @@ internal fun InvitePreviewView(
             loading = joining,
             modifier = Modifier.fillMaxWidth(),
         )
-        BitraSecondaryButton(
+        BitraTextButton(
             text = stringResource(R.string.join_jar_not_now),
             onClick = { onIntent(JoinJarIntent.NotNow) },
-            modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
+            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp).buttonWidth(),
         )
     }
 }

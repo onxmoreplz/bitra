@@ -28,9 +28,6 @@ internal class StillScene(size: Size, density: Float) {
     val margin: Float = (if (wide) WIDE_MARGIN else PHONE_MARGIN) * unit
     val textScale: Float = if (wide) WIDE_TEXT else 1f
 
-    /** 돌에 새긴 글자의 가운데. */
-    val engraving: Offset = Offset(size.width / 2f, ledge + (size.height - ledge) * ENGRAVED_AT)
-
     /** 모래시계 자리에서 1cm 의 px. */
     val cm: Float = CM * DISTANCE / (DISTANCE + DEPTH) * unit
     val neck: Offset = Offset(centreX, y(GlassShape.MIDDLE))
@@ -59,7 +56,6 @@ internal class StillScene(size: Size, density: Float) {
         const val WIDE_MARGIN = 42f
         const val WIDE_TEXT = 1.3f
         const val MAX_SCALE = 1.3f
-        const val ENGRAVED_AT = 0.47f
     }
 }
 

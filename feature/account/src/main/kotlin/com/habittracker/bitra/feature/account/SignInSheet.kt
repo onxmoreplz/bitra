@@ -51,9 +51,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraDialogSheet
-import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.component.Text
+import com.habittracker.bitra.core.designsystem.component.buttonWidth
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
 import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
@@ -159,12 +160,12 @@ private fun SheetContent(
                 modifier = Modifier.padding(top = 12.dp),
             )
         }
-        BitraSecondaryButton(
+        BitraTextButton(
             text = stringResource(R.string.account_sign_in_not_now),
             onClick = { onIntent(SignInIntent.Dismiss) },
-            modifier = Modifier.padding(top = 12.dp),
+            modifier = Modifier.padding(top = 4.dp).buttonWidth(),
         )
-        LegalText(onIntent = onIntent, modifier = Modifier.padding(top = 16.dp))
+        LegalText(onIntent = onIntent, modifier = Modifier.padding(top = 8.dp))
     }
 }
 

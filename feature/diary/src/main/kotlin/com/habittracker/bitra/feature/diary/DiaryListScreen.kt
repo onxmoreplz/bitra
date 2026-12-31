@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
+import com.habittracker.bitra.core.designsystem.component.ButtonBottomGap
 import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
@@ -210,7 +211,7 @@ internal fun OpenButton(
             if (state.selectedEntry == null) R.string.diary_button_write else R.string.diary_button_read,
         ),
         onClick = { onIntent(DiaryListIntent.OpenSelected) },
-        modifier = modifier.padding(vertical = ButtonGap).buttonWidth(),
+        modifier = modifier.padding(top = ButtonGap, bottom = ButtonBottomGap).buttonWidth(),
     )
 }
 
@@ -222,6 +223,6 @@ private val DayTitleHeight = 66.dp
 private val TextMinHeight = 124.dp
 private val ButtonSide = 24.dp
 private val ButtonGap = 12.dp
-private val ButtonArea = 80.dp
+private val ButtonArea = 82.dp
 private val MaxDayHeight = 42.dp
 private val MinDayHeight = 34.dp

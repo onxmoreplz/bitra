@@ -2,7 +2,7 @@
 <!-- 담기(밤): 채운 버튼에 가는 밝은 테 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
-    <solid android:color="#5A3D2B" />
+    <solid android:color="#433127" />
     <stroke
         android:width="1dp"
         android:color="#8CF4ECDE" />

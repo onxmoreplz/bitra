@@ -1,13 +1,13 @@
 package com.habittracker.bitra.feature.hourglass
 
 import android.view.HapticFeedbackConstants
-import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,10 +22,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -42,8 +42,11 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
+import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
+import com.habittracker.bitra.core.designsystem.component.ButtonBottomGap
 import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.NotificationPermissionGate
 import com.habittracker.bitra.core.designsystem.component.RoomLight
@@ -136,36 +139,28 @@ internal fun HourglassScreen(
         )
         Crossfade(
             targetState = state.phase,
-            label = "engraving",
-            modifier = Modifier.layout { measurable, limits ->
-                val placeable = measurable.measure(limits.copy(minWidth = 0, minHeight = 0))
-                layout(placeable.width, placeable.height) {
-                    placeable.place(
-                        (scene.engraving.x - placeable.width / 2f).roundToInt(),
-                        (scene.engraving.y - placeable.height / 2f).roundToInt(),
-                    )
-                }
-            },
+            label = "action",
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(start = 24.dp, end = 24.dp, bottom = ButtonBottomGap),
         ) { phase ->
-            EngravedButton(
-                text = stringResource(phase.engraving),
-                scene = scene,
-                light = light,
-                onClick = {
-                    onIntent(if (phase == HourglassPhase.Running) HourglassIntent.Stop else HourglassIntent.TurnOver)
-                },
-            )
+            if (phase == HourglassPhase.Running) {
+                BitraSecondaryButton(
+                    text = stringResource(R.string.hourglass_stop),
+                    onClick = { onIntent(HourglassIntent.Stop) },
+                )
+            } else {
+                BitraButton(
+                    text = stringResource(
+                        if (phase == HourglassPhase.Done) R.string.hourglass_again else R.string.hourglass_turn,
+                    ),
+                    onClick = { onIntent(HourglassIntent.TurnOver) },
+                )
+            }
         }
     }
 }
-
-@get:StringRes
-private val HourglassPhase.engraving: Int
-    get() = when (this) {
-        HourglassPhase.Setting -> R.string.hourglass_turn
-        HourglassPhase.Running -> R.string.hourglass_stop
-        HourglassPhase.Done -> R.string.hourglass_again
-    }
 
 /** 화면 어디서든 위로 밀면 모래가 늘고 아래로 밀면 준다. 1분마다 톡 하고 울린다. */
 @Composable

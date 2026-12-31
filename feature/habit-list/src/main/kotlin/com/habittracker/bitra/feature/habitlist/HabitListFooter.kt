@@ -17,10 +17,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.BitraLeatherButton
+import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.WallShelfInset
-import com.habittracker.bitra.core.designsystem.component.buttonWidth
 import com.habittracker.bitra.core.designsystem.component.isWideShelf
 import com.habittracker.bitra.core.designsystem.component.litBy
 
@@ -78,13 +77,12 @@ internal fun HabitListFooter(
             )
         }
         FloorRug(wide = wide, modifier = Modifier.litBy(light))
-        BitraLeatherButton(
+        BitraButton(
             text = stringResource(R.string.habit_list_create),
             onClick = { onIntent(HabitListIntent.CreateHabit) },
             modifier = Modifier
                 .padding(top = BUTTON_TOP)
-                .padding(horizontal = WallShelfInset)
-                .buttonWidth(),
+                .padding(horizontal = WallShelfInset),
         )
     }
 }

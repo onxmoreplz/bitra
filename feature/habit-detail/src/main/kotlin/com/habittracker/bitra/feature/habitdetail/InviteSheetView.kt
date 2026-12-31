@@ -25,9 +25,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
-import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.Text
+import com.habittracker.bitra.core.designsystem.component.buttonWidth
 import com.habittracker.bitra.core.designsystem.theme.DayNight
 
 /**
@@ -112,10 +113,10 @@ private fun InviteReady(
                 .fillMaxWidth()
                 .padding(top = 22.dp),
         )
-        BitraSecondaryButton(
+        BitraTextButton(
             text = stringResource(R.string.habit_detail_invite_copy),
             onClick = { clipboard.setText(AnnotatedString(sheet.code)) },
-            modifier = Modifier.padding(top = 10.dp),
+            modifier = Modifier.padding(top = 4.dp).buttonWidth(),
         )
     }
 }

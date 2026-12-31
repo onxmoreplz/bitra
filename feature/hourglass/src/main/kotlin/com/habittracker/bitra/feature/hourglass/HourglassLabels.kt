@@ -3,15 +3,10 @@ package com.habittracker.bitra.feature.hourglass
 import android.text.format.DateFormat
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -31,7 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
@@ -181,40 +175,6 @@ private fun TimeLeft(
     }
 }
 
-/** 돌에 얕게 새긴 글자 버튼: 위쪽 모서리는 그늘지고 아래쪽 모서리는 빛을 받는다. */
-@Composable
-internal fun EngravedButton(
-    text: String,
-    scene: StillScene,
-    light: RoomLight,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val style = TextStyle(
-        fontFamily = MaruBuri,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = scene.dp(ENGRAVED_TEXT).toTextDp(),
-        letterSpacing = scene.dp(ENGRAVED_SPACING).toTextDp(),
-    )
-    val edge = scene.dp(ENGRAVED_EDGE)
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
-            .sizeIn(minWidth = 128.dp, minHeight = 56.dp)
-            .padding(horizontal = 20.dp)
-            .alpha(if (pressed) PRESSED_ALPHA else 1f),
-    ) {
-        // 밤에는 어두운 돌에 글자색을 채워 읽히게 하고, 아래 모서리에 닿던 햇빛은 지운다
-        val lit = if (light.look.ink == null) EngravedLight else Color.Transparent
-        Text(text, Modifier.offset(y = edge).clearAndSetSemantics {}, color = lit, style = style)
-        Text(text, Modifier.offset(y = -edge / 2).clearAndSetSemantics {}, color = EngravedShade, style = style)
-        Text(text = text, style = style, color = light.ink(EngravedInk))
-    }
-}
-
 /** 왼쪽 [x] 에서 시작하고 글자의 밑선이 [baseline] 에 오게 놓는다. 자리는 배치 단계에서만 읽는다. */
 private fun Modifier.hung(x: Float, baseline: () -> Float) = layout { measurable, _ ->
     val placeable = measurable.measure(Constraints())
@@ -254,11 +214,6 @@ private fun hoursText(hours: HourglassHours): String {
 private val Ink = Color(0xFF3A322B)
 private val SoftInk = Color(0xFF685E54)
 
-/** 새긴 글자: 파인 바닥의 색, 위쪽 모서리의 그늘, 아래쪽 모서리에 닿는 빛. */
-private val EngravedInk = Color(0xFF625A50)
-private val EngravedShade = Color(0x59362D25)
-private val EngravedLight = Color(0xB3FFFFFF)
-
 private const val LABEL_FADE_MILLIS = 500
 private const val LABEL_AFTER_FLIP = 0.88f
 private const val MILLIS = 1_000
@@ -281,8 +236,4 @@ private const val UNIT_GAP = 7f
 private const val NOTE_TEXT = 12.5f
 private const val DIGIT_CELL = 0.6f
 private const val COLON_CELL = 0.24f
-private const val ENGRAVED_TEXT = 19f
-private const val ENGRAVED_SPACING = 1.2f
-private const val ENGRAVED_EDGE = 0.7f
-private const val PRESSED_ALPHA = 0.55f
 

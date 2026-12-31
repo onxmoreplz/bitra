@@ -46,6 +46,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraEmptyJar
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraSecondaryButton
+import com.habittracker.bitra.core.designsystem.component.ButtonBottomGap
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.buttonWidth
 import com.habittracker.bitra.core.designsystem.theme.DayNight
@@ -103,7 +104,7 @@ internal fun DeleteAccountScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding()
-            .padding(bottom = 24.dp),
+            .padding(bottom = ButtonBottomGap),
     ) {
         if (state.deleted) {
             AccountDeletedContent(onIntent = onIntent, modifier = Modifier.padding(horizontal = 24.dp))

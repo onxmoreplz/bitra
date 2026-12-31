@@ -35,9 +35,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.BitraButtonText
+import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.ButtonBottomGap
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
+import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.jarscene.beadName
 import com.habittracker.bitra.core.jarscene.rememberEventBeadPicture
 import com.habittracker.bitra.core.model.EventBeads
@@ -110,18 +112,18 @@ internal fun GainedBead(
                     .graphicsLayer { alpha = part(progress(), WORDS_FROM, WORDS_END) },
             )
         }
-        Text(
-            text = stringResource(R.string.habit_detail_gained_open),
-            style = BitraButtonText,
-            color = Words,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = 20.dp)
-                .graphicsLayer { alpha = part(progress(), WORDS_END, 1f) }
-                .clickable { onIntent(HabitDetailIntent.OpenBeadCabinet) }
-                .padding(horizontal = 24.dp, vertical = 14.dp),
-        )
+        // 어두운 막 위라 밤의 버튼처럼 밝은 테를 두른다. 아래에 깔린 "구슬 담기"와 같은 자리다
+        HabitTrackerTheme(night = true) {
+            BitraButton(
+                text = stringResource(R.string.habit_detail_gained_open),
+                onClick = { onIntent(HabitDetailIntent.OpenBeadCabinet) },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(start = 24.dp, end = 24.dp, bottom = ButtonBottomGap)
+                    .graphicsLayer { alpha = part(progress(), WORDS_END, 1f) },
+            )
+        }
     }
 }
 
