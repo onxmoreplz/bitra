@@ -109,14 +109,15 @@ private fun MonthHeading(month: YearMonth, state: DiaryListState, onIntent: (Dia
                 style = MonthStyle,
                 color = PressInk,
                 maxLines = 1,
-                modifier = Modifier.alignByBaseline(),
+                // 달 이름이 길어도 해가 먼저 제 폭을 갖는다
+                modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
             )
             Text(
                 text = month.year.toString(),
                 style = YearStyle,
                 color = PressSoft,
                 maxLines = 1,
-                modifier = Modifier.alignByBaseline().padding(start = 12.dp),
+                modifier = Modifier.alignByBaseline().padding(start = 8.dp),
             )
         }
         BitraIconButton(
@@ -195,8 +196,9 @@ private fun DayCell(date: LocalDate, state: DiaryListState, hasEntry: Boolean, h
     }
 }
 
-private val MonthStyle = TextStyle(fontFamily = MaruBuri, fontSize = 38.textDp, lineHeight = 48.textDp)
-private val YearStyle = TextStyle(fontFamily = Fraunces, fontSize = 17.textDp, lineHeight = 22.textDp)
+/** 가장 좁은 화면(320dp)에서도 가장 긴 달 이름(스페인어 Septiembre)과 해가 꺾쇠 옆에 다 들어가는 크기다. */
+private val MonthStyle = TextStyle(fontFamily = MaruBuri, fontSize = 26.textDp, lineHeight = 34.textDp)
+private val YearStyle = TextStyle(fontFamily = Fraunces, fontSize = 14.textDp, lineHeight = 18.textDp)
 private val WeekdayStyle = TextStyle(fontFamily = GowunDodum, fontSize = 12.textDp, lineHeight = 16.textDp)
 private val DigitStyle = TextStyle(fontFamily = Fraunces, fontSize = 19.textDp, lineHeight = 24.textDp)
 

@@ -38,6 +38,9 @@ class DiaryScreenshotTest {
     fun editor() = capture("diary_editor") { DiaryEditorPreview() }
 
     @Test
+    fun listLongMonth() = capture("diary_list_long_month") { DiaryListLongMonthPreview() }
+
+    @Test
     fun editorEmpty() = capture("diary_editor_empty") { DiaryEditorEmptyPreview() }
 
     @Test

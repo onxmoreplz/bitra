@@ -111,3 +111,18 @@ internal fun DiaryListSixWeeksPreview() {
         )
     }
 }
+
+/** 좁은 화면과 가장 긴 달 이름: 해가 잘리지 않아야 한다. */
+@Preview
+@Composable
+internal fun DiaryListLongMonthPreview() {
+    val september = LocalDate.parse("2026-09-15")
+    HabitTrackerTheme {
+        DiaryListScreen(
+            state = listState(PreviewEntries, selected = september),
+            onIntent = {},
+            onBack = {},
+            modifier = Modifier.size(width = 320.dp, height = 640.dp),
+        )
+    }
+}

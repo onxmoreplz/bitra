@@ -34,6 +34,9 @@ class DiaryLanguagesScreenshotTest(private val language: String) {
     fun list() = capture("diary_list") { DiaryListPreview() }
 
     @Test
+    fun listLongMonth() = capture("diary_list_long_month") { DiaryListLongMonthPreview() }
+
+    @Test
     fun editorEmpty() = capture("diary_editor_empty") { DiaryEditorEmptyPreview() }
 
     @Test
