@@ -20,9 +20,9 @@
         <item quantity="other">これまでの日記 %1$d冊</item>
     </plurals>
     <plurals name="habit_list_shelved_title">
-        <item quantity="other">%1$d年は%2$d編の日記になりました</item>
+        <item quantity="other">%1$sは%2$d編の日記になりました</item>
     </plurals>
-    <string name="habit_list_shelved_message">去年の日記は保管棚に立てておきました。\nいつでも読み返せます。\n棚には%1$d年の新しい日記があります。</string>
+    <string name="habit_list_shelved_message">その日記は保管棚に立てておきました。\nいつでも読み返せます。\n棚には%1$sの新しい日記があります。</string>
     <string name="habit_list_hourglass">砂時計タイマーを開く</string>
     <string name="habit_list_diary">日記を開く</string>
     <string name="habit_list_open">びんを開く</string>

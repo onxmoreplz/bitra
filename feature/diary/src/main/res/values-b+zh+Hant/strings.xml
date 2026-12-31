@@ -21,7 +21,7 @@
     <string name="diary_month_empty">這個月寫的日記會收在這裡。</string>
     <string name="diary_feed_open">查看全部</string>
     <string name="diary_feed_title">全部日記</string>
-    <string name="diary_feed_title_year">%1$d 年的日記</string>
+    <string name="diary_feed_title_book">%1$s的日記</string>
     <string name="diary_older_entry">上一篇日記</string>
     <string name="diary_newer_entry">下一篇日記</string>
     <string name="diary_hint_past">這一天過得怎麼樣？</string>

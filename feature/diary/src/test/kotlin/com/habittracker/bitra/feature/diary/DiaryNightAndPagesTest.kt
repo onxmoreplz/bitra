@@ -2,21 +2,22 @@ package com.habittracker.bitra.feature.diary
 
 import androidx.lifecycle.SavedStateHandle
 import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestDiaryGoalRepository
 import com.habittracker.bitra.core.testing.repository.TestDiaryRepository
+import com.habittracker.bitra.feature.diary.navigation.BOOK_ARG
 import com.habittracker.bitra.feature.diary.navigation.DATE_ARG
-import com.habittracker.bitra.feature.diary.navigation.YEAR_ARG
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.YearMonth
 
 /** 자정을 넘긴 밤, 앞뒤 글로 넘기기, 되돌리기, 실수로 지운 글. */
 class DiaryNightAndPagesTest {
@@ -30,11 +31,11 @@ class DiaryNightAndPagesTest {
 
     private fun entry(date: LocalDate, body: String) = DiaryEntry(date, body, Instant.parse("2026-12-11T09:00:00Z"))
 
-    private fun list(shelvedYear: Int? = null) = DiaryListViewModel(
+    private fun list(shelved: DiaryHalf? = null) = DiaryListViewModel(
         repository,
         TestDiaryGoalRepository(),
         DiaryLockSession(),
-        if (shelvedYear == null) SavedStateHandle() else SavedStateHandle(mapOf(YEAR_ARG to shelvedYear)),
+        if (shelved == null) SavedStateHandle() else SavedStateHandle(mapOf(BOOK_ARG to shelved.key)),
     )
 
     private fun editor(date: LocalDate) =
@@ -67,17 +68,17 @@ class DiaryNightAndPagesTest {
     }
 
     @Test
-    fun theNewYearStartsANewBookOnceTheNightIsOver() {
+    fun theNewHalfStartsANewBookOnceTheNightIsOver() {
         repository.today = LocalDate.parse("2027-01-01")
         repository.time = LocalTime.of(1, 0)
         val night = list().state.value
         assertEquals(LocalDate.parse("2026-12-31"), night.selected)
-        assertEquals(2026, night.bookYear)
+        assertEquals(DiaryHalf(2026, 2), night.book)
         assertTrue(night.canGoNext)
 
         repository.time = LocalTime.of(8, 0)
         val morning = list().state.value
-        assertEquals(2027, morning.bookYear)
+        assertEquals(DiaryHalf(2027, 1), morning.book)
         assertEquals(repository.today, morning.selected)
         assertFalse(morning.canGoPrevious)
     }
@@ -97,14 +98,14 @@ class DiaryNightAndPagesTest {
     fun aShelvedBookOpensAtItsLastEntryAndEndsInDecember() {
         repository.today = LocalDate.parse("2027-02-03")
         repository.entries.value = listOf(entry(repository.today, "올해"), entry(yesterday, "지난해"))
-        val viewModel = list(shelvedYear = 2026)
+        val viewModel = list(shelved = DiaryHalf(2026, 2))
         assertEquals(yesterday, viewModel.state.value.selected)
         assertFalse(viewModel.state.value.canGoNext)
         repository.today = repository.today.plusDays(1)
         viewModel.onIntent(DiaryListIntent.Return)
         assertEquals(yesterday, viewModel.state.value.selected)
         repeat(MONTHS_IN_BOOK) { viewModel.onIntent(DiaryListIntent.PreviousMonth) }
-        assertEquals(YearMonth.of(2026, 1), viewModel.state.value.month)
+        assertEquals(YearMonth.of(2026, 7), viewModel.state.value.month)
     }
 
     @Test

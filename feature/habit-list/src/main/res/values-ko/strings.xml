@@ -20,9 +20,9 @@
         <item quantity="other">지난 다이어리 %1$d권</item>
     </plurals>
     <plurals name="habit_list_shelved_title">
-        <item quantity="other">%1$d년이 글 %2$d편으로 남았어요</item>
+        <item quantity="other">%1$s가\n글 %2$d편으로 남았어요</item>
     </plurals>
-    <string name="habit_list_shelved_message">지난해 다이어리는 보관함에 꽂아 두었어요.\n언제든 꺼내 볼 수 있어요.\n선반에는 %1$d년 새 다이어리가 놓였어요.</string>
+    <string name="habit_list_shelved_message">다 쓴 다이어리는 보관함에 꽂아 두었어요.\n언제든 꺼내 볼 수 있어요.\n선반에는 %1$s 새 다이어리가 놓였어요.</string>
     <string name="habit_list_hourglass">모래시계 타이머 열기</string>
     <string name="habit_list_diary">다이어리 열기</string>
     <string name="habit_list_open">병 열기</string>

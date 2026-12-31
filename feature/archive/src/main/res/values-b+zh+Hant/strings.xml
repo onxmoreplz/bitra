@@ -12,8 +12,7 @@
     </plurals>
     <string name="archive_books">日記</string>
     <string name="archive_jars">裝滿的瓶子</string>
-    <string name="archive_diaries_empty">新年到來時，今年的日記會放在這裡。</string>
-    <string name="archive_diary_year">%1$d 年</string>
+    <string name="archive_diaries_empty">每到一月和七月，寫完的日記會放在這裡。</string>
     <plurals name="archive_diary_entries">
         <item quantity="other">%1$d 篇日記</item>
     </plurals>

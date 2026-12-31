@@ -11,8 +11,7 @@
     </plurals>
     <string name="archive_books">다이어리</string>
     <string name="archive_jars">완성한 병</string>
-    <string name="archive_diaries_empty">해가 바뀌면 올해의 다이어리가 이곳에 꽂혀요.</string>
-    <string name="archive_diary_year">%1$d년</string>
+    <string name="archive_diaries_empty">1월과 7월이 되면 다 쓴 다이어리가 이곳에 꽂혀요.</string>
     <plurals name="archive_diary_entries">
         <item quantity="other">글 %1$d편</item>
     </plurals>

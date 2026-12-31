@@ -4,6 +4,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.habittracker.bitra.core.model.DayPart
+import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.feature.archive.ArchiveRoute
 import com.habittracker.bitra.feature.archive.BeadCabinetRoute
 
@@ -24,7 +25,7 @@ fun NavGraphBuilder.archiveScreen(
     dayPart: () -> DayPart?,
     onBack: () -> Unit,
     onOpenHabit: (String) -> Unit,
-    onOpenDiary: (year: Int) -> Unit,
+    onOpenDiary: (book: DiaryHalf) -> Unit,
 ) {
     composable(route = ARCHIVE_ROUTE) {
         ArchiveRoute(

@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.archive
 
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.model.EventBeads
 import java.time.Instant
@@ -62,9 +63,9 @@ internal val SampleJars = listOf(
 )
 
 internal val SampleDiaries = listOf(
-    DiaryVolume(year = 2028, entries = 301),
-    DiaryVolume(year = 2027, entries = 1),
-    DiaryVolume(year = 2026, entries = 214),
+    DiaryVolume(DiaryHalf(2027, 1), entries = 151),
+    DiaryVolume(DiaryHalf(2026, 2), entries = 1),
+    DiaryVolume(DiaryHalf(2026, 1), entries = 114),
 )
 
 /** 8월 5일까지 몇 날만 빼고 모은 장식장. */

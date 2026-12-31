@@ -4,8 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.DiaryRepository
-import com.habittracker.bitra.feature.diary.navigation.YEAR_ARG
+import com.habittracker.bitra.core.model.DiaryHalf
+import com.habittracker.bitra.feature.diary.navigation.BOOK_ARG
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -22,7 +24,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import javax.inject.Inject
 
 /**
  * 모아보기. 끝에 가까워질 때마다 읽는 편수를 [PAGE_SIZE] 씩 늘린다. 하루 한 편이라 많아야 한 해 수백 편이어서 Paging 라이브러리
@@ -34,9 +35,9 @@ class DiaryFeedViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    private val year: Int? = savedStateHandle.get<String>(YEAR_ARG)?.toIntOrNull()
+    private val book: DiaryHalf? = savedStateHandle.get<String>(BOOK_ARG)?.toIntOrNull()?.let(DiaryHalf::fromKey)
 
-    private val mutableState = MutableStateFlow(DiaryFeedState(year = year))
+    private val mutableState = MutableStateFlow(DiaryFeedState(book = book))
     val state: StateFlow<DiaryFeedState> = mutableState.asStateFlow()
 
     private val effects = Channel<DiaryFeedSideEffect>(Channel.BUFFERED)
@@ -46,8 +47,8 @@ class DiaryFeedViewModel @Inject constructor(
 
     init {
         observePages()
-        // 지난 오늘은 올해 권에서만 떠올린다
-        if (year == null) observeMemory()
+        // 지난 오늘은 지금 쓰는 권에서만 떠올린다
+        if (book == null) observeMemory()
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -57,7 +58,7 @@ class DiaryFeedViewModel @Inject constructor(
                 flow {
                     // 한글은 낱자마다 글이 바뀐다. 잠깐 멈췄을 때 찾아야 결과가 깜박이지 않는다
                     if (page.query.isNotBlank()) delay(TYPING_PAUSE_MILLIS)
-                    val latest = repository.observeLatest(page.limit + 1, page.query, year)
+                    val latest = repository.observeLatest(page.limit + 1, page.query, book)
                     emitAll(latest.map { rows -> rows to page.limit })
                 }
             }

@@ -9,6 +9,7 @@ import com.habittracker.bitra.core.data.repository.SharedJarRepository
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.model.Habit
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -23,7 +24,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -53,7 +53,7 @@ class ArchiveViewModel @Inject constructor(
                 }
             }
             .combine(diaryRepository.observeVolumes()) { records, volumes ->
-                ArchiveReducer.withDiaries(ArchiveReducer.reduce(records, zone), volumes, diaryRepository.bookYear())
+                ArchiveReducer.withDiaries(ArchiveReducer.reduce(records, zone), volumes, diaryRepository.currentBook())
             }
             // 기록이 바뀌어도 크게 열어 둔 병과 골라 둔 습관은 그대로다
             .onEach { loaded ->
@@ -81,7 +81,7 @@ class ArchiveViewModel @Inject constructor(
         mutableState.update { ArchiveReducer.reduce(it, intent) }
         when (intent) {
             is ArchiveIntent.OpenHabit -> sideEffects.trySend(ArchiveSideEffect.NavigateToHabit(intent.habitId))
-            is ArchiveIntent.OpenDiary -> sideEffects.trySend(ArchiveSideEffect.NavigateToDiary(intent.year))
+            is ArchiveIntent.OpenDiary -> sideEffects.trySend(ArchiveSideEffect.NavigateToDiary(intent.book))
             else -> Unit
         }
     }

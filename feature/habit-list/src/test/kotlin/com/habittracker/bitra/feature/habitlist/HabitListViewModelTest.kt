@@ -1,19 +1,20 @@
 package com.habittracker.bitra.feature.habitlist
 
 import com.habittracker.bitra.core.data.time.TimeSource
+import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.HabitCreation
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
+import com.habittracker.bitra.core.model.DayPart
+import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.core.model.DiaryHalf
+import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarMember
-import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
 import com.habittracker.bitra.core.testing.repository.TestAppEntryRepository
-import com.habittracker.bitra.core.model.DayPart
-import com.habittracker.bitra.core.model.DiaryEntry
-import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.testing.repository.TestBeadRepository
 import com.habittracker.bitra.core.testing.repository.TestDiaryRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitLocks
@@ -21,6 +22,10 @@ import com.habittracker.bitra.core.testing.repository.TestHabitRepository
 import com.habittracker.bitra.core.testing.repository.TestHourglassRepository
 import com.habittracker.bitra.core.testing.repository.TestSettingsRepository
 import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -29,10 +34,6 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 class HabitListViewModelTest {
 
@@ -138,12 +139,12 @@ class HabitListViewModelTest {
     fun aNewYearPutsLastYearsDiaryInTheCabinetAndSaysSoOnce() = runTest {
         val entry = TestAppEntryRepository()
         val model = viewModelWith(entry)
-        assertEquals(2027, model.state.value.bookYear)
+        assertEquals(DiaryHalf(2027, 1), model.state.value.book)
         assertNull(model.state.value.justShelved)
         assertEquals(0, model.state.value.shelvedDiaries)
 
         writeLastYear()
-        assertEquals(DiaryVolume(2026, 1), model.state.value.shelvedNotice)
+        assertEquals(DiaryVolume(DiaryHalf(2026, 2), 1), model.state.value.shelvedNotice)
         assertEquals(1, model.state.value.shelvedDiaries)
 
         model.onIntent(HabitListIntent.DismissShelvedDiary)
@@ -159,7 +160,7 @@ class HabitListViewModelTest {
         val model = viewModelWith(entry)
         model.onIntent(HabitListIntent.OpenShelvedDiary)
         assertEquals(HabitListSideEffect.NavigateToArchive, model.sideEffect.first())
-        assertEquals(2027, entry.seenYear)
+        assertEquals(DiaryHalf(2027, 1), entry.seenBook)
     }
 
     @Test

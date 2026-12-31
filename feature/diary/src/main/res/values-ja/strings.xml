@@ -21,7 +21,7 @@
     <string name="diary_month_empty">今月書いた日記がここに集まります。</string>
     <string name="diary_feed_open">まとめて見る</string>
     <string name="diary_feed_title">これまでの日記</string>
-    <string name="diary_feed_title_year">%1$d年の日記</string>
+    <string name="diary_feed_title_book">%1$sの日記</string>
     <string name="diary_older_entry">前の日記</string>
     <string name="diary_newer_entry">次の日記</string>
     <string name="diary_hint_past">この日はどんな一日でしたか？</string>

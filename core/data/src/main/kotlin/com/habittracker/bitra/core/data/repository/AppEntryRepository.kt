@@ -1,5 +1,7 @@
 package com.habittracker.bitra.core.data.repository
 
+import com.habittracker.bitra.core.model.DiaryHalf
+
 /**
  * 앱을 연 시간 수: 앱을 연 시각을 1시간 단위로 묶어, 서로 다른 시간대에 연 횟수를 센다 (같은 시간에 여러 번 열어도 1).
  * 기기에만 남기며 동기화하지 않는다. 화면의 작은 장식(올리브나무)이 이 값으로 아주 조금씩 자란다.
@@ -19,8 +21,8 @@ interface AppEntryRepository {
 
     fun markGrowthStageSeen(stage: Int)
 
-    /** 새 다이어리로 바뀌었다는 안내를 마지막으로 읽은 해. 한 번도 없으면 null (2026-12-25). */
-    fun seenBookYear(): Int?
+    /** 새 다이어리로 바뀌었다는 안내를 마지막으로 읽은 권. 한 번도 없으면 null (2026-12-25, 2026-12-31 부터 반기마다). */
+    fun seenBook(): DiaryHalf?
 
-    fun markBookYearSeen(year: Int)
+    fun markBookSeen(book: DiaryHalf)
 }

@@ -28,4 +28,7 @@
     </string-array>
     <string name="jar_notes_empty">Este frasco aún no tiene notas</string>
     <string name="jar_notes_empty_hint">Toca “Añadir nota” justo después de añadir una bolita\ny aparecerá aquí, ensartada con tus palabras.</string>
+    <!-- 다이어리 한 권의 이름 (반년에 한 권) -->
+    <string name="diary_half_first">1.er semestre de %1$d</string>
+    <string name="diary_half_second">2.º semestre de %1$d</string>
 </resources>

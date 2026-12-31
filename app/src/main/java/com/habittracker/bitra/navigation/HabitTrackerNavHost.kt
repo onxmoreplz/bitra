@@ -249,17 +249,17 @@ private fun NavGraphBuilder.diaryDestination(navController: NavController, dayPa
         dayPart = dayPart,
         onBack = { route -> navController.leave(route) },
         onOpenEntry = { route, date -> navController.from(route) { navigateToDiaryEntry(date) } },
-        onOpenFeed = { route, year -> navController.from(route) { navigateToDiaryFeed(year) } },
+        onOpenFeed = { route, book -> navController.from(route) { navigateToDiaryFeed(book) } },
     )
 }
 
-/** 보관함: 크게 연 병에서 "습관 열기"를 누르면 그 습관 상세로, 지난해 다이어리를 누르면 그해 다이어리로 간다 (뒤로 가면 보관함). */
+/** 보관함: 크게 연 병에서 "습관 열기"를 누르면 그 습관 상세로, 지난 다이어리를 누르면 그해 다이어리로 간다 (뒤로 가면 보관함). */
 private fun NavGraphBuilder.archiveDestination(navController: NavController, dayPart: () -> DayPart?) {
     archiveScreen(
         dayPart = dayPart,
         onBack = { navController.leave(ARCHIVE_ROUTE) },
         onOpenHabit = { habitId -> navController.from(ARCHIVE_ROUTE) { navigateToHabitDetail(habitId) } },
-        onOpenDiary = { year -> navController.from(ARCHIVE_ROUTE) { navigateToDiaryBook(year) } },
+        onOpenDiary = { book -> navController.from(ARCHIVE_ROUTE) { navigateToDiaryBook(book) } },
     )
     beadCabinetScreen(dayPart = dayPart, onBack = { navController.leave(BEAD_CABINET_ROUTE) })
 }

@@ -16,8 +16,7 @@
     </plurals>
     <string name="archive_books">Diarios</string>
     <string name="archive_jars">Frascos completos</string>
-    <string name="archive_diaries_empty">Cuando cambie el año, el diario de este año estará aquí.</string>
-    <string name="archive_diary_year">%1$d</string>
+    <string name="archive_diaries_empty">Cada enero y cada julio, el diario terminado estará aquí.</string>
     <plurals name="archive_diary_entries">
         <item quantity="one">%1$d entrada</item>
         <item quantity="many">%1$d entradas</item>

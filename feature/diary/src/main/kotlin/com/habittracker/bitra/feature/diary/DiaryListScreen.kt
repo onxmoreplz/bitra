@@ -43,6 +43,7 @@ import com.habittracker.bitra.core.designsystem.component.rememberTimeFormat
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
 import com.habittracker.bitra.core.designsystem.theme.textDp
+import com.habittracker.bitra.core.model.DiaryHalf
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.Locale
@@ -52,7 +53,7 @@ internal fun DiaryListRoute(
     light: RoomLight,
     onBack: () -> Unit,
     onOpenEntry: (LocalDate) -> Unit,
-    onOpenFeed: (year: Int?) -> Unit,
+    onOpenFeed: (book: DiaryHalf?) -> Unit,
     viewModel: DiaryListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -62,7 +63,7 @@ internal fun DiaryListRoute(
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 is DiaryListSideEffect.NavigateToEntry -> currentOnOpenEntry(effect.date)
-                is DiaryListSideEffect.NavigateToFeed -> currentOnOpenFeed(effect.year)
+                is DiaryListSideEffect.NavigateToFeed -> currentOnOpenFeed(effect.book)
             }
         }
     }

@@ -28,4 +28,7 @@
     </string-array>
     <string name="jar_notes_empty">このびんにはまだメモがありません</string>
     <string name="jar_notes_empty_hint">ビーズを入れた直後に「メモを残す」を押すと、\nそのビーズがひとことと一緒にここに通されます。</string>
+    <!-- 다이어리 한 권의 이름 (반년에 한 권) -->
+    <string name="diary_half_first">%1$d年 上半期</string>
+    <string name="diary_half_second">%1$d年 下半期</string>
 </resources>

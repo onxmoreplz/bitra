@@ -21,7 +21,7 @@
     <string name="diary_month_empty">Lo que escribas este mes se reunirá aquí.</string>
     <string name="diary_feed_open">Ver todo</string>
     <string name="diary_feed_title">Todas las entradas</string>
-    <string name="diary_feed_title_year">Entradas de %1$d</string>
+    <string name="diary_feed_title_book">Entradas, %1$s</string>
     <string name="diary_older_entry">Entrada anterior</string>
     <string name="diary_newer_entry">Entrada siguiente</string>
     <string name="diary_hint_past">¿Cómo fue este día?</string>

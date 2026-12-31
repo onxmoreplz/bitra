@@ -48,10 +48,6 @@ data class DiaryEntry(
         fun nightDay(today: LocalDate, time: LocalTime): LocalDate =
             if (time < NIGHT_ENDS) today.minusDays(1) else today
 
-        /** 지금 쓰는 다이어리의 해. 새해 첫날도 새벽 4시까지는 지난해의 밤이라 지난해 권에 쓴다 (2026-12-25). */
-        fun bookYear(today: LocalDate, time: LocalTime): Int =
-            nightDay(today, time).year.coerceAtLeast(FIRST_DATE.year)
-
         /** 밤이 끝나는 시각. */
         val NIGHT_ENDS: LocalTime = LocalTime.of(4, 0)
 

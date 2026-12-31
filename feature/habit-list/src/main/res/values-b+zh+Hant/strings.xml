@@ -17,12 +17,12 @@
     <string name="habit_list_today_none">今天還沒有</string>
     <string name="habit_list_settings">設定</string>
     <plurals name="habit_list_archive_diaries">
-        <item quantity="other">往年日記 %1$d 本</item>
+        <item quantity="other">過往日記 %1$d 本</item>
     </plurals>
     <plurals name="habit_list_shelved_title">
-        <item quantity="other">%1$d 年，留下了 %2$d 篇日記</item>
+        <item quantity="other">%1$s，留下了 %2$d 篇日記</item>
     </plurals>
-    <string name="habit_list_shelved_message">去年的日記已放進收藏櫃，\n隨時可以翻看。\n架子上擺好了 %1$d 年的新日記。</string>
+    <string name="habit_list_shelved_message">寫完的日記已放進收藏櫃，\n隨時可以翻看。\n架子上擺好了%1$s的新日記。</string>
     <string name="habit_list_hourglass">開啟沙漏計時器</string>
     <string name="habit_list_diary">開啟日記</string>
     <string name="habit_list_open">開啟瓶子</string>

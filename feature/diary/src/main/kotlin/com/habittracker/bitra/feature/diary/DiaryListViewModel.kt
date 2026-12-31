@@ -6,8 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.habittracker.bitra.core.data.repository.DiaryGoalRepository
 import com.habittracker.bitra.core.data.repository.DiaryRepository
 import com.habittracker.bitra.core.model.DiaryEntry
-import com.habittracker.bitra.feature.diary.navigation.YEAR_ARG
+import com.habittracker.bitra.core.model.DiaryHalf
+import com.habittracker.bitra.feature.diary.navigation.BOOK_ARG
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +19,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import javax.inject.Inject
 
 @HiltViewModel
 class DiaryListViewModel @Inject constructor(
@@ -27,11 +28,11 @@ class DiaryListViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    /** 보관함에서 꺼낸 권의 해. 선반의 올해 다이어리면 null. */
-    private val shelvedYear: Int? = savedStateHandle[YEAR_ARG]
+    /** 보관함에서 꺼낸 권. 선반의 지금 다이어리면 null. */
+    private val shelvedBook: DiaryHalf? = savedStateHandle.get<Int>(BOOK_ARG)?.let(DiaryHalf::fromKey)
 
     private val mutableState =
-        MutableStateFlow(DiaryListState(bookYear = shelvedYear, isShelved = shelvedYear != null))
+        MutableStateFlow(DiaryListState(book = shelvedBook, isShelved = shelvedBook != null))
     val state: StateFlow<DiaryListState> = mutableState.asStateFlow()
 
     private val effects = Channel<DiaryListSideEffect>(Channel.BUFFERED)
@@ -60,7 +61,7 @@ class DiaryListViewModel @Inject constructor(
                     ?.takeIf { (today != null && DiaryEntry.canEdit(it, today)) || state.entryOn(it) != null }
                     ?.let { effects.trySend(DiaryListSideEffect.NavigateToEntry(it)) }
             }
-            DiaryListIntent.OpenFeed -> effects.trySend(DiaryListSideEffect.NavigateToFeed(shelvedYear))
+            DiaryListIntent.OpenFeed -> effects.trySend(DiaryListSideEffect.NavigateToFeed(shelvedBook))
             DiaryListIntent.Return ->
                 mutableState.update { DiaryListReducer.returned(it, repository.today(), repository.time()) }
             DiaryListIntent.SaveGoal -> {

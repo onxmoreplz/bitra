@@ -2,6 +2,7 @@ package com.habittracker.bitra.core.testing.repository
 
 import com.habittracker.bitra.core.data.repository.AppEntryRepository
 import com.habittracker.bitra.core.domain.ActiveHours
+import com.habittracker.bitra.core.model.DiaryHalf
 
 /** 메모리에만 세는 앱 진입 시간 수. */
 class TestAppEntryRepository(var hours: Int = 0, var seenStage: Int? = null) : AppEntryRepository {
@@ -21,11 +22,11 @@ class TestAppEntryRepository(var hours: Int = 0, var seenStage: Int? = null) : A
         seenStage = stage
     }
 
-    var seenYear: Int? = null
+    var seenBook: DiaryHalf? = null
 
-    override fun seenBookYear(): Int? = seenYear
+    override fun seenBook(): DiaryHalf? = seenBook
 
-    override fun markBookYearSeen(year: Int) {
-        seenYear = year
+    override fun markBookSeen(book: DiaryHalf) {
+        seenBook = book
     }
 }

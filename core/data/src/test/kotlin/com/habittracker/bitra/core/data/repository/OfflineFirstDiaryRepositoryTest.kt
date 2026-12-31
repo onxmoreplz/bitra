@@ -5,7 +5,9 @@ import com.habittracker.bitra.core.data.testdouble.FakeDiaryDao
 import com.habittracker.bitra.core.data.testdouble.FakeSyncOutbox
 import com.habittracker.bitra.core.data.testdouble.timeSourceAt
 import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.DiaryVolume
+import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -13,7 +15,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
 
 class OfflineFirstDiaryRepositoryTest {
 
@@ -71,14 +72,19 @@ class OfflineFirstDiaryRepositoryTest {
     }
 
     @Test
-    fun entriesAreCountedPerYearAndCanBeReadOneYearAtATime() = runBlocking {
+    fun entriesAreCountedPerHalfAndCanBeReadOneBookAtATime() = runBlocking {
         val nextYear = OfflineFirstDiaryRepository(dao, timeSourceAt("2027-01-02T09:00:00Z"), outbox)
         repository.save(today, "올해")
         nextYear.save(LocalDate.parse("2026-12-31"), "마지막 날")
+        nextYear.save(LocalDate.parse("2026-06-30"), "상반기")
         nextYear.save(LocalDate.parse("2027-01-01"), "새해")
-        assertEquals(listOf(DiaryVolume(2027, 1), DiaryVolume(2026, 2)), nextYear.observeVolumes().first())
-        assertEquals(listOf("마지막 날", "올해"), nextYear.observeLatest(5, year = 2026).first().map { it.body })
-        assertEquals(2027, nextYear.bookYear())
+        val lateBook = DiaryHalf(2026, 2)
+        assertEquals(
+            listOf(DiaryVolume(DiaryHalf(2027, 1), 1), DiaryVolume(lateBook, 2), DiaryVolume(DiaryHalf(2026, 1), 1)),
+            nextYear.observeVolumes().first(),
+        )
+        assertEquals(listOf("마지막 날", "올해"), nextYear.observeLatest(5, half = lateBook).first().map { it.body })
+        assertEquals(DiaryHalf(2027, 1), nextYear.currentBook())
     }
 
     @Test

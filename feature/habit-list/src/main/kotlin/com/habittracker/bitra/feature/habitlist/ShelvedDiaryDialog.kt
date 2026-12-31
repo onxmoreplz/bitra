@@ -21,29 +21,31 @@ import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.DiaryBook
 import com.habittracker.bitra.core.designsystem.component.Text
+import com.habittracker.bitra.core.designsystem.component.diaryHalfName
+import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.DiaryVolume
 
 /**
- * 해가 바뀌고 처음 앱을 열었을 때 한 번 뜨는 안내 (2026-12-25): 지난해 다이어리 [volume] 이 어디로 갔는지와 거기 담긴 글의 수.
- * 선반의 다이어리가 말없이 바뀌면 일 년 동안 쓴 글이 사라진 줄 알 수 있어서다. 지난해에 쓴 글이 없으면 뜨지 않는다.
+ * 1월과 7월에 새 권으로 바뀌고 처음 앱을 열었을 때 한 번 뜨는 안내 (2026-12-25): 지난 다이어리 [volume] 이 어디로 갔는지와 거기 담긴 글의 수.
+ * 선반의 다이어리가 말없이 바뀌면 그동안 쓴 글이 사라진 줄 알 수 있어서다. 지난 반기에 쓴 글이 없으면 뜨지 않는다.
  */
 @Composable
 internal fun ShelvedDiaryDialog(
     volume: DiaryVolume,
-    newYear: Int,
+    newBook: DiaryHalf,
     onOpenArchive: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Dialog(onDismissRequest = onDismiss) {
-        ShelvedDiaryContent(volume, newYear, onOpenArchive, onDismiss, modifier)
+        ShelvedDiaryContent(volume, newBook, onOpenArchive, onDismiss, modifier)
     }
 }
 
 @Composable
 internal fun ShelvedDiaryContent(
     volume: DiaryVolume,
-    newYear: Int,
+    newBook: DiaryHalf,
     onOpenArchive: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
@@ -58,7 +60,7 @@ internal fun ShelvedDiaryContent(
             modifier = Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
         ) {
             DiaryBook(
-                year = volume.year,
+                half = volume.half,
                 contentDescription = null,
                 modifier = Modifier.padding(vertical = 26.dp).scale(BOOK_SCALE),
             )
@@ -66,14 +68,14 @@ internal fun ShelvedDiaryContent(
                 text = pluralStringResource(
                     R.plurals.habit_list_shelved_title,
                     volume.entries,
-                    volume.year,
+                    diaryHalfName(volume.half),
                     volume.entries,
                 ),
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = stringResource(R.string.habit_list_shelved_message, newYear),
+                text = stringResource(R.string.habit_list_shelved_message, diaryHalfName(newBook)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

@@ -28,4 +28,7 @@
     </string-array>
     <string name="jar_notes_empty">这个瓶子里还没有留言</string>
     <string name="jar_notes_empty_hint">放入珠子后点按“留言”，\n那颗珠子就会和你的话一起串在这里。</string>
+    <!-- 다이어리 한 권의 이름 (반년에 한 권) -->
+    <string name="diary_half_first">%1$d 年上半年</string>
+    <string name="diary_half_second">%1$d 年下半年</string>
 </resources>

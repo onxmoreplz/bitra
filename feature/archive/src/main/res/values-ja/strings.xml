@@ -12,8 +12,7 @@
     </plurals>
     <string name="archive_books">日記</string>
     <string name="archive_jars">完成したびん</string>
-    <string name="archive_diaries_empty">年が変わると、今年の日記がここに並びます。</string>
-    <string name="archive_diary_year">%1$d年</string>
+    <string name="archive_diaries_empty">1月と7月になると、書き終えた日記がここに並びます。</string>
     <plurals name="archive_diary_entries">
         <item quantity="other">日記%1$d編</item>
     </plurals>

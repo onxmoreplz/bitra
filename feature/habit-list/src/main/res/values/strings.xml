@@ -24,10 +24,10 @@
         <item quantity="other">%1$d past diaries</item>
     </plurals>
     <plurals name="habit_list_shelved_title">
-        <item quantity="one">%1$d, kept in %2$d entry</item>
-        <item quantity="other">%1$d, kept in %2$d entries</item>
+        <item quantity="one">%1$s, kept in %2$d entry</item>
+        <item quantity="other">%1$s, kept in %2$d entries</item>
     </plurals>
-    <string name="habit_list_shelved_message">Last year\'s diary is in your cabinet. Open it whenever you like. A new one for %1$d is on the shelf.</string>
+    <string name="habit_list_shelved_message">That diary is in your cabinet. Open it whenever you like. A new one, %1$s, is on the shelf.</string>
     <string name="habit_list_hourglass">Open hourglass timer</string>
     <string name="habit_list_diary">Open diary</string>
     <string name="habit_list_open">Open jar</string>

@@ -4,11 +4,16 @@ import androidx.lifecycle.SavedStateHandle
 import com.habittracker.bitra.core.designsystem.component.monthWeeks
 import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.DiaryGoals
+import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestDiaryGoalRepository
 import com.habittracker.bitra.core.testing.repository.TestDiaryRepository
+import com.habittracker.bitra.feature.diary.navigation.BOOK_ARG
 import com.habittracker.bitra.feature.diary.navigation.DATE_ARG
-import com.habittracker.bitra.feature.diary.navigation.YEAR_ARG
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -16,10 +21,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.time.DayOfWeek
-import java.time.Instant
-import java.time.LocalDate
-import java.time.YearMonth
 
 class DiaryViewModelTest {
 
@@ -86,7 +87,7 @@ class DiaryViewModelTest {
     }
 
     @Test
-    fun monthNavigationStopsAtJanuary2026AndThisMonth() {
+    fun monthNavigationStopsAtTheFirstMonthOfTheBookAndThisMonth() {
         repository.entries.value = listOf(entry(today.minusMonths(1), "지난달"))
         val viewModel = list()
         assertFalse(viewModel.state.value.canGoNext)
@@ -96,20 +97,20 @@ class DiaryViewModelTest {
         assertEquals(YearMonth.from(today.minusMonths(1)), viewModel.state.value.month)
         // 지난달로 넘기면 그 달의 마지막 글이 골라진다
         assertEquals(today.minusMonths(1), viewModel.state.value.selected)
-        // 시작일(2026-01)까지는 글이 없는 달도 넘긴다
-        repeat(MONTHS_BACK_TO_JANUARY) { viewModel.onIntent(DiaryListIntent.PreviousMonth) }
-        assertEquals(YearMonth.of(2026, 1), viewModel.state.value.month)
+        // 이 권의 첫 달(하반기는 7월)까지는 글이 없는 달도 넘긴다
+        repeat(MONTHS_BACK_TO_JULY) { viewModel.onIntent(DiaryListIntent.PreviousMonth) }
+        assertEquals(YearMonth.of(2026, 7), viewModel.state.value.month)
         assertFalse(viewModel.state.value.canGoPrevious)
         viewModel.onIntent(DiaryListIntent.PreviousMonth)
-        assertEquals(YearMonth.of(2026, 1), viewModel.state.value.month)
+        assertEquals(YearMonth.of(2026, 7), viewModel.state.value.month)
     }
 
     @Test
-    fun seeAllFromAShelvedBookKeepsItsYear() = runTest {
-        val handle = SavedStateHandle(mapOf(YEAR_ARG to 2026))
+    fun seeAllFromAShelvedBookStaysInThatBook() = runTest {
+        val handle = SavedStateHandle(mapOf(BOOK_ARG to 20261))
         val viewModel = DiaryListViewModel(repository, goals, DiaryLockSession(), handle)
         viewModel.onIntent(DiaryListIntent.OpenFeed)
-        assertEquals(DiaryListSideEffect.NavigateToFeed(year = 2026), viewModel.sideEffect.first())
+        assertEquals(DiaryListSideEffect.NavigateToFeed(DiaryHalf(2026, 1)), viewModel.sideEffect.first())
     }
 
     @Test
@@ -195,7 +196,7 @@ class DiaryViewModelTest {
     fun seeAllOpensTheFeed() = runTest {
         val viewModel = list()
         viewModel.onIntent(DiaryListIntent.OpenFeed)
-        assertEquals(DiaryListSideEffect.NavigateToFeed(year = null), viewModel.sideEffect.first())
+        assertEquals(DiaryListSideEffect.NavigateToFeed(book = null), viewModel.sideEffect.first())
     }
 
     @Test
@@ -334,6 +335,6 @@ class DiaryViewModelTest {
 
     private companion object {
         /** 2026-12 에서 2026-01 까지 넘기는 횟수보다 넉넉한 값 */
-        const val MONTHS_BACK_TO_JANUARY = 20
+        const val MONTHS_BACK_TO_JULY = 20
     }
 }

@@ -40,6 +40,7 @@ import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
+import com.habittracker.bitra.core.designsystem.component.diaryHalfName
 import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.designsystem.theme.GowunDodum
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
@@ -90,7 +91,7 @@ internal fun DiaryFeedScreen(
             BitraScreenHeader(
                 backDescription = stringResource(R.string.diary_back),
                 onBack = onBack,
-                title = state.year?.let { stringResource(R.string.diary_feed_title_year, it) }
+                title = state.book?.let { stringResource(R.string.diary_feed_title_book, diaryHalfName(it)) }
                     ?: stringResource(R.string.diary_feed_title),
             )
             SearchField(

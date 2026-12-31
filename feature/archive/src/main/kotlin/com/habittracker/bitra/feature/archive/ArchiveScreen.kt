@@ -43,12 +43,13 @@ import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
 import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.model.DayPart
+import com.habittracker.bitra.core.model.DiaryHalf
 
 @Composable
 internal fun ArchiveRoute(
     onBack: () -> Unit,
     onOpenHabit: (String) -> Unit,
-    onOpenDiary: (year: Int) -> Unit,
+    onOpenDiary: (book: DiaryHalf) -> Unit,
     dayPart: DayPart?,
     viewModel: ArchiveViewModel = hiltViewModel(),
 ) {
@@ -59,7 +60,7 @@ internal fun ArchiveRoute(
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 is ArchiveSideEffect.NavigateToHabit -> currentOnOpenHabit(effect.habitId)
-                is ArchiveSideEffect.NavigateToDiary -> currentOnOpenDiary(effect.year)
+                is ArchiveSideEffect.NavigateToDiary -> currentOnOpenDiary(effect.book)
             }
         }
     }

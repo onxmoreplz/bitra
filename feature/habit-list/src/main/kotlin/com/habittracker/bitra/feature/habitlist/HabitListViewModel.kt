@@ -43,7 +43,7 @@ class HabitListViewModel @Inject constructor(
     private val timeSource: TimeSource,
 ) : ViewModel() {
 
-    private val mutableState = MutableStateFlow(HabitListState())
+    private val mutableState = MutableStateFlow(HabitListState(book = services.diary.currentBook()))
     val state: StateFlow<HabitListState> = mutableState.asStateFlow()
 
     private val sideEffects = Channel<HabitListSideEffect>(Channel.BUFFERED)
@@ -110,13 +110,13 @@ class HabitListViewModel @Inject constructor(
         }.launchIn(viewModelScope)
     }
 
-    /** 선반의 다이어리는 해가 바뀌면 새 권이 되고, 글이 있는 지난해 권은 보관함에 꽂힌다 (2026-12-25). */
+    /** 선반의 다이어리는 1월과 7월에 새 권이 되고, 글이 있는 지난 권은 보관함에 꽂힌다 (2026-12-31). */
     private fun observeDiaries() {
         services.diary.observeVolumes()
             .onEach { volumes ->
-                val year = services.diary.bookYear()
+                val book = services.diary.currentBook()
                 mutableState.update {
-                    HabitListReducer.withDiaries(it, year, volumes, services.appEntry.seenBookYear())
+                    HabitListReducer.withDiaries(it, book, volumes, services.appEntry.seenBook())
                 }
             }
             .launchIn(viewModelScope)
@@ -143,7 +143,7 @@ class HabitListViewModel @Inject constructor(
     }
 
     private fun closeShelvedNotice(openArchive: Boolean) {
-        services.appEntry.markBookYearSeen(mutableState.value.bookYear)
+        services.appEntry.markBookSeen(mutableState.value.book)
         mutableState.update { it.copy(justShelved = null) }
         if (openArchive) sideEffects.trySend(HabitListSideEffect.NavigateToArchive)
     }

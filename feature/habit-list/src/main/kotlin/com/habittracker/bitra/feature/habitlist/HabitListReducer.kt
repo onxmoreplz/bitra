@@ -1,6 +1,7 @@
 package com.habittracker.bitra.feature.habitlist
 
 import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.model.EventBead
 import com.habittracker.bitra.core.model.EventBeads
@@ -52,20 +53,20 @@ internal object HabitListReducer {
     }
 
     /**
-     * 선반의 다이어리와 보관함에 꽂힌 지난해 권. [seenYear] 는 새해 안내를 마지막으로 읽은 해라, 올해 것을 아직 읽지 않았고
-     * 바로 지난해에 쓴 글이 있을 때만 안내한다.
+     * 선반의 다이어리와 보관함에 꽂힌 지난 권. [seen] 은 새 권 안내를 마지막으로 읽은 권이라, 지금 것을 아직 읽지 않았고
+     * 바로 앞 반기에 쓴 글이 있을 때만 안내한다.
      */
     fun withDiaries(
         state: HabitListState,
-        bookYear: Int,
+        book: DiaryHalf,
         volumes: List<DiaryVolume>,
-        seenYear: Int?,
+        seen: DiaryHalf?,
     ): HabitListState {
-        val shelved = volumes.filter { it.year < bookYear }
+        val shelved = volumes.filter { it.half < book }
         return state.copy(
-            bookYear = bookYear,
+            book = book,
             shelvedDiaries = shelved.size,
-            justShelved = shelved.firstOrNull { it.year == bookYear - 1 && seenYear != bookYear },
+            justShelved = shelved.firstOrNull { it.half == book.previous() && seen != book },
         )
     }
 

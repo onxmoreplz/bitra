@@ -153,7 +153,7 @@ internal fun HabitListScreen(
         state.shelvedNotice?.let { volume ->
             ShelvedDiaryDialog(
                 volume = volume,
-                newYear = state.bookYear,
+                newBook = state.book,
                 onOpenArchive = { onIntent(HabitListIntent.OpenShelvedDiary) },
                 onDismiss = { onIntent(HabitListIntent.DismissShelvedDiary) },
             )
@@ -199,7 +199,7 @@ private fun Bookcase(
         }
         item(key = "top") {
             BookcaseTop(
-                year = state.bookYear,
+                book = state.book,
                 sandQuarters = state.sandQuarters,
                 todayEvent = state.todayEvent,
                 light = light,

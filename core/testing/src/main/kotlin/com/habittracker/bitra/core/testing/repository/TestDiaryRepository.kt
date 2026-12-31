@@ -2,15 +2,16 @@ package com.habittracker.bitra.core.testing.repository
 
 import com.habittracker.bitra.core.data.repository.DiaryRepository
 import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.DiaryVolume
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 
 /** 메모리에 담는 다이어리 저장소. [today] 가 "오늘"이고 시작일부터 그날까지 쓸 수 있다 (실제 저장소와 같은 규칙). */
 class TestDiaryRepository(var today: LocalDate = LocalDate.parse("2026-12-12")) : DiaryRepository {
@@ -24,9 +25,9 @@ class TestDiaryRepository(var today: LocalDate = LocalDate.parse("2026-12-12")) 
         list.filter { it.isActive }.sortedByDescending { it.date }
     }
 
-    override fun observeLatest(limit: Int, query: String, year: Int?): Flow<List<DiaryEntry>> =
+    override fun observeLatest(limit: Int, query: String, half: DiaryHalf?): Flow<List<DiaryEntry>> =
         observeEntries().map { list ->
-            list.filter { it.body.contains(query.trim(), ignoreCase = true) && (year == null || it.date.year == year) }
+            list.filter { it.body.contains(query.trim(), ignoreCase = true) && (half == null || it.date in half) }
                 .take(limit)
         }
 

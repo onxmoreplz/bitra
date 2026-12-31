@@ -17,12 +17,12 @@
     <string name="habit_list_today_none">今天还没有</string>
     <string name="habit_list_settings">设置</string>
     <plurals name="habit_list_archive_diaries">
-        <item quantity="other">往年日记 %1$d 本</item>
+        <item quantity="other">过往日记 %1$d 本</item>
     </plurals>
     <plurals name="habit_list_shelved_title">
-        <item quantity="other">%1$d 年，留下了 %2$d 篇日记</item>
+        <item quantity="other">%1$s，留下了 %2$d 篇日记</item>
     </plurals>
-    <string name="habit_list_shelved_message">去年的日记已放进收藏柜，\n随时可以翻看。\n架子上摆好了 %1$d 年的新日记。</string>
+    <string name="habit_list_shelved_message">写完的日记已放进收藏柜，\n随时可以翻看。\n架子上摆好了%1$s的新日记。</string>
     <string name="habit_list_hourglass">打开沙漏计时器</string>
     <string name="habit_list_diary">打开日记</string>
     <string name="habit_list_open">打开瓶子</string>

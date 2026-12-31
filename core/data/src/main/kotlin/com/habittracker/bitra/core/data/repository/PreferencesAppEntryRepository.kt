@@ -2,6 +2,7 @@ package com.habittracker.bitra.core.data.repository
 
 import android.content.Context
 import com.habittracker.bitra.core.domain.ActiveHours
+import com.habittracker.bitra.core.model.DiaryHalf
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
@@ -29,18 +30,18 @@ internal class PreferencesAppEntryRepository @Inject constructor(
         preferences.edit().putInt(KEY_SEEN_STAGE, stage).apply()
     }
 
-    override fun seenBookYear(): Int? =
-        if (preferences.contains(KEY_SEEN_BOOK)) preferences.getInt(KEY_SEEN_BOOK, 0) else null
+    override fun seenBook(): DiaryHalf? =
+        if (preferences.contains(KEY_SEEN_BOOK)) DiaryHalf.fromKey(preferences.getInt(KEY_SEEN_BOOK, 0)) else null
 
-    override fun markBookYearSeen(year: Int) {
-        preferences.edit().putInt(KEY_SEEN_BOOK, year).apply()
+    override fun markBookSeen(book: DiaryHalf) {
+        preferences.edit().putInt(KEY_SEEN_BOOK, book.key).apply()
     }
 
     private companion object {
         const val FILE = "bitra_app"
         const val KEY_HOURS = "app_active_hours"
         const val KEY_LAST_HOUR = "app_last_hour"
-        const val KEY_SEEN_BOOK = "app_seen_book_year"
+        const val KEY_SEEN_BOOK = "app_seen_book_half"
         const val KEY_SEEN_STAGE = "app_seen_growth_stage"
     }
 }

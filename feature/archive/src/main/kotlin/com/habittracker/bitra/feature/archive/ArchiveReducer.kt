@@ -1,6 +1,7 @@
 package com.habittracker.bitra.feature.archive
 
 import com.habittracker.bitra.core.model.BeadDrop
+import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.model.EventBeads
 import com.habittracker.bitra.core.model.Habit
@@ -26,9 +27,9 @@ internal object ArchiveReducer {
         jars = records.flatMap { sealedJarsOf(it, zone) }.sortedByDescending { it.lastAt },
     )
 
-    /** 지금 쓰는 해([bookYear])보다 앞선 권만 보관함에 꽂는다. */
-    fun withDiaries(state: ArchiveState, volumes: List<DiaryVolume>, bookYear: Int): ArchiveState =
-        state.copy(diaries = volumes.filter { it.year < bookYear })
+    /** 지금 쓰는 권([current])보다 앞선 권만 보관함에 꽂는다. */
+    fun withDiaries(state: ArchiveState, volumes: List<DiaryVolume>, current: DiaryHalf): ArchiveState =
+        state.copy(diaries = volumes.filter { it.half < current })
 
     /** 받은 구슬이나 오늘이 바뀌었다. 보고 있던 해와 고른 칸은 그대로 둔다. */
     fun withEarnedBeads(state: ArchiveState, earnedDays: Set<LocalDate>, today: LocalDate): ArchiveState {

@@ -36,7 +36,7 @@ internal fun ArchiveWall(
     modifier: Modifier = Modifier,
 ) {
     val plan = WallPlan(screenWidth)
-    val diaries = remember(state.diaries) { DiaryRow(state.diaries.sortedBy { it.year }) }
+    val diaries = remember(state.diaries) { DiaryRow(state.diaries.sortedBy { it.half }) }
     val opensCabinet = Modifier.clickable(
         interactionSource = null,
         indication = null,

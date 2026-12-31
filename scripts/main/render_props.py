@@ -245,6 +245,7 @@ def saddle(name, color):
     return m
 
 
+# 반년에 한 권이다 (2026-12-31 사용자 결정): 한 해의 두 권은 같은 천의 짝이고, 해 옆에 찍은 I 과 II 로 상·하반기를 가른다.
 # 해마다 다른 표지 (2026-12-25 사용자 요청): 천 색, 눌러 찍은 박의 색(밝은 쪽), 여밈. 앱의 DiaryCover.kt 와 순서·색을 맞춘다.
 #   strap 넓은 가죽 끈 · cord 가는 고무 끈 · lines 책등 양 끝의 박 줄 · label 붙인 종이 이름표
 GOLD, SILVER, UMBER, CREAM = (0.80, 0.58, 0.28), (0.78, 0.77, 0.74), (0.085, 0.040, 0.020), (0.88, 0.84, 0.74)
@@ -264,23 +265,28 @@ COVERS = {
 }
 
 
+def volumes():
+    """만들 권들: (해, 반기). 표에 없는 해의 표지는 하나뿐이다."""
+    return [(y, half) for y in (YEARS or COVERS) for half in ((1, 2) if y else (None,))]
+
+
 def diary(tmp):
-    """해마다의 다이어리 표지. 다 만들거나 `diary:2027,2028` 처럼 해를 골라 만든다. 2026 은 이름을 적어야 다시 만든다."""
-    for year in [y for y in COVERS if y != 2026] if not YEARS else YEARS:
-        diary_cover(tmp, year, *COVERS[year])
+    """반기마다의 다이어리 표지. 다 만들거나 `diary:2027,2028` 처럼 해를 골라 두 권씩 만든다."""
+    for year, half in volumes():
+        diary_cover(tmp, year, half, *COVERS[year])
 
 
 def spine(tmp):
-    """보관함 책꽂이에 세워 꽂은 같은 책 (2026-12-26). 책등이 정면을 보고 해는 위에서 아래로 읽는다. 2026 도 만든다."""
-    for year in [y for y in COVERS] if not YEARS else YEARS:
-        diary_cover(tmp, year, *COVERS[year], stand=True)
+    """보관함 책꽂이에 세워 꽂은 같은 책 (2026-12-26). 책등이 정면을 보고 해는 위에서 아래로 읽는다."""
+    for year, half in volumes():
+        diary_cover(tmp, year, half, *COVERS[year], stand=True)
 
 
 SPINE_CM = 4.1                         # 책꽂이에서는 1cm = 4.1dp (책등 25×141dp)
 SPINE_FRAME = (78, 188, 14, 172)       # 그림 폭·높이, 책등 왼쪽 끝, 책 바닥 (dp)
 
 
-def diary_cover(tmp, year, color, foil, detail, stand=False):
+def diary_cover(tmp, year, half, color, foil, detail, stand=False):
     """북클로스 표지, 둥근 책등에 눌러 찍은 해, 겹겹의 종이 단면, 여밈. 116:45. stand 면 같은 책을 세운다."""
     s = 5.0 if not stand else 3.5
     w, h = (round(116 * s), round(45 * s)) if not stand else (round(SPINE_FRAME[0] * s), round(SPINE_FRAME[1] * s))
@@ -341,15 +347,16 @@ def diary_cover(tmp, year, color, foil, detail, stand=False):
         if detail == "label":
             # 책등에 붙인 종이 이름표. 숫자는 갈색 잉크다
             paper = plain("label", (0.83, 0.78, 0.68), 0.9)
-            parts.append(box("label", (-L / 2 + 2.2, -0.05, T / 2 - 1.55), (-L / 2 + 9.25, 0.2, T / 2 + 1.55), paper, 0.04))
+            parts.append(box("label", (-L / 2 + 2.2, -0.05, T / 2 - 1.55), (-L / 2 + 11.7, 0.2, T / 2 + 1.55), paper, 0.04))
             gold = plain("ink", (0.10, 0.055, 0.030), 0.8)
-        if year:
+        # 해와, 그 오른쪽의 권 번호 (숫자보다 조금 작은 I · II)
+        for text, size, at in ((str(year), 2.9, 2.8), ("I" * half, 2.35, 9.5)) if year else ():
             cu = bpy.data.curves.new("t", "FONT")
-            cu.body, cu.size, cu.extrude, cu.space_character = str(year), 2.9, 0.012, 1.14
+            cu.body, cu.size, cu.extrude, cu.space_character = text, size, 0.012, 1.14
             cu.font = bpy.data.fonts.load(os.path.join(ROOT, "core/designsystem/src/main/res/font/maruburi_semibold.ttf"))
             cu.materials.append(gold)
             t = bpy.data.objects.new("t", cu)
-            t.location, t.rotation_euler = (-L / 2 + 2.8, -0.07 if detail == "label" else -0.02, T / 2 - 1.0), (math.pi / 2, 0, 0)
+            t.location, t.rotation_euler = (-L / 2 + at, -0.07 if detail == "label" else -0.02, T / 2 - 1.0), (math.pi / 2, 0, 0)
             bpy.context.collection.objects.link(t)
             parts.append(t)
         if detail == "lines":
@@ -359,13 +366,13 @@ def diary_cover(tmp, year, color, foil, detail, stand=False):
                 parts.append(mesh_object("line", vv, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(ribs) - 1)], gold))
         if detail in ("strap", "cord"):
             # 둘러 묶은 끈: 넓은 가죽 끈이나 가는 고무 끈
-            half = 0.60 if detail == "strap" else 0.20
+            reach = 0.60 if detail == "strap" else 0.20
             leather = saddle("leather", tuple(v * 0.45 for v in color) if year == 2026 else tuple(v * 0.5 + 0.004 for v in color))
             sx = L / 2 - 7.6
             band = [(sx, y - 0.10 * (1 if y < 2 else 0), z) for (y, z) in [(D * 0.9, T + 0.10), (5.0, T + 0.10), (2.6, T + 0.10)] + [(py - 0.12, pz + (0.09 if pz > T / 2 else 0.0)) for (py, pz) in u(0, D)[6:-6]]]
             vv, ff = [], []
             for (x, y, z) in band:
-                vv += [(x - half, y, z), (x + half, y, z)]
+                vv += [(x - reach, y, z), (x + reach, y, z)]
             for i in range(len(band) - 1):
                 ff.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
             st = mesh_object("strap", vv, ff, leather)
@@ -389,7 +396,7 @@ def diary_cover(tmp, year, color, foil, detail, stand=False):
             room_around(-1.6)
         world(0.62)
         light("AREA", (-250, -230, 330), (0, 0, 0), 400000, 90)
-        name = f"diary_{'spine_' if stand else ''}{year or 'plain'}"
+        name = f"diary_{'spine_' if stand else ''}{f'{year}_{half}' if year else 'plain'}"
         layers.append(shoot(sc, f"{tmp}/{name}_{int(cast)}.png", (200 if not stand else 120) if not cast else 64))
     if stand:
         save(ARCHIVE, f"{name}.webp", over(layers[0], shade_only(layers[1], 0.55, 0.10, (14 * s, 14 * s))), 94)

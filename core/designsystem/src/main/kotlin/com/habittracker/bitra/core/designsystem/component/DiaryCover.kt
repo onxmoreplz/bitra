@@ -6,39 +6,53 @@ import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.R
+import com.habittracker.bitra.core.model.DiaryHalf
 
 /**
- * 해마다 다른 다이어리 표지 (2026-12-25 사용자 요청): 천 색, 눌러 찍은 해, 여밈이 다르다.
- * 메인 화면 선반에는 올해 것이, 보관함에는 글이 있는 지난해 것이 놓인다. 그림은 `scripts/main/render_props.py` 의 `diary` 가 만든다.
- * 표에 없는 해는 숫자 없는 표지다.
+ * 다이어리 표지 (2026-12-25 사용자 요청): 해마다 천 색과 여밈이 다르고, 반기마다 한 권이라(2026-12-31) 한 해의 두 권은 짝을 이룬다.
+ * 상반기는 [first], 하반기는 [second] 로 해 옆에 I · II 가 찍혀 있다. 메인 화면 선반에는 지금 쓰는 권이, 보관함에는 글이 있는
+ * 지난 권이 놓인다. 그림은 `scripts/main/render_props.py` 의 `diary` 가 만든다. 표에 없는 해는 숫자 없는 표지다.
  */
-enum class DiaryCover(@DrawableRes internal val art: Int, private val year: Int? = null) {
-    Walnut(R.drawable.diary_2026, year = 2026),
-    Terracotta(R.drawable.diary_2027, year = 2027),
-    Olive(R.drawable.diary_2028, year = 2028),
-    Ink(R.drawable.diary_2029, year = 2029),
-    Flax(R.drawable.diary_2030, year = 2030),
-    Burgundy(R.drawable.diary_2031, year = 2031),
-    Teal(R.drawable.diary_2032, year = 2032),
-    Mustard(R.drawable.diary_2033, year = 2033),
-    Charcoal(R.drawable.diary_2034, year = 2034),
-    Rose(R.drawable.diary_2035, year = 2035),
-    Sage(R.drawable.diary_2036, year = 2036),
-    Plain(R.drawable.diary_plain),
+enum class DiaryCover(
+    @DrawableRes private val first: Int,
+    @DrawableRes private val second: Int,
+    private val year: Int? = null,
+) {
+    Walnut(R.drawable.diary_2026_1, R.drawable.diary_2026_2, year = 2026),
+    Terracotta(R.drawable.diary_2027_1, R.drawable.diary_2027_2, year = 2027),
+    Olive(R.drawable.diary_2028_1, R.drawable.diary_2028_2, year = 2028),
+    Ink(R.drawable.diary_2029_1, R.drawable.diary_2029_2, year = 2029),
+    Flax(R.drawable.diary_2030_1, R.drawable.diary_2030_2, year = 2030),
+    Burgundy(R.drawable.diary_2031_1, R.drawable.diary_2031_2, year = 2031),
+    Teal(R.drawable.diary_2032_1, R.drawable.diary_2032_2, year = 2032),
+    Mustard(R.drawable.diary_2033_1, R.drawable.diary_2033_2, year = 2033),
+    Charcoal(R.drawable.diary_2034_1, R.drawable.diary_2034_2, year = 2034),
+    Rose(R.drawable.diary_2035_1, R.drawable.diary_2035_2, year = 2035),
+    Sage(R.drawable.diary_2036_1, R.drawable.diary_2036_2, year = 2036),
+    Plain(R.drawable.diary_plain, R.drawable.diary_plain),
     ;
+
+    @DrawableRes
+    internal fun art(half: DiaryHalf): Int = if (half.isFirst) first else second
 
     companion object {
         fun of(year: Int): DiaryCover = entries.firstOrNull { it.year == year } ?: Plain
     }
 }
 
+/** 권의 이름: "2026년 하반기". */
+@Composable
+fun diaryHalfName(half: DiaryHalf): String =
+    stringResource(if (half.isFirst) R.string.diary_half_first else R.string.diary_half_second, half.year)
+
 /** 책등이 정면을 보는 다이어리 한 권. 그림 아래쪽에 그림자가 있어 선반에 놓을 때는 [DiaryBookSink] 만큼 내린다. */
 @Composable
-fun DiaryBook(year: Int, contentDescription: String?, modifier: Modifier = Modifier) {
+fun DiaryBook(half: DiaryHalf, contentDescription: String?, modifier: Modifier = Modifier) {
     Image(
-        painter = painterResource(DiaryCover.of(year).art),
+        painter = painterResource(DiaryCover.of(half.year).art(half)),
         contentDescription = contentDescription,
         // 좁은 폰(320dp)에서는 선반 칸보다 조금 넓다: 줄이지 않고 가운데에 맞춘다
         modifier = modifier.requiredWidth(DiaryBookWidth),

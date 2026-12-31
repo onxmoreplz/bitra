@@ -24,11 +24,11 @@
         <item quantity="other">%1$d diarios anteriores</item>
     </plurals>
     <plurals name="habit_list_shelved_title">
-        <item quantity="one">%1$d, guardado en %2$d entrada</item>
-        <item quantity="many">%1$d, guardado en %2$d entradas</item>
-        <item quantity="other">%1$d, guardado en %2$d entradas</item>
+        <item quantity="one">%1$s, guardado en %2$d entrada</item>
+        <item quantity="many">%1$s, guardado en %2$d entradas</item>
+        <item quantity="other">%1$s, guardado en %2$d entradas</item>
     </plurals>
-    <string name="habit_list_shelved_message">El diario del año pasado está en la vitrina. Ábrelo cuando quieras. En el estante ya hay uno nuevo para %1$d.</string>
+    <string name="habit_list_shelved_message">Ese diario está en la vitrina. Ábrelo cuando quieras. En el estante ya hay uno nuevo: %1$s.</string>
     <string name="habit_list_hourglass">Abrir el reloj de arena</string>
     <string name="habit_list_diary">Abrir el diario</string>
     <string name="habit_list_open">Abrir el frasco</string>

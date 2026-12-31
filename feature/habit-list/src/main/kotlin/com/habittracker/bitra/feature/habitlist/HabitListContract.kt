@@ -4,6 +4,7 @@ import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.model.EventBead
 import java.time.LocalDate
@@ -28,13 +29,13 @@ data class HabitListState(
     val dayPart: DayPart? = null,
     /** 선반의 모래시계 위 칸에 남은 모래 (4분의 몇). 타이머가 흐르지 않으면 0, 모두 아래에 내려와 있다 (2026-12-27). */
     val sandQuarters: Int = 0,
-    /** 맨 위 선반에 놓인 다이어리의 해 (2026-12-25). */
-    val bookYear: Int = DiaryEntry.FIRST_DATE.year,
-    /** 보관함에 꽂힌 지난해 다이어리의 수. */
+    /** 맨 위 선반에 놓인 다이어리 권. 반기마다 새 권이다 (2026-12-31). */
+    val book: DiaryHalf = DiaryHalf.of(today ?: DiaryEntry.FIRST_DATE),
+    /** 보관함에 꽂힌 지난 다이어리의 수. */
     val shelvedDiaries: Int = 0,
     /** 오늘이 기념일이고 아직 그날의 구슬을 받지 않았으면 그 구슬. 맨 위 선반에 놓여 오늘을 알린다 (2026-12-29). */
     val todayEvent: EventBead? = null,
-    /** 해가 바뀌어 방금 보관함에 꽂은 다이어리. 안내를 읽을 때까지 값이 있다. */
+    /** 반기가 바뀌어 방금 보관함에 꽂은 다이어리. 안내를 읽을 때까지 값이 있다. */
     val justShelved: DiaryVolume? = null,
 ) {
     private val openHabits: List<HabitCardUi> get() = habits.filter { it.id !in lockedIds }
@@ -48,7 +49,7 @@ data class HabitListState(
     /** 완성해 봉인한 병의 총수. 목록 맨 아래 보관함에 쓴다 (2026-12-17). 가득 찼지만 봉인 전인 병은 세지 않는다. */
     val sealedJarCount: Int get() = habits.sumOf { it.sealedJars }
 
-    /** 다른 축하 창이 떠 있지 않을 때만 보일 새해 안내. 창이 겹쳐 뜨지 않게 한다. */
+    /** 다른 축하 창이 떠 있지 않을 때만 보일 새 다이어리 안내. 창이 겹쳐 뜨지 않게 한다. */
     val shelvedNotice: DiaryVolume? get() = justShelved.takeIf { oliveGrewTo == null && guestsOverLimit == 0 }
 
     /** 보관함 유리 안에 보이는 병의 구슬 모양. 완성한 병이 있는 습관 순서대로 최대 [ARCHIVE_VISIBLE_JARS] 개. */
@@ -121,10 +122,10 @@ sealed interface HabitListIntent {
     /** "자랐어요" 알림이 저절로 사라졌다. */
     data object DismissOliveGrowthNotice : HabitListIntent
 
-    /** 새해 안내를 읽고 닫았다. */
+    /** 새 권 안내를 읽고 닫았다. */
     data object DismissShelvedDiary : HabitListIntent
 
-    /** 새해 안내에서 "보관함 보기". */
+    /** 새 권 안내에서 "보관함 보기". */
     data object OpenShelvedDiary : HabitListIntent
 
     /** 한도를 넘은 비회원 습관 안내를 읽고 닫았다. */

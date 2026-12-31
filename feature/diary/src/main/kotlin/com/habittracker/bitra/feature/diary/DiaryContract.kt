@@ -2,6 +2,7 @@ package com.habittracker.bitra.feature.diary
 
 import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.DiaryGoals
+import com.habittracker.bitra.core.model.DiaryHalf
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -11,9 +12,9 @@ import java.time.ZonedDateTime
 data class DiaryListState(
     val isLoading: Boolean = true,
     val today: LocalDate? = null,
-    /** 지금 펼친 다이어리의 해. 한 권에는 한 해가 담긴다 (2026-12-25). */
-    val bookYear: Int? = null,
-    /** 보관함에서 꺼낸 지난해 다이어리인지. 선반의 올해 것이면 false. */
+    /** 지금 펼친 다이어리. 한 권에는 반년이 담긴다 (2026-12-31). */
+    val book: DiaryHalf? = null,
+    /** 보관함에서 꺼낸 지난 다이어리인지. 선반의 지금 것이면 false. */
     val isShelved: Boolean = false,
     /** 지운 글을 뺀 모든 글, 최근 날짜부터. */
     val entries: List<DiaryEntry> = emptyList(),
@@ -46,19 +47,17 @@ data class DiaryListState(
     /** 달력이 보여 주는 달에 쓴 글, 최근 날짜부터. 펼친 화면의 왼쪽 쪽에 적는다. */
     val monthEntries: List<DiaryEntry> get() = entries.filter { YearMonth.from(it.date) == month }
 
-    /** 넘길 수 있는 가장 이른 달: 이 권의 1월. 그 앞은 지난해 권이고 보관함에서 연다. */
-    private val firstMonth: YearMonth? get() = bookYear?.let { YearMonth.of(it, 1) }
+    /** 넘길 수 있는 가장 이른 달: 이 권의 첫 달. 그 앞은 지난 권이고 보관함에서 연다. */
+    private val firstMonth: YearMonth? get() = book?.firstMonth
 
-    /** 넘길 수 있는 마지막 달: 지난해 권은 12월, 올해 권은 이번 달 (새해 첫 새벽에는 지난해 권에서 1월로 넘길 수 있다). */
+    /** 넘길 수 있는 마지막 달: 지난 권은 6월이나 12월, 지금 권은 이번 달 (새 권 첫날 새벽에는 지난 권에서 이번 달로 넘길 수 있다). */
     private val lastMonth: YearMonth?
-        get() = if (isShelved) bookYear?.let { YearMonth.of(it, MONTHS_IN_YEAR) } else today?.let(YearMonth::from)
+        get() = if (isShelved) book?.lastMonth else today?.let(YearMonth::from)
 
     val canGoPrevious: Boolean get() = month != null && firstMonth?.let { month > it } == true
 
     val canGoNext: Boolean get() = month != null && lastMonth?.let { month < it } == true
 }
-
-private const val MONTHS_IN_YEAR = 12
 
 /** 월 목표 고치기 창: 어느 달([month])의 목표를 어떤 글로 고치는 중인가. */
 data class GoalEdit(val month: YearMonth, val text: String)
@@ -93,8 +92,8 @@ sealed interface DiaryListIntent {
 sealed interface DiaryListSideEffect {
     data class NavigateToEntry(val date: LocalDate) : DiaryListSideEffect
 
-    /** [year] 가 있으면 그해 글만 모아 본다. */
-    data class NavigateToFeed(val year: Int?) : DiaryListSideEffect
+    /** [book] 이 있으면 그 권의 글만 모아 본다. */
+    data class NavigateToFeed(val book: DiaryHalf?) : DiaryListSideEffect
 }
 
 /** 글 한 편 화면. 이미 쓴 글은 읽기 모드로 열리고, 쓸 수 있는 날(시작일~오늘)이면 편집 모드로 바꿔 쓴다. */

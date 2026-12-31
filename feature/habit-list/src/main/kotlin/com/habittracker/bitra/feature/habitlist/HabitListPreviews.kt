@@ -6,6 +6,7 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.DayPart
+import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.model.EventBead
 import java.time.LocalDate
@@ -71,7 +72,7 @@ internal fun HabitListScreenEventPreview(dayPart: DayPart? = null) {
             state = HabitListState(
                 isLoading = false,
                 today = LocalDate.of(2027, 12, 25),
-                bookYear = 2027,
+                book = DiaryHalf(2027, 1),
                 dayPart = dayPart,
                 todayEvent = EventBead.ORNAMENT,
                 habits = listOf(HabitCardUi("1", "Morning stretch", null, BeadStyle.WOOD, WOOD_PREVIEW_BEADS, 0)),
@@ -121,7 +122,7 @@ private fun RoomPreview(activeHours: Int, secondJar: Boolean) {
     }
 }
 
-/** 새해 (2026-12-25): 선반에는 2027년 표지, 봉인한 병이 없어도 지난해 다이어리가 있어 보관함이 선다. */
+/** 새해 (2026-12-25): 선반에는 2027년 상반기 표지, 봉인한 병이 없어도 지난 다이어리가 있어 보관함이 선다. */
 @Preview
 @Composable
 internal fun HabitListScreenNewYearPreview() {
@@ -130,7 +131,7 @@ internal fun HabitListScreenNewYearPreview() {
             state = HabitListState(
                 isLoading = false,
                 today = LocalDate.parse("2027-01-02"),
-                bookYear = 2027,
+                book = DiaryHalf(2027, 1),
                 shelvedDiaries = 1,
                 habits = listOf(HabitCardUi("1", "Morning stretch", null, BeadStyle.WOOD, WOOD_PREVIEW_BEADS, 0)),
             ),
@@ -144,8 +145,8 @@ internal fun HabitListScreenNewYearPreview() {
 internal fun ShelvedDiaryPreview() {
     HabitTrackerTheme {
         ShelvedDiaryContent(
-            volume = DiaryVolume(year = 2026, entries = 214),
-            newYear = 2027,
+            volume = DiaryVolume(DiaryHalf(2026, 2), entries = 126),
+            newBook = DiaryHalf(2027, 1),
             onOpenArchive = {},
             onDismiss = {},
         )

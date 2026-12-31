@@ -13,7 +13,7 @@ interface DiaryDao {
     @Query("SELECT * FROM diary_entries WHERE deleted_at IS NULL ORDER BY date_epoch_day DESC")
     fun observeActive(): Flow<List<DiaryEntryEntity>>
 
-    /** 지운 글을 뺀, 글을 쓴 날들. 본문을 읽지 않아 해마다 몇 편인지 셀 때 가볍다. */
+    /** 지운 글을 뺀, 글을 쓴 날들. 본문을 읽지 않아 권마다 몇 편인지 셀 때 가볍다. */
     @Query("SELECT date_epoch_day FROM diary_entries WHERE deleted_at IS NULL")
     fun observeWrittenDays(): Flow<List<Long>>
 

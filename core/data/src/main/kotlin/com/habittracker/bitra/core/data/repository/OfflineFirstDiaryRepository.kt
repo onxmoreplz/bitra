@@ -7,13 +7,14 @@ import com.habittracker.bitra.core.database.dao.DiaryDao
 import com.habittracker.bitra.core.database.model.asEntity
 import com.habittracker.bitra.core.database.model.asModel
 import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.DiaryVolume
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 internal class OfflineFirstDiaryRepository @Inject constructor(
     private val diaryDao: DiaryDao,
@@ -24,9 +25,9 @@ internal class OfflineFirstDiaryRepository @Inject constructor(
     override fun observeEntries(): Flow<List<DiaryEntry>> =
         timeSource.recheck(diaryDao.observeActive()).map { entries -> entries.map { it.asModel() } }
 
-    override fun observeLatest(limit: Int, query: String, year: Int?): Flow<List<DiaryEntry>> {
-        val from = if (year == null) Long.MIN_VALUE else LocalDate.ofYearDay(year, 1).toEpochDay()
-        val to = if (year == null) Long.MAX_VALUE else LocalDate.ofYearDay(year + 1, 1).toEpochDay() - 1
+    override fun observeLatest(limit: Int, query: String, half: DiaryHalf?): Flow<List<DiaryEntry>> {
+        val from = half?.firstDay?.toEpochDay() ?: Long.MIN_VALUE
+        val to = half?.lastDay?.toEpochDay() ?: Long.MAX_VALUE
         return diaryDao.observeLatest(limit, containing(query), from, to)
             .map { entries -> entries.map { it.asModel() } }
     }

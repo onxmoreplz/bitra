@@ -13,8 +13,7 @@
     </plurals>
     <string name="archive_books">Diaries</string>
     <string name="archive_jars">Completed jars</string>
-    <string name="archive_diaries_empty">When the year turns, this year’s diary will stand here.</string>
-    <string name="archive_diary_year">%1$d</string>
+    <string name="archive_diaries_empty">Each January and July, the diary you finished will stand here.</string>
     <plurals name="archive_diary_entries">
         <item quantity="one">%1$d entry</item>
         <item quantity="other">%1$d entries</item>

@@ -29,4 +29,7 @@
     </string-array>
     <string name="jar_notes_empty">아직 이 병에 남긴 메모가 없어요</string>
     <string name="jar_notes_empty_hint">구슬을 담은 직후 “메모 남기기”를 누르면\n그 구슬이 한 줄 글과 함께 여기 꿰여요.</string>
+    <!-- 다이어리 한 권의 이름 (반년에 한 권) -->
+    <string name="diary_half_first">%1$d년 상반기</string>
+    <string name="diary_half_second">%1$d년 하반기</string>
 </resources>

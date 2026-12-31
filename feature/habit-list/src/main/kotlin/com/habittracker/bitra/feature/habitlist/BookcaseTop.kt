@@ -27,6 +27,7 @@ import com.habittracker.bitra.core.designsystem.component.WallShelf
 import com.habittracker.bitra.core.designsystem.component.drawNightHalo
 import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.designsystem.component.shelfSlotsPerRow
+import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.EventBead
 
 /** 습관이 하나도 없을 때 선반 위에 두는 한 줄. */
@@ -43,12 +44,12 @@ internal fun EmptyShelfHint(light: RoomLight, modifier: Modifier = Modifier) {
 
 /**
  * 맨 위 선반: 왼쪽 첫 칸에 모래시계(누르면 타이머, 2026-12-27), 오른쪽 끝 칸에 다이어리 한 권 (2026-12-26 사용자 결정, 그 전에는 다이어리만 두었다).
- * 표지는 해마다 다르다([year], 2026-12-25). 책등이 정면을 보고, 아래 줄의 마지막 병과 같은 칸 가운데에 선다.
+ * 표지는 권마다 다르다([book], 2026-12-31). 책등이 정면을 보고, 아래 줄의 마지막 병과 같은 칸 가운데에 선다.
  * 기념일에는 그 사이에 그날의 구슬([todayEvent])이 떨어져 앉는다 (2026-12-29 사용자 승인).
  */
 @Composable
 internal fun BookcaseTop(
-    year: Int,
+    book: DiaryHalf,
     sandQuarters: Int,
     todayEvent: EventBead?,
     light: RoomLight,
@@ -89,7 +90,7 @@ internal fun BookcaseTop(
                     .drawBehind { drawNightHalo(size.height, DiaryGlow.toPx(), light.darkness, GlowRoom.toPx()) },
             ) {
                 DiaryBook(
-                    year = year,
+                    half = book,
                     contentDescription = stringResource(R.string.habit_list_diary),
                     modifier = Modifier
                         .offset(y = DiaryBookSink)

@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.archive
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.DiaryEntry
+import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.DiaryVolume
 import com.habittracker.bitra.core.model.Habit
 import com.habittracker.bitra.core.model.JarSize
@@ -11,6 +12,10 @@ import com.habittracker.bitra.core.testing.repository.TestBeadRepository
 import com.habittracker.bitra.core.testing.repository.TestDiaryRepository
 import com.habittracker.bitra.core.testing.repository.TestHabitRepository
 import com.habittracker.bitra.core.testing.repository.TestSharedJarRepository
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -18,10 +23,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 class ArchiveViewModelTest {
 
@@ -73,17 +74,18 @@ class ArchiveViewModelTest {
     }
 
     @Test
-    fun onlyPastYearsDiariesAreInTheCabinet() = runTest {
+    fun onlyPastDiariesAreInTheCabinet() = runTest {
         val created = Instant.parse("2026-12-30T09:00:00Z")
         diary.entries.value = listOf("2026-12-30", "2026-03-01", "2027-01-01")
             .map { DiaryEntry(LocalDate.parse(it), "글", created) }
-        assertEquals(listOf(DiaryVolume(2026, 2)), viewModel.state.value.diaries)
+        val shelved = listOf(DiaryVolume(DiaryHalf(2026, 2), 1), DiaryVolume(DiaryHalf(2026, 1), 1))
+        assertEquals(shelved, viewModel.state.value.diaries)
     }
 
     @Test
-    fun openDiaryNavigatesToThatYear() = runTest {
-        viewModel.onIntent(ArchiveIntent.OpenDiary(2026))
-        assertEquals(ArchiveSideEffect.NavigateToDiary(2026), viewModel.sideEffect.first())
+    fun openDiaryNavigatesToThatBook() = runTest {
+        viewModel.onIntent(ArchiveIntent.OpenDiary(DiaryHalf(2026, 1)))
+        assertEquals(ArchiveSideEffect.NavigateToDiary(DiaryHalf(2026, 1)), viewModel.sideEffect.first())
     }
 
     @Test

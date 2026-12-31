@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.DiaryGoals
+import com.habittracker.bitra.core.model.DiaryHalf
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -33,7 +34,7 @@ internal val PreviewEntries = listOf(
 internal fun listState(entries: List<DiaryEntry>, selected: LocalDate = PreviewToday) = DiaryListState(
     isLoading = false,
     today = PreviewToday,
-    bookYear = PreviewToday.year,
+    book = DiaryHalf.of(PreviewToday),
     entries = entries,
     month = YearMonth.from(selected),
     selected = selected,
@@ -72,7 +73,7 @@ internal fun DiaryListPastPreview() {
     }
 }
 
-/** 보관함에서 꺼낸 지난해 다이어리: 표지가 그해 색이고 12월까지만 넘어간다 (2026-12-25). */
+/** 보관함에서 꺼낸 지난 하반기 다이어리: 12월까지만 넘어간다 (2026-12-25). */
 @Preview
 @Composable
 internal fun DiaryListShelvedPreview() {
@@ -80,7 +81,7 @@ internal fun DiaryListShelvedPreview() {
     HabitTrackerTheme {
         DiaryListScreen(
             state = listState(listOf(entry(lastDay, SAMPLE_PAST)), selected = lastDay)
-                .copy(today = LocalDate.parse("2028-02-03"), bookYear = lastDay.year, isShelved = true),
+                .copy(today = LocalDate.parse("2028-02-03"), book = DiaryHalf.of(lastDay), isShelved = true),
             onIntent = {},
             onBack = {},
         )

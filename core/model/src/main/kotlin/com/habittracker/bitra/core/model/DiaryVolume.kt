@@ -3,16 +3,16 @@ package com.habittracker.bitra.core.model
 import java.time.LocalDate
 
 /**
- * 한 해의 다이어리 한 권 (2026-12-25). 해마다 새 권을 쓰고, 지난해 권은 보관함에서 연다.
- * 저장하지 않고 글을 쓴 날에서 계산한다. 글이 한 편도 없는 해는 권이 없다.
+ * 반년의 다이어리 한 권 (2026-12-25 에는 한 해에 한 권, 2026-12-31 부터 반기마다). 지난 권은 보관함에서 연다.
+ * 저장하지 않고 글을 쓴 날에서 계산한다. 글이 한 편도 없는 반기는 권이 없다.
  */
-data class DiaryVolume(val year: Int, val entries: Int) {
+data class DiaryVolume(val half: DiaryHalf, val entries: Int) {
     companion object {
-        /** 글을 쓴 날들을 해마다 묶는다. 최근 해부터. */
+        /** 글을 쓴 날들을 반기마다 묶는다. 최근 권부터. */
         fun of(writtenDays: List<LocalDate>): List<DiaryVolume> = writtenDays
-            .groupingBy { it.year }
+            .groupingBy(DiaryHalf::of)
             .eachCount()
-            .map { (year, entries) -> DiaryVolume(year, entries) }
-            .sortedByDescending { it.year }
+            .map { (half, entries) -> DiaryVolume(half, entries) }
+            .sortedByDescending { it.half }
     }
 }

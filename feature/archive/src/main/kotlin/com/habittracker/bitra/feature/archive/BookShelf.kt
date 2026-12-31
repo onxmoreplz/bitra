@@ -34,13 +34,15 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.DiaryCover
 import com.habittracker.bitra.core.designsystem.component.Lamp
 import com.habittracker.bitra.core.designsystem.component.RoomLight
+import com.habittracker.bitra.core.designsystem.component.diaryHalfName
 import com.habittracker.bitra.core.designsystem.component.drawNightHalo
 import com.habittracker.bitra.core.designsystem.component.lampLit
 import com.habittracker.bitra.core.designsystem.component.litBy
+import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.DiaryVolume
 
 /**
- * 왼쪽 벽 끝에서 나온 책 선반 (2026-12-30 사용자 시안). 지난해 다이어리를 세워 꽂고, 책 앞을 황동 난간이 지난다.
+ * 왼쪽 벽 끝에서 나온 책 선반 (2026-12-30 사용자 시안). 지난 다이어리를 세워 꽂고, 책 앞을 황동 난간이 지난다.
  * 다이어리가 선반보다 많으면 난간 뒤에서 옆으로 민다. 책의 바닥이 이 상자의 아래 끝이고 판자와 그림자는 그 아래로 넘친다.
  * 그림은 `scripts/main/render_archive_room.py` 의 `shelf`·`blanks` 와 `render_props.py` 의 `spine` 이다.
  */
@@ -49,7 +51,7 @@ internal fun BookShelf(
     row: DiaryRow,
     light: RoomLight,
     plan: WallPlan,
-    onOpen: (year: Int) -> Unit,
+    onOpen: (book: DiaryHalf) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val plank = ImageBitmap.imageResource(R.drawable.archive_shelf)
@@ -57,8 +59,8 @@ internal fun BookShelf(
     val unit = plan.unit
     val length = plan.shelfLength
     val room = (length / unit).value - FIRST_BOOK - LAST_BOOK
-    val entries = remember(row) { row.diaries.associateBy { it.year } }
-    val books = remember(row, room) { shelfBooks(row.diaries.map { it.year }, room) }
+    val entries = remember(row) { row.diaries.associateBy { it.half } }
+    val books = remember(row, room) { shelfBooks(row.diaries.map { it.half }, room) }
     val lamp = Modifier.lampLit(light, bleed = ShelfShadow) {
         Lamp(Offset((length * LAMP_AT).toPx(), size.height), ShelfLamp.toPx())
     }
@@ -83,8 +85,8 @@ internal fun BookShelf(
                 .padding(start = FIRST_BOOK.dp * unit, end = LAST_BOOK.dp * unit),
         ) {
             books.forEach { book ->
-                val diary = book.year?.let { entries[it] }
-                if (diary != null) DiaryBook(diary, unit, onClick = { onOpen(diary.year) }, companion = book.blank)
+                val diary = book.book?.let { entries[it] }
+                if (diary != null) DiaryBook(diary, unit, onClick = { onOpen(diary.half) }, companion = book.blank)
                 if (diary == null && book.blank != null) BlankBook(book.blank, unit)
             }
         }
@@ -101,14 +103,14 @@ private fun Modifier.shelfArt(image: ImageBitmap, unit: Float): Modifier = drawB
     )
 }
 
-/** 지난해 다이어리 한 권과 그 옆의 빈 책. 책등이 얇아 옆의 빈 책을 눌러도 이 다이어리가 열린다. 누르는 동안 살짝 뽑혀 올라온다. */
+/** 지난 다이어리 한 권과 그 옆의 빈 책. 책등이 얇아 옆의 빈 책을 눌러도 이 다이어리가 열린다. 누르는 동안 살짝 뽑혀 올라온다. */
 @Composable
 private fun DiaryBook(diary: DiaryVolume, unit: Float, onClick: () -> Unit, companion: Int?) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val pulled by animateDpAsState(if (pressed) PULLED else 0.dp, tween(PULL_MILLIS), label = "pulled")
-    val spine = ImageBitmap.imageResource(spineArt(diary.year))
-    val description = stringResource(R.string.archive_diary_year, diary.year) + ", " +
+    val spine = ImageBitmap.imageResource(spineArt(diary.half))
+    val description = diaryHalfName(diary.half) + ", " +
         pluralStringResource(R.plurals.archive_diary_entries, diary.entries, diary.entries)
     Row(
         modifier = Modifier
@@ -124,7 +126,7 @@ private fun DiaryBook(diary: DiaryVolume, unit: Float, onClick: () -> Unit, comp
     ) {
         val scale = SPINE_SCALE * unit
         Spacer(
-            modifier = Modifier.fillMaxHeight().width(YEAR_WIDTH.dp * unit).drawBehind {
+            modifier = Modifier.fillMaxHeight().width(DIARY_WIDTH.dp * unit).drawBehind {
                 val foot = Offset(-(SpineLeft * scale).toPx(), size.height - (SpineFoot * scale + pulled).toPx())
                 drawArt(spine, foot, (SpineWidth * scale).toPx())
             },
@@ -151,21 +153,24 @@ private fun BlankBook(number: Int, unit: Float) {
     )
 }
 
-/** 해마다의 책등 그림. 표지([DiaryCover])와 같은 책을 세워 찍은 것이다. */
+/** 권마다의 책등 그림. 표지([DiaryCover])와 같은 책을 세워 찍은 것이다. */
 @DrawableRes
-private fun spineArt(year: Int): Int = when (DiaryCover.of(year)) {
-    DiaryCover.Walnut -> R.drawable.diary_spine_2026
-    DiaryCover.Terracotta -> R.drawable.diary_spine_2027
-    DiaryCover.Olive -> R.drawable.diary_spine_2028
-    DiaryCover.Ink -> R.drawable.diary_spine_2029
-    DiaryCover.Flax -> R.drawable.diary_spine_2030
-    DiaryCover.Burgundy -> R.drawable.diary_spine_2031
-    DiaryCover.Teal -> R.drawable.diary_spine_2032
-    DiaryCover.Mustard -> R.drawable.diary_spine_2033
-    DiaryCover.Charcoal -> R.drawable.diary_spine_2034
-    DiaryCover.Rose -> R.drawable.diary_spine_2035
-    DiaryCover.Sage -> R.drawable.diary_spine_2036
-    DiaryCover.Plain -> R.drawable.diary_spine_plain
+private fun spineArt(half: DiaryHalf): Int {
+    val (first, second) = when (DiaryCover.of(half.year)) {
+        DiaryCover.Walnut -> R.drawable.diary_spine_2026_1 to R.drawable.diary_spine_2026_2
+        DiaryCover.Terracotta -> R.drawable.diary_spine_2027_1 to R.drawable.diary_spine_2027_2
+        DiaryCover.Olive -> R.drawable.diary_spine_2028_1 to R.drawable.diary_spine_2028_2
+        DiaryCover.Ink -> R.drawable.diary_spine_2029_1 to R.drawable.diary_spine_2029_2
+        DiaryCover.Flax -> R.drawable.diary_spine_2030_1 to R.drawable.diary_spine_2030_2
+        DiaryCover.Burgundy -> R.drawable.diary_spine_2031_1 to R.drawable.diary_spine_2031_2
+        DiaryCover.Teal -> R.drawable.diary_spine_2032_1 to R.drawable.diary_spine_2032_2
+        DiaryCover.Mustard -> R.drawable.diary_spine_2033_1 to R.drawable.diary_spine_2033_2
+        DiaryCover.Charcoal -> R.drawable.diary_spine_2034_1 to R.drawable.diary_spine_2034_2
+        DiaryCover.Rose -> R.drawable.diary_spine_2035_1 to R.drawable.diary_spine_2035_2
+        DiaryCover.Sage -> R.drawable.diary_spine_2036_1 to R.drawable.diary_spine_2036_2
+        DiaryCover.Plain -> R.drawable.diary_spine_plain to R.drawable.diary_spine_plain
+    }
+    return if (half.isFirst) first else second
 }
 
 private val BlankArt = listOf(

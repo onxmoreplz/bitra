@@ -29,4 +29,7 @@
     </string-array>
     <string name="jar_notes_empty">No notes in this jar yet</string>
     <string name="jar_notes_empty_hint">Tap “Add a note” right after dropping a bead,\nand the line will be threaded here with it.</string>
+    <!-- 다이어리 한 권의 이름 (반년에 한 권) -->
+    <string name="diary_half_first">Jan–Jun %1$d</string>
+    <string name="diary_half_second">Jul–Dec %1$d</string>
 </resources>
