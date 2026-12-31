@@ -43,6 +43,24 @@ class EventBeadTest {
     }
 
     @Test
+    fun aTrialDayGivesItsBeadOnlyToday() {
+        val today = LocalDate.parse("2026-12-31")
+        EventBeads.trial = TrialEventDay(EventBead.CAT) { today }
+        try {
+            assertEquals(EventBead.CAT, EventBeads.on(today))
+            assertNull(EventBeads.on(today.minusDays(1)))
+            assertEquals(EventBead.NEW_YEAR_SUN, EventBeads.on(today.plusDays(1)))
+            assertEquals(mapOf(0 to EventBead.CAT), EventBeads.among(listOf(drop("a", "2026-12-31 9")), seoul))
+            // 장식장의 칸 수와 차례는 그대로이고 고양이 칸만 오늘 받은 것이 된다
+            val calendar = EventBeads.calendar(2027)
+            assertEquals(EventBead.entries, calendar.map { it.bead })
+            assertEquals(today, calendar.single { it.bead == EventBead.CAT }.date)
+        } finally {
+            EventBeads.trial = null
+        }
+    }
+
+    @Test
     fun onlyTheFirstBeadOfTheDayChanges() {
         val drops = listOf(
             drop("a", "2027-12-23 23"),

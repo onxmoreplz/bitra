@@ -474,7 +474,7 @@ def main():
     if not names:
         sys.exit(f"그런 상태가 없다: {args.only} ({', '.join(PROFILES)})")
     become_root()
-    for setting in ("window_animation_scale 0", "transition_animation_scale 0", "hide_error_dialogs 1"):
+    for setting in ("window_animation_scale 0", "transition_animation_scale 0", "hide_error_dialogs 1", "bitra_bead off"):
         sh(f"settings put global {setting}")
     sh("svc power stayon true")
     # 알림창을 내려 기기 설정을 바꾸지 못하게 한다

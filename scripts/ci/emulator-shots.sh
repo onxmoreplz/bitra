@@ -75,6 +75,8 @@ for _ in $(seq 10); do
 done
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
+# 오늘을 무작위 기념일로 삼는 debug 설정을 끈다 (찍을 때마다 달라지지 않게)
+adb shell settings put global bitra_bead off
 adb install -r "$APK"
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
 adb shell cmd locale set-app-locales "$PKG" --locales ko-KR || true

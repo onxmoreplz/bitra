@@ -6,6 +6,7 @@
 ## 0. 출시 전에 꼭 되돌릴 임시 설정 (2026-12-14)
 
 - [ ] **디버그 한도 우회 제거**: `PlayEntitlementRepository` 의 `bypass` (debuggable 빌드에서 구독 없이 `UNLIMITED_HABITS` 를 준다). 지운 뒤 로그인한 무료 계정으로 두 번째 병을 만들 때 결제 시트가 뜨는지 확인한다.
+- [ ] **무작위 기념일 제거** (2026-12-31): `TrialEventDayStarter.kt` 와 `EventBeads.trial`(`TrialEventDay`), CI 스크립트의 `bitra_bead`. debug 빌드에서만 돌아 release 에는 영향이 없다.
 - [ ] **구독이 끝난 뒤 잠금 확인**: 라이선스 테스터로 구독 → 습관 5개 → 해지 → 기간이 끝난 뒤, 처음 만든 습관만 담기고 나머지 4개는 기록만 보이며 담기 버튼이 결제 시트를 여는지, 다시 구독하면 바로 풀리는지 본다. 위젯과 알림도 함께 본다. (debug 빌드에서 미리 보려면 로그인한 뒤 `adb shell settings put global bitra_free 1`)
 - [ ] 위 둘을 지운 빌드로, 비회원 1개 제한 → 로그인 → 무료 회원 1개 제한 → 결제 시트 흐름을 처음부터 다시 본다.
 

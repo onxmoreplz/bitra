@@ -42,6 +42,12 @@ enum class EventBead {
     ORNAMENT,
 }
 
+/**
+ * 기념일을 기다리지 않고 구슬 받는 모습을 보려고 오늘을 [bead] 를 받는 날로 삼는다 (debug 빌드 전용, 출시 전 제거).
+ * 진짜 기념일이면 그날의 구슬이 먼저다. 저장하지 않으므로 날이 바뀌거나 끄면 받은 구슬은 고른 색으로 돌아간다.
+ */
+class TrialEventDay(val bead: EventBead, val today: () -> LocalDate)
+
 /** 기념일 하루와 그날 받는 구슬. */
 data class EventDay(val date: LocalDate, val bead: EventBead)
 
@@ -54,11 +60,20 @@ object EventBeads {
     /** 이날보다 앞서 담은 구슬은 바꾸지 않는다. 이미 쌓아 둔 병의 모습이 업데이트로 달라지지 않게 한다. */
     val FIRST_DAY: LocalDate = LocalDate.of(2027, 1, 1)
 
+    /** debug 빌드에서만 채운다 ([TrialEventDay]). */
+    @Volatile
+    var trial: TrialEventDay? = null
+
+    /** 기념일 구슬이 나올 수 있는 첫날. 시험하는 날이 [FIRST_DAY] 보다 앞이면 그날부터다. */
+    val firstDay: LocalDate get() = trial?.let { minOf(FIRST_DAY, it.today()) } ?: FIRST_DAY
+
     /**
      * [date] 에 받는 구슬. 기념일이 아니면 null. 해마다 움직이는 날(음력·첫째 금요일)이 늘 같은 날과 겹치는 해에는
      * 움직이는 쪽을 하루 앞당긴다. 그래야 어느 해에도 못 모으는 구슬이 없다.
      */
-    fun on(date: LocalDate): EventBead? {
+    fun on(date: LocalDate): EventBead? = yearlyOn(date) ?: trial?.takeIf { it.today() == date }?.bead
+
+    private fun yearlyOn(date: LocalDate): EventBead? {
         if (date < FIRST_DAY) return null
         val tomorrow = date.plusDays(1)
         return FIXED_DAYS[MonthDay.from(date)]
@@ -74,10 +89,16 @@ object EventBeads {
         else -> null
     }
 
-    /** [year] 에 받을 수 있는 구슬과 받는 날, 날짜순으로. 장식장의 칸이 이 차례다. */
-    fun calendar(year: Int): List<EventDay> = (1..Year.of(year).length())
-        .map { LocalDate.ofYearDay(year, it) }
-        .mapNotNull { date -> on(date)?.let { EventDay(date, it) } }
+    /** [year] 에 받을 수 있는 구슬과 받는 날, 날짜순으로. 장식장의 칸이 이 차례다. 첫해보다 앞이면 첫해의 것이다. */
+    fun calendar(year: Int): List<EventDay> {
+        val shown = maxOf(year, FIRST_DAY.year)
+        val days = (1..Year.of(shown).length())
+            .map { LocalDate.ofYearDay(shown, it) }
+            .mapNotNull { date -> yearlyOn(date)?.let { EventDay(date, it) } }
+        val tried = trial?.let { EventDay(it.today(), it.bead) }?.takeIf { yearlyOn(it.date) == null } ?: return days
+        // 시험하는 구슬은 제 칸에서 오늘 받은 것으로 보인다
+        return days.map { if (it.bead == tried.bead) tried else it }
+    }
 
     /** [drops] 로 받은 기념일 구슬의 날들. 구슬을 받는 날은 하루 한 가지라 날만 알면 모양도 정해진다. */
     fun earnedDays(drops: List<BeadDrop>, zone: ZoneId): Set<LocalDate> = drops
@@ -89,7 +110,7 @@ object EventBeads {
      * 하루 한 알이다: 그날 그 사람이 담은 첫 구슬만 받고 나머지는 고른 색 그대로다.
      */
     fun among(drops: List<BeadDrop>, zone: ZoneId): Map<Int, EventBead> {
-        val firstMoment = FIRST_DAY.atStartOfDay(zone).toInstant()
+        val firstMoment = firstDay.atStartOfDay(zone).toInstant()
         val given = mutableSetOf<Pair<String?, LocalDate>>()
         return buildMap {
             drops.forEachIndexed { index, drop ->
@@ -118,10 +139,6 @@ object EventBeads {
     /** 뒤에서부터 센 자리([fromLast])를 [beadsInJar] 알이 든 지금 병 안의 자리로 바꾼다. */
     fun placesInJar(fromLast: Map<Int, EventBead>, beadsInJar: Int): Map<Int, EventBead> =
         fromLast.filterKeys { it < beadsInJar }.mapKeys { (fromEnd, _) -> beadsInJar - 1 - fromEnd }
-
-    /** 도넛의 날. */
-    private fun firstFridayOfJune(year: Int): LocalDate =
-        LocalDate.of(year, Month.JUNE, 1).with(TemporalAdjusters.firstInMonth(DayOfWeek.FRIDAY))
 
     private val FIXED_DAYS: Map<MonthDay, EventBead> = mapOf(
         MonthDay.of(1, 1) to EventBead.NEW_YEAR_SUN,
@@ -173,3 +190,7 @@ object EventBeads {
 
     private fun days(vararg dates: String): Set<LocalDate> = dates.map(LocalDate::parse).toSet()
 }
+
+/** 도넛의 날. */
+private fun firstFridayOfJune(year: Int): LocalDate =
+    LocalDate.of(year, Month.JUNE, 1).with(TemporalAdjusters.firstInMonth(DayOfWeek.FRIDAY))

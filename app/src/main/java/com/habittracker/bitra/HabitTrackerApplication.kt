@@ -3,6 +3,7 @@ package com.habittracker.bitra
 import android.app.Application
 import com.habittracker.bitra.core.data.repository.SubscriptionStore
 import com.habittracker.bitra.core.data.sync.SyncManager
+import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.data.time.TrustedClockSync
 import com.habittracker.bitra.core.designsystem.theme.FontLanguage
 import com.habittracker.bitra.feature.reminder.DiaryReminderCoordinator
@@ -21,6 +22,9 @@ class HabitTrackerApplication : Application() {
     lateinit var trustedClockSync: TrustedClockSync
 
     @Inject
+    lateinit var timeSource: TimeSource
+
+    @Inject
     lateinit var subscriptionStore: SubscriptionStore
 
     @Inject
@@ -36,6 +40,7 @@ class HabitTrackerApplication : Application() {
         super.onCreate()
         // 켜 둔 채 휴대폰 언어를 바꾸면 글꼴을 다시 읽어야 하는지 가린다 (MainActivity)
         FontLanguage.atStart = FontLanguage.of(resources.configuration.locales[0])
+        startTrialEventDay(timeSource)
         // 서버 시각을 받아 시계의 기준으로 삼는다 (기기 날짜를 바꿔도 하루 한도·일기 날짜가 안 속도록)
         trustedClockSync.start()
         // 로그인한 동안 기기 기록과 서버 백업을 맞춘다 (비로그인이면 아무것도 하지 않는다)

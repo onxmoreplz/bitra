@@ -53,7 +53,7 @@ internal class OfflineFirstBeadRepository @Inject constructor(
     /** 몇 해 치 구슬을 훑을 수 있어 화면 스레드에서 세지 않는다. */
     override fun observeEventBeads(): Flow<Map<String, Map<Int, EventBead>>> {
         val zone = timeSource.zone()
-        return beadDropDao.observeActiveSince(EventBeads.FIRST_DAY.atStartOfDay(zone).toInstant().toEpochMilli())
+        return beadDropDao.observeActiveSince(EventBeads.firstDay.atStartOfDay(zone).toInstant().toEpochMilli())
             .map { rows -> EventBeads.fromLast(rows.map { it.asModel() }, zone) }
             .distinctUntilChanged()
             .flowOn(Dispatchers.Default)
@@ -61,7 +61,7 @@ internal class OfflineFirstBeadRepository @Inject constructor(
 
     override fun observeEarnedEventDays(): Flow<Set<LocalDate>> {
         val zone = timeSource.zone()
-        val since = EventBeads.FIRST_DAY.atStartOfDay(zone).toInstant().toEpochMilli()
+        val since = EventBeads.firstDay.atStartOfDay(zone).toInstant().toEpochMilli()
         return combine(beadDropDao.observeActiveSince(since), owners.signedInUid) { rows, uid ->
             val mine = rows.map { it.asModel() }.filter { it.ownerUid == null || it.ownerUid == uid }
             EventBeads.earnedDays(mine, zone)
