@@ -16,14 +16,14 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.RoomLight
-import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.designsystem.component.OliveStages
+import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.drawOliveStage
 import com.habittracker.bitra.core.designsystem.component.drawOliveStageContactShadow
 import com.habittracker.bitra.core.designsystem.component.drawOliveWallShadow
-import com.habittracker.bitra.core.designsystem.component.rememberOliveWallShadow
+import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.designsystem.component.rememberOliveStage
+import com.habittracker.bitra.core.designsystem.component.rememberOliveWallShadow
 
 /**
  * 바닥에 선 나무의 화면 키. 그림 표의 키(최대 543dp)를 그대로 쓰면 장(약 150dp)의 세 배가 넘어 방처럼 보이지 않아,
@@ -126,8 +126,8 @@ private val HEAD_ROOM = 16.dp
 
 /** 화면 왼쪽 끝에서 나무까지. 보관함 쪽으로 조금 다가서 있다 (2026-12-30 사용자 요청, 10dp 에서). */
 private val SIDE_MARGIN = 22.dp
-private const val SHADOW_LENGTH = 2f
+private const val SHADOW_LENGTH = 1.5f
 private const val SHADOW_THICKNESS = 0.3f
 private const val SHADOW_START = 0.45f
 private const val SHADOW_RISE = 0.7f
-private val FloorShadow = Color(0x59000000)
+private val FloorShadow = Color(0x40000000)

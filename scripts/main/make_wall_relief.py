@@ -96,12 +96,12 @@ def shelf_cast():
     for k in range(n):
         t = k / (n - 1)
         one = np.zeros((h, w), np.float32)
-        x0, y0 = pad + 4 + 34 * t, 14 + 38 * t
+        x0, y0 = pad + 4 + 17 * t, 14 + 19 * t
         cv2.rectangle(one, (int(x0 * s), int(y0 * s)), (int((x0 + width - 4) * s), int((y0 + 5) * s)), 1.0, -1)
-        out = np.maximum(out, cv2.GaussianBlur(one, (0, 0), (1.6 + 6.5 * t) * s) * (1 - 0.62 * t))
+        out = np.maximum(out, cv2.GaussianBlur(one, (0, 0), (1.6 + 3.2 * t) * s) * (1 - 0.62 * t))
     fade = np.clip((h - 1 - np.mgrid[0:h, 0:w][0]) / (14 * s), 0, 1)
     img = np.zeros((h, w, 4), np.float32)
-    img[..., :3], img[..., 3] = SHADE, np.clip(out * fade * 0.78, 0, 1) * 255
+    img[..., :3], img[..., 3] = SHADE, np.clip(out * fade * 0.42, 0, 1) * 255
     save(CORE, "shelf_cast.webp", img, 88)
 
 

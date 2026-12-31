@@ -82,8 +82,8 @@ private fun rowAverage(source: IntArray, row: Int, width: Int, x: Int): Int {
 
 private const val SHADOW_WIDTH = 72
 private const val SHADOW_PAD = 14
-private const val SHADOW_SHIFT = 44f
-private const val SHADOW_ALPHA = 0.24f
+private const val SHADOW_SHIFT = 22f
+private const val SHADOW_ALPHA = 0.12f
 
 /** 그림자 밀림은 그림 높이 155dp 를 기준으로 나무 높이에 비례한다. */
 private const val SHADOW_REF_HEIGHT = 155f

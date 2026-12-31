@@ -45,8 +45,8 @@ import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.jarscene.BeadColors
 import com.habittracker.bitra.core.jarscene.JarSceneLayout
 import com.habittracker.bitra.core.jarscene.JarStill
-import com.habittracker.bitra.core.jarscene.drawJarTag
 import com.habittracker.bitra.core.jarscene.cachedSettledPile
+import com.habittracker.bitra.core.jarscene.drawJarTag
 import com.habittracker.bitra.core.jarscene.settledPile
 import kotlin.math.roundToInt
 
@@ -293,7 +293,7 @@ private const val GLASS_IMAGE_WIDTH = 640f
 private const val GLASS_IMAGE_HEIGHT = 1000f
 private const val GLASS_CENTER_X = 320f
 private const val GLASS_SILL_Y = 980f
-private val WALL_SHADOW_DX = 32.dp
-private val WALL_SHADOW_DY = (-9).dp
-private const val WALL_SHADOW_ALPHA = 0.26f
+private val WALL_SHADOW_DX = 16.dp
+private val WALL_SHADOW_DY = (-4).dp
+private const val WALL_SHADOW_ALPHA = 0.14f
 private const val WALL_SHADOW_CLIP = 0.55f

@@ -80,10 +80,10 @@ private val HourglassWidth = 72.dp
 private val HourglassHeight = 90.dp
 
 /** 그림자가 물건에서 오른쪽 아래로 밀린 거리와, 물건이 선 줄에서 선반 뒤 모서리까지의 높이. */
-private val CastRight = 36.dp
-private val CastDown = 12.dp
+private val CastRight = 18.dp
+private val CastDown = 6.dp
 private val ShelfEdge = 10.dp
-private const val CAST_ALPHA = 0.34f
+private const val CAST_ALPHA = 0.18f
 
 /** 유리 바닥이 판자 윗면 가운데에 닿게 내리는 길이. */
 val HourglassSink = 6.dp

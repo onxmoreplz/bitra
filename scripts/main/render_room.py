@@ -700,7 +700,7 @@ def pack_cabinet(tmp):
     img = grade(finish_glass(cv2.imread(f"{tmp}/cabinet.png", cv2.IMREAD_UNCHANGED)), *CABINET_GRADE)
     dark = cv2.imread(f"{tmp}/cabinet_shadow.png", cv2.IMREAD_UNCHANGED).astype(np.float32)
     # 넓게 깔린 옅은 그늘은 덜고(벽·마루가 이미 밝기를 갖고 있다) 그림 가장자리에서 0 이 되게 한다
-    a = np.clip((dark[..., 3] / 255 - 0.30) / 0.70, 0, 1) * 0.72
+    a = np.clip((dark[..., 3] / 255 - 0.42) / 0.58, 0, 1) * 0.42
     ys, xs = np.mgrid[0:PX_H, 0:PX_W].astype(np.float32)
     rim = np.minimum(np.minimum(xs, PX_W - 1 - xs) / 60, np.minimum(ys, PX_H - 1 - ys) / 40)
     a = cv2.GaussianBlur(a, (0, 0), 2) * np.clip(rim, 0, 1)
