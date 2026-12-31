@@ -1,0 +1,3 @@
+
+
+12-30 22:01:34.934   660 17800 I am_anr  : [0,17491,com.habittracker.bitra,552091204,Input dispatching timed out (d5913b6 com.habittracker.bitra/com.habittracker.bitra.MainActivity is not responding. Waited 5001ms for MotionEvent(deviceId=29, eventTime=3413310110000, source=TOUCHSCREEN, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (509.0, 1195.0)]), policyFlags=0x62000000).]

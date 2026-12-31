@@ -1,0 +1,3 @@
+
+
+12-30 12:55:14.407   660 16644 I am_anr  : [0,16529,com.habittracker.bitra,552091204,Input dispatching timed out (Application does not have a focused window).]

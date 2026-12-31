@@ -1,0 +1,3 @@
+
+
+12-30 23:16:07.767   660  8027 I am_anr  : [0,7627,com.habittracker.bitra,552091204,Input dispatching timed out (abf0b74 com.habittracker.bitra/com.habittracker.bitra.MainActivity is not responding. Waited 5050ms for KeyEvent(deviceId=-1, eventTime=681606000000, source=KEYBOARD, displayId=-1, action=DOWN, flags=0x00000008, keyCode=TV_SATELLITE_BS(238), scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000).]
