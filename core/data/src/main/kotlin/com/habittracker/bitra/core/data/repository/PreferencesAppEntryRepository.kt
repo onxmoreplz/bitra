@@ -12,21 +12,30 @@ internal class PreferencesAppEntryRepository @Inject constructor(
 ) : AppEntryRepository {
     private val preferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
+    /** 임시, debug 빌드 전용 ([trialOliveStage]). 있으면 방금 이 단계로 자란 것으로 보인다. 진짜 기록은 건드리지 않는다. */
+    private val trialStage: Int? = context.trialOliveStage()
+
     override fun recordEntry(nowMillis: Long) {
         val last = if (preferences.contains(KEY_LAST_HOUR)) preferences.getLong(KEY_LAST_HOUR, 0L) else null
         if (!ActiveHours.isNewHour(last, nowMillis)) return
         preferences.edit()
-            .putInt(KEY_HOURS, activeHours() + 1)
+            .putInt(KEY_HOURS, countedHours() + 1)
             .putLong(KEY_LAST_HOUR, ActiveHours.hourOf(nowMillis))
             .apply()
     }
 
-    override fun activeHours(): Int = preferences.getInt(KEY_HOURS, 0)
+    override fun activeHours(): Int = trialStage?.let { it * TRIAL_STAGE_HOURS } ?: countedHours()
+
+    private fun countedHours(): Int = preferences.getInt(KEY_HOURS, 0)
 
     override fun seenGrowthStage(): Int? =
+        trialStage?.let { it - 1 } ?: countedSeenStage()
+
+    private fun countedSeenStage(): Int? =
         if (preferences.contains(KEY_SEEN_STAGE)) preferences.getInt(KEY_SEEN_STAGE, 0) else null
 
     override fun markGrowthStageSeen(stage: Int) {
+        if (trialStage != null) return
         preferences.edit().putInt(KEY_SEEN_STAGE, stage).apply()
     }
 
