@@ -100,13 +100,18 @@ class HabitListSizesScreenshotTest {
         warmPiles()
         compose.mainClock.autoAdvance = false
         compose.setContent { HabitTrackerTheme { LargeScreenFrame { frame -> Box(frame) { content() } } } }
-        compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
+        // 그릇의 기념일 구슬은 화면이 뜬 뒤 백그라운드에서 읽는다. 한 번에 흘리면 그릇이 빈 채로 찍힐 때가 있었다 (2027-01-01)
+        repeat(STEPS) {
+            Thread.sleep(STEP_MILLIS)
+            compose.mainClock.advanceTimeBy(STEP_MILLIS)
+        }
         compose.onRoot().captureRoboImage("src/test/screenshots/sizes/$name.png")
     }
 
     private companion object {
         // 병이 나타난 뒤 끈·이름표·벽 그림자가 0.3초 더 뜬다: 구슬 더미가 늦게 준비되어도 다 뜬 뒤에 찍도록 넉넉히 기다린다
-        const val SETTLE_MILLIS = 1500L
+        const val STEPS = 15
+        const val STEP_MILLIS = 100L
         const val TALL = "w411dp-h1400dp-xxhdpi"
         const val SMALL = "w320dp-h568dp-xhdpi"
         const val FOLD_OPEN = "w673dp-h841dp-xxhdpi"
