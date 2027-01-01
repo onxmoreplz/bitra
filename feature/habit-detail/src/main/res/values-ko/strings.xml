@@ -114,7 +114,10 @@
     <plurals name="habit_detail_history_all_notes">
         <item quantity="other">메모 %1$d개 모두 보기</item>
     </plurals>
+    <string name="habit_detail_gained_day">오늘 %1$s은 %2$s이에요.</string>
+    <string name="habit_detail_gained_birthday">오늘 %1$s은 생일이에요.</string>
     <string name="habit_detail_gained_kept">구슬 장식장에 넣어 두었어요</string>
     <string name="habit_detail_gained_count">%1$d 장식장 · %2$d / %3$d</string>
     <string name="habit_detail_gained_open">장식장에서 보기</string>
+    <string name="habit_detail_gained_close">닫기</string>
 </resources>

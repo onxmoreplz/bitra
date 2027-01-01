@@ -114,7 +114,10 @@
     <plurals name="habit_detail_history_all_notes">
         <item quantity="other">查看全部 %1$d 条留言</item>
     </plurals>
+    <string name="habit_detail_gained_day">今天%1$s是%2$s。</string>
+    <string name="habit_detail_gained_birthday">今天%1$s是你的生日。</string>
     <string name="habit_detail_gained_kept">已放进珠子陈列柜</string>
     <string name="habit_detail_gained_count">%1$d 陈列柜 · %2$d / %3$d</string>
     <string name="habit_detail_gained_open">在陈列柜中查看</string>
+    <string name="habit_detail_gained_close">关闭</string>
 </resources>

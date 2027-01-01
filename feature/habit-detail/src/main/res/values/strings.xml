@@ -126,7 +126,10 @@
         <item quantity="one">Show %1$d note</item>
         <item quantity="other">Show all %1$d notes</item>
     </plurals>
+    <string name="habit_detail_gained_day">Today is %1$s, %2$s.</string>
+    <string name="habit_detail_gained_birthday">Today, %1$s, is your birthday.</string>
     <string name="habit_detail_gained_kept">Kept safe in your bead cabinet</string>
     <string name="habit_detail_gained_count">%1$d cabinet · %2$d / %3$d</string>
     <string name="habit_detail_gained_open">See it in the cabinet</string>
+    <string name="habit_detail_gained_close">Close</string>
 </resources>

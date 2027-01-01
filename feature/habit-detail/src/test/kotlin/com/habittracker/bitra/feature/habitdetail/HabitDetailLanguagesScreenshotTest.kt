@@ -48,6 +48,9 @@ class HabitDetailLanguagesScreenshotTest(private val language: String) {
     @Test
     fun editHabitReminder() = capture("edit_habit_reminder") { EditHabitPageReminderPreview() }
 
+    @Test
+    fun gainedBead() = capture("habit_detail_gained_bead") { GainedBeadPreview() }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         warmPiles()
         compose.mainClock.autoAdvance = false

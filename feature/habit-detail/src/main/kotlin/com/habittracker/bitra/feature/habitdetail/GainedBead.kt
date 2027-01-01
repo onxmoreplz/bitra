@@ -6,7 +6,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -36,11 +35,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
+import com.habittracker.bitra.core.designsystem.component.BitraTextButton
 import com.habittracker.bitra.core.designsystem.component.ButtonBottomGap
 import com.habittracker.bitra.core.designsystem.component.Text
+import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.jarscene.beadName
+import com.habittracker.bitra.core.jarscene.dayName
 import com.habittracker.bitra.core.jarscene.rememberEventBeadPicture
+import com.habittracker.bitra.core.model.EventBead
 import com.habittracker.bitra.core.model.EventBeads
 import com.habittracker.bitra.core.model.EventDay
 import kotlin.math.PI
@@ -102,7 +105,8 @@ internal fun GainedBead(
                 onClick = { onIntent(HabitDetailIntent.DismissGained) },
             ),
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.navigationBarsPadding()) {
+            Spacer(modifier = Modifier.weight(1f))
             Spacer(
                 modifier = Modifier.size(BeadSide).drawBehind { drawGained(image, dust, progress()) },
             )
@@ -113,19 +117,44 @@ internal fun GainedBead(
                     .padding(top = 30.dp, start = 24.dp, end = 24.dp)
                     .graphicsLayer { alpha = part(progress(), WORDS_FROM, WORDS_END) },
             )
-        }
-        // 어두운 막 위라 밤의 버튼처럼 밝은 테를 두른다. 아래에 깔린 "구슬 담기"와 같은 자리다
-        HabitTrackerTheme(night = true) {
-            BitraButton(
-                text = stringResource(R.string.habit_detail_gained_open),
-                onClick = { onIntent(HabitDetailIntent.OpenBeadCabinet) },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(start = 24.dp, end = 24.dp, bottom = ButtonBottomGap)
-                    .graphicsLayer { alpha = part(progress(), WORDS_END, 1f) },
+            Spacer(modifier = Modifier.weight(1f))
+            GainedButtons(
+                onIntent = onIntent,
+                modifier = Modifier.graphicsLayer { alpha = part(progress(), WORDS_END, 1f) },
             )
         }
+    }
+}
+
+/**
+ * 닫기가 주 버튼이고, 장식장으로 가는 길은 그 위의 글자 버튼이다 (2027-01-02 사용자 요청).
+ * 어두운 막 위라 밤의 버튼처럼 밝은 테를 두른다. 닫기는 아래에 깔린 "구슬 담기"와 같은 자리다.
+ */
+@Composable
+private fun GainedButtons(onIntent: (HabitDetailIntent) -> Unit, modifier: Modifier = Modifier) {
+    HabitTrackerTheme(night = true) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
+            BitraTextButton(
+                text = stringResource(R.string.habit_detail_gained_open),
+                onClick = { onIntent(HabitDetailIntent.OpenBeadCabinet) },
+            )
+            BitraButton(
+                text = stringResource(R.string.habit_detail_gained_close),
+                onClick = { onIntent(HabitDetailIntent.DismissGained) },
+                modifier = Modifier.padding(start = 24.dp, top = 4.dp, end = 24.dp, bottom = ButtonBottomGap),
+            )
+        }
+    }
+}
+
+/** 왜 이 구슬을 받았는지 한 줄: "오늘 4월 12일은 인류 우주 비행의 날이에요." */
+@Composable
+private fun gainedReason(gained: EventDay): String {
+    val date = rememberDateFormat("MMMMd").format(gained.date)
+    return if (gained.bead == EventBead.BIRTHDAY) {
+        stringResource(R.string.habit_detail_gained_birthday, date)
+    } else {
+        stringResource(R.string.habit_detail_gained_day, date, stringResource(gained.bead.dayName)).withKoreanCopula()
     }
 }
 
@@ -139,11 +168,18 @@ private fun GainedWords(gained: EventDay, count: Int, modifier: Modifier = Modif
             textAlign = TextAlign.Center,
         )
         Text(
+            text = gainedReason(gained),
+            style = MaterialTheme.typography.bodyLarge,
+            color = Words,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 10.dp),
+        )
+        Text(
             text = stringResource(R.string.habit_detail_gained_kept),
             style = MaterialTheme.typography.bodyMedium,
             color = WordsSoft,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = 4.dp),
         )
         val total = remember(gained.date.year) { EventBeads.calendar(gained.date.year).size }
         Text(
