@@ -22,7 +22,7 @@ class OlivePopupScreenshotTest {
     val compose = createComposeRule()
 
     @Test
-    fun statusOfASapling() = capture("ko/olive_status_first") { OliveStatusPreview(hours = 3) }
+    fun statusOfASapling() = capture("ko/olive_status_first") { OliveStatusPreview(hours = 1) }
 
     @Test
     fun status() = capture("ko/olive_status") { OliveStatusPreview() }

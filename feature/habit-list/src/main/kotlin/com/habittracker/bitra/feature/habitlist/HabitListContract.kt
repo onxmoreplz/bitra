@@ -1,5 +1,6 @@
 package com.habittracker.bitra.feature.habitlist
 
+import com.habittracker.bitra.core.domain.OliveGrowth
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.DayPart

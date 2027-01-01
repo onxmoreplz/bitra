@@ -18,5 +18,5 @@ internal fun OliveGrowthPreview(stage: Int = GROWTH_PREVIEW_STAGE) {
     HabitTrackerTheme { OliveGrowthContent(stage = stage, onOpenStatus = {}, onDismiss = {}) }
 }
 
-private const val STATUS_PREVIEW_HOURS = 338
+private const val STATUS_PREVIEW_HOURS = 80
 private const val GROWTH_PREVIEW_STAGE = 7

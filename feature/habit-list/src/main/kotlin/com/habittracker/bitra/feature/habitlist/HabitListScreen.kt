@@ -51,6 +51,7 @@ import com.habittracker.bitra.core.designsystem.component.rememberRoomLight
 import com.habittracker.bitra.core.designsystem.component.shelfSlotsPerRow
 import com.habittracker.bitra.core.designsystem.motion.entrance
 import com.habittracker.bitra.core.designsystem.motion.rememberEntrance
+import com.habittracker.bitra.core.domain.OliveGrowth
 import com.habittracker.bitra.core.model.DayPart
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle

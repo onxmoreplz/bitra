@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.habitlist
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
+import com.habittracker.bitra.core.domain.OliveGrowth
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.DayPart
@@ -165,6 +166,6 @@ internal fun HabitListScreenOliveGrewPreview() {
     }
 }
 
-private const val GREW_PREVIEW_HOURS = 100
+private const val GREW_PREVIEW_HOURS = 8
 internal const val WOOD_PREVIEW_BEADS = 34
 internal const val WHITE_PREVIEW_BEADS = 7

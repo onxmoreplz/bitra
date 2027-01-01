@@ -2,6 +2,7 @@ package com.habittracker.bitra.core.data.repository
 
 import android.content.Context
 import com.habittracker.bitra.core.domain.ActiveHours
+import com.habittracker.bitra.core.domain.OliveGrowth
 import com.habittracker.bitra.core.model.DiaryHalf
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -24,7 +25,7 @@ internal class PreferencesAppEntryRepository @Inject constructor(
             .apply()
     }
 
-    override fun activeHours(): Int = trialStage?.let { it * TRIAL_STAGE_HOURS } ?: countedHours()
+    override fun activeHours(): Int = trialStage?.let(OliveGrowth::hoursAt) ?: countedHours()
 
     private fun countedHours(): Int = preferences.getInt(KEY_HOURS, 0)
 
