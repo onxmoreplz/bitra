@@ -11,13 +11,16 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.imageResource
@@ -36,18 +39,15 @@ import kotlin.math.exp
 import kotlin.math.roundToInt
 
 /**
- * 한 달에 거는 도자기 이름표와 황동 핀 (2027-01-01 사용자 선택). 글을 쓴 날에는 흰 유약의 이름표가, 고른 날에는 같은 모양에
- * 짙은 철유를 입힌 것이 걸린다. 넷이 조금씩 달라 나란히 걸려도 찍어 낸 것처럼 보이지 않는다.
+ * 한 달에 거는 도자기 이름표와 황동 핀 (2027-01-01 사용자 선택). 글을 쓴 날에는 흰 유약의 이름표가 걸린다.
+ * 넷이 조금씩 달라 나란히 걸려도 찍어 낸 것처럼 보이지 않는다.
  */
 @Stable
 internal class CeramicTagArt(
     private val white: List<ImageBitmap>,
-    private val iron: List<ImageBitmap>,
     val pin: ImageBitmap,
 ) {
     fun white(variant: Int): ImageBitmap = white[variant.mod(white.size)]
-
-    fun iron(variant: Int): ImageBitmap = iron[variant.mod(iron.size)]
 }
 
 @Composable
@@ -58,14 +58,8 @@ internal fun rememberCeramicTagArt(): CeramicTagArt {
         ImageBitmap.imageResource(R.drawable.diary_tag_white_3),
         ImageBitmap.imageResource(R.drawable.diary_tag_white_4),
     )
-    val iron = listOf(
-        ImageBitmap.imageResource(R.drawable.diary_tag_iron_1),
-        ImageBitmap.imageResource(R.drawable.diary_tag_iron_2),
-        ImageBitmap.imageResource(R.drawable.diary_tag_iron_3),
-        ImageBitmap.imageResource(R.drawable.diary_tag_iron_4),
-    )
     val pin = ImageBitmap.imageResource(R.drawable.diary_pin)
-    return remember(white, iron, pin) { CeramicTagArt(white, iron, pin) }
+    return remember(white, pin) { CeramicTagArt(white, pin) }
 }
 
 /**
@@ -89,28 +83,28 @@ internal fun variantOf(date: LocalDate): Int =
     (date.toEpochDay() + date.toEpochDay() * VARIANT_STEP / WEEK_DAYS).toInt()
 
 /**
- * 이름표 한 장의 움직임. [hung] 은 걸리는 동안 0(아직 없다)에서 1(멎었다)까지, [glaze] 는 흰 유약 0 에서 철유 1 까지다.
+ * 이름표 한 장의 움직임. [hung] 은 걸리는 동안 0(아직 없다)에서 1(멎었다)까지, [ring] 은 고른 날의 테가 나타난 정도다.
  * 두 값은 그리기 단계에서만 읽는다 (CMP-03).
  */
 @Stable
-internal class TagMotion(private val hanging: State<Float>, private val glazing: State<Float>) {
+internal class TagMotion(private val hanging: State<Float>, private val ringing: State<Float>) {
     val hung: Float get() = hanging.value
-    val glaze: Float get() = glazing.value
+    val ring: Float get() = ringing.value
 }
 
 @Composable
 internal fun rememberTagMotion(tag: DayTag): TagMotion {
     val hanging = remember { Animatable(if (tag.arrives) 0f else 1f) }
-    val glazing = animateFloatAsState(
+    val ringing = animateFloatAsState(
         targetValue = if (tag.picked) 1f else 0f,
-        animationSpec = tween(GLAZE_MILLIS),
-        label = "tagGlaze",
+        animationSpec = tween(RING_MILLIS),
+        label = "pickedRing",
     )
     LaunchedEffect(hanging) {
         // 글 화면이 물러난 뒤에 걸린다
         if (hanging.value < 1f) hanging.animateTo(1f, tween(HANG_MILLIS, HANG_DELAY_MILLIS, LinearEasing))
     }
-    return remember(hanging, glazing) { TagMotion(hanging.asState(), glazing) }
+    return remember(hanging, ringing) { TagMotion(hanging.asState(), ringing) }
 }
 
 /**
@@ -133,10 +127,22 @@ internal fun Modifier.ceramicTag(
         rotate(pose.degrees, pin)
         scale(pose.scale, pose.scale, pin)
     }) {
-        val glaze = motion.glaze
-        if (glaze < 1f) drawHung(art.white(tag.variant), scale, filter, pose.alpha)
-        if (glaze > 0f) drawHung(art.iron(tag.variant), scale, filter, pose.alpha * glaze)
+        drawHung(art.white(tag.variant), scale, filter, pose.alpha)
     }
+}
+
+/** 고른 날의 가는 테. 이름표와 조금 떨어져 두르고, 이름표가 흔들려도 제자리에 있다. 글이 없는 날도 자리와 크기가 같다. */
+internal fun Modifier.pickedRing(motion: TagMotion, scale: Float, color: Color): Modifier = drawBehind {
+    if (motion.ring <= 0f) return@drawBehind
+    val ring = Size((RingSize.width * scale).toPx(), (RingSize.height * scale).toPx())
+    drawRoundRect(
+        color = color,
+        topLeft = Offset((size.width - ring.width) / 2f, (size.height - ring.height) / 2f),
+        size = ring,
+        cornerRadius = CornerRadius((RingCorner * scale).toPx()),
+        alpha = motion.ring,
+        style = Stroke(RingLine.toPx()),
+    )
 }
 
 /** 이름표에 적힌 글자를 이름표와 한 몸으로 움직인다. 이름표를 그리는 자리와 크기가 같아야 한다. */
@@ -193,8 +199,11 @@ private val StillPose = HangingPose(degrees = 0f, scale = 1f, alpha = 1f)
 private const val VARIANT_STEP = 2
 private const val FUTURE_PIN = 0.45f
 
-/** 흰 유약에서 철유로 바뀌는 시간. */
-private const val GLAZE_MILLIS = 260
+/** 고른 날의 테: 이름표(31×41.5dp)와 사이를 2.5dp 쯤 둔다. */
+private val RingSize = DpSize(37.dp, 47.5.dp)
+private val RingCorner = 9.5.dp
+private val RingLine = 1.3.dp
+private const val RING_MILLIS = 220
 private const val HANG_MILLIS = 1_600
 private const val HANG_DELAY_MILLIS = 360
 

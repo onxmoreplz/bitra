@@ -33,12 +33,12 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
-import com.habittracker.bitra.core.designsystem.component.PickedDot
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.WEEK_DAYS
@@ -59,7 +59,7 @@ import java.time.format.TextStyle as DateNameStyle
 
 /**
  * 벽에 건 한 달 (2027-01-01 사용자 선택 "도자기 이름표"). 날마다 작은 황동 핀이 박혀 있고, 글을 쓰면 도자기 이름표가 걸린다.
- * 고른 날은 같은 이름표에 짙은 철유를 입힌다. 글이 없는 날을 고르면 숫자 아래 점 하나를 찍는다. 오늘은 숫자가 흙색이다.
+ * 고른 날은 글이 있든 없든 숫자를 굵게 하고 가는 테를 두를 뿐, 바탕을 칠하거나 점을 찍지 않는다. 오늘은 숫자가 흙색이다.
  * 칸의 높이([dayHeight])는 부르는 쪽이 화면에 맞춰 정한다 ([MonthHeadHeight] 를 뺀 나머지를 주의 수로 나눈다).
  */
 @Composable
@@ -212,6 +212,7 @@ private fun DayCell(
 ) {
     val entryLabel = stringResource(R.string.diary_has_entry)
     val motion = rememberTagMotion(tag)
+    val ring = PressInk
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
@@ -226,6 +227,7 @@ private fun DayCell(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxSize()
+                .pickedRing(motion = motion, scale = scale, color = ring)
                 .ceramicTag(tag = tag, art = art, light = light, motion = motion, scale = scale)
                 .then(if (tag.written) Modifier.swingingWith(motion, scale) else Modifier),
         ) {
@@ -236,7 +238,6 @@ private fun DayCell(
                 softWrap = false,
                 modifier = Modifier.offset(y = NumberDrop * scale),
             )
-            if (!tag.written) PickedDot(selected = tag.picked, modifier = Modifier.offset(y = DotDrop * scale))
         }
     }
 }
@@ -244,13 +245,15 @@ private fun DayCell(
 /** 이름표의 숫자는 유약 아래 눌러 찍은 것이다: 눌린 아래쪽 가장자리에 빛이 걸린다. */
 @Composable
 private fun dayNumberStyle(tag: DayTag, scale: Float): TextStyle {
-    val size = (DIGIT_SIZE * scale).textDp
-    if (!tag.written) return DigitStyle.copy(fontSize = size)
+    val digit = DigitStyle.copy(
+        fontSize = (DIGIT_SIZE * scale).textDp,
+        fontWeight = if (tag.picked) FontWeight.Bold else FontWeight.Light,
+    )
+    if (!tag.written) return digit
     val pressed = with(LocalDensity.current) { PressDepth.toPx() }
-    return DigitStyle.copy(
-        fontSize = size,
+    return digit.copy(
         shadow = Shadow(
-            color = if (tag.picked) IronPressLight else WhitePressLight,
+            color = WhitePressLight,
             offset = Offset(pressed * PRESS_LEAN, pressed),
             blurRadius = pressed * PRESS_BLUR,
         ),
@@ -259,7 +262,6 @@ private fun dayNumberStyle(tag: DayTag, scale: Float): TextStyle {
 
 @Composable
 private fun dayNumberInk(tag: DayTag, isToday: Boolean): Color = when {
-    tag.written && tag.picked -> IronNumber
     // 이름표는 밤에도 희므로 그 위의 글자는 낮과 같다
     tag.written -> if (isToday) TodayNumber else WhiteNumber
     isToday -> TodayInk.now
@@ -295,17 +297,14 @@ internal val MonthHeadHeight = HeadingHeight + WeekdayHeight
 private val FullCellHeight = 52.dp
 private val FullCellWidth = 42.dp
 
-/** 구멍 아래로 내려온 숫자의 자리와, 고른 날의 점. */
+/** 구멍 아래로 내려온 숫자의 자리. */
 private val NumberDrop = 4.dp
-private val DotDrop = 20.dp
 
-/** 흰 유약 위의 철 안료, 철유 위의 흰 흙. */
+/** 흰 유약 위의 철 안료. */
 private val WhiteNumber = Color(0xFF4A3B30)
-private val IronNumber = Color(0xFFF1E6D6)
 private val TodayNumber = Color(0xFFA04A2C)
 private val TodayInk = DayNight(day = TodayNumber, night = NightTones.Clay)
 private val WhitePressLight = Color(0xE6FFFFFF)
-private val IronPressLight = Color(0x99000000)
 private val PressDepth = 0.7.dp
 private const val PRESS_LEAN = 0.6f
 private const val PRESS_BLUR = 0.6f

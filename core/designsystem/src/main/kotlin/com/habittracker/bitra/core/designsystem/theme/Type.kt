@@ -29,8 +29,11 @@ private const val TABULAR_NUMBERS = "tnum"
  */
 val GowunDodum = FontFamily(Font(R.font.gowun_dodum_regular, FontWeight.Normal))
 
-/** 숫자용 가는 세리프 (시안의 Fraunces). 담은 수처럼 크게 보여줄 숫자에만 쓴다. */
-val Fraunces = FontFamily(Font(R.font.fraunces_light, FontWeight.Light))
+/** 숫자용 가는 세리프 (시안의 Fraunces). 담은 수처럼 크게 보여줄 숫자에만 쓴다. 굵은 것은 다이어리에서 고른 날의 숫자다. */
+val Fraunces = FontFamily(
+    Font(R.font.fraunces_light, FontWeight.Light),
+    Font(R.font.fraunces_bold, FontWeight.Bold),
+)
 
 private val BaseTypography = Typography(
     // 쓰지 않는 크기도 기기 기본 글꼴로 떨어지지 않게 앱 글꼴로 채운다 (2026-12-17)

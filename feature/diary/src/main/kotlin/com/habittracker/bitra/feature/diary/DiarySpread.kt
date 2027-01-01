@@ -19,9 +19,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.habittracker.bitra.core.designsystem.component.PickedDot
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.theme.textDp
@@ -103,7 +103,7 @@ private fun MonthEntries(
     }
 }
 
-/** 글 한 편: 날짜와 그 아래 글의 첫 줄. 누르면 달력에서 그날을 고른 것과 같다. 고른 날에는 점을 찍는다. */
+/** 글 한 편: 날짜와 그 아래 글의 첫 줄. 누르면 달력에서 그날을 고른 것과 같다. 고른 날은 날짜가 굵다. */
 @Composable
 private fun EntryLine(entry: DiaryEntry, isSelected: Boolean, onClick: () -> Unit) {
     Column(
@@ -113,10 +113,11 @@ private fun EntryLine(entry: DiaryEntry, isSelected: Boolean, onClick: () -> Uni
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { selected = isSelected },
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (isSelected) PickedDot(selected = true, modifier = Modifier.padding(end = EntryDotGap))
-            Text(text = shortDate(entry.date), style = EntryDateStyle, color = PressSoft)
-        }
+        Text(
+            text = shortDate(entry.date),
+            style = if (isSelected) PickedDateStyle else EntryDateStyle,
+            color = if (isSelected) PressInk else PressSoft,
+        )
         Text(
             text = remember(entry.body) { entry.body.lineSequence().first(String::isNotBlank) },
             style = PageSmallText,
@@ -128,6 +129,7 @@ private fun EntryLine(entry: DiaryEntry, isSelected: Boolean, onClick: () -> Uni
 }
 
 private val EntryDateStyle = PageSmallText.copy(fontSize = 12.textDp, lineHeight = 18.textDp)
+private val PickedDateStyle = EntryDateStyle.copy(fontWeight = FontWeight.Bold)
 private val SpreadDayHeight = 58.dp
 
 /** 화면 끝에서, 그리고 가운데 선에서 띄우는 폭. */
@@ -140,4 +142,3 @@ private val LineTop = 14.dp
 private val LineBottom = 18.dp
 private val DateBottom = 20.dp
 private val EntryHeight = 58.dp
-private val EntryDotGap = 6.dp

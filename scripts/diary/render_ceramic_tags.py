@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """다이어리 한 달에 거는 도자기 이름표와 황동 핀을 찍는다 (2027-01-01 사용자 선택). Blender Cycles: pip install bpy==5.3.1
 
-글을 쓴 날에는 흰 유약의 이름표가, 고른 날에는 같은 이름표에 짙은 철유를 입힌 것이 걸린다. 안 쓴 날은 핀만 있다.
+글을 쓴 날에는 흰 유약의 이름표가 걸린다. 안 쓴 날은 핀만 있다.
 손으로 빚은 것처럼 넷이 조금씩 다르다: 둘레, 걸린 각도, 흙 점. 유약은 모서리에서 얇아져 흙색이 비치고 구멍 둘레에 고인다.
 해는 왼쪽 위에서 들고 그림자는 오른쪽 아래로 짧게 진다. 둘레가 비치는 그림이라 밤의 어두운 벽에도 그대로 얹힌다.
 숫자는 앱이 얹는다. 치수는 `CeramicTag.kt` 와 같아야 한다.
@@ -36,7 +36,7 @@ SHADE = (0.20, 0.155, 0.12)         # 그림자의 색
 RING = 144
 
 
-def glaze(name, seed, body, flow, thick, thin, rough, specks):
+def glaze(name, seed, body, flow, thick, thin, rough):
     """유약을 입힌 흙. thick 은 고인 곳, body 와 flow 는 고른 면의 두 색, thin 은 모서리에서 얇아진 곳의 색이다."""
     m, nt, out = material(name)
     calc = lambda op, a, b=0.0: math_node(nt, op, a, b)  # noqa: E731
@@ -51,22 +51,16 @@ def glaze(name, seed, body, flow, thick, thin, rough, specks):
     wander = calc("ADD", calc("MULTIPLY", calc("SUBTRACT", cloud(1.1, 1.0), 0.5), 1.5), calc("MULTIPLY", calc("SUBTRACT", cloud(7.0, 3.0), 0.5), 0.5))
     ragged = calc("ADD", edge.outputs["Fac"], calc("MULTIPLY", wander, calc("MINIMUM", calc("MULTIPLY", edge.outputs["Fac"], 2.5), 1.0)))
     base = mix(nt, ramp(nt, cloud(0.9, 3.0), [(0.36, (0, 0, 0)), (0.66, (1, 1, 1))]), (*body, 1), (*flow, 1))
-    if not specks:
-        # 철유가 흘러내리며 남긴 얼룩
-        down = add(nt, "ShaderNodeMapping", {"Vector": co, "Scale": (3.4, 1.3, 1.0)}).outputs[0]
-        hair = add(nt, "ShaderNodeTexNoise", {"Vector": down, "Scale": 2.6, "Detail": 7.0, "Roughness": 0.68}).outputs[0]
-        base = mix(nt, calc("MULTIPLY", ramp(nt, hair, [(0.50, (0, 0, 0)), (0.78, (1, 1, 1))]), 0.38), base, (*(c * 0.42 for c in thin), 1))
     base = mix(nt, calc("MULTIPLY", pool.outputs["Fac"], 0.75), base, (*thick, 1))
-    if specks:
-        dot = ramp(nt, cloud(9.0, 0.5), [(0.755, (0, 0, 0)), (0.80, (1, 1, 1))])
-        base = mix(nt, calc("MULTIPLY", dot, 0.45), base, (0.30, 0.20, 0.12, 1))
+    dot = ramp(nt, cloud(9.0, 0.5), [(0.755, (0, 0, 0)), (0.80, (1, 1, 1))])
+    base = mix(nt, calc("MULTIPLY", dot, 0.45), base, (0.30, 0.20, 0.12, 1))
     bare = ramp(nt, ragged, [(0.42, (0, 0, 0)), (1.05, (1, 1, 1))])
     col = mix(nt, bare, base, (*thin, 1))
     skin = calc("ADD", calc("MULTIPLY", cloud(1.5, 2.0), 0.9), calc("MULTIPLY", cloud(14.0, 2.0), 0.035))
     bump = add(nt, "ShaderNodeBump", {"Strength": 0.20, "Distance": 0.10, "Height": skin}).outputs[0]
     shader = add(nt, "ShaderNodeBsdfPrincipled", {
-        "Base Color": col, "Normal": bump, "Specular IOR Level": 0.5 if specks else 0.25, "Coat Weight": 0.55 if specks else 0.40, "Coat Roughness": rough * 0.55,
-        "Roughness": calc("ADD", rough, calc("MULTIPLY", bare, 0.30)), "Subsurface Weight": 0.10 if specks else 0.0,
+        "Base Color": col, "Normal": bump, "Specular IOR Level": 0.5, "Coat Weight": 0.55, "Coat Roughness": rough * 0.55,
+        "Roughness": calc("ADD", rough, calc("MULTIPLY", bare, 0.30)), "Subsurface Weight": 0.10,
         "Subsurface Scale": 0.08})
     nt.links.new(shader.outputs[0], out.inputs[0])
     return m
@@ -213,16 +207,11 @@ def cut(sc, name):
 
 def main():
     for seed in range(1, 2 if QUICK else 5):
-        for name, skin in (("white", dict(body=(0.800, 0.770, 0.716), flow=(0.765, 0.727, 0.662), thick=(0.845, 0.828, 0.792),
-                                          thin=(0.49, 0.345, 0.225),
-                                          rough=0.24, specks=True)),
-                           ("iron", dict(body=(0.021, 0.012, 0.009), flow=(0.034, 0.018, 0.011), thick=(0.012, 0.007, 0.005),
-                                         thin=(0.27, 0.115, 0.048),
-                                         rough=0.17, specks=False))):
-            sc = stage()
-            tag(seed, glaze(name, seed, **skin))
-            pin(brass(), 0.74)
-            cut(sc, f"diary_tag_{name}_{seed}")
+        sc = stage()
+        tag(seed, glaze("white", seed, body=(0.800, 0.770, 0.716), flow=(0.765, 0.727, 0.662), thick=(0.845, 0.828, 0.792),
+                        thin=(0.49, 0.345, 0.225), rough=0.24))
+        pin(brass(), 0.74)
+        cut(sc, f"diary_tag_white_{seed}")
     sc = stage()
     pin(brass(), 0.42)
     cut(sc, "diary_pin")
