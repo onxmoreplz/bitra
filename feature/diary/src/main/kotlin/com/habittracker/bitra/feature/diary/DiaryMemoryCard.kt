@@ -12,8 +12,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.Text
-import com.habittracker.bitra.core.designsystem.theme.textDp
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.MaruBuri
+import com.habittracker.bitra.core.designsystem.theme.NightTones
+import com.habittracker.bitra.core.designsystem.theme.textDp
 
 /** 모아보기 맨 위의 한 토막: 일 년 전(없으면 한 달 전) 오늘 쓴 글의 첫머리. 누르면 그 글이 열린다. */
 @Composable
@@ -29,7 +31,7 @@ internal fun MemoryCard(memory: DiaryMemory, onClick: () -> Unit, modifier: Modi
             .pageSides()
             .padding(vertical = 14.dp),
     ) {
-        Text(text = stringResource(title), style = TitleStyle)
+        Text(text = stringResource(title), style = TitleStyle, color = TitleInk.now)
         Text(
             text = memory.entry.body,
             style = PageSmallText,
@@ -46,6 +48,6 @@ private val TitleStyle = TextStyle(
     fontFamily = MaruBuri,
     fontSize = 12.textDp,
     lineHeight = 17.textDp,
-    color = Color(0xFF8A6A50),
 )
+private val TitleInk = DayNight(day = Color(0xFF8A6A50), night = NightTones.Clay)
 private const val MEMORY_LINES = 3

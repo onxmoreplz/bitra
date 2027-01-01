@@ -14,13 +14,13 @@ import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.model.DayPart
 import java.time.YearMonth
 
-/** 밤: 등 아래의 종이 한 쪽 (2026-12-28). */
+/** 밤: 어두운 벽에 걸린 이름표 (2027-01-01). */
 @Preview
 @Composable
 internal fun DiaryListNightPreview() {
     HabitTrackerTheme(night = true) {
         DiaryListScreen(
-            state = listState(PreviewEntries),
+            state = fullState(),
             onIntent = {},
             onBack = {},
             light = rememberCloseUpLight(DayPart.NIGHT),

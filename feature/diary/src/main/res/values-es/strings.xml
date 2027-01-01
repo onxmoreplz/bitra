@@ -4,6 +4,7 @@
     <string name="diary_previous_month">Mes anterior</string>
     <string name="diary_next_month">Mes siguiente</string>
     <string name="diary_empty_today">Aún no hay entrada.</string>
+    <string name="diary_first_page">¿Escribimos la primera página?</string>
     <string name="diary_empty_past">No hay entrada para este día.</string>
     <string name="diary_has_entry">Tiene una entrada</string>
     <string name="diary_button_write">Escribir</string>

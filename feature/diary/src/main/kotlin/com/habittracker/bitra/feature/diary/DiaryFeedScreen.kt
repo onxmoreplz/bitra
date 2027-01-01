@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
-import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.diaryHalfName
@@ -67,8 +66,7 @@ internal fun DiaryFeedRoute(
         }
     }
     DiaryFeedScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack, light = light)
-    // 종이는 밤에도 밝다
-    NightSystemBars(night = false)
+    DiarySystemBars()
 }
 
 /** 모아보기: "12/23 (수)" 한 줄 아래에 글. 해가 바뀌는 곳에만 작은 제목을 둔다. 누르면 그 글이 읽기 모드로 열린다. */
@@ -80,7 +78,7 @@ internal fun DiaryFeedScreen(
     modifier: Modifier = Modifier,
     light: RoomLight = rememberCloseUpLight(null),
 ) {
-    PaperScreen(light = light, modifier = modifier) {
+    DiaryWall(light = light, modifier = modifier) {
         Column(
             modifier = Modifier
                 .windowInsetsPadding(
@@ -176,6 +174,7 @@ private fun YearLabel(date: LocalDate) {
     Text(
         text = text,
         style = YearStyle,
+        color = PressSoft,
         modifier = Modifier.pageSides().padding(top = YearTop, bottom = YearBottom),
     )
 }
@@ -199,6 +198,7 @@ private fun FeedRow(entry: DiaryEntry, query: String, onClick: () -> Unit) {
         Text(
             text = shortDate(entry.date),
             style = DayStyle,
+            color = PressSoft,
             modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
         )
         if (query.isBlank()) {
@@ -211,8 +211,9 @@ private fun FeedRow(entry: DiaryEntry, query: String, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
         } else {
+            val found = FoundInk.now
             Text(
-                text = remember(entry.body, query) { foundText(entry.body, query) },
+                text = remember(entry.body, query, found) { foundText(entry.body, query, found) },
                 style = PageSmallText,
                 color = PressInk,
                 maxLines = BODY_LINES,
@@ -227,13 +228,11 @@ private val YearStyle = TextStyle(
     fontSize = 13.textDp,
     lineHeight = 18.textDp,
     letterSpacing = 0.6.textDp,
-    color = PressSoft,
 )
 private val DayStyle = TextStyle(
     fontFamily = GowunDodum,
     fontSize = 12.textDp,
     lineHeight = 16.textDp,
-    color = PressSoft,
 )
 private val DateGap = 6.dp
 private val RowPadding = 18.dp

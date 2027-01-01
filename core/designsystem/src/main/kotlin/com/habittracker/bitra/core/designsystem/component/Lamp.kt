@@ -31,22 +31,13 @@ fun Modifier.lampLit(light: RoomLight, bleed: Dp = LAYER_BLEED, lamp: DrawScope.
 
 /**
  * 등 아래에 놓인 종이와 책 (탁상 달력, 노트). 종이에 적힌 글자까지 함께 받으므로 글자색을 바꾸지 않아도 낮처럼 읽힌다.
- * 둘레가 비치는 그림에 쓴다. 화면을 가득 채운 종이는 [pageLit] 이 가볍다.
+ * 둘레가 비치는 그림에 쓴다.
  */
 fun Modifier.paperLit(light: RoomLight, lamp: DrawScope.() -> Lamp): Modifier = drawWithContent {
     val (centre, edge) = light.paper()
     val filter = if (centre == Color.White) null else ColorFilter.tint(centre, BlendMode.Modulate)
     val falloff = Color(edge.red / centre.red, edge.green / centre.green, edge.blue / centre.blue)
     drawUnderLamp(filter, falloff, LAYER_BLEED, lamp)
-}
-
-/** 화면을 가득 채운 불투명한 종이(일기 한 쪽, 모아보기, 기록)를 등 아래에 둔다. 층을 따로 만들지 않아 스크롤이 가볍다. */
-fun Modifier.pageLit(light: RoomLight): Modifier = drawWithContent {
-    drawContent()
-    val (centre, edge) = light.paper()
-    if (edge == Color.White) return@drawWithContent
-    val center = Offset(size.width / 2f, size.height * PAGE_LAMP)
-    drawRect(lampBrush(centre, edge, Lamp(center, size.maxDimension * PAGE_REACH)), blendMode = BlendMode.Modulate)
 }
 
 /**
@@ -118,7 +109,3 @@ private val HaloLight = Color(0xFFFFF4E6)
 private val HaloFade = listOf(0f to 1f, 0.25f to 0.80f, 0.5f to 0.40f, 0.75f to 0.11f, 1f to 0f)
 private const val HALO_ALPHA = 0.28f
 private const val HALO_CENTER = 0.42f
-
-/** 가득 찬 종이에서 등이 비추는 높이와 닿는 거리 (화면에 대한 비율). */
-private const val PAGE_LAMP = 0.36f
-private const val PAGE_REACH = 0.8f

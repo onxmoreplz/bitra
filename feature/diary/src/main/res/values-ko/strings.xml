@@ -3,10 +3,11 @@
     <string name="diary_previous_month">이전 달</string>
     <string name="diary_next_month">다음 달</string>
     <string name="diary_empty_today">아직 일기가 없어요.</string>
+    <string name="diary_first_page">첫 장을 써 볼까요?</string>
     <string name="diary_empty_past">이 날은 작성된 일기가 없어요.</string>
     <string name="diary_has_entry">일기 있음</string>
-    <string name="diary_button_write">일기 쓰기</string>
-    <string name="diary_button_read">일기 보기</string>
+    <string name="diary_button_write">쓰기</string>
+    <string name="diary_button_read">읽기</string>
     <string name="diary_goal_month">%1$s 목표</string>
     <string name="diary_goal_hint_month">목표가 무엇인가요</string>
     <string name="diary_goal_save">저장</string>

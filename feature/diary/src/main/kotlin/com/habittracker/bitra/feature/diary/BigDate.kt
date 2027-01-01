@@ -22,7 +22,7 @@ import java.util.Locale
 
 /**
  * 한 쪽의 머리에 놓인 날짜 (2026-12-28): 크고 가는 숫자 하나와, 그 옆에 달과 요일 두 줄. 화면 낭독기는 긴 날짜로 읽는다.
- * 글과 같은 종이에 있어 글을 스크롤하면 함께 올라간다.
+ * 글과 함께 놓여 있어 글을 스크롤하면 함께 올라간다.
  */
 @Composable
 internal fun BigDate(date: LocalDate, modifier: Modifier = Modifier) {
@@ -58,5 +58,5 @@ internal fun BigDate(date: LocalDate, modifier: Modifier = Modifier) {
     }
 }
 
-private val DayStyle = TextStyle(fontFamily = Fraunces, fontSize = 88.textDp, lineHeight = 96.textDp)
+private val DayStyle = TextStyle(fontFamily = Fraunces, fontSize = 76.textDp, lineHeight = 84.textDp)
 private val NameStyle = TextStyle(fontFamily = MaruBuri, fontSize = 16.textDp, lineHeight = 24.textDp)

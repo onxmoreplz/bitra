@@ -39,10 +39,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.habittracker.bitra.core.designsystem.component.BitraAccent
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
-import com.habittracker.bitra.core.designsystem.component.BitraWalnut
-import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.rememberCloseUpLight
@@ -70,12 +69,11 @@ internal fun DiaryEditorRoute(
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { currentOnIntent(DiaryEditorIntent.Flush) }
     DisposableEffect(viewModel) { onDispose { currentOnIntent(DiaryEditorIntent.Flush) } }
     DiaryEditorScreen(state = state, onIntent = viewModel::onIntent, light = light)
-    // 종이는 밤에도 밝다
-    NightSystemBars(night = false)
+    DiarySystemBars()
 }
 
 /**
- * 글 한 편 (2026-12-28): 목록과 같은 종이 한 쪽에 큰 날짜와 글만 있다. 이미 쓴 글은 읽기 모드로 열려 키보드가 뜨지 않고, "수정"을
+ * 글 한 편 (2026-12-28): 목록과 같은 흰 벽에 큰 날짜와 글만 있다. 이미 쓴 글은 읽기 모드로 열려 키보드가 뜨지 않고, "수정"을
  * 누르면 편집 모드가 된다. "완료"나 뒤로 가기는 묻지 않고 저장하며, 글을 모두 지웠을 때만 묻는다. 본문 글꼴은 고운돋움이다.
  */
 @Composable
@@ -85,7 +83,7 @@ internal fun DiaryEditorScreen(
     modifier: Modifier = Modifier,
     light: RoomLight = rememberCloseUpLight(null),
 ) {
-    PaperScreen(light = light, modifier = modifier) {
+    DiaryWall(light = light, modifier = modifier) {
         Column(modifier = Modifier.safeDrawingPadding()) {
             PageHeader(state = state, onIntent = onIntent)
             if (!state.isLoading) {
@@ -94,14 +92,13 @@ internal fun DiaryEditorScreen(
             }
         }
     }
-    // 묻는 창은 종이 밖이라 밤에는 어둡다
     if (state.question != null) {
         DiaryTypography { DiaryQuestionDialog(question = state.question, onIntent = onIntent) }
     }
 }
 
 /**
- * 종이 위쪽 여백: 뒤로 가기, 편집 중이면 글자 수, 읽는 중이면 "수정", 쓰는 중이면 "완료".
+ * 위쪽 줄: 뒤로 가기, 편집 중이면 글자 수, 읽는 중이면 "수정", 쓰는 중이면 "완료".
  * 이미 쓴 글을 고쳤으면 "완료" 왼쪽에 "되돌리기"가 생긴다.
  */
 @Composable
@@ -146,7 +143,7 @@ private fun PageBody(
 ) {
     val turning = if (state.isEditing) Modifier else Modifier.turnsPages(onIntent)
     BoxWithConstraints(modifier = modifier.fillMaxWidth().then(turning)) {
-        // 짧은 글이어도 종이 어디를 눌러도 쓸 수 있게 입력칸이 남은 높이를 채운다
+        // 짧은 글이어도 화면 어디를 눌러도 쓸 수 있게 입력칸이 남은 높이를 채운다
         val rest = (maxHeight - DateHeight).coerceAtLeast(0.dp)
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Box(modifier = Modifier.fillMaxWidth().height(DateHeight).padding(start = PageSide, end = TurnsEnd)) {
@@ -164,7 +161,7 @@ private fun PageBody(
     }
 }
 
-/** 종이의 글. 읽기 모드에서는 글만, 편집 모드에서는 같은 자리에 입력칸을 둔다. */
+/** 글. 읽기 모드에서는 글만, 편집 모드에서는 같은 자리에 입력칸을 둔다. */
 @Composable
 private fun PageWords(
     state: DiaryEditorState,
@@ -211,7 +208,7 @@ private fun BodyField(
             if (changed) onIntent(DiaryEditorIntent.ChangeText(clipped))
         },
         textStyle = PageText.copy(color = PressInk),
-        cursorBrush = SolidColor(BitraWalnut),
+        cursorBrush = SolidColor(BitraAccent.now),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         modifier = modifier.focusRequester(focus),
         decorationBox = { inner ->

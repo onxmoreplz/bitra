@@ -35,7 +35,6 @@ import androidx.lifecycle.withResumed
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
-import com.habittracker.bitra.core.designsystem.component.NightSystemBars
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.buttonWidth
@@ -59,7 +58,7 @@ internal fun DiaryLockGate(
     val state by viewModel.state.collectAsState()
     if (state.isEnabled) GuardWindow(onHide = { viewModel.onIntent(DiaryLockIntent.HideApp) })
     when {
-        !state.isReady -> PaperScreen(light = light) {}
+        !state.isReady -> DiaryWall(light = light) {}
         state.isLocked -> AskToUnlock(
             light = light,
             onUnlock = { viewModel.onIntent(DiaryLockIntent.Unlock) },
@@ -92,11 +91,10 @@ private fun AskToUnlock(light: RoomLight, onUnlock: () -> Unit, onBack: () -> Un
         }
     }
     DiaryLockedScreen(onUnlock = { ask() }, onBack = onBack, light = light)
-    // 종이는 밤에도 밝다
-    NightSystemBars(night = false)
+    DiarySystemBars()
 }
 
-/** 잠긴 다이어리도 같은 종이다. 풀면 그 자리에서 글이 드러난다. */
+/** 잠긴 다이어리도 같은 벽이다. 풀면 그 자리에서 글이 드러난다. */
 @Composable
 internal fun DiaryLockedScreen(
     onUnlock: () -> Unit,
@@ -104,7 +102,7 @@ internal fun DiaryLockedScreen(
     modifier: Modifier = Modifier,
     light: RoomLight = rememberCloseUpLight(null),
 ) {
-    PaperScreen(light = light, modifier = modifier) {
+    DiaryWall(light = light, modifier = modifier) {
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             BitraIconButton(
                 icon = BitraIcon.Back,

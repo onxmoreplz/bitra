@@ -32,7 +32,7 @@
 - Origin: 2026-12-25 사용자 지적 "모든 화면에 버튼 색상, 버튼 텍스트가 통일이 안 되어 있어서 조잡해", 2026-12-31 "모든 화면 버튼이 통일이 안되어 있어. 세련된거로 통일시켜줘"
 
 ### CMP-06 색은 낮과 밤을 함께 정한다
-- Rule: 화면·시트·창에서 색을 정할 때는 `MaterialTheme.colorScheme` 의 색이나 `DayNight(낮, 밤)` 의 `.now` 를 쓴다. 바탕에 `Color.White` 를 직접 칠하지 않는다. 방의 벽과 물건은 `RoomLight` 가, 등 아래의 종이는 `DaylightTheme` + `pageLit`/`paperLit` 이 맡는다. 색이 늘 같아야 하는 그림(구슬, 배지)은 예외다.
+- Rule: 화면·시트·창에서 색을 정할 때는 `MaterialTheme.colorScheme` 의 색이나 `DayNight(낮, 밤)` 의 `.now` 를 쓴다. 바탕에 `Color.White` 를 직접 칠하지 않는다. 방의 벽과 물건은 `RoomLight` 가, 등 아래의 종이는 `DaylightTheme` + `paperLit` 이 맡는다. 색이 늘 같아야 하는 그림(구슬, 배지)은 예외다.
 - Why: 앱 전체가 밤에 어두워진다. 색 하나를 낮으로만 정하면 밤에 그 자리만 하얗게 남거나 글자가 사라진다.
 - Verified by: `*NightScreenshotTest`·`*NightPopupsScreenshotTest` 의 기준 이미지 (TEST-05). 새 화면이나 시트를 만들면 밤 캡처도 더한다
 - Origin: 2026-12-28 밤 테마를 앱 전체로 넓힘 (사용자 요청)

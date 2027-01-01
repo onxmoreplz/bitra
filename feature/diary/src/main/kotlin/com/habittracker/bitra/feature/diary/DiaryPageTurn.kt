@@ -37,7 +37,7 @@ internal fun PageTurns(
     }
 }
 
-/** 종이를 옆으로 밀어 넘긴다. 책처럼 오른쪽으로 밀면 앞서 쓴 글, 왼쪽으로 밀면 뒤에 쓴 글이다. */
+/** 화면을 옆으로 밀어 넘긴다. 책처럼 오른쪽으로 밀면 앞서 쓴 글, 왼쪽으로 밀면 뒤에 쓴 글이다. */
 internal fun Modifier.turnsPages(onIntent: (DiaryEditorIntent) -> Unit): Modifier = pointerInput(onIntent) {
     val far = TurnDistance.toPx()
     var dragged = 0f

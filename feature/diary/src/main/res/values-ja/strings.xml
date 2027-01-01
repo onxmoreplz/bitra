@@ -4,10 +4,11 @@
     <string name="diary_previous_month">前の月</string>
     <string name="diary_next_month">次の月</string>
     <string name="diary_empty_today">まだ日記がありません。</string>
+    <string name="diary_first_page">最初のページを書いてみませんか？</string>
     <string name="diary_empty_past">この日の日記はありません。</string>
     <string name="diary_has_entry">日記あり</string>
-    <string name="diary_button_write">日記を書く</string>
-    <string name="diary_button_read">日記を読む</string>
+    <string name="diary_button_write">書く</string>
+    <string name="diary_button_read">読む</string>
     <string name="diary_goal_month">%1$sの目標</string>
     <string name="diary_goal_hint_month">目標は何ですか？</string>
     <string name="diary_goal_save">保存</string>

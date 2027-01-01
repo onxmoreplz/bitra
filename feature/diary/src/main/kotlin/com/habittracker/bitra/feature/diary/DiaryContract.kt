@@ -111,7 +111,7 @@ data class DiaryEditorState(
     val question: DiaryQuestion? = null,
     /** 화면의 글이 저장된 글과 같은지. */
     val saved: Boolean = true,
-    /** 오늘 글인지. 빈 종이의 물음이 달라진다. */
+    /** 오늘 글인지. 빈 화면의 물음이 달라진다. */
     val isToday: Boolean = false,
     /** 이 글 바로 앞·뒤에 쓴 글의 날짜. 읽기 모드에서 책장처럼 넘긴다. */
     val older: LocalDate? = null,

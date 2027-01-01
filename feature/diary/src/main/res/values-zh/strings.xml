@@ -4,6 +4,7 @@
     <string name="diary_previous_month">上个月</string>
     <string name="diary_next_month">下个月</string>
     <string name="diary_empty_today">还没有写日记。</string>
+    <string name="diary_first_page">写下第一页吧。</string>
     <string name="diary_empty_past">这一天没有日记。</string>
     <string name="diary_has_entry">有日记</string>
     <string name="diary_button_write">写日记</string>
