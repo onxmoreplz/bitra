@@ -143,7 +143,7 @@ private fun Collection(
     val case = rememberCaseImages()
     val look = remember(case, images, light) { JarShelfLook(case, images.floorShadow, light) }
     val bottomBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    LazyColumn(modifier = Modifier.fillMaxSize().mistyTop()) {
+    LazyColumn(verticalArrangement = FloorAtBottom, modifier = Modifier.fillMaxSize().mistyTop()) {
         item(key = "wall") {
             ArchiveWall(state = state, light = light, screenWidth = screenWidth, onIntent = onIntent)
         }
@@ -177,7 +177,8 @@ private fun Collection(
                 )
             }
         }
-        item(key = "foot") { CaseFoot(images = case, plan = plan, light = light, bottomBar = bottomBar) }
+        item(key = "foot") { Spacer(modifier = Modifier.fillMaxWidth().caseFoot(case.foot, plan, light)) }
+        item(key = "floor") { ArchiveFloor(image = case.floor, light = light, bottomBar = bottomBar) }
     }
 }
 

@@ -136,7 +136,7 @@
         <item quantity="many">Ver las %1$d notas</item>
         <item quantity="other">Ver las %1$d notas</item>
     </plurals>
-    <string name="habit_detail_gained_day">Solo se consigue el %1$s</string>
+    <string name="habit_detail_gained_kept">Ya está en tu vitrina de bolitas</string>
     <string name="habit_detail_gained_count">Vitrina %1$d · %2$d / %3$d</string>
     <string name="habit_detail_gained_open">Ver en la vitrina</string>
 </resources>

@@ -114,7 +114,7 @@
     <plurals name="habit_detail_history_all_notes">
         <item quantity="other">メモ%1$d件をすべて見る</item>
     </plurals>
-    <string name="habit_detail_gained_day">%1$sだけのビーズです</string>
+    <string name="habit_detail_gained_kept">ビーズの飾り棚にしまいました</string>
     <string name="habit_detail_gained_count">%1$d 飾り棚 · %2$d / %3$d</string>
     <string name="habit_detail_gained_open">飾り棚で見る</string>
 </resources>

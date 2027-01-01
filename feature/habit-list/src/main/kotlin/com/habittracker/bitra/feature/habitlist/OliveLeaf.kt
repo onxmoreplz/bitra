@@ -60,7 +60,7 @@ private fun DrawScope.drawLeaf(blade: Path, at: Offset, length: Float, front: Bo
 }
 
 /** 가늘고 긴 잎: 가운데보다 조금 끝쪽이 넓다. 가운데가 원점이다. */
-private fun leafPath(length: Float) = Path().apply {
+internal fun leafPath(length: Float) = Path().apply {
     val half = length / 2
     val wide = length * LEAF_WIDTH
     moveTo(-half, 0f)

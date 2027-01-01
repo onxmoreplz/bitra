@@ -57,6 +57,7 @@ internal fun HabitListFooter(
                 light = light,
                 sealedJars = state.sealedJarCount,
                 diaries = state.shelvedDiaries,
+                contents = state.cabinet,
                 firstJar = jars.getOrNull(0),
                 secondJar = jars.getOrNull(1),
                 onOpen = { onIntent(HabitListIntent.OpenArchive) },

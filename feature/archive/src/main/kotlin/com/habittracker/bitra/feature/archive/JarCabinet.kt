@@ -1,5 +1,6 @@
 package com.habittracker.bitra.feature.archive
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,6 +17,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -100,26 +102,31 @@ private fun DrawScope.drawCase(image: ImageBitmap, plan: CasePlan, height: Float
     filterQuality = FilterQuality.Medium,
 )
 
-/** 장 아래의 벽과 마루. 목록이 짧으면 마루가 화면 끝까지 이어지고, 내비게이션 바 뒤까지 깔린다. */
+/** 장의 밑이 벽에 지는 그림자. */
+internal fun Modifier.caseFoot(image: ImageBitmap, plan: CasePlan, light: RoomLight): Modifier =
+    height(FootArt * plan.unit).drawBehind { drawCase(image, plan, size.height, light.filter()) }
+
+/** 화면 맨 아래의 걸레받이와 조금 보이는 마루. 이 화면은 벽을 보는 곳이라 마루는 [FloorShown] 만 둔다 (2027-01-01 사용자 요청). */
 @Composable
-internal fun CaseFoot(
-    images: CaseImages,
-    plan: CasePlan,
-    light: RoomLight,
-    bottomBar: Dp,
-    modifier: Modifier = Modifier,
-) {
+internal fun ArchiveFloor(image: ImageBitmap, light: RoomLight, bottomBar: Dp, modifier: Modifier = Modifier) {
     Spacer(
         modifier = modifier
             .fillMaxWidth()
-            .height(FloorLine * plan.unit + FloorBelow + bottomBar)
-            .drawBehind {
-                // 마루가 이 칸을 넘쳐 그려지므로 층을 만드는 litBy 대신 그림마다 빛을 입힌다
-                val filter = light.filter()
-                drawFloor(images.floor, (FloorLine * plan.unit).toPx(), filter)
-                drawCase(images.foot, plan, (FootArt * plan.unit).toPx(), filter)
-            },
+            .height(SKIRTING.dp + FloorShown + bottomBar)
+            // 마루가 이 칸을 넘쳐 그려지므로 층을 만드는 litBy 대신 그림에 빛을 입힌다
+            .drawBehind { drawFloor(image, SKIRTING.dp.toPx(), light.filter()) },
     )
+}
+
+/** 벽에 걸린 것들을 위에서부터 놓고 마지막(마루)은 화면 바닥에 붙인다. 벽이 화면보다 길면 그 아래에 이어진다. */
+internal object FloorAtBottom : Arrangement.Vertical {
+    override fun Density.arrange(totalSize: Int, sizes: IntArray, outPositions: IntArray) {
+        var top = 0
+        sizes.forEachIndexed { index, size ->
+            outPositions[index] = if (index == sizes.lastIndex) maxOf(top, totalSize - size) else top
+            top += size
+        }
+    }
 }
 
 /** 걸레받이는 높이를 지키고 마루는 화면 폭을 덮게 키운다. 이 칸보다 아래로 넘쳐도 목록의 끝이라 보기 좋게 이어진다. */
@@ -166,8 +173,5 @@ private val SkirtingArt = SlicedArt(FLOOR_ART_WIDTH, Rect(0f, 0f, FLOOR_ART_WIDT
 private val PlanksArt =
     SlicedArt(FLOOR_ART_WIDTH, Rect(0f, SKIRTING, FLOOR_ART_WIDTH, SKIRTING + PLANKS), Rect.Zero)
 
-/** 장의 밑에서 벽과 마루가 만나는 줄까지. 벽에 건 장이라 그림자가 다 지고 난 아래에 마루가 온다. */
-private val FloorLine = 112.dp
-
-/** 그 줄 아래로 보이는 마루. */
-private val FloorBelow = 40.dp
+/** 걸레받이 아래로 보이는 마루. */
+private val FloorShown = 30.dp

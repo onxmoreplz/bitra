@@ -52,6 +52,18 @@ fun rememberEventBeadPicture(bead: EventBead): EventBeadPicture? {
     return image
 }
 
+/** 작게 보이는 몇 알([beads])의 그림만 화면 밖에서 읽는다. */
+@Composable
+fun rememberEventBeadImages(beads: List<EventBead>): EventBeadImages {
+    val resources = LocalContext.current.resources
+    val images by produceState(EventBeadImages(emptyMap()), beads, resources) {
+        value = withContext(Dispatchers.IO) {
+            EventBeadImages(beads.associateWith { pictureOf(resources.eventBeadImage(it, IN_JAR)) })
+        }
+    }
+    return images
+}
+
 /** 모든 구슬의 그림을 화면 밖에서 읽는다. 서른 장을 화면 스레드에서 풀면 화면이 열리다 멈칫한다. */
 @Composable
 fun rememberEventBeadImages(size: EventBeadSize): EventBeadImages {

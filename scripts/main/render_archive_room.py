@@ -1,10 +1,10 @@
 """보관함의 벽과 가구를 3D 로 렌더링한다 (Blender Cycles, 2026-12-30 사용자 시안).
 
-회벽에 황동 난간을 두른 책 선반을 걸고, 아래에는 마루가 깔린다. 해는 왼쪽 앞 위 하나다.
+회벽에 책 선반을 걸고, 아래에는 마루가 깔린다. 해는 왼쪽 앞 위 하나다.
 병을 두는 호두나무 벽장은 render_walnut_cabinet.py 가 찍는다.
 
   archive_wall.webp              햇살이 비스듬히 스치는 회벽. 화면에 고정된다
-  archive_shelf_empty.webp       왼쪽 벽 끝에서 나온 책 선반과 벽 그림자   archive_shelf_rail.webp  책 앞을 지나는 황동 난간
+  archive_shelf.webp       왼쪽 벽 끝에서 나온 책 선반과 벽 그림자
   archive_bowl.webp              빈 칸에 놓는 구슬 그릇   archive_floor.webp  걸레받이와 마루 (메인 화면의 그림을 옮긴다)
 
 치수는 dp 이고 앱의 BookShelf.kt·JarCabinet.kt 와 같아야 한다.
@@ -12,7 +12,6 @@
 """
 import math
 import os
-import random
 import sys
 
 import bpy
@@ -24,9 +23,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from render_archive import faded  # noqa: E402
 from render_niche import cotton_paper  # noqa: E402
-from render_props import ARCHIVE, LIST, ROOT, book_cloth, camera, eased, resample, save, timber, unseen  # noqa: E402
+from render_props import ARCHIVE, LIST, ROOT, book_cloth, camera, eased, save, timber, unseen  # noqa: E402
 from render_room import (  # noqa: E402
-    Tubes, add, box, catcher, lathe, light, material, mesh_object, plain, reset, shoot, world)
+    box, catcher, light, plain, reset, shoot, world)
 
 QUICK = "--quick" in sys.argv
 U, DIST = 8.0, 230                     # 1단위 = 8dp, 카메라 거리 (단위)
@@ -97,20 +96,6 @@ def wall_at(y):
     return behind
 
 
-def brass(name="brass", rough=0.30):
-    """손때가 앉은 황동: 군데군데 흐리고 모서리가 밝다."""
-    m, nt, end = material(name)
-    co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
-    n = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 1.4, "Detail": 5.0, "Roughness": 0.65}).outputs[0]
-    ramp_ = add(nt, "ShaderNodeValToRGB", {0: n})
-    ramp_.color_ramp.elements[0].position, ramp_.color_ramp.elements[1].position = 0.34, 0.68
-    ramp_.color_ramp.elements[0].color, ramp_.color_ramp.elements[1].color = (0.36, 0.235, 0.105, 1), (0.66, 0.475, 0.245, 1)
-    rgh = add(nt, "ShaderNodeMapRange", {"Value": n, "To Min": rough + 0.16, "To Max": rough}).outputs[0]
-    b = add(nt, "ShaderNodeBsdfPrincipled", {"Base Color": ramp_.outputs[0], "Metallic": 1.0, "Roughness": rgh})
-    nt.links.new(b.outputs[0], end.inputs[0])
-    return m
-
-
 # ---------------------------------------------------------------- 벽
 
 def fractal(shape, cell, seed, octaves=5, keep=0.55, stretch=1.0):
@@ -155,7 +140,6 @@ def wall(tmp):
 SHELF = (345, 70, 100, 100)             # 선반 끝(오른쪽)에서 왼쪽, 오른쪽, 앞 윗모서리 위, 아래
 SHELF_DEPTH, SHELF_THICK = 9.0, 10 / U
 SHELF_EYE = 22
-RAIL, POSTS = 17 / U, (-23, -147, -271)      # 난간 높이, 기둥 자리 (dp)
 
 
 def shelf_plank():
@@ -163,57 +147,11 @@ def shelf_plank():
     return ob
 
 
-def railing():
-    """선반 앞 위를 지나는 가는 황동 봉. 기둥이 판자를 감싸 내려가 아래에서 받친다."""
-    mat, t = brass(), Tubes()
-    y, r = -0.42, 0.155
-    curl = [Vector((-2.4 + q * 0.3, y, RAIL)) for q in range(3)] + [Vector((-1.42, y, RAIL - 0.06)), Vector((-1.18, y, RAIL - 0.28)), Vector((-1.12, y, RAIL - 0.62))]
-    line = [Vector((x, y, RAIL)) for x in np.linspace(-90, -2.5, 60)] + resample(curl, 0.08)
-    t.add(line, [r] * len(line), 16)
-    parts = []
-    for x in (p / U for p in POSTS):
-        bottom = -SHELF_THICK - 0.42
-        bend = [Vector((x, y, bottom + 0.6)), Vector((x, y, bottom + 0.35)), Vector((x, y + 0.10, bottom + 0.10)), Vector((x, y + 0.35, bottom)), Vector((x, y + 0.6, bottom))]
-        line = [Vector((x, y, z)) for z in np.linspace(RAIL, bottom + 0.65, 24)] + resample(bend, 0.06) + [Vector((x, q, bottom)) for q in np.linspace(0.3, SHELF_DEPTH, 12)]
-        t.add(line, [r * 0.92] * len(line), 16)
-        for z, rad in ((RAIL, 0.29), (0.14, 0.24)):
-            parts.append(ball((x, y, z), rad, mat))
-        # 판자 아래에서 조이는 둥근 너트와 벽에 닿는 접시
-        parts.append(turned("nut", [(0.001, 0), (0.42, 0), (0.46, 0.10), (0.40, 0.34), (0.22, 0.42), (0.001, 0.42)], (x, y + 0.42, bottom - 0.42), mat))
-    parts.append(ball((-1.12, y - 0.02, RAIL - 0.72), 0.23, mat))
-    parts.append(mesh_object("rail", t.v, t.f, mat))
-    return parts
-
-
-def ball(at, r, mat):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=40, ring_count=24, location=at)
-    bpy.ops.object.shade_smooth()
-    bpy.context.object.data.materials.append(mat)
-    return bpy.context.object
-
-
-def turned(name, profile, at, mat):
-    ob = lathe(name, profile, mat, 48)
-    ob.location = at
-    return ob
-
-
 def shelf(tmp):
-    """책은 앱이 실제로 있는 다이어리만 그리므로 벽에 책 그림자를 미리 지우지 않는다."""
+    """쇠붙이 없이 벽에서 나온 판자 하나 (2027-01-01 사용자 요청, 황동 난간을 뺌). 책과 받침 구슬은 앱이 얹는다."""
     scale = 2 if QUICK else 3
-
-    def build():
-        shelf_plank()
-        for ob in railing():
-            unseen(ob)
-    img = calmer(twice(tmp, "shelf", SHELF, SHELF_EYE, scale, build, wall_at(SHELF_DEPTH), 0.13))
-    save(out(tmp), "archive_shelf_empty.webp", faded(img, right=round(24 * scale), bottom=round(34 * scale), top=round(12 * scale)), 93)
-    sc = stage(SHELF[:3] + (40,), SHELF_EYE, scale)
-    railing()
-    shelf_plank().is_holdout = True      # 판자 뒤로 숨은 황동은 그림에서 뺀다
-    unseen(box("books", (-18, 0.8, 0), (-4, 7.6, 9), plain("books", (0.45, 0.33, 0.24), 1), 0.1))
-    sun()
-    save(out(tmp), "archive_shelf_rail.webp", shoot(sc, f"{tmp}/rail.png", 160), 92)
+    img = calmer(twice(tmp, "shelf", SHELF, SHELF_EYE, scale, shelf_plank, wall_at(SHELF_DEPTH), 0.13))
+    save(out(tmp), "archive_shelf.webp", faded(img, right=round(24 * scale), bottom=round(34 * scale), top=round(12 * scale)), 93)
 
 
 BAY_EYE = 30                           # 그릇을 내려다보는 높이 (단위)

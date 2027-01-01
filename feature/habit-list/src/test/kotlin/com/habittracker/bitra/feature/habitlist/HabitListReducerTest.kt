@@ -44,6 +44,9 @@ class HabitListReducerTest {
             HabitListReducer.withEarnedDays(HabitListState(), emptySet(), christmas).todayEvent,
         )
         assertNull(HabitListReducer.withEarnedDays(HabitListState(), setOf(christmas), christmas).todayEvent)
+        val days = setOf(christmas.minusDays(1), christmas)
+        val earned = HabitListReducer.withEarnedDays(HabitListState(), days, christmas)
+        assertEquals(listOf(EventBead.ORNAMENT, EventBead.SANTA), earned.cabinet.beads)
         assertNull(HabitListReducer.withEarnedDays(HabitListState(), emptySet(), christmas.plusDays(1)).todayEvent)
     }
 

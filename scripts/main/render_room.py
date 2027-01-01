@@ -2,12 +2,13 @@
 
   floor_oak.webp            앞으로 뻗은 긴 오크 마루. 412×560dp, 위 끝이 벽 모서리. 창으로 든 햇살 포함
   floor_rug.webp            술 달린 평직 러그. 330×105dp, 마루 위 끝에서 40dp 아래에 놓일 때 마루와 원근이 맞는다
-  archive_cabinet.webp      줄무늬 유리 미닫이 오크 장. 왼쪽 칸에 다이어리, 오른쪽 칸은 비어 있다. 880×557px
+  archive_cabinet.webp      줄무늬 유리 미닫이 오크 장. 두 칸 모두 비어 있다. 880×557px
+  archive_bowl_*.webp       왼쪽 칸에 비친 구슬 그릇 (가운데, 지난 다이어리가 꽂히면 오른쪽)
   archive_jar_*_*.webp      오른쪽 칸에 병이 선 모습 (병이 비치는 유리 부분만 잘라 둔다). 장 위 제자리에 겹친다
 
 세 그림이 같은 카메라 높이·빛을 쓴다. 사진이나 AI 그림은 쓰지 않는다.
 준비: pip install bpy==5.3.1 numpy opencv-python-headless  (Python 3.13)
-사용: python scripts/main/render_room.py <임시폴더> [floor|rug|cabinet|jars|pack ...] [--quick]   (저장소 루트에서)
+사용: python scripts/main/render_room.py <임시폴더> [floor|rug|cabinet|bowls|jars|pack ...] [--quick]   (저장소 루트에서)
 """
 import math
 import os
@@ -448,55 +449,42 @@ def linen(name, color, fine=9.0, bump_strength=0.5):
     return m
 
 
-def book(x, base, w, h, color, label=None, lean=0.0, depth=15.0):
-    """책등을 앞으로 세운 다이어리: 둥근 책등, 눌린 홈 줄, 종이 이름표."""
-    y0 = FRONT + 5.2
-    n, prof = 14, []
-    for i in range(n + 1):
-        a = math.pi * i / n
-        prof.append((x + w / 2 - math.cos(a) * w / 2, y0 - math.sin(a) * 0.9))
-    verts, faces = [], []
-    rows = [0, h * 0.10, h * 0.105, h * 0.115, h * 0.12, h * 0.86, h * 0.865, h * 0.875, h * 0.88, h]
-    groove = [0, 0, 1, 1, 0, 0, 1, 1, 0, 0]
-    ring = prof + [(x + w, y0 + depth), (x, y0 + depth)]
-    for z, g in zip(rows, groove):
-        for px, py in ring:
-            verts.append((px, py + 0.10 * g, z))
-    m = len(ring)
-    for r in range(len(rows) - 1):
-        for k in range(m):
-            k2 = (k + 1) % m
-            faces.append((r * m + k, r * m + k2, (r + 1) * m + k2, (r + 1) * m + k))
-    faces += [tuple(range(m))[::-1], tuple((len(rows) - 1) * m + k for k in range(m))]
-    ob = mesh_object("book", verts, faces, linen("linen", color), smooth=False)
-    parts = [ob]
-    if label:
-        parts.append(box("label", (x + w * 0.20, y0 - 0.98, h * 0.62), (x + w * 0.80, y0 - 0.80, h * 0.78), plain("paper", label, 0.9), 0.03))
-    for p in parts:
-        p.location.z = base
-        if lean:       # 옆 책에 기댄다: 왼쪽 아래 모서리를 축으로 기울인다
-            pivot = Vector((x, 0, base))
-            p.rotation_euler = (0, lean, 0)
-            c, s_ = math.cos(lean), math.sin(lean)
-            q = Vector((0, 0, base)) - pivot
-            p.location = pivot + Vector((q.x * c + q.z * s_, q.y, -q.x * s_ + q.z * c))
+BOWL_R, BOWL_H = 11.6, 7.4
+BOWL_X = {"center": -23.0, "right": -15.2}     # 왼쪽 칸에서 그릇의 자리. 지난 다이어리가 꽂히면 오른쪽으로 비켜선다
+BEAD_R = 2.25
 
 
-def diaries(base):
-    """왼쪽 칸에만 둔다. 병은 오른쪽 칸 (2026-12-22 사용자 요청: 다이어리와 병을 나눠 놓기)."""
-    x = -40.6
-    for w, h, color, label in ((3.6, 22.5, (0.62, 0.55, 0.43), (0.80, 0.76, 0.66)), (3.0, 21.0, (0.115, 0.17, 0.165), None),
-                               (3.8, 23.5, (0.115, 0.050, 0.024), (0.62, 0.50, 0.33)), (2.8, 20.2, (0.40, 0.17, 0.115), None),
-                               (3.6, 22.0, (0.70, 0.65, 0.54), (0.30, 0.22, 0.15)), (3.1, 21.2, (0.33, 0.35, 0.25), None)):
-        book(x, base, w, h, color, label)
-        x += w + 0.10
-    book(x + 0.3 - 0.0, base, 3.3, 21.5, (0.46, 0.355, 0.24), (0.80, 0.76, 0.66), lean=-0.0)
-    # 눕혀 쌓은 두 권
-    for i, (w, t, color) in enumerate(((11.0, 2.9, (0.24, 0.145, 0.085)), (9.8, 2.4, (0.66, 0.60, 0.48)))):
-        z = base + (0 if i == 0 else 2.95)
-        x0 = -14.2 + i * 0.6
-        y0 = FRONT + 5.0 + i * 0.4
-        box("cover", (x0, y0, z), (x0 + w, y0 + 19, z + t), linen("linen", color), 0.35)
+def bowl_inside(z):
+    """그릇 안쪽 반지름."""
+    return (BOWL_R - 0.7) * np.sqrt(np.clip(1 - (1 - np.clip((z - 0.9) / (BOWL_H - 0.9), 0, 1)) ** 2, 0, 1)) ** 0.9
+
+
+def heap(r=BEAD_R, seed=5):
+    """그릇에 수북이 담긴 구슬의 보이는 윗면: 둘레 한 바퀴, 안쪽 한 바퀴, 가운데 한 알."""
+    g, p = random.Random(seed), []
+    for count, radius, z in ((10, BOWL_R - 0.9 - r, BOWL_H - 0.3), (5, r * 1.78, BOWL_H + 1.5), (1, 0.0, BOWL_H + 2.1)):
+        turn = g.random()
+        for i in range(count):
+            t = (i + turn) / count * 2 * math.pi
+            p.append((math.cos(t) * radius, math.sin(t) * radius, z + g.uniform(-0.25, 0.25)))
+    return p
+
+
+def bead_bowl(x, base):
+    """왼쪽 칸의 구슬 그릇 (2027-01-01 사용자 승인): 첫날부터 나무 구슬이 담겨 있고, 받은 기념일 구슬은 앱이 그 위에 얹는다."""
+    y = FRONT + 15.5
+    zs = np.linspace(0, 1, 16)
+    outer = [(0.001, 0.0), (4.4, 0.0), (4.6, 0.7)] + [(4.6 + (BOWL_R - 4.6) * math.sin(t * math.pi / 2), 0.7 + (BOWL_H - 0.7) * (1 - math.cos(t * math.pi / 2)) ** 0.92) for t in zs[1:]]
+    inner = [(float(bowl_inside(z)), float(z)) for z in np.linspace(BOWL_H + 0.05, 0.9, 20)]
+    ob = lathe("bowl", outer + [(BOWL_R - 0.35, BOWL_H + 0.16)] + inner[:-1] + [(0.001, 0.9)], plain("bowlwood", (0.115, 0.058, 0.030), 0.42), 96)
+    ob.location = (x, y, base)
+    mats = {k: bead_material(k) for k in ("wood", "white")}
+    for i, p in enumerate(heap()):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=40, radius=BEAD_R, location=(x + p[0], y + p[1], base + p[2]))
+        bead = bpy.context.object
+        bpy.ops.object.shade_smooth()
+        bead.rotation_euler = (i * 1.3, i * 0.7, i * 2.1)
+        bead.data.materials.append(mats["white" if i % 3 == 1 else "wood"])
 
 
 def cabinet_mesh():
@@ -633,7 +621,7 @@ def cork_material():
 PILE = None
 
 
-def cabinet_scene(kind=None, slot=None, shadow=False):
+def cabinet_scene(kind=None, slot=None, shadow=False, bowl=None):
     sc = reset()
     s = 1100 / PX_W
     # 장 앞면에서 10px = 1cm
@@ -641,7 +629,8 @@ def cabinet_scene(kind=None, slot=None, shadow=False):
     focal = 10.0 * d * s
     camera(sc, PX_W, PX_H, focal, LEG_Y - focal * CAM_H / (d + 3.4))
     base = cabinet_mesh()
-    diaries(base)
+    if bowl:
+        bead_bowl(BOWL_X[bowl], base)
     if kind:
         jar(kind, JAR_X[slot], base)
     if shadow:
@@ -716,6 +705,30 @@ def jar_window(slot):
             LEG_Y - (LEG + BODY - 4) * 10, LEG_Y - (LEG + 4) * 10)
 
 
+BOWL_CROP = (115, 541, 100, 470)       # 그릇 겹의 자리 (x0, x1, y0, y1). ArchiveCabinet.kt 와 같아야 한다
+
+
+def bowls(tmp):
+    """왼쪽 유리 너머의 그릇. 장 그림 위에 얹는 겹이다."""
+    x0, x1, y0, y1 = BOWL_CROP
+    for slot in BOWL_X:
+        sc = cabinet_scene(bowl=slot)
+        sc.render.use_border = True
+        sc.render.border_min_x, sc.render.border_max_x = x0 / PX_W, x1 / PX_W
+        sc.render.border_min_y, sc.render.border_max_y = 1 - y1 / PX_H, 1 - y0 / PX_H
+        shoot(sc, f"{tmp}/bowl_{slot}.png", 24 if "--quick" in sys.argv else 200)
+    pack_bowls(tmp)
+
+
+def pack_bowls(tmp):
+    x0, x1, y0, y1 = BOWL_CROP
+    ramp_ = lambda n: np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / 10.0, 0, 1)
+    for slot in BOWL_X:
+        img = grade(finish_glass(cv2.imread(f"{tmp}/bowl_{slot}.png", cv2.IMREAD_UNCHANGED)), *CABINET_GRADE)[y0:y1, x0:x1]
+        img[..., 3] = (img[..., 3] * ramp_(y1 - y0)[:, None] * ramp_(x1 - x0)[None]).astype(np.uint8)
+        save(f"archive_bowl_{slot}.webp", shrink(img, round((x1 - x0) * SHRINK), round((y1 - y0) * SHRINK)), 92)
+
+
 JARS = [(kind, slot) for kind in ("wood", "white", "mixed") for slot in ("center", "left", "right")]
 
 
@@ -756,6 +769,6 @@ def pack(tmp):
 if __name__ == "__main__":
     folder = sys.argv[1]
     os.makedirs(folder, exist_ok=True)
-    wanted = [a for a in sys.argv[2:] if not a.startswith("--")] or ["floor", "rug", "cabinet", "jars"]
+    wanted = [a for a in sys.argv[2:] if not a.startswith("--")] or ["floor", "rug", "cabinet", "bowls", "jars"]
     for one in wanted:
-        {"floor": floor, "rug": rug, "rug_wide": rug_wide, "cabinet": cabinet, "jars": jars, "pack": pack}[one](folder)
+        {"floor": floor, "rug": rug, "rug_wide": rug_wide, "cabinet": cabinet, "bowls": bowls, "jars": jars, "pack": pack}[one](folder)

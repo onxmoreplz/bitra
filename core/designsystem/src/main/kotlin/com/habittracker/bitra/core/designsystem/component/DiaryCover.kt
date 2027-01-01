@@ -43,6 +43,26 @@ enum class DiaryCover(
     }
 }
 
+/** 세워 꽂은 권마다의 책등 그림. 표지([DiaryCover])와 같은 책을 세워 찍은 것이다 (78×188dp, 책등은 왼쪽에서 14dp, 바닥은 위에서 172dp). */
+@DrawableRes
+fun diarySpineArt(half: DiaryHalf): Int {
+    val (first, second) = when (DiaryCover.of(half.year)) {
+        DiaryCover.Walnut -> R.drawable.diary_spine_2026_1 to R.drawable.diary_spine_2026_2
+        DiaryCover.Terracotta -> R.drawable.diary_spine_2027_1 to R.drawable.diary_spine_2027_2
+        DiaryCover.Olive -> R.drawable.diary_spine_2028_1 to R.drawable.diary_spine_2028_2
+        DiaryCover.Ink -> R.drawable.diary_spine_2029_1 to R.drawable.diary_spine_2029_2
+        DiaryCover.Flax -> R.drawable.diary_spine_2030_1 to R.drawable.diary_spine_2030_2
+        DiaryCover.Burgundy -> R.drawable.diary_spine_2031_1 to R.drawable.diary_spine_2031_2
+        DiaryCover.Teal -> R.drawable.diary_spine_2032_1 to R.drawable.diary_spine_2032_2
+        DiaryCover.Mustard -> R.drawable.diary_spine_2033_1 to R.drawable.diary_spine_2033_2
+        DiaryCover.Charcoal -> R.drawable.diary_spine_2034_1 to R.drawable.diary_spine_2034_2
+        DiaryCover.Rose -> R.drawable.diary_spine_2035_1 to R.drawable.diary_spine_2035_2
+        DiaryCover.Sage -> R.drawable.diary_spine_2036_1 to R.drawable.diary_spine_2036_2
+        DiaryCover.Plain -> R.drawable.diary_spine_plain to R.drawable.diary_spine_plain
+    }
+    return if (half.isFirst) first else second
+}
+
 /** 권의 이름: "2026년 하반기". */
 @Composable
 fun diaryHalfName(half: DiaryHalf): String =

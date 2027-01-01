@@ -113,6 +113,7 @@ private fun RoomPreview(activeHours: Int, secondJar: Boolean) {
                 isLoading = false,
                 today = LocalDate.parse("2026-12-02"),
                 activeHours = activeHours,
+                cabinet = CabinetContents(beads = if (secondJar) PreviewBeads else emptyList()),
                 habits = listOf(
                     HabitCardUi("1", "Morning stretch", null, BeadStyle.WOOD, WOOD_PREVIEW_BEADS, 1),
                     HabitCardUi("2", "Reading", null, BeadStyle.WHITE, WHITE_PREVIEW_BEADS, if (secondJar) 1 else 0),
@@ -133,7 +134,11 @@ internal fun HabitListScreenNewYearPreview() {
                 isLoading = false,
                 today = LocalDate.parse("2027-01-02"),
                 book = DiaryHalf(2027, 1),
-                shelvedDiaries = 1,
+                shelvedDiaries = 2,
+                cabinet = CabinetContents(
+                    books = listOf(DiaryHalf(2026, 1), DiaryHalf(2026, 2)),
+                    beads = PreviewBeads.take(1),
+                ),
                 habits = listOf(HabitCardUi("1", "Morning stretch", null, BeadStyle.WOOD, WOOD_PREVIEW_BEADS, 0)),
             ),
             onIntent = {},
@@ -166,6 +171,13 @@ internal fun HabitListScreenOliveGrewPreview() {
     }
 }
 
+private val PreviewBeads = listOf(
+    EventBead.NEW_YEAR_SUN,
+    EventBead.SNOWMAN,
+    EventBead.LUCKY_POUCH,
+    EventBead.PENGUIN,
+    EventBead.SMILE,
+)
 private const val GREW_PREVIEW_HOURS = 8
 internal const val WOOD_PREVIEW_BEADS = 34
 internal const val WHITE_PREVIEW_BEADS = 7

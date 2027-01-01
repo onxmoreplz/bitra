@@ -66,6 +66,7 @@ internal object HabitListReducer {
         return state.copy(
             book = book,
             shelvedDiaries = shelved.size,
+            cabinet = state.cabinet.copy(books = shelved.map { it.half }.sorted().takeLast(CABINET_BOOKS)),
             justShelved = shelved.firstOrNull { it.half == book.previous() && seen != book },
         )
     }
@@ -77,9 +78,14 @@ internal object HabitListReducer {
         },
     )
 
-    /** 오늘이 기념일이면 그날의 구슬을 받을 때까지 선반에 놓아 둔다. */
+    /** 오늘이 기념일이면 그날의 구슬을 받을 때까지 선반에 놓아 둔다. 받은 구슬은 최근 것부터 보관함의 그릇에 얹는다. */
     fun withEarnedDays(state: HabitListState, earnedDays: Set<LocalDate>, today: LocalDate): HabitListState =
-        state.copy(todayEvent = EventBeads.on(today).takeIf { today !in earnedDays })
+        state.copy(
+            todayEvent = EventBeads.on(today).takeIf { today !in earnedDays },
+            cabinet = state.cabinet.copy(
+                beads = earnedDays.sortedDescending().mapNotNull(EventBeads::on).distinct().take(BOWL_BEADS),
+            ),
+        )
 
     /** 함께 채우는 병마다 몫을 카드에 붙인다 (습관 id → [sharedCardOf]). 없는 카드는 개인 병이다. */
     fun withSharedCards(state: HabitListState, cards: Map<String, SharedCardUi>): HabitListState =

@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BitraButton
 import com.habittracker.bitra.core.designsystem.component.ButtonBottomGap
 import com.habittracker.bitra.core.designsystem.component.Text
-import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
 import com.habittracker.bitra.core.designsystem.theme.HabitTrackerTheme
 import com.habittracker.bitra.core.jarscene.beadName
 import com.habittracker.bitra.core.jarscene.rememberEventBeadPicture
@@ -132,7 +131,6 @@ internal fun GainedBead(
 
 @Composable
 private fun GainedWords(gained: EventDay, count: Int, modifier: Modifier = Modifier) {
-    val date = rememberDateFormat(DAY_SKELETON).format(gained.date)
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
         Text(
             text = stringResource(gained.bead.beadName),
@@ -141,7 +139,7 @@ private fun GainedWords(gained: EventDay, count: Int, modifier: Modifier = Modif
             textAlign = TextAlign.Center,
         )
         Text(
-            text = stringResource(R.string.habit_detail_gained_day, date),
+            text = stringResource(R.string.habit_detail_gained_kept),
             style = MaterialTheme.typography.bodyMedium,
             color = WordsSoft,
             textAlign = TextAlign.Center,
@@ -219,7 +217,6 @@ private val BeadSide = 210.dp
 /** 구슬이 병에 떨어져 멎기까지. */
 private const val WAIT_FOR_LANDING_MILLIS = 1_500
 private const val SHOW_MILLIS = 2_600
-private const val DAY_SKELETON = "MMMMd"
 
 private const val SCRIM_END = 0.3f
 private const val GROWN = 0.5f
@@ -244,7 +241,8 @@ private const val DUST_RISE = 0.22f
 /** 가루는 다 스러지지 않고 조금 남아 반짝인다. */
 private const val LAST_SHINE = 0.72f
 
-private const val SCRIM_ALPHA = 0.78f
+/** 뒤의 이름과 숫자가 이 화면의 글과 겹쳐 읽히지 않을 만큼 짙다 (2027-01-01 사용자 요청). */
+private const val SCRIM_ALPHA = 0.94f
 private val Scrim = Color(0xFF2B2420)
 private val Words = Color(0xFFFBF4E8)
 private val WordsSoft = Color(0xFFDCD0C0)

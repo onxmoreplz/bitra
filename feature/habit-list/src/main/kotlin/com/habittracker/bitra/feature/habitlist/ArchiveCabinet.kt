@@ -38,7 +38,7 @@ import com.habittracker.bitra.core.model.BeadStyle
 
 /**
  * 완성한 병 보관함 (2026-12-17 시안): 목록 맨 아래, 새 습관 버튼 위에 바닥에 놓인 줄무늬 유리문 오크 장.
- * 그림은 `scripts/main/render_room.py` 가 3D 로 렌더링한 겹 — 장(왼쪽 칸에 다이어리), 오른쪽 칸에 비친 병(자리마다, 그 부분만).
+ * 그림은 `scripts/main/render_room.py` 가 3D 로 렌더링한 겹 — 장, 왼쪽 칸의 구슬 그릇([BeadBowl]), 오른쪽 칸에 비친 병(자리마다, 그 부분만).
  * 병은 완성한 병이 있는 습관의 구슬 모양대로 최대 [ARCHIVE_VISIBLE_JARS] 개 보인다.
  * 글줄과 장 어디를 눌러도 보관함 화면(`feature:archive`)으로 간다 (2026-12-17).
  */
@@ -47,6 +47,7 @@ internal fun ArchiveCabinet(
     light: RoomLight,
     sealedJars: Int,
     diaries: Int,
+    contents: CabinetContents,
     firstJar: BeadStyle?,
     secondJar: BeadStyle?,
     width: Dp,
@@ -76,6 +77,7 @@ internal fun ArchiveCabinet(
                 .semantics { contentDescription = description },
         ) {
             CabinetLayer(R.drawable.archive_cabinet, modifier = Modifier.fillMaxSize())
+            BeadBowl(contents, modifier = Modifier.fillMaxSize())
             // 병은 오른쪽 칸에만 선다. 하나면 칸 가운데, 둘이면 나란히 (List 를 인자로 받으면 Compose 가 안정성을 못 안다)
             // 봉인한 병이 없으면 오른쪽 칸은 비어 있다
             firstJar?.let { JarLayer(it, if (secondJar == null) JarSlot.CENTER else JarSlot.LEFT, width) }

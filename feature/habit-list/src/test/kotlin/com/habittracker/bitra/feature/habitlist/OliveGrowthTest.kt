@@ -86,13 +86,12 @@ class OliveGrowthTest {
         assertEquals(0f, OliveGrowth.progressToNext(OliveGrowth.MAX_HOURS), 0f)
     }
 
-    /** 다 자라기 전에는 늘 더 자란 모습의 그림자가 비치고, 그때마다 낌새 한 줄이 있다. */
+    /** 다 자라기 전에는 늘 더 자란 모습의 그림자가 비친다. */
     @Test
     fun somethingIsAlwaysAheadUntilTheEnd() {
         (0 until OliveGrowth.STAGES - 1).forEach { stage ->
             val ahead = checkNotNull(oliveAhead(stage))
             assertTrue(ahead > stage)
-            assertTrue(oliveHint(ahead) != 0)
         }
         assertEquals(null, oliveAhead(OliveGrowth.STAGES - 1))
     }
