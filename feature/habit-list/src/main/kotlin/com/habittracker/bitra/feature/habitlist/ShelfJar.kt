@@ -211,8 +211,9 @@ private fun Modifier.jarBackdrop(
     today: () -> Float,
 ): Modifier = drawBehind {
     val floor = size.height - FLOOR_GAP.toPx()
-    drawNightHalo(floor, shelfJarVisible(SHELF_JAR_WIDTH * jarScale).toPx(), light.darkness * shown())
-    drawTodayLight(floor, shelfJarVisible(SHELF_JAR_WIDTH * jarScale).toPx(), today() * (1f - light.darkness * NIGHT_EASE))
+    val jarHeight = shelfJarVisible(SHELF_JAR_WIDTH * jarScale).toPx()
+    drawNightHalo(floor, jarHeight, light.darkness * shown())
+    drawTodayLight(floor, jarHeight, today() * (1f - light.darkness * NIGHT_EASE))
     val scale = (shelfJarVisible(SHELF_JAR_WIDTH * jarScale) - FLOOR_GAP).toPx() / GLASS_IMAGE_HEIGHT
     val glassLeft = size.width / 2f - GLASS_CENTER_X * scale
     val glassTop = floor - GLASS_SILL_Y * scale
