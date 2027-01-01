@@ -28,7 +28,6 @@ import com.habittracker.bitra.core.designsystem.component.BitraIcon
 import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraSheet
 import com.habittracker.bitra.core.designsystem.component.BitraTextButton
-import com.habittracker.bitra.core.designsystem.component.NoThreadNotes
 import com.habittracker.bitra.core.designsystem.component.NoteStyle
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.ThreadRow
@@ -39,7 +38,7 @@ import com.habittracker.bitra.core.designsystem.component.rememberTimeFormat
 import com.habittracker.bitra.core.model.BeadColor
 import com.habittracker.bitra.core.model.BeadDrop
 
-/** 이 해에 남긴 메모를 최근 것부터 실에 꿴다. 처음에는 몇 장만 보이고 나머지는 눌러 편다. */
+/** 이 해에 남긴 메모를 최근 것부터 실에 꿴다. 처음에는 몇 장만 보이고 나머지는 눌러 편다. 메모가 없으면 구역째 없다. */
 @Composable
 internal fun HistoryNotes(
     state: HabitDetailState,
@@ -49,6 +48,7 @@ internal fun HistoryNotes(
 ) {
     var showAll by rememberSaveable(history.year) { mutableStateOf(false) }
     val noted = history.noted
+    if (noted.isEmpty()) return
     val shown = if (showAll) noted else noted.take(FIRST_NOTES)
     val dayFormat = rememberDateFormat(NOTE_DAY_SKELETON)
     val timeFormat = rememberTimeFormat()
@@ -56,14 +56,6 @@ internal fun HistoryNotes(
         HistoryHeading(title = stringResource(R.string.habit_detail_history_notes), hint = null)
         // 실이 제목 글자에 닿지 않게 띄운다
         Column(modifier = Modifier.padding(start = HISTORY_SIDE, end = HISTORY_SIDE, top = 14.dp)) {
-            if (noted.isEmpty()) {
-                ThreadRow(bead = null, first = true, last = true, column = NARROW_THREAD) {
-                    NoThreadNotes(
-                        title = stringResource(R.string.habit_detail_history_no_notes),
-                        modifier = Modifier.padding(start = THREAD_TEXT_GAP),
-                    )
-                }
-            }
             shown.forEachIndexed { row, drop ->
                 val at = drop.droppedAt.atZone(state.zone)
                 NotedBeadRow(

@@ -28,7 +28,7 @@ internal data class HistoryYear(
     val today: LocalDate,
     val from: LocalDate,
     val to: LocalDate,
-    /** 구슬을 담은 모든 날. 최근 2주의 실이 해를 넘어갈 수 있어 다른 해의 날도 있다. */
+    /** 구슬을 담은 모든 날. 지금 연속이 해를 넘어갈 수 있어 다른 해의 날도 있다. */
     val days: Map<LocalDate, HistoryDay>,
     /** 이 해에 담은 구슬, 담은 순서대로. */
     val drops: List<BeadDrop>,
@@ -44,7 +44,14 @@ internal data class HistoryYear(
 
     val currentStreak: Int get() = currentStreak(days.keys, today)
 
-    val longestRun: Int get() = bestStreak(beadDays)
+    /** 이 해의 가장 긴 연속. 지난해부터 이어 온 지금 연속이 더 길면 그것이다: "지금 30일, 가장 긴 2일" 이 되지 않게. */
+    val longestRun: Int get() = maxOf(bestStreak(beadDays), if (isThisYear) currentStreak else 0)
+
+    /** 지금이 가장 긴 연속인지. 그러면 같은 수를 두 번 적지 않는다. */
+    val isOnLongestRun: Boolean get() = isThisYear && currentStreak == longestRun
+
+    /** 한 주 평균을 말할 만큼 지났는지. 며칠 안 된 기록의 평균은 담은 날 수를 되풀이할 뿐이다. */
+    val hasWeeklyPace: Boolean get() = totalDays >= PACE_DAYS
 
     /** 한 주에 평균 며칠 담았는지, 소수 한 자리까지. 아직 한 주가 안 됐으면 담은 날 수 그대로다. */
     val daysPerWeek: Double
@@ -56,14 +63,11 @@ internal data class HistoryYear(
     val months: List<YearMonth>
         get() = (from.monthValue..to.monthValue).map { YearMonth.of(year, it) }
 
-    /** 오늘까지 2주. 구슬이 없는 날도 자리를 차지한다. */
-    val recentDays: List<LocalDate> get() = (RECENT_DAYS - 1 downTo 0).map { today.minusDays(it.toLong()) }
-
     /** 메모를 남긴 구슬, 최근 것부터. */
     val noted: List<BeadDrop> get() = drops.filter { !it.note.isNullOrBlank() }.sortedByDescending { it.droppedAt }
 
     companion object {
-        const val RECENT_DAYS = 14
+        private const val PACE_DAYS = 14
         private const val WEEK = 7.0
         private const val TENTHS = 10.0
     }

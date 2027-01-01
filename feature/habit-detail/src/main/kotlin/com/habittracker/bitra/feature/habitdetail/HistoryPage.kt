@@ -46,7 +46,7 @@ import java.time.Year
 
 /**
  * 기록 화면 (2026-12-24, 나무 기록판을 바꿈): 흰 바탕에 병 속 구슬만 놓는다.
- * 큰 숫자 → 최근 2주의 실 → 연속·평균 → 달마다 놓인 구슬 → 요일 주판 → 실에 꿴 메모.
+ * 큰 숫자 → 연속·평균 → 이번 달 달력 → 앞선 달들 → 요일 주판 → 실에 꿴 메모. 구슬은 달력에서부터 나온다.
  * 상세 화면의 상태([HabitDetailState.boardYear])로 열고 닫으며, 대화상자 창이 아니라 상세 화면 위에 겹쳐 그린다
  * (창으로 띄우면 시스템 바 자리를 창이 따로 칠한다, 2026-12-04).
  */
@@ -101,9 +101,10 @@ internal fun HistoryPage(
                     HistoryBesideMonths(state, history, sprites, onIntent)
                 } else {
                     Column(modifier = Modifier.padding(bottom = PAGE_BOTTOM)) {
-                        HistoryHero(state = state, history = history, sprites = sprites)
+                        HistoryHero(state = state, history = history)
+                        HistoryMonth(history, sprites, onIntent, Modifier.padding(top = SECTION_GAP))
                         if (history.beads > 0) {
-                            HistoryMonths(state, history, sprites, onIntent, Modifier.padding(top = SECTION_GAP))
+                            EarlierMonths(history, sprites, onIntent, Modifier.padding(top = SECTION_GAP))
                             HistoryWeek(history, sprites, Modifier.padding(top = SECTION_GAP))
                             HistoryNotes(state, history, onIntent, Modifier.padding(top = SECTION_GAP))
                         }
@@ -114,7 +115,7 @@ internal fun HistoryPage(
     }
 }
 
-/** 펼친 폴드·태블릿: 왼쪽에 숫자·요일·메모, 오른쪽에 달마다 놓인 구슬. */
+/** 펼친 폴드·태블릿: 왼쪽에 숫자·요일·메모, 오른쪽에 이번 달과 앞선 달들. */
 @Composable
 private fun HistoryBesideMonths(
     state: HabitDetailState,
@@ -128,16 +129,15 @@ private fun HistoryBesideMonths(
         modifier = modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = PAGE_BOTTOM),
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            HistoryHero(state = state, history = history, sprites = sprites)
+            HistoryHero(state = state, history = history)
             if (history.beads > 0) {
                 HistoryWeek(history, sprites, Modifier.padding(top = SECTION_GAP))
                 HistoryNotes(state, history, onIntent, Modifier.padding(top = SECTION_GAP))
             }
         }
         Column(modifier = Modifier.weight(1f).widthIn(max = MONTHS_MAX_WIDTH)) {
-            if (history.beads > 0) {
-                HistoryMonths(state, history, sprites, onIntent, Modifier.padding(top = HERO_TOP))
-            }
+            HistoryMonth(history, sprites, onIntent, Modifier.padding(top = HERO_TOP))
+            EarlierMonths(history, sprites, onIntent, Modifier.padding(top = SECTION_GAP))
         }
     }
 }
@@ -202,7 +202,7 @@ internal fun HistoryHeading(title: String, hint: String?, modifier: Modifier = M
 }
 
 private const val YEAR_SKELETON = "y"
-private val SECTION_GAP = 52.dp
+private val SECTION_GAP = 44.dp
 private val PAGE_BOTTOM = 56.dp
 private val PANE_GAP = 8.dp
 private val MONTHS_MAX_WIDTH = 520.dp

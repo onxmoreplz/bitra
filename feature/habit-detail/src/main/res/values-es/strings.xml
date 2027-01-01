@@ -114,10 +114,10 @@
         <item quantity="other">días seguidos</item>
     </plurals>
     <string name="habit_detail_history_longest">mejor racha</string>
+    <string name="habit_detail_history_on_longest">días seguidos, tu mejor racha</string>
+    <string name="habit_detail_history_earlier_months">Meses anteriores</string>
     <string name="habit_detail_history_per_week">días por semana</string>
-    <string name="habit_detail_history_months">Día a día</string>
     <string name="habit_detail_history_months_hint">Toca una bolita para volver a ese día.</string>
-    <string name="habit_detail_history_months_hint_sizes">Cuanto más grande la bolita, más completo fue el día. Tócala para volver a él.</string>
     <plurals name="habit_detail_history_month">
         <item quantity="one">%1$s, %2$d bolita</item>
         <item quantity="many">%1$s, %2$d bolitas</item>
@@ -130,7 +130,6 @@
     <string name="habit_detail_history_week">A lo largo de la semana</string>
     <string name="habit_detail_history_usual_hour">Normalmente hacia las %1$s</string>
     <string name="habit_detail_history_notes">Notas</string>
-    <string name="habit_detail_history_no_notes">Aún no hay notas este año</string>
     <plurals name="habit_detail_history_all_notes">
         <item quantity="one">Ver %1$d nota</item>
         <item quantity="many">Ver las %1$d notas</item>

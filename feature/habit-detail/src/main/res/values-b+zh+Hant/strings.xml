@@ -96,10 +96,10 @@
         <item quantity="other">目前連續</item>
     </plurals>
     <string name="habit_detail_history_longest">最長連續</string>
+    <string name="habit_detail_history_on_longest">目前連續，也是最長紀錄</string>
+    <string name="habit_detail_history_earlier_months">之前的月份</string>
     <string name="habit_detail_history_per_week">每週平均</string>
-    <string name="habit_detail_history_months">日復一日</string>
     <string name="habit_detail_history_months_hint">點一下珠子，回看那一天。</string>
-    <string name="habit_detail_history_months_hint_sizes">珠子越大，那天放得越多。點一下可回看那一天。</string>
     <plurals name="habit_detail_history_month">
         <item quantity="other">%1$s，%2$d 顆珠子</item>
     </plurals>
@@ -110,7 +110,6 @@
     <string name="habit_detail_history_week">一週裡的珠子</string>
     <string name="habit_detail_history_usual_hour">通常在 %1$s 左右</string>
     <string name="habit_detail_history_notes">留言</string>
-    <string name="habit_detail_history_no_notes">這一年還沒有留言</string>
     <plurals name="habit_detail_history_all_notes">
         <item quantity="other">查看全部 %1$d 條留言</item>
     </plurals>

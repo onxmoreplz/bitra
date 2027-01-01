@@ -96,10 +96,10 @@
         <item quantity="other">지금 연속</item>
     </plurals>
     <string name="habit_detail_history_longest">가장 긴 연속</string>
+    <string name="habit_detail_history_on_longest">지금 연속, 가장 길어요</string>
+    <string name="habit_detail_history_earlier_months">앞선 달</string>
     <string name="habit_detail_history_per_week">한 주 평균</string>
-    <string name="habit_detail_history_months">하루하루</string>
     <string name="habit_detail_history_months_hint">구슬을 누르면 그날이 열려요.</string>
-    <string name="habit_detail_history_months_hint_sizes">많이 담은 날일수록 구슬이 커요. 누르면 그날이 열려요.</string>
     <plurals name="habit_detail_history_month">
         <item quantity="other">%1$s, 구슬 %2$d알</item>
     </plurals>
@@ -110,7 +110,6 @@
     <string name="habit_detail_history_week">요일마다 담은 구슬</string>
     <string name="habit_detail_history_usual_hour">보통 %1$s쯤 담아요</string>
     <string name="habit_detail_history_notes">메모</string>
-    <string name="habit_detail_history_no_notes">아직 이 해에 남긴 메모가 없어요</string>
     <plurals name="habit_detail_history_all_notes">
         <item quantity="other">메모 %1$d개 모두 보기</item>
     </plurals>

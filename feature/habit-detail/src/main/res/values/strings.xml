@@ -106,10 +106,10 @@
         <item quantity="other">days in a row</item>
     </plurals>
     <string name="habit_detail_history_longest">longest run</string>
+    <string name="habit_detail_history_on_longest">days in a row, your longest yet</string>
+    <string name="habit_detail_history_earlier_months">Earlier months</string>
     <string name="habit_detail_history_per_week">days a week</string>
-    <string name="habit_detail_history_months">Day by day</string>
     <string name="habit_detail_history_months_hint">Tap a bead to look back at that day.</string>
-    <string name="habit_detail_history_months_hint_sizes">A bigger bead means a fuller day. Tap one to look back.</string>
     <plurals name="habit_detail_history_month">
         <item quantity="one">%1$s, %2$d bead</item>
         <item quantity="other">%1$s, %2$d beads</item>
@@ -121,7 +121,6 @@
     <string name="habit_detail_history_week">Through the week</string>
     <string name="habit_detail_history_usual_hour">Usually around %1$s</string>
     <string name="habit_detail_history_notes">Notes</string>
-    <string name="habit_detail_history_no_notes">No notes this year yet</string>
     <plurals name="habit_detail_history_all_notes">
         <item quantity="one">Show %1$d note</item>
         <item quantity="other">Show all %1$d notes</item>

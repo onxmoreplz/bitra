@@ -35,6 +35,9 @@ class HabitDetailKoScreenshotTest {
     fun historyFirstMonth() = capture("history_first_month") { HistoryFirstMonthPreview() }
 
     @Test
+    fun historySecondDay() = capture("history_second_day") { HistorySecondDayPreview() }
+
+    @Test
     fun historyEmpty() = capture("history_empty") { HistoryEmptyPreview() }
 
     @Test

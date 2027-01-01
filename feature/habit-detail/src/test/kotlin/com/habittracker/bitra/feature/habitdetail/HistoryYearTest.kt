@@ -5,6 +5,7 @@ import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.BeadStyle
 import com.habittracker.bitra.core.model.JarMember
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -124,10 +125,17 @@ class HistoryYearTest {
     }
 
     @Test
-    fun theThreadShowsTwoWeeksUpToToday() {
-        val days = state.historyYear()!!.recentDays
-        assertEquals(HistoryYear.RECENT_DAYS, days.size)
-        assertEquals(today.minusDays(13), days.first())
-        assertEquals(today, days.last())
+    fun aRunCarriedOverFromLastYearIsAlsoTheLongest() {
+        val newYear = LocalDate.of(2027, 1, 2)
+        val carried = state.copy(
+            today = newYear,
+            boardYear = 2027,
+            drops = (0L..9L).map { drop(newYear.minusDays(it)) }.reversed(),
+        ).historyYear()!!
+        assertEquals(10, carried.currentStreak)
+        assertEquals(10, carried.longestRun)
+        assertTrue(carried.isOnLongestRun)
+        // 해가 바뀐 지 이틀이라 한 주 평균은 아직 말하지 않는다
+        assertFalse(carried.hasWeeklyPace)
     }
 }

@@ -91,7 +91,14 @@ private fun HistoryAt(dayPart: DayPart, state: HabitDetailState) {
     }
 }
 
-/** 이달에 막 시작한 사람: 달 하나가 크게 놓인다. */
+/** 시작한 지 이틀: 가장 비기 쉬운 화면이다. */
+@Preview(widthDp = 411, heightDp = 1000)
+@Composable
+internal fun HistorySecondDayPreview() {
+    HabitTrackerTheme { HistoryPage(state = previewHistory(Today.minusDays(1)), onIntent = {}) }
+}
+
+/** 이달에 막 시작한 사람: 달력 하나만 있다. */
 @Preview(widthDp = 411, heightDp = 1400)
 @Composable
 internal fun HistoryFirstMonthPreview() {

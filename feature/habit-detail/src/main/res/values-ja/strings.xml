@@ -96,10 +96,10 @@
         <item quantity="other">いまの連続</item>
     </plurals>
     <string name="habit_detail_history_longest">最長の連続</string>
+    <string name="habit_detail_history_on_longest">いまの連続、これまでで最長</string>
+    <string name="habit_detail_history_earlier_months">前の月</string>
     <string name="habit_detail_history_per_week">週の平均</string>
-    <string name="habit_detail_history_months">一日ずつ</string>
     <string name="habit_detail_history_months_hint">ビーズをタップすると、その日が開きます。</string>
-    <string name="habit_detail_history_months_hint_sizes">たくさん入れた日ほどビーズが大きくなります。タップするとその日が開きます。</string>
     <plurals name="habit_detail_history_month">
         <item quantity="other">%1$s、ビーズ%2$d個</item>
     </plurals>
@@ -110,7 +110,6 @@
     <string name="habit_detail_history_week">曜日ごとのビーズ</string>
     <string name="habit_detail_history_usual_hour">いつもは%1$sごろ</string>
     <string name="habit_detail_history_notes">メモ</string>
-    <string name="habit_detail_history_no_notes">この年に残したメモはまだありません</string>
     <plurals name="habit_detail_history_all_notes">
         <item quantity="other">メモ%1$d件をすべて見る</item>
     </plurals>
