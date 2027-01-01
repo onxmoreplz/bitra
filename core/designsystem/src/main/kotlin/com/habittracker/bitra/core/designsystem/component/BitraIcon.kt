@@ -67,6 +67,9 @@ enum class BitraIcon(internal val viewBox: Float, internal val strokeWidth: Floa
 
     /** 닫기 X (20×20). 창 오른쪽 위. */
     Close(viewBox = 20f, strokeWidth = 1.6f, defaultSize = 18.dp),
+
+    /** 돋보기 (20×20). 찾기 칸을 여닫는다. */
+    Search(viewBox = 20f, strokeWidth = 1.5f, defaultSize = 20.dp),
 }
 
 @Composable
@@ -102,6 +105,7 @@ private fun iconLines(icon: BitraIcon): List<List<Offset>> = when (icon) {
     BitraIcon.Trash -> TrashLines
     BitraIcon.Plus -> PlusLines
     BitraIcon.Close -> CloseLines
+    BitraIcon.Search -> SearchLines
     BitraIcon.Settings, BitraIcon.Person, BitraIcon.Mail -> emptyList()
 }
 
@@ -219,6 +223,19 @@ private val PersonBody = listOf(
     Offset(12.6f, 12.2f), Offset(14.8f, 13.5f), Offset(16f, 16.5f),
 )
 private const val CUBIC_POINTS = 3
+
+private const val LENS_CENTER = 8.8f
+private const val LENS_RADIUS = 5.2f
+private const val LENS_STEP_DEGREES = 10
+
+/** 돋보기: 둥근 알은 10° 간격의 점으로, 자루는 알의 오른쪽 아래에서 곧게 뻗는다. */
+private val SearchLines = listOf(
+    List(FULL_TURN_DEGREES / LENS_STEP_DEGREES + 1) { i ->
+        val angle = Math.toRadians((i * LENS_STEP_DEGREES).toDouble())
+        Offset((LENS_CENTER + LENS_RADIUS * cos(angle)).toFloat(), (LENS_CENTER + LENS_RADIUS * sin(angle)).toFloat())
+    },
+    listOf(Offset(12.5f, 12.5f), Offset(16.4f, 16.4f)),
+)
 
 private val CloseLines = listOf(
     listOf(Offset(5f, 5f), Offset(15f, 15f)),

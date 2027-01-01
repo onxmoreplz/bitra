@@ -40,6 +40,8 @@
     <string name="diary_erase_confirm">削除</string>
     <string name="diary_locked_title">日記はロックされています</string>
     <string name="diary_unlock">ロックを解除</string>
+    <string name="diary_search_open">探す</string>
+    <string name="diary_search_close">検索を閉じる</string>
     <string name="diary_search_hint">日記の中を探す</string>
     <string name="diary_search_clear">消去</string>
     <string name="diary_search_none">見つかりませんでした。</string>

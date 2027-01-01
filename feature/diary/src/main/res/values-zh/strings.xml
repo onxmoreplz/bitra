@@ -40,6 +40,8 @@
     <string name="diary_erase_confirm">删除</string>
     <string name="diary_locked_title">日记已锁定</string>
     <string name="diary_unlock">解锁</string>
+    <string name="diary_search_open">搜索</string>
+    <string name="diary_search_close">关闭搜索</string>
     <string name="diary_search_hint">搜索日记</string>
     <string name="diary_search_clear">清除</string>
     <string name="diary_search_none">没有找到相关日记。</string>

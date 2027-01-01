@@ -83,6 +83,22 @@ class DiaryFeedViewModelTest {
         assertEquals(PAGE_SIZE, viewModel.state.value.entries.size)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun searchStaysClosedUntilAskedForAndClosingShowsAllAgain() = runTest {
+        assertFalse(viewModel.state.value.isSearchOpen)
+        viewModel.onIntent(DiaryFeedIntent.ToggleSearch)
+        assertTrue(viewModel.state.value.isSearchOpen)
+        viewModel.onIntent(DiaryFeedIntent.Search("글 24"))
+        advanceUntilIdle()
+        viewModel.onIntent(DiaryFeedIntent.ToggleSearch)
+        advanceUntilIdle()
+        val closed = viewModel.state.value
+        assertFalse(closed.isSearchOpen)
+        assertEquals("", closed.query)
+        assertEquals(PAGE_SIZE, closed.entries.size)
+    }
+
     @Test
     fun aYearAgoTodayComesBeforeAMonthAgo() {
         val written = Instant.parse("2026-12-11T09:00:00Z")

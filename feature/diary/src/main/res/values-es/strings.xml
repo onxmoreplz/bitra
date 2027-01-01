@@ -40,6 +40,8 @@
     <string name="diary_erase_confirm">Eliminar</string>
     <string name="diary_locked_title">Tu diario está bloqueado</string>
     <string name="diary_unlock">Desbloquear</string>
+    <string name="diary_search_open">Buscar</string>
+    <string name="diary_search_close">Cerrar búsqueda</string>
     <string name="diary_search_hint">Buscar en tus entradas</string>
     <string name="diary_search_clear">Borrar</string>
     <string name="diary_search_none">Ninguna entrada coincide.</string>

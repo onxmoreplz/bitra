@@ -79,6 +79,8 @@ class DiaryFeedViewModel @Inject constructor(
     fun onIntent(intent: DiaryFeedIntent) {
         mutableState.update { DiaryFeedReducer.reduce(it, intent) }
         when (intent) {
+            // 찾지 않고 닫았으면 읽어 둔 글을 그대로 둔다
+            DiaryFeedIntent.ToggleSearch -> if (page.value.query.isNotEmpty()) page.value = FeedPage()
             is DiaryFeedIntent.Search -> page.value = FeedPage(query = mutableState.value.query)
             DiaryFeedIntent.ScrollNearEnd -> loadNextPage()
             is DiaryFeedIntent.OpenEntry -> effects.trySend(DiaryFeedSideEffect.NavigateToEntry(intent.date))

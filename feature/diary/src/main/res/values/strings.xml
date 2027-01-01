@@ -39,6 +39,8 @@
     <string name="diary_erase_confirm">Delete</string>
     <string name="diary_locked_title">Your diary is locked</string>
     <string name="diary_unlock">Unlock</string>
+    <string name="diary_search_open">Search</string>
+    <string name="diary_search_close">Close search</string>
     <string name="diary_search_hint">Search your entries</string>
     <string name="diary_search_clear">Clear</string>
     <string name="diary_search_none">No entries match.</string>

@@ -40,6 +40,8 @@
     <string name="diary_erase_confirm">刪除</string>
     <string name="diary_locked_title">日記已鎖定</string>
     <string name="diary_unlock">解鎖</string>
+    <string name="diary_search_open">搜尋</string>
+    <string name="diary_search_close">關閉搜尋</string>
     <string name="diary_search_hint">搜尋日記</string>
     <string name="diary_search_clear">清除</string>
     <string name="diary_search_none">沒有找到相關日記。</string>

@@ -9,6 +9,8 @@ data class DiaryFeedState(
     val isLoading: Boolean = true,
     /** 보관함에서 꺼낸 권. 그 반기의 글만 모아 보고 찾는다. 지금 쓰는 권에서는 null 이라 모든 글을 본다. */
     val book: DiaryHalf? = null,
+    /** 찾기 칸을 열었는지. 돋보기를 눌러야 열린다. */
+    val isSearchOpen: Boolean = false,
     /** 찾는 말. 비어 있으면 모든 글을 보인다. */
     val query: String = "",
     /** 지금까지 읽은 글, 최근 날짜부터. */
@@ -32,6 +34,9 @@ data class DiaryMemory(val since: Since, val entry: DiaryEntry) {
 }
 
 sealed interface DiaryFeedIntent {
+    /** 돋보기를 눌러 찾기 칸을 여닫는다. 닫으면 찾던 말도 지워 모든 글로 돌아간다. */
+    data object ToggleSearch : DiaryFeedIntent
+
     /** 찾는 말을 적는다. */
     data class Search(val query: String) : DiaryFeedIntent
 
@@ -53,6 +58,7 @@ internal object DiaryFeedReducer {
         state.copy(isLoading = false, entries = rows.take(limit), hasMore = rows.size > limit)
 
     fun reduce(state: DiaryFeedState, intent: DiaryFeedIntent): DiaryFeedState = when (intent) {
+        DiaryFeedIntent.ToggleSearch -> state.copy(isSearchOpen = !state.isSearchOpen, query = "")
         is DiaryFeedIntent.Search -> state.copy(query = intent.query.take(MAX_QUERY))
         DiaryFeedIntent.ScrollNearEnd, is DiaryFeedIntent.OpenEntry -> state
     }

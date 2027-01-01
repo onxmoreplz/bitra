@@ -1,8 +1,11 @@
 package com.habittracker.bitra.feature.diary
 
 import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -36,6 +39,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.habittracker.bitra.core.designsystem.component.BitraIcon
+import com.habittracker.bitra.core.designsystem.component.BitraIconButton
 import com.habittracker.bitra.core.designsystem.component.BitraScreenHeader
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
@@ -69,7 +74,10 @@ internal fun DiaryFeedRoute(
     DiarySystemBars()
 }
 
-/** 모아보기: "12/23 (수)" 한 줄 아래에 글. 해가 바뀌는 곳에만 작은 제목을 둔다. 누르면 그 글이 읽기 모드로 열린다. */
+/**
+ * 모아보기: "12/23 (수)" 한 줄 아래에 글. 해가 바뀌는 곳에만 작은 제목을 둔다. 누르면 그 글이 읽기 모드로 열린다.
+ * 찾기 칸은 머리줄의 돋보기를 눌러야 열리고, 다시 누르거나 뒤로 가면 닫힌다.
+ */
 @Composable
 internal fun DiaryFeedScreen(
     state: DiaryFeedState,
@@ -78,6 +86,7 @@ internal fun DiaryFeedScreen(
     modifier: Modifier = Modifier,
     light: RoomLight = rememberCloseUpLight(null),
 ) {
+    BackHandler(enabled = state.isSearchOpen) { onIntent(DiaryFeedIntent.ToggleSearch) }
     DiaryWall(light = light, modifier = modifier) {
         Column(
             modifier = Modifier
@@ -91,12 +100,22 @@ internal fun DiaryFeedScreen(
                 onBack = onBack,
                 title = state.book?.let { stringResource(R.string.diary_feed_title_book, diaryHalfName(it)) }
                     ?: stringResource(R.string.diary_feed_title),
+                actions = {
+                    SearchToggle(
+                        isOpen = state.isSearchOpen,
+                        onClick = { onIntent(DiaryFeedIntent.ToggleSearch) },
+                    )
+                },
             )
-            SearchField(
-                query = state.query,
-                onSearch = { onIntent(DiaryFeedIntent.Search(it)) },
-                modifier = Modifier.pageSides(),
-            )
+            Box(modifier = Modifier.fillMaxWidth().animateContentSize()) {
+                if (state.isSearchOpen) {
+                    SearchField(
+                        query = state.query,
+                        onSearch = { onIntent(DiaryFeedIntent.Search(it)) },
+                        modifier = Modifier.pageSides(),
+                    )
+                }
+            }
             if (!state.isLoading && state.entries.isEmpty()) {
                 Text(
                     text = stringResource(
@@ -111,6 +130,15 @@ internal fun DiaryFeedScreen(
             }
         }
     }
+}
+
+@Composable
+private fun SearchToggle(isOpen: Boolean, onClick: () -> Unit) {
+    BitraIconButton(
+        icon = if (isOpen) BitraIcon.Close else BitraIcon.Search,
+        contentDescription = stringResource(if (isOpen) R.string.diary_search_close else R.string.diary_search_open),
+        onClick = onClick,
+    )
 }
 
 @Composable

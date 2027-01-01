@@ -8,13 +8,17 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -31,12 +35,22 @@ import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.NightTones
 
-/** 지난 글에서 낱말을 찾는 한 줄. 상자 없이 가는 선 위에 쓴다. 적은 글은 여기서 들고 있어 한글을 조합하는 동안 끊기지 않는다. */
+/**
+ * 지난 글에서 낱말을 찾는 한 줄. 상자 없이 가는 선 위에 쓰고, 열면 바로 키보드가 뜬다.
+ * 적은 글은 여기서 들고 있어 한글을 조합하는 동안 끊기지 않는다.
+ */
 @Composable
 internal fun SearchField(query: String, onSearch: (String) -> Unit, modifier: Modifier = Modifier) {
     var text by rememberSaveable { mutableStateOf(query) }
     val focus = LocalFocusManager.current
     val line = PressSoft
+    val field = remember { FocusRequester() }
+    // 찾은 글을 열었다 돌아왔을 때는 키보드를 다시 띄우지 않는다
+    var opened by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!opened && query.isEmpty()) field.requestFocus()
+        opened = true
+    }
     fun search(next: String) {
         text = next.take(DiaryFeedReducer.MAX_QUERY)
         onSearch(text)
@@ -59,7 +73,7 @@ internal fun SearchField(query: String, onSearch: (String) -> Unit, modifier: Mo
             cursorBrush = SolidColor(BitraAccent.now),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).focusRequester(field),
             decorationBox = { inner ->
                 if (text.isEmpty()) {
                     Text(text = stringResource(R.string.diary_search_hint), style = PageSmallText, color = PressSoft)

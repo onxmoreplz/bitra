@@ -28,6 +28,7 @@ internal fun DiaryFeedSearchPreview() {
         DiaryFeedScreen(
             state = DiaryFeedState(
                 isLoading = false,
+                isSearchOpen = true,
                 query = "걸었",
                 entries = PreviewEntries.filter { "걸었" in it.body },
             ),
