@@ -12,6 +12,7 @@ import com.habittracker.bitra.core.model.JarMember
 import com.habittracker.bitra.core.model.JarProgress
 import com.habittracker.bitra.core.model.SharedJar
 import com.habittracker.bitra.core.model.nameWithoutId
+import com.habittracker.bitra.core.model.latestEventBeads
 import java.time.LocalDate
 import kotlin.math.ceil
 
@@ -84,7 +85,7 @@ internal object HabitListReducer {
     fun withEarnedDays(state: HabitListState, earnedDays: Set<LocalDate>, today: LocalDate): HabitListState =
         state.copy(
             todayEvent = EventBeads.on(today).takeIf { today !in earnedDays },
-            cabinet = state.cabinet.copy(beads = EventBeads.latest(earnedDays, BOWL_BEADS)),
+            cabinet = state.cabinet.copy(beads = earnedDays.latestEventBeads(BOWL_BEADS)),
         )
 
     /** 함께 채우는 병마다 몫을 카드에 붙인다 (습관 id → [sharedCardOf]). 없는 카드는 개인 병이다. */

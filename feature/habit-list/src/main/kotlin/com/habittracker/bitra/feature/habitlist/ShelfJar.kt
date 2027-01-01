@@ -212,7 +212,7 @@ private fun Modifier.jarBackdrop(
 ): Modifier = drawBehind {
     val floor = size.height - FLOOR_GAP.toPx()
     drawNightHalo(floor, shelfJarVisible(SHELF_JAR_WIDTH * jarScale).toPx(), light.darkness * shown())
-    drawTodayLight(floor, shelfJarVisible(SHELF_JAR_WIDTH * jarScale).toPx(), today())
+    drawTodayLight(floor, shelfJarVisible(SHELF_JAR_WIDTH * jarScale).toPx(), today() * (1f - light.darkness * NIGHT_EASE))
     val scale = (shelfJarVisible(SHELF_JAR_WIDTH * jarScale) - FLOOR_GAP).toPx() / GLASS_IMAGE_HEIGHT
     val glassLeft = size.width / 2f - GLASS_CENTER_X * scale
     val glassTop = floor - GLASS_SILL_Y * scale
@@ -317,9 +317,15 @@ private fun shelfJarVisible(width: Dp): Dp =
 
 private val SHARED_PILL_DROP = 14.dp
 private const val ASLEEP_FADE = 0.16f
-private const val ASLEEP_GREY = 0.62f
+
+/** 이보다 색을 빼면 나무 구슬과 흰 구슬이 똑같이 잿빛이 되어, 함께 채우는 병에서 누구 것인지 모른다. */
+private const val ASLEEP_GREY = 0.35f
+
 private val TodayLight = Color(0xFFFFB95E)
 private const val LIGHT_ALPHA = 0.62f
+
+/** 밤에는 어두운 벽에서 더 밝아 보여 그만큼 덜 켠다. */
+private const val NIGHT_EASE = 0.35f
 private const val LIGHT_CORE = 0.45f
 private const val LIGHT_SOFT = 0.5f
 private const val LIGHT_RISE = 0.48f

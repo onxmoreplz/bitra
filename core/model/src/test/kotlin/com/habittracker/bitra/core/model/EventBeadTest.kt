@@ -130,8 +130,8 @@ class EventBeadTest {
     @Test
     fun theLatestBeadsComeFirst() {
         val days = setOf("2027-08-08", "2027-08-26", "2028-08-08").mapTo(mutableSetOf(), LocalDate::parse)
-        assertEquals(listOf(EventBead.CAT, EventBead.PUPPY), EventBeads.latest(days, count = 5))
-        assertEquals(listOf(EventBead.CAT), EventBeads.latest(days, count = 1))
+        assertEquals(listOf(EventBead.CAT, EventBead.PUPPY), days.latestEventBeads(count = 5))
+        assertEquals(listOf(EventBead.CAT), days.latestEventBeads(count = 1))
     }
 
     @Test

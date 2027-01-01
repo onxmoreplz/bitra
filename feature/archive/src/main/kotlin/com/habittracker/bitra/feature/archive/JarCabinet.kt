@@ -35,7 +35,7 @@ import com.habittracker.bitra.core.designsystem.component.cabinetHeight
 import com.habittracker.bitra.core.designsystem.component.lampSpill
 import com.habittracker.bitra.core.jarscene.EventBeadRow
 import com.habittracker.bitra.core.jarscene.rememberEventBeadImages
-import com.habittracker.bitra.core.model.EventBeads
+import com.habittracker.bitra.core.model.latestEventBeads
 import kotlin.math.roundToInt
 
 /**
@@ -133,7 +133,7 @@ internal fun ArchiveFloor(
     modifier: Modifier = Modifier,
 ) {
     val earned = state.cabinet?.earnedDays.orEmpty()
-    val row = remember(earned) { EventBeadRow(EventBeads.latest(earned, BOWL_BEADS)) }
+    val row = remember(earned) { EventBeadRow(earned.latestEventBeads(BOWL_BEADS)) }
     val images = rememberEventBeadImages(row)
     val books = remember(state.diaries) { state.diaries.map { it.half }.sorted().takeLast(CABINET_BOOKS) }
     val jars = state.cabinetJars

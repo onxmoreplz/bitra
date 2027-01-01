@@ -108,10 +108,6 @@ object EventBeads {
         return days.map { if (it.bead == tried.bead) tried else it }
     }
 
-    /** 받은 날([earnedDays])에서 최근 것부터 서로 다른 구슬 [count] 가지. */
-    fun latest(earnedDays: Set<LocalDate>, count: Int): List<EventBead> =
-        earnedDays.sortedDescending().mapNotNull(::on).distinct().take(count)
-
     /** [drops] 로 받은 기념일 구슬의 날들. 구슬을 받는 날은 하루 한 가지라 날만 알면 모양도 정해진다. */
     fun earnedDays(drops: List<BeadDrop>, zone: ZoneId): Set<LocalDate> = drops
         .map { it.droppedAt.atZone(zone).toLocalDate() }
@@ -152,3 +148,7 @@ object EventBeads {
     fun placesInJar(fromLast: Map<Int, EventBead>, beadsInJar: Int): Map<Int, EventBead> =
         fromLast.filterKeys { it < beadsInJar }.mapKeys { (fromEnd, _) -> beadsInJar - 1 - fromEnd }
 }
+
+/** 받은 날들에서 최근 것부터 서로 다른 기념일 구슬 [count] 가지. */
+fun Set<LocalDate>.latestEventBeads(count: Int): List<EventBead> =
+    sortedDescending().mapNotNull(EventBeads::on).distinct().take(count)

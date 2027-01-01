@@ -1,15 +1,8 @@
 package com.habittracker.bitra.feature.archive
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -22,7 +15,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -34,7 +26,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -47,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
-import com.habittracker.bitra.core.jarscene.EventBeadPicture
 import com.habittracker.bitra.core.jarscene.EventBeadSize
 import com.habittracker.bitra.core.jarscene.beadName
 import com.habittracker.bitra.core.jarscene.dayName
@@ -107,25 +97,6 @@ internal fun BeadCabinetView(
     }
 }
 
-/** 다음에 올 구슬의 칸. 숨 쉬는 빛 때문에 장 전체를 다시 그리지 않게 따로 얹는다. */
-@Composable
-private fun BoxScope.AwaitedSlot(art: BeadCabinetArt, index: Int, bead: EventBeadPicture?) {
-    val breath = rememberInfiniteTransition(label = "awaited").animateFloat(
-        initialValue = BREATH_FROM,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(BREATH_MILLIS, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "breath",
-    )
-    Spacer(
-        modifier = Modifier.matchParentSize().graphicsLayer().drawBehind {
-            scale(size.width / art.picture.width, pivot = Offset.Zero) {
-                drawAwaited(art.cell(index), art.round, breath.value)
-                bead?.let { drawBead(it.image, it.foot, art, index, Awaited) }
-            }
-        },
-    )
-}
-
 /** 생일을 아직 모르면 한 해의 구슬 뒤에 어두운 케이크를 두고, 누르면 생일을 묻는다. */
 private fun BeadCabinet.birthdayInvite() =
     if (birthday == null) listOf(EventBead.BIRTHDAY to false) else emptyList()
@@ -169,9 +140,6 @@ private fun SlotButton(index: Int, scale: Float, description: String, onClick: (
     )
 }
 
-/** 오늘이거나 다음에 올, 아직 받지 못한 구슬의 칸. 지난해의 장에는 없다. */
-private fun BeadCabinet.nextIndex(): Int = slots.indexOfFirst { !it.isEarned && it.day.date >= today }
-
 private fun BeadCabinet.chosenIndex(): Int? = slots.indexOfFirst { it.day.bead == chosen }.takeIf { it >= 0 }
 
 /** 받은 칸은 등이 켜진 그림([lit])에서 그 칸만 오려 겹치고, 받지 못한 칸은 그늘을 한 겹 더 드리운다. */
@@ -184,29 +152,8 @@ private fun DrawScope.drawSlot(art: BeadCabinetArt, cell: Rect, lit: ImageBitmap
     }
 }
 
-/** 다음 구슬의 칸: 구슬 뒤에서 따뜻한 빛이 [breath] 만큼 번지고 가는 금빛 테가 돈다. */
-private fun DrawScope.drawAwaited(cell: Rect, round: Float, breath: Float) {
-    val carved = Path().apply { addRoundRect(RoundRect(cell, CornerRadius(round))) }
-    val radius = cell.width * AWAITED_REACH
-    clipPath(carved) {
-        drawCircle(
-            brush = Brush.radialGradient(
-                0f to AwaitedLight.copy(alpha = breath),
-                1f to AwaitedLight.copy(alpha = 0f),
-                center = cell.center,
-                radius = radius,
-            ),
-            radius = radius,
-            center = cell.center,
-        )
-    }
-    val inside = cell.deflate(CHOSEN_LINE / 2)
-    val rim = AwaitedLight.copy(alpha = breath)
-    drawRoundRect(rim, inside.topLeft, inside.size, CornerRadius(round), Stroke(CHOSEN_LINE))
-}
-
 /** 구슬의 밑([foot])이 선반에 닿게 놓는다. */
-private fun DrawScope.drawBead(
+internal fun DrawScope.drawBead(
     image: ImageBitmap,
     foot: Float,
     art: BeadCabinetArt,
@@ -259,11 +206,8 @@ private val Unearned = dimmed(saturation = 0.08f, brightness = 0.2f)
 /** 벽에 걸린 작은 장에서는 윤곽이 뭉개지지 않게 아주 조금 밝다. */
 private val UnearnedAfar = dimmed(saturation = 0.1f, brightness = 0.27f)
 
-/** 다음에 올 구슬은 빛 앞에서 제 색이 반쯤 드러난다. */
-private val Awaited = dimmed(saturation = 0.8f, brightness = 0.72f)
-
 /** 검은 구슬도 어두운 칸에서 떠 보이게 나무에 되비친 빛([REFLECTED])을 조금 더한다. */
-private fun dimmed(saturation: Float, brightness: Float) = ColorFilter.colorMatrix(
+internal fun dimmed(saturation: Float, brightness: Float) = ColorFilter.colorMatrix(
     ColorMatrix().apply {
         setToSaturation(saturation)
         repeat(RGB) { row ->
@@ -275,10 +219,6 @@ private fun dimmed(saturation: Float, brightness: Float) = ColorFilter.colorMatr
 private const val OFFSET = 4
 private const val RGB = 3
 private val SlotShade = Color(0x59190F08)
-private val AwaitedLight = Color(0xFFFFC872)
-private const val AWAITED_REACH = 0.72f
-private const val BREATH_FROM = 0.45f
-private const val BREATH_MILLIS = 2_400
 private val ContactShade = Color(0x4D2B1C10)
 private const val CONTACT_WIDTH = 0.62f
 private const val CONTACT_HEIGHT = 0.10f
