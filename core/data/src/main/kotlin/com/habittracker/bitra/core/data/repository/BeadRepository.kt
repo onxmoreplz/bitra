@@ -27,7 +27,7 @@ interface BeadRepository {
      */
     fun observeEarnedEventDays(): Flow<Set<LocalDate>>
 
-    suspend fun drop(habitId: String): BeadDrop
+    suspend fun drop(habitId: String, fromWidget: Boolean = false): BeadDrop
 
     /**
      * 구슬이 멈춘 위치를 저장한다 (ARCH-05). 이미 위치가 있는 구슬은 덮어쓰지 않는다.

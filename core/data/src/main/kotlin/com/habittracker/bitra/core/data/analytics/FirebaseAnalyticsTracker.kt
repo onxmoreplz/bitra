@@ -41,6 +41,7 @@ internal class FirebaseAnalyticsTracker @Inject constructor(
         if (!state.value) return
         val bundle = Bundle()
         event.params.forEach { (key, value) -> bundle.putLong(key, value) }
+        event.codes.forEach { (key, value) -> bundle.putString(key, value.code) }
         analytics.logEvent(event.name, bundle)
     }
 

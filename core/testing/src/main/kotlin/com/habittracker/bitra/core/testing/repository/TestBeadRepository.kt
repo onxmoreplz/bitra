@@ -34,7 +34,7 @@ class TestBeadRepository(private var clock: Instant = Instant.parse("2026-12-01T
     override fun observeEarnedEventDays(): Flow<Set<LocalDate>> =
         drops.map { list -> EventBeads.earnedDays(list.filter { it.isActive }, ZoneOffset.UTC) }
 
-    override suspend fun drop(habitId: String): BeadDrop {
+    override suspend fun drop(habitId: String, fromWidget: Boolean): BeadDrop {
         clock = clock.plusSeconds(1)
         val drop = BeadDrop(id = "bead-${drops.value.size}", habitId = habitId, droppedAt = clock)
         drops.value = drops.value + drop

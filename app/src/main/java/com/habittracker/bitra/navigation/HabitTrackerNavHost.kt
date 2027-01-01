@@ -29,6 +29,7 @@ import com.habittracker.bitra.core.designsystem.component.LargeScreenFrame
 import com.habittracker.bitra.core.designsystem.component.MAX_CONTENT_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.component.WIDE_SHELF_WIDTH_DP
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
+import com.habittracker.bitra.core.domain.PaywallSource
 import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.feature.account.navigation.DELETE_ACCOUNT_ROUTE
 import com.habittracker.bitra.feature.account.navigation.SIGN_IN_ROUTE
@@ -106,9 +107,11 @@ fun HabitTrackerNavHost(
     pendingDestination: PendingDestination?,
     onPendingConsume: () -> Unit,
     dayPart: DayPart?,
+    onScreenShow: (entryId: String, route: String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
+    ReportScreens(navController, onScreenShow)
     val dayPartNow = rememberDayPartReader(dayPart)
     OpenPendingDestination(navController, pendingDestination, onPendingConsume)
     val start = if (showOnboarding) ONBOARDING_ROUTE else HABIT_LIST_ROUTE
@@ -131,7 +134,7 @@ fun HabitTrackerNavHost(
                 onOpenSignIn = { navController.from(SETTINGS_ROUTE) { navigateToSignIn() } },
                 onOpenDeleteAccount = { navController.from(SETTINGS_ROUTE) { navigateToDeleteAccount() } },
                 onOpenLicenses = { navController.from(SETTINGS_ROUTE) { navigateToLicenses() } },
-                onOpenPaywall = { navController.from(SETTINGS_ROUTE) { navigateToPaywall() } },
+                onOpenPaywall = { navController.from(SETTINGS_ROUTE) { navigateToPaywall(PaywallSource.SETTINGS) } },
             )
             licensesScreen(onBack = { navController.leave(LICENSES_ROUTE) })
             archiveDestination(navController, dayPartNow)
@@ -159,7 +162,9 @@ fun HabitTrackerNavHost(
                     }
                 },
                 onRequireSignIn = { navController.from(HABIT_CREATE_ROUTE) { navigateToSignIn() } },
-                onRequireUpgrade = { navController.from(HABIT_CREATE_ROUTE) { navigateToPaywall() } },
+                onRequireUpgrade = {
+                    navController.from(HABIT_CREATE_ROUTE) { navigateToPaywall(PaywallSource.HABIT_CREATE) }
+                },
             )
             habitDetailDestination(navController, dayPartNow)
         }
@@ -239,7 +244,7 @@ private fun NavGraphBuilder.habitListDestination(navController: NavController) {
         onJoinWithCode = { navController.from(HABIT_LIST_ROUTE) { navigateToJoinJar() } },
         limits = HabitLimitDestinations(
             onRequireSignIn = { navController.from(HABIT_LIST_ROUTE) { navigateToSignIn() } },
-            onRequireUpgrade = { navController.from(HABIT_LIST_ROUTE) { navigateToPaywall() } },
+            onRequireUpgrade = { navController.from(HABIT_LIST_ROUTE) { navigateToPaywall(PaywallSource.HABIT_LIST) } },
         ),
     )
 }
@@ -272,7 +277,7 @@ private fun NavGraphBuilder.habitDetailDestination(navController: NavController,
         onOpenHabit = { habitId ->
             navController.navigateToHabitDetail(habitId) { popUpTo(HABIT_DETAIL_ROUTE) { inclusive = true } }
         },
-        onRequireUpgrade = { navController.from(HABIT_DETAIL_ROUTE) { navigateToPaywall() } },
+        onRequireUpgrade = { navController.from(HABIT_DETAIL_ROUTE) { navigateToPaywall(PaywallSource.HABIT_DETAIL) } },
         onOpenBeadCabinet = { navController.from(HABIT_DETAIL_ROUTE) { navigateToBeadCabinet() } },
     )
 }

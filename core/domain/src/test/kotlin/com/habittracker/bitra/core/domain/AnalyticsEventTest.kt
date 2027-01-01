@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** ANALYTICS-01: 사건은 Firebase 가 받는 모양이고, 글자가 실릴 수 없다. */
+/** ANALYTICS-01: 사건은 Firebase 가 받는 모양이고, 사용자가 쓴 글이 실릴 수 없다. */
 class AnalyticsEventTest {
 
     private val samples = listOf(
@@ -13,7 +13,12 @@ class AnalyticsEventTest {
         AnalyticsEvent.JarSealed(jarBeads = 30),
         AnalyticsEvent.HabitLimitSignIn,
         AnalyticsEvent.HabitLimitUpgrade,
-        AnalyticsEvent.PaywallShown,
+        AnalyticsEvent.ScreenViewed(Screen.DIARY),
+        AnalyticsEvent.DiarySaved,
+        AnalyticsEvent.HourglassStarted(minutes = 10),
+        AnalyticsEvent.PaywallShown(PaywallSource.SETTINGS),
+        AnalyticsEvent.PurchaseStarted(Plan.MONTH),
+        AnalyticsEvent.PurchaseFinished(PurchaseOutcome.CANCELED, Plan.YEAR),
     )
 
     @Test
@@ -37,9 +42,19 @@ class AnalyticsEventTest {
             mapOf("jar_beads" to 100L, "daily_limit" to 10L),
             AnalyticsEvent.HabitCreated(jarBeads = 100, dailyLimit = 10).params,
         )
-        assertEquals(mapOf("shared" to 1L), AnalyticsEvent.BeadDropped(shared = true).params)
-        assertEquals(mapOf("shared" to 0L), AnalyticsEvent.BeadDropped(shared = false).params)
+        assertEquals(mapOf("shared" to 1L, "from_widget" to 0L), AnalyticsEvent.BeadDropped(shared = true).params)
+        assertEquals(
+            mapOf("shared" to 0L, "from_widget" to 1L),
+            AnalyticsEvent.BeadDropped(shared = false, fromWidget = true).params,
+        )
         assertEquals(mapOf("jar_beads" to 30L), AnalyticsEvent.JarSealed(jarBeads = 30).params)
+    }
+
+    @Test
+    fun everyWordSentIsShortAndFixed() {
+        val codes: List<AnalyticsCode> =
+            Screen.entries + PaywallSource.entries + Plan.entries + PurchaseOutcome.entries
+        codes.forEach { assertTrue(it.code, Regex("[a-z][a-z_]{0,35}").matches(it.code)) }
     }
 
     private companion object {

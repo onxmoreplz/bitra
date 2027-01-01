@@ -3,7 +3,9 @@ package com.habittracker.bitra.feature.diary
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.habittracker.bitra.core.data.analytics.AnalyticsTracker
 import com.habittracker.bitra.core.data.repository.DiaryRepository
+import com.habittracker.bitra.core.domain.AnalyticsEvent
 import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.feature.diary.navigation.DATE_ARG
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,6 +34,7 @@ import javax.inject.Inject
 class DiaryEditorViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val repository: DiaryRepository,
+    private val analytics: AnalyticsTracker,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(
@@ -47,6 +50,7 @@ class DiaryEditorViewModel @Inject constructor(
     private var pendingSave: Job? = null
     private var lastSave: Job? = null
     private var opening: Job? = null
+    private var countedSave = false
 
     init {
         openEntry(mutableState.value.date)
@@ -106,6 +110,11 @@ class DiaryEditorViewModel @Inject constructor(
         if (current.isErased && !erase) return
         withContext(NonCancellable) { repository.save(current.date, current.text) }
         mutableState.update { DiaryEditorReducer.withSaved(it, current.date, current.text) }
+        // 자동 저장이 글을 쓰는 동안 여러 번 돌아 한 번만 센다
+        if (!countedSave && current.text.isNotBlank()) {
+            countedSave = true
+            analytics.log(AnalyticsEvent.DiarySaved)
+        }
     }
 
     private companion object {

@@ -22,7 +22,8 @@
 - [ ] **Firebase 콘솔에서 Google Analytics 사용 설정** (프로젝트 설정 › 통합). 켠 뒤 `google-services.json` 을 다시 받아 `GOOGLE_SERVICES_JSON_BASE64` Secret 도 갱신한다. 안 켜면 이벤트가 도착하지 않는다.
 - [ ] **데이터 보관 기간을 14개월로** 둔다 (Analytics 관리 › 데이터 설정 › 데이터 보관). 처리방침에 "14개월이 지나면 자동 삭제"라고 적었다. 기본값은 이보다 짧을 수 있다.
 - [ ] Analytics 의 **데이터 공유 설정**(Google 신호 포함)을 끈다. 광고 개인화는 앱에서도 꺼 두었다.
-- [ ] **실기기로 도착 확인**: `adb shell setprop debug.firebase.analytics.app com.habittracker.bitra` 후 Firebase 콘솔 DebugView 에서 `habit_created`·`bead_dropped`·`jar_sealed`·`paywall_shown` 이 오는지 본다. 설정 › 개인정보 › 이용 통계를 끄면 더는 오지 않는지도 본다 (ANALYTICS-02).
+- [ ] **실기기로 도착 확인**: `adb shell setprop debug.firebase.analytics.app com.habittracker.bitra` 후 Firebase 콘솔 DebugView 에서 `screen_view`(screen_name)·`habit_created`·`bead_dropped`·`jar_sealed`·`diary_saved`·`hourglass_started`·`paywall_shown`·`purchase_started`·`purchase_finished` 가 오는지 본다. 설정 › 개인정보 › 이용 통계를 끄면 더는 오지 않는지도 본다 (ANALYTICS-02).
+- [ ] **맞춤 측정기준 등록** (Analytics 관리 › 맞춤 정의, 이벤트 범위): `source`, `plan`, `result`, `jar_beads`, `daily_limit`, `shared`, `from_widget`, `minutes`. 등록하지 않으면 보고서에서 값을 나눠 볼 수 없다.
 - [ ] **크래시 보고 확인 (ANALYTICS-03)**: 앱을 켠 뒤 Firebase 콘솔 Crashlytics 가 앱을 인식하는지 본다(첫 크래시 후 표시). 이용 통계를 끈 채 일부러 낸 크래시는 올라오지 않아야 한다. 릴리스 빌드 mapping 파일이 올라가는지(스택이 읽히는지)도 본다.
 - [ ] 처리방침이 바뀌었으니 4단계의 Hosting deploy 를 다시 한다.
 - [ ] Play 데이터 보안 양식을 `docs/release.md` 의 표대로 고친다 (기기 ID·앱 상호작용·대략적 위치).

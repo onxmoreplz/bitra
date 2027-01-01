@@ -72,7 +72,7 @@ internal class OfflineFirstBeadRepository @Inject constructor(
             .flowOn(Dispatchers.Default)
     }
 
-    override suspend fun drop(habitId: String): BeadDrop {
+    override suspend fun drop(habitId: String, fromWidget: Boolean): BeadDrop {
         val owner = owners.ownerFor(habitId)
         // 개인 병은 시계가 뒤로 돌아가도 새 구슬이 앞선 구슬보다 앞서지 않게 한다 (병 안의 순서는 담은 시각 순이다).
         // 함께 채우는 병은 상대 기기의 시계에 끌려가지 않도록 그대로 둔다
@@ -84,7 +84,7 @@ internal class OfflineFirstBeadRepository @Inject constructor(
         val drop = BeadActions.drop(habitId, idGenerator.newId(), dropTime, owner.uid)
         beadDropDao.upsert(drop.asEntity())
         outbox.record(drop, owner)
-        analytics.log(AnalyticsEvent.BeadDropped(shared = owner.shared))
+        analytics.log(AnalyticsEvent.BeadDropped(shared = owner.shared, fromWidget = fromWidget))
         return drop
     }
 

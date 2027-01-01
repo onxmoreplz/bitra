@@ -2,9 +2,11 @@ package com.habittracker.bitra.feature.hourglass
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.habittracker.bitra.core.data.analytics.AnalyticsTracker
 import com.habittracker.bitra.core.data.repository.HourglassRepository
 import com.habittracker.bitra.core.data.repository.SettingsRepository
 import com.habittracker.bitra.core.data.time.TimeSource
+import com.habittracker.bitra.core.domain.AnalyticsEvent
 import com.habittracker.bitra.core.model.HourglassRun
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,6 +33,7 @@ class HourglassViewModel @Inject constructor(
     private val hourglass: HourglassRepository,
     settings: SettingsRepository,
     private val timeSource: TimeSource,
+    private val analytics: AnalyticsTracker,
 ) : ViewModel() {
 
     // 흐르는 중에 열면 첫 화면부터 흐르고 있어야 한다: 늦게 알면 유리가 다시 도는 것처럼 보인다
@@ -91,6 +94,7 @@ class HourglassViewModel @Inject constructor(
     private fun turnOver() {
         if (mutableState.value.phase == HourglassPhase.Running) return
         hourglass.turnOver(mutableState.value.minutes)
+        analytics.log(AnalyticsEvent.HourglassStarted(mutableState.value.minutes))
         if (!hourglass.askedForNotifications) sideEffects.trySend(HourglassSideEffect.AskForNotifications)
     }
 

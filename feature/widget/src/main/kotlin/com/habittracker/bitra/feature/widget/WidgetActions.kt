@@ -20,7 +20,7 @@ class DropBeadAction : ActionCallback {
         val entryPoint = context.widgetEntryPoint()
         val now = entryPoint.observeWidget(habitId, lastDropId = null).first()
         if (now is WidgetUiState.Jar && now.block == null) {
-            val drop = entryPoint.beadRepository().drop(habitId)
+            val drop = entryPoint.beadRepository().drop(habitId, fromWidget = true)
             updateAppWidgetState(context, glanceId) { it[BitraWidget.LAST_DROP_ID] = drop.id }
             BitraWidget().update(context, glanceId)
             // "구슬을 담았어요 · 되돌리기" 는 잠깐만 보이고, 다시 몇 알 찼는지(오늘 몇 알)를 보여준다.

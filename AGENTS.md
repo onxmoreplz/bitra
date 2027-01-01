@@ -137,8 +137,8 @@
 ### 계정·저장 규칙 (2026-12-01)
 
 - **비로그인으로 바로 시작한다.** 기록은 기기(Room)에만 저장하고, 앱을 다시 켜도 그대로 남는다.
-- **이용 통계 (2026-12-15, 사용자 결정: 비로그인 포함)**: Firebase Analytics 로 앱 사용 횟수만 센다 (`AnalyticsTracker`, 구현 `FirebaseAnalyticsTracker`). 보내는 것은 닫힌 사건 타입 `AnalyticsEvent` 뿐이고 매개변수는 숫자만이라 습관 이름·메모·일기·계정 값이 실릴 수 없다 (ANALYTICS-01). 계정(uid)과 잇지 않는다.
-  사건: `habit_created`(병 크기·하루 한도), `bead_dropped`(함께 채우는 병 여부 — 앱·위젯 모두 `BeadRepository.drop` 에서), `jar_sealed`, `habit_limit_sign_in`/`habit_limit_upgrade`(한도에 닿음, 목록의 새 습관 버튼에서), `paywall_shown`. 유지율·실행 횟수는 SDK 가 자동으로 잰다.
+- **이용 통계 (2026-12-15, 사용자 결정: 비로그인 포함)**: Firebase Analytics 로 앱 사용 횟수만 센다 (`AnalyticsTracker`, 구현 `FirebaseAnalyticsTracker`). 보내는 것은 닫힌 사건 타입 `AnalyticsEvent` 뿐이고 매개변수는 숫자나 앱이 정해 둔 말(`AnalyticsCode`)뿐이라 습관 이름·메모·일기·계정 값이 실릴 수 없다 (ANALYTICS-01). 계정(uid)과 잇지 않는다.
+  사건: `habit_created`(병 크기·하루 한도), `bead_dropped`(함께 채우는 병·위젯 여부 — `BeadRepository.drop` 에서), `jar_sealed`, `habit_limit_sign_in`/`habit_limit_upgrade`(한도에 닿음, 목록의 새 습관 버튼에서), 그리고 2027-01-01 사용자 요청으로 더한 `screen_view`(화면 이름, `ScreenViewModel`·`ScreenRoutes` — SDK 의 자동 화면 기록은 끈다. **화면을 더하면 `ScreenRoutes` 에도 더한다**), `diary_saved`(글 화면에 들어온 동안 한 번), `hourglass_started`(분), `paywall_shown`(source: 연 화면), `purchase_started`(plan)·`purchase_finished`(result, plan). 유지율·실행 횟수는 SDK 가 자동으로 잰다.
   **기본은 켬**이고 설정 › 개인정보 › 이용 통계로 끈다. 끄면 사건과 SDK 수집이 모두 멈춘다 (ANALYTICS-02). 켜짐 여부는 이 기기에만 저장한다. 광고 ID 권한은 매니페스트에서 빼고(`tools:node="remove"`) 광고 개인화도 꺼서, "광고 식별자는 쓰지 않는다"는 처리방침이 계속 맞는다.
   처리방침(`privacy.html` 1·2·5·6·8항과 영문)과 Play 데이터 보안 표(`docs/release.md`)를 같은 작업에서 고쳤다. 사건을 더하면 둘도 함께 고친다. 로그인·가입 사건은 아직 없다 (비로그인 → 로그인 전환은 보지 못한다).
 - **비로그인은 습관 1개까지.** 두 번째 습관을 만들려 하면 로그인을 요구한다 (`HabitLimitPolicy`).

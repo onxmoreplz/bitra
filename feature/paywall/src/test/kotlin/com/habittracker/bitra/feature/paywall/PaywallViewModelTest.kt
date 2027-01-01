@@ -1,11 +1,15 @@
 package com.habittracker.bitra.feature.paywall
 
+import androidx.lifecycle.SavedStateHandle
 import com.habittracker.bitra.core.data.repository.BillingPeriod
 import com.habittracker.bitra.core.data.repository.OffersResult
 import com.habittracker.bitra.core.data.repository.PurchaseEvent
 import com.habittracker.bitra.core.data.repository.SubscriptionOffer
 import com.habittracker.bitra.core.domain.Account
 import com.habittracker.bitra.core.domain.AnalyticsEvent
+import com.habittracker.bitra.core.domain.PaywallSource
+import com.habittracker.bitra.core.domain.Plan
+import com.habittracker.bitra.core.domain.PurchaseOutcome
 import com.habittracker.bitra.core.model.AppLinks
 import com.habittracker.bitra.core.testing.MainDispatcherRule
 import com.habittracker.bitra.core.testing.repository.TestAccountRepository
@@ -35,12 +39,32 @@ class PaywallViewModelTest {
 
     @Before
     fun setUp() {
-        viewModel = PaywallViewModel(store, account, analytics, network)
+        val opened = SavedStateHandle(mapOf("source" to "settings"))
+        viewModel = PaywallViewModel(opened, store, account, analytics, network)
     }
 
     @Test
     fun openingTheSheetIsCountedOnce() {
-        assertEquals(listOf(AnalyticsEvent.PaywallShown), analytics.events)
+        assertEquals(listOf(AnalyticsEvent.PaywallShown(PaywallSource.SETTINGS)), analytics.events)
+    }
+
+    @Test
+    fun aCanceledPurchaseIsCountedWithItsPlan() {
+        store.emit(PurchaseEvent.CANCELED)
+        assertEquals(
+            AnalyticsEvent.PurchaseFinished(PurchaseOutcome.CANCELED, Plan.OTHER),
+            analytics.events.last(),
+        )
+    }
+
+    @Test
+    fun aGuestWhoTriesToSubscribeIsCounted() {
+        account.account.value = Account.Guest
+        viewModel.onIntent(PaywallIntent.Subscribe)
+        assertEquals(
+            AnalyticsEvent.PurchaseFinished(PurchaseOutcome.NEEDS_SIGN_IN, Plan.YEAR),
+            analytics.events.last(),
+        )
     }
 
     @Test

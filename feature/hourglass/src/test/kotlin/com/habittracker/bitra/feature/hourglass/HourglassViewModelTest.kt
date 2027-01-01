@@ -3,6 +3,7 @@ package com.habittracker.bitra.feature.hourglass
 import com.habittracker.bitra.core.data.time.TimeSource
 import com.habittracker.bitra.core.model.HourglassRun
 import com.habittracker.bitra.core.testing.MainDispatcherRule
+import com.habittracker.bitra.core.testing.repository.TestAnalyticsTracker
 import com.habittracker.bitra.core.testing.repository.TestHourglassRepository
 import com.habittracker.bitra.core.testing.repository.TestSettingsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,7 +48,7 @@ class HourglassViewModelTest {
 
     @Before
     fun setUp() {
-        viewModel = HourglassViewModel(hourglass, TestSettingsRepository(), TimeSource(clock))
+        viewModel = HourglassViewModel(hourglass, TestSettingsRepository(), TimeSource(clock), TestAnalyticsTracker())
     }
 
     /** 화면이 보고 있어야 초를 센다. */
@@ -128,7 +129,8 @@ class HourglassViewModelTest {
     @Test
     fun openingWhileItRunsShowsItRunningAtOnce() = runTest {
         hourglass.turnOver(minutes = 5)
-        val reopened = HourglassViewModel(hourglass, TestSettingsRepository(), TimeSource(clock))
+        val reopened =
+            HourglassViewModel(hourglass, TestSettingsRepository(), TimeSource(clock), TestAnalyticsTracker())
         assertEquals(HourglassPhase.Running, reopened.state.value.phase)
     }
 

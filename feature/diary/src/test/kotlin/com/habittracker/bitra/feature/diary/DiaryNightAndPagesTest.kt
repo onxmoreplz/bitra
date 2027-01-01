@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.habittracker.bitra.core.model.DiaryEntry
 import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.testing.MainDispatcherRule
+import com.habittracker.bitra.core.testing.repository.TestAnalyticsTracker
 import com.habittracker.bitra.core.testing.repository.TestDiaryGoalRepository
 import com.habittracker.bitra.core.testing.repository.TestDiaryRepository
 import com.habittracker.bitra.feature.diary.navigation.BOOK_ARG
@@ -39,7 +40,7 @@ class DiaryNightAndPagesTest {
     )
 
     private fun editor(date: LocalDate) =
-        DiaryEditorViewModel(SavedStateHandle(mapOf(DATE_ARG to date.toString())), repository)
+        DiaryEditorViewModel(SavedStateHandle(mapOf(DATE_ARG to date.toString())), repository, TestAnalyticsTracker())
 
     @Test
     fun afterMidnightTheUnwrittenYesterdayIsChosenFirst() {

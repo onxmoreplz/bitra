@@ -10,6 +10,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -59,6 +60,7 @@ import com.habittracker.bitra.core.designsystem.theme.fixFontScale
 import com.habittracker.bitra.core.model.DayPart
 import com.habittracker.bitra.navigation.HabitTrackerNavHost
 import com.habittracker.bitra.navigation.PendingDestination
+import com.habittracker.bitra.navigation.ScreenViewModel
 import com.habittracker.bitra.navigation.pendingDestination
 import com.habittracker.bitra.notice.text
 import dagger.hilt.android.AndroidEntryPoint
@@ -86,6 +88,8 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var appNotices: AppNotices
+
+    private val screens: ScreenViewModel by viewModels()
 
     /** 앱이 보일 때만 받는다. 가려진 동안 온 알림은 다시 보일 때 뜬다. */
     private val visibleNotices by lazy { appNotices.posted.flowWithLifecycle(lifecycle) }
@@ -156,6 +160,7 @@ class MainActivity : ComponentActivity() {
                         pendingDestination = pending,
                         onPendingConsume = { pending = null },
                         dayPart = dayPart,
+                        onScreenShow = screens::onScreenShow,
                         // 가로 화면의 컷아웃(노치)·옆 시스템 바 자리를 모든 화면에서 비운다. 이미 비운 화면은 소비돼 두 번 들어가지 않는다 (2026-12-21)
                         modifier = Modifier.windowInsetsPadding(
                             WindowInsets.displayCutout.union(WindowInsets.navigationBars)
