@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import com.habittracker.bitra.core.designsystem.component.Text
+import com.habittracker.bitra.core.designsystem.component.rememberDateFormat
 import com.habittracker.bitra.core.designsystem.theme.toTextDp
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -44,7 +45,8 @@ internal fun StartTag(startDate: LocalDate, metrics: NicheMetrics, modifier: Mod
             modifier = Modifier.fillMaxSize(),
         )
         TagLine(stringResource(R.string.habit_detail_tag_since), LABEL_SIZE, LABEL_Y, LabelInk, metrics)
-        TagLine(shortDate(startDate), DATE_SIZE, DATE_Y, DateInk, metrics)
+        TagLine(rememberDateFormat("y").format(startDate), LABEL_SIZE, YEAR_Y, LabelInk, metrics)
+        TagLine(rememberDateFormat("MMMd").format(startDate), DATE_SIZE, DATE_Y, DateInk, metrics)
     }
 }
 
@@ -65,16 +67,6 @@ private fun TagLine(text: String, size: Float, centerY: Float, color: Color, met
             color = color,
             maxLines = 1,
         )
-    }
-}
-
-/** 숫자와 점만 남긴 날짜 (2026-12-28 사용자 요청 "최대한 심플하게"): "26.10.20". 해·달·날의 차례는 기기 언어를 따른다. */
-@Composable
-private fun shortDate(date: LocalDate): String {
-    val locale = LocalConfiguration.current.locales[0]
-    return remember(locale, date) {
-        val order = DateFormat.getBestDateTimePattern(locale, "yMd").filter { it in "yMd" }.toSet()
-        date.format(DateTimeFormatter.ofPattern(order.joinToString(".") { if (it == 'y') "yy" else "$it" }, locale))
     }
 }
 
@@ -99,7 +91,8 @@ internal object StartTagArt {
 private const val LABEL_SIZE = 8f
 private const val DATE_SIZE = 9f
 private const val LINE = 1.35f
-private const val LABEL_Y = 47f
-private const val DATE_Y = 58.5f
+private const val LABEL_Y = 45f
+private const val YEAR_Y = 55.5f
+private const val DATE_Y = 66.5f
 private val LabelInk = Color(0xFF7A6856)
 private val DateInk = Color(0xFF3C342D)

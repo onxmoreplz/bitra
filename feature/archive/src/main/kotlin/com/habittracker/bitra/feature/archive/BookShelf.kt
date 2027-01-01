@@ -47,8 +47,9 @@ import com.habittracker.bitra.core.model.DiaryVolume
 
 /**
  * 왼쪽 벽 끝에서 나온 책 선반 (2026-12-30 사용자 시안). 지난 다이어리를 세워 꽂고, 책 앞을 황동 난간이 지난다.
- * 다이어리가 선반보다 많으면 난간 뒤에서 옆으로 민다. 책의 바닥이 이 상자의 아래 끝이고 판자와 그림자는 그 아래로 넘친다.
- * 그림은 `scripts/main/render_archive_room.py` 의 `shelf`·`blanks` 와 `render_props.py` 의 `spine` 이다.
+ * 실제로 있는 다이어리만 꽂는다 (2027-01-01 사용자 요청). 다이어리가 선반보다 많으면 난간 뒤에서 옆으로 민다.
+ * 책의 바닥이 이 상자의 아래 끝이고 판자와 그림자는 그 아래로 넘친다.
+ * 그림은 `scripts/main/render_archive_room.py` 의 `shelf` 와 `render_props.py` 의 `spine` 이다.
  */
 @Composable
 internal fun BookShelf(
@@ -59,15 +60,10 @@ internal fun BookShelf(
     modifier: Modifier = Modifier,
 ) {
     val isEmpty = row.diaries.isEmpty()
-    val plank = ImageBitmap.imageResource(if (isEmpty) R.drawable.archive_shelf_empty else R.drawable.archive_shelf)
+    val plank = ImageBitmap.imageResource(R.drawable.archive_shelf_empty)
     val rail = ImageBitmap.imageResource(R.drawable.archive_shelf_rail)
     val unit = plan.unit
     val length = plan.shelfLength
-    val room = (length / unit).value - FIRST_BOOK - LAST_BOOK
-    val entries = remember(row) { row.diaries.associateBy { it.half } }
-    val books = remember(row, room) {
-        if (isEmpty) emptyList() else shelfBooks(row.diaries.map { it.half }, room)
-    }
     val lamp = Modifier.lampLit(light, bleed = ShelfShadow) {
         Lamp(Offset((length * LAMP_AT).toPx(), size.height), ShelfLamp.toPx())
     }
@@ -91,10 +87,9 @@ internal fun BookShelf(
                 .horizontalScroll(rememberScrollState())
                 .padding(start = FIRST_BOOK.dp * unit, end = LAST_BOOK.dp * unit),
         ) {
-            books.forEach { book ->
-                val diary = book.book?.let { entries[it] }
-                if (diary != null) DiaryBook(diary, unit, onClick = { onOpen(diary.half) }, companion = book.blank)
-                if (diary == null && book.blank != null) BlankBook(book.blank, unit)
+            row.diaries.forEachIndexed { index, diary ->
+                val touch = if (index == row.diaries.lastIndex) LAST_TOUCH else DIARY_WIDTH
+                DiaryBook(diary, unit, touch = touch, onClick = { onOpen(diary.half) })
             }
         }
         Spacer(modifier = Modifier.matchParentSize().then(lamp).shelfArt(rail, unit))
@@ -122,9 +117,9 @@ private fun Modifier.shelfArt(image: ImageBitmap, unit: Float): Modifier = drawB
     )
 }
 
-/** 지난 다이어리 한 권과 그 옆의 빈 책. 책등이 얇아 옆의 빈 책을 눌러도 이 다이어리가 열린다. 누르는 동안 살짝 뽑혀 올라온다. */
+/** 지난 다이어리 한 권. [touch] 는 눌리는 폭(그림 dp)이다. 누르는 동안 살짝 뽑혀 올라온다. */
 @Composable
-private fun DiaryBook(diary: DiaryVolume, unit: Float, onClick: () -> Unit, companion: Int?) {
+private fun DiaryBook(diary: DiaryVolume, unit: Float, touch: Float, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val pulled by animateDpAsState(if (pressed) PULLED else 0.dp, tween(PULL_MILLIS), label = "pulled")
@@ -145,31 +140,12 @@ private fun DiaryBook(diary: DiaryVolume, unit: Float, onClick: () -> Unit, comp
     ) {
         val scale = SPINE_SCALE * unit
         Spacer(
-            modifier = Modifier.fillMaxHeight().width(DIARY_WIDTH.dp * unit).drawBehind {
+            modifier = Modifier.fillMaxHeight().width(touch.dp * unit).drawBehind {
                 val foot = Offset(-(SpineLeft * scale).toPx(), size.height - (SpineFoot * scale + pulled).toPx())
                 drawArt(spine, foot, (SpineWidth * scale).toPx())
             },
         )
-        if (companion != null) BlankBook(companion, unit)
     }
-}
-
-/** 아직 해가 없는 책. 마지막 한 권은 옆 책에 기대어 있다. */
-@Composable
-private fun BlankBook(number: Int, unit: Float) {
-    val image = ImageBitmap.imageResource(BlankArt[number - 1])
-    val leaning = number == BLANK_WIDTHS.size
-    val width = if (leaning) LEANING_WIDTH else BLANK_WIDTHS[number - 1]
-    Spacer(
-        modifier = Modifier.fillMaxHeight().width(width.dp * unit).drawBehind {
-            val stand = if (leaning) LeanGap else 0.dp
-            drawArt(
-                image = image,
-                topLeft = Offset(((stand - BlankLeft) * unit).toPx(), size.height - (BlankFoot * unit).toPx()),
-                width = (BlankWidth * unit).toPx(),
-            )
-        },
-    )
 }
 
 /** 권마다의 책등 그림. 표지([DiaryCover])와 같은 책을 세워 찍은 것이다. */
@@ -192,16 +168,6 @@ private fun spineArt(half: DiaryHalf): Int {
     return if (half.isFirst) first else second
 }
 
-private val BlankArt = listOf(
-    R.drawable.archive_blank_1,
-    R.drawable.archive_blank_2,
-    R.drawable.archive_blank_3,
-    R.drawable.archive_blank_4,
-    R.drawable.archive_blank_5,
-    R.drawable.archive_blank_6,
-    R.drawable.archive_blank_7,
-)
-
 private val EmptyText = 12.textDp
 private val EmptyLine = 18.textDp
 
@@ -213,9 +179,6 @@ internal val BookRoom = 76.dp
 private const val FIRST_BOOK = 20f
 private const val LAST_BOOK = 24f
 
-/** 기댄 책의 밑이 옆 책에서 떨어진 거리. */
-private val LeanGap = 8.6.dp
-
 /** 책은 돌아 나온 판자의 앞 모서리보다 이만큼 안쪽에 선다. */
 private val BookLift = 1.5.dp
 
@@ -225,10 +188,9 @@ private val ShelfOrigin = 345.dp
 private val ShelfAbove = 100.dp
 private val ShelfShadow = 110.dp
 
-// 빈 책 그림 (40×96dp): 책등 왼쪽 아래는 왼쪽에서 14dp, 위에서 86dp
-private val BlankWidth = 40.dp
-private val BlankLeft = 14.dp
-private val BlankFoot = 86.dp
+/** 다이어리 한 권의 폭. 마지막 권은 옆의 빈 자리까지 눌린다: 책등이 얇아 한 권만 있을 때 누르기 어렵다. */
+private const val DIARY_WIDTH = 13.4f
+private const val LAST_TOUCH = 34f
 
 // 다이어리 책등 그림 (78×188dp): 책등은 왼쪽에서 14dp, 바닥은 위에서 172dp. 책등 폭 25.4dp
 private const val SPINE_SCALE = 0.5f

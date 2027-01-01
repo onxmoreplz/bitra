@@ -4,9 +4,7 @@
 병을 두는 아치 책장은 render_arch_cabinet.py 가 찍는다.
 
   archive_wall.webp              햇살이 비스듬히 스치는 회벽. 화면에 고정된다
-  archive_shelf.webp             왼쪽 벽 끝에서 나온 책 선반과 벽 그림자   archive_shelf_rail.webp  책 앞을 지나는 황동 난간
-  archive_blank_1~7.webp         다이어리 사이의 빈 책 (해가 없다)
-  archive_shelf_empty.webp       책이 한 권도 없는 선반
+  archive_shelf_empty.webp       왼쪽 벽 끝에서 나온 책 선반과 벽 그림자   archive_shelf_rail.webp  책 앞을 지나는 황동 난간
   archive_bowl.webp              빈 칸에 놓는 구슬 그릇   archive_floor.webp  걸레받이와 마루 (메인 화면의 그림을 옮긴다)
 
 치수는 dp 이고 앱의 BookShelf.kt·ArchCabinet.kt 와 같아야 한다.
@@ -200,81 +198,22 @@ def turned(name, profile, at, mat):
     return ob
 
 
-def shelf(tmp, books=True):
-    """[books] 가 없으면 아직 한 권도 없는 빈 선반이다: 벽에 책 그림자가 지지 않는다."""
+def shelf(tmp):
+    """책은 앱이 실제로 있는 다이어리만 그리므로 벽에 책 그림자를 미리 지우지 않는다."""
     scale = 2 if QUICK else 3
 
     def build():
         shelf_plank()
         for ob in railing():
             unseen(ob)
-        if not books:
-            return
-        # 책은 앱이 그린다. 여기서는 벽에 그림자만 드리운다
-        rng = random.Random(3)
-        x = -146 / U
-        while x < -30 / U:
-            w = rng.uniform(1.3, 1.6)
-            unseen(box("book", (x, 0.9, 0.3), (x + w, 7.6, rng.uniform(7.8, 9.9)), plain("book", (0.45, 0.36, 0.28), 1), 0.1))
-            x += w
     img = calmer(twice(tmp, "shelf", SHELF, SHELF_EYE, scale, build, wall_at(SHELF_DEPTH), 0.13))
-    save(out(tmp), "archive_shelf.webp" if books else "archive_shelf_empty.webp", faded(img, right=round(24 * scale), bottom=round(34 * scale), top=round(12 * scale)), 93)
-    if not books:
-        return
+    save(out(tmp), "archive_shelf_empty.webp", faded(img, right=round(24 * scale), bottom=round(34 * scale), top=round(12 * scale)), 93)
     sc = stage(SHELF[:3] + (40,), SHELF_EYE, scale)
     railing()
     shelf_plank().is_holdout = True      # 판자 뒤로 숨은 황동은 그림에서 뺀다
     unseen(box("books", (-18, 0.8, 0), (-4, 7.6, 9), plain("books", (0.45, 0.33, 0.24), 1), 0.1))
     sun()
     save(out(tmp), "archive_shelf_rail.webp", shoot(sc, f"{tmp}/rail.png", 160), 92)
-
-
-# 빈 책: 높이, 두께 (dp), 천 색, 기울기(도)
-BLANKS = (
-    (64, 11.0, (0.375, 0.285, 0.195), 0),
-    (69, 11.5, (0.455, 0.370, 0.270), 0),
-    (66, 11.0, (0.270, 0.105, 0.060), 0),
-    (62, 10.5, (0.400, 0.290, 0.190), 0),
-    (70, 12.0, (0.500, 0.420, 0.315), 0),
-    (65, 10.5, (0.215, 0.155, 0.105), 0),
-    (67, 10.5, (0.165, 0.165, 0.095), -7),
-)
-BLANK = (14, 26, 86, 10)               # 책등 왼쪽 아래에서 왼쪽, 오른쪽, 위, 아래
-
-
-def blanks(tmp):
-    scale, cm = 4, 2.4 / U               # 천의 결은 cm 기준이라 1cm = 2.4dp 로 줄인다
-    for i, (h, t, color, lean) in enumerate(BLANKS, 1):
-        H, T, D, c = h / 2.4, t / 2.4, 22.0, 0.30
-
-        def build():
-            def u(off, back):
-                pts = [(T - off, back)] + [(T - off, y) for y in (5.2, 4.2)] + [(T - off - 0.24, 3.6), (T - off - 0.24, 3.2), (T - off, 2.5)]
-                r = T / 2 - off
-                pts += [(T / 2 + math.cos(a) * r, 1.9 - math.sin(a) * r * 0.78) for a in np.linspace(0, math.pi, 23)]
-                return pts + [(off, 2.5), (off + 0.24, 3.2), (off + 0.24, 3.6), (off, 4.2), (off, 5.2), (off, back)]
-            ring = u(0, D) + u(c, D)[::-1]
-            n, zs = len(ring), np.linspace(0, H, 40)
-            v = [(x, y, z) for z in zs for x, y in ring]
-            f = [(a * n + j, a * n + (j + 1) % n, (a + 1) * n + (j + 1) % n, (a + 1) * n + j) for a in range(len(zs) - 1) for j in range(n)]
-            f += [tuple(range(n))[::-1], tuple((len(zs) - 1) * n + j for j in range(n))]
-            cover = mesh_object("cover", v, f, book_cloth("cover", color), smooth=False)
-            b = cover.modifiers.new("b", "BEVEL")
-            b.width, b.segments, b.limit_method, b.angle_limit = 0.10, 3, "ANGLE", 1.1
-            pages = box("pages", (c + 0.1, 2.4, 0.3), (T - c - 0.1, D - 0.5, H - 0.42), plain("pages", (0.80, 0.735, 0.62), 0.9), 0.05)
-            for ob in (cover, pages):
-                ob.scale = (cm,) * 3
-                ob.location = (0, 0.5, 0)
-                ob.rotation_euler = (0, math.radians(lean), 0)
-
-        def behind(cast):
-            if cast:
-                catcher((-60, 0, -1), (60, SHELF_DEPTH, 0))
-            else:
-                unseen(box("plank", (-60, 0, -1), (60, SHELF_DEPTH, 0), plain("plank", (0.50, 0.36, 0.22), 1), 0))
-                unseen(box("wall", (-200, SHELF_DEPTH, -60), (200, SHELF_DEPTH + 1, 200), plain("wall", (0.70, 0.66, 0.60), 1), 0))
-        img = twice(tmp, f"blank_{i}", BLANK, SHELF_EYE, scale, build, behind, 0.62, 100)
-        save(out(tmp), f"archive_blank_{i}.webp", faded(img, left=8, right=24, bottom=12), 90)
 
 
 BAY_EYE = 30                           # 그릇을 내려다보는 높이 (단위)
@@ -334,8 +273,7 @@ def floor(tmp):
 if __name__ == "__main__":
     folder, wanted = sys.argv[1], [a for a in sys.argv[2:] if not a.startswith("-")]
     os.makedirs(folder, exist_ok=True)
-    jobs = {"wall": wall, "shelf": shelf, "empty": lambda tmp: shelf(tmp, books=False), "blanks": blanks,
-            "bowl": bowl, "floor": floor}
+    jobs = {"wall": wall, "shelf": shelf, "bowl": bowl, "floor": floor}
     for key, job in jobs.items():
         if not wanted or key in wanted:
             job(folder)
