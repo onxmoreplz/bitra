@@ -247,6 +247,9 @@ private fun DrawScope.drawPicture(image: ImageBitmap, place: Rect, filter: Color
     }
 }
 
+/** 나무에 되비친 빛. 아래의 필터들이 만들어질 때 읽으므로 먼저 있어야 한다. */
+private val REFLECTED = floatArrayOf(20f, 15f, 11f)
+
 /**
  * 아직 받지 못한 구슬: 색을 거의 다 빼고 윤곽만 남긴다 (2027-01-01 사용자 지적 "차이가 너무 없어서 획득하고 싶은 느낌이 덜 든다").
  * 무엇일지는 윤곽과 칸에 적힌 이름으로 짐작한다.
@@ -269,7 +272,6 @@ private fun dimmed(saturation: Float, brightness: Float) = ColorFilter.colorMatr
         }
     },
 )
-private val REFLECTED = floatArrayOf(20f, 15f, 11f)
 private const val OFFSET = 4
 private const val RGB = 3
 private val SlotShade = Color(0x59190F08)
