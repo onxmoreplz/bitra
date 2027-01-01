@@ -7,6 +7,9 @@ import android.graphics.RectF
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -36,6 +39,25 @@ fun DrawScope.drawOliveWallShadow(shadow: ImageBitmap, plant: ImageBitmap, base:
         ),
         dstSize = IntSize((shadow.width * unit).roundToInt(), (shadow.height * unit).roundToInt()),
         alpha = SHADOW_ALPHA * sun,
+        filterQuality = FilterQuality.Medium,
+    )
+}
+
+/**
+ * 벽에 비친 나무 그림자 하나를 [height] 키로, 화분 바닥 가운데가 [foot] 에 오게 그린다 (2027-01-01).
+ * 올리브나무 창에서 아직 오지 않은 모습을 미리 비춘다.
+ */
+fun DrawScope.drawOliveOmen(shadow: ImageBitmap, plant: ImageBitmap, foot: Offset, height: Float, tint: Color) {
+    val width = height * plant.width / plant.height
+    val unit = width / SHADOW_WIDTH
+    drawImage(
+        image = shadow,
+        dstOffset = IntOffset(
+            (foot.x - width / 2f - SHADOW_PAD * unit).roundToInt(),
+            (foot.y - height - SHADOW_PAD * unit).roundToInt(),
+        ),
+        dstSize = IntSize((shadow.width * unit).roundToInt(), (shadow.height * unit).roundToInt()),
+        colorFilter = ColorFilter.tint(tint, BlendMode.SrcIn),
         filterQuality = FilterQuality.Medium,
     )
 }

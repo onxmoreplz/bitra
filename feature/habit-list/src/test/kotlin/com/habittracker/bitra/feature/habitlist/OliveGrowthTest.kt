@@ -86,10 +86,15 @@ class OliveGrowthTest {
         assertEquals(0f, OliveGrowth.progressToNext(OliveGrowth.MAX_HOURS), 0f)
     }
 
-    /** 현황의 길에 세우는 작은 나무 그림은 일곱 칸이다 (make_olive_timeline.py 의 NAMED). */
+    /** 다 자라기 전에는 늘 더 자란 모습의 그림자가 비치고, 그때마다 낌새 한 줄이 있다. */
     @Test
-    fun theTimelineStandsATreeAtEveryNamedStage() {
-        assertEquals(listOf(0, 3, 6, 9, 12, 16, 20), OliveNamedStages)
+    fun somethingIsAlwaysAheadUntilTheEnd() {
+        (0 until OliveGrowth.STAGES - 1).forEach { stage ->
+            val ahead = checkNotNull(oliveAhead(stage))
+            assertTrue(ahead > stage)
+            assertTrue(oliveHint(ahead) != 0)
+        }
+        assertEquals(null, oliveAhead(OliveGrowth.STAGES - 1))
     }
 
     @Test

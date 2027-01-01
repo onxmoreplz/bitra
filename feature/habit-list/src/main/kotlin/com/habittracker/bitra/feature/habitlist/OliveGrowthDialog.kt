@@ -37,7 +37,7 @@ import com.habittracker.bitra.core.designsystem.component.Text
  * 앱을 열었더니 올리브나무가 자랐을 때 띄우는 팝업 (2026-12-21, 2026-12-26 다시 만듦).
  * 어제까지의 나무가 눈앞에서 지금 모습으로 자라고, 다 자랄 무렵 팡파레가 두 번 터진다 ([fanfare], 2026-12-31).
  * 그 뒤에는 잎 몇 장이 천천히 내린다. 글은 그 단계에 실제로 달라진 것을 말한다.
- * 확인·바깥 누르기·뒤로 가기는 [onDismiss], 성장 현황 보기는 [onOpenStatus] 다.
+ * 확인·바깥 누르기·뒤로 가기는 [onDismiss], 다음 모습 엿보기는 [onOpenStatus] 다.
  */
 @Composable
 internal fun OliveGrowthDialog(
@@ -80,16 +80,22 @@ internal fun OliveGrowthContent(
                 Canvas(modifier = Modifier.fillMaxSize()) { drawFanfare(scraps, cheer.value) }
             }
             GrowthMessage(stage, modifier = Modifier.padding(horizontal = CardSide).padding(top = 24.dp))
+            // 다 자란 나무에게는 엿볼 다음 모습이 없다
+            val hasNext = oliveAhead(stage) != null
             BitraButton(
                 text = stringResource(R.string.habit_list_olive_ok),
                 onClick = onDismiss,
-                modifier = Modifier.padding(horizontal = CardSide).padding(top = 24.dp),
+                modifier = Modifier
+                    .padding(horizontal = CardSide)
+                    .padding(top = 24.dp, bottom = if (hasNext) 0.dp else CardSide),
             )
-            BitraTextButton(
-                text = stringResource(R.string.habit_list_olive_see_status),
-                onClick = onOpenStatus,
-                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
-            )
+            if (hasNext) {
+                BitraTextButton(
+                    text = stringResource(R.string.habit_list_olive_see_status),
+                    onClick = onOpenStatus,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
+                )
+            }
         }
     }
 }
@@ -99,24 +105,18 @@ private fun GrowthMessage(stage: Int, modifier: Modifier = Modifier) {
     val complete = stage == OliveStages.COUNT - 1
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
         Text(
-            text = stringResource(oliveStageName(stage)) + " · " +
-                stringResource(R.string.habit_list_olive_stage, stage + 1, OliveStages.COUNT),
+            text = if (complete) {
+                stringResource(R.string.habit_list_olive_last)
+            } else {
+                stringResource(R.string.habit_list_olive_stage, stage + 1)
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Text(
-            text = stringResource(
-                if (complete) R.string.habit_list_olive_grew_complete else R.string.habit_list_olive_grew,
-            ),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp),
-        )
-        Text(
             text = stringResource(oliveChange(stage)),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp),
         )
@@ -151,8 +151,11 @@ private val STAGE_CHANGES = listOf(
     13 to R.string.habit_list_olive_change_ripe,
     16 to R.string.habit_list_olive_change_pot,
     17 to R.string.habit_list_olive_change_full,
-    20 to R.string.habit_list_olive_change_complete,
+    20 to R.string.habit_list_olive_grew_complete,
 )
+
+/** 모습이 크게 달라지는 단계들. 아직 오지 않은 것은 [oliveAhead] 가 그림자로만 비춘다. */
+internal val OliveMilestones: List<Int> = STAGE_CHANGES.map { it.first }.filter { it > 0 }
 
 private val SceneHeight = 320.dp
 private const val GROW_MILLIS = 1800
