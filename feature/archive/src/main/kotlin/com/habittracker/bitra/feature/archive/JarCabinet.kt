@@ -1,0 +1,173 @@
+package com.habittracker.bitra.feature.archive
+
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.RoomLight
+import kotlin.math.roundToInt
+
+/**
+ * 봉인한 병을 두는 호두나무 벽장 (2027-01-01 사용자 참고 사진, 아치 책장을 바꿈). 한 층이 네 칸이고 선반 위아래로 짧게 나온
+ * 칸막이가 칸을 나눈다. 맨 위 판, 병이 늘면 늘어나는 층, 벽 그림자를 이어 그린다.
+ * 그림은 `scripts/main/render_walnut_cabinet.py` 이고 치수가 같아야 한다.
+ */
+@Immutable
+internal class CaseImages(
+    val top: ImageBitmap,
+    private val bays: List<ImageBitmap>,
+    val foot: ImageBitmap,
+    val floor: ImageBitmap,
+    val bowl: ImageBitmap,
+) {
+    /** 위에서 [index] 번째 층. 맨 위층은 벽 그림자가 그 안에서 시작하고, 아래 층들은 번갈아 써 나뭇결이 덜 되풀이된다. */
+    fun bay(index: Int): ImageBitmap = if (index == 0) bays.first() else bays[1 + (index - 1) % (bays.size - 1)]
+}
+
+@Composable
+internal fun rememberCaseImages(): CaseImages {
+    val top = ImageBitmap.imageResource(R.drawable.archive_case_top)
+    val first = ImageBitmap.imageResource(R.drawable.archive_case_bay_1)
+    val second = ImageBitmap.imageResource(R.drawable.archive_case_bay_2)
+    val third = ImageBitmap.imageResource(R.drawable.archive_case_bay_3)
+    val foot = ImageBitmap.imageResource(R.drawable.archive_case_foot)
+    val floor = ImageBitmap.imageResource(R.drawable.archive_floor)
+    val bowl = ImageBitmap.imageResource(R.drawable.archive_bowl)
+    return remember(top, first, second, third, foot, floor, bowl) {
+        CaseImages(top, listOf(first, second, third), foot, floor, bowl)
+    }
+}
+
+/** 장의 크기와 병의 자리. 그림을 통째로 [unit] 배로 늘이고 줄인다. 넓은 화면에서는 [WidestCase] 에서 멈춰 가운데에 걸린다. */
+@Immutable
+internal class CasePlan(screenWidth: Dp) {
+    private val width: Dp = minOf(screenWidth - RoomSide * 2, WidestCase)
+    val unit: Float = width / CaseWidth
+
+    /** 화면 옆에서 장까지. */
+    val side: Dp = (screenWidth - width) / 2
+
+    /** 화면 옆에서 병이 서는 안쪽까지. */
+    val inside: Dp = side + CasePost * unit
+    val cell: Dp = (width - CasePost * unit * 2) / CASE_COLUMNS
+    val jarHeight: Dp = JarTall * unit
+
+    /** 맨 위 판과, 한 층의 높이 (선반까지). */
+    val topHeight: Dp = (CaseAbove + CasePost) * unit
+    val bayHeight: Dp = (BayOpening + ShelfThick) * unit
+    val shelf: Dp = ShelfThick * unit
+}
+
+/** 맨 위 판. */
+internal fun Modifier.caseTop(image: ImageBitmap, plan: CasePlan, light: RoomLight): Modifier = drawBehind {
+    drawCase(image, plan, size.height, light.filter())
+}
+
+/** 병이 서는 한 층. 밤에는 나무가 방과 함께 어두워지고 칸 속만 등이 켜진 듯 덜 어둡다. */
+internal fun Modifier.caseBay(image: ImageBitmap, plan: CasePlan, light: RoomLight): Modifier = drawBehind {
+    val outside = light.filter()
+    drawCase(image, plan, size.height, outside)
+    if (outside != null) {
+        val inside = plan.inside.toPx()
+        clipRect(left = inside, right = size.width - inside, bottom = size.height - plan.shelf.toPx()) {
+            drawCase(image, plan, size.height, light.filter(near = true))
+        }
+    }
+}
+
+/** 그림에는 왼쪽 [ArtLeft], 오른쪽으로 벽 그림자까지의 둘레가 들어 있다. */
+private fun DrawScope.drawCase(image: ImageBitmap, plan: CasePlan, height: Float, filter: ColorFilter?) = drawImage(
+    image = image,
+    dstOffset = IntOffset((plan.side - ArtLeft * plan.unit).toPx().roundToInt(), 0),
+    dstSize = IntSize((ArtWidth * plan.unit).toPx().roundToInt(), height.roundToInt()),
+    colorFilter = filter,
+    filterQuality = FilterQuality.Medium,
+)
+
+/** 장 아래의 벽과 마루. 목록이 짧으면 마루가 화면 끝까지 이어지고, 내비게이션 바 뒤까지 깔린다. */
+@Composable
+internal fun CaseFoot(
+    images: CaseImages,
+    plan: CasePlan,
+    light: RoomLight,
+    bottomBar: Dp,
+    modifier: Modifier = Modifier,
+) {
+    Spacer(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(FloorLine * plan.unit + FloorBelow + bottomBar)
+            .drawBehind {
+                // 마루가 이 칸을 넘쳐 그려지므로 층을 만드는 litBy 대신 그림마다 빛을 입힌다
+                val filter = light.filter()
+                drawFloor(images.floor, (FloorLine * plan.unit).toPx(), filter)
+                drawCase(images.foot, plan, (FootArt * plan.unit).toPx(), filter)
+            },
+    )
+}
+
+/** 걸레받이는 높이를 지키고 마루는 화면 폭을 덮게 키운다. 이 칸보다 아래로 넘쳐도 목록의 끝이라 보기 좋게 이어진다. */
+private fun DrawScope.drawFloor(image: ImageBitmap, line: Float, filter: ColorFilter?) {
+    val unit = 1.dp.toPx()
+    val scale = maxOf(size.width, FLOOR_ART_WIDTH * unit) / FLOOR_ART_WIDTH
+    val left = (size.width - FLOOR_ART_WIDTH * scale) / 2f
+    // 걸레받이의 윗부분이 장과 그 그림자를 덮지 않게 한다
+    clipRect(top = 0f, bottom = line + PLANKS * scale) {
+        drawSliced(image, SkirtingArt, Rect(0f, line - SKIRTING * unit, size.width, line), unit, filter)
+        drawSliced(
+            image = image,
+            art = PlanksArt,
+            place = Rect(Offset(left, line), Offset(left + FLOOR_ART_WIDTH * scale, line + PLANKS * scale)),
+            unit = unit,
+            filter = filter,
+        )
+    }
+}
+
+/** 벽에 걸고 세운 것들과 화면 옆 사이. */
+internal val RoomSide = 24.dp
+private val WidestCase = 520.dp
+
+/** 한 층의 칸 수. 칸막이가 그림에 들어 있어 병의 수에 따라 바뀌지 않는다. */
+internal const val CASE_COLUMNS = 4
+
+// 장 그림의 치수 (폭 364dp 기준). 스크립트와 같아야 한다
+private val CaseWidth = 364.dp
+private val CasePost = 12.dp
+private val ArtLeft = 14.dp
+private val ArtWidth = 408.dp
+private val CaseAbove = 10.dp
+private val BayOpening = 96.dp
+private val ShelfThick = 9.dp
+private val FootArt = 70.dp
+private val JarTall = 74.dp
+
+// 마루 그림 (412×430dp): 위 30dp 는 걸레받이, 그 아래 400dp 가 마루
+private const val FLOOR_ART_WIDTH = 412f
+private const val SKIRTING = 30f
+private const val PLANKS = 400f
+private val SkirtingArt = SlicedArt(FLOOR_ART_WIDTH, Rect(0f, 0f, FLOOR_ART_WIDTH, SKIRTING), Rect(0f, 12f, 0f, 12f))
+private val PlanksArt =
+    SlicedArt(FLOOR_ART_WIDTH, Rect(0f, SKIRTING, FLOOR_ART_WIDTH, SKIRTING + PLANKS), Rect.Zero)
+
+/** 장의 밑에서 벽과 마루가 만나는 줄까지. 벽에 건 장이라 그림자가 다 지고 난 아래에 마루가 온다. */
+private val FloorLine = 112.dp
+
+/** 그 줄 아래로 보이는 마루. */
+private val FloorBelow = 40.dp

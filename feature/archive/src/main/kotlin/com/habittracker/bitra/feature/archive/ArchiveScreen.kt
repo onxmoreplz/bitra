@@ -3,10 +3,13 @@ package com.habittracker.bitra.feature.archive
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -70,8 +73,8 @@ internal fun ArchiveRoute(
 }
 
 /**
- * 보관함 (2026-12-30 사용자 시안): 회벽에 다이어리를 꽂은 책 선반과 구슬 장식장이 걸리고([ArchiveWall]), 그 아래 마루에
- * 봉인한 병을 둔 아치 책장이 선다([JarRow]). 병이 많아지면 층이 늘고, 습관별로 골라 볼 수 있다.
+ * 보관함 (2026-12-30 사용자 시안): 회벽에 다이어리를 꽂은 책 선반과 구슬 장식장이 걸리고([ArchiveWall]), 그 아래에
+ * 봉인한 병을 둔 호두나무 벽장이 걸린다([JarRow]). 병이 많아지면 층이 늘고, 습관별로 골라 볼 수 있다.
  * 병을 누르면 [JarPageOverlay] 가 그 병과 메모를 보인다.
  */
 @Composable
@@ -134,12 +137,11 @@ private fun Collection(
     screenWidth: Dp,
     onIntent: (ArchiveIntent) -> Unit,
 ) {
-    // 습관을 골라도 병의 크기는 그대로다: 칸 수는 모든 병의 수로 정한다
-    val plan = remember(state.jars.size, screenWidth) { ArchPlan(state.jars.size, screenWidth) }
+    val plan = remember(screenWidth) { CasePlan(screenWidth) }
     val shown = state.shownJars
-    val lines = remember(shown, plan, state.zone) { ArchiveReducer.lines(shown, plan.columns, state.zone) }
-    val arch = rememberArchImages()
-    val look = remember(arch, images, light) { JarShelfLook(arch, images.floorShadow, light) }
+    val lines = remember(shown, state.zone) { ArchiveReducer.lines(shown, CASE_COLUMNS, state.zone) }
+    val case = rememberCaseImages()
+    val look = remember(case, images, light) { JarShelfLook(case, images.floorShadow, light) }
     val bottomBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     LazyColumn(modifier = Modifier.fillMaxSize().mistyTop()) {
         item(key = "wall") {
@@ -155,12 +157,15 @@ private fun Collection(
                 )
             }
         }
+        item(key = "top") {
+            Spacer(modifier = Modifier.fillMaxWidth().height(plan.topHeight).caseTop(case.top, plan, light))
+        }
         itemsIndexed(
             items = lines,
             key = { index, line -> line.jars.firstOrNull()?.jar?.key ?: "empty$index" },
         ) { index, line ->
             if (state.jars.isEmpty() && index == 0) {
-                EmptyRoof(plan = plan, look = look)
+                EmptyBay(plan = plan, look = look)
             } else {
                 JarRow(
                     line = line,
@@ -172,11 +177,11 @@ private fun Collection(
                 )
             }
         }
-        item(key = "foot") { ArchFoot(images = arch, plan = plan, light = light, bottomBar = bottomBar) }
+        item(key = "foot") { CaseFoot(images = case, plan = plan, light = light, bottomBar = bottomBar) }
     }
 }
 
-/** "완성한 병 / 4개". 병이 없으면 수 대신 책장의 지붕 아래에 언제 놓이는지 적는다. */
+/** "완성한 병 / 4개". 병이 없으면 수 대신 첫 층에 언제 놓이는지 적는다. */
 @Composable
 private fun JarsHeading(state: ArchiveState, start: Dp) = GroupHeading(
     title = stringResource(R.string.archive_jars),

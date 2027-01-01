@@ -1,13 +1,13 @@
 """보관함의 벽과 가구를 3D 로 렌더링한다 (Blender Cycles, 2026-12-30 사용자 시안).
 
 회벽에 황동 난간을 두른 책 선반을 걸고, 아래에는 마루가 깔린다. 해는 왼쪽 앞 위 하나다.
-병을 두는 아치 책장은 render_arch_cabinet.py 가 찍는다.
+병을 두는 호두나무 벽장은 render_walnut_cabinet.py 가 찍는다.
 
   archive_wall.webp              햇살이 비스듬히 스치는 회벽. 화면에 고정된다
   archive_shelf_empty.webp       왼쪽 벽 끝에서 나온 책 선반과 벽 그림자   archive_shelf_rail.webp  책 앞을 지나는 황동 난간
   archive_bowl.webp              빈 칸에 놓는 구슬 그릇   archive_floor.webp  걸레받이와 마루 (메인 화면의 그림을 옮긴다)
 
-치수는 dp 이고 앱의 BookShelf.kt·ArchCabinet.kt 와 같아야 한다.
+치수는 dp 이고 앱의 BookShelf.kt·JarCabinet.kt 와 같아야 한다.
 사용: python3 scripts/main/render_archive_room.py <임시폴더> [이름 ...] [--quick]   (저장소 루트에서)
 """
 import math

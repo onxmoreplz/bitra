@@ -23,8 +23,8 @@ internal data class HabitBeads(
 /** 저장소에서 온 데이터를 화면 상태로 바꾼다. ViewModel 없이 테스트한다 (MVI-03). */
 internal object ArchiveReducer {
 
-    /** 지붕이 낮아 병을 세우지 않는 첫 층의 양 끝 칸. */
-    private const val ROOF_ENDS = 2
+    /** 병이 적어도 벽장은 이만큼의 층을 갖는다. */
+    private const val FEWEST_LINES = 2
 
     fun reduce(records: List<HabitBeads>, zone: ZoneId): ArchiveState = ArchiveState(
         isLoading = false,
@@ -83,8 +83,7 @@ internal object ArchiveReducer {
     }
 
     /**
-     * 병을 책장의 층으로 나눈다. 둥근 지붕 아래의 첫 층은 양 끝이 낮아 [columns] 보다 둘 적게 선다.
-     * 병이 적어도 지붕 아래와 그 밑의 한 층은 늘 있다.
+     * 병을 벽장의 층으로 나눈다. 한 층에 [columns] 개씩 서고, 병이 적어도 [FEWEST_LINES] 층은 늘 있다.
      */
     fun lines(jars: List<ArchivedJarUi>, columns: Int, zone: ZoneId): List<JarLine> {
         val years = jars.map { it.lastAt.atZone(zone).year }
@@ -92,9 +91,8 @@ internal object ArchiveReducer {
         val shelved = jars.mapIndexed { index, jar ->
             ShelvedJar(jar, year = years[index].takeIf { manyYears && years.getOrNull(index - 1) != it })
         }
-        val underRoof = columns - ROOF_ENDS
-        val below = shelved.drop(underRoof).chunked(columns).ifEmpty { listOf(emptyList()) }
-        return (listOf(shelved.take(underRoof)) + below).map(::JarLine)
+        val filled = shelved.chunked(columns)
+        return (filled + List((FEWEST_LINES - filled.size).coerceAtLeast(0)) { emptyList() }).map(::JarLine)
     }
 
     /**

@@ -117,28 +117,25 @@ private fun HabitChoice(text: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 /**
- * 책장의 한 층 (2026-12-31). 병만 세우고 이름과 기간은 병을 눌러 연 화면에서 본다. 첫 층([underRoof])은 둥근 지붕 아래라
- * 병이 가운데에 모인다. 채운 해가 바뀌는 병 앞에는 선반에 해를 새기고, 마지막 층에 빈 칸이 남으면 오른쪽 끝에 구슬 그릇을 둔다.
+ * 벽장의 한 층 (2027-01-01). 병만 세우고 이름과 기간은 병을 눌러 연 화면에서 본다. 채운 해가 바뀌는 병 앞에는 선반에 해를
+ * 새기고, 둘째 층부터 빈 칸이 남으면 오른쪽 끝에 구슬 그릇을 둔다.
  */
 @Composable
 internal fun JarRow(
     line: JarLine,
     index: Int,
-    plan: ArchPlan,
+    plan: CasePlan,
     look: JarShelfLook,
     zone: ZoneId,
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val underRoof = index == 0
-    val art = if (underRoof) {
-        Modifier.height(plan.roofHeight).archRoof(look.arch.roof, plan, look.light)
-    } else {
-        Modifier.height(plan.bayHeight).archBay(look.arch.bay(index - 1), plan, look.light)
-    }
     Row(
-        horizontalArrangement = if (underRoof) Arrangement.Center else Arrangement.Start,
-        modifier = modifier.fillMaxWidth().then(art).padding(horizontal = plan.inside),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(plan.bayHeight)
+            .caseBay(look.case.bay(index), plan, look.light)
+            .padding(horizontal = plan.inside),
     ) {
         line.jars.forEach { (jar, year) ->
             // 습관을 골라 줄이 다시 짜일 때 앞서 그 자리에 있던 병 그림이 남지 않게 병마다 따로 기억한다
@@ -147,28 +144,28 @@ internal fun JarRow(
                     jar = jar,
                     year = year,
                     period = rememberShortPeriod(jar, zone),
-                    look = look.copy(floorShadow = look.floorShadow.takeUnless { underRoof }),
+                    look = look,
                     plan = plan,
                     onClick = { onOpen(jar.key) },
                 )
             }
         }
-        if (!underRoof && line.jars.size < plan.columns) {
+        if (index > 0 && line.jars.size < CASE_COLUMNS) {
             Spacer(modifier = Modifier.weight(1f))
             Bowl(look = look, plan = plan, modifier = Modifier.width(plan.cell).fillMaxHeight())
         }
     }
 }
 
-/** 병이 하나도 없을 때 지붕 아래에 적는 글. */
+/** 병이 하나도 없을 때 첫 층에 적는 글. 칸막이의 위아래 토막 사이 빈 띠에 두 줄이 들어간다. */
 @Composable
-internal fun EmptyRoof(plan: ArchPlan, look: JarShelfLook, modifier: Modifier = Modifier) {
+internal fun EmptyBay(plan: CasePlan, look: JarShelfLook, modifier: Modifier = Modifier) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxWidth()
-            .height(plan.roofHeight)
-            .archRoof(look.arch.roof, plan, look.light)
+            .height(plan.bayHeight)
+            .caseBay(look.case.bay(0), plan, look.light)
             .padding(horizontal = plan.inside),
     ) {
         Text(
@@ -176,28 +173,28 @@ internal fun EmptyRoof(plan: ArchPlan, look: JarShelfLook, modifier: Modifier = 
             style = MaterialTheme.typography.titleMedium.copy(
                 fontSize = EmptyText,
                 lineHeight = EmptyLine,
-                shadow = Shadow(color = OnOakShade, blurRadius = EMPTY_BLUR),
+                shadow = Shadow(color = OnWalnutShade, blurRadius = EMPTY_BLUR),
             ),
-            color = OnOak,
+            color = OnWalnut,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = EmptyDrop),
+            modifier = Modifier.padding(bottom = plan.shelf),
         )
     }
 }
 
-/** 책장 한 층을 그리는 데 드는 그림과 빛. [floorShadow] 는 선반 윗면이 보이지 않는 지붕 아래에서는 없다. */
+/** 벽장 한 층을 그리는 데 드는 그림과 빛. */
 @Immutable
-internal data class JarShelfLook(val arch: ArchImages, val floorShadow: ImageBitmap?, val light: RoomLight)
+internal data class JarShelfLook(val case: CaseImages, val floorShadow: ImageBitmap, val light: RoomLight)
 
 /** 병이 없는 칸에 두는 구슬 그릇. 누르는 것이 아니다. */
 @Composable
-private fun Bowl(look: JarShelfLook, plan: ArchPlan, modifier: Modifier = Modifier) {
+private fun Bowl(look: JarShelfLook, plan: CasePlan, modifier: Modifier = Modifier) {
     Spacer(
         modifier = modifier.litBy(look.light, near = true).drawBehind {
             val scale = plan.jarHeight / BowlJar
             val foot = size.height - (plan.shelf + JarLift).toPx()
             drawArt(
-                image = look.arch.bowl,
+                image = look.case.bowl,
                 topLeft = Offset(center.x - (BowlCentre * scale).toPx(), foot - (BowlFoot * scale).toPx()),
                 width = (BowlWidth * scale).toPx(),
             )
@@ -211,7 +208,7 @@ private fun JarCell(
     year: Int?,
     period: String,
     look: JarShelfLook,
-    plan: ArchPlan,
+    plan: CasePlan,
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -235,10 +232,10 @@ private fun JarCell(
             .pressFeedback(feedback),
     ) {
         JarPicture(jar = jar, tallest = plan.jarHeight, floorShadow = look.floorShadow, light = look.light)
-        // 병은 선반 앞 모서리보다 조금 안쪽에 선다. 지붕 아래는 눈높이가 낮아 앞 모서리에 바로 닿아 보인다
+        // 병은 선반 앞 모서리보다 조금 안쪽에 선다
         Box(
             contentAlignment = Alignment.BottomCenter,
-            modifier = Modifier.height(plan.shelf + if (look.floorShadow == null) 0.dp else JarLift),
+            modifier = Modifier.height(plan.shelf + JarLift),
         ) {
             if (year != null) EngravedYear(year = year, shelf = plan.shelf)
         }
@@ -252,7 +249,7 @@ private fun EngravedYear(year: Int, shelf: Dp) {
         Text(
             text = year.toString(),
             style = MaterialTheme.typography.labelSmall.copy(fontSize = YearText, lineHeight = YearText),
-            color = Engraved.now,
+            color = OnWalnut,
             maxLines = 1,
         )
     }
@@ -263,7 +260,7 @@ private fun EngravedYear(year: Int, shelf: Dp) {
  * ([SealedJarImages]). [tallest] 는 100알 병의 높이고 작은 병은 그만큼 낮게, 같은 바닥에 선다.
  */
 @Composable
-private fun JarPicture(jar: ArchivedJarUi, tallest: Dp, floorShadow: ImageBitmap?, light: RoomLight) {
+private fun JarPicture(jar: ArchivedJarUi, tallest: Dp, floorShadow: ImageBitmap, light: RoomLight) {
     val jarHeight = tallest * JarSceneLayout.jarScale(jar.capacity)
     val height = jarHeight / JAR_BITMAP_VISIBLE
     val width = height * JAR_BITMAP_ASPECT
@@ -287,7 +284,7 @@ private fun JarPicture(jar: ArchivedJarUi, tallest: Dp, floorShadow: ImageBitmap
             .fillMaxWidth()
             .height(tallest * (1f + CORK_ROOM))
             .drawBehind { drawNightHalo(size.height, jarHeight.toPx() * JAR_GLOW, light.darkness * shown) }
-            .then(if (floorShadow == null) Modifier else Modifier.floorShadow(floorShadow, jarHeight) { shown }),
+            .floorShadow(floorShadow, jarHeight) { shown },
     ) {
         picture?.let {
             // 병 밑면이 칸의 아래 끝에 닿게 그림 아래의 빈 곳만큼 내린다
@@ -330,14 +327,13 @@ private val ChoiceWidest = 160.dp
 private val YearText = 8.textDp
 private val EmptyText = 14.textDp
 private val EmptyLine = 21.textDp
-private val EmptyDrop = 26.dp
 
 /** 나무에 새긴 글자. 밤에는 앞면이 어두워져 밝은 글자다. */
 internal val Engraved = DayNight(day = Color(0xFF432B1B), night = NightTones.Soft)
 
-/** 나뭇결 위에 적는 글은 밝은 글자에 옅은 그늘을 둘러, 볕이 든 곳과 그늘진 곳 어디서나 읽힌다. */
-private val OnOak = Color(0xFFFFF6E6)
-private val OnOakShade = Color(0xB32B1A0E)
+/** 호두나무 위에 적는 글은 밝은 글자다. */
+private val OnWalnut = Color(0xFFFFF6E6)
+private val OnWalnutShade = Color(0xB32B1A0E)
 private const val EMPTY_BLUR = 9f
 
 // 그릇 그림 (114×76dp): 그릇의 밑은 왼쪽에서 52dp, 위에서 66dp. 병 높이에 맞춰 함께 줄인다

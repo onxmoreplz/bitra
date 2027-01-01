@@ -6,7 +6,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * 보관함 위쪽 벽의 자리. 폭 412dp 에 맞춘 치수를 화면 폭에 맞춰 [unit] 배로 늘이고 줄인다.
- * 양쪽 끝은 아래에 선 책장의 양 끝과 나란하다.
+ * 양쪽 끝은 아래에 걸린 벽장의 양 끝과 나란하다.
  */
 @Immutable
 internal data class WallPlan(val screen: Dp) {

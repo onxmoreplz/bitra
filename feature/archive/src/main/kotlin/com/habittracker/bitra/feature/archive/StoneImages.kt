@@ -56,7 +56,7 @@ internal fun PlasterWall(light: RoomLight, modifier: Modifier = Modifier) {
     )
 }
 
-/** 책장 선반에 선 병의 그림자. [jarHeight] 는 보이는 병 높이고, 병은 이 칸의 가운데 아래 끝에 선다. */
+/** 벽장 선반에 선 병의 그림자. [jarHeight] 는 보이는 병 높이고, 병은 이 칸의 가운데 아래 끝에 선다. */
 internal fun Modifier.floorShadow(image: ImageBitmap, jarHeight: Dp, shown: () -> Float): Modifier = drawBehind {
     val scale = jarHeight / LargeJarHeight
     drawArt(

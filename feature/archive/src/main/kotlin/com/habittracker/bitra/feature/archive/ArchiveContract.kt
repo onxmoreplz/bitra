@@ -116,11 +116,11 @@ sealed interface ArchiveSideEffect {
     data class NavigateToDiary(val book: DiaryHalf) : ArchiveSideEffect
 }
 
-/** 책장의 한 층에 나란히 서는 병들. */
+/** 벽장의 한 층에 나란히 서는 병들. */
 @Immutable
 internal data class JarLine(val jars: List<ShelvedJar>)
 
-/** 책장에 놓인 병. [year] 는 채운 해가 둘 이상일 때 그 해의 첫 병에만 있고, 병 앞 선반에 새긴다. */
+/** 벽장에 놓인 병. [year] 는 채운 해가 둘 이상일 때 그 해의 첫 병에만 있고, 병 앞 선반에 새긴다. */
 @Immutable
 internal data class ShelvedJar(val jar: ArchivedJarUi, val year: Int?)
 
