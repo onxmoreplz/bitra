@@ -26,6 +26,7 @@ from render_olive_stages import (  # noqa: E402
     Tubes, add, lathe, math_node, material, mesh_object, mix, plain, ramp, rounded)
 
 OUT = os.path.join(HERE, "..", "..", "feature/habit-list/src/main/res/drawable-nodpi")
+SHARED = os.path.join(HERE, "..", "..", "core/designsystem/src/main/res/drawable-nodpi")
 QUICK = "--quick" in sys.argv
 CAM_H = 161.0      # 카메라 높이 (cm)
 WALL_D = 680.0     # 카메라에서 벽까지
@@ -157,7 +158,8 @@ def shoot(sc, path, samples):
 
 
 def save(name, bgra, quality=92):
-    path = os.path.join(OUT, name)
+    # 장과 그 속은 메인과 보관함 화면이 함께 쓴다 (CabinetPicture.kt)
+    path = os.path.join(SHARED if name.startswith("archive_") else OUT, name)
     cv2.imwrite(path, bgra, [cv2.IMWRITE_WEBP_QUALITY, quality])
     print(name, bgra.shape[1], "x", bgra.shape[0], os.path.getsize(path) // 1024, "KB", flush=True)
 

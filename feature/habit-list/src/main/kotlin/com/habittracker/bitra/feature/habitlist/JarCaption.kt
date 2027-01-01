@@ -107,16 +107,16 @@ internal fun initialOf(name: String): String {
 internal fun SharedCountPill(shared: SharedCardUi, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = modifier
             // 폭 320dp 폰은 병 한 칸이 알약보다 좁아 수가 두 줄로 꺾였다. 칸을 조금 넘더라도 한 줄로 둔다 (2026-12-29)
             .wrapContentWidth(unbounded = true)
             .shadow(2.dp, CircleShape)
             .background(PillFill.now, CircleShape)
             // 도자기 이름표처럼 테 안쪽에 가는 선이 한 줄 돈다 (2026-12-30 시안)
-            .padding(2.dp)
+            .padding(1.5.dp)
             .border(PILL_LINE, PillRim.now, CircleShape)
-            .padding(start = 4.dp, top = 3.dp, end = 9.dp, bottom = 3.dp),
+            .padding(start = 3.dp, top = 2.dp, end = 7.dp, bottom = 2.dp),
     ) {
         shared.counts.forEachIndexed { index, member ->
             if (index > 0) Box(modifier = Modifier.size(PILL_DOT).background(PillInk.now, CircleShape))
@@ -124,10 +124,11 @@ internal fun SharedCountPill(shared: SharedCardUi, modifier: Modifier = Modifier
                 MemberFace(member)
                 Text(
                     text = member.count.toString(),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall
+                        .copy(fontSize = PILL_TEXT, lineHeight = PILL_LINE_HEIGHT),
                     color = PillInk.now,
                     maxLines = 1,
-                    modifier = Modifier.padding(start = 4.dp),
+                    modifier = Modifier.padding(start = 3.dp),
                 )
             }
         }
@@ -157,5 +158,7 @@ private val PillRim = DayNight(Color(0xFFDDD0B9), Color(0x33F4ECDE))
 private val PILL_LINE = 0.75.dp
 private val PILL_DOT = 2.dp
 private val PillInk = DayNight(BookInk, NightTones.Ink)
-private val FACE_SIZE = 16.dp
-private val FACE_TEXT = 9.textDp
+private val PILL_TEXT = 9.5.textDp
+private val PILL_LINE_HEIGHT = 13.textDp
+private val FACE_SIZE = 13.dp
+private val FACE_TEXT = 7.5.textDp

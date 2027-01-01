@@ -72,7 +72,7 @@ private fun DrawScope.drawStem(until: Float, color: Color) {
 /** 살짝 처졌다 올라가는 줄기 위의 한 점. */
 private fun DrawScope.stemAt(t: Float): Offset {
     val inset = FruitWidth.toPx() / 2
-    val sag = 4 * t * (1 - t) * SAG
+    val sag = t * (1 - t) * SAG
     return Offset(t * (size.width - inset), size.height * (STEM_FROM + (STEM_TO - STEM_FROM) * t + sag))
 }
 
@@ -93,7 +93,7 @@ private const val STEM_END = 0.93f
 private const val LEAF_LEAN = 33f
 private const val STEM_FROM = 0.56f
 private const val STEM_TO = 0.42f
-private const val SAG = 0.07f
+private const val SAG = 0.28f
 private const val STEPS = 40
 private const val NEAR = 0.01f
 private const val HALF_TURN = 180f

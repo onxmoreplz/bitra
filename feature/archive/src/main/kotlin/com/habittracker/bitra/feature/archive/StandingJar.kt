@@ -49,7 +49,7 @@ internal fun StandingJar(
     val appeared = remember(jar.key) { shown }
     val shade by animateFloatAsState(if (shown) 1f else 0f, tween(SHADE_MILLIS), label = "shade")
     val shadow = images.shadow(capacity)
-    val jarHeight = LargeJarHeight * JarSceneLayout.jarScale(capacity) * scale
+    val jarHeight = LargeJarHeight * JarSceneLayout.closeUpScale(capacity) * scale
     val width = jarHeight / (JAR_ASPECT * JarSceneLayout.VISIBLE_JAR_FRACTION)
     val sill = width * JAR_ASPECT * JarSceneLayout.FLOOR_FRACTION
     Box(modifier = modifier.size(ShadowWidth * scale, ShadowHeight * scale)) {

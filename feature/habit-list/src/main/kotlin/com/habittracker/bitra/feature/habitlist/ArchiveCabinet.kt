@@ -1,29 +1,27 @@
 package com.habittracker.bitra.feature.habitlist
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -31,16 +29,23 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.habittracker.bitra.core.designsystem.component.CabinetLoad
+import com.habittracker.bitra.core.designsystem.component.CabinetPicture
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
+import com.habittracker.bitra.core.designsystem.component.cabinetFloorLine
+import com.habittracker.bitra.core.designsystem.component.cabinetHeight
+import com.habittracker.bitra.core.designsystem.component.lampSpill
+import com.habittracker.bitra.core.designsystem.theme.DayNight
 import com.habittracker.bitra.core.designsystem.theme.textDp
+import com.habittracker.bitra.core.jarscene.EventBeadRow
+import com.habittracker.bitra.core.jarscene.rememberEventBeadImages
 import com.habittracker.bitra.core.model.BeadStyle
 
 /**
- * 완성한 병 보관함 (2026-12-17 시안): 목록 맨 아래, 새 습관 버튼 위에 바닥에 놓인 줄무늬 유리문 오크 장.
- * 그림은 `scripts/main/render_room.py` 가 3D 로 렌더링한 겹 — 장, 왼쪽 칸의 구슬 그릇([BeadBowl]), 오른쪽 칸에 비친 병(자리마다, 그 부분만).
- * 병은 완성한 병이 있는 습관의 구슬 모양대로 최대 [ARCHIVE_VISIBLE_JARS] 개 보인다.
- * 글줄과 장 어디를 눌러도 보관함 화면(`feature:archive`)으로 간다 (2026-12-17).
+ * 완성한 병 보관함 (2026-12-17 시안): 목록 맨 아래, 새 습관 버튼 위에 바닥에 놓인 유리문 오크 장([CabinetPicture]).
+ * 보관함 화면 맨 아래에도 똑같은 장이 서서 두 화면이 같은 방으로 이어진다 (2027-01-01).
+ * 이름은 장 위에 세운 작은 카드에 적는다. 카드와 장 어디를 눌러도 보관함 화면(`feature:archive`)으로 간다.
  */
 @Composable
 internal fun ArchiveCabinet(
@@ -58,121 +63,102 @@ internal fun ArchiveCabinet(
         diaries.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.habit_list_archive_diaries, it, it) },
         sealedJars.takeIf { it > 0 }?.let { stringResource(R.string.habit_list_archive_description, it) },
     ).joinToString().ifEmpty { stringResource(R.string.habit_list_archive_empty) }
-    val label = stringResource(R.string.habit_list_archive_label)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+    val images = rememberEventBeadImages(remember(contents) { EventBeadRow(contents.beads) })
+    val load = remember(contents, images, firstJar, secondJar) {
+        CabinetLoad(contents.books, contents.beads.mapNotNull { images[it]?.image }, firstJar, secondJar)
+    }
+    Box(
+        contentAlignment = Alignment.TopCenter,
         modifier = modifier
             .width(width)
-            .lampSpill(light, cabinetHeight = width / CABINET_ASPECT)
+            .lampSpill(light, cabinetHeight = cabinetHeight(width))
             .padding(top = ArchiveTop)
-            .clickable(role = Role.Button, onClickLabel = label, onClick = onOpen),
+            .clickable(
+                role = Role.Button,
+                onClickLabel = stringResource(R.string.habit_list_archive_label),
+                onClick = onOpen,
+            ),
     ) {
-        ArchiveWord(stringResource(R.string.habit_list_archive_name), color = light.look.ink ?: BookInk)
-        Box(
+        CabinetPicture(
+            load = load,
+            light = light,
+            width = width,
             modifier = Modifier
-                .padding(top = LabelGap)
-                .width(width)
-                .aspectRatio(CABINET_ASPECT)
-                .cabinetLight(light)
+                .padding(top = cabinetTop(width))
                 .semantics { contentDescription = description },
-        ) {
-            CabinetLayer(R.drawable.archive_cabinet, modifier = Modifier.fillMaxSize())
-            BeadBowl(contents, modifier = Modifier.fillMaxSize())
-            // 병은 오른쪽 칸에만 선다. 하나면 칸 가운데, 둘이면 나란히 (List 를 인자로 받으면 Compose 가 안정성을 못 안다)
-            // 봉인한 병이 없으면 오른쪽 칸은 비어 있다
-            firstJar?.let { JarLayer(it, if (secondJar == null) JarSlot.CENTER else JarSlot.LEFT, width) }
-            secondJar?.let { JarLayer(it, JarSlot.RIGHT, width) }
-        }
+        )
+        NameCard(stringResource(R.string.habit_list_archive_name))
     }
 }
 
-/** 보관함 위 벽에 바로 적은 이름 (2026-12-27 사용자 결정, 크림 알약을 바꿈). 가는 밑줄과 화살표로 눌리는 것임을 알린다 (화살표 2026-12-30 시안). */
+/**
+ * 장 위에 세운 이름 카드 (2027-01-01 사용자 지적 "글자가 장과 너무 떨어져 있다", 벽에 적던 것을 바꿈).
+ * 벽에 적으면 허리 몰딩 위로 올려야 해서 장과 멀어진다. 가는 화살표로 눌리는 것임을 알린다.
+ */
 @Composable
-private fun ArchiveWord(label: String, color: Color, modifier: Modifier = Modifier) {
-    Box(contentAlignment = Alignment.Center, modifier = modifier.height(LabelHeight)) {
+private fun NameCard(label: String, modifier: Modifier = Modifier) {
+    val paper = CardPaper.now
+    val fold = CardFold.now
+    val ink = CardInk.now
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .height(CardHeight)
+            .drawBehind { drawCard(paper, fold) }
+            .padding(horizontal = CardSides),
+    ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = WordSize),
-            color = color,
-            modifier = Modifier.drawBehind {
-                val y = size.height + UnderlineGap.toPx()
-                val line = color.copy(alpha = UNDERLINE_ALPHA)
-                drawLine(line, Offset(0f, y), Offset(size.width, y), UnderlineWidth.toPx())
-                drawArrow(color)
-            },
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = WordSize, lineHeight = WordSize),
+            color = ink,
+            maxLines = 1,
+        )
+        Spacer(
+            modifier = Modifier
+                .padding(start = ArrowGap)
+                .size(ArrowLength, ArrowHead * 2)
+                .drawBehind { drawArrow(ink) },
         )
     }
 }
 
-/** 이름 오른쪽에 붙는 가는 화살표. 이름은 장 가운데에 그대로 두려고 글 상자 밖에 그린다. */
+/** 두꺼운 미색 종이 한 장: 오른쪽 아래로 지는 짧은 그림자와, 위쪽이 살짝 밝은 면. */
+private fun DrawScope.drawCard(paper: Color, fold: Color) {
+    val round = CornerRadius(CardRound.toPx())
+    val shade = CardShade.toPx()
+    drawOval(FootShade, topLeft = Offset(shade, size.height - shade), size = Size(size.width, shade * 2))
+    drawRoundRect(SideShade, topLeft = Offset(shade, shade / 2), size = size, cornerRadius = round)
+    drawRoundRect(Brush.verticalGradient(listOf(paper, fold)), cornerRadius = round)
+}
+
 private fun DrawScope.drawArrow(color: Color) {
-    val tip = Offset(size.width + (ArrowGap + ArrowLength).toPx(), size.height / 2f)
+    val tip = Offset(size.width, size.height / 2f)
     val head = ArrowHead.toPx()
     val stroke = ArrowWidth.toPx()
-    drawLine(color, tip.copy(x = size.width + ArrowGap.toPx()), tip, stroke, StrokeCap.Round)
+    drawLine(color, tip.copy(x = 0f), tip, stroke, StrokeCap.Round)
     drawLine(color, tip, tip + Offset(-head, -head), stroke, StrokeCap.Round)
     drawLine(color, tip, tip + Offset(-head, head), stroke, StrokeCap.Round)
 }
 
-/** 병이 비치는 유리 부분만 담은 그림을 장 그림의 제자리에 놓는다 (2026-12-22, 메모리를 아끼려 투명한 곳을 잘라 냄). */
-@Composable
-private fun JarLayer(style: BeadStyle, slot: JarSlot, cabinetWidth: Dp, modifier: Modifier = Modifier) {
-    val px = cabinetWidth / CABINET_PX_WIDTH
-    CabinetLayer(
-        id = archiveJar(style, slot),
-        modifier = modifier
-            .offset(x = px * slot.left, y = px * JAR_TOP_PX)
-            .size(width = px * slot.width, height = px * JAR_HEIGHT_PX),
-    )
-}
+/** 카드의 밑이 장 윗면 안쪽에 닿도록, 카드 높이보다 조금 덜 내린다. */
+private fun cabinetTop(width: Dp): Dp = CardHeight - width * CARD_SINK
 
-@Composable
-private fun CabinetLayer(@DrawableRes id: Int, modifier: Modifier = Modifier) {
-    Image(
-        painter = painterResource(id),
-        contentDescription = null,
-        contentScale = ContentScale.FillBounds,
-        modifier = modifier,
-    )
-}
-
-/** 오른쪽 칸 안의 병 자리. 한 병이면 가운데, 두 병이면 왼쪽·오른쪽. [left]·[width] 는 장 그림(가로 1100) 기준 자리다. */
-internal enum class JarSlot(val left: Float, val width: Float) {
-    LEFT(left = 575f, width = 215f),
-    RIGHT(left = 760f, width = 205f),
-    CENTER(left = 575f, width = 390f),
-}
-
-@DrawableRes
-internal fun archiveJar(style: BeadStyle, slot: JarSlot): Int = when (style) {
-    BeadStyle.WOOD -> when (slot) {
-        JarSlot.LEFT -> R.drawable.archive_jar_wood_left
-        JarSlot.RIGHT -> R.drawable.archive_jar_wood_right
-        JarSlot.CENTER -> R.drawable.archive_jar_wood_center
-    }
-    BeadStyle.WHITE -> when (slot) {
-        JarSlot.LEFT -> R.drawable.archive_jar_white_left
-        JarSlot.RIGHT -> R.drawable.archive_jar_white_right
-        JarSlot.CENTER -> R.drawable.archive_jar_white_center
-    }
-    BeadStyle.ALTERNATING -> when (slot) {
-        JarSlot.LEFT -> R.drawable.archive_jar_mixed_left
-        JarSlot.RIGHT -> R.drawable.archive_jar_mixed_right
-        JarSlot.CENTER -> R.drawable.archive_jar_mixed_center
-    }
-}
-
-private val ArchiveTop = 36.dp
-private val LabelGap = 14.dp
-private val LabelHeight = 40.dp
-private val WordSize = 16.textDp
-private val UnderlineGap = 2.dp
-private val ArrowGap = 7.dp
+private val ArchiveTop = 30.dp
+private val CardHeight = 27.dp
+private val CardSides = 13.dp
+private val CardRound = 2.dp
+private val CardShade = 2.dp
+private const val CARD_SINK = 0.036f
+private val CardPaper = DayNight(Color(0xFFFCF9F2), Color(0xFF756C63))
+private val CardFold = DayNight(Color(0xFFF1EBDF), Color(0xFF665E56))
+private val CardInk = DayNight(BookInk, Color(0xFFF7F0E3))
+private val FootShade = Color(0x40281A0E)
+private val SideShade = Color(0x24281A0E)
+private val WordSize = 14.textDp
+private val ArrowGap = 8.dp
 private val ArrowLength = 11.dp
-private val ArrowHead = 4.dp
+private val ArrowHead = 3.5.dp
 private val ArrowWidth = 1.dp
-private val UnderlineWidth = 1.dp
-private const val UNDERLINE_ALPHA = 0.55f
 private val CabinetWidth = 232.dp
 
 /** 펼친 폴드·태블릿에서는 벽이 넓어 장도 크게 선다 (2026-12-26). */
@@ -189,18 +175,6 @@ internal fun archiveCabinetWidth(wide: Boolean): Dp {
 }
 
 /**
- * 걸레받이 아래 끝(마루가 시작하는 줄)이 오는 높이: 장 그림을 렌더링한 방의 벽 모서리(그림 568px)라, 다리가 마루에 원근대로 선다.
- * 보관함 블록(위 여백 + 글줄 + 간격) 위쪽부터의 거리이며, [FloorScene] 이 이 줄에 마루를 맞춘다.
+ * 걸레받이 아래 끝(마루가 시작하는 줄)이 오는 높이. 보관함 묶음(위 여백 + 카드) 위쪽부터의 거리이며, [FloorScene] 이 이 줄에 마루를 맞춘다.
  */
-internal fun archiveFloorLine(width: Dp): Dp =
-    ArchiveTop + LabelHeight + LabelGap + width * (FLOOR_LINE_PX / CABINET_PX_WIDTH)
-
-private const val FLOOR_LINE_PX = 568f
-private const val CABINET_PX_WIDTH = 1100f
-
-/** 병 그림의 세로 자리 (장 그림 기준, 자리와 무관하게 같다). */
-private const val JAR_TOP_PX = 90f
-private const val JAR_HEIGHT_PX = 380f
-
-/** 장 그림의 가로:세로. 자리 값은 렌더링 크기(1100 × 696)로 적고, 파일은 880px 로 줄여 둔다. */
-private const val CABINET_ASPECT = 1100f / 696f
+internal fun archiveFloorLine(width: Dp): Dp = ArchiveTop + cabinetTop(width) + cabinetFloorLine(width)

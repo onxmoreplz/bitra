@@ -20,15 +20,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -52,7 +59,7 @@ import kotlin.math.roundToInt
 
 /**
  * 선반 위의 병 하나. 위에서부터 이름 → 담은 수, 그 아래에 병.
- * 오늘 담은 병은 따뜻한 빛을 두르고 또렷하게, 아직 안 담은 병은 조금 가라앉혀 보여
+ * 오늘 담은 병은 뒤의 벽에 따뜻한 불이 켜지고 제 색으로 또렷하게, 아직 안 담은 병은 불이 꺼진 듯 색을 덜어 보여
  * 하루 동안 책장이 점점 밝아지게 한다 (색만으로 구분하지 않도록 "오늘" 글줄을 함께 둔다).
  */
 @Composable
@@ -94,6 +101,7 @@ internal fun ShelfJar(
             light = light,
             jarScale = JarSceneLayout.jarScale(habit.jarCapacity),
             shown = { shownAlpha },
+            today = { tagAlpha },
         ),
     ) {
         Column(
@@ -200,9 +208,11 @@ private fun Modifier.jarBackdrop(
     light: RoomLight,
     jarScale: Float,
     shown: () -> Float,
+    today: () -> Float,
 ): Modifier = drawBehind {
     val floor = size.height - FLOOR_GAP.toPx()
     drawNightHalo(floor, shelfJarVisible(SHELF_JAR_WIDTH * jarScale).toPx(), light.darkness * shown())
+    drawTodayLight(floor, shelfJarVisible(SHELF_JAR_WIDTH * jarScale).toPx(), today())
     val scale = (shelfJarVisible(SHELF_JAR_WIDTH * jarScale) - FLOOR_GAP).toPx() / GLASS_IMAGE_HEIGHT
     val glassLeft = size.width / 2f - GLASS_CENTER_X * scale
     val glassTop = floor - GLASS_SILL_Y * scale
@@ -236,7 +246,7 @@ private fun Modifier.jarBackdrop(
 
 /**
  * 병이 코스터 위에 서 있는 느낌: 병 밑의 작은 접촉 그림자, 오늘 담은 병은 병목의 끈과 이름표.
- * 안 담은 병은 조금 어둡게 눌러 둔다.
+ * 안 담은 병은 색을 덜어 둔다 (2027-01-01 사용자 요청, 이름표만으로는 구분이 덜 되던 것). 담으면 색이 돌아온다.
  */
 private fun Modifier.jarOnShelf(
     lit: Boolean,
@@ -252,12 +262,43 @@ private fun Modifier.jarOnShelf(
             size = Size(size.width * (1f - SHADOW_INSET - SHADOW_INSET), height),
         )
     }
-    .alpha(if (lit) 1f else DIM_ALPHA)
     .drawWithContent {
-        drawContent()
+        val asleep = if (lit) 1f - tagAlpha() else 1f
+        if (asleep > 0f) drawAsleep(asleep) else drawContent()
         // 오늘 담은 병만 끈과 이름표를 건다. 안 담은 병은 끈도 없다 (2026-12-16 시안)
         drawJarTag(art.tag, tagAlpha())
     }
+
+/** 오늘 담은 병 뒤의 벽에 켜진 불. 한낮의 밝은 벽에서도 보이게 호박빛이다. */
+private fun DrawScope.drawTodayLight(floor: Float, height: Float, amount: Float) {
+    if (amount == 0f) return
+    val center = Offset(size.width / 2f, floor - height * LIGHT_RISE)
+    val radius = height * LIGHT_REACH
+    drawCircle(
+        brush = Brush.radialGradient(
+            0f to TodayLight.copy(alpha = LIGHT_ALPHA * amount),
+            LIGHT_CORE to TodayLight.copy(alpha = LIGHT_ALPHA * LIGHT_SOFT * amount),
+            1f to TodayLight.copy(alpha = 0f),
+            center = center,
+            radius = radius,
+        ),
+        radius = radius,
+        center = center,
+    )
+}
+
+/** 불이 꺼진 병: [amount] 만큼 색과 또렷함을 던다. */
+private fun ContentDrawScope.drawAsleep(amount: Float) {
+    val layer = Paint().apply {
+        alpha = 1f - ASLEEP_FADE * amount
+        colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1f - ASLEEP_GREY * amount) })
+    }
+    // 병 그림은 칸보다 조금 넘쳐 그려진다
+    val bounds = Rect(Offset.Zero, size).inflate(size.maxDimension)
+    drawIntoCanvas { it.saveLayer(bounds, layer) }
+    drawContent()
+    drawIntoCanvas { it.restore() }
+}
 
 private const val SETTLED_CAPACITY = 100
 private const val TAG_FADE_MILLIS = 300
@@ -274,8 +315,15 @@ private const val SHELF_JAR_RISE =
 private fun shelfJarVisible(width: Dp): Dp =
     width * SHELF_JAR_ASPECT * JarSceneLayout.JAR_HEIGHT_FRACTION + FLOOR_GAP
 
-private val SHARED_PILL_DROP = 17.dp
-private const val DIM_ALPHA = 0.9f
+private val SHARED_PILL_DROP = 14.dp
+private const val ASLEEP_FADE = 0.16f
+private const val ASLEEP_GREY = 0.62f
+private val TodayLight = Color(0xFFFFB95E)
+private const val LIGHT_ALPHA = 0.62f
+private const val LIGHT_CORE = 0.45f
+private const val LIGHT_SOFT = 0.5f
+private const val LIGHT_RISE = 0.48f
+private const val LIGHT_REACH = 0.86f
 private const val SHADOW_INSET = 0.34f
 private val JAR_SHADOW_HEIGHT = 6.dp
 private const val JAR_SHADOW_LIFT = 0.7f

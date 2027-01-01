@@ -128,6 +128,13 @@ class EventBeadTest {
     }
 
     @Test
+    fun theLatestBeadsComeFirst() {
+        val days = setOf("2027-08-08", "2027-08-26", "2028-08-08").mapTo(mutableSetOf(), LocalDate::parse)
+        assertEquals(listOf(EventBead.CAT, EventBead.PUPPY), EventBeads.latest(days, count = 5))
+        assertEquals(listOf(EventBead.CAT), EventBeads.latest(days, count = 1))
+    }
+
+    @Test
     fun placesAreCountedInsideTheJar() {
         val all = mapOf(3 to EventBead.CAT, 15 to EventBead.PUPPY, 30 to EventBead.OLIVE)
         assertEquals(mapOf(1 to EventBead.PUPPY), EventBeads.inJar(all, first = 14, count = 14))

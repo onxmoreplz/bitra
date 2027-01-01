@@ -27,7 +27,7 @@ internal class StoneImages(
     private val smallShadow: ImageBitmap,
     private val tinyShadow: ImageBitmap,
 ) {
-    /** 돌 위의 병이 돌과 벽에 드리우는 그림자. 병마다 크기를 [JarSceneLayout.jarScale] 로 줄이므로 같은 갈래로 고른다. */
+    /** 돌 위의 병이 돌과 벽에 드리우는 그림자. 병마다 크기를 [JarSceneLayout.closeUpScale] 로 줄이므로 같은 갈래로 고른다. */
     fun shadow(capacity: Int): ImageBitmap = when {
         capacity <= TINY_JAR -> tinyShadow
         capacity <= SMALL_JAR -> smallShadow
@@ -67,7 +67,7 @@ internal fun Modifier.floorShadow(image: ImageBitmap, jarHeight: Dp, shown: () -
     )
 }
 
-/** 그림자를 렌더링할 때의 100알 병 높이. 작은 병은 [JarSceneLayout.jarScale] 만큼 작다. */
+/** 그림자를 렌더링할 때의 100알 병 높이. 작은 병은 [JarSceneLayout.closeUpScale] 만큼 작다. */
 internal val LargeJarHeight = 196.dp
 
 /** 병 밑면의 앞쪽 끝은 돌 앞 모서리보다 이만큼 위다. 작은 병은 밑면이 좁아 그만큼 더 안쪽에 있다. */

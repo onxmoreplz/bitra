@@ -105,7 +105,7 @@ internal data class NicheMetrics(val width: Dp) {
     fun at(art: Float): Dp = (art * scale).dp
 
     /** 돌에 선 병의 보이는 높이. 병이 작을수록 낮아 구슬이 지나치게 커 보이지 않는다 (2026-12-23 사용자 요청). */
-    fun jarHeight(size: JarSize): Dp = at(JAR * JarSceneLayout.jarScale(size.beads))
+    fun jarHeight(size: JarSize): Dp = at(JAR * JarSceneLayout.closeUpScale(size.beads))
 
     /** 돌에 놓인 구슬의 지름. 병 안의 구슬과 같다. */
     fun beadDiameter(size: JarSize): Dp = jarHeight(size) * JarSceneLayout.beadToJarHeight(size.beads)

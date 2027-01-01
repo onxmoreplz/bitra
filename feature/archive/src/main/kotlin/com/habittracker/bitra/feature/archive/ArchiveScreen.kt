@@ -178,7 +178,7 @@ private fun Collection(
             }
         }
         item(key = "foot") { Spacer(modifier = Modifier.fillMaxWidth().caseFoot(case.foot, plan, light)) }
-        item(key = "floor") { ArchiveFloor(image = case.floor, light = light, bottomBar = bottomBar) }
+        item(key = "floor") { ArchiveFloor(state, case.floor, light, screenWidth, bottomBar) }
     }
 }
 

@@ -15,13 +15,19 @@ object JarSceneLayout {
     const val VISIBLE_JAR_FRACTION = JAR_HEIGHT_FRACTION * (IMG_SILL_Y - IMG_RIM_Y) / IMG_HEIGHT
 
     /**
-     * 병을 나란히 놓을 때 [capacity] 알 병을 그리는 크기 (100알 병이 1). 모두 같은 높이로 그리면 작은 병일수록
-     * 구슬이 커 보인다 (2026-12-23 사용자 지적). 메인 선반·보관함·상세 화면이 모두 이 값을 쓴다.
-     * 구슬 크기까지 똑같게 맞추면 14알 병이 100알 병의 절반이 되어, 그보다는 조금 크게 둔다.
+     * 병을 나란히 놓을 때 [capacity] 알 병을 그리는 크기 (100알 병이 1). 메인 선반과 보관함이 쓴다.
+     * 실제 병의 높이 비율 그대로라 어느 병에서나 구슬 크기가 똑같다 (2027-01-01 사용자 지적 "30알 병의 구슬이 너무 커 보인다").
      */
     fun jarScale(capacity: Int): Float = when {
         capacity <= BeadWorld.TINY_TUMBLER_CAPACITY -> TINY_SCALE
         capacity <= BeadWorld.SMALL_TUMBLER_CAPACITY -> SMALL_SCALE
+        else -> 1f
+    }
+
+    /** 병 하나만 가까이 볼 때(상세 화면·병 한 개 화면·위젯)의 크기. 견줄 병이 없어 [jarScale] 보다 조금 크게 둔다. */
+    fun closeUpScale(capacity: Int): Float = when {
+        capacity <= BeadWorld.TINY_TUMBLER_CAPACITY -> TINY_CLOSE_UP
+        capacity <= BeadWorld.SMALL_TUMBLER_CAPACITY -> SMALL_CLOSE_UP
         else -> 1f
     }
 
@@ -32,6 +38,8 @@ object JarSceneLayout {
         return diameter / (IMG_SILL_Y - IMG_RIM_Y)
     }
 
-    private const val TINY_SCALE = 0.65f
-    private const val SMALL_SCALE = 0.783f
+    private const val TINY_SCALE = BeadWorld.TINY_TUMBLER_HEIGHT / BeadWorld.TUMBLER_HEIGHT
+    private const val SMALL_SCALE = BeadWorld.SMALL_TUMBLER_HEIGHT / BeadWorld.TUMBLER_HEIGHT
+    private const val TINY_CLOSE_UP = 0.65f
+    private const val SMALL_CLOSE_UP = 0.783f
 }

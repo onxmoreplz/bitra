@@ -75,6 +75,9 @@ private const val TILT = 0.12f
 /** 장면 높이 중 병 그림이 차지하는 비율. */
 private const val JAR_HEIGHT_FRACTION = JarSceneLayout.JAR_HEIGHT_FRACTION
 internal const val SPRITE_SCALE = 1.04f
+
+/** 선반·보관함·위젯의 작은 병에서 구슬을 줄여 그리는 비율 (2027-01-01 사용자 요청 "구슬이 커 보인다"). 이보다 줄이면 구슬 사이가 떠 보인다. */
+internal const val STILL_BEAD_SCALE = 0.93f
 private const val TINT_LEVELS = 8
 private const val FAR_BRIGHTNESS = 0.86f
 
@@ -319,6 +322,9 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
 
     /** 병 밑의 옅은 그늘을 그릴지 ([JarSceneState.footShadow]). */
     var footShadow = true
+
+    /** 구슬을 그리는 크기 ([JarSceneState.beadScale]). */
+    var beadScale = 1f
     private val order = IntArray(capacity)
 
     /** 병을 채우는 마지막 구슬의 번호. */
@@ -360,6 +366,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
      * 프레임 루프가 없어서 위치 버퍼를 한 번 만들어 쓴다. [StillFit.sealed] 면 마개를 닫고, 밑의 그늘은 부르는 쪽이 깐다.
      */
     fun drawStill(scope: DrawScope, world: BeadWorld, paint: BeadPaint, fit: StillFit) {
+        beadScale = STILL_BEAD_SCALE
         projection.update(scope.size, world, fit.heightFraction, fit.floorFraction)
         with(scope) {
             if (!fit.sealed) drawSillShadow()
@@ -425,7 +432,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
     }
 
     private fun DrawScope.drawBead(image: ImageBitmap, center: Offset, tint: ColorFilter, glow: Float, alpha: Float) {
-        val r = projection.beadRadius
+        val r = projection.beadRadius * beadScale
         if (glow > 0f) {
             drawCircle(
                 brush = Brush.radialGradient(
@@ -542,6 +549,7 @@ internal fun JarSceneView(
     callout: Callout? = null,
     highlightLatest: Boolean = false,
     footShadow: Boolean = true,
+    beadScale: Float = 1f,
 ) {
     val art = rememberJarArt()
     val currentCallout by rememberUpdatedState(callout)
@@ -575,6 +583,7 @@ internal fun JarSceneView(
     val drawn = modifier.then(layer).drawBehind {
         painter.overlayAlpha = overlay
         painter.footShadow = footShadow
+        painter.beadScale = beadScale
         painter.draw(this, simulation, paint, currentCallout, highlightLatest)
     }
     Layout(modifier = drawn) { _, constraints ->

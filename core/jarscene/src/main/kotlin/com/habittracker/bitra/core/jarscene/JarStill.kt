@@ -62,6 +62,7 @@ fun JarStill(
             soundsEnabled = false,
             hapticsEnabled = false,
             footShadow = footShadow,
+            beadScale = STILL_BEAD_SCALE,
         )
     }
     var ready by remember(capacity) { mutableStateOf(skipIntro) }

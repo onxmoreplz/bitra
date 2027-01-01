@@ -27,6 +27,10 @@ data class ArchiveState(
     /** 기념일 구슬 장식장. 아직 읽지 못했으면 null. */
     val cabinet: BeadCabinet? = null,
 ) {
+    /** 맨 아래에 선 장에 비치는 병: 병이 있는 습관마다 하나씩, 메인 화면의 장처럼 둘까지. */
+    val cabinetJars: List<BeadStyle>
+        get() = jars.distinctBy { it.habitId }.take(CABINET_JARS).map { it.beadStyle }
+
     /** 봉인한 병에 남긴 메모의 수. */
     val noteCount: Int get() = jars.sumOf { it.notes.size }
 
@@ -45,6 +49,7 @@ data class ArchiveState(
     companion object {
         /** 이보다 많으면 습관별로 골라 볼 수 있다. */
         const val FEW_JARS = 9
+        private const val CABINET_JARS = 2
     }
 }
 

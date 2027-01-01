@@ -52,13 +52,17 @@ fun rememberEventBeadPicture(bead: EventBead): EventBeadPicture? {
     return image
 }
 
-/** 작게 보이는 몇 알([beads])의 그림만 화면 밖에서 읽는다. */
+/** 나란히 보일 기념일 구슬 몇 알 (List 를 인자로 받으면 Compose 가 안정성을 못 안다). */
+@Immutable
+data class EventBeadRow(val beads: List<EventBead>)
+
+/** 작게 보이는 몇 알의 그림만 화면 밖에서 읽는다. */
 @Composable
-fun rememberEventBeadImages(beads: List<EventBead>): EventBeadImages {
+fun rememberEventBeadImages(row: EventBeadRow): EventBeadImages {
     val resources = LocalContext.current.resources
-    val images by produceState(EventBeadImages(emptyMap()), beads, resources) {
+    val images by produceState(EventBeadImages(emptyMap()), row, resources) {
         value = withContext(Dispatchers.IO) {
-            EventBeadImages(beads.associateWith { pictureOf(resources.eventBeadImage(it, IN_JAR)) })
+            EventBeadImages(row.beads.associateWith { pictureOf(resources.eventBeadImage(it, IN_JAR)) })
         }
     }
     return images

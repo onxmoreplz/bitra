@@ -45,4 +45,6 @@ data class JarSceneState(
     val highlightLatest: Boolean = false,
     /** 병 밑의 옅은 그늘을 장면이 그릴지. 장면 밖에서 빛에 맞춘 병 그림자를 따로 깔면 끈다 (2026-12-27). */
     val footShadow: Boolean = true,
+    /** 구슬을 물리 크기의 몇 배로 그릴지. 멀리 보이는 작은 병은 조금 작게 그린다 ([STILL_BEAD_SCALE]). */
+    val beadScale: Float = 1f,
 )

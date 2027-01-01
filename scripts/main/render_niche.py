@@ -24,7 +24,7 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE]
-from render_props import CORE, DETAIL, camera, jute, resample, save, strand  # noqa: E402
+from render_props import CORE, DETAIL, camera, jute, resample, save, strand, timber  # noqa: E402
 from render_room import (  # noqa: E402
     JAR, JAR_H, add, box, catcher, lathe, light, material, math_node, mesh_object, mix, over, plain, ramp, reset, rounded, shoot, world, Tubes)
 
@@ -311,6 +311,7 @@ def shadows(tmp):
 # ---------------------------------------------------------------- 시작한 날을 적은 종이
 
 TAG = (45, 43, 25)         # 종이의 폭과 높이, 못에서 종이 윗단까지 내려온 실 (dp)
+BEAD_R, BEAD_UP = 2.9, 8.0  # 실에 꿴 구슬의 반지름과, 구멍에서 구슬 가운데까지 (dp)
 HOLE = 3.2                 # 종이 윗단에서 실을 꿴 구멍까지
 
 
@@ -387,6 +388,14 @@ def hanging(rng):
     thread = Tubes()
     strand(thread, resample(path, 0.03), 0.030, rng, plies=2, twist=0.20, hair=0)
     parts.append(mesh_object("thread", thread.v, thread.f, jute("flax", (0.60, 0.52, 0.41), (0.44, 0.36, 0.26))))
+    # 이 앱의 구슬 한 알을 종이 바로 위에 꿰었다 (2027-01-01)
+    k = BEAD_UP / (TAG[2] + HOLE - 4)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=BEAD_R / U, segments=96, ring_count=64, location=(0, (front - 0.05) * (1 - k) - 0.42 * k, hole + BEAD_UP / U))
+    bead = bpy.context.object
+    bpy.ops.object.shade_smooth()
+    bead.rotation_euler = (0.5, 0.35, 0.3)
+    bead.data.materials.append(timber("bead", 71, axis="z", ring=0.10, core=(1.2, 0.4), dye=(0.98, 0.86, 0.74), rough=0.38))
+    parts.append(bead)
     pin = lathe("pin", rounded([(0.001, -0.3), (0.13, -0.3), (0.13, 0.50), (0.235, 0.50), (0.235, 0.63), (0.001, 0.63)], 0.035, 5), bronze("bronze"), 96)
     pin.rotation_euler = (math.pi / 2, 0, 0)
     return parts + [pin]

@@ -35,7 +35,7 @@ private const val GLASS_HEIGHT = 0.93f
 private var cachedTag: ImageBitmap? = null
 
 /**
- * 홈 화면 위젯의 병 한 장 (2026-12-28): 메인 선반처럼 병 크기마다 높이가 다르고([JarSceneLayout.jarScale]),
+ * 홈 화면 위젯의 병 한 장 (2026-12-28): 병 크기마다 높이가 다르고([JarSceneLayout.closeUpScale]),
  * 오늘 담은 병([tagged])은 병목에 끈과 이름표를 건다. [beads] 는 담은 순서대로의 구슬 색이다.
  */
 fun jarCardBitmap(
@@ -49,7 +49,7 @@ fun jarCardBitmap(
     val jar = jarStillBitmap(context, beads.colors.size, beads, capacity, jarWidth).asImageBitmap()
     val width = if (tagged) (heightPx * TAGGED_ASPECT).roundToInt() else jarWidth
     val image = ImageBitmap(width, heightPx)
-    val scale = JarSceneLayout.jarScale(capacity)
+    val scale = JarSceneLayout.closeUpScale(capacity)
     val size = Size(width.toFloat(), heightPx.toFloat())
     CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), size) {
         drawOnFloor(jar, scale)

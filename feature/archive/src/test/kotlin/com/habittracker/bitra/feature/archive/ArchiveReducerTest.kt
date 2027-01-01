@@ -187,6 +187,16 @@ class ArchiveReducerTest {
     }
 
     @Test
+    fun theCabinetBelowShowsOneJarPerHabit() {
+        val state = reduce(
+            listOf(habit("a", sealedAtBeads = 28, style = BeadStyle.WOOD), habit("b", sealedAtBeads = 14)),
+            mapOf("a" to drops("a", 28), "b" to drops("b", 14)),
+        )
+        assertEquals(setOf(BeadStyle.WOOD, BeadStyle.WHITE), state.cabinetJars.toSet())
+        assertEquals(2, state.cabinetJars.size)
+    }
+
+    @Test
     fun habitsAreOfferedOnlyWhenThereAreManyJars() {
         val few = reduce(
             listOf(habit("a", sealedAtBeads = 14), habit("b", sealedAtBeads = 14)),

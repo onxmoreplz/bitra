@@ -1,5 +1,7 @@
 package com.habittracker.bitra.feature.habitlist
 
+import com.habittracker.bitra.core.designsystem.component.BOWL_BEADS
+import com.habittracker.bitra.core.designsystem.component.CABINET_BOOKS
 import com.habittracker.bitra.core.model.BeadDrop
 import com.habittracker.bitra.core.model.DiaryHalf
 import com.habittracker.bitra.core.model.DiaryVolume
@@ -82,9 +84,7 @@ internal object HabitListReducer {
     fun withEarnedDays(state: HabitListState, earnedDays: Set<LocalDate>, today: LocalDate): HabitListState =
         state.copy(
             todayEvent = EventBeads.on(today).takeIf { today !in earnedDays },
-            cabinet = state.cabinet.copy(
-                beads = earnedDays.sortedDescending().mapNotNull(EventBeads::on).distinct().take(BOWL_BEADS),
-            ),
+            cabinet = state.cabinet.copy(beads = EventBeads.latest(earnedDays, BOWL_BEADS)),
         )
 
     /** 함께 채우는 병마다 몫을 카드에 붙인다 (습관 id → [sharedCardOf]). 없는 카드는 개인 병이다. */
