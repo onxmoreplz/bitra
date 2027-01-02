@@ -53,6 +53,7 @@ import com.habittracker.bitra.core.designsystem.component.PickedDot
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.drawNightHalo
+import com.habittracker.bitra.core.designsystem.component.ink
 import com.habittracker.bitra.core.designsystem.component.pickedInk
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
 import com.habittracker.bitra.core.designsystem.motion.pressFeedback
