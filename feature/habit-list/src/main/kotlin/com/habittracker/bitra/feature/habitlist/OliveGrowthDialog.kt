@@ -75,19 +75,24 @@ internal fun OliveGrowthContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.verticalScroll(rememberScrollState()),
         ) {
-            OliveScene(stage = stage, height = SceneHeight, growth = { growth.value }) {
+            OliveScene(stage = stage, growth = { growth.value }) {
                 FallingLeaves(stage)
                 Canvas(modifier = Modifier.fillMaxSize()) { drawFanfare(scraps, cheer.value) }
                 OliveStageMark(stage)
             }
             val complete = stage == OliveStages.COUNT - 1
+            // 나무가 자라는 동안 점도 한 칸 나아간다
+            OliveStageLine(
+                position = { (stage - 1 + growth.value).coerceAtLeast(0f) / (OliveStages.COUNT - 1) },
+                modifier = Modifier.padding(horizontal = CardSide).padding(top = 28.dp),
+            )
             Text(
                 text = stringResource(
                     if (complete) R.string.habit_list_olive_grew_complete else R.string.habit_list_olive_grew,
                 ),
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = CardSide).padding(top = 28.dp),
+                modifier = Modifier.padding(horizontal = CardSide).padding(top = 24.dp),
             )
             BitraButton(
                 text = stringResource(R.string.habit_list_olive_ok),
@@ -124,7 +129,6 @@ private fun FallingLeaves(seed: Int) {
     }
 }
 
-private val SceneHeight = 320.dp
 private const val GROW_MILLIS = 1800
 private const val GROW_DELAY_MILLIS = 500
 

@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
@@ -45,18 +46,16 @@ import com.habittracker.bitra.core.model.DayPart
 /**
  * 올리브나무 팝업의 윗부분 (2026-12-26): 메인 화면의 방 한구석을 가까이 당겨 본 모습이다. 같은 벽 햇살·걸레받이·마루에 나무가 선다.
  * 성장 알림에서는 [growth] 가 0 에서 1 로 가는 동안 전 단계 나무가 그 자리에서 새 나무로 자란다. 그리기 단계에서만 읽는다 (CMP-03).
- * [ahead] 를 주면 지금 나무의 그림자 대신, 아직 오지 않은 그 단계의 그림자가 오른쪽 벽에 비쳐 천천히 숨 쉰다 (2027-01-01).
- * [treeAt] 은 나무가 서는 가로 자리(폭의 비율), [height] 는 장면 높이다.
+ * [ahead] 를 주면 지금 나무의 그림자 대신, 아직 오지 않은 그 단계의 큰 그림자가 나무 뒤 벽에 비쳐 천천히 숨 쉰다.
+ * 나무와 그림자는 늘 가운데에 선다 (2027-01-02 사용자 요청).
  */
 @Composable
 internal fun OliveScene(
     stage: Int,
-    height: Dp,
     modifier: Modifier = Modifier,
-    treeAt: Float = 0.5f,
     ahead: Int? = null,
     growth: () -> Float = { 1f },
-    content: @Composable () -> Unit = {},
+    content: @Composable BoxScope.() -> Unit = {},
 ) {
     val room = rememberRoomArt()
     val now = rememberOliveTree(stage, castsShadow = ahead == null)
@@ -64,17 +63,16 @@ internal fun OliveScene(
     val omen = ahead?.let { rememberOliveOmen(it) }
     // 밤에는 나무 곁에 등 하나가 켜진 방이다 (2026-12-28)
     val light = rememberCloseUpLight(if (MaterialTheme.colorScheme.isNight) DayPart.NIGHT else null)
-    Box(modifier = modifier.fillMaxWidth().height(height).clipToBounds()) {
+    Box(modifier = modifier.fillMaxWidth().height(SceneHeight).clipToBounds()) {
         Box(
             modifier = Modifier.matchParentSize().lampLit(light) {
-                val at = if (ahead == null) treeAt else OMEN_AT
-                Lamp(center = Offset(size.width * at, size.height * LAMP_HEIGHT), radius = size.height)
+                Lamp(center = Offset(size.width * HALF, size.height * LAMP_HEIGHT), radius = size.height)
             },
         ) {
             WallBackdrop(modifier = Modifier.matchParentSize())
             Canvas(modifier = Modifier.matchParentSize()) {
                 val floorTop = size.height - FloorShown.toPx()
-                val base = Offset(size.width * treeAt, floorTop + PotAhead.toPx())
+                val base = Offset(size.width * HALF, floorTop + PotAhead.toPx())
                 val grown = growth().coerceIn(0f, 1f)
                 drawGlow(base, now, grown)
                 drawRoom(room, floorTop)
@@ -119,7 +117,7 @@ private fun rememberOliveOmen(stage: Int): OliveOmen {
 
 private fun DrawScope.drawOmen(omen: OliveOmen, floorTop: Float) {
     val breath = omen.breath.value
-    val foot = Offset(size.width * OMEN_AT + OmenSway.toPx() * (breath - HALF), floorTop + OmenSink.toPx())
+    val foot = Offset(size.width * HALF + OmenSway.toPx() * (breath - HALF), floorTop + OmenSink.toPx())
     val tint = omen.tint.copy(alpha = omen.tint.alpha * (OMEN_FAINT + (1f - OMEN_FAINT) * breath))
     clipRect(bottom = floorTop) { drawOliveOmen(omen.shadow, omen.plant, foot, OmenHeight.toPx(), tint) }
 }
@@ -161,9 +159,10 @@ private fun DrawScope.drawGlow(base: Offset, tree: OliveTree, grown: Float) {
     drawCircle(brush = brush, radius = radius, center = center)
 }
 
-/** 그림자가 비치는 가로 자리(폭의 비율)와 키. 지금 나무보다 늘 크다. */
-private const val OMEN_AT = 0.67f
-private val OmenHeight = 246.dp
+private val SceneHeight = 340.dp
+
+/** 나무 뒤 벽에 비치는 다음 모습의 키. 지금 나무보다 늘 커서 둘레로 비어져 나온다. */
+private val OmenHeight = 310.dp
 private val OmenSink = 12.dp
 private val OmenSway = 5.dp
 private val OmenTint = DayNight(Color(0x5E2A1F16), Color(0x8C120D09))
@@ -171,14 +170,14 @@ private const val HALF = 0.5f
 private const val OMEN_FAINT = 0.68f
 private const val BREATH_MILLIS = 3_600
 
-private val SceneTreeMin = 150.dp
-private val SceneTreeMax = 216.dp
+private val SceneTreeMin = 190.dp
+private val SceneTreeMax = 280.dp
 
 /** 장면 아래쪽에 보이는 마루의 높이. */
-private val FloorShown = 44.dp
+private val FloorShown = 52.dp
 
 /** 벽 모서리에서 화분 바닥까지. */
-private val PotAhead = 22.dp
+private val PotAhead = 28.dp
 private const val LAMP_HEIGHT = 0.42f
 private val Glow = Color(0xFFFFD58A)
 private const val GLOW_PEAK = 2.4f
