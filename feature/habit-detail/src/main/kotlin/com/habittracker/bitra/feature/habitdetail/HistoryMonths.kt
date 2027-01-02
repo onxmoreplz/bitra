@@ -158,7 +158,7 @@ private fun MonthName(month: YearMonth, beads: Int, modifier: Modifier = Modifie
         )
         if (beads > 0) {
             Text(
-                text = beads.toString(),
+                text = pluralStringResource(R.plurals.habit_detail_history_count, beads, beads),
                 style = MaterialTheme.typography.labelSmall,
                 color = HistoryInk.faint,
                 modifier = Modifier.alignByBaseline(),

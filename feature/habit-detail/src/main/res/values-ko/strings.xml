@@ -86,10 +86,16 @@
     <string name="habit_detail_pace_only">매일 %1$d알</string>
     <string name="habit_detail_history_empty">아직 이 해에 담은 구슬이 없어요</string>
     <plurals name="habit_detail_history_first_day">
-        <item quantity="other">첫날 담은 구슬이에요</item>
+        <item quantity="other">첫날 담았어요</item>
     </plurals>
     <plurals name="habit_detail_history_on_days">
-        <item quantity="other">%2$d일 중 %1$d일에 담은 구슬이에요</item>
+        <item quantity="other">%2$d일 중 %1$d일 담았어요</item>
+    </plurals>
+    <plurals name="habit_detail_history_unit">
+        <item quantity="other">알</item>
+    </plurals>
+    <plurals name="habit_detail_history_count">
+        <item quantity="other">%1$d알</item>
     </plurals>
     <string name="habit_detail_history_days">%1$s일</string>
     <plurals name="habit_detail_history_streak">

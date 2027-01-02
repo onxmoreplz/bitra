@@ -86,10 +86,16 @@
     <string name="habit_detail_pace_only">每天 %1$d 顆</string>
     <string name="habit_detail_history_empty">這一年還沒有珠子</string>
     <plurals name="habit_detail_history_first_day">
-        <item quantity="other">顆珠子，都來自第一天</item>
+        <item quantity="other">都是第一天放的</item>
     </plurals>
     <plurals name="habit_detail_history_on_days">
-        <item quantity="other">顆珠子，%2$d 天裡放了 %1$d 天</item>
+        <item quantity="other">%2$d 天裡放了 %1$d 天</item>
+    </plurals>
+    <plurals name="habit_detail_history_unit">
+        <item quantity="other">顆</item>
+    </plurals>
+    <plurals name="habit_detail_history_count">
+        <item quantity="other">%1$d 顆</item>
     </plurals>
     <string name="habit_detail_history_days">%1$s 天</string>
     <plurals name="habit_detail_history_streak">

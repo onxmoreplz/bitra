@@ -48,18 +48,7 @@ internal fun HistoryHero(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (history.beads > 0) {
-                val locale = LocalConfiguration.current.locales[0]
-                Text(
-                    text = remember(history.beads, locale) {
-                        NumberFormat.getIntegerInstance(locale).format(history.beads)
-                    },
-                    style = TotalStyle,
-                    maxLines = 1,
-                    // 큰 숫자는 글자 왼쪽에 빈 곳이 있어 아래 글줄보다 들어가 보인다
-                    modifier = Modifier.padding(top = 2.dp).offset(x = TotalShift),
-                )
-            }
+            if (history.beads > 0) Total(beads = history.beads, modifier = Modifier.padding(top = 2.dp))
             Text(
                 text = totalText(history),
                 style = MaterialTheme.typography.bodyLarge,
@@ -71,6 +60,27 @@ internal fun HistoryHero(
         if (history.beads > 0) {
             HistoryFacts(history = history, modifier = Modifier.padding(top = 28.dp))
         }
+    }
+}
+
+/** 올해 담은 구슬 수. 숫자만 두면 무엇을 센 것인지 알 수 없어 단위를 붙인다 (2027-01-02 사용자 지적). */
+@Composable
+private fun Total(beads: Int, modifier: Modifier = Modifier) {
+    val locale = LocalConfiguration.current.locales[0]
+    Row(horizontalArrangement = Arrangement.spacedBy(UNIT_GAP), modifier = modifier) {
+        Text(
+            text = remember(beads, locale) { NumberFormat.getIntegerInstance(locale).format(beads) },
+            style = TotalStyle,
+            maxLines = 1,
+            // 큰 숫자는 글자 왼쪽에 빈 곳이 있어 아래 글줄보다 들어가 보인다
+            modifier = Modifier.offset(x = TotalShift).alignByBaseline(),
+        )
+        Text(
+            text = pluralStringResource(R.plurals.habit_detail_history_unit, beads),
+            style = MaterialTheme.typography.headlineMedium,
+            maxLines = 1,
+            modifier = Modifier.alignByBaseline(),
+        )
     }
 }
 
@@ -163,6 +173,7 @@ private val TotalStyle = TextStyle(
 private val TotalShift = (-3).dp
 private val NameSize = 16.textDp
 private val FACT_GAP = 16.dp
+private val UNIT_GAP = 2.dp
 
 internal val HeadingSize = 22.textDp
 // 낮 색은 비치는 갈색이다: 땅거미에 가라앉은 바탕 위에서도 바탕보다 밝게 뜨지 않고 흰 바탕에서와 같은 만큼 짙다

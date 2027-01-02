@@ -93,12 +93,20 @@
     <string name="habit_detail_pace_only">%1$d a day</string>
     <string name="habit_detail_history_empty">No beads this year yet</string>
     <plurals name="habit_detail_history_first_day">
-        <item quantity="one">bead on day one</item>
-        <item quantity="other">beads on day one</item>
+        <item quantity="one">on day one</item>
+        <item quantity="other">on day one</item>
     </plurals>
     <plurals name="habit_detail_history_on_days">
-        <item quantity="one">bead, on %1$d of %2$d days</item>
-        <item quantity="other">beads, on %1$d of %2$d days</item>
+        <item quantity="one">on %1$d of %2$d days</item>
+        <item quantity="other">on %1$d of %2$d days</item>
+    </plurals>
+    <plurals name="habit_detail_history_unit">
+        <item quantity="one">bead</item>
+        <item quantity="other">beads</item>
+    </plurals>
+    <plurals name="habit_detail_history_count">
+        <item quantity="one">%1$d bead</item>
+        <item quantity="other">%1$d beads</item>
     </plurals>
     <string name="habit_detail_history_days">%1$s</string>
     <plurals name="habit_detail_history_streak">

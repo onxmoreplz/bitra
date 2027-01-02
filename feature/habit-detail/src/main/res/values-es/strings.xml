@@ -98,14 +98,24 @@
     <string name="habit_detail_pace_only">%1$d al día</string>
     <string name="habit_detail_history_empty">Aún no hay bolitas este año</string>
     <plurals name="habit_detail_history_first_day">
-        <item quantity="one">bolita el primer día</item>
-        <item quantity="many">bolitas el primer día</item>
-        <item quantity="other">bolitas el primer día</item>
+        <item quantity="one">el primer día</item>
+        <item quantity="many">el primer día</item>
+        <item quantity="other">el primer día</item>
     </plurals>
     <plurals name="habit_detail_history_on_days">
-        <item quantity="one">bolita, en %1$d de %2$d días</item>
-        <item quantity="many">bolitas, en %1$d de %2$d días</item>
-        <item quantity="other">bolitas, en %1$d de %2$d días</item>
+        <item quantity="one">en %1$d de %2$d días</item>
+        <item quantity="many">en %1$d de %2$d días</item>
+        <item quantity="other">en %1$d de %2$d días</item>
+    </plurals>
+    <plurals name="habit_detail_history_unit">
+        <item quantity="one">bolita</item>
+        <item quantity="many">bolitas</item>
+        <item quantity="other">bolitas</item>
+    </plurals>
+    <plurals name="habit_detail_history_count">
+        <item quantity="one">%1$d bolita</item>
+        <item quantity="many">%1$d bolitas</item>
+        <item quantity="other">%1$d bolitas</item>
     </plurals>
     <string name="habit_detail_history_days">%1$s</string>
     <plurals name="habit_detail_history_streak">

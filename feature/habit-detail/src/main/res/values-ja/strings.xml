@@ -86,10 +86,16 @@
     <string name="habit_detail_pace_only">毎日%1$d個</string>
     <string name="habit_detail_history_empty">この年に入れたビーズはまだありません</string>
     <plurals name="habit_detail_history_first_day">
-        <item quantity="other">初日に入れたビーズです</item>
+        <item quantity="other">初日に入れました</item>
     </plurals>
     <plurals name="habit_detail_history_on_days">
-        <item quantity="other">%2$d日のうち%1$d日に入れたビーズです</item>
+        <item quantity="other">%2$d日のうち%1$d日入れました</item>
+    </plurals>
+    <plurals name="habit_detail_history_unit">
+        <item quantity="other">粒</item>
+    </plurals>
+    <plurals name="habit_detail_history_count">
+        <item quantity="other">%1$d粒</item>
     </plurals>
     <string name="habit_detail_history_days">%1$s日</string>
     <plurals name="habit_detail_history_streak">
