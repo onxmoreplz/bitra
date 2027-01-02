@@ -45,7 +45,7 @@ import kotlinx.coroutines.flow.first
 import java.lang.ref.SoftReference
 import kotlin.math.roundToInt
 
-// 병 그림(jar_glass.webp, 640×1000)의 기준점. 그림 픽셀 좌표다. 2026-12-16 넓은 입구 병으로 바꿈 (scripts/jar/reshape_jar_glass.py)
+// 병 그림(jar_glass.webp, 640×1000)의 기준점. 그림 픽셀 좌표다. 그림은 scripts/jar/render_jar.py 가 같은 좌표로 찍는다.
 internal const val IMG_HEIGHT = 1000f
 private const val IMG_CENTER_X = 320f
 
@@ -116,19 +116,11 @@ private val CalloutDash = 3.dp
 private val CalloutDashGap = 3.dp
 
 /**
- * 코르크 마개 그림(`jar_cork.webp`, `scripts/cork/make_cork.py`)은 병 그림 픽셀의 2배로 그려져 있다.
- * 윗판 아래 타원의 가운데(그림에서 108px)가 병 입구 테두리 타원의 가운데에 오게 놓는다.
+ * 코르크 마개 그림(`jar_cork.webp`·`jar_cork_head.webp`, `scripts/jar/render_jar.py`)은 병 그림과 같은 축척이고,
+ * 왼쪽 위가 병 그림의 이 자리에 온다. 입구 위로 올라오는 만큼 위쪽 값이 음수다.
  */
-private const val CORK_SCALE = 0.5f
-
-/**
- * 넓은 입구 병(2026-12-16)은 입구가 이전 물방울형 병의 1.6배라, 마개를 가로로 그만큼 넓힌다.
- * 입구 테두리 타원은 세로 두께가 그대로라 마개 높이는 조금만 키운다.
- */
-private const val CORK_WIDEN = 1.45f
-private const val CORK_HEIGHTEN = 1.15f
-private const val CORK_CAP_BOTTOM_Y = 108f
-private const val CORK_SINK = 4f
+private const val CORK_LEFT = 120f
+private const val CORK_TOP = -40f
 private const val CORK_DROP_FRACTION = 0.9f
 private const val CORK_FADE_SPEED = 3f
 private val SillShadowColor = Color(0xFF5A4630)
@@ -174,6 +166,7 @@ internal class JarArt(
     val glassBack: ImageBitmap,
     val glassFront: ImageBitmap,
     val cork: ImageBitmap,
+    val corkHead: ImageBitmap,
     val beads: BeadArt,
 )
 
@@ -193,6 +186,7 @@ private object JarArtCache {
             glassBack = load(R.drawable.jar_glass_back),
             glassFront = load(R.drawable.jar_glass_front),
             cork = load(R.drawable.jar_cork),
+            corkHead = load(R.drawable.jar_cork_head),
             beads = BeadArt(
                 wood = intArrayOf(
                     R.drawable.bead_wood_1, R.drawable.bead_wood_2, R.drawable.bead_wood_3,
@@ -350,6 +344,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             drawGlassBack(world.beadCount)
             highlighted = if (highlightLatest) simulation.latestDropped else -1
             drawBeads(world, simulation.positions, paint, simulation.previousPositions, simulation.renderAlpha)
+            if (simulation.lidShown) drawLid(art.cork, simulation.lidProgress)
             drawGlassFront(world.beadCount)
             val calloutReady = overlayAlpha > 0f && simulation.settled
             // 방금 담은 구슬을 짚어 주는 화면에서는 그 구슬이 있을 때만 글줄을 단다 (2026-12-28)
@@ -357,7 +352,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             if (callout != null && calloutReady && hasSubject) {
                 drawCallout(projection, world, simulation.positions, callout, overlayAlpha)
             }
-            if (simulation.lidShown) drawLid(simulation.lidProgress)
+            if (simulation.lidShown) drawLid(art.corkHead, simulation.lidProgress)
         }
     }
 
@@ -372,8 +367,9 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             if (!fit.sealed) drawSillShadow()
             drawGlassBack(world.beadCount)
             drawBeads(world, FloatArray(world.capacity * BeadWorld.AXES), paint, null, 1f)
+            if (fit.sealed) drawLid(art.cork, progress = 1f)
             drawGlassFront(world.beadCount)
-            if (fit.sealed) drawLid(progress = 1f)
+            if (fit.sealed) drawLid(art.corkHead, progress = 1f)
         }
     }
 
@@ -471,7 +467,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
     }
 
     /**
-     * 구슬 뒤에 그리는 유리. 병 그림을 앞·뒤 두 장으로 나눠(`scripts/jar/split_jar_glass.py`) 바닥 안쪽 테가
+     * 구슬 뒤에 그리는 유리. 병 그림을 앞·뒤 두 장으로 나눠(`scripts/jar/render_jar.py`) 바닥 안쪽 테가
      * 구슬을 가리지 않게 한다 (2026-12-14). 구슬이 없는 곳에서는 두 장이 겹쳐 원본과 같게 보인다.
      */
     private fun DrawScope.drawGlassBack(beadCount: Int) {
@@ -493,21 +489,22 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
         )
     }
 
-    /** 다 찬 병을 막는 코르크 마개: 입구 테두리에 얹힌 윗판과, 입구 안으로 들어간 몸통. */
-    private fun DrawScope.drawLid(progress: Float) {
-        val s = projection.scale * CORK_SCALE
-        val dstSize = IntSize(
-            (art.cork.width * s * CORK_WIDEN).roundToInt(),
-            (art.cork.height * s * CORK_HEIGHTEN).roundToInt(),
-        )
-        val x = projection.imageX(IMG_CENTER_X) - dstSize.width / 2f
+    /**
+     * 다 찬 병을 막는 코르크 마개. 두 번 그린다: 통째([JarArt.cork])는 앞 유리 뒤에 두어 입구 안이 유리 너머로 보이고,
+     * 입구 위로 나온 부분([JarArt.corkHead])은 앞 유리 위에 다시 그려 테두리에 가리지 않는다.
+     */
+    private fun DrawScope.drawLid(image: ImageBitmap, progress: Float) {
+        val s = projection.scale
+        val dstSize = IntSize((image.width * s).roundToInt(), (image.height * s).roundToInt())
         // 마개는 위에서 내려와 입구에 앉는다: 처음엔 빠르다가 닫힐수록 느려지고(ease-out), 내려오는 동안 서서히 나타난다
         val eased = 1f - (1f - progress) * (1f - progress) * (1f - progress)
         val lift = (1f - eased) * dstSize.height * CORK_DROP_FRACTION
-        val y = projection.imageY(IMG_RIM_Y + CORK_SINK) - CORK_CAP_BOTTOM_Y * s * CORK_HEIGHTEN - lift
         drawImage(
-            image = art.cork,
-            dstOffset = IntOffset(x.roundToInt(), y.roundToInt()),
+            image = image,
+            dstOffset = IntOffset(
+                projection.imageX(CORK_LEFT).roundToInt(),
+                (projection.imageY(CORK_TOP) - lift).roundToInt(),
+            ),
             dstSize = dstSize,
             alpha = (progress * CORK_FADE_SPEED).coerceAtMost(1f),
             filterQuality = FilterQuality.High,
