@@ -31,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
@@ -54,7 +53,6 @@ import com.habittracker.bitra.core.designsystem.component.PickedDot
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
 import com.habittracker.bitra.core.designsystem.component.drawNightHalo
-import com.habittracker.bitra.core.designsystem.component.litBy
 import com.habittracker.bitra.core.designsystem.component.pickedInk
 import com.habittracker.bitra.core.designsystem.motion.BitraMotion
 import com.habittracker.bitra.core.designsystem.motion.pressFeedback
