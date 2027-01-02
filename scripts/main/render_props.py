@@ -2,7 +2,8 @@
 
   wall_shelf_1~3.webp   메인 벽 선반 (판자 363×20dp + 둘레 그림자). 왼쪽 위 빛
   diary_<해>.webp       해마다의 다이어리  diary_spine_<해>.webp  보관함에 꽂은 권
-  jar_coaster.webp  황마 코스터
+  day_rod.webp, day_bead_*.webp  오늘의 습관을 꿴 황동 막대와 구슬
+  shelf_bowl*.webp      오늘의 구슬이 떨어지는 작은 나무 그릇
   jar_tag.webp          삼끈 나비 매듭과 이름표
 
 사진·AI 그림은 쓰지 않는다.
@@ -470,34 +471,87 @@ def jute(name, light_, dark):
     return m
 
 
-def coaster(tmp):
-    """짙게 물들인 황마 끈을 돌돌 말아 꿰맨 받침. 57×13.3dp, 윗면 가운데가 위에서 39%. 오늘 담은 병 밑에만 놓는다."""
-    s = 5.6
-    w, h = round(57 * s), round(57 * 14 / 60 * s)
+# ---------------------------------------------------------------- 오늘의 습관 막대와 선반의 그릇
+
+BEAD_PX = 44            # 1cm = 44px. 앱에서는 구슬 지름 1.4cm 를 14dp 로 그린다
+BEAD_CM, ROD_CM, KNOB_CM = 0.70, 0.075, 0.27     # 구슬·막대·끝 알의 반지름
+BEAD_SIDE, ROD_LENGTH = 2.2, 20.0
+
+
+def ball(name, x, r, mat, squash=1.0):
+    """[x] 에 놓인 알. [squash] 는 막대 쪽으로 눌린 정도."""
+    n = 40
+    profile = [(r * math.sin(math.pi * i / n) + 1e-4, -r * math.cos(math.pi * i / n)) for i in range(n + 1)]
+    ob = lathe(name, profile, mat, 96)
+    ob.rotation_euler = (0, math.pi / 2, 0)
+    ob.location = (x, 0, 0)
+    ob.scale = (1, 1, squash)
+    return ob
+
+
+def on_the_wall(tmp, name, w_cm, build, h_cm=BEAD_SIDE):
+    """벽 앞에 떠 있는 것을 찍고, 왼쪽 위 빛이 벽에 지우는 옅고 부드러운 그림자를 오른쪽 아래에 깐다."""
+    w, h = round(w_cm * BEAD_PX), round(h_cm * BEAD_PX)
+    sc = reset()
+    camera(sc, w, h, BEAD_PX, 640, 40, h / 2)
+    build()
+    world(0.80, (1.0, 0.96, 0.90))
+    light("AREA", (-200, -400, 260), (0, 0, 0), 360000, 120, (1, 0.95, 0.86))
+    picture = shoot(sc, f"{tmp}/{name}.png", 96)
+    # 그림자는 그림의 모양을 흐리고 비켜 만든다: 그림자 잡는 면을 쓰면 옅은 그늘이 네모로 남는다
+    alpha = picture[..., 3].astype(np.float32)
+    moved = cv2.warpAffine(alpha, np.float32([[1, 0, 0.10 * BEAD_PX], [0, 1, 0.16 * BEAD_PX]]), (w, h))
+    soft = cv2.GaussianBlur(moved, (0, 0), 0.11 * BEAD_PX)
+    shade = np.zeros_like(picture)
+    shade[..., :3] = (28, 44, 62)       # 따뜻한 짙은 갈색 (BGR)
+    shade[..., 3] = (soft * 0.40).astype(np.uint8)
+    save(LIST, f"{name}.webp", over(picture, shade), 95)
+
+
+def day_string(tmp):
+    """오늘의 습관을 꿴 황동 막대와 두 가지 구슬 (2027-01-02). 한 것은 짙게 손때 오른 나무, 남은 것은 칠하지 않은 흰 나무."""
+    def bead(name, seed, dye, contrast, rough):
+        return lambda: ball("bead", 0, BEAD_CM, timber(name, seed, "x", 0.24, (3.0, -8.0), dye, rough, contrast), 0.97)
+
+    on_the_wall(tmp, "day_bead_done", BEAD_SIDE, bead("walnut", 31, (0.46, 0.33, 0.25), 0.75, 0.30))
+    on_the_wall(tmp, "day_bead_left", BEAD_SIDE, bead("maple", 7, (1.22, 1.45, 1.90), 0.28, 0.36))
+
+    def rod():
+        m, nt, out = material("brass")
+        q = add(nt, "ShaderNodeBsdfPrincipled", {"Base Color": (0.50, 0.33, 0.12, 1), "Metallic": 0.85, "Roughness": 0.32})
+        nt.links.new(q.outputs[0], out.inputs[0])
+        half = ROD_LENGTH / 2
+        bar = lathe("rod", [(0.001, -half), (ROD_CM, -half), (ROD_CM, half), (0.001, half)], m, 32)
+        bar.rotation_euler = (0, math.pi / 2, 0)
+        for x in (-half, half):
+            ball("knob", x, KNOB_CM, m)
+
+    on_the_wall(tmp, "day_rod", ROD_LENGTH + 0.8, rod)
+
+
+def shelf_bowl(tmp):
+    """맨 위 선반 가운데의 작은 나무 그릇. 52×24dp, 바닥이 그림 아래에서 5dp. 앞쪽 벽은 따로 찍어 구슬을 가린다."""
+    s = 6
+    w, h = 52 * s, 24 * s
     k = s * CM
-    layers = []
-    for cast in (False, True):
+    dist = 640
+    outer = [(0.001, 0.0), (4.6, 0.0), (6.9, 1.0), (8.4, 2.6), (8.9, 4.0), (8.75, 4.45), (8.3, 4.5)]
+    inner = [(7.9, 4.25), (6.9, 2.6), (5.2, 1.55), (2.6, 1.05), (0.001, 1.0)]
+    layers = {}
+    for name in ("back", "front", "shade"):
         sc = reset()
-        r1, pitch, rad = 9.9, 0.70, 0.36
-        dist, height = 640, 118
-        # 윗면 가운데(z = 2·rad, y = 0)가 그림 높이의 39% 에 오게
-        camera(sc, w, h, k, dist, height, h * 0.39 + 2 * rad * k)
-        turns = r1 / pitch
-        pts = [Vector((pitch * a / 6.283 * math.cos(a), pitch * a / 6.283 * math.sin(a), rad)) for a in np.arange(0.2, turns * 6.283, 0.075)]
-        # 바깥으로 갈수록 각 간격을 좁혀 고르게
-        pts = resample(pts[::3], 0.16)
-        turn = Matrix.Rotation(1.9, 4, 'Z')          # 끈 끝은 뒤쪽으로
-        pts = [turn @ p for p in pts]
-        for i in range(14):
-            pts[-1 - i] = pts[-1 - i] * (1 - 0.030 * (14 - i) / 14)
-        t = Tubes()
-        strand(t, pts, rad, random.Random(5), twist=0.50, seg=6, hair=9)
-        mesh_object("jute", t.v, t.f, jute("jute", (0.165, 0.078, 0.032), (0.066, 0.030, 0.013)))
-        if cast:
-            catcher((-60, -14, -1), (60, 14, 0))
+        camera(sc, w, h, k, dist, 118, h - 5 * s)
+        wood = timber("bowlwood", 19, "x", 0.55, (2.0, -11.0), (0.78, 0.66, 0.56), 0.38, 1.0)
+        lathe("bowl", rounded(outer + inner, 0.18), wood, 128)
+        if name == "front":
+            sc.camera.data.clip_end = dist        # 그릇 가운데보다 앞에 있는 것만 찍힌다
+        if name == "shade":
+            catcher((-60, -14, -1), (60, 14, -0.01))
         daylight(0.95)
-        layers.append(shoot(sc, f"{tmp}/coaster_{int(cast)}.png", 128 if not cast else 64))
-    save(LIST, "jar_coaster.webp", over(layers[0], shade_only(layers[1], 0.95, 0.08, (6, 4))), 93)
+        layers[name] = shoot(sc, f"{tmp}/bowl_{name}.png", 128 if name != "shade" else 64)
+    shade = shade_only(layers["shade"], 0.85, 0.24, (40, 10))
+    save(LIST, "shelf_bowl.webp", over(layers["back"], shade), 93)
+    save(LIST, "shelf_bowl_front.webp", layers["front"], 93)
 
 
 # ---------------------------------------------------------------- 끈과 이름표
@@ -644,7 +698,7 @@ def baseboard(tmp):
     save("scripts/main/src", "baseboard.webp", out_img.astype(np.uint8), 101)
 
 
-ALL = {"wall_shelf": wall_shelf, "diary": diary, "spine": spine, "coaster": coaster,
+ALL = {"wall_shelf": wall_shelf, "diary": diary, "spine": spine, "day_string": day_string, "shelf_bowl": shelf_bowl,
        "tag": tag, "baseboard": baseboard}
 
 if __name__ == "__main__":

@@ -11,14 +11,12 @@ import com.habittracker.bitra.core.jarscene.R as JarR
 @Immutable
 internal class ShelfJarArt(
     val tag: ImageBitmap,
-    val coaster: ImageBitmap,
     val wallShadow: ImageBitmap,
 )
 
 @Composable
 internal fun rememberShelfJarArt(): ShelfJarArt {
     val tag = ImageBitmap.imageResource(JarR.drawable.jar_tag)
-    val coaster = ImageBitmap.imageResource(R.drawable.jar_coaster)
     val wallShadow = ImageBitmap.imageResource(R.drawable.jar_wall_shadow)
-    return remember(tag, coaster, wallShadow) { ShelfJarArt(tag, coaster, wallShadow) }
+    return remember(tag, wallShadow) { ShelfJarArt(tag, wallShadow) }
 }

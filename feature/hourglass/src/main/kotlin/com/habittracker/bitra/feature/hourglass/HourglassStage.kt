@@ -53,7 +53,7 @@ internal fun HourglassStage(
         val painter = remember(scene, art) { SandPainter(scene, art) }
         val high = remember(art) { art.high.mirrored() }
         val low = remember(art) { art.low.mirrored() }
-        // 밤에는 유리 뒤에 등 하나가 켜져 검은 모래와 유리의 윤곽이 드러난다 (2026-12-28)
+        // 밤에는 유리 뒤에 등 하나가 켜져 모래와 유리의 윤곽이 드러난다 (2026-12-28)
         Canvas(modifier = Modifier.fillMaxSize().restAtNight(light).lampLit(light) { scene.lamp() }) {
             drawStill(high, scene, alpha = 1f)
             drawStill(low, scene, alpha = motion.sun.value)

@@ -8,13 +8,13 @@
     <string name="habit_list_archive_name">Vitrina</string>
     <string name="habit_list_archive_description">Frascos sellados: %1$d</string>
     <string name="habit_list_today_greeting">Hola, %1$s.</string>
-    <plurals name="habit_list_today_waiting">
-        <item quantity="one">%1$d hábito te espera hoy.</item>
-        <item quantity="many">%1$d hábitos te esperan hoy.</item>
-        <item quantity="other">%1$d hábitos te esperan hoy.</item>
+    <string name="habit_list_today_progress">Hoy llevas %2$d de %1$d.</string>
+    <string name="habit_list_today_full">Completo</string>
+    <plurals name="habit_list_today_left">
+        <item quantity="one">queda %1$d</item>
+        <item quantity="many">quedan %1$d</item>
+        <item quantity="other">quedan %1$d</item>
     </plurals>
-    <string name="habit_list_today_some_done">Hoy llevas %2$d de %1$d hábitos.</string>
-    <string name="habit_list_today_all_done">Ya cumpliste todos los hábitos de hoy.</string>
     <string name="habit_list_today_beads">+%1$d hoy</string>
     <string name="habit_list_today_none">Hoy todavía no</string>
     <string name="habit_list_settings">Ajustes</string>
@@ -58,9 +58,8 @@
     <string name="habit_list_olive_raised">Ha crecido del todo</string>
     <string name="habit_list_olive_ok">Aceptar</string>
     <string name="habit_list_olive_close">Cerrar</string>
-    <string name="habit_list_event_today">Hoy: %1$s</string>
-    <string name="habit_list_event_reward">Echa una bolita y llévate «%1$s».</string>
     <string name="habit_list_event_label">Bolita de hoy</string>
-    <string name="habit_list_event_label_earned">Bolita de hoy · conseguida</string>
+    <string name="habit_list_event_waiting">%1$s · echa una bolita</string>
+    <string name="habit_list_event_received">Ya tienes «%1$s»</string>
     <string name="habit_list_event_bead">%1$s: %2$s. Abrir la vitrina de bolitas</string>
 </resources>

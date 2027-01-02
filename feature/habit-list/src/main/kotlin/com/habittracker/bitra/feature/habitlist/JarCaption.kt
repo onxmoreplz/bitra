@@ -1,7 +1,5 @@
 package com.habittracker.bitra.feature.habitlist
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,14 +7,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -31,8 +26,6 @@ import androidx.compose.ui.unit.dp
 import com.habittracker.bitra.core.designsystem.component.BeadDot
 import com.habittracker.bitra.core.designsystem.component.RoomLight
 import com.habittracker.bitra.core.designsystem.component.Text
-import com.habittracker.bitra.core.designsystem.theme.DayNight
-import com.habittracker.bitra.core.designsystem.theme.NightTones
 import com.habittracker.bitra.core.designsystem.theme.textDp
 
 internal val BookInk = Color(0xFF3A2E24)
@@ -75,7 +68,7 @@ internal fun JarCaption(habit: HabitCardUi, light: RoomLight) {
     }
 }
 
-/** 이름 한 줄. 함께 채우는 병도 이름만 둔다: 얼굴 원이 옆에 있으면 이름이 잘려 알약으로 옮겼다 (2026-12-29, [SharedCountPill]). */
+/** 이름 한 줄. 함께 채우는 병도 이름만 둔다: 얼굴 원이 옆에 있으면 이름이 잘려 아래 줄로 옮겼다 (2026-12-29, [SharedCounts]). */
 @Composable
 private fun JarName(title: String, light: RoomLight, modifier: Modifier = Modifier) {
     Text(
@@ -100,35 +93,27 @@ internal fun initialOf(name: String): String {
 }
 
 /**
- * 함께 채우는 병의 몫: 판자 앞에 얹는 작은 알약 (2026-12-14 시안). 사람마다 얼굴 원과 담은 수를 나란히 둔다.
+ * 함께 채우는 병의 몫: 이름 아래에 사람마다 작은 얼굴 원과 담은 수를 나란히 둔다 (2027-01-02, 판자 앞의 알약을 바꿈).
  * 누구와 채우는지는 병의 접근성 설명이 말하므로 원 안의 첫 글자는 따로 읽지 않는다.
  */
 @Composable
-internal fun SharedCountPill(shared: SharedCardUi, modifier: Modifier = Modifier) {
+internal fun SharedCounts(shared: SharedCardUi, light: RoomLight, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = modifier
-            // 폭 320dp 폰은 병 한 칸이 알약보다 좁아 수가 두 줄로 꺾였다. 칸을 조금 넘더라도 한 줄로 둔다 (2026-12-29)
-            .wrapContentWidth(unbounded = true)
-            .shadow(2.dp, CircleShape)
-            .background(PillFill.now, CircleShape)
-            // 도자기 이름표처럼 테 안쪽에 가는 선이 한 줄 돈다 (2026-12-30 시안)
-            .padding(1.5.dp)
-            .border(PILL_LINE, PillRim.now, CircleShape)
-            .padding(start = 3.dp, top = 2.dp, end = 7.dp, bottom = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        // 폭 320dp 폰은 병 한 칸이 좁아 수가 두 줄로 꺾였다. 칸을 조금 넘더라도 한 줄로 둔다 (2026-12-29)
+        modifier = modifier.wrapContentWidth(unbounded = true),
     ) {
-        shared.counts.forEachIndexed { index, member ->
-            if (index > 0) Box(modifier = Modifier.size(PILL_DOT).background(PillInk.now, CircleShape))
+        shared.counts.forEach { member ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MemberFace(member)
                 Text(
                     text = member.count.toString(),
                     style = MaterialTheme.typography.labelSmall
-                        .copy(fontSize = PILL_TEXT, lineHeight = PILL_LINE_HEIGHT),
-                    color = PillInk.now,
+                        .copy(fontSize = SHARE_TEXT, lineHeight = SHARE_LINE_HEIGHT),
+                    color = light.look.inkSoft ?: BookInkSoft,
                     maxLines = 1,
-                    modifier = Modifier.padding(start = 3.dp),
+                    modifier = Modifier.padding(start = 2.dp),
                 )
             }
         }
@@ -153,12 +138,7 @@ private fun MemberFace(member: MemberBeads, modifier: Modifier = Modifier) {
     }
 }
 
-private val PillFill = DayNight(Color(0xFFFAF6EC), Color(0xF26A6058))
-private val PillRim = DayNight(Color(0xFFDDD0B9), Color(0x33F4ECDE))
-private val PILL_LINE = 0.75.dp
-private val PILL_DOT = 2.dp
-private val PillInk = DayNight(BookInk, NightTones.Ink)
-private val PILL_TEXT = 9.5.textDp
-private val PILL_LINE_HEIGHT = 13.textDp
-private val FACE_SIZE = 13.dp
-private val FACE_TEXT = 7.5.textDp
+private val SHARE_TEXT = 9.textDp
+private val SHARE_LINE_HEIGHT = 12.textDp
+private val FACE_SIZE = 11.dp
+private val FACE_TEXT = 6.5.textDp

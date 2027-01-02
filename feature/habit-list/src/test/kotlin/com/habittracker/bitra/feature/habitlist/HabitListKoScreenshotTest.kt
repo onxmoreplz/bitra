@@ -46,6 +46,9 @@ class HabitListKoScreenshotTest {
     fun habitListNight() = capture("habit_list_night") { HabitListScreenPreview(DayPart.NIGHT) }
 
     @Test
+    fun habitListMany() = capture("habit_list_many") { HabitListScreenManyPreview() }
+
+    @Test
     fun habitListEmpty() = capture("habit_list_empty") { HabitListScreenEmptyPreview() }
 
     @Test

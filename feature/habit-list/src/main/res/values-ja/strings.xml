@@ -8,11 +8,11 @@
     <string name="habit_list_archive_name">保管棚</string>
     <string name="habit_list_archive_description">完成したびん %1$d個</string>
     <string name="habit_list_today_greeting">%1$sさん</string>
-    <plurals name="habit_list_today_waiting">
-        <item quantity="other">今日の習慣が%1$d個待っています</item>
+    <string name="habit_list_today_progress">今日の目標%1$d個のうち%2$d個できました</string>
+    <string name="habit_list_today_full">達成</string>
+    <plurals name="habit_list_today_left">
+        <item quantity="other">あと%1$d個</item>
     </plurals>
-    <string name="habit_list_today_some_done">今日の習慣%1$d個のうち%2$d個ができました</string>
-    <string name="habit_list_today_all_done">今日の習慣はすべて終わりました</string>
     <string name="habit_list_today_beads">今日 +%1$d</string>
     <string name="habit_list_today_none">今日はまだ</string>
     <string name="habit_list_settings">設定</string>
@@ -48,9 +48,8 @@
     <string name="habit_list_olive_raised">育ちきりました</string>
     <string name="habit_list_olive_ok">OK</string>
     <string name="habit_list_olive_close">閉じる</string>
-    <string name="habit_list_event_today">今日は%1$s</string>
-    <string name="habit_list_event_reward">一粒入れると「%1$s」のビーズがもらえます。</string>
     <string name="habit_list_event_label">今日のビーズ</string>
-    <string name="habit_list_event_label_earned">今日のビーズ · 獲得</string>
+    <string name="habit_list_event_waiting">%1$s · 一粒入れるともらえます</string>
+    <string name="habit_list_event_received">「%1$s」をもらいました</string>
     <string name="habit_list_event_bead">%1$s、%2$s。ビーズの飾り棚を開く</string>
 </resources>

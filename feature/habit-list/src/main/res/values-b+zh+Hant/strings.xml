@@ -8,11 +8,11 @@
     <string name="habit_list_archive_name">收藏櫃</string>
     <string name="habit_list_archive_description">已封存的瓶子：%1$d 個</string>
     <string name="habit_list_today_greeting">%1$s</string>
-    <plurals name="habit_list_today_waiting">
-        <item quantity="other">今天有 %1$d 個習慣在等你</item>
+    <string name="habit_list_today_progress">今天的目標 %1$d 個,已完成 %2$d 個</string>
+    <string name="habit_list_today_full">全部完成</string>
+    <plurals name="habit_list_today_left">
+        <item quantity="other">還差 %1$d 個</item>
     </plurals>
-    <string name="habit_list_today_some_done">今天的 %1$d 個習慣，已完成 %2$d 個</string>
-    <string name="habit_list_today_all_done">今天的習慣全部完成了</string>
     <string name="habit_list_today_beads">今天 +%1$d</string>
     <string name="habit_list_today_none">今天還沒有</string>
     <string name="habit_list_settings">設定</string>
@@ -48,9 +48,8 @@
     <string name="habit_list_olive_raised">已經長成</string>
     <string name="habit_list_olive_ok">好</string>
     <string name="habit_list_olive_close">關閉</string>
-    <string name="habit_list_event_today">今天是%1$s</string>
-    <string name="habit_list_event_reward">放入一顆，就能獲得「%1$s」珠子。</string>
     <string name="habit_list_event_label">今天的珠子</string>
-    <string name="habit_list_event_label_earned">今天的珠子 · 已獲得</string>
+    <string name="habit_list_event_waiting">%1$s · 放入一顆即可獲得</string>
+    <string name="habit_list_event_received">已獲得「%1$s」珠子</string>
     <string name="habit_list_event_bead">%1$s，%2$s。打開珠子陳列櫃</string>
 </resources>
