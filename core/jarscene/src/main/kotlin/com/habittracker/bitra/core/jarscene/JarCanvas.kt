@@ -146,31 +146,30 @@ internal class Callout(
     val clearance: Float = 0f,
 )
 
-/** 구슬 그림(나무 6장, 흰색 3장, 마지막 한 알의 황동)과 그림자. 구슬은 빛이 왼쪽 위에서 오는 그림이라 돌리거나 뒤집지 않는다. */
+/** 구슬 그림(나무 6장, 흰색 3장, 기념일)과 그림자. 구슬은 빛이 왼쪽 위에서 오는 그림이라 돌리거나 뒤집지 않는다. */
 internal class BeadArt(
     private val wood: Array<ImageBitmap>,
     private val white: Array<ImageBitmap>,
-    private val brass: ImageBitmap,
     private val events: EventBeadArt,
     val shadow: ImageBitmap,
 ) {
-    /** 기념일 구슬([event])이 먼저고, 병을 채우는 마지막 한 알([isLast])은 색과 상관없이 황동이다 (2026-12-29). */
-    fun image(color: BeadColor, index: Int, isLast: Boolean = false, event: EventBead? = null): ImageBitmap = when {
+    /** 기념일 구슬([event])은 고른 색보다 먼저다. */
+    fun image(color: BeadColor, index: Int, event: EventBead? = null): ImageBitmap = when {
         event != null -> events.image(event)
-        isLast -> brass
         color == BeadColor.WOOD -> wood[(index * VARIANT_STEP) % wood.size]
         else -> white[(index * VARIANT_STEP) % white.size]
     }
 }
+
+/** 코르크 마개의 그림 셋: 통째, 입구 위로 나온 부분, 다 꽂혀 유리에 비친 모습. */
+internal class CorkArt(val whole: ImageBitmap, val head: ImageBitmap, val seated: ImageBitmap)
 
 /** 병 그림과 구슬 그림. */
 internal class JarArt(
     val glass: ImageBitmap,
     val glassBack: ImageBitmap,
     val glassFront: ImageBitmap,
-    val cork: ImageBitmap,
-    val corkHead: ImageBitmap,
-    val corkSeated: ImageBitmap,
+    val cork: CorkArt,
     val beads: BeadArt,
 )
 
@@ -189,9 +188,11 @@ private object JarArtCache {
             glass = load(R.drawable.jar_glass),
             glassBack = load(R.drawable.jar_glass_back),
             glassFront = load(R.drawable.jar_glass_front),
-            cork = load(R.drawable.jar_cork),
-            corkHead = load(R.drawable.jar_cork_head),
-            corkSeated = load(R.drawable.jar_cork_seated),
+            cork = CorkArt(
+                whole = load(R.drawable.jar_cork),
+                head = load(R.drawable.jar_cork_head),
+                seated = load(R.drawable.jar_cork_seated),
+            ),
             beads = BeadArt(
                 wood = intArrayOf(
                     R.drawable.bead_wood_1, R.drawable.bead_wood_2, R.drawable.bead_wood_3,
@@ -199,7 +200,6 @@ private object JarArtCache {
                 ).map(::load).toTypedArray(),
                 white = intArrayOf(R.drawable.bead_white_1, R.drawable.bead_white_2, R.drawable.bead_white_3)
                     .map(::load).toTypedArray(),
-                brass = load(R.drawable.bead_brass),
                 events = EventBeadArt(resources),
                 shadow = load(R.drawable.bead_shadow),
             ),
@@ -326,8 +326,6 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
     var beadScale = 1f
     private val order = IntArray(capacity)
 
-    /** 병을 채우는 마지막 구슬의 번호. */
-    private val lastIndex = capacity - 1
     private val tints = Array(TINT_LEVELS) { level ->
         val b = FAR_BRIGHTNESS + (1f - FAR_BRIGHTNESS) * level / (TINT_LEVELS - 1)
         ColorFilter.tint(Color(b, b, b), BlendMode.Modulate)
@@ -349,7 +347,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             drawGlassBack(world.beadCount)
             highlighted = if (highlightLatest) simulation.latestDropped else -1
             drawBeads(world, simulation.positions, paint, simulation.previousPositions, simulation.renderAlpha)
-            if (simulation.lidShown) drawLid(art.cork, simulation.lidProgress)
+            if (simulation.lidShown) drawLid(art.cork.whole, simulation.lidProgress)
             drawGlassFront(world.beadCount)
             val calloutReady = overlayAlpha > 0f && simulation.settled
             // 방금 담은 구슬을 짚어 주는 화면에서는 그 구슬이 있을 때만 글줄을 단다 (2026-12-28)
@@ -358,7 +356,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
                 drawCallout(projection, world, simulation.positions, callout, overlayAlpha)
             }
             if (simulation.lidShown) {
-                drawLid(art.corkHead, simulation.lidProgress)
+                drawLid(art.cork.head, simulation.lidProgress)
                 drawSeatedLid(simulation.lidProgress)
             }
         }
@@ -375,10 +373,10 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
             if (!fit.sealed) drawSillShadow()
             drawGlassBack(world.beadCount)
             drawBeads(world, FloatArray(world.capacity * BeadWorld.AXES), paint, null, 1f)
-            if (fit.sealed) drawLid(art.cork, progress = 1f)
+            if (fit.sealed) drawLid(art.cork.whole, progress = 1f)
             drawGlassFront(world.beadCount)
             if (fit.sealed) {
-                drawLid(art.corkHead, progress = 1f)
+                drawLid(art.cork.head, progress = 1f)
                 drawSeatedLid(progress = 1f)
             }
         }
@@ -412,21 +410,20 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
         if (previous != null && alpha < 1f) {
             for (k in 0 until count * BeadWorld.AXES) positions[k] = previous[k] + (positions[k] - previous[k]) * alpha
         }
-        sortByDepth(order, count, positions) { it == lastIndex || it in paint.events }
+        sortByDepth(order, count, positions) { it in paint.events }
         val depth = world.jar.widestRadius()
         for (n in 0 until count) {
             val i = order[n]
             val z = positions[i * BeadWorld.AXES + 2]
-            val isLast = i == lastIndex
             val event = paint.events[i]
             // 맨 앞에 그리는 구슬은 어둡게 하지 않는다
-            val level = if (isLast || event != null) {
+            val level = if (event != null) {
                 TINT_LEVELS - 1
             } else {
                 (((z / depth) * HALF + HALF) * (TINT_LEVELS - 1)).roundToInt().coerceIn(0, TINT_LEVELS - 1)
             }
             drawBead(
-                art.beads.image(paint.colorAt(i), i, isLast, event),
+                art.beads.image(paint.colorAt(i), i, event),
                 Offset(
                     projection.screenX(positions[i * BeadWorld.AXES]),
                     projection.screenY(positions[i * BeadWorld.AXES + 1], z),
@@ -502,7 +499,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
 
     /**
      * 다 찬 병을 막는 코르크 마개. 두 번 그린다: 통째([JarArt.cork])는 앞 유리 뒤에 두어 입구 안이 유리 너머로 보이고,
-     * 입구 위로 나온 부분([JarArt.corkHead])은 앞 유리 위에 다시 그려 테두리에 가리지 않는다.
+     * 입구 위로 나온 부분([CorkArt.head])은 앞 유리 위에 다시 그려 테두리에 가리지 않는다.
      * 다 앉으면 [drawSeatedLid] 가 그 위를 덮는다.
      */
     private fun DrawScope.drawLid(image: ImageBitmap, progress: Float) {
@@ -524,7 +521,7 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
     }
 
     /**
-     * 꽂힌 마개를 유리째 찍은 그림([JarArt.corkSeated]). 앞쪽 테두리 너머로 코르크가 휘어 비쳐야 유리로 보인다
+     * 꽂힌 마개를 유리째 찍은 그림([CorkArt.seated]). 앞쪽 테두리 너머로 코르크가 휘어 비쳐야 유리로 보인다
      * (2027-01-02, 앞 유리 그림만으로는 테두리 가운데가 사라졌다). 움직이지 않고 제자리에서 나타난다.
      */
     private fun DrawScope.drawSeatedLid(progress: Float) {
@@ -532,9 +529,9 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
         if (alpha <= 0f) return
         val s = projection.scale
         drawImage(
-            image = art.corkSeated,
+            image = art.cork.seated,
             dstOffset = IntOffset(projection.imageX(CORK_LEFT).roundToInt(), projection.imageY(CORK_TOP).roundToInt()),
-            dstSize = IntSize((art.corkSeated.width * s).roundToInt(), (art.corkSeated.height * s).roundToInt()),
+            dstSize = IntSize((art.cork.seated.width * s).roundToInt(), (art.cork.seated.height * s).roundToInt()),
             alpha = alpha,
             filterQuality = FilterQuality.High,
         )
@@ -544,8 +541,8 @@ internal class JarPainter(private val art: JarArt, capacity: Int) {
 /**
  * z가 작은(뒤쪽) 구슬이 앞에 오도록 [order] 를 채운다. 삽입 정렬이면 100알도 한 프레임에 충분하다.
  *
- * [isFront] 인 구슬은 어디에 놓였든 맨 뒤 차례(맨 앞에 보임)다. 병을 채우는 마지막 한 알과 기념일 구슬은 더미 뒤쪽에
- * 앉으면 앞 구슬에 거의 다 가렸다 (2026-12-29). 그런 구슬끼리는 앞뒤 자리를 따른다.
+ * [isFront] 인 구슬은 어디에 놓였든 맨 뒤 차례(맨 앞에 보임)다. 기념일 구슬은 더미 뒤쪽에 앉으면 앞 구슬에 거의 다
+ * 가렸다 (2026-12-29). 그런 구슬끼리는 앞뒤 자리를 따른다.
  */
 internal fun sortByDepth(order: IntArray, count: Int, positions: FloatArray, isFront: (Int) -> Boolean) {
     fun depthOf(index: Int) = positions[index * BeadWorld.AXES + 2] + if (isFront(index)) FRONT_DEPTH else 0f

@@ -22,7 +22,7 @@ class DrawOrderTest {
     }
 
     @Test
-    fun theLastBeadOfTheJarIsDrawnInFrontWhereverItRests() {
+    fun anEventBeadIsDrawnInFrontWhereverItRests() {
         assertEquals(listOf(0, 1, 2), order(front = 2, 0f, 0.02f, -0.02f))
     }
 }

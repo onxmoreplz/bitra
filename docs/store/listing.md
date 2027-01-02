@@ -31,7 +31,6 @@ ONE HABIT, ONE JAR
 SOMETHING TO COLLECT
 • Special days bring special beads, 30 of them through the year, starting in 2027
 • Your collection waits in its own wooden cabinet
-• The last bead of every jar is brass
 
 WITH SOMEONE
 • Fill one jar together with a friend
@@ -72,7 +71,6 @@ Bitra 는 유리병 하나로 쓰는 조용한 습관 트래커예요. 읽어야
 모으는 재미
 • 특별한 날에는 특별한 구슬을 받아요. 2027년부터 한 해 30가지예요
 • 받은 구슬은 전용 장식장에 모여요
-• 병을 채우는 마지막 한 알은 황동이에요
 
 함께
 • 친구와 병 하나를 같이 채워요

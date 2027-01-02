@@ -152,9 +152,12 @@ class BeadWorld(
         /**
          * 구슬 14알용 아주 작은 병 (2026-12-09). 30알 병을 모양 그대로 줄였다(부피 비율 14/30 의 세제곱근).
          * 구슬 크기는 같아서 가장 넓은 곳에 구슬이 2.5알쯤 들어간다. 가득 찬 높이는 TinyJarTest 가 지킨다.
+         *
+         * 2027-01-02: 계산한 크기에서 6% 키웠다(0.0578·0.0159 → 0.0613·0.01685). 꽂는 코르크가 입구 안으로
+         * 들어오면서 맨 위 구슬의 윗부분이 가려졌다.
          */
-        const val TINY_TUMBLER_HEIGHT = 0.0578f
-        const val TINY_TUMBLER_MAX_RADIUS = 0.0159f
+        const val TINY_TUMBLER_HEIGHT = 0.0613f
+        const val TINY_TUMBLER_MAX_RADIUS = 0.01685f
         const val TINY_TUMBLER_CAPACITY = 14
 
         /**
