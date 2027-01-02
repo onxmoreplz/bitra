@@ -7,7 +7,8 @@
     <string name="habit_list_archive_name">Cabinet</string>
     <string name="habit_list_archive_description">Sealed jars: %1$d</string>
     <!-- %1$s: the user's name, %2$s: one of the three messages below -->
-    <string name="habit_list_today_named">Hi, %1$s.\n%2$s</string>
+    <string name="habit_list_today_count" translatable="false">%1$d / %2$d</string>
+    <string name="habit_list_today_greeting">Hi, %1$s.</string>
     <plurals name="habit_list_today_waiting">
         <item quantity="one">%1$d habit is waiting for you today.</item>
         <item quantity="other">%1$d habits are waiting for you today.</item>
@@ -58,5 +59,6 @@
     <string name="habit_list_event_today">Today is %1$s</string>
     <string name="habit_list_event_reward">Drop one bead and “%1$s” is yours.</string>
     <string name="habit_list_event_label">Today’s bead</string>
+    <string name="habit_list_event_label_earned">Today’s bead · collected</string>
     <string name="habit_list_event_bead">%1$s: %2$s. Open the bead cabinet</string>
 </resources>

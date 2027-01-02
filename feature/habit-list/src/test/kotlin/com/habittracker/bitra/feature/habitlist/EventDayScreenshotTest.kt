@@ -28,6 +28,9 @@ class EventDayScreenshotTest {
     @Test
     fun eventNight() = capture("habit_list_event_night") { HabitListScreenEventPreview(DayPart.NIGHT) }
 
+    @Test
+    fun eventEarned() = capture("habit_list_event_earned") { HabitListScreenEventPreview(earned = true) }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         warmPiles()
         compose.mainClock.autoAdvance = false

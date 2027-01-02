@@ -45,13 +45,14 @@ internal fun EmptyShelfHint(light: RoomLight, modifier: Modifier = Modifier) {
 /**
  * 맨 위 선반: 왼쪽 첫 칸에 모래시계(누르면 타이머, 2026-12-27), 오른쪽 끝 칸에 다이어리 한 권 (2026-12-26 사용자 결정, 그 전에는 다이어리만 두었다).
  * 표지는 권마다 다르다([book], 2026-12-31). 책등이 정면을 보고, 아래 줄의 마지막 병과 같은 칸 가운데에 선다.
- * 기념일에는 그 사이에 그날의 구슬([todayEvent])이 떨어져 앉는다 (2026-12-29 사용자 승인).
+ * 기념일에는 그 사이에 그날의 구슬([todayEvent])이 떨어져 앉는다 (2026-12-29 사용자 승인). 받은 뒤([eventEarned])에도 남는다.
  */
 @Composable
 internal fun BookcaseTop(
     book: DiaryHalf,
     sandQuarters: Int,
     todayEvent: EventBead?,
+    eventEarned: Boolean,
     light: RoomLight,
     onOpenDiary: () -> Unit,
     onOpenHourglass: () -> Unit,
@@ -78,9 +79,11 @@ internal fun BookcaseTop(
                         .clickable(role = Role.Button, onClick = onOpenHourglass),
                 )
             }
-            // 기념일에만 가운데가 찬다. 그날의 구슬을 받으면 다시 비워 둔다 (2026-12-29)
+            // 기념일에만 가운데가 찬다 (2026-12-29)
             Box(contentAlignment = Alignment.BottomCenter, modifier = Modifier.weight(slots - 2f)) {
-                if (todayEvent != null) EventShelfBead(bead = todayEvent, light = light, onClick = onOpenEvent)
+                todayEvent?.let {
+                    EventShelfBead(bead = it, earned = eventEarned, light = light, onClick = onOpenEvent)
+                }
             }
             Box(
                 contentAlignment = Alignment.BottomCenter,

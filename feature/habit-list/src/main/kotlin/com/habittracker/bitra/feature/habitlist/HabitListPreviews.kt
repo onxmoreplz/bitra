@@ -67,7 +67,7 @@ internal fun HabitListScreenEmptyPreview() {
 /** 기념일: 아직 받지 않은 그날의 구슬이 맨 위 선반에 앉아 있고, 날짜 아래에 오늘이 무슨 날인지 적힌다. */
 @Preview
 @Composable
-internal fun HabitListScreenEventPreview(dayPart: DayPart? = null) {
+internal fun HabitListScreenEventPreview(dayPart: DayPart? = null, earned: Boolean = false) {
     HabitTrackerTheme(night = dayPart == DayPart.NIGHT) {
         HabitListScreen(
             state = HabitListState(
@@ -76,6 +76,7 @@ internal fun HabitListScreenEventPreview(dayPart: DayPart? = null) {
                 book = DiaryHalf(2027, 1),
                 dayPart = dayPart,
                 todayEvent = EventBead.ORNAMENT,
+                todayEventEarned = earned,
                 habits = listOf(HabitCardUi("1", "Morning stretch", null, BeadStyle.WOOD, WOOD_PREVIEW_BEADS, 0)),
             ),
             onIntent = {},

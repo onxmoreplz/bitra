@@ -81,10 +81,11 @@ internal object HabitListReducer {
         },
     )
 
-    /** 오늘이 기념일이면 그날의 구슬을 받을 때까지 선반에 놓아 둔다. 받은 구슬은 최근 것부터 보관함의 그릇에 얹는다. */
+    /** 오늘이 기념일이면 그날의 구슬을 하루 내내 선반에 놓아 둔다. 받은 구슬은 최근 것부터 보관함의 그릇에 얹는다. */
     fun withEarnedDays(state: HabitListState, earnedDays: Set<LocalDate>, today: LocalDate): HabitListState =
         state.copy(
-            todayEvent = EventBeads.on(today).takeIf { today !in earnedDays },
+            todayEvent = EventBeads.on(today),
+            todayEventEarned = today in earnedDays,
             cabinet = state.cabinet.copy(beads = earnedDays.latestEventBeads(BOWL_BEADS)),
         )
 

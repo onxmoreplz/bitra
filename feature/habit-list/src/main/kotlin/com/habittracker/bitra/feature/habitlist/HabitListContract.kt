@@ -36,8 +36,10 @@ data class HabitListState(
     val shelvedDiaries: Int = 0,
     /** 메인 바닥의 보관함 왼쪽 칸에 보이는 것: 받은 기념일 구슬과 최근의 지난 다이어리. */
     val cabinet: CabinetContents = CabinetContents(),
-    /** 오늘이 기념일이고 아직 그날의 구슬을 받지 않았으면 그 구슬. 맨 위 선반에 놓여 오늘을 알린다 (2026-12-29). */
+    /** 오늘이 기념일이면 그날의 구슬. 맨 위 선반에 "오늘의 구슬"로 놓인다 (2026-12-29). 받은 뒤에도 그날은 남는다 (2027-01-02). */
     val todayEvent: EventBead? = null,
+    /** 오늘의 구슬을 이미 받았다. */
+    val todayEventEarned: Boolean = false,
     /** 반기가 바뀌어 방금 보관함에 꽂은 다이어리. 안내를 읽을 때까지 값이 있다. */
     val justShelved: DiaryVolume? = null,
 ) {

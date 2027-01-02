@@ -203,6 +203,7 @@ private fun Bookcase(
                 book = state.book,
                 sandQuarters = state.sandQuarters,
                 todayEvent = state.todayEvent,
+                eventEarned = state.todayEventEarned,
                 light = light,
                 onOpenDiary = { onIntent(HabitListIntent.OpenDiary) },
                 onOpenHourglass = { onIntent(HabitListIntent.OpenHourglass) },

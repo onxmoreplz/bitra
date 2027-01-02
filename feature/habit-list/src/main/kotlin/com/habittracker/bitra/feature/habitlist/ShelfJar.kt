@@ -26,14 +26,12 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.res.stringResource
@@ -59,8 +57,8 @@ import kotlin.math.roundToInt
 
 /**
  * 선반 위의 병 하나. 위에서부터 이름 → 담은 수, 그 아래에 병.
- * 오늘 담은 병은 뒤의 벽에 따뜻한 불이 켜지고 제 색으로 또렷하게, 아직 안 담은 병은 불이 꺼진 듯 색을 덜어 보여
- * 하루 동안 책장이 점점 밝아지게 한다 (색만으로 구분하지 않도록 "오늘" 글줄을 함께 둔다).
+ * 오늘 담은 병은 밑에 짙은 받침을 깔고 병목에 이름표를 걸며 제 색으로 또렷하게, 아직 안 담은 병은 받침 없이 색을 덜어 보인다
+ * (2027-01-02 사용자 요청: 병 뒤의 불빛 대신 받침으로 가른다).
  */
 @Composable
 internal fun ShelfJar(
@@ -198,7 +196,7 @@ private fun ShelfJarLoading(modifier: Modifier = Modifier) {
 }
 
 /**
- * 병 칸 뒤에 까는 것 (2026-12-16 시안): 왼쪽 위 빛에 오른쪽 벽으로 지는 흐린 병 그림자와 병 밑의 황마 코스터.
+ * 병 칸 뒤에 까는 것 (2026-12-16 시안): 왼쪽 위 빛에 오른쪽 벽으로 지는 흐린 병 그림자, 오늘 담은 병 밑의 짙은 황마 받침.
  * 병 칸 상자의 아래가 병 상자의 아래와 같고(BottomCenter), 병 그림의 자리는 `JarCanvas` 의 투영과 같은 계산이다:
  * 병 그림 높이 1000px 이 [shelfJarVisible] − [FLOOR_GAP] 에 맞고, 그림의 밑면(980px)이 바닥선에,
  * 그림 x 320px 가 가운데에 온다.
@@ -213,7 +211,6 @@ private fun Modifier.jarBackdrop(
     val floor = size.height - FLOOR_GAP.toPx()
     val jarHeight = shelfJarVisible(SHELF_JAR_WIDTH * jarScale).toPx()
     drawNightHalo(floor, jarHeight, light.darkness * shown())
-    drawTodayLight(floor, jarHeight, today() * (1f - light.darkness * NIGHT_EASE))
     val scale = (shelfJarVisible(SHELF_JAR_WIDTH * jarScale) - FLOOR_GAP).toPx() / GLASS_IMAGE_HEIGHT
     val glassLeft = size.width / 2f - GLASS_CENTER_X * scale
     val glassTop = floor - GLASS_SILL_Y * scale
@@ -230,7 +227,9 @@ private fun Modifier.jarBackdrop(
             filterQuality = FilterQuality.Medium,
         )
     }
-    // 코스터: 그림 60dp × 14dp, 윗면 타원 가운데가 그림 위에서 5.5dp
+    // 받침: 그림 60dp × 14dp, 윗면 타원 가운데가 그림 위에서 5.5dp. 오늘 담으면 이름표와 함께 서서히 놓인다
+    val done = today()
+    if (done == 0f) return@drawBehind
     val coasterWidth = COASTER_WIDTH.toPx() * jarScale
     val coasterHeight = coasterWidth * art.coaster.height / art.coaster.width
     drawImage(
@@ -240,6 +239,7 @@ private fun Modifier.jarBackdrop(
             (floor - coasterHeight * COASTER_CENTER).roundToInt(),
         ),
         dstSize = IntSize(coasterWidth.roundToInt(), coasterHeight.roundToInt()),
+        alpha = done,
         colorFilter = light.filter(near = true),
         filterQuality = FilterQuality.High,
     )
@@ -269,24 +269,6 @@ private fun Modifier.jarOnShelf(
         // 오늘 담은 병만 끈과 이름표를 건다. 안 담은 병은 끈도 없다 (2026-12-16 시안)
         drawJarTag(art.tag, tagAlpha())
     }
-
-/** 오늘 담은 병 뒤의 벽에 켜진 불. 한낮의 밝은 벽에서도 보이게 호박빛이다. */
-private fun DrawScope.drawTodayLight(floor: Float, height: Float, amount: Float) {
-    if (amount == 0f) return
-    val center = Offset(size.width / 2f, floor - height * LIGHT_RISE)
-    val radius = height * LIGHT_REACH
-    drawCircle(
-        brush = Brush.radialGradient(
-            0f to TodayLight.copy(alpha = LIGHT_ALPHA * amount),
-            LIGHT_CORE to TodayLight.copy(alpha = LIGHT_ALPHA * LIGHT_SOFT * amount),
-            1f to TodayLight.copy(alpha = 0f),
-            center = center,
-            radius = radius,
-        ),
-        radius = radius,
-        center = center,
-    )
-}
 
 /** 불이 꺼진 병: [amount] 만큼 색과 또렷함을 던다. */
 private fun ContentDrawScope.drawAsleep(amount: Float) {
@@ -322,15 +304,6 @@ private const val ASLEEP_FADE = 0.16f
 /** 이보다 색을 빼면 나무 구슬과 흰 구슬이 똑같이 잿빛이 되어, 함께 채우는 병에서 누구 것인지 모른다. */
 private const val ASLEEP_GREY = 0.35f
 
-private val TodayLight = Color(0xFFFFB95E)
-private const val LIGHT_ALPHA = 0.62f
-
-/** 밤에는 어두운 벽에서 더 밝아 보여 그만큼 덜 켠다. */
-private const val NIGHT_EASE = 0.35f
-private const val LIGHT_CORE = 0.45f
-private const val LIGHT_SOFT = 0.5f
-private const val LIGHT_RISE = 0.48f
-private const val LIGHT_REACH = 0.86f
 private const val SHADOW_INSET = 0.34f
 private val JAR_SHADOW_HEIGHT = 6.dp
 private const val JAR_SHADOW_LIFT = 0.7f

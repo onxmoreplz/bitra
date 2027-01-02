@@ -7,7 +7,7 @@
     <string name="habit_list_archive_label">Ver la vitrina</string>
     <string name="habit_list_archive_name">Vitrina</string>
     <string name="habit_list_archive_description">Frascos sellados: %1$d</string>
-    <string name="habit_list_today_named">Hola, %1$s.\n%2$s</string>
+    <string name="habit_list_today_greeting">Hola, %1$s.</string>
     <plurals name="habit_list_today_waiting">
         <item quantity="one">%1$d hábito te espera hoy.</item>
         <item quantity="many">%1$d hábitos te esperan hoy.</item>
@@ -61,5 +61,6 @@
     <string name="habit_list_event_today">Hoy: %1$s</string>
     <string name="habit_list_event_reward">Echa una bolita y llévate «%1$s».</string>
     <string name="habit_list_event_label">Bolita de hoy</string>
+    <string name="habit_list_event_label_earned">Bolita de hoy · conseguida</string>
     <string name="habit_list_event_bead">%1$s: %2$s. Abrir la vitrina de bolitas</string>
 </resources>

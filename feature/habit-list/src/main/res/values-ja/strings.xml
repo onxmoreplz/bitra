@@ -7,7 +7,7 @@
     <string name="habit_list_archive_label">保管棚を見る</string>
     <string name="habit_list_archive_name">保管棚</string>
     <string name="habit_list_archive_description">完成したびん %1$d個</string>
-    <string name="habit_list_today_named">%1$sさん、\n%2$s</string>
+    <string name="habit_list_today_greeting">%1$sさん</string>
     <plurals name="habit_list_today_waiting">
         <item quantity="other">今日の習慣が%1$d個待っています</item>
     </plurals>
@@ -51,5 +51,6 @@
     <string name="habit_list_event_today">今日は%1$s</string>
     <string name="habit_list_event_reward">一粒入れると「%1$s」のビーズがもらえます。</string>
     <string name="habit_list_event_label">今日のビーズ</string>
+    <string name="habit_list_event_label_earned">今日のビーズ · 獲得</string>
     <string name="habit_list_event_bead">%1$s、%2$s。ビーズの飾り棚を開く</string>
 </resources>

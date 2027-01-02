@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,10 +58,17 @@ import kotlin.math.roundToInt
 
 /**
  * 기념일에 맨 위 선반 가운데로 떨어져 앉는 그날의 구슬 (2026-12-29). 오늘 받을 수 있는 구슬이 있다는 것을 팝업 없이 알린다.
+ * 받은 뒤([earned])에도 그날은 남아 받았다고 적고, 뒤의 빛만 거둔다 (2027-01-02 사용자 요청).
  * 앱을 열고 처음 볼 때 한 번만 떨어지고, 다른 화면에 다녀오면 앉아 있다. 누르면 구슬 장식장이 열린다.
  */
 @Composable
-internal fun EventShelfBead(bead: EventBead, light: RoomLight, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun EventShelfBead(
+    bead: EventBead,
+    earned: Boolean,
+    light: RoomLight,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val picture = rememberEventBeadPicture(bead)
     var landed by rememberSaveable(bead) { mutableStateOf(false) }
     val fall = remember(bead) { Animatable(if (landed) 1f else 0f) }
@@ -72,12 +80,9 @@ internal fun EventShelfBead(bead: EventBead, light: RoomLight, onClick: () -> Un
     val description = stringResource(
         R.string.habit_list_event_bead, stringResource(bead.dayName), stringResource(bead.beadName),
     )
-    val breath = rememberInfiniteTransition(label = "event").animateFloat(
-        initialValue = GLOW_REST,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(BREATH_MILLIS, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "glow",
-    )
+    // 받기 전에만 빛이 숨 쉰다
+    val breath = if (earned) null else rememberBreath()
+    val label = if (earned) R.string.habit_list_event_label_earned else R.string.habit_list_event_label
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
@@ -91,7 +96,7 @@ internal fun EventShelfBead(bead: EventBead, light: RoomLight, onClick: () -> Un
     ) {
         // 병 위의 이름처럼 벽에 적는다. 구슬이 지나간 뒤에 나타난다
         Text(
-            text = stringResource(R.string.habit_list_event_label),
+            text = stringResource(label),
             style = LabelStyle,
             color = light.look.ink ?: BookInk,
             maxLines = 1,
@@ -105,11 +110,19 @@ internal fun EventShelfBead(bead: EventBead, light: RoomLight, onClick: () -> Un
             modifier = Modifier
                 .offset(y = BeadSink)
                 .size(BeadSide)
-                .drawBehind { drawGlow(fall.value, breath.value) }
+                .drawBehind { breath?.let { drawGlow(fall.value, it.value) } }
                 .drawBehind { picture?.let { drawFallingBead(it, fall.value, light.filter(near = true)) } },
         )
     }
 }
+
+@Composable
+private fun rememberBreath(): State<Float> = rememberInfiniteTransition(label = "event").animateFloat(
+    initialValue = GLOW_REST,
+    targetValue = 1f,
+    animationSpec = infiniteRepeatable(tween(BREATH_MILLIS, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+    label = "glow",
+)
 
 /** 구슬이 앉으면 뒤로 번지는 따뜻한 빛. */
 private fun DrawScope.drawGlow(progress: Float, breath: Float) {

@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -49,12 +50,18 @@ fun rememberBeadSprites(): BeadSprites {
     }
 }
 
-/** 지름 [diameter] px 인 구슬을 [center] 에 놓는다. 그림자는 지름 밖 오른쪽 아래로 조금 넘친다. */
-fun DrawScope.drawBead(sprites: BeadSprites, color: BeadColor, center: Offset, diameter: Float) {
+/** 지름 [diameter] px 인 구슬을 [center] 에 놓는다. 그림자는 지름 밖 오른쪽 아래로 조금 넘친다. [colorFilter] 로 물들일 수 있다. */
+fun DrawScope.drawBead(
+    sprites: BeadSprites,
+    color: BeadColor,
+    center: Offset,
+    diameter: Float,
+    colorFilter: ColorFilter? = null,
+) {
     val side = diameter * SPRITE_SCALE
     // 그림 안에서 구슬은 왼쪽 위로 치우쳐 있다 (오른쪽 아래가 그림자 자리)
     val shift = (SPRITE_SCALE / 2f - BEAD_AT) * diameter
-    drawCentered(sprites.pick(color, side), center + Offset(shift, shift), Size(side, side))
+    drawCentered(sprites.pick(color, side), center + Offset(shift, shift), Size(side, side), colorFilter)
 }
 
 private fun withShadow(resources: Resources, image: Int): ImageBitmap {

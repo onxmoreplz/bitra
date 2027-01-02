@@ -37,13 +37,15 @@ class HabitListReducerTest {
     }
 
     @Test
-    fun theEventBeadWaitsOnTheShelfUntilItIsEarned() {
+    fun theEventBeadStaysOnTheShelfForTheDayAndRemembersBeingEarned() {
         val christmas = LocalDate.of(2027, 12, 25)
         assertEquals(
             EventBead.ORNAMENT,
             HabitListReducer.withEarnedDays(HabitListState(), emptySet(), christmas).todayEvent,
         )
-        assertNull(HabitListReducer.withEarnedDays(HabitListState(), setOf(christmas), christmas).todayEvent)
+        val received = HabitListReducer.withEarnedDays(HabitListState(), setOf(christmas), christmas)
+        assertEquals(EventBead.ORNAMENT, received.todayEvent)
+        assertEquals(true, received.todayEventEarned)
         val days = setOf(christmas.minusDays(1), christmas)
         val earned = HabitListReducer.withEarnedDays(HabitListState(), days, christmas)
         assertEquals(listOf(EventBead.ORNAMENT, EventBead.SANTA), earned.cabinet.beads)

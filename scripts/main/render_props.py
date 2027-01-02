@@ -176,30 +176,6 @@ def wall_shelf(tmp):
         plank(tmp, f"wall_shelf_{n}", CORE, 363, 12, 8, 12, 44, 1650, 440, 46, 3.5, 0.60, seed, core)
 
 
-def shelf_clip(tmp):
-    """선반 앞면 아래를 무는 작은 황동 받침 (2026-12-30 시안). 12×12dp, 위 3dp 가 판자 앞면에 걸친다."""
-    s = 8
-    w = h = 12 * s
-    layers = []
-    for cast in (False, True):
-        sc = reset()
-        camera(sc, w, h, s, 1650, 440, 1.6 * s)
-        m, nt, out = material("brass")
-        n = add(nt, "ShaderNodeTexNoise", {"Vector": add(nt, "ShaderNodeMapping", {"Vector": add(nt, "ShaderNodeTexCoord").outputs["Object"], "Scale": (0.4, 1, 9.0)}).outputs[0], "Detail": 4.0}).outputs[0]
-        b = add(nt, "ShaderNodeBsdfPrincipled", {
-            "Base Color": ramp(nt, n, [(0.35, (0.42, 0.27, 0.10)), (0.65, (0.66, 0.46, 0.20))]), "Metallic": 0.9, "Roughness": 0.36})
-        nt.links.new(b.outputs[0], out.inputs[0])
-        box("clip", (-4.0, -0.9, -7.6), (4.0, 6, 0), m, 0.7)
-        if cast:
-            catcher((-60, 0.0, -60), (60, 1, 60))
-        world(0.75, (1.0, 0.95, 0.88))
-        light("AREA", (-330, -330, 420), (0, 0, -4), 1100000, 160, (1, 0.94, 0.84))
-        layers.append(shoot(sc, f"{tmp}/clip_{int(cast)}.png", 128))
-    small = room.shrink(over(layers[0], shade_only(layers[1], 0.8, 0.10, (10, 10))), 48, 48)
-    small[..., :3] = (small[..., :3] * np.array([0.72, 0.76, 0.78])).astype(np.uint8)      # 오래된 황동
-    save(CORE, "shelf_clip.webp", small, 101)
-
-
 # ---------------------------------------------------------------- 다이어리
 
 def book_cloth(name, color):
@@ -495,7 +471,7 @@ def jute(name, light_, dark):
 
 
 def coaster(tmp):
-    """황마 끈을 돌돌 말아 꿰맨 받침. 57×13.3dp, 윗면 가운데가 위에서 39%."""
+    """짙게 물들인 황마 끈을 돌돌 말아 꿰맨 받침. 57×13.3dp, 윗면 가운데가 위에서 39%. 오늘 담은 병 밑에만 놓는다."""
     s = 5.6
     w, h = round(57 * s), round(57 * 14 / 60 * s)
     k = s * CM
@@ -516,7 +492,7 @@ def coaster(tmp):
             pts[-1 - i] = pts[-1 - i] * (1 - 0.030 * (14 - i) / 14)
         t = Tubes()
         strand(t, pts, rad, random.Random(5), twist=0.50, seg=6, hair=9)
-        mesh_object("jute", t.v, t.f, jute("jute", (0.80, 0.64, 0.42), (0.50, 0.355, 0.20)))
+        mesh_object("jute", t.v, t.f, jute("jute", (0.165, 0.078, 0.032), (0.066, 0.030, 0.013)))
         if cast:
             catcher((-60, -14, -1), (60, 14, 0))
         daylight(0.95)
@@ -668,7 +644,7 @@ def baseboard(tmp):
     save("scripts/main/src", "baseboard.webp", out_img.astype(np.uint8), 101)
 
 
-ALL = {"wall_shelf": wall_shelf, "shelf_clip": shelf_clip, "diary": diary, "spine": spine, "coaster": coaster,
+ALL = {"wall_shelf": wall_shelf, "diary": diary, "spine": spine, "coaster": coaster,
        "tag": tag, "baseboard": baseboard}
 
 if __name__ == "__main__":
