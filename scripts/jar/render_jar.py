@@ -2,9 +2,10 @@
 """병의 유리와 코르크 마개를 Blender Cycles 로 찍는다 (2027-01-02 사용자 결정, 그림을 늘려 만들던 병과 마개를 바꿈).
 
 core/jarscene 의 jar_glass(빈 병)·jar_glass_back(구슬 뒤)·jar_glass_front(구슬 앞)·jar_cork(마개, 앞 유리 뒤에 그림)·
-jar_cork_head(입구 위로 나온 부분, 앞 유리 위에 그림)를 만든다. 사진은 재료로 쓰지 않는다.
+jar_cork_head(입구 위로 나온 부분, 앞 유리 위에 그림)·jar_cork_seated(꽂힌 뒤 유리 너머로 본 마개)를 만든다.
+사진은 재료로 쓰지 않는다.
 유리는 검은 바탕과 흰 바탕을 두 번 찍어 투명도를 뽑는다. 병 그림의 좌표는 640×1000 이고 JarCanvas.kt 와 같아야 한다.
-실행(저장소 루트, pip install bpy==5.3.1): python3 scripts/jar/render_jar.py  (10분쯤)
+실행(저장소 루트, pip install bpy==5.3.1): python3 scripts/jar/render_jar.py  (15분쯤)
 이어서 python3 scripts/edit/make_jar_sizes.py 를 다시 실행한다.
 """
 import math
@@ -81,6 +82,12 @@ def world(back):
     out=nt.nodes.new('ShaderNodeOutputWorld'); mix=nt.nodes.new('ShaderNodeMixShader')
     lp=nt.nodes.new('ShaderNodeLightPath'); mx=nt.nodes.new('ShaderNodeMath'); mx.operation='MAXIMUM'
     nt.links.new(lp.outputs['Is Camera Ray'],mx.inputs[0]); nt.links.new(lp.outputs['Is Transmission Ray'],mx.inputs[1])
+    env=room(nt)
+    flat=nt.nodes.new('ShaderNodeBackground'); flat.inputs[0].default_value=(back,back,back,1)
+    nt.links.new(mx.outputs[0],mix.inputs[0]); nt.links.new(env.outputs[0],mix.inputs[1]); nt.links.new(flat.outputs[0],mix.inputs[2]); nt.links.new(mix.outputs[0],out.inputs[0])
+
+def room(nt):
+    """유리에 비치는 방"""
     env=nt.nodes.new('ShaderNodeBackground'); tc=nt.nodes.new('ShaderNodeTexCoord'); sx=nt.nodes.new('ShaderNodeSeparateXYZ')
     nt.links.new(tc.outputs['Generated'],sx.inputs[0])
     mr=nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value=-1; mr.inputs['From Max'].default_value=1
@@ -89,8 +96,7 @@ def world(back):
     e[0].position=0.0; e[0].color=(0.14,0.11,0.085,1); e[1].position=1.0; e[1].color=(0.85,0.82,0.78,1)
     a=ramp.color_ramp.elements.new(0.47); a.color=(0.30,0.26,0.22,1); b=ramp.color_ramp.elements.new(0.60); b.color=(0.62,0.59,0.55,1)
     nt.links.new(mr.outputs[0],ramp.inputs[0]); nt.links.new(ramp.outputs[0],env.inputs[0])
-    flat=nt.nodes.new('ShaderNodeBackground'); flat.inputs[0].default_value=(back,back,back,1)
-    nt.links.new(mx.outputs[0],mix.inputs[0]); nt.links.new(env.outputs[0],mix.inputs[1]); nt.links.new(flat.outputs[0],mix.inputs[2]); nt.links.new(mix.outputs[0],out.inputs[0])
+    return env
 
 def glass_mat():
     m=bpy.data.materials.new('glass'); m.use_nodes=True; p=m.node_tree.nodes['Principled BSDF']
@@ -102,11 +108,13 @@ def glass_mat():
     return m
 
 def windows():
-    area((-7.5,-5.5,2.5),1.3,8.5,520,(1,0.97,0.93))
-    area((-6.0,-8.5,1.0),0.22,7.0,90)
-    area((8.0,-3.0,0.8),0.7,7.5,190,(0.97,0.98,1.0))
-    area((1.5,-3.0,9.0),5.0,3.0,120)
-    area((5.0,7.0,3.0),3.0,6.0,160,(1,0.95,0.88))
+    return [
+        area((-7.5,-5.5,2.5),1.3,8.5,520,(1,0.97,0.93)),
+        area((-6.0,-8.5,1.0),0.22,7.0,90),
+        area((8.0,-3.0,0.8),0.7,7.5,190,(0.97,0.98,1.0)),
+        area((1.5,-3.0,9.0),5.0,3.0,120),
+        area((5.0,7.0,3.0),3.0,6.0,160,(1,0.95,0.88)),
+    ]
 
 def render_glass():
     for name,back in (('black',0.0),('white',1.0)):
@@ -236,24 +244,74 @@ CORK_BOX = (120, -40, 520, 170)
 LIFTED = 120  # 마개는 병보다 이만큼 아래에 오게 찍는다 (그림 위가 잘리지 않게)
 
 
-def render_cork():
-    s=setup(1280,2000,96); s.render.film_transparent=True; s.camera.location.z+=LIFTED/100/CT
-    s.render.use_border=True; s.render.border_min_x=0.08; s.render.border_max_x=0.92; s.render.border_min_y=0.60; s.render.border_max_y=1.0
-    w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; bg=w.node_tree.nodes['Background']
-    bg.inputs[0].default_value=(1,0.95,0.90,1); bg.inputs[1].default_value=0.42
-    area((-6,-5,6),2.2,2.2,720,(1,0.955,0.89)); area((7,-3,1),3,4,90,(0.95,0.97,1)); area((3,6,4),3,2,260,(1,0.93,0.82))
+def cork_lights():
+    return [
+        area((-6,-5,6),2.2,2.2,720,(1,0.955,0.89)),
+        area((7,-3,1),3,4,90,(0.95,0.97,1)),
+        area((3,6,4),3,2,260,(1,0.93,0.82)),
+    ]
+
+CORK_AMBIENT = ((1,0.95,0.90,1), 0.42)
+
+def add_cork():
     o=revolve(dense(cork_shape()),cork_mat(),n=720,name='cork')
     me=o.data
     normals=[v.normal.copy() for v in me.vertices]
     for v,nm in zip(me.vertices,normals):     # 손으로 깎은 것처럼 아주 조금 울퉁불퉁하게
         v.co=v.co+nm*(noise.noise(v.co*2.1)*0.016+noise.noise(v.co*7.0)*0.007)
+    return o
+
+def cork_scene():
+    s=setup(1280,2000,96); s.render.film_transparent=True; s.camera.location.z+=LIFTED/100/CT
+    s.render.use_border=True; s.render.border_min_x=0.08; s.render.border_max_x=0.92; s.render.border_min_y=0.60; s.render.border_max_y=1.0
+    return s
+
+def render_cork():
+    s=cork_scene()
+    w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; bg=w.node_tree.nodes['Background']
+    bg.inputs[0].default_value=CORK_AMBIENT[0]; bg.inputs[1].default_value=CORK_AMBIENT[1]
+    cork_lights(); add_cork()
     s.render.filepath=str(TMP/'cork.png'); bpy.ops.render.render(write_still=True); print('ok cork',flush=True)
 
 
+def seated_world():
+    """코르크를 밝히는 빛은 마개를 따로 찍을 때와 같고, 유리에 비치는 것은 방이다"""
+    w=bpy.data.worlds.new('w'); bpy.context.scene.world=w; w.use_nodes=True; nt=w.node_tree; nt.nodes.clear()
+    out=nt.nodes.new('ShaderNodeOutputWorld'); mix=nt.nodes.new('ShaderNodeMixShader'); lp=nt.nodes.new('ShaderNodeLightPath')
+    env=room(nt)
+    ambient=nt.nodes.new('ShaderNodeBackground'); ambient.inputs[0].default_value=CORK_AMBIENT[0]; ambient.inputs[1].default_value=CORK_AMBIENT[1]
+    nt.links.new(lp.outputs['Is Diffuse Ray'],mix.inputs[0]); nt.links.new(env.outputs[0],mix.inputs[1]); nt.links.new(ambient.outputs[0],mix.inputs[2]); nt.links.new(mix.outputs[0],out.inputs[0])
+
+
+def seated_glass():
+    """마개를 꽂은 유리: 그림자 광선은 지나가게 해 속의 코르크가 어두워지지 않게 한다"""
+    m=glass_mat(); nt=m.node_tree; p=nt.nodes['Principled BSDF']; out=nt.nodes['Material Output']
+    mix=nt.nodes.new('ShaderNodeMixShader'); through=nt.nodes.new('ShaderNodeBsdfTransparent'); lp=nt.nodes.new('ShaderNodeLightPath')
+    nt.links.new(lp.outputs['Is Shadow Ray'],mix.inputs[0]); nt.links.new(p.outputs[0],mix.inputs[1]); nt.links.new(through.outputs[0],mix.inputs[2])
+    nt.links.new(mix.outputs[0],out.inputs['Surface'])
+    return m
+
+
+def light_only(lights,obj):
+    c=bpy.data.collections.new(obj.name); c.objects.link(obj)
+    for l in lights: l.light_linking.receiver_collection=c
+
+
+def render_seated():
+    """마개를 꽂은 병 입구를 함께 찍는다: 앞쪽 테두리 너머로 코르크가 휘어 비친다"""
+    s=cork_scene(); seated_world()
+    glass=revolve(glass_profile(),seated_glass(),name='glass'); cork=add_cork()
+    light_only(cork_lights(),cork); light_only(windows(),glass)
+    s.render.filepath=str(TMP/'seated.png'); bpy.ops.render.render(write_still=True); print('ok seated',flush=True)
+
+
+def jar_size(name):
+    return Image.open(TMP/name).convert('RGBA').convert('RGBa').resize((640,1000),Image.LANCZOS).convert('RGBA')
+
+
 def cork_layers():
-    im=Image.open(TMP/'cork.png').convert('RGBA').convert('RGBa').resize((640,1000),Image.LANCZOS).convert('RGBA')
     x0,y0,x1,y1=CORK_BOX
-    body=im.crop((x0,y0+LIFTED,x1,y1+LIFTED))
+    body=jar_size('cork.png').crop((x0,y0+LIFTED,x1,y1+LIFTED))
     body.save(RES/'jar_cork.webp',lossless=True,method=6)
     # 입구 테두리 타원의 앞쪽 가장자리보다 위만 남긴다
     yy,xx=np.mgrid[y0:y1,x0:x1]
@@ -262,5 +320,14 @@ def cork_layers():
     Image.fromarray(a,'RGBA').save(RES/'jar_cork_head.webp',lossless=True,method=6)
 
 
+def seated_layer():
+    """마개 모양 안쪽만 남긴다. 그 바깥의 유리는 앞 유리 그림이 이어 그린다."""
+    x0,y0,x1,y1=CORK_BOX
+    a=np.asarray(jar_size('seated.png').crop((x0,y0+LIFTED,x1,y1+LIFTED))).copy()
+    cork=np.asarray(Image.open(RES/'jar_cork.webp').convert('RGBA'),float)[...,3]/255
+    a[...,3]=(a[...,3]*cork).astype(np.uint8)
+    Image.fromarray(a,'RGBA').save(RES/'jar_cork_seated.webp',lossless=True,method=6)
+
+
 if __name__=='__main__':
-    render_glass(); glass_layers(); render_cork(); cork_layers()
+    render_glass(); glass_layers(); render_cork(); cork_layers(); render_seated(); seated_layer()

@@ -100,6 +100,7 @@ private fun loadArt(context: Context): JarArt {
         glassFront = image(R.drawable.jar_glass_front),
         cork = image(R.drawable.jar_cork),
         corkHead = image(R.drawable.jar_cork_head),
+        corkSeated = image(R.drawable.jar_cork_seated),
         beads = BeadArt(
             wood = arrayOf(
                 image(R.drawable.bead_wood_1),
