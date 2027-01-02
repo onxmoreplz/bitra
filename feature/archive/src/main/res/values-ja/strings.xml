@@ -12,14 +12,16 @@
     </plurals>
     <string name="archive_books">日記</string>
     <string name="archive_jars">完成したびん</string>
-    <string name="archive_diaries_empty">書き終えた日記が\nここに並びます</string>
+    <string name="archive_diaries_empty">まだ日記はありません</string>
+    <string name="archive_diaries_empty_sub">大切な一日の物語を残しましょう</string>
     <plurals name="archive_diary_entries">
         <item quantity="other">日記%1$d編</item>
     </plurals>
     <string name="archive_diary_open">この日記を開く</string>
     <string name="archive_jar_description">%1$s、%2$d本目のびん、%3$s</string>
     <string name="archive_jar_open">このびんのメモを見る</string>
-    <string name="archive_empty_hint">満たしてふたをしたびんが\nここに並びます</string>
+    <string name="archive_empty_hint">まだ完成したびんはありません</string>
+    <string name="archive_empty_hint_sub">ビーズを集めて大切なびんを満たしましょう</string>
     <string name="archive_open_habit">習慣を開く</string>
     <string name="archive_jar_number">%1$d本目のびん · ビーズ%2$d個</string>
     <string name="archive_all">すべて</string>

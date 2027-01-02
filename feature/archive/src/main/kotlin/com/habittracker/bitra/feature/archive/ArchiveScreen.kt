@@ -73,8 +73,8 @@ internal fun ArchiveRoute(
 }
 
 /**
- * 보관함 (2026-12-30 사용자 시안): 회벽에 다이어리를 꽂은 책 선반과 구슬 장식장이 걸리고([ArchiveWall]), 그 아래에
- * 봉인한 병을 둔 호두나무 벽장이 걸린다([JarRow]). 병이 많아지면 층이 늘고, 습관별로 골라 볼 수 있다.
+ * 보관함 (2027-01-02 사용자 시안): 회벽 맨 위에 구슬 장식장이 매립되어 있고([BeadsWall]), 그 아래 다이어리를 꽂은
+ * 오크 선반([DiaryWallSection])과 봉인한 병을 둔 오크 장([JarRow])이 걸린다. 병이 많아지면 층이 늘고, 습관별로 골라 볼 수 있다.
  * 병을 누르면 [JarPageOverlay] 가 그 병과 메모를 보인다.
  */
 @Composable
@@ -144,9 +144,8 @@ private fun Collection(
     val look = remember(case, images, light) { JarShelfLook(case, images.floorShadow, light) }
     val bottomBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     LazyColumn(verticalArrangement = FloorAtBottom, modifier = Modifier.fillMaxSize().mistyTop()) {
-        item(key = "wall") {
-            ArchiveWall(state = state, light = light, screenWidth = screenWidth, onIntent = onIntent)
-        }
+        item(key = "beads") { BeadsWall(state = state, light = light, plan = plan, onIntent = onIntent) }
+        item(key = "diaries") { DiaryWallSection(state = state, light = light, plan = plan, onIntent = onIntent) }
         item(key = "jars") { JarsHeading(state = state, start = plan.side) }
         if (state.canChooseHabit) {
             item(key = "habits") {
@@ -178,15 +177,15 @@ private fun Collection(
             }
         }
         item(key = "foot") { Spacer(modifier = Modifier.fillMaxWidth().caseFoot(case.foot, plan, light)) }
-        item(key = "floor") { ArchiveFloor(state, case.floor, light, screenWidth, bottomBar) }
+        item(key = "floor") { ArchiveFloor(case.floor, light, bottomBar) }
     }
 }
 
-/** "완성한 병 / 4개". 병이 없으면 수 대신 첫 층에 언제 놓이는지 적는다. */
+/** "완성한 병 4개". */
 @Composable
 private fun JarsHeading(state: ArchiveState, start: Dp) = GroupHeading(
     title = stringResource(R.string.archive_jars),
-    detail = state.jars.size.takeIf { it > 0 }?.let { stringResource(R.string.archive_jar_count, it) },
+    detail = stringResource(R.string.archive_jar_count, state.jars.size),
     start = start,
     modifier = Modifier.padding(top = HEADING_TOP, bottom = HEADING_BOTTOM),
 )
@@ -206,6 +205,6 @@ internal fun Modifier.mistyTop(): Modifier = this
 private val MIST = 20.dp
 internal val SIDE_PADDING = 24.dp
 
-private val HEADING_TOP = 16.dp
-private val HEADING_BOTTOM = 6.dp
+private val HEADING_TOP = 10.dp
+private val HEADING_BOTTOM = 8.dp
 private val CHOICES_BOTTOM = 4.dp

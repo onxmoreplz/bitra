@@ -48,7 +48,7 @@ import kotlin.math.roundToInt
 /**
  * 기념일 구슬 장식장 한 채 (2026-12-29 사용자 요청, 2026-12-30 시안대로 밝은 오크). 받지 못한 칸은 등이 꺼져 어둡고, 받은 칸만 등이 켜진다.
  * 다음에 올 구슬의 칸에는 등이 켜지려는 듯 빛이 숨 쉰다 (2027-01-01 사용자 요청 "획득하고 싶은 느낌").
- * [onIntent] 를 주면 칸마다 누를 수 있고 선반에 날짜를 새긴다. 보관함 벽에 걸린 낮은 장에는 주지 않는다.
+ * [onIntent] 를 주면 칸마다 누를 수 있고 선반에 날짜를 새긴다. 보관함 벽에 매립한 낮은 장에는 주지 않는다.
  * [width] 는 둘레의 그림자까지 든 그림의 폭이다.
  */
 @Composable
@@ -80,9 +80,9 @@ internal fun BeadCabinetView(
                 val unearned = if (isNear) Unearned else UnearnedAfar
                 scale(unit, pivot = Offset.Zero) {
                     val beadsShown = cabinet.slots.map { it.day.bead to it.isEarned } + cabinet.birthdayInvite()
-                    repeat(BeadCabinetArt.CELLS) { index ->
+                    repeat(art.cells) { index ->
                         val (bead, isEarned) = beadsShown.getOrNull(index) ?: (null to false)
-                        drawSlot(art, art.cell(index), lit.takeIf { isEarned })
+                        drawSlot(art, art.cell(index), lit.takeIf { isEarned }, if (isNear) SlotShade else SlotShadeAfar)
                         bead?.takeIf { index != next }?.let { beads[it] }?.let {
                             drawBead(it.image, it.foot, art, index, unearned.takeUnless { isEarned })
                         }
@@ -143,10 +143,10 @@ private fun SlotButton(index: Int, scale: Float, description: String, onClick: (
 private fun BeadCabinet.chosenIndex(): Int? = slots.indexOfFirst { it.day.bead == chosen }.takeIf { it >= 0 }
 
 /** 받은 칸은 등이 켜진 그림([lit])에서 그 칸만 오려 겹치고, 받지 못한 칸은 그늘을 한 겹 더 드리운다. */
-private fun DrawScope.drawSlot(art: BeadCabinetArt, cell: Rect, lit: ImageBitmap?) {
+private fun DrawScope.drawSlot(art: BeadCabinetArt, cell: Rect, lit: ImageBitmap?, shade: Color) {
     val carved = Path().apply { addRoundRect(RoundRect(cell, CornerRadius(art.round))) }
     if (lit == null) {
-        drawPath(carved, SlotShade)
+        drawPath(carved, shade)
     } else {
         clipPath(carved) { drawPicture(lit, Rect(Offset.Zero, art.picture)) }
     }
@@ -219,6 +219,9 @@ internal fun dimmed(saturation: Float, brightness: Float) = ColorFilter.colorMat
 private const val OFFSET = 4
 private const val RGB = 3
 private val SlotShade = Color(0x59190F08)
+
+/** 매립한 장은 받지 못한 칸에도 옅은 불이 든 그림이라 그늘을 아주 얇게만 덮는다. */
+private val SlotShadeAfar = Color(0x14190F08)
 private val ContactShade = Color(0x4D2B1C10)
 private const val CONTACT_WIDTH = 0.62f
 private const val CONTACT_HEIGHT = 0.10f

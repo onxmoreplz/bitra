@@ -149,26 +149,24 @@ class ArchiveReducerTest {
     ).jars
 
     @Test
-    fun everyShelfHoldsFourJars() {
-        val jars = jarsEndingAt("2026-12-05", "2026-12-04", "2026-12-03", "2026-12-02", "2026-12-01")
-        val lines = ArchiveReducer.lines(jars, columns = 4, zone = ZoneOffset.UTC)
-        assertEquals(listOf(4, 1), lines.map { it.jars.size })
+    fun everyShelfHoldsSixJars() {
+        val days = (1..7).map { "2026-12-%02d".format(8 - it) }
+        val jars = jarsEndingAt(*days.toTypedArray())
+        val lines = ArchiveReducer.lines(jars, columns = 6, zone = ZoneOffset.UTC)
+        assertEquals(listOf(6, 1), lines.map { it.jars.size })
         assertEquals(jars, lines.flatMap { it.jars }.map { it.jar })
-        assertTrue(lines.flatMap { it.jars }.all { it.year == null })
     }
 
     @Test
-    fun theCaseKeepsTwoShelvesEvenWhenEmpty() {
-        assertEquals(listOf(0, 0), ArchiveReducer.lines(emptyList(), 4, ZoneOffset.UTC).map { it.jars.size })
-        val one = ArchiveReducer.lines(jarsEndingAt("2026-12-04"), 4, ZoneOffset.UTC)
-        assertEquals(listOf(1, 0), one.map { it.jars.size })
+    fun theCaseKeepsOneShelfEvenWhenEmpty() {
+        assertEquals(listOf(0), ArchiveReducer.lines(emptyList(), 6, ZoneOffset.UTC).map { it.jars.size })
     }
 
     @Test
-    fun theFirstJarOfEachYearCarriesTheYear() {
+    fun everyJarCarriesItsYear() {
         val jars = jarsEndingAt("2027-02-01", "2026-12-02", "2026-12-01")
-        val lines = ArchiveReducer.lines(jars, columns = 4, zone = ZoneOffset.UTC)
-        assertEquals(listOf(2027, 2026, null), lines.flatMap { it.jars }.map { it.year })
+        val lines = ArchiveReducer.lines(jars, columns = 6, zone = ZoneOffset.UTC)
+        assertEquals(listOf(2027, 2026, 2026), lines.flatMap { it.jars }.map { it.year })
     }
 
     @Test
@@ -184,16 +182,6 @@ class ArchiveReducerTest {
     fun aChosenHabitWithoutJarsFallsBackToAll() {
         val state = reduce(listOf(habit("a", sealedAtBeads = 14)), mapOf("a" to drops("a", 14)))
         assertEquals(1, state.copy(shownHabitId = "gone").shownJars.size)
-    }
-
-    @Test
-    fun theCabinetBelowShowsOneJarPerHabit() {
-        val state = reduce(
-            listOf(habit("a", sealedAtBeads = 28, style = BeadStyle.WOOD), habit("b", sealedAtBeads = 14)),
-            mapOf("a" to drops("a", 28), "b" to drops("b", 14)),
-        )
-        assertEquals(setOf(BeadStyle.WOOD, BeadStyle.WHITE), state.cabinetJars.toSet())
-        assertEquals(2, state.cabinetJars.size)
     }
 
     @Test

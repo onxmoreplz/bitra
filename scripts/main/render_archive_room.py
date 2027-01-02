@@ -1,14 +1,10 @@
-"""보관함의 벽과 가구를 3D 로 렌더링한다 (Blender Cycles, 2026-12-30 사용자 시안).
+"""보관함의 회벽을 만들고, 가구 렌더링이 함께 쓰는 해와 카메라를 둔다 (Blender Cycles, 2026-12-30 사용자 시안).
 
-회벽에 책 선반을 걸고, 아래에는 마루가 깔린다. 해는 왼쪽 앞 위 하나다.
-병을 두는 호두나무 벽장은 render_walnut_cabinet.py 가 찍는다.
+해는 왼쪽 앞 위 하나다. 병을 두는 오크 장·다이어리 선반·마루는 render_oak_case.py 가 찍는다.
 
   archive_wall.webp              햇살이 비스듬히 스치는 회벽. 화면에 고정된다
-  archive_shelf.webp       왼쪽 벽 끝에서 나온 책 선반과 벽 그림자
-  archive_bowl.webp              빈 칸에 놓는 구슬 그릇   archive_floor.webp  걸레받이와 마루 (메인 화면의 그림을 옮긴다)
 
-치수는 dp 이고 앱의 BookShelf.kt·JarCabinet.kt 와 같아야 한다.
-사용: python3 scripts/main/render_archive_room.py <임시폴더> [이름 ...] [--quick]   (저장소 루트에서)
+사용: python3 scripts/main/render_archive_room.py <임시폴더> [wall] [--quick]   (저장소 루트에서)
 """
 import math
 import os
@@ -21,16 +17,13 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from render_archive import faded  # noqa: E402
-from render_niche import cotton_paper  # noqa: E402
-from render_props import ARCHIVE, LIST, ROOT, book_cloth, camera, eased, save, timber, unseen  # noqa: E402
+from render_props import ARCHIVE, camera, save, unseen  # noqa: E402
 from render_room import (  # noqa: E402
     box, catcher, light, plain, reset, shoot, world)
 
 QUICK = "--quick" in sys.argv
 U, DIST = 8.0, 230                     # 1단위 = 8dp, 카메라 거리 (단위)
 INK = (30, 44, 58)                     # 벽 그림자의 색 (BGR)
-OAK = (0.91, 0.82, 0.735)               # 시안의 조금 가라앉은 오크
 LIT, SHADED = (222, 231, 236), (176, 186, 193)      # 햇살이 든 벽과 그늘진 벽 (BGR)
 
 
@@ -135,83 +128,10 @@ def wall(tmp):
     save(out(tmp), "archive_wall.webp", img.clip(0, 255).astype(np.uint8), 93)
 
 
-# ---------------------------------------------------------------- 책 선반
-
-SHELF = (345, 70, 100, 100)             # 선반 끝(오른쪽)에서 왼쪽, 오른쪽, 앞 윗모서리 위, 아래
-SHELF_DEPTH, SHELF_THICK = 9.0, 10 / U
-SHELF_EYE = 22
-
-
-def shelf_plank():
-    ob = box("plank", (-90, 0, -SHELF_THICK), (0, SHELF_DEPTH, 0), timber("oak", 27, ring=0.40, core=(8.0, -19.0), dye=OAK), 0.14)
-    return ob
-
-
-def shelf(tmp):
-    """쇠붙이 없이 벽에서 나온 판자 하나 (2027-01-01 사용자 요청, 황동 난간을 뺌). 책과 받침 구슬은 앱이 얹는다."""
-    scale = 2 if QUICK else 3
-    img = calmer(twice(tmp, "shelf", SHELF, SHELF_EYE, scale, shelf_plank, wall_at(SHELF_DEPTH), 0.13))
-    save(out(tmp), "archive_shelf.webp", faded(img, right=round(24 * scale), bottom=round(34 * scale), top=round(12 * scale)), 93)
-
-
-BAY_EYE = 30                           # 그릇을 내려다보는 높이 (단위)
-
-
-def z_of(dp):
-    return -dp / U
-
-
-# ---------------------------------------------------------------- 빈 칸의 그릇, 마루
-
-BOWL = (52, 62, 66, 10)                # 그릇 가운데 밑면 앞 끝에서 왼쪽, 오른쪽, 위, 아래
-
-
-def bowl(tmp):
-    """병이 없는 칸에 두는 나무 그릇과 구슬 몇 알. 병과 같은 자로 잰 크기다."""
-    import render_archive_still as still
-    still.BOWL = (0.0, 9.2)
-
-    def build():
-        before = set(bpy.data.objects)
-        still.bowl()
-        k = 4.7 / U
-        for ob in set(bpy.data.objects) - before:
-            if ob.location.x < -20:      # 굴러 나온 한 알은 두지 않는다
-                bpy.data.objects.remove(ob)
-                continue
-            ob.location, ob.scale = ob.location * k, ob.scale * k
-
-    def behind(cast):
-        if cast:
-            catcher((-60, -4, -1), (60, 11, 0))
-        else:
-            unseen(box("shelf", (-60, -4, -1), (60, 11, 0), plain("shelf", (0.5, 0.35, 0.2), 1), 0))
-    img = twice(tmp, "bowl", BOWL, BAY_EYE, 3, build, behind, 0.55, 140, 0.8)
-    save(out(tmp), "archive_bowl.webp", faded(img, left=10, right=24, bottom=8), 90)
-
-
-def floor(tmp):
-    """메인 화면의 걸레받이와 마루를 한 장으로. 위 6dp 는 벽에 지는 그늘이라 비친다."""
-    read = lambda n: cv2.imread(os.path.join(ROOT, LIST, n), cv2.IMREAD_UNCHANGED)
-    oak = read("floor_oak.webp")
-    skirting = cv2.imread(os.path.join(ROOT, "scripts/main/src/baseboard.webp"), cv2.IMREAD_UNCHANGED)
-    s, w = 2, oak.shape[1]
-    top = cv2.resize(np.repeat(skirting[:, 4:5], w, 1), (w, 30 * s), interpolation=cv2.INTER_AREA)
-    top[..., :3] = np.clip(top[..., :3] * np.array((0.905, 0.945, 0.965)), 0, 255)      # 회벽과 같은 칠
-    ground = oak[:400 * s, :, :3]
-    # 걸레받이 바로 앞은 벽이 하늘을 가려 어둡다
-    near = 1 - 0.30 * np.exp(-np.arange(ground.shape[0]) / (9 * s))
-    ground = (ground * near[:, None, None]).astype(np.uint8)
-    grey = ground.mean(2, keepdims=True)
-    ground = np.clip(grey + (ground - grey) * 0.74, 0, 255).astype(np.uint8)               # 책장과 같이 조금 가라앉힌다
-    img = np.vstack([top, np.dstack([ground, np.full(ground.shape[:2], 255, np.uint8)])])
-    save(out(tmp), "archive_floor.webp", img, 88)
-
-
 if __name__ == "__main__":
     folder, wanted = sys.argv[1], [a for a in sys.argv[2:] if not a.startswith("-")]
     os.makedirs(folder, exist_ok=True)
-    jobs = {"wall": wall, "shelf": shelf, "bowl": bowl, "floor": floor}
+    jobs = {"wall": wall}
     for key, job in jobs.items():
         if not wanted or key in wanted:
             job(folder)

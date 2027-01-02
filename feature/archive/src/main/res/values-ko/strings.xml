@@ -11,14 +11,16 @@
     </plurals>
     <string name="archive_books">다이어리</string>
     <string name="archive_jars">완성한 병</string>
-    <string name="archive_diaries_empty">다 쓴 다이어리가\n이곳에 꽂혀요</string>
+    <string name="archive_diaries_empty">아직 기록된 다이어리가 없어요</string>
+    <string name="archive_diaries_empty_sub">소중한 하루의 이야기를 남겨보세요</string>
     <plurals name="archive_diary_entries">
         <item quantity="other">글 %1$d편</item>
     </plurals>
     <string name="archive_diary_open">이 다이어리 열기</string>
     <string name="archive_jar_description">%1$s, %2$d번째 병, %3$s</string>
     <string name="archive_jar_open">이 병의 메모 보기</string>
-    <string name="archive_empty_hint">가득 채워 봉인한 병이\n이곳에 놓여요</string>
+    <string name="archive_empty_hint">아직 완성한 병이 없어요</string>
+    <string name="archive_empty_hint_sub">구슬을 모아 소중한 병을 채워보세요</string>
     <string name="archive_open_habit">습관 열기</string>
     <string name="archive_jar_number">%1$d번째 병 · 구슬 %2$d알</string>
     <string name="archive_all">모두</string>

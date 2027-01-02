@@ -23,8 +23,8 @@ internal data class HabitBeads(
 /** 저장소에서 온 데이터를 화면 상태로 바꾼다. ViewModel 없이 테스트한다 (MVI-03). */
 internal object ArchiveReducer {
 
-    /** 병이 적어도 벽장은 이만큼의 층을 갖는다. */
-    private const val FEWEST_LINES = 2
+    /** 병이 없어도 장은 이만큼의 층을 갖는다. */
+    private const val FEWEST_LINES = 1
 
     fun reduce(records: List<HabitBeads>, zone: ZoneId): ArchiveState = ArchiveState(
         isLoading = false,
@@ -83,15 +83,10 @@ internal object ArchiveReducer {
     }
 
     /**
-     * 병을 벽장의 층으로 나눈다. 한 층에 [columns] 개씩 서고, 병이 적어도 [FEWEST_LINES] 층은 늘 있다.
+     * 병을 장의 층으로 나눈다. 한 층에 [columns] 개씩 서고, 병이 없어도 [FEWEST_LINES] 층은 늘 있다.
      */
     fun lines(jars: List<ArchivedJarUi>, columns: Int, zone: ZoneId): List<JarLine> {
-        val years = jars.map { it.lastAt.atZone(zone).year }
-        val manyYears = years.distinct().size > 1
-        val shelved = jars.mapIndexed { index, jar ->
-            ShelvedJar(jar, year = years[index].takeIf { manyYears && years.getOrNull(index - 1) != it })
-        }
-        val filled = shelved.chunked(columns)
+        val filled = jars.map { ShelvedJar(it, year = it.lastAt.atZone(zone).year) }.chunked(columns)
         return (filled + List((FEWEST_LINES - filled.size).coerceAtLeast(0)) { emptyList() }).map(::JarLine)
     }
 

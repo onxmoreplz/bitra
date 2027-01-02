@@ -27,10 +27,6 @@ data class ArchiveState(
     /** 기념일 구슬 장식장. 아직 읽지 못했으면 null. */
     val cabinet: BeadCabinet? = null,
 ) {
-    /** 맨 아래에 선 장에 비치는 병: 병이 있는 습관마다 하나씩, 메인 화면의 장처럼 둘까지. */
-    val cabinetJars: List<BeadStyle>
-        get() = jars.distinctBy { it.habitId }.take(CABINET_JARS).map { it.beadStyle }
-
     /** 봉인한 병에 남긴 메모의 수. */
     val noteCount: Int get() = jars.sumOf { it.notes.size }
 
@@ -49,7 +45,6 @@ data class ArchiveState(
     companion object {
         /** 이보다 많으면 습관별로 골라 볼 수 있다. */
         const val FEW_JARS = 9
-        private const val CABINET_JARS = 2
     }
 }
 
@@ -121,13 +116,13 @@ sealed interface ArchiveSideEffect {
     data class NavigateToDiary(val book: DiaryHalf) : ArchiveSideEffect
 }
 
-/** 벽장의 한 층에 나란히 서는 병들. */
+/** 병 장의 한 층에 나란히 서는 병들. */
 @Immutable
 internal data class JarLine(val jars: List<ShelvedJar>)
 
-/** 벽장에 놓인 병. [year] 는 채운 해가 둘 이상일 때 그 해의 첫 병에만 있고, 병 앞 선반에 새긴다. */
+/** 장에 놓인 병. [year] 는 채운 해이고 병 앞 밑판에 새긴다. */
 @Immutable
-internal data class ShelvedJar(val jar: ArchivedJarUi, val year: Int?)
+internal data class ShelvedJar(val jar: ArchivedJarUi, val year: Int)
 
 /** 돌에 꽂힌 다이어리, 오래된 권부터 (List 를 인자로 받으면 Compose 가 안정성을 못 안다). */
 @Immutable

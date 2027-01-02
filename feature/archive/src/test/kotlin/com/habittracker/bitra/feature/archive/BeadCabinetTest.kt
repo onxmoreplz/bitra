@@ -23,16 +23,16 @@ class BeadCabinetTest {
     fun everyBeadOfTheYearHasASlot() {
         (2027..2040).forEach { year ->
             val cabinet = BeadCabinet(year = year, today = christmas)
-            assertEquals("$year", BeadCabinetArt.CELLS - 2, cabinet.slots.size)
+            assertEquals("$year", BeadCabinetArt.Page.cells - 2, cabinet.slots.size)
             // 생일 구슬까지 앉아도 칸이 남는다
-            assertEquals("$year", BeadCabinetArt.CELLS - 1, cabinet.copy(birthday = MonthDay.of(8, 20)).slots.size)
+            assertEquals("$year", BeadCabinetArt.Page.cells - 1, cabinet.copy(birthday = MonthDay.of(8, 20)).slots.size)
         }
     }
 
     @Test
     fun everyCellIsInsideTheCabinet() {
         listOf(BeadCabinetArt.Page, BeadCabinetArt.Shelf).forEach { art ->
-            val last = art.cell(BeadCabinetArt.CELLS - 1)
+            val last = art.cell(art.cells - 1)
             assertEquals(art.body.right - last.right, art.cell(0).left - art.body.left, 0.1f)
             assertTrue(last.bottom < art.body.bottom)
         }
@@ -95,6 +95,6 @@ class BeadCabinetTest {
         assertEquals(cabinet.slots.map { it.day.date }.sorted(), cabinet.slots.map { it.day.date })
         val deleted = saved.then(ArchiveIntent.SaveBirthday(null)).cabinet
         assertNull(deleted?.chosen)
-        assertEquals(BeadCabinetArt.CELLS - 2, deleted?.slots?.size)
+        assertEquals(BeadCabinetArt.Page.cells - 2, deleted?.slots?.size)
     }
 }

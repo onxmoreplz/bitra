@@ -1,9 +1,9 @@
 """기념일 구슬 장식장을 3D 로 렌더링한다 (Blender Cycles, 2026-12-29. 2026-12-30 가로로 낮은 장과 세로로 긴 장으로 나눔).
 
-벽에 거는 오크 장. 칸은 통판을 둥글게 파낸 모양이다. 한 해의 구슬 서른 알과 생일 구슬이 서른두 칸에 같은 크기로 앉고, 한 칸이 남는다. 첫 줄 위의 이름판에는 앱이 해를 새긴다.
+벽에 거는 오크 장. 칸은 통판을 둥글게 파낸 모양이다. 한 해의 구슬 서른 알과 생일 구슬이 칸마다 같은 크기로 앉는다. 가까이서 보는 장은 첫 줄 위의 이름판에 앱이 해를 새긴다.
 
   bead_cabinet.webp        장식장 화면의 장 (네 칸 여덟 줄). 등이 모두 꺼진 장과 벽에 진 그림자
-  bead_cabinet_shelf.webp  보관함 벽에 책 선반과 나란히 걸린 낮은 장 (여덟 칸 네 줄)
+  bead_cabinet_shelf.webp  보관함 맨 위의 벽에 매립한 낮은 장 (열한 칸 세 줄)
   *_lit.webp               칸마다 앞 윗선에 숨은 등이 켜진 장. 앱은 받은 칸만 오려 겹친다
 
 치수는 그림의 dp 이고 앱의 BeadCabinetArt.kt 와 같아야 한다. 끝에 앱이 쓸 자리(칸의 네 모서리, 구슬이 닿는 선)를 적어 준다.
@@ -45,8 +45,8 @@ class Plan:
 
 PLANS = {
     "page": Plan("bead_cabinet", (412, 758), 24, 12, 364, 4, 8, 66, 9, 6.5, 15, 8, 14, 8.4, 4.0, 700, 2.5, crown=42),
-    # 화면에서는 이 치수의 절반으로 건다
-    "shelf": Plan("bead_cabinet_shelf", (460, 288), 16, 12, 408, 8, 4, 46, 8, 5, 8, 6, 13, 5.6, 2.8, 330, 2.4),
+    # 벽에 매립한 장 (2027-01-02 사용자 시안). 화면에서는 이 치수의 절반으로 건다. 마지막 두 칸은 빈다
+    "shelf": Plan("bead_cabinet_shelf", (752, 262), 12, 12, 728, 11, 3, 66, 12, 6, 8, 5, 12, 5.6, 2.8, 620, 1.6),
 }
 P = PLANS["page"]
 
@@ -199,6 +199,29 @@ def take(tmp, name, lit, cast, samples):
     return shoot(sc, f"{tmp}/{P.name}_{name}.png", samples)
 
 
+RECESSED = ("shelf",)
+AFAR_GLOW = 0.42
+
+
+def revealed(img):
+    """벽을 파내고 앉힌 자리: 위·왼쪽 틈은 그늘지고 아래·오른쪽 벽 모서리는 해를 받아 밝다."""
+    h, w = img.shape[:2]
+    k = lambda dp: max(1, round(dp * P.scale))
+    x0, y0, x1, y1 = k(P.left), k(P.top), k(P.left + P.outer), k(P.top + P.body)
+    base = np.zeros((h, w, 4), np.float32)
+
+    def band(left, up, right, down, color, alpha):
+        base[up:down, left:right] = (*color, alpha * 255)
+    band(x0 - k(3), y0 - k(3), x1 + k(1), y0, (52, 72, 94), 0.30)          # 위
+    band(x0 - k(3), y0, x0, y1 + k(1), (52, 72, 94), 0.22)                 # 왼쪽
+    band(x0, y1, x1 + k(3), y1 + k(2), (244, 250, 255), 0.75)              # 아래
+    band(x1, y0, x1 + k(2), y1, (244, 250, 255), 0.55)                     # 오른쪽
+    own = img[..., 3:].astype(np.float32) / 255
+    alpha = own + base[..., 3:] / 255 * (1 - own)
+    rgb = (img[..., :3] * own + base[..., :3] * base[..., 3:] / 255 * (1 - own)) / np.maximum(alpha, 1e-6)
+    return np.dstack([rgb, alpha * 255]).clip(0, 255).astype(np.uint8)
+
+
 def report():
     """앱에 옮겨 적을 자리."""
     print(P.name, f"cell {P.cell:.3f} eye {P.middle:.1f} {P.eye:.1f} foot {P.top + P.body:.1f}")
@@ -218,9 +241,16 @@ if __name__ == "__main__":
         P = PLANS[key]
         report()
         solid = take(folder, "solid", False, False, 72)
-        cast = take(folder, "cast", False, True, 32)
         lamp = take(folder, "lit", True, False, 96)
         edge = lambda dp: round(dp * P.scale)
-        dark = faded(merged(solid, cast, 0.24), left=edge(8), right=edge(16), bottom=edge(24))
+        if key in RECESSED:
+            # 벽 속에 든 장이라 밖으로 지는 그림자가 없고, 벽과 만나는 틈만 가늘게 그늘진다
+            # 받지 못한 칸도 LED 가 옅게 비친다: 불을 끄면 칸이 검게 파여 밝은 벽에서 무겁다
+            dim = np.rint(solid * (1 - AFAR_GLOW) + lamp * AFAR_GLOW).astype(np.uint8)
+            dim[..., 3] = solid[..., 3]
+            dark, lamp = revealed(dim), revealed(lamp)
+        else:
+            cast = take(folder, "cast", False, True, 32)
+            dark = faded(merged(solid, cast, 0.24), left=edge(8), right=edge(16), bottom=edge(24))
         save(ARCHIVE if not QUICK else folder, f"{P.name}.webp", dark, 90)
         save(ARCHIVE if not QUICK else folder, f"{P.name}_lit.webp", lamp, 90)

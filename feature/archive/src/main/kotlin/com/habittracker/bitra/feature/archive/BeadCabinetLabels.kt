@@ -76,7 +76,7 @@ internal class CabinetLabels(
 
 @Composable
 internal fun rememberCabinetLabels(cabinet: BeadCabinet): CabinetLabels {
-    val measurer = rememberTextMeasurer(cacheSize = 2 * BeadCabinetArt.CELLS)
+    val measurer = rememberTextMeasurer(cacheSize = 2 * BeadCabinetArt.Page.cells)
     val style = MaterialTheme.typography.labelSmall.copy(
         fontSize = LabelSize,
         lineHeight = LabelLine,

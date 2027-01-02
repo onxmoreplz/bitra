@@ -12,14 +12,16 @@
     </plurals>
     <string name="archive_books">日記</string>
     <string name="archive_jars">裝滿的瓶子</string>
-    <string name="archive_diaries_empty">寫完的日記\n會放在這裡</string>
+    <string name="archive_diaries_empty">還沒有日記</string>
+    <string name="archive_diaries_empty_sub">記下珍貴一天的故事</string>
     <plurals name="archive_diary_entries">
         <item quantity="other">%1$d 篇日記</item>
     </plurals>
     <string name="archive_diary_open">開啟這本日記</string>
     <string name="archive_jar_description">%1$s，第 %2$d 個瓶子，%3$s</string>
     <string name="archive_jar_open">查看瓶中留言</string>
-    <string name="archive_empty_hint">裝滿並封存的瓶子\n會擺在這裡</string>
+    <string name="archive_empty_hint">還沒有裝滿的瓶子</string>
+    <string name="archive_empty_hint_sub">收集珠子，裝滿珍貴的瓶子</string>
     <string name="archive_open_habit">開啟習慣</string>
     <string name="archive_jar_number">第 %1$d 個瓶子 · %2$d 顆珠子</string>
     <string name="archive_all">全部</string>

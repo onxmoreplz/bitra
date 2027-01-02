@@ -35,7 +35,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -117,8 +116,7 @@ private fun HabitChoice(text: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 /**
- * 벽장의 한 층 (2027-01-01). 병만 세우고 이름과 기간은 병을 눌러 연 화면에서 본다. 채운 해가 바뀌는 병 앞에는 선반에 해를
- * 새기고, 둘째 층부터 빈 칸이 남으면 오른쪽 끝에 구슬 그릇을 둔다.
+ * 병 장의 한 층. 병만 세우고 이름과 기간은 병을 눌러 연 화면에서 본다. 병 앞 밑판에는 채운 해를 새긴다.
  */
 @Composable
 internal fun JarRow(
@@ -150,34 +148,35 @@ internal fun JarRow(
                 )
             }
         }
-        if (index > 0 && line.jars.size < CASE_COLUMNS) {
-            Spacer(modifier = Modifier.weight(1f))
-            Bowl(look = look, plan = plan, modifier = Modifier.width(plan.cell).fillMaxHeight())
-        }
     }
 }
 
-/** 병이 하나도 없을 때 첫 층에 적는 글. 칸막이의 위아래 토막 사이 빈 띠에 두 줄이 들어간다. */
+/** 병이 하나도 없을 때 장 안에 적는 두 줄. */
 @Composable
 internal fun EmptyBay(plan: CasePlan, look: JarShelfLook, modifier: Modifier = Modifier) {
-    Box(
-        contentAlignment = Alignment.Center,
+    val ink = look.light.ink(Engraved.now)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
         modifier = modifier
             .fillMaxWidth()
             .height(plan.bayHeight)
             .caseBay(look.case.bay(0), plan, look.light)
-            .padding(horizontal = plan.inside),
+            .padding(horizontal = plan.inside)
+            .padding(bottom = plan.shelf)
+            .semantics(mergeDescendants = true) {},
     ) {
         Text(
             text = stringResource(R.string.archive_empty_hint),
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontSize = EmptyText,
-                lineHeight = EmptyLine,
-                shadow = Shadow(color = OnWalnutShade, blurRadius = EMPTY_BLUR),
-            ),
-            color = OnWalnut,
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = EmptyText, lineHeight = EmptyLine),
+            color = ink,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = plan.shelf),
+        )
+        Text(
+            text = stringResource(R.string.archive_empty_hint_sub),
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = EmptySubText, lineHeight = EmptyLine),
+            color = ink,
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -186,26 +185,10 @@ internal fun EmptyBay(plan: CasePlan, look: JarShelfLook, modifier: Modifier = M
 @Immutable
 internal data class JarShelfLook(val case: CaseImages, val floorShadow: ImageBitmap, val light: RoomLight)
 
-/** 병이 없는 칸에 두는 구슬 그릇. 누르는 것이 아니다. */
-@Composable
-private fun Bowl(look: JarShelfLook, plan: CasePlan, modifier: Modifier = Modifier) {
-    Spacer(
-        modifier = modifier.litBy(look.light, near = true).drawBehind {
-            val scale = plan.jarHeight / BowlJar
-            val foot = size.height - (plan.shelf + JarLift).toPx()
-            drawArt(
-                image = look.case.bowl,
-                topLeft = Offset(center.x - (BowlCentre * scale).toPx(), foot - (BowlFoot * scale).toPx()),
-                width = (BowlWidth * scale).toPx(),
-            )
-        },
-    )
-}
-
 @Composable
 private fun JarCell(
     jar: ArchivedJarUi,
-    year: Int?,
+    year: Int,
     period: String,
     look: JarShelfLook,
     plan: CasePlan,
@@ -237,19 +220,19 @@ private fun JarCell(
             contentAlignment = Alignment.BottomCenter,
             modifier = Modifier.height(plan.shelf + JarLift),
         ) {
-            if (year != null) EngravedYear(year = year, shelf = plan.shelf)
+            EngravedYear(year = year, shelf = plan.shelf)
         }
     }
 }
 
-/** 선반 앞면에 새긴 작은 해. */
+/** 밑판 앞면에 새긴 작은 해. */
 @Composable
 private fun EngravedYear(year: Int, shelf: Dp) {
     Box(contentAlignment = Alignment.Center, modifier = Modifier.height(shelf)) {
         Text(
             text = year.toString(),
             style = MaterialTheme.typography.labelSmall.copy(fontSize = YearText, lineHeight = YearText),
-            color = OnWalnut,
+            color = Engraved.now,
             maxLines = 1,
         )
     }
@@ -324,20 +307,10 @@ private val ChoiceSide = 11.dp
 private val ChoiceTop = 10.dp
 private val ChoiceWidest = 160.dp
 
-private val YearText = 8.textDp
-private val EmptyText = 14.textDp
-private val EmptyLine = 21.textDp
+private val YearText = 9.textDp
+private val EmptyText = 13.textDp
+private val EmptySubText = 11.textDp
+private val EmptyLine = 19.textDp
 
 /** 나무에 새긴 글자. 밤에는 앞면이 어두워져 밝은 글자다. */
 internal val Engraved = DayNight(day = Color(0xFF432B1B), night = NightTones.Soft)
-
-/** 호두나무 위에 적는 글은 밝은 글자다. */
-private val OnWalnut = Color(0xFFFFF6E6)
-private val OnWalnutShade = Color(0xB32B1A0E)
-private const val EMPTY_BLUR = 9f
-
-// 그릇 그림 (114×76dp): 그릇의 밑은 왼쪽에서 52dp, 위에서 66dp. 병 높이에 맞춰 함께 줄인다
-private val BowlWidth = 114.dp
-private val BowlCentre = 52.dp
-private val BowlFoot = 66.dp
-private val BowlJar = 112.dp

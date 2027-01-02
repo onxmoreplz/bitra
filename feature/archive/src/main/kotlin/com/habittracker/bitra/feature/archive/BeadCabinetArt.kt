@@ -9,8 +9,8 @@ import androidx.compose.ui.geometry.Size
  * 장식장 그림(`scripts/main/render_bead_cabinet.py`)의 자리. 단위는 그림의 dp 이고 스크립트의 치수와 같아야 한다.
  * 한 해의 구슬이 날짜순으로 앉는다. 생일을 알려 주면 생일 구슬도 제 날짜에 앉고, 아직이면 한 해의 구슬 뒤에서 묻는다.
  *
- * 같은 장을 두 모양으로 둔다: 가까이서 보는 [Page] 는 이름과 날짜를 적을 만큼 칸이 넓고, 보관함 벽의 [Shelf] 는
- * 책 선반과 높이가 맞게 가로로 낮다.
+ * 같은 장을 두 모양으로 둔다: 가까이서 보는 [Page] 는 이름과 날짜를 적을 만큼 칸이 넓고, 보관함 맨 위의 [Shelf] 는
+ * 벽에 매립한 가로로 낮은 장이다 (2027-01-02 사용자 시안).
  */
 @Immutable
 internal class BeadCabinetArt private constructor(
@@ -21,6 +21,8 @@ internal class BeadCabinetArt private constructor(
     val round: Float,
     /** 구슬 그림의 한 변. */
     val bead: Float,
+    /** 장의 칸 수. 구슬보다 많은 칸은 빈다. */
+    val cells: Int,
     private val grid: Grid,
     private val eye: Eye,
 ) {
@@ -49,8 +51,6 @@ internal class BeadCabinetArt private constructor(
     companion object {
         private const val CROWN_EDGE = 7f
 
-        /** 장의 칸 수. */
-        const val CELLS = 32
         private const val FOOT_LABEL = 5f
 
         val Page = BeadCabinetArt(
@@ -58,6 +58,7 @@ internal class BeadCabinetArt private constructor(
             body = Rect(24f, 12f, 388f, 705f),
             round = 8f,
             bead = 54f,
+            cells = 32,
             grid = Grid(
                 columns = 4,
                 first = Rect(Offset(33f, 63f), Size(81.625f, 66f)),
@@ -67,16 +68,17 @@ internal class BeadCabinetArt private constructor(
         )
 
         val Shelf = BeadCabinetArt(
-            picture = Size(460f, 288f),
-            body = Rect(16f, 12f, 424f, 236f),
-            round = 6f,
-            bead = 42f,
+            picture = Size(752f, 262f),
+            body = Rect(12f, 12f, 740f, 250f),
+            round = 5f,
+            bead = 54f,
+            cells = 33,
             grid = Grid(
-                columns = 8,
-                first = Rect(Offset(24f, 20f), Size(44.625f, 46f)),
-                step = Offset(49.625f, 54f),
+                columns = 11,
+                first = Rect(Offset(24f, 24f), Size(58.545f, 66f)),
+                step = Offset(64.545f, 74f),
             ),
-            eye = Eye(at = Offset(220f, 101.6f), depth = 330f / 332.8f),
+            eye = Eye(at = Offset(376f, 107.2f), depth = 330f / 332.8f),
         )
     }
 }
