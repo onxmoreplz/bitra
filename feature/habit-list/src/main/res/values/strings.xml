@@ -7,15 +7,14 @@
     <string name="habit_list_archive_name">Cabinet</string>
     <string name="habit_list_archive_description">Sealed jars: %1$d</string>
     <!-- %1$s: the user's name, %2$s: one of the three messages below -->
-    <string name="habit_list_today_count" translatable="false">%1$d / %2$d</string>
     <string name="habit_list_today_greeting">Hi, %1$s.</string>
-    <plurals name="habit_list_today_waiting">
-        <item quantity="one">%1$d habit is waiting for you today.</item>
-        <item quantity="other">%1$d habits are waiting for you today.</item>
+    <string name="habit_list_today_progress">%2$d of %1$d filled today</string>
+    <string name="habit_list_today_full">All done</string>
+    <plurals name="habit_list_today_left">
+        <item quantity="one">%1$d left</item>
+        <item quantity="other">%1$d left</item>
     </plurals>
     <!-- %1$d: today's habits, %2$d: done so far -->
-    <string name="habit_list_today_some_done">You’ve done %2$d of today’s %1$d habits.</string>
-    <string name="habit_list_today_all_done">You’ve done all of today’s habits.</string>
     <string name="habit_list_of_jar" translatable="false">/ %1$d</string>
     <string name="habit_list_today_beads">+%1$d today</string>
     <string name="habit_list_today_none">Not yet today</string>
@@ -56,9 +55,8 @@
     <string name="habit_list_olive_raised">Fully grown</string>
     <string name="habit_list_olive_ok">OK</string>
     <string name="habit_list_olive_close">Close</string>
-    <string name="habit_list_event_today">Today is %1$s</string>
-    <string name="habit_list_event_reward">Drop one bead and “%1$s” is yours.</string>
     <string name="habit_list_event_label">Today’s bead</string>
-    <string name="habit_list_event_label_earned">Today’s bead · collected</string>
+    <string name="habit_list_event_waiting">%1$s · drop a bead to get it</string>
+    <string name="habit_list_event_received">“%1$s” is yours</string>
     <string name="habit_list_event_bead">%1$s: %2$s. Open the bead cabinet</string>
 </resources>

@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import kotlin.math.max
 
 /**
- * 검은 모래를 그린다 (2026-12-27 사용자 결정, 베이지에서 바꿈). 알갱이 무늬(타일)를 깔고 그 위에 명암을 얹는다: 빛은 왼쪽 위에서 와 왼쪽 비탈이 밝고 오른쪽이 그늘진다.
+ * 연한 모래를 그린다 (2027-01-02 사용자 요청, 2026-12-27 의 검은 모래를 바꿈). 알갱이 무늬(타일)를 깔고 그 위에 명암을 얹는다: 빛은 왼쪽 위에서 와 왼쪽 비탈이 밝고 오른쪽이 그늘진다.
  * 쌓인 더미, 도는 중의 모래, 위 칸에 담긴 모래를 모두 [drawSand] 하나로 그려 모양도 명암도 끊기지 않는다.
  * 떨어지는 줄기는 [SandStream] 이 그린다.
  */
@@ -28,16 +28,16 @@ internal class SandPainter(private val scene: StillScene, art: StillArt) {
 
     /** 위 칸의 명암: 목으로 갈수록, 오른쪽으로 갈수록 어둡다. */
     private val held = Brush.linearGradient(
-        0f to Sunlit.copy(alpha = 0.14f),
-        0.45f to Shade.copy(alpha = 0.10f),
-        1f to Shade.copy(alpha = 0.66f),
+        0f to Sunlit.copy(alpha = 0.22f),
+        0.45f to Shade.copy(alpha = 0.08f),
+        1f to Shade.copy(alpha = 0.44f),
         start = Offset(scene.centreX - radius, scene.y(GlassShape.HEIGHT * UPPER_LIGHT)),
         end = Offset(scene.centreX + radius * NECK_SHADE, scene.neck.y),
     )
 
     /** 위에서 빛을 받는 윗면: 왼쪽이 밝다. */
     private val surface = Brush.horizontalGradient(
-        listOf(Sunlit.copy(alpha = 0.26f), Sunlit.copy(alpha = 0.10f)),
+        listOf(Sunlit.copy(alpha = 0.40f), Sunlit.copy(alpha = 0.12f)),
         startX = scene.centreX - radius,
         endX = scene.centreX + radius,
     )
@@ -98,8 +98,8 @@ internal class SandPainter(private val scene: StillScene, art: StillArt) {
             drawPath(
                 path = pressed,
                 brush = Brush.verticalGradient(
-                    0f to Shade.copy(alpha = 0.10f),
-                    1f to Shade.copy(alpha = 0.42f),
+                    0f to Shade.copy(alpha = 0.06f),
+                    1f to Shade.copy(alpha = 0.26f),
                     startY = middle.y,
                     endY = max(foot.y, middle.y + 1f),
                 ),
@@ -114,7 +114,7 @@ internal class SandPainter(private val scene: StillScene, art: StillArt) {
         translate(top.center.x, top.center.y) {
             drawOval(
                 brush = Brush.radialGradient(
-                    listOf(Shade.copy(alpha = 0.42f), Color.Transparent),
+                    listOf(Shade.copy(alpha = 0.30f), Color.Transparent),
                     center = Offset(0f, top.height * DIP_SHIFT),
                     radius = top.width * DIP_REACH,
                 ),
@@ -127,10 +127,10 @@ internal class SandPainter(private val scene: StillScene, art: StillArt) {
 
     /** 비탈의 명암. 꼭대기에서 오른쪽으로 갈수록 그늘이 깊다. [at] 은 더미 바닥의 가운데다. */
     private fun slopeAt(at: Offset): Brush = Brush.linearGradient(
-        0f to Sunlit.copy(alpha = 0.18f),
-        LIT_UNTIL to Sunlit.copy(alpha = 0.07f),
-        SHADED_FROM to Shade.copy(alpha = 0.10f),
-        1f to Shade.copy(alpha = 0.72f),
+        0f to Sunlit.copy(alpha = 0.34f),
+        LIT_UNTIL to Sunlit.copy(alpha = 0.10f),
+        SHADED_FROM to Shade.copy(alpha = 0.08f),
+        1f to Shade.copy(alpha = 0.48f),
         start = Offset(at.x - radius, at.y - radius),
         end = Offset(at.x + radius, at.y),
     )
@@ -140,10 +140,10 @@ internal class SandPainter(private val scene: StillScene, art: StillArt) {
         fun fraction(value: Float, from: Float, to: Float): Float = ((value - from) / (to - from)).coerceIn(0f, 1f)
 
         private val Sunlit = Color(0xFFFFF0DC)
-        private val Shade = Color(0xFF0D0A08)
+        private val Shade = Color(0xFF6B4E32)
 
         /** 알갱이 무늬의 평균색. */
-        private val Ink = Color(0xFF282523)
+        private val Ink = Color(0xFFD2BA9E)
         private const val LIT_UNTIL = 0.42f
         private const val SHADED_FROM = 0.56f
         private const val BLURS = 0.7f

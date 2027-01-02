@@ -84,6 +84,26 @@ internal fun HabitListScreenEventPreview(dayPart: DayPart? = null, earned: Boole
     }
 }
 
+/** 습관이 많은 사람: 막대에 꿴 구슬 열다섯 알 가운데 여덟 알을 채웠다. */
+@Preview
+@Composable
+internal fun HabitListScreenManyPreview() {
+    HabitTrackerTheme {
+        HabitListScreen(
+            state = HabitListState(
+                isLoading = false,
+                today = LocalDate.parse("2027-01-02"),
+                userName = "함도영",
+                habits = (1..MANY_HABITS).map {
+                    val today = if (it <= MANY_DONE) 1 else 0
+                    HabitCardUi("$it", "Habit $it", null, BeadStyle.WOOD, WHITE_PREVIEW_BEADS, 0, todayBeads = today)
+                },
+            ),
+            onIntent = {},
+        )
+    }
+}
+
 /** 목록 끝 바닥에 선 마지막 단계의 올리브나무. */
 @Preview
 @Composable
@@ -180,5 +200,7 @@ private val PreviewBeads = listOf(
     EventBead.SMILE,
 )
 private const val GREW_PREVIEW_HOURS = 8
+private const val MANY_HABITS = 15
+private const val MANY_DONE = 8
 internal const val WOOD_PREVIEW_BEADS = 34
 internal const val WHITE_PREVIEW_BEADS = 7

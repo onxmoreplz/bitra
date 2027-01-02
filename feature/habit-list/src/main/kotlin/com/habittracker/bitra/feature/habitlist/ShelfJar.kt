@@ -57,8 +57,8 @@ import kotlin.math.roundToInt
 
 /**
  * 선반 위의 병 하나. 위에서부터 이름 → 담은 수, 그 아래에 병.
- * 오늘 담은 병은 밑에 짙은 받침을 깔고 병목에 이름표를 걸며 제 색으로 또렷하게, 아직 안 담은 병은 받침 없이 색을 덜어 보인다
- * (2027-01-02 사용자 요청: 병 뒤의 불빛 대신 받침으로 가른다).
+ * 오늘 담은 병은 병목에 이름표를 걸고 제 색으로 또렷하게, 아직 안 담은 병은 색을 덜어 보인다. 병 밑에는 아무것도 깔지 않는다
+ * (2027-01-02 사용자 요청: 받침이 난잡해 보였다).
  */
 @Composable
 internal fun ShelfJar(
@@ -91,7 +91,7 @@ internal fun ShelfJar(
         animationSpec = tween(durationMillis = TAG_FADE_MILLIS),
         label = "jarShownAlpha",
     )
-    // 코스터와 벽 그림자는 눌림 영역(둥글게 잘리는 Column) 밖, 병 칸 전체 상자에 그린다: 안에 그리면 가장자리가 잘렸다
+    // 벽 그림자는 눌림 영역(둥글게 잘리는 Column) 밖, 병 칸 전체 상자에 그린다: 안에 그리면 가장자리가 잘렸다
     Box(
         contentAlignment = Alignment.BottomCenter,
         modifier = modifier.jarBackdrop(
@@ -99,7 +99,6 @@ internal fun ShelfJar(
             light = light,
             jarScale = JarSceneLayout.jarScale(habit.jarCapacity),
             shown = { shownAlpha },
-            today = { tagAlpha },
         ),
     ) {
         Column(
@@ -114,18 +113,21 @@ internal fun ShelfJar(
                 .semantics { stateDescription = listOfNotNull(withPartner, todayState).joinToString() },
         ) {
             JarCaption(habit = habit, light = light)
-            ShelfJarBody(
-                habit = habit,
-                lit = done,
-                art = art,
-                light = light,
-                tagAlpha = { tagAlpha },
-                shownBefore = shownBefore,
-                onShow = { jarShown = true },
-            )
+            // 함께 채우는 병의 몫은 이름과 병 사이 빈자리에 작게 적는다 (2027-01-02 사용자 요청, 판자 앞의 알약을 바꿈).
+            // 겹쳐 놓아 옆 병과 이름 높이가 달라지지 않는다
+            Box(contentAlignment = Alignment.TopCenter) {
+                ShelfJarBody(
+                    habit = habit,
+                    lit = done,
+                    art = art,
+                    light = light,
+                    tagAlpha = { tagAlpha },
+                    shownBefore = shownBefore,
+                    onShow = { jarShown = true },
+                )
+                habit.shared?.let { SharedCounts(it, light, modifier = Modifier.offset(y = SHARED_COUNTS_RISE)) }
+            }
         }
-        // 함께 채우는 병의 몫은 판자 앞에 알약으로 얹는다 (2026-12-14 시안). 눌림 영역 밖이라 병을 둘러싼 clip 에 잘리지 않는다
-        habit.shared?.let { SharedCountPill(it, modifier = Modifier.offset(y = SHARED_PILL_DROP)) }
     }
 }
 
@@ -196,7 +198,7 @@ private fun ShelfJarLoading(modifier: Modifier = Modifier) {
 }
 
 /**
- * 병 칸 뒤에 까는 것 (2026-12-16 시안): 왼쪽 위 빛에 오른쪽 벽으로 지는 흐린 병 그림자, 오늘 담은 병 밑의 짙은 황마 받침.
+ * 병 칸 뒤에 까는 것 (2026-12-16 시안): 왼쪽 위 빛에 오른쪽 벽으로 지는 흐린 병 그림자.
  * 병 칸 상자의 아래가 병 상자의 아래와 같고(BottomCenter), 병 그림의 자리는 `JarCanvas` 의 투영과 같은 계산이다:
  * 병 그림 높이 1000px 이 [shelfJarVisible] − [FLOOR_GAP] 에 맞고, 그림의 밑면(980px)이 바닥선에,
  * 그림 x 320px 가 가운데에 온다.
@@ -206,7 +208,6 @@ private fun Modifier.jarBackdrop(
     light: RoomLight,
     jarScale: Float,
     shown: () -> Float,
-    today: () -> Float,
 ): Modifier = drawBehind {
     val floor = size.height - FLOOR_GAP.toPx()
     val jarHeight = shelfJarVisible(SHELF_JAR_WIDTH * jarScale).toPx()
@@ -227,26 +228,10 @@ private fun Modifier.jarBackdrop(
             filterQuality = FilterQuality.Medium,
         )
     }
-    // 받침: 그림 60dp × 14dp, 윗면 타원 가운데가 그림 위에서 5.5dp. 오늘 담으면 이름표와 함께 서서히 놓인다
-    val done = today()
-    if (done == 0f) return@drawBehind
-    val coasterWidth = COASTER_WIDTH.toPx() * jarScale
-    val coasterHeight = coasterWidth * art.coaster.height / art.coaster.width
-    drawImage(
-        image = art.coaster,
-        dstOffset = IntOffset(
-            ((size.width - coasterWidth) / 2f).roundToInt(),
-            (floor - coasterHeight * COASTER_CENTER).roundToInt(),
-        ),
-        dstSize = IntSize(coasterWidth.roundToInt(), coasterHeight.roundToInt()),
-        alpha = done,
-        colorFilter = light.filter(near = true),
-        filterQuality = FilterQuality.High,
-    )
 }
 
 /**
- * 병이 코스터 위에 서 있는 느낌: 병 밑의 작은 접촉 그림자, 오늘 담은 병은 병목의 끈과 이름표.
+ * 병이 판자 위에 서 있는 느낌: 병 밑의 작은 접촉 그림자, 오늘 담은 병은 병목의 끈과 이름표.
  * 안 담은 병은 색을 덜어 둔다 (2027-01-01 사용자 요청, 이름표만으로는 구분이 덜 되던 것). 담으면 색이 돌아온다.
  */
 private fun Modifier.jarOnShelf(
@@ -298,7 +283,7 @@ private const val SHELF_JAR_RISE =
 private fun shelfJarVisible(width: Dp): Dp =
     width * SHELF_JAR_ASPECT * JarSceneLayout.JAR_HEIGHT_FRACTION + FLOOR_GAP
 
-private val SHARED_PILL_DROP = 14.dp
+private val SHARED_COUNTS_RISE = (-4).dp
 private const val ASLEEP_FADE = 0.16f
 
 /** 이보다 색을 빼면 나무 구슬과 흰 구슬이 똑같이 잿빛이 되어, 함께 채우는 병에서 누구 것인지 모른다. */
@@ -311,10 +296,6 @@ private const val JAR_SHADOW_LIFT = 0.7f
 /** 병 그림의 바닥선이 병 상자 아래에서 떨어진 거리 ([shelfJarVisible] 에 덧붙인다). */
 private val FLOOR_GAP = 4.dp
 private val ContactShadow = Color(0x2E000000)
-
-/** 코스터 그림 폭(윗면 지름은 그 90%). 병 그림 밑동보다 한 둘레 넓다. */
-private val COASTER_WIDTH = 57.dp
-private const val COASTER_CENTER = 5.5f / 14f
 
 // 병 그림(jar_glass.webp, 640×1000)의 기준점 — JarCanvas 와 같은 값
 private const val GLASS_IMAGE_WIDTH = 640f

@@ -187,6 +187,8 @@ private fun Bookcase(
     val art = rememberShelfJarArt()
     val listState = rememberLazyListState()
     val footerMinHeight = rememberFooterMinHeight(listState)
+    // 오늘의 구슬은 화면에 들어올 때마다 떨어진다. 목록 항목 밖에서 쥐어, 굴렸다 돌아올 때는 되풀이하지 않는다
+    val drop = rememberShelfDrop()
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxWidth(),
@@ -204,6 +206,7 @@ private fun Bookcase(
                 sandQuarters = state.sandQuarters,
                 todayEvent = state.todayEvent,
                 eventEarned = state.todayEventEarned,
+                drop = drop,
                 light = light,
                 onOpenDiary = { onIntent(HabitListIntent.OpenDiary) },
                 onOpenHourglass = { onIntent(HabitListIntent.OpenHourglass) },

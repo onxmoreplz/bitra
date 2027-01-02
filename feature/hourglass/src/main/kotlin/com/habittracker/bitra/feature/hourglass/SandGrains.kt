@@ -31,8 +31,8 @@ internal class SandGrains(private val scene: StillScene, private val layout: San
     }
 
     private companion object {
-        val Dark = Color(0xFF0D0A08)
-        val Glint = Color(0xFF8B847B)
+        val Dark = Color(0xFF9C7E5E)
+        val Glint = Color(0xFFF6E8D2)
         const val GRAINS = 80
         const val GRAIN = 0.35f
         const val GOLDEN = 0.618034f

@@ -8,11 +8,11 @@
     <string name="habit_list_archive_name">보관함</string>
     <string name="habit_list_archive_description">완성한 병 %1$d개</string>
     <string name="habit_list_today_greeting">%1$s님</string>
-    <plurals name="habit_list_today_waiting">
-        <item quantity="other">오늘의 습관 %1$d개가 기다리고 있어요</item>
+    <string name="habit_list_today_progress">오늘 목표 %1$d개 중 %2$d개 채웠어요</string>
+    <string name="habit_list_today_full">다 채움</string>
+    <plurals name="habit_list_today_left">
+        <item quantity="other">%1$d개 남음</item>
     </plurals>
-    <string name="habit_list_today_some_done">오늘의 습관 %1$d개 중 %2$d개를 했어요</string>
-    <string name="habit_list_today_all_done">오늘의 습관을 모두 마쳤어요</string>
     <string name="habit_list_today_beads">오늘 +%1$d</string>
     <string name="habit_list_today_none">오늘은 아직</string>
     <string name="habit_list_settings">설정</string>
@@ -48,9 +48,8 @@
     <string name="habit_list_olive_raised">다 자랐어요</string>
     <string name="habit_list_olive_ok">확인</string>
     <string name="habit_list_olive_close">닫기</string>
-    <string name="habit_list_event_today">오늘은 %1$s</string>
-    <string name="habit_list_event_reward">한 알만 담으면 %1$s 구슬을 받아요.</string>
     <string name="habit_list_event_label">오늘의 구슬</string>
-    <string name="habit_list_event_label_earned">오늘의 구슬 · 받았어요</string>
+    <string name="habit_list_event_waiting">%1$s · 한 알 담으면 받아요</string>
+    <string name="habit_list_event_received">%1$s 구슬을 받았어요</string>
     <string name="habit_list_event_bead">%1$s, %2$s. 구슬 장식장 열기</string>
 </resources>

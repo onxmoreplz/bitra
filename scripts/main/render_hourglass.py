@@ -106,7 +106,7 @@ def sand():
     m, nt, out = material("sand")
     co = add(nt, "ShaderNodeTexCoord").outputs["Object"]
     n = add(nt, "ShaderNodeTexNoise", {"Vector": co, "Scale": 14.0, "Detail": 3.0, "Roughness": 0.7}).outputs[0]
-    col = ramp(nt, n, [(0.30, (0.010, 0.009, 0.008)), (0.54, (0.026, 0.023, 0.021)), (0.76, (0.17, 0.155, 0.14))])
+    col = ramp(nt, n, [(0.30, (0.40, 0.29, 0.18)), (0.52, (0.66, 0.52, 0.35)), (0.74, (0.86, 0.74, 0.56))])
     b = add(nt, "ShaderNodeBump", {"Strength": 0.5, "Distance": 0.05, "Height": n}).outputs[0]
     q = add(nt, "ShaderNodeBsdfPrincipled", {"Base Color": col, "Normal": b, "Roughness": 0.85, "Specular IOR Level": 0.25})
     nt.links.new(q.outputs[0], out.inputs[0])
@@ -229,13 +229,12 @@ def clear_picture(white, black, shade, half_width, dp):
 def with_sand(picture, white, black, sand_only):
     """비치지 않는 모래를 유리 그림에 얹는다. 색은 유리 너머로 찍힌 것(검은 벽 앞)을 쓰고, 굴절로 뒤가 보이는 곳은 뺀다.
 
-    유리에 눌린 모래에는 판자의 갈색이 비치므로 색을 덜고 검게 가라앉힌다. 창의 반사는 남긴다.
+    모래는 연한 모래색이다 (2027-01-02 사용자 요청, 검은 모래를 바꿈). 유리를 지나며 어두워진 만큼 조금 밝힌다. 창의 반사는 남긴다.
     """
     where = cv2.dilate(sand_only[..., 3] / 255, np.ones((3, 3)))
     seen_through = np.clip((white[..., :3] - black[..., :3]).mean(2) / 255 * 1.3 - 0.15, 0, 1)
     m = (where * (1 - seen_through))[..., None]
-    seen = (black[..., :3] / 255).mean(2, keepdims=True)
-    tone = np.interp(seen, (0.0, 0.10, 0.22, 0.34, 0.60, 1.0), (0.045, 0.095, 0.17, 0.21, 0.52, 0.95)) * np.array((0.94, 0.97, 1.0))
+    tone = np.clip(black[..., :3] / 255, 0, 1) ** 0.62
     glassy = picture.astype(np.float32) / 255
     alpha = glassy[..., 3:] * (1 - m) + m
     colour = (glassy[..., :3] * glassy[..., 3:] * (1 - m) + tone * m) / np.maximum(alpha, 1e-3)

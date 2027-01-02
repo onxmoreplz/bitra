@@ -59,7 +59,7 @@ internal class SandStream(private val scene: StillScene, art: StillArt) {
     }
 
     private companion object {
-        val Grain = Color(0xFF2B2724)
+        val Grain = Color(0xFFB99E80)
 
         /** `render_hourglass_still.py` 의 `stream` 과 같다. */
         const val PIXELS_PER_DP = 3f
