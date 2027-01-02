@@ -33,7 +33,7 @@ import java.time.format.DateTimeFormatter
 
 /**
  * 담기 시작한 날을 적어 벽 왼쪽 위에 건 종이 (2026-12-28 사용자 요청, 상판에 세운 종이 → 천 조각 → 이것).
- * 청동 핀·아마실·실에 꿴 나무 구슬·종이·그림자는 그림 한 장이고 글자만 얹는다. 글자도 그림처럼 화면 폭에 맞춰 커지고 작아진다.
+ * 청동 핀·아마실·종이·그림자는 그림 한 장이고 글자만 얹는다. 글자도 그림처럼 화면 폭에 맞춰 커지고 작아진다.
  */
 @Composable
 internal fun StartTag(startDate: LocalDate, metrics: NicheMetrics, modifier: Modifier = Modifier) {
@@ -100,7 +100,7 @@ private fun spokenDate(date: LocalDate): String {
 /** 종이 그림(`detail_tag.webp`)의 치수 (그림 dp). `scripts/main/render_niche.py` 의 `tag` 와 같아야 한다. */
 internal object StartTagArt {
     const val WIDTH = 68f
-    const val HEIGHT = 87f
+    const val HEIGHT = 79f
 
     /** 그림 맨 위에서 핀까지. 가로는 그림 한가운데다. */
     const val NAIL_Y = 9f
@@ -111,10 +111,10 @@ private const val LABEL_SIZE = 6.5f
 private const val DATE_SIZE = 7.5f
 private const val SPACING = 0.04f
 private const val LINE = 1.35f
-private const val LABEL_Y = 45.5f
-private const val RULE_Y = 52f
-private const val YEAR_Y = 59f
-private const val DATE_Y = 68f
+private const val LABEL_Y = 37.5f
+private const val RULE_Y = 44f
+private const val YEAR_Y = 51f
+private const val DATE_Y = 60f
 private const val RULE = 9f
 private const val RULE_WIDTH = 0.6f
 private val LabelInk = Color(0xFF7A6856)
