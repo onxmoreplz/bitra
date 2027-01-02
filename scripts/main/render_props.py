@@ -3,7 +3,6 @@
   wall_shelf_1~3.webp   메인 벽 선반 (판자 363×20dp + 둘레 그림자). 왼쪽 위 빛
   diary_<해>.webp       해마다의 다이어리  diary_spine_<해>.webp  보관함에 꽂은 권
   day_rod.webp, day_bead_*.webp  오늘의 습관을 꿴 황동 막대와 구슬
-  shelf_bowl*.webp      오늘의 구슬이 떨어지는 작은 나무 그릇
   jar_tag.webp          삼끈 나비 매듭과 이름표
 
 사진·AI 그림은 쓰지 않는다.
@@ -471,7 +470,7 @@ def jute(name, light_, dark):
     return m
 
 
-# ---------------------------------------------------------------- 오늘의 습관 막대와 선반의 그릇
+# ---------------------------------------------------------------- 오늘의 습관 막대
 
 BEAD_PX = 44            # 1cm = 44px. 앱에서는 구슬 지름 1.4cm 를 14dp 로 그린다
 BEAD_CM, ROD_CM, KNOB_CM = 0.70, 0.075, 0.27     # 구슬·막대·끝 알의 반지름
@@ -527,31 +526,6 @@ def day_string(tmp):
             ball("knob", x, KNOB_CM, m)
 
     on_the_wall(tmp, "day_rod", ROD_LENGTH + 0.8, rod)
-
-
-def shelf_bowl(tmp):
-    """맨 위 선반 가운데의 작은 나무 그릇. 52×24dp, 바닥이 그림 아래에서 5dp. 앞쪽 벽은 따로 찍어 구슬을 가린다."""
-    s = 6
-    w, h = 52 * s, 24 * s
-    k = s * CM
-    dist = 640
-    outer = [(0.001, 0.0), (4.6, 0.0), (6.9, 1.0), (8.4, 2.6), (8.9, 4.0), (8.75, 4.45), (8.3, 4.5)]
-    inner = [(7.9, 4.25), (6.9, 2.6), (5.2, 1.55), (2.6, 1.05), (0.001, 1.0)]
-    layers = {}
-    for name in ("back", "front", "shade"):
-        sc = reset()
-        camera(sc, w, h, k, dist, 118, h - 5 * s)
-        wood = timber("bowlwood", 19, "x", 0.55, (2.0, -11.0), (0.78, 0.66, 0.56), 0.38, 1.0)
-        lathe("bowl", rounded(outer + inner, 0.18), wood, 128)
-        if name == "front":
-            sc.camera.data.clip_end = dist        # 그릇 가운데보다 앞에 있는 것만 찍힌다
-        if name == "shade":
-            catcher((-60, -14, -1), (60, 14, -0.01))
-        daylight(0.95)
-        layers[name] = shoot(sc, f"{tmp}/bowl_{name}.png", 128 if name != "shade" else 64)
-    shade = shade_only(layers["shade"], 0.85, 0.24, (40, 10))
-    save(LIST, "shelf_bowl.webp", over(layers["back"], shade), 93)
-    save(LIST, "shelf_bowl_front.webp", layers["front"], 93)
 
 
 # ---------------------------------------------------------------- 끈과 이름표
@@ -698,7 +672,7 @@ def baseboard(tmp):
     save("scripts/main/src", "baseboard.webp", out_img.astype(np.uint8), 101)
 
 
-ALL = {"wall_shelf": wall_shelf, "diary": diary, "spine": spine, "day_string": day_string, "shelf_bowl": shelf_bowl,
+ALL = {"wall_shelf": wall_shelf, "diary": diary, "spine": spine, "day_string": day_string,
        "tag": tag, "baseboard": baseboard}
 
 if __name__ == "__main__":

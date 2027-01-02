@@ -55,7 +55,7 @@ import com.habittracker.bitra.core.model.EventBead
 import kotlin.math.roundToInt
 
 /**
- * 기념일에 맨 위 선반 가운데의 작은 그릇으로 떨어지는 그날의 구슬 (2026-12-29, 그릇과 작은 구슬은 2027-01-02 사용자 요청).
+ * 기념일에 맨 위 선반 가운데의 작은 유리 그릇으로 떨어지는 그날의 구슬 (2026-12-29, 그릇과 작은 구슬은 2027-01-02, 유리는 01-03 사용자 요청).
  * 오늘 받을 수 있는 구슬이 있다는 것을 팝업 없이 알린다: 벽에 "오늘의 구슬"과 무슨 날인지를 적고, 받기 전에는 뒤의 빛이 숨 쉰다.
  * 받은 뒤([earned])에도 그날은 남아 받았다고 적는다. 화면에 들어올 때마다 다시 떨어진다([drop]). 누르면 구슬 장식장이 열린다.
  */
@@ -97,7 +97,7 @@ internal fun EventShelfBead(
                 .size(BowlWidth, BowlHeight)
                 .drawBehind { breath?.let { drawGlow(drop.fall.value, it.value) } }
                 .drawBehind {
-                    // 그릇 → 구슬 → 그릇의 앞쪽 벽 차례로 그려 구슬이 그릇 안에 담긴다
+                    // 그릇 → 구슬 → 앞쪽 테 아래의 유리 차례로 그려 구슬이 그릇 안에 담겨 유리 너머로 비친다
                     drawBowl(bowl, light.filter(near = true))
                     val side = BeadSide.toPx()
                     val rest = BeadRest.toPx()
@@ -217,8 +217,8 @@ internal fun bounceHeight(progress: Float): Float {
 /** 전의 52dp 를 4분의 1로 줄였다 (2027-01-02 사용자 요청). */
 private val BeadSide = 13.dp
 
-/** 그릇 그림 아래에서 구슬이 앉는 바닥까지 (`render_props.py shelf_bowl`). */
-private val BeadRest = 8.dp
+/** 그릇 그림 아래에서 구슬이 앉는 바닥까지 (`render_glass_bowl.py`). */
+private val BeadRest = 7.dp
 private val BowlWidth = 52.dp
 private val BowlHeight = 24.dp
 private val BowlSink = 11.dp
